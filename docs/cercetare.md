@@ -578,8 +578,10 @@ Adoptate dintre preferințe: starea apăsată a comutatorului Parcurgere | Exerc
 de prezentare cu fond deschis și o linie dedesubt, ca pasul înainte să rămână singurul buton
 plin; scena veche în tonuri de gri, lizibilă, în loc de estompată sub 4.5:1; un link din
 reziduurile cardului către panoul Verificare, care se deschide sub pliu la 1440 × 900; o umbră la
-marginea de jos a sertarului cât timp mai are panouri sub pliu; pe telefon bara pe două rânduri
-(cursorul cu redarea și viteza, apoi butoanele de parcurgere). Neadoptate: scara tipografică pe
+marginea de jos a sertarului cât timp mai are panouri sub pliu (scoasă pe 4 noiembrie 2026: era un
+gradient spre fundalul paginii care, peste cardurile albe, ștergea marginile cardului și tăia
+textul; bara de derulare a sertarului rămâne semnul că mai sunt panouri dedesubt); pe telefon bara
+pe două rânduri (cursorul cu redarea și viteza, apoi butoanele de parcurgere). Neadoptate: scara tipografică pe
 cinci trepte (circa 40 de înlocuiri pentru trepte care diferă acum cu mai puțin de 1 px, cu risc
 de rupturi noi la 900-1199 px); scurtarea descrierilor și a notelor, care sunt texte didactice;
 derularea sertarului la rândul marcat din "Operații pe matrice"; alinierea pe o grilă a

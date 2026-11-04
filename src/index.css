@@ -465,19 +465,6 @@ button.mic {
   border-left: 1px solid var(--contur);
 }
 
-/* o umbra la marginea de jos cat timp sertarul mai are panouri sub pliu; la capat dispare */
-.sertar::after {
-  content: '';
-  position: sticky;
-  bottom: 0;
-  z-index: 1;
-  flex: none;
-  height: 1.25rem;
-  margin-top: -0.5rem;
-  background: linear-gradient(to bottom, transparent, var(--fundal));
-  pointer-events: none;
-}
-
 .antet-cod {
   display: flex;
   align-items: center;
@@ -1072,6 +1059,9 @@ button.mic {
   max-width: 100%;
   overflow-x: auto;
   vertical-align: middle;
+  /* KaTeX incheie fiecare indice cu un .vlist-s de 2 px tras inapoi cu margin-right: -2px; fara
+     loc pentru el, overflow-x: auto deseneaza o bara de derulare sub o formula care incape */
+  padding-right: 2px;
 }
 
 /* In formula, rolurile au si un semn fara culoare: tinta ingrosata, pivotul incadrat,
