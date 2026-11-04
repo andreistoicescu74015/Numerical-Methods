@@ -109,6 +109,10 @@
   --c-avert: #7a4b00;
   --serie: #2a78d6;
   --serie-2: #c2410c;
+  --serie-3: #0f8a5f;
+  --serie-4: #6250d6;
+  --serie-5: #b97500;
+  --serie-6: #c2456e;
   --rigla: #e3e5e9;
   --umbra: 0 0.75rem 2rem rgba(20, 28, 44, 0.18);
   color-scheme: light;
@@ -137,6 +141,10 @@
   --c-avert: #f2c768;
   --serie: #3987e5;
   --serie-2: #d27b26;
+  --serie-3: #199e70;
+  --serie-4: #9085e9;
+  --serie-5: #c98500;
+  --serie-6: #d55181;
   --rigla: #2e343c;
   --umbra: 0 0.75rem 2rem rgba(0, 0, 0, 0.5);
   color-scheme: dark;
@@ -2588,4 +2596,232 @@ button.mic {
 /* axa curbelor comparate: iteratii sau flopi */
 .comparatie .axa-curbe {
   margin-top: 0.5rem;
+}
+
+/* complexitatea la scara: formula in n, tabelul la n mari si graficul log-log cu pana la sase
+   serii; fiecare serie are culoarea ei (validata pentru deficiente de vedere a culorilor) si o
+   linie altfel intrerupta, ca sa se deosebeasca si fara culoare, plus eticheta la capat */
+.scalare-simboluri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  font-size: 0.85rem;
+}
+
+.scalare-simboluri label {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.scalare-simboluri input {
+  width: 4.5rem;
+  font-size: 0.8rem;
+  font-family: var(--mono);
+}
+
+.scalare table {
+  border-collapse: collapse;
+  margin: 0.3rem 0;
+  font-size: 0.82rem;
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.scalare td,
+.scalare th {
+  padding: 0.15rem 0.9rem 0.15rem 0;
+  text-align: left;
+  font-weight: 400;
+}
+
+.scalare th {
+  color: var(--text-sters);
+}
+
+.scalare td.numar {
+  font-family: var(--mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.scalare-serii {
+  border: 1px solid var(--contur);
+  border-radius: 0.4rem;
+  padding: 0.3rem 0.6rem 0.5rem;
+  margin: 0;
+  font-size: 0.8rem;
+}
+
+.scalare-serii legend {
+  padding: 0 0.3rem;
+  color: var(--text-sters);
+}
+
+.scalare-serii .grup-serii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.8rem;
+  margin-top: 0.3rem;
+}
+
+.scalare-serii .grup-serii > .ajutor {
+  width: 100%;
+  margin: 0;
+}
+
+.scalare-serii label {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text);
+}
+
+.scalare .grafic {
+  position: relative;
+}
+
+.scalare .grafic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.scalare .rigla {
+  stroke: var(--rigla);
+  stroke-width: 1;
+}
+
+.scalare .rigla.tinta {
+  stroke: var(--text-slab);
+}
+
+.scalare .gradatie {
+  fill: var(--text-sters);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.scalare .eticheta {
+  font-size: 12px;
+}
+
+.scalare .serie,
+.legenda-cost .serie.s-1,
+.legenda-cost .serie.s-2,
+.legenda-cost .serie.s-3,
+.legenda-cost .serie.s-4,
+.legenda-cost .serie.s-5,
+.legenda-cost .serie.s-6 {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.scalare .lovire {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.scalare .indiciu {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.5rem;
+  background: var(--panou);
+  border: 1px solid var(--contur-control);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: var(--text-sters);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.scalare .indiciu strong {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.scalare-praguri {
+  margin: 0;
+  padding-left: 1.1rem;
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+/* `.legenda-cost .serie` isi pune propria culoare, deci mostrele au nevoie de aceeasi specificitate */
+.scalare .serie.s-1,
+.legenda-cost .serie.s-1 {
+  stroke: var(--serie);
+}
+
+.scalare .serie.s-2,
+.legenda-cost .serie.s-2 {
+  stroke: var(--serie-2);
+  stroke-dasharray: 7 4;
+}
+
+.scalare .serie.s-3,
+.legenda-cost .serie.s-3 {
+  stroke: var(--serie-3);
+  stroke-dasharray: 2 3;
+}
+
+.scalare .serie.s-4,
+.legenda-cost .serie.s-4 {
+  stroke: var(--serie-4);
+  stroke-dasharray: 7 3 2 3;
+}
+
+.scalare .serie.s-5,
+.legenda-cost .serie.s-5 {
+  stroke: var(--serie-5);
+  stroke-dasharray: 12 4;
+}
+
+.scalare .serie.s-6,
+.legenda-cost .serie.s-6 {
+  stroke: var(--serie-6);
+  stroke-dasharray: 2 3 7 3;
+}
+
+/* in mostra de 18 unitati, modelul intrerupt se vede intreg doar scurtat */
+.legenda-cost .serie.s-5 {
+  stroke-dasharray: 6 3;
+}
+
+.legenda-cost .serie.s-4,
+.legenda-cost .serie.s-6 {
+  stroke-dasharray: 5 2 1 2;
+}
+
+.scalare .eticheta.s-1 {
+  fill: var(--serie);
+}
+
+.scalare .eticheta.s-2 {
+  fill: var(--serie-2);
+}
+
+.scalare .eticheta.s-3 {
+  fill: var(--serie-3);
+}
+
+.scalare .eticheta.s-4 {
+  fill: var(--serie-4);
+}
+
+.scalare .eticheta.s-5 {
+  fill: var(--serie-5);
+}
+
+.scalare .eticheta.s-6 {
+  fill: var(--serie-6);
 }

@@ -22,7 +22,7 @@ const NOTE: Record<string, CheieText> = { CHOL: 'costNNotaCHOL', QR: 'costNNotaQ
 
 // Etichetele de la capatul curbelor, departate pe verticala cu cel putin 14 px, in ordinea
 // pozitiilor lor; intoarce pozitiile in ordinea data.
-function despartite(ys: number[]): number[] {
+export function despartite(ys: number[]): number[] {
   const ordine = ys.map((y, k) => ({ y, k })).sort((a, b) => a.y - b.y)
   for (let i = 1; i < ordine.length; i++) if (ordine[i].y < ordine[i - 1].y + 14) ordine[i].y = ordine[i - 1].y + 14
   const rez = [...ys]

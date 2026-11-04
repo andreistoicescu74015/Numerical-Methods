@@ -4,6 +4,7 @@ import { CodPython } from './componente/CodPython'
 import { Comparatie } from './componente/Comparatie'
 import { Conditionare } from './componente/Conditionare'
 import { CostPeN } from './componente/CostPeN'
+import { Scalare } from './componente/Scalare'
 import { Comenzi, type Marcaj } from './componente/Comenzi'
 import { Convergenta, relatie, type Punct } from './componente/Convergenta'
 import { Editor } from './componente/Editor'
@@ -145,8 +146,8 @@ interface Rulare {
 const aceleasi = (a: Definitie[], b: Definitie[]) => a.length === b.length && a.every((d, k) => d.nume === b[k].nume && d.tip === b[k].tip && d.text === b[k].text)
 
 // panourile din sertar; Convergenta si Geometria pornesc deschise, restul inchise
-type NumePanou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'costN' | 'comparatie' | 'python' | 'notiuni'
-const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, despre: true, operatii: true, invariant: false, convergenta: true, geometrie: true, verificare: false, conditionare: false, costN: false, comparatie: false, python: false, notiuni: false }
+type NumePanou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'costN' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
+const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, despre: true, operatii: true, invariant: false, convergenta: true, geometrie: true, verificare: false, conditionare: false, costN: false, scalare: false, comparatie: false, python: false, notiuni: false }
 
 const ROLURI_LEGENDA = ['pivot', 'scris', 'citit', 'gata', 'mult'] as const
 const EXPLICATII: Record<(typeof ROLURI_LEGENDA)[number], CheieText> = { pivot: 'legendaPivot', scris: 'legendaScris', citit: 'legendaCitit', gata: 'legendaGata', mult: 'legendaMult' }
@@ -1232,6 +1233,11 @@ function Continut() {
         {alg && dinBiblioteca && rulare && areCostPeN(alg) && (
           <Panou clasa="cost-n" titlu={t('costN')} deschis={deschise.costN} onToggle={deschide('costN')}>
             <CostPeN alg={alg} intrari={rulare.intrari} deschis={deschise.costN} />
+          </Panou>
+        )}
+        {rulare && (
+          <Panou clasa="scalare" titlu={t('scalare')} deschis={deschise.scalare} onToggle={deschide('scalare')}>
+            <Scalare key={id} alg={dinBiblioteca ? alg : null} program={rulare.program} intrari={rulare.intrari} rez={rulare.rez} deschis={deschise.scalare} />
           </Panou>
         )}
         {alg && dinBiblioteca && rulare && (

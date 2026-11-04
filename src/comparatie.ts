@@ -10,7 +10,7 @@ import { parseaza } from './motor/parser'
 // eliminare (de doua ori mai putine operatii), QR fata de eliminare in cazul patrat (cost dublu),
 // metodele iterative intre ele si fata de GPP (aplicatia de pe slide-ul cu Gauss-Seidel), metoda
 // puterii fata de metoda puterii inverse (slide-ul "Exemple numerice MP/MPI")
-const PERECHI: Record<string, string[]> = {
+export const PERECHI: Record<string, string[]> = {
   G: ['GPP', 'LU', 'CHOL', 'QR'],
   GPP: ['G', 'LU'],
   LU: ['G', 'GPP'],

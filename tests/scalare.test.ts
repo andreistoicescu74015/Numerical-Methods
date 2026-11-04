@@ -1,0 +1,209 @@
+// Costul la scară: interpolarea dă polinomul exact al numărătorii, cu coeficienții din curs
+// (n(n − 1)(4n + 1)/6 la G, n² la UTRIS, 2n³ − n² la produsul de matrice), fiecare algoritm din
+// bibliotecă are un polinom care reproduce flopii numărați pe intrări aleatoare, iar pragurile
+// „mai ieftin de la n” sunt cele din curs (Strassen sub 2n³ pentru n > 18, Jacobi sub S_GPP cât
+// iter < n/6).
+import { describe, expect, it } from 'vitest'
+import { costuriPeN } from '../src/costuri'
+import { BIBLIOTECA, algoritm } from '../src/motor/biblioteca'
+import type { Intrari } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { formeDin, numara } from '../src/motor/numarare'
+import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
+
+const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
+
+const cost = (id: string, iter = 0) => {
+  const a = algoritm(id)!
+  const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, exemplu(id)), iter)
+  if (areEroare(c)) throw new Error(c.eroare)
+  return c
+}
+
+describe('polinoamele', () => {
+  it('interpolarea întoarce coeficienți raționali exacți', () => {
+    // n(n − 1)(4n + 1)/6 = 2n³/3 − n²/2 − n/6
+    const g = (n: number) => (n * (n - 1) * (4 * n + 1)) / 6
+    const p = interpoleaza([2, 3, 4, 5], [2, 3, 4, 5].map(g))
+    expect(p).toEqual(polinom([3, 2, 3], [2, -1, 2], [1, -1, 6]))
+    expect(textPolinom(p)).toBe('2n³/3 − n²/2 − n/6')
+    expect(latexPolinom(p)).toBe('\\frac{2n^{3}}{3} - \\frac{n^{2}}{2} - \\frac{n}{6}')
+    expect(textPolinom(polinom([2, 1], [0, 3]))).toBe('n² + 3')
+    expect(textPolinom([])).toBe('0')
+  })
+
+  it('ajustarea găsește gradul și începutul valabilității', () => {
+    const a = ajusteaza((n) => 2 * n * n + 1)!
+    expect(a.polinom).toEqual(polinom([2, 2], [0, 1]))
+    expect(a.deLa).toBe(2)
+    // o bandă de lățime 3 e liniară abia de la n = 4
+    const b = ajusteaza((n) => (n < 4 ? n * n + 1 : 7 * n - 12))!
+    expect(b.polinom).toEqual(polinom([1, 7], [0, -12]))
+    expect(b.deLa).toBe(4)
+    expect(ajusteaza((n) => 2 ** n)).toBeNull()
+  })
+})
+
+describe('costul la scară al algoritmilor din bibliotecă', () => {
+  it('G numără n(n − 1)(4n + 1)/6, UTRIS n², matvec 2n², matmul 2n³', () => {
+    expect(cost('G').flopi!.polinom).toEqual(polinom([3, 2, 3], [2, -1, 2], [1, -1, 6]))
+    expect(cost('UTRIS').flopi!.polinom).toEqual(polinom([2, 1]))
+    expect(cost('matvec').flopi!.polinom).toEqual(polinom([2, 2]))
+    expect(cost('matmul').flopi!.polinom).toEqual(polinom([3, 2]))
+  })
+
+  it('fiecare algoritm are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', () => {
+    for (const a of BIBLIOTECA) {
+      const s = serieBiblioteca(a.id, 3)
+      expect(s, a.id).not.toBeNull()
+      expect(s!.iterativ, a.id).toBe(a.grup === 'iterative' || a.grup === 'proprii')
+    }
+    for (const a of BIBLIOTECA.filter((x) => x.grup !== 'iterative' && x.grup !== 'proprii')) {
+      const c = cost(a.id)
+      for (const p of costuriPeN(a, exemplu(a.id))) if (p.n >= c.flopi!.deLa) expect(evalueaza(c.flopi!.polinom, p.n), `${a.id}, n = ${p.n}`).toBeCloseTo(p.flopi, 6)
+    }
+  })
+
+  it('la metodele iterative costul se desparte în partea fixă și costul unei iterații', () => {
+    const c = cost('JACOBI', 5)
+    expect(c.fix).not.toBeNull()
+    expect(c.peIteratie).not.toBeNull()
+    // reziduul de pornire: A x − b (2n² − n + n), ‖r‖ / ‖b‖ (2n − 1 + 2n − 1 + 1)
+    expect(c.fix!.polinom).toEqual(polinom([2, 2], [1, 4], [0, -1]))
+    // o iterație: n − 1 produse și scăderi pe linie, împărțirea, apoi reziduul
+    expect(evalueaza(c.peIteratie!.polinom, 10)).toBe((evalueaza(c.flopi!.polinom, 10) - evalueaza(c.fix!.polinom, 10)) / 5)
+    for (const n of [10, 50]) expect(evalueaza(c.flopi!.polinom, n)).toBeCloseTo(evalueaza(c.fix!.polinom, n) + 5 * evalueaza(c.peIteratie!.polinom, n), 6)
+  })
+
+  it('costul afin în iter se compune din numărătoarea cu 0 și cu 1 iterații; peste maxiter, numărătoarea directă se oprește la stop', () => {
+    const pornire = performance.now()
+    const c = cost('MPI', 40)
+    expect(performance.now() - pornire).toBeLessThan(3000)
+    expect(c.afin).toBe(true)
+    expect(c.flopi!.polinom).toEqual(aduna(c.fix!.polinom, scaleaza(c.peIteratie!.polinom, 40)))
+    // costul unei iterații este cel din estimarea bibliotecii: n(n − 1)(4n + 1)/6 + 4n² + 6n − 2
+    expect(c.peIteratie!.polinom).toEqual(polinom([3, 2, 3], [2, 7, 2], [1, 35, 6], [0, -2]))
+    // la n al intrărilor (exemplul MPI e 4 × 4) numărătoarea cu iter dat coincide cu polinomul
+    expect(c.laN0.flopi).toBe(evalueaza(c.flopi!.polinom, 4))
+    expect(c.laN0.oprit).toBe(false)
+    // exemplul MPI are maxiter = 50: cu iter = 500 numărătoarea se oprește la „dacă i > maxiter atunci stop”
+    // după 51 de corpuri, iar polinomul este cel numărat direct, pentru 51 de iterații
+    const c500 = cost('MPI', 500)
+    expect(c500.afin).toBe(false)
+    expect(c500.laN0.oprit).toBe(true)
+    expect(c500.flopi!.polinom).toEqual(aduna(c.fix!.polinom, scaleaza(c.peIteratie!.polinom, 51)))
+  })
+
+  it('numărătoarea de verificare se face pe formele reale ale rulării, cu iterațiile ei', () => {
+    // matvec are exemplul 4 × 3, dar regula bibliotecii scalează n × n
+    const a = algoritm('matvec')!
+    const intrari = exemplu('matvec')
+    const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, intrari), 0, { forme: formeDin(intrari), iter: 0 })
+    if (areEroare(c)) throw new Error(c.eroare)
+    expect(c.laRulare.flopi).toBe(24)
+    expect(c.laN0.flopi).toBe(18)
+    expect(aceleasiForme(scalatBiblioteca(a, intrari).forme(3), formeDin(intrari))).toBe(false)
+    expect(textForme(formeDin(intrari))).toBe('A 4 × 3, x 3')
+    // SQR: b are lungimea liniilor lui A, n + 1
+    const s = scalatBiblioteca(algoritm('SQR')!, exemplu('SQR'))
+    expect(s.forme(5).b).toEqual({ tip: 'vector', n: 6 })
+    expect(s.simboluri).toContain('b \\in \\mathbb{R}^{(n + 1)}')
+  })
+
+  it('o bandă lată pe o matrice mică nu trece drept cubică: ajustarea verifică dincolo de lățimi', () => {
+    const a = algoritm('Gb')!
+    const A = Array.from({ length: 12 }, () => Array<number>(12).fill(1))
+    const s = scalatBiblioteca(a, { A, r: 9, q: 9 })
+    const c = costLaScara(parseaza(a.sursa), s, 0)
+    if (areEroare(c)) throw new Error(c.eroare)
+    expect(gradul(c.flopi!.polinom)).toBe(1)
+    // liniar de la n = 10, iar la 9 ultimul termen de margine e chiar cel de platou
+    expect(c.flopi!.deLa).toBe(9)
+    expect(evalueaza(c.flopi!.polinom, 1000)).toBe(numara(parseaza(a.sursa), s.forme(1000), 0).flopi)
+  })
+
+  it('flopii pe linii se adună la total, iar memoria e polinom de grad 2', () => {
+    const c = cost('G')
+    const suma = c.peLinii.reduce((s, l) => s + evalueaza(l.polinom!, 9), 0)
+    expect(suma).toBeCloseTo(evalueaza(c.flopi!.polinom, 9), 6)
+    expect(c.peLinii.map((l) => l.linie)).toEqual([4, 7])
+    expect(c.memorie!.polinom).toEqual(polinom([2, 1]))
+    expect(cost('S_GPP').memorie!.polinom).toEqual(polinom([2, 1], [1, 3], [0, -1]))
+  })
+
+  it('numărătoarea la n al intrărilor curente este cea a rulării', () => {
+    const c = cost('CHOL')
+    expect(c.laN0.flopi).toBe(evalueaza(c.flopi!.polinom, 3))
+  })
+})
+
+describe('pseudocodul propriu', () => {
+  it('dimensiunile cresc odată cu n, păstrând diferența față de n', () => {
+    const s = scalatPropriu({ A: [[1, 2, 3], [4, 5, 6], [7, 8, 9], [1, 1, 1]], b: [1, 2, 3, 4], c: [1, 2] })!
+    expect(s.n0).toBe(3)
+    expect(s.forme(10)).toEqual({ A: { tip: 'matrice', m: 11, n: 10 }, b: { tip: 'vector', n: 11 }, c: { tip: 'vector', n: 9 } })
+    expect(s.simboluri).toBe('A \\in \\mathbb{R}^{(n + 1) \\times n},\\quad b \\in \\mathbb{R}^{(n + 1)},\\quad c \\in \\mathbb{R}^{(n - 1)}')
+    expect(scalatPropriu({ t: 3 })).toBeNull()
+  })
+
+  it('un pseudocod cu apel din bibliotecă are costul apelului', () => {
+    const intrari: Intrari = { A: [[2, 1], [1, 3]], b: [3, 4] }
+    const c = costLaScara(parseaza('y ← S_GPP(A, b)'), scalatPropriu(intrari)!, 0)
+    if (areEroare(c)) throw new Error(c.eroare)
+    expect(c.flopi!.polinom).toEqual(cost('S_GPP').flopi!.polinom)
+  })
+
+  it('o numărătoare imposibilă spune de ce', () => {
+    const c = costLaScara(parseaza('y ← A z'), scalatPropriu({ A: [[1, 2], [3, 4]] })!, 0)
+    expect(areEroare(c) && c.eroare).toContain('z')
+  })
+})
+
+describe('mai ieftin de la n', () => {
+  it('Strassen cu un nivel de blocuri costă mai puțin decât 2n³ pentru n > 18, ca pe slide', () => {
+    const strassen = FORMULE_CURS.find((f) => f.id === 'STRASSEN')!.polinom
+    // la n = 18 cele doua costa la fel: nu e „mai putin”
+    expect(maiIeftin(strassen, polinom([3, 2]))).toEqual({ fel: 'deLa', n: 19 })
+    expect(maiIeftin(polinom([3, 2]), strassen)).toEqual({ fel: 'panaLa', n: 17 })
+  })
+
+  it('Jacobi cu iter iterații costă mai puțin decât S_GPP cât timp n > 6 iter, ca nota din curs', () => {
+    const jacobi = serieBiblioteca('JACOBI', 10)!.polinom
+    const sgpp = serieBiblioteca('S_GPP', 0)!.polinom
+    const r = maiIeftin(jacobi, sgpp)
+    expect(r.fel).toBe('deLa')
+    expect(r.fel === 'deLa' && r.n).toBeGreaterThan(55)
+    expect(r.fel === 'deLa' && r.n).toBeLessThan(70)
+    expect(maiIeftin(polinom([2, 1]), polinom([3, 1]))).toEqual({ fel: 'mereu' })
+    expect(maiIeftin(polinom([3, 1]), polinom([2, 1]))).toEqual({ fel: 'niciodata' })
+    expect(maiIeftin(polinom([2, 1]), polinom([2, 1]))).toEqual({ fel: 'egal' })
+  })
+})
+
+describe('formatele', () => {
+  it('numere mari, durate și octeți', () => {
+    expect(fmtMare(666667)).toBe('666 667')
+    expect(fmtMare(6.6667e11)).toBe('6.67·10¹¹')
+    expect(fmtMare(1e9)).toBe('10⁹')
+    // un număr de flopi e întreg: abaterea de rotunjire se îndreaptă, iar 9.996 trece la puterea următoare
+    expect(fmtMare(11374.999999999998)).toBe('11 375')
+    expect(fmtMare(999600000)).toBe('10⁹')
+    expect(fmtMare(-1e7)).toBe('−10⁷')
+    expect(fmtTimp(2.5e-9)).toEqual({ v: '2.5', u: 'ns' })
+    expect(fmtTimp(0.0123)).toEqual({ v: '12.3', u: 'ms' })
+    expect(fmtTimp(667)).toEqual({ v: '11.1', u: 'min' })
+    expect(fmtTimp(6.67e8)).toEqual({ v: '21.1', u: 'ani' })
+    // o valoare care rotunjită atinge unitatea următoare trece la ea
+    expect(fmtTimp(0.9999)).toEqual({ v: '1', u: 's' })
+    expect(fmtTimp(59.99)).toEqual({ v: '1', u: 'min' })
+    expect(fmtOcteti(72)).toBe('72 B')
+    expect(fmtOcteti(8e12)).toBe('8 TB')
+    expect(fmtOcteti(999.5)).toBe('1 KB')
+  })
+
+  it('polinomul se evaluează exact la numere întregi', () => {
+    const g = polinom([3, 2, 3], [2, -1, 2], [1, -1, 6])
+    expect(evalueaza(g, 2)).toBe(3)
+    expect(evalueaza(g, 26)).toBe(11375)
+  })
+})

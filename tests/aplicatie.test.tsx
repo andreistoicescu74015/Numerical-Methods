@@ -705,6 +705,33 @@ describe('aplicația montată', () => {
     expect(randuri[1].slice(0, 3)).toEqual(['3', '13', '18'])
   })
 
+  it('panoul de complexitate la scară scrie formula aflată din pseudocod, o verifică pe rulare și compară cu perechile din curs', async () => {
+    const gazda = await monteaza()
+    const panou = gazda.querySelector<HTMLDetailsElement>('.panou.scalare')!
+    // inchis, nu numara nimic
+    expect(panou.querySelector('.formula')).toBeNull()
+    await act(async () => {
+      panou.open = true
+      panou.dispatchEvent(new Event('toggle'))
+    })
+    // G: N(n) = 2n³/3 − n²/2 − n/6, exact pe rularea curenta (n = 3, 13 flopi)
+    expect(panou.querySelector('.formula')?.textContent).toContain('N(n)=')
+    const ajutoare = [...panou.querySelectorAll('p.ajutor')].map((p) => p.textContent)
+    expect(ajutoare.some((a) => a?.includes('Termenul dominant este 2n³/3: costul crește ca n³, deci la un n de 10 ori mai mare sunt de 1000 de ori mai multe operații.'))).toBe(true)
+    expect(ajutoare.some((a) => a?.includes('La intrările curente (n = 3) formula dă exact flopii numărați de rulare: 13 flopi.'))).toBe(true)
+    // tabelul la n mari: n = 10⁶ cere 2/3 · 10¹⁸ flopi
+    const randuri = [...panou.querySelectorAll('.scalare-tabel tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    expect(randuri.map((r) => r[0])).toEqual(['3 (acum)', '10', '100', '1 000', '10 000', '100 000', '10⁶'])
+    expect(randuri[6][1]).toBe('6.67·10¹⁷')
+    // perechile din curs sunt seriile implicite: GPP, LU, CHOL
+    expect([...panou.querySelectorAll('.legenda-cost li')].map((l) => l.textContent?.trim())).toEqual(['G', 'GPP', 'LU', 'CHOL'])
+    expect(panou.querySelectorAll('.grafic svg polyline.serie')).toHaveLength(4)
+    // GPP numara aceiasi flopi ca G (comparatiile pivotarii nu sunt flopi); Cholesky, jumatate
+    const praguri = [...panou.querySelectorAll('.scalare-praguri li')].map((l) => l.textContent)
+    expect(praguri[0]).toBe('G și GPP costă la fel.')
+    expect(praguri[2]).toBe('G nu costă mai puțin decât CHOL la niciun n între 2 și 10⁹.')
+  })
+
   it('comparația arată matricele rezultat mici una lângă alta, în locul formei lor', async () => {
     const gazda = await monteaza()
     const panou = gazda.querySelector('.panou.comparatie')!

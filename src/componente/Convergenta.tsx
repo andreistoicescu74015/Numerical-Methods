@@ -29,7 +29,7 @@ const M = { sus: 16, jos: 36, stanga: 58, dreapta: 86 }
 const MINIM_LOG = 1e-16
 
 const SUPER: Record<string, string> = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' }
-const putere = (k: number): string => (k === 0 ? '1' : k === 1 ? '10' : `10${[...String(k)].map((c) => SUPER[c]).join('')}`)
+export const putere = (k: number): string => (k === 0 ? '1' : k === 1 ? '10' : `10${[...String(k)].map((c) => SUPER[c]).join('')}`)
 
 export function fmtNumar(x: number): string {
   if (!Number.isFinite(x)) return String(x)
