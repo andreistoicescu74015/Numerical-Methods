@@ -284,6 +284,37 @@ Patru funcții leagă algoritmul de teoria din curs:
   r ≪ n sau q ≪ n, costul variantei bandă este ≪ 2n³/3; secțiunea 2.9 pentru UTRISb, al cărui
   cost este numărat pe pseudocod, cartea dând doar formula substituției). Măsura este numărul de
   flopi, nu pașii.
+- Complexitatea la scară (`src/motor/numarare.ts`, `src/scalare.ts`) pleacă de la slide-urile
+  20-23 ale cursului I ("Complexitatea algoritmilor", "Stabilitatea si eficienta algoritmilor"):
+  numărul de operații este o funcție de dimensiunea problemei, Nop(n) = O(n^p), memoria O(n^q),
+  iar toți algoritmii din curs au complexitate polinomială. Numărătoarea fără calcul parcurge
+  pseudocodul ca interpretorul, dar doar cu indicii și cu formele tablourilor, după aceleași
+  reguli de numărat (aritmetica pe indici și contoare nu e flop, radicalul și comparațiile nu se
+  numără, o sumă pe interval gol nu costă, A x costă m(2n − 1)); un test verifică pe toți cei 21
+  de algoritmi, pe exemple și pe intrări aleatoare, că dă exact flopii rulării. Costul la n mari
+  nu se obține rulând, ci interpolând numărătoarea pe câteva n mici cu diferențe divizate
+  raționale și verificând polinomul la alte cinci n, cel mai depărtat dincolo de lățimile de
+  bandă sau de alți scalari care dau limite (o bandă cu lățimi 9 pe o matrice 12 × 12 ar trece
+  altfel drept cubică); buclele "cât timp" pe date se numără cu un număr dat de iterații
+  (costul afin în iter se compune din numărătoarea cu 0 și cu 1 iterații, verificată și la
+  iter-ul cerut), iar o ramură "dacă" pe date se ia cea care nu oprește programul (între două
+  care continuă, cea mai scumpă, cu o notă). Verificarea pe rularea curentă se face pe formele
+  reale ale intrărilor și cu iterațiile măsurate pe rulare, nu pe formele regulii (matvec și
+  matmul au exemple nepătrate). Trei verificări independente (motorul față de interpretor,
+  matematica polinoamelor, componenta și textele) au găsit și au dus la corectarea acestora,
+  plus: evaluarea exactă a polinomului la întregi (2n³/3 − n²/2 − n/6 la n = 26 este 11 375, nu
+  11 374.999…), pragurile "mai ieftin" cu semantica strictă (la n = 18 Strassen costă cât 2n³,
+  nu mai puțin), culorile seriilor din tema luminoasă aduse peste contrastul 3:1 pe alb și
+  resetarea alegerilor la schimbarea algoritmului. Formulele de pe slide-uri care apar ca serii de comparat:
+  Strassen cu un nivel de blocuri, N₁(n) = 14n³/8 + 18n²/4 < 2n³ pentru n > 18 (slide-ul 69,
+  cartea pagina 45), INV_GPP ≈ 2n³ (slide-ul 148, "de aproximativ trei ori" un sistem), LINV
+  n³/3 (slide-ul 87). Alte locuri din curs despre cost pe care panoul le confirmă prin numărare:
+  LTRIS Σ(2i − 1) = n² (slide-ul 84), matmul 2mnl (slide-ul 67), QR ≈ 4n³/3 pe matrice pătrată
+  (slide-ul 210), MP O(n²) pe iterație (slide-ul 313), MPI ≈ n³/3 operații pe iterație
+  (slide-ul 317), Kaczmarz O(n) pe linie (slide-ul 168). Timpul din tabel este doar flopi
+  împărțiți la o viteză presupusă (cursul nu dă viteze), iar memoria numără elementele
+  tablourilor cu 8 octeți fiecare (cartea, pagina 1: complexitatea înseamnă numărul de operații
+  și memoria ocupată).
 - Exercițiile de adaptare (`src/adaptari.ts`) sunt problemele din carte: P 1.24 a și c (pagina
   68), P 2.29 a (pagina 122) cu secțiunea 2.9 și partea de triangularizare din P 2.13 a (pagina
   120). Țintele de flopi (3n − 2, 3(n − 1), n² − 1) sunt numărate pe soluții, iar testele verifică

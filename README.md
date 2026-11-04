@@ -147,6 +147,32 @@ the one from the image.
   the same inputs (for QR, which needs m > n here while G needs a square matrix, G runs on an
   n × n matrix of its own), the table has the ratio of the two, and a note says what the course
   or the book states about the pair.
+- "Complexity at scale" writes the number of flops of the pseudocode in the editor as an exact
+  polynomial in n, for any pseudocode, including yours. The pseudocode is walked without doing
+  the arithmetic, with the indices and the shapes of the arrays only, and the flops add up by the
+  rules of the interpreter (arithmetic on indices, square roots and comparisons are not flops; an
+  empty sum costs nothing; a product A x costs m(2n − 1)); the counts at a few small n are
+  interpolated exactly and the polynomial is checked by counting at five more sizes, the farthest
+  beyond any band width or other scalar that sets a loop bound. For the
+  library, n is the order of every matrix (QR and SQR get n + 1 rows, and b at SQR n + 1
+  entries); for your own pseudocode,
+  n is the number of columns of the first matrix and every other dimension grows with it, keeping
+  its difference. A "while" loop on data is counted for `iter` iterations (a field, preset to the
+  iterations of the current run), so an iterative method shows iter · (cost of one iteration) +
+  the fixed part when the cost is affine in iter; otherwise, or when a stop on counters such as
+  maxiter ends the count earlier, the formula is counted directly and a note says so. A "if"
+  with a condition on data takes the branch that does not stop, and the costlier of two that
+  continue, with a note. The panel then states the dominant term and the order, counts the
+  current inputs with the iterations of the current run and says whether the formula, or at
+  least that count, gives exactly the flops of the run (with the reasons when not: a run that
+  stopped, a branch taken by cost, an index taken from data, a call of an iterative algorithm),
+  lists the flops of each line with its share
+  at n = 10⁶, and tabulates n up to 10⁶ with the flops, the time at an assumed speed (10⁹ to 10¹³
+  flops per second, flops divided by speed, nothing else) and the memory of the arrays at 8 bytes
+  per number. Up to five library algorithms or formulas from the course (Strassen with one level
+  of blocks, INV_GPP, LINV) go on the same log-log chart with the current pseudocode, with a
+  table, and a sentence per pair says from which n one costs less than the other (Strassen below
+  2n³ from n = 19, as on the slide; Jacobi with iter iterations below S_GPP while n > 6 iter).
 - "Adaptation exercises", at the end of the algorithm list, start from a library algorithm and
   ask to adapt it to a structured matrix, as in the problems of the book: LTRIS for a lower
   bidiagonal matrix and UTRIS for an upper bidiagonal one (P 1.24), G for a tridiagonal matrix
