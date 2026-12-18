@@ -166,6 +166,9 @@ class Oprire {
   constructor(public mesaj?: string) {}
 }
 
+// "ieși": programul se incheie inainte de ultima linie, fara sa fie oprit
+class Iesire {}
+
 function dinIntrare(v: number | number[] | number[][]): Valoare {
   if (typeof v === 'number') return scalar(v)
   if (Array.isArray(v[0])) return matriceDin(v as number[][])
@@ -330,7 +333,10 @@ class Interpretor implements InfoLatex {
         yield this.pas('final', this.linie, [], { mesaj: e.mesaj ?? mesaj('stop'), final: 'stop' })
         return
       }
-      throw e
+      if (!(e instanceof Iesire)) throw e
+      // pasul final al unei rulari duse pana la capat, pe linia iesirii
+      yield this.pas('final', this.linie, [], { mesaj: mesaj('gata'), final: 'gata' })
+      return
     }
     yield this.pas('final', 0, [], { mesaj: mesaj('gata'), final: 'gata' })
   }
@@ -488,6 +494,8 @@ class Interpretor implements InfoLatex {
         }
       case 'stop':
         throw new Oprire(s.mesaj)
+      case 'iesire':
+        throw new Iesire()
       case 'tipareste':
         yield this.pas('mesaj', s.linie, [], { mesaj: s.mesaj })
         return

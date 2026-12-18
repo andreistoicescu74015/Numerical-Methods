@@ -9,7 +9,8 @@
 // Ce nu se știe fără valori: condiția unei bucle „cât timp” pe date (corpul se numără de `iter`
 // ori), o ramură „dacă” cu condiție pe date (se ia ramura care nu oprește programul; dacă amândouă
 // continuă, cea mai scumpă) și poziția dată de argmax (rămâne prima din interval; când ea ajunge
-// într-o limită de buclă, numărătoarea o spune).
+// într-o limită de buclă, numărătoarea o spune). O ramură care încheie programul cu "ieși" se
+// ocolește ca una care îl oprește, iar numărătoarea spune că a ales.
 import type { Expr, Instr, Program, Tinta } from './ast'
 import { algoritm } from '../biblioteca'
 import type { Intrari } from './interpretor'
@@ -45,6 +46,7 @@ export interface Numaratoare {
   // numărul de elemente ale tuturor tablourilor la sfârșit: intrările și cele create cu „fie”
   elemente: number
   // o ramură „dacă” cu condiție pe date a fost aleasă după cost, nu după valori
+  // (și când ramura ocolită încheia programul cu "ieși")
   ramuraAleasa: boolean
   // programul are bucle „cât timp” cu condiție pe date: corpul lor s-a numărat de `iter` ori
   catTimp: boolean
@@ -74,6 +76,9 @@ export class EroareNumarare extends Error {
 }
 
 class Oprire {}
+
+// "ieși": programul se încheie înainte de ultima linie, fără să fie oprit
+class Iesire {}
 
 // Un tablou cu forma lui, fără valori.
 type Tab = { tip: 'vector'; n: number } | { tip: 'matrice'; m: number; n: number }
@@ -550,6 +555,8 @@ class Numarator {
       }
       case 'stop':
         throw new Oprire()
+      case 'iesire':
+        throw new Iesire()
       case 'tipareste':
         return
     }
@@ -569,9 +576,11 @@ class Numarator {
       else if (s.altfel) this.bloc(s.altfel)
       return
     }
-    // ramura care oprește programul nu este drumul obișnuit al algoritmului
-    const opreste = (b: Instr[]) => b.some((i) => i.tip === 'stop')
-    const ramuri = [s.atunci, s.altfel ?? []].filter((b) => !opreste(b))
+    // ramura care oprește programul nu este drumul obișnuit al algoritmului; nici cea care îl
+    // încheie cu "ieși" nu se ia, dar atunci numărătoarea spune că a ales
+    const incheie = (b: Instr[]) => b.some((i) => i.tip === 'stop' || i.tip === 'iesire')
+    const ramuri = [s.atunci, s.altfel ?? []].filter((b) => !incheie(b))
+    if ([s.atunci, s.altfel ?? []].some((b) => b.some((i) => i.tip === 'iesire'))) this.ramuraAleasa = true
     if (ramuri.length === 0) {
       this.bloc(s.atunci)
       return
@@ -582,15 +591,16 @@ class Numarator {
     }
     // amândouă continuă: fiecare se încearcă pe o copie; una care nu se poate număra (un nume
     // nedefinit pe drumul neluat de rulare) nu se alege
-    const incercari: { c2: Numarator; oprit: boolean }[] = []
+    // `sfarsit`: ramura a oprit sau a încheiat programul, mai în adâncul ei
+    const incercari: { c2: Numarator; sfarsit?: Oprire | Iesire }[] = []
     let eroare: EroareNumarare | null = null
     for (const b of ramuri) {
       const c2 = this.copie()
       try {
         c2.bloc(b)
-        incercari.push({ c2, oprit: false })
+        incercari.push({ c2 })
       } catch (e) {
-        if (e instanceof Oprire) incercari.push({ c2, oprit: true })
+        if (e instanceof Oprire || e instanceof Iesire) incercari.push({ c2, sfarsit: e })
         else if (e instanceof EroareNumarare) eroare ??= e
         else throw e
       }
@@ -599,7 +609,7 @@ class Numarator {
     const aleasa = incercari.reduce((a, b) => (b.c2.flopi > a.c2.flopi ? b : a))
     this.adopta(aleasa.c2)
     if (incercari.length > 1) this.ramuraAleasa = true
-    if (aleasa.oprit) throw new Oprire()
+    if (aleasa.sfarsit) throw aleasa.sfarsit
   }
 
   // Un nume de algoritm din bibliotecă urmat de „(” este apel, dacă nu există un tablou cu numele lui.
@@ -691,7 +701,7 @@ class Numarator {
     try {
       sub.bloc(programul(alg.id).instr)
     } catch (e) {
-      if (!(e instanceof Oprire)) throw e
+      if (!(e instanceof Oprire) && !(e instanceof Iesire)) throw e
     }
     this.flop(sub.flopi)
     if (alg.fel === 'iterativ' || sub.catTimp) {
@@ -723,8 +733,8 @@ export function numara(program: Program, intrari: Forme, iter: number): Numarato
   try {
     it.bloc(program.instr)
   } catch (e) {
-    if (!(e instanceof Oprire)) throw e
-    oprit = true
+    if (e instanceof Oprire) oprit = true
+    else if (!(e instanceof Iesire)) throw e
   }
   return {
     flopi: it.flopi,

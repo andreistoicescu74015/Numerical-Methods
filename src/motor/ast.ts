@@ -35,6 +35,8 @@ export type Instr =
   | { tip: 'daca'; linie: number; cond: Expr; atunci: Instr[]; altfel?: Instr[] }
   | { tip: 'cattimp'; linie: number; cond: Expr; corp: Instr[] }
   | { tip: 'stop'; linie: number; mesaj?: string }
+  // "ieși" sau "return": algoritmul se incheie aici, ca dupa ultima linie
+  | { tip: 'iesire'; linie: number }
   | { tip: 'tipareste'; linie: number; mesaj: string }
   // "L, U peste A": elementele l_ij si u_ij se citesc si se scriu in A
   | { tip: 'peste'; linie: number; nume: string[]; tinta: string }

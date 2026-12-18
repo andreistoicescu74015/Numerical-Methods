@@ -9,7 +9,7 @@ import type { Tema } from '../preferinte'
 
 // Evidentiere sintactica pentru pseudocod: cuvinte cheie (romana si engleza), functii,
 // numere, texte, comentarii si operatori.
-const CUVINTE = new Set(['pentru', 'for', 'daca', 'if', 'atunci', 'then', 'altfel', 'else', 'cat', 'timp', 'while', 'stop', 'tipareste', 'print', 'peste', 'over', 'fie', 'let'])
+const CUVINTE = new Set(['pentru', 'for', 'daca', 'if', 'atunci', 'then', 'altfel', 'else', 'cat', 'timp', 'while', 'stop', 'iesi', 'return', 'tipareste', 'print', 'peste', 'over', 'fie', 'let'])
 const FUNCTII = new Set(['sqrt', 'sgn', 'min', 'max', 'abs', 'norm', 'norma', 'linii', 'rows', 'coloane', 'cols', 'lungime', 'len', 'argmax', 'argmin'])
 const APELABILE = new Set(BIBLIOTECA.map((a) => a.id))
 const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')

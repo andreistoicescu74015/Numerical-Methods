@@ -13,6 +13,7 @@ const CUVINTE: [RegExp, string][] = [
   [cuvant('peste'), 'over'],
   [cuvant('fie'), 'let'],
   [cuvant('tipărește'), 'print'],
+  [cuvant('ieși'), 'return'],
   [/(?<![\p{L}\p{N}_])linii\(/gu, 'rows('],
   [/(?<![\p{L}\p{N}_])coloane\(/gu, 'cols('],
   [/(?<![\p{L}\p{N}_])lungime\(/gu, 'len('],

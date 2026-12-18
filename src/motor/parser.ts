@@ -22,6 +22,8 @@ const CUVINTE: Record<string, string> = {
   timp: 'timp',
   while: 'cattimp',
   stop: 'stop',
+  iesi: 'iesire',
+  return: 'iesire',
   tipareste: 'tipareste',
   print: 'tipareste',
   peste: 'peste',
@@ -130,6 +132,10 @@ class Parser {
       c.ia()
       const m = c.peek().t === 'str' ? c.ia().s : undefined
       return { tip: 'stop', linie: nr, mesaj: m }
+    }
+    if (cuv === 'iesire') {
+      c.ia()
+      return { tip: 'iesire', linie: nr }
     }
     if (cuv === 'tipareste') {
       c.ia()

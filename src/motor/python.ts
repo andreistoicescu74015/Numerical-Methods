@@ -858,6 +858,10 @@ class Emitator {
       case 'stop':
         this.linie(nivel, `raise RuntimeError(${JSON.stringify(s.mesaj ?? 'stop')})`)
         return
+      case 'iesire':
+        // iesirile functiei se stiu abia dupa tot corpul: emitePython le adauga acestei linii
+        this.linie(nivel, 'return')
+        return
       case 'tipareste':
         this.linie(nivel, `print(${JSON.stringify(s.mesaj)})`)
         return
@@ -1321,7 +1325,9 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
       exemplu.push('', `    # ${COMENTARII.comparatie[limba]}`, ...opt.numpy.map((l) => `    ${inloc(l)}`))
     }
   }
-  const corp = [...prolog, ...em.linii, ...(iesiri.length > 0 ? [`    return ${iesiri.map((n) => em.nume(n)).join(', ')}`] : [])]
+  // functia intoarce aceleasi iesiri la sfarsit si la fiecare "ieși", emis ca un `return` gol
+  const intoarce = iesiri.length > 0 ? `return ${iesiri.map((n) => em.nume(n)).join(', ')}` : 'return'
+  const corp = [...prolog, ...em.linii.map((l) => (l.trimStart() === 'return' ? l.replace('return', intoarce) : l)), ...(iesiri.length > 0 ? [`    ${intoarce}`] : [])]
   const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...functiiApelate, ...corp, ...exemplu, ''].join('\n')
   return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate, apelate }
 }

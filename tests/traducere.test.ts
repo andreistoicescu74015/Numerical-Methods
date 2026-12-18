@@ -28,6 +28,7 @@ describe('pseudocodul din bibliotecă, în engleză', () => {
     expect(inEngleza("dacă α ≤ 0 atunci stop 'A nu este pozitiv definită'")).toBe("if α ≤ 0 then stop 'A is not positive definite'")
     expect(inEngleza('β ← 0    % nu este pe slide')).toBe('β ← 0    % not on the slide')
     expect(inEngleza("tipărește 'pentru fiecare'")).toBe("print 'pentru fiecare'")
+    expect(inEngleza('dacă k = n atunci ieși')).toBe('if k = n then return')
     // o variabila care incepe cu un cuvant cheie nu se atinge
     expect(inEngleza('pentrux ← fie1 + 1')).toBe('pentrux ← fie1 + 1')
   })
