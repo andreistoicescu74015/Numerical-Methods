@@ -1,7 +1,7 @@
 // Natura intrarilor: valorile generate de "aleator" au proprietatea ceruta de algoritm, algoritmul
 // se termina pe ele si identitatile lui se verifica; valorile care nu o au sunt semnalate.
 import { describe, expect, it } from 'vitest'
-import { abatere, aleatoare, faraGarantie, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
+import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/motor/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -180,6 +180,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['lider', [[0, 1], [1, 0]], undefined, 'naturaLider', [1]],
     ['lider', [[1, 2, 3], [2, 4, 5], [1, 1, 1]], undefined, 'naturaLider', [2]],
     ['nesingulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined, 'naturaSingulara', []],
+    ['patrata', [[1, 2, 3], [4, 5, 6]], undefined, 'naturaPatrata', [2, 3]],
     ['spd', [[4, 1], [2, 3]], undefined, 'naturaSimetrica', [2, 1, 2, 1]],
     ['spd', [[1, 2], [2, 1]], undefined, 'naturaPozitivDefinita', [2]],
     ['spd', [[-1, 0], [0, 1]], undefined, 'naturaPozitivDefinita', [1]],
@@ -207,6 +208,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // A[1] si A[2] nesingulare; A insasi poate fi singulara
     ['lider', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined],
     ['nesingulara', [[0, 1], [1, 0]], undefined],
+    // singulara, dar patrata
+    ['patrata', [[1, 2], [2, 4]], undefined],
     ['spd', [[4, 2, 2], [2, 5, 3], [2, 3, 6]], undefined],
     ['coloaneIndependente', [[2, 3], [-1, 1], [2, -1]], undefined],
     ['compatibil', [1, 2, 3], [[1, 0], [0, 1], [1, 1]]],
@@ -223,6 +226,14 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     for (const alg of BIBLIOTECA) {
       const defs: Definitie[] = alg.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: typeof i.exemplu === 'number' ? String(i.exemplu) : Array.isArray(i.exemplu[0]) ? (i.exemplu as number[][]).map((l) => l.join(' ')).join('\n') : (i.exemplu as number[]).join(' ') }))
       defs.forEach((_, k) => expect(abatere(defs, k, alg.intrari), `${alg.id}.${defs[k].nume}`).toBeNull())
+    }
+  })
+
+  it('metoda puterii și cea inversă nu pornesc pe o matrice care nu e pătrată', () => {
+    for (const id of ['MP', 'MPI']) {
+      const alg = algoritm(id)!
+      const defs = definitiiDin(alg).map((d) => (d.nume === 'A' ? { ...d, text: '1 2 3\n4 5 6' } : d))
+      expect(blocaj(defs, alg.intrari), id).toMatchObject({ nume: 'A', abatere: { cheie: 'naturaPatrata' } })
     }
   })
 

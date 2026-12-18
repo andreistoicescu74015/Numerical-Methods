@@ -41,6 +41,7 @@ const TITLU_ALEATOR: Record<Exclude<Aleator, 'oarecare' | 'simetrica' | 'diagona
   superior: 'aleatorSuperior',
   lider: 'aleatorLider',
   nesingulara: 'aleatorNesingulara',
+  patrata: 'aleatorPatrata',
   spd: 'aleatorSpd',
   diagonalaNenula: 'aleatorDiagonala',
   dominanta: 'aleatorDominanta',

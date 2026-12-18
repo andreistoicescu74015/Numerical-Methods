@@ -11,6 +11,8 @@ export type Natura =
   // submatricele lider principale A[k], k = 1 : n-1, nesingulare
   | 'lider'
   | 'nesingulara'
+  // matrice patrata, fara alta cerinta
+  | 'patrata'
   // simetrica si pozitiv definita
   | 'spd'
   | 'diagonalaNenula'
@@ -201,7 +203,7 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
   return B
 }
 
-const PATRATE: Natura[] = ['inferior', 'superior', 'lider', 'nesingulara', 'spd', 'diagonalaNenula', 'bandaLider', 'bandaNesingulara', 'superiorBanda']
+const PATRATE: Natura[] = ['inferior', 'superior', 'lider', 'nesingulara', 'patrata', 'spd', 'diagonalaNenula', 'bandaLider', 'bandaNesingulara', 'superiorBanda']
 
 // strict diagonal dominanta pe linii: pe fiecare linie, |a_ii| mai mare decat suma modulelor celorlalte
 export const esteDominanta = (A: number[][]): boolean => A.length === A[0].length && A.every((l, i) => Math.abs(l[i]) > l.reduce((s, x, j) => s + (j === i ? 0 : Math.abs(x)), 0))

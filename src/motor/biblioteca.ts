@@ -1034,6 +1034,7 @@ cât timp e > tol
           [0, 0, 1, 0],
         ],
         descriere: { ro: 'n × n, cu o valoare proprie dominantă', en: 'n × n, with a dominant eigenvalue' },
+        natura: 'patrata',
         aleator: 'asemenea',
       },
       {
@@ -1142,6 +1143,7 @@ cât timp e > tol
           [0, 0, 1, 0],
         ],
         descriere: { ro: 'n × n', en: 'n × n' },
+        natura: 'patrata',
         aleator: 'asemenea',
       },
       {

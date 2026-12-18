@@ -195,6 +195,7 @@ export const TEXTE = {
   aleatorSuperior: { ro: 'aleator: superior triunghiulară, cu diagonala nenulă', en: 'random: upper triangular with a nonzero diagonal' },
   aleatorLider: { ro: 'aleator: cu toate submatricele lider principale nesingulare', en: 'random: every leading principal submatrix nonsingular' },
   aleatorNesingulara: { ro: 'aleator: nesingulară', en: 'random: nonsingular' },
+  aleatorPatrata: { ro: 'aleator: pătrată', en: 'random: square' },
   aleatorSpd: {
     ro: 'aleator: A = LLᵀ cu L inferior triunghiulară întreagă, cu diagonala pozitivă, deci simetrică și pozitiv definită',
     en: 'random: A = LLᵀ with an integer lower triangular L with a positive diagonal, hence symmetric positive definite',
