@@ -39,7 +39,8 @@ Vizualizatorul acoperă direct punctul 3: algoritmii se rulează în notația cu
 alese de student. Pentru punctele 4-6 are emițătorul de cod Python, comparația cu NumPy de la
 sfârșitul fișierului generat, contorul de flopi pus lângă formula de cost și panoul de
 convergență. Cuvintele "programe Python" sunt singurul loc unde o aplicație web intră în conflict
-cu textul slide-ului; secțiunea 4 spune cum se acoperă.
+cu textul slide-ului; secțiunea 4 spune cum se acoperă, iar secțiunea 6 notează că proiectul este
+acceptat ca excepție.
 
 ## 2. Algoritmii și notația din curs
 
@@ -324,12 +325,12 @@ Testele interpretorului rulează algoritmii pe fixture-urile produse de oracolul
 matrice de intrare, aceeași matrice de ieșire, toleranță 1e-9. Aritmetica e în dublă precizie în
 ambele părți, deci rezultatele coincid.
 
-## 6. Întrebări deschise
+## 6. Decizii despre cadru
 
-1. Este acceptată o aplicație web la colocviu, dat fiind textul "programe Python"? Răspunsul
-   schimbă doar ce se adaugă (export Python sau Pyodide), nu motorul.
-2. Slide-urile folosite sunt cele din PDF-ul cursului; dacă slide-urile prezentate la curs diferă,
-   biblioteca se compară din nou cu ele.
+1. Aplicația web este acceptată ca temă de colocviu. Slide-ul de examinare cere "aplicație și
+   programe Python"; proiectul este o excepție de la acest text.
+2. Referința sunt slide-urile cursului așa cum se predă în prezent. Când ele se schimbă, biblioteca
+   se compară din nou cu ele.
 
 ## 7. Metodele iterative din curs
 
