@@ -5,7 +5,7 @@
 // o rotatie aplicata unei perechi de numere, care lucreaza doar cu scalari.
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
-import { urma } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { formeDin, numara } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
@@ -147,6 +147,19 @@ describe('apelurile în lanț', () => {
     expect(peContoare.scalari).toMatchObject({ u: 3, v: -2, w: 1 })
     expect(peContoare.flopi).toBe(0)
     expect(numara(contoare, formeDin({}), 0).flopi).toBe(0)
+  })
+
+  it('aritmetica dintr-un argument se numără ca într-o atribuire: k + 1 nu e flop, a_11 + 1 este', () => {
+    // flopii argumentelor: cei ai rularii fara cei ai algoritmului apelat
+    const argumente = (sursa: string, intrari: Intrari): number => {
+      const program = parseaza(sursa)
+      const rez = urma(program, intrari)
+      expect(rez.final, sursa).toBe('gata')
+      expect(numara(program, formeDin(intrari), 0).flopi, sursa).toBe(rez.flopi)
+      return rez.flopi - rez.pasi.find((p) => p.apel)!.apel!.flopi
+    }
+    expect(argumente('k ← 2\n[u, v] ← ROTS(0, 1, k + 1, 3)', {})).toBe(0)
+    expect(argumente('[u, v] ← ROTS(0, 1, a_11 + 1, 3)', { A: [[2, 1], [1, 3]] })).toBe(1)
   })
 
   it.skipIf(faraPython)('fișierul Python rulează și dă rezultatele interpretorului (cere Python cu NumPy)', () => {

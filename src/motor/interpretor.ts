@@ -528,13 +528,17 @@ class Interpretor implements InfoLatex {
     // un scalar dat ca argument ramane in algoritmul apelat ce este aici, data sau contor, oricare
     // i-ar fi valoarea
     const date = new Set<string>()
-    // argumentele se evalueaza ca orice expresie a apelantului, cu flopii lor (b - A x costa)
+    // Argumentele se evalueaza ca partea dreapta a unei atribuiri: b - A x costa flopii lui, iar
+    // aritmetica unui argument care nu atinge date si da un intreg (k + 1) nu costa nimic.
     alg.intrari.forEach((i, k) => {
+      const flopi = this.flopi
       const v = this.ev(s.args[k])
       const tip = v.tip === 'rand' ? 'vector' : v.tip
       if (tip !== i.tip) throw this.eroare(mesaj('apelTip', s.nume, i.nume, mesaj(i.tip === 'matrice' ? 'tipMatrice' : i.tip === 'vector' ? 'tipVector' : 'tipNumar'), descrie(v)))
       intrari[i.nume] = v.tip === 'scalar' ? v.v : v.tip === 'matrice' ? linii(v) : [...v.d]
-      if (v.tip === 'scalar' && this.atingeDate(s.args[k])) date.add(i.nume)
+      if (v.tip !== 'scalar') return
+      if (Number.isInteger(v.v) && !this.atingeDate(s.args[k])) this.flopi = flopi
+      else date.add(i.nume)
     })
     const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi, date })
     if (rez.final === 'eroare') throw this.eroare(mesaj('apelEroare', s.nume, rez.eroareText ?? rez.eroare ?? ''))

@@ -669,12 +669,18 @@ class Numarator {
     return null
   }
 
-  // Apelul unui algoritm din bibliotecă: argumentele se numără la apelant, apoi algoritmul apelat
-  // se numără pe formele lor, iar ieșirile lui ajung în ținte.
+  // Apelul unui algoritm din bibliotecă: argumentele se numără la apelant ca partea dreaptă a unei
+  // atribuiri (aritmetica unui argument cunoscut fără date și întreg, ca k + 1, nu e flop), apoi
+  // algoritmul apelat se numără pe formele lor, iar ieșirile lui ajung în ținte.
   private apelAlgoritm(tinte: string[], nume: string, args: Expr[]): void {
     const alg = algoritm(nume)
     if (!alg) throw new EroareNumarare('algoritmNecunoscut', nume)
-    const vals = args.map((x) => this.ev(x))
+    const vals = args.map((x) => {
+      const inainte = this.acum()
+      const v = this.ev(x)
+      if (cunoscut(v) && Number.isInteger(v.v)) this.sterge(inainte)
+      return v
+    })
     const intrari: Forme = {}
     alg.intrari.forEach((i, k) => {
       const v = vals[k]
