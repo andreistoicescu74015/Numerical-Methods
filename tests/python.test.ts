@@ -56,6 +56,12 @@ const PROPRII: { nume: string; sursa: string; intrari: Intrari; iesiri?: string[
     iesiri: ['x'],
   },
   {
+    // SQR intoarce x si r; cu o singura tinta se ia prima iesire, ca in interpretor
+    nume: 'apel_cu_o_tinta',
+    sursa: 'x0 ← SQR(A, b)\nc ← b\nc_1 ← c_1 + 1\nx ← SQR(A, c)\nh ← A(1, :) x - A(1, :) x0',
+    intrari: { A: [[1, 0], [0, 1], [1, 1], [1, -1]], b: [1, 3, 3, -1] },
+  },
+  {
     nume: 'eliminare_pe_linii',
     sursa: `pentru k = 1 : n-1
     pentru i = k+1 : n

@@ -869,7 +869,10 @@ class Emitator {
             this.scalarLaInceput.add(t)
           }
         })
-        this.linie(nivel, `${s.tinte.map((t) => this.nume(t)).join(', ')} = ${functiePython(alg.id)}(${s.args.map((a) => this.expr(a)).join(', ')})`)
+        // functia apelata intoarce toate iesirile algoritmului; cu mai putine tinte se iau primele,
+        // ca in interpretor
+        const primele = s.tinte.length < cod.iesiri.length ? (s.tinte.length === 1 ? '[0]' : `[:${s.tinte.length}]`) : ''
+        this.linie(nivel, `${s.tinte.map((t) => this.nume(t)).join(', ')} = ${functiePython(alg.id)}(${s.args.map((a) => this.expr(a)).join(', ')})${primele}`)
         // o iesire intoarsa ca pozitii de la 0 pe care programul nu o tine ca pozitii (o scrie apoi
         // cu valori) trece la valorile din pseudocod
         s.tinte.forEach((t, k) => {
