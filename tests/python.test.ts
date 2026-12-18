@@ -424,6 +424,14 @@ describe('codul Python emis din pseudocod', () => {
     expect(r.cod).toContain('        y[i] = 2 * x[i]')
   })
 
+  it('fiecare literă grecească mică are un nume ASCII al ei: ξ devine xi', () => {
+    const litere = [...'αβγδεζηθικλμνξοπρστυφχψω']
+    const r = emitePython(parseaza(litere.map((l, k) => `${l} ← ${k + 1} c`).join('\n')), { nume: 'grecesti', intrari: [{ nume: 'c', tip: 'scalar' }] })
+    expect(r.cod).toMatch(/^[ -~\n]*$/)
+    expect(r.cod).toContain('    xi = 14 * c\n')
+    expect(new Set(r.iesiriPython).size).toBe(litere.length)
+  })
+
   it('codul generat dă aceleași numere ca interpretorul și ca oracolul (cere Python cu NumPy)', () => {
     const python = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' })
     if (python.error || python.status !== 0) {
