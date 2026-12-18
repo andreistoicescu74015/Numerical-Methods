@@ -350,8 +350,16 @@ class Numarator {
         return e.fel === 'argmax' || e.fel === 'argmin' ? NUMAR(de, true) : SCALAR
       }
       case 'cmp': {
-        const a = this.ev(e.a)
-        const b = this.ev(e.b)
+        // ca la interpretor, fiecare parte se judecă singură: aritmetica unei părți cunoscute
+        // fără date (k + 1 în p_k = k + 1) nu e flop
+        const parte = (x: Expr): Val => {
+          const inainte = this.acum()
+          const v = this.ev(x)
+          if (cunoscut(v)) this.sterge(inainte)
+          return v
+        }
+        const a = parte(e.a)
+        const b = parte(e.b)
         if (!cunoscut(a) || !cunoscut(b) || a.nesigur || b.nesigur) return SCALAR
         const x = a.v
         const y = b.v
@@ -547,13 +555,10 @@ class Numarator {
     }
   }
 
-  // O condiție între numere cunoscute se știe; una pe date, nu. Ca la interpretor, flopii unei
-  // comparații fără date nu se numără.
+  // O condiție între numere cunoscute se știe; una pe date, nu.
   private conditie(e: Expr): { cunoscut: boolean; adevarat?: boolean } {
-    const inainte = this.acum()
     const v = this.ev(e)
     if (!cunoscut(v)) return { cunoscut: false }
-    this.sterge(inainte)
     return { cunoscut: true, adevarat: v.v !== 0 }
   }
 

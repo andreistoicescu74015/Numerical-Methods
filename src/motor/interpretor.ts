@@ -494,10 +494,7 @@ class Interpretor implements InfoLatex {
     if (e.tip !== 'cmp') throw this.eroare(mesaj('conditieComparatie'))
     this.citite = []
     this.uita()
-    const flopiInainte = this.flopi
     const v = this.ev(e)
-    // ca la atribuiri, o comparatie intre indici sau contoare (k + 1 < n) nu numara flopi
-    if (!this.atingeDate(e)) this.flopi = flopiInainte
     const adevarat = v.tip === 'scalar' && v.v !== 0
     const inceput = `${latex(e, this, 'simbolic')}: \\; ${latex(e, this, 'numeric')} \\;\\Rightarrow\\;`
     const extra: Partial<Pas> = { formula: `${inceput} \\text{${mesaj(adevarat ? 'adevarat' : 'fals')}}`, intrebare: `${inceput} \\;?`, adevarat }
@@ -955,8 +952,16 @@ class Interpretor implements InfoLatex {
         return scalar(e.fel === 'argmax' || e.fel === 'argmin' ? unde : bun)
       }
       case 'cmp': {
-        const a = this.scalarDin(this.ev(e.a), mesaj('comparatia'))
-        const b = this.scalarDin(this.ev(e.b), mesaj('comparatia'))
+        // Fiecare parte se judeca singura: aritmetica unei parti care nu atinge date (k + 1 in
+        // p_k = k + 1 sau in k + 1 < n) este pe indici si contoare si nu numara flopi.
+        const parte = (x: Expr): number => {
+          const flopi = this.flopi
+          const v = this.scalarDin(this.ev(x), mesaj('comparatia'))
+          if (!this.atingeDate(x)) this.flopi = flopi
+          return v
+        }
+        const a = parte(e.a)
+        const b = parte(e.b)
         const r =
           e.op === '<' ? a < b : e.op === '>' ? a > b : e.op === '≤' ? a <= b : e.op === '≥' ? a >= b : e.op === '=' ? a === b : a !== b
         return scalar(r ? 1 : 0)

@@ -193,6 +193,23 @@ cât timp e > tol
     expect(numara(parseaza(algoritm('G')!.sursa), formeDin(exemplu('G')), 0).limite).toBe(0)
   })
 
+  it('într-o comparație fiecare parte se judecă singură: k + 1 nu e flop nici lângă un element de tablou', () => {
+    const acelasi = (sursa: string, intrari: Intrari, flopi: number) => {
+      const rez = urma(parseaza(sursa), intrari)
+      expect(rez.final, sursa).toBe('gata')
+      expect(rez.flopi, sursa).toBe(flopi)
+      expect(numara(parseaza(sursa), formeDin(intrari), nrIteratii(rez)).flopi, sursa).toBe(flopi)
+    }
+    // p_k = k + 1 nu costă nimic: rămân cele n − 1 adunări s + x_k
+    acelasi('s ← 0\npentru k = 1 : n-1\n    dacă p_k = k+1 atunci\n        s ← s + x_k', { x: [1, 2, 3, 4], p: [2, 3, 4] }, 3)
+    // partea care citește date își numără operația: x_k + 1 da, k + 1 nu
+    acelasi('s ← 0\npentru k = 1 : n\n    dacă x_k + 1 > k + 1 atunci\n        s ← s + x_k', { x: [2, 3, 4] }, 6)
+    // la fel în condiția unei bucle „cât timp”: două iterații a câte două împărțiri
+    acelasi('k ← 0\ncât timp x_1 > k + 1\n    x ← x / 2\n    k ← k + 1', { x: [8, 4] }, 4)
+    // poziția dată de argmax nu e o dată: i ≠ n − 1 nu costă nimic
+    acelasi('i ← argmax_{j=1:n} |x_j|\ndacă i ≠ n - 1 atunci\n    t ← x_i / 2', { x: [5, 1, 2] }, 1)
+  })
+
   it('aritmetica pe indici nu e flop: s ← min(m − 1, n), k ← k + 1', () => {
     const p = parseaza(`s ← min(m-1, n)
 k ← 0
