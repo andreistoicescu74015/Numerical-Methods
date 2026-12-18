@@ -2,18 +2,12 @@
 // nou, iar schimbarea relativa a lui x se compara cu marginea κ(A) ‖Δb‖/‖b‖ din teorema de pe
 // slide-ul "Conditionarea sistemelor liniare". Se lucreaza cu norma ∞, pe care cartea cursului o
 // alege pentru κ fiindca se calculeaza usor; marginea cu Δb singur decurge din definitia normei.
-import type { Algoritm } from './motor/biblioteca'
+import type { Algoritm } from './biblioteca/tipuri'
 import { urma, type Intrari } from './motor/interpretor'
 import { rezolva } from './motor/numeric'
 import { parseaza } from './motor/parser'
 
 type M = number[][]
-
-// matricea sistemului, pentru fiecare algoritm care rezolva Ax = b direct
-const MATRICEA: Record<string, string> = { LTRIS: 'L', UTRIS: 'U', UTRISb: 'U', S_GPP: 'A', S_G: 'A' }
-
-export const areConditionare = (id: string): boolean => id in MATRICEA
-export const matriceaSistemului = (id: string): string => MATRICEA[id]
 
 // ‖A‖∞: cea mai mare suma a modulelor pe o linie
 export const normaInf = (A: M): number => Math.max(...A.map((l) => l.reduce((s, x) => s + Math.abs(x), 0)))
@@ -57,19 +51,21 @@ export function experiment(alg: Algoritm, intrari: Intrari, eps: number): Experi
   }
 }
 
-// Partea matricei pe care o citeste algoritmul: triunghiul la LTRIS si UTRIS, banda la UTRISb.
+// Partea matricei pe care o citeste algoritmul (campul `conditionare.citit` al inregistrarii): un
+// triunghi la substitutii, banda de deasupra diagonalei la varianta banda, cu latimea din intrarea q.
 // Sistemul rezolvat este cel cu aceasta matrice, chiar daca in intrare s-a scris altceva.
-function citita(id: string, A: M, intrari: Intrari): M {
+function citita(parte: NonNullable<Algoritm['conditionare']>['citit'], A: M, intrari: Intrari): M {
   const q = typeof intrari.q === 'number' ? intrari.q : A.length
-  const citeste = (i: number, j: number) => (id === 'LTRIS' ? j <= i : id === 'UTRIS' ? j >= i : id === 'UTRISb' ? j >= i && j - i <= q : true)
+  const citeste = (i: number, j: number) => (parte === 'inferior' ? j <= i : parte === 'superior' ? j >= i : parte === 'bandaSuperioara' ? j >= i && j - i <= q : true)
   return A.map((l, i) => l.map((x, j) => (citeste(i, j) ? x : 0)))
 }
 
 function calculeaza(alg: Algoritm, intrari: Intrari, eps: number): Experiment | null {
-  const scris = intrari[MATRICEA[alg.id]]
+  if (!alg.conditionare) return null
+  const scris = intrari[alg.conditionare.matrice]
   const b = intrari.b
   if (!Array.isArray(scris) || !Array.isArray(scris[0]) || !Array.isArray(b) || scris.length !== scris[0].length || b.length !== scris.length) return null
-  const A = citita(alg.id, scris as M, intrari)
+  const A = citita(alg.conditionare.citit, scris as M, intrari)
   const bv = b as number[]
   const inv = inversa(A)
   if (!inv) return null
@@ -101,12 +97,12 @@ function calculeaza(alg: Algoritm, intrari: Intrari, eps: number): Experiment | 
 // determinantul mic; T superior triunghiulara cu 1 pe diagonala si -1 deasupra, cu κ∞ = n 2ⁿ⁻¹;
 // matricea Hilbert H₃, cu κ∞ ≈ 748. b = A s, unde s are semnele liniei lui A cu cea mai mare suma de
 // module: solutia este x = s si ‖b‖∞ = ‖A‖∞ ‖x‖∞, deci schimbarea lui x poate atinge marginea.
+// Pe ce algoritmi se poate rula fiecare (T e superior triunghiulara, H₃ nu e triunghiulara) spune
+// inregistrarea algoritmului, in `conditionare.exemple`.
 export interface ExempluCarte {
   id: 'D' | 'T' | 'H3'
   A: M
   b: number[]
-  // algoritmii pe care se poate rula: T e superior triunghiulara, H₃ nu e triunghiulara
-  pentru: string[]
 }
 
 function termenLiber(A: M): number[] {
@@ -120,8 +116,8 @@ export function exempleCarte(): ExempluCarte[] {
   const T = Array.from({ length: 5 }, (_, i) => Array.from({ length: 5 }, (_, j) => (i === j ? 1 : j > i ? -1 : 0)))
   const H3 = Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) => 1 / (i + j + 1)))
   return [
-    { id: 'D', A: D, b: termenLiber(D), pentru: ['LTRIS', 'UTRIS', 'UTRISb', 'S_GPP', 'S_G'] },
-    { id: 'T', A: T, b: termenLiber(T), pentru: ['UTRIS', 'S_GPP', 'S_G'] },
-    { id: 'H3', A: H3, b: termenLiber(H3), pentru: ['S_GPP', 'S_G'] },
+    { id: 'D', A: D, b: termenLiber(D) },
+    { id: 'T', A: T, b: termenLiber(T) },
+    { id: 'H3', A: H3, b: termenLiber(H3) },
   ]
 }

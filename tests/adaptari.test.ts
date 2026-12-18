@@ -2,7 +2,7 @@
 // (atinge zerourile si face mai multi flopi), iar o solutie gresita este prinsa.
 import { describe, expect, it } from 'vitest'
 import { ADAPTARI, verificaAdaptare } from '../src/adaptari'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { proprietati } from '../src/natura'
 
 describe('exercițiile de adaptare la structură', () => {

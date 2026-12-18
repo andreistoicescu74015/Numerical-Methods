@@ -2,7 +2,7 @@
 // indentare; numerotarea pasilor din slide-uri ("1. Pentru k = ...") se ignora.
 // Cuvintele cheie merg in romana (cu sau fara diacritice) si in engleza.
 import { EroareSintaxa, type Expr, type Instr, type Interval, type Program, type Tinta } from './ast'
-import { BIBLIOTECA } from './biblioteca'
+import { BIBLIOTECA } from '../biblioteca'
 import { lexeaza, type Tok } from './lexer'
 import { mesaj } from './mesaje'
 

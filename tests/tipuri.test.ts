@@ -3,7 +3,7 @@
 // trag dupa ele vectorii legati de matrice.
 import { describe, expect, it } from 'vitest'
 import { aleatoare, forma, valoareDinText, type Definitie } from '../src/intrari'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { STRUCTURI, cerePatrata, genereaza, proprietati, type Structura } from '../src/natura'
 import { generator } from './ajutor'
 

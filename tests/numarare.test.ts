@@ -3,7 +3,7 @@
 // ramurile „dacă”; buclele „cât timp” se numără cu iterațiile date.
 import { describe, expect, it } from 'vitest'
 import { nrIteratii } from '../src/comparatie'
-import { BIBLIOTECA, algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Intrari } from '../src/motor/interpretor'
 import { urma } from '../src/motor/interpretor'
 import { formeDin, numara } from '../src/motor/numarare'
@@ -71,7 +71,7 @@ describe('numărătoarea fără calcul', () => {
   it('spune ce a presupus: bucle „cât timp” la metodele iterative, nicio ramură aleasă după cost în bibliotecă', () => {
     for (const a of BIBLIOTECA) {
       const { n } = amandoua(a.id, exemplu(a.id))
-      expect(n.catTimp, a.id).toBe(a.grup === 'iterative' || a.grup === 'proprii')
+      expect(n.catTimp, a.id).toBe(a.fel === 'iterativ')
       expect(n.ramuraAleasa, a.id).toBe(false)
       expect(n.oprit, a.id).toBe(false)
       expect(n.indiceDinDate, a.id).toBe(false)

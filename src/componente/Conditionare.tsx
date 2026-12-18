@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { exempleCarte, experiment, matriceaSistemului, type ExempluCarte } from '../conditionare'
+import type { Algoritm } from '../biblioteca'
+import { exempleCarte, experiment, type ExempluCarte } from '../conditionare'
 import type { CheieText } from '../i18n'
-import type { Algoritm } from '../motor/biblioteca'
 import type { Intrari } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
 import { fmtValoare } from './Verificare'
@@ -26,9 +26,9 @@ export function Conditionare({ alg, intrari, onExemplu, deschis }: Props) {
   if (!deschis) return null
   // cu b = 0, x = 0: schimbarea relativa a lui x nu se poate calcula
   const faraX = !!e && !Number.isFinite(e.schimbare)
-  const exemple = exempleCarte().filter((x) => x.pentru.includes(alg.id))
+  const exemple = exempleCarte().filter((x) => alg.conditionare?.exemple.includes(x.id))
   // numele matricei sistemului: A la rezolvari, L sau U la substitutii
-  const numeMatrice = matriceaSistemului(alg.id) ?? 'A'
+  const numeMatrice = alg.conditionare?.matrice ?? 'A'
   const rand = (cheie: CheieText, v: number) => (
     <tr>
       <td>{t(cheie, numeMatrice)}</td>

@@ -5,7 +5,7 @@
 // indexare.
 import type { Expr, Instr, Program, Tinta } from './ast'
 import { MAX_DESFASURAT, ROL, colorat, contine, fmt, fmtCifre, latex, numeLatex, valoareLatex, type InfoLatex } from './latex'
-import { algoritm } from './biblioteca'
+import { algoritm } from '../biblioteca'
 import { mesaj, numeFunctie } from './mesaje'
 import { norm, parseaza } from './parser'
 import {

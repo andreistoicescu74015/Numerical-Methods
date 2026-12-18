@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import { PERECHI, numeScurt } from '../comparatie'
 import type { CheieText } from '../i18n'
 import type { Program } from '../motor/ast'
-import { GRUPURI_ALGORITMI, BIBLIOTECA, type Algoritm } from '../motor/biblioteca'
+import { GRUPURI_ALGORITMI, BIBLIOTECA, type Algoritm } from '../biblioteca'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { formeDin, numara, type CheieEroareNumarare } from '../motor/numarare'
 import { usePreferinte } from '../preferinte'
@@ -113,7 +112,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const cost = useMemo(() => (scalat ? costLaScara(program, scalat, iter, { forme: formeReale, iter: masurate }) : null), [scalat, program, iter, formeReale, masurate])
 
   // seriile de comparat: perechile din curs ale algoritmului, pana la alegerea utilizatorului
-  const implicite = useMemo(() => (alg ? (PERECHI[alg.id] ?? []).slice(0, 3) : []), [alg])
+  const implicite = useMemo(() => (alg?.perechi ?? []).slice(0, 3), [alg])
   const ids = useMemo(() => (alese ?? implicite).filter((x, k, toate) => x !== alg?.id && toate.indexOf(x) === k), [alese, implicite, alg])
   const serii = useMemo((): Serie[] => {
     if (!cost || areEroare(cost) || !cost.flopi) return []
@@ -174,7 +173,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
       ? `\\begin{aligned} N(n) &= \\mathit{iter} \\cdot \\left( ${latexPolinom(cost.peIteratie.polinom)} \\right)${cost.fix.polinom.length ? ` \\\\ &\\quad + ${latexPolinom(cost.fix.polinom)}` : ''} \\end{aligned}`
       : `N(n) = ${latexPolinom(ajustare.polinom)}`
 
-  const numeSerie = (s: Serie): string => (s.id === CURENT ? (alg ? numeScurt(alg, limba) : t('propriu')) : s.titlu[limba].split(', ')[0])
+  const numeSerie = (s: Serie): string => (s.id === CURENT ? (alg ? alg.nume[limba] : t('propriu')) : (s.nume?.[limba] ?? s.titlu[limba].split(', ')[0]))
   const eticheta = (s: Serie): string => {
     const nume = numeSerie(s)
     if (nume.length <= ETICHETA_MAX) return nume

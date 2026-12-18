@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { variabilePeLinie } from '../src/motor/analiza'
-import { BIBLIOTECA, algoritm, type Algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { CADRU, stareLa, urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { valoareDinText, virgulaZecimala } from '../src/intrari'

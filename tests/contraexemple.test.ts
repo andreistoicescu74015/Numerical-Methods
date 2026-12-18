@@ -1,21 +1,20 @@
 // Contraexemplele din curs: fiecare se termina cum spune, are toate intrarile algoritmului, iar
 // numerele din explicatii (raze spectrale, pivoti, pasi care nu schimba x) ies din calcul.
 import { describe, expect, it } from 'vitest'
-import { CONTRAEXEMPLE } from '../src/contraexemple'
-import { algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { matriceIteratie, proprietati, razaSpectrala } from '../src/natura'
 
 const ruleaza = (id: string, valori: Intrari) => urma(parseaza(algoritm(id)!.sursa), valori, { instantanee: 'toate' })
-const caz = (id: string, k = 0) => CONTRAEXEMPLE[id][k]
+const caz = (id: string, k = 0) => algoritm(id)!.contraexemple![k]
 
 describe('contraexemplele din curs', () => {
   it('fiecare are exact intrările algoritmului și se termină cum spune', () => {
-    for (const [id, lista] of Object.entries(CONTRAEXEMPLE)) {
-      const alg = algoritm(id)!
-      expect(alg, id).toBeDefined()
-      for (const c of lista) {
+    for (const alg of BIBLIOTECA) {
+      const id = alg.id
+      expect(algoritm(id), id).toBe(alg)
+      for (const c of alg.contraexemple ?? []) {
         expect(Object.keys(c.valori).sort(), `${id}: ${c.titlu.ro}`).toEqual(alg.intrari.map((i) => i.nume).sort())
         expect(ruleaza(id, c.valori).final, `${id}: ${c.titlu.ro}`).toBe(c.final)
       }

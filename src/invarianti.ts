@@ -2,6 +2,7 @@
 // folosesc demonstratiile din curs (A_k superior triunghiulara in primele k-1 coloane, coloanele
 // lui L calculate din A = LLᵀ, ecuatiile deja rezolvate). Se verifica numeric, reconstruind din
 // valorile din grila ce spune cursul si masurand abaterea.
+import type { Algoritm } from './biblioteca/tipuri'
 import type { Instr, Program } from './motor/ast'
 import { stareLa, type Intrari, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
@@ -10,25 +11,8 @@ import type { Tablou } from './motor/valori'
 type Text = Record<Limba, string>
 type M = number[][]
 
-type Fel = 'eliminare' | 'eliminarePP' | 'crout' | 'cholesky' | 'qr' | 'inainte' | 'inapoi'
-
-const FEL: Record<string, Fel> = {
-  G: 'eliminare',
-  S_G: 'eliminare',
-  Gb: 'eliminare',
-  GPP: 'eliminarePP',
-  S_GPP: 'eliminarePP',
-  GPPb: 'eliminarePP',
-  LU: 'crout',
-  CHOL: 'cholesky',
-  QR: 'qr',
-  SQR: 'qr',
-  LTRIS: 'inainte',
-  UTRIS: 'inapoi',
-  UTRISb: 'inapoi',
-}
-
-export const areInvariant = (id: string): boolean => id in FEL
+// felul invariantului, ales de inregistrarea algoritmului (campul `invariant`)
+export type FelInvariant = 'eliminare' | 'eliminarePP' | 'crout' | 'cholesky' | 'qr' | 'inainte' | 'inapoi'
 
 // produsul primilor c factori, de la ultimul la primul: "M_3 ⋯ M_1", "M_2 M_1", "M_1", nimic pentru c = 0
 const produs = (factor: (j: number) => string, c: number): string => (c === 0 ? '' : c === 1 ? `${factor(1)}\\, ` : c === 2 ? `${factor(2)} ${factor(1)}\\, ` : `${factor(c)} \\cdots ${factor(1)}\\, `)
@@ -36,7 +20,7 @@ const produs = (factor: (j: number) => string, c: number): string => (c === 0 ? 
 // Enuntul, ca formula si ca text; {0} este numarul de pasi completi, {1} cel urmator
 // `unu`: textul dupa un singur pas, la singular ("prima coloana", nu "primele 1 coloane")
 // `final`: enuntul dupa toti pasii, cand proprietatea partiala a devenit identitatea intreaga
-const ENUNT: Record<Fel, { tex: (c: number) => string; text: Text; unu: Text; curs: Text; final?: { tex: string; text: Text } }> = {
+const ENUNT: Record<FelInvariant, { tex: (c: number) => string; text: Text; unu: Text; curs: Text; final?: { tex: string; text: Text } }> = {
   eliminare: {
     tex: (c) => `A_{${c + 1}} = ${produs((j) => `M_{${j}}`, c)}A`,
     text: {
@@ -301,20 +285,19 @@ function substitutie(T: M, b: number[], x: number[], c: number, inainte: boolean
   return ab / sc
 }
 
-// Invariantul algoritmului `id` la ultima limita dintre pasi de dinainte de pasul `k` (inclusiv).
+// Invariantul algoritmului `alg` la ultima limita dintre pasi de dinainte de pasul `k` (inclusiv).
 // Pe un pseudocod modificat (alte capete de bucla) sau pe intrari de alta forma, reconstructia poate
 // iesi din tablouri: atunci nu se arata nimic, in loc sa se opreasca aplicatia.
-export function invariant(id: string, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
+export function invariant(alg: Pick<Algoritm, 'invariant'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
   try {
-    const inv = calculeaza(id, program, rez, intrari, k)
+    const inv = calculeaza(alg.invariant, program, rez, intrari, k)
     return inv && Number.isFinite(inv.abatere) ? inv : null
   } catch {
     return null
   }
 }
 
-function calculeaza(id: string, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
-  const fel = FEL[id]
+function calculeaza(fel: FelInvariant | undefined, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
   if (!fel) return null
   const toate = limite(program, rez)
   const lim = [...toate].reverse().find((l) => l.pas <= k)

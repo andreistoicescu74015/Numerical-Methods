@@ -1,72 +1,35 @@
 // Natura intrarilor: valorile generate de "aleator" au proprietatea ceruta de algoritm, algoritmul
-// se termina pe ele si identitatile lui se verifica; valorile care nu o au sunt semnalate.
+// se termina pe ele si identitatile lui se verifica; valorile care nu o au sunt semnalate. Bucla pe
+// intrari aleatoare este bateria din src/teste.ts, cu formele din inregistrarea fiecarui algoritm.
 import { describe, expect, it } from 'vitest'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
-import { BIBLIOTECA, algoritm, type Algoritm } from '../src/motor/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { PRAG, verifica } from '../src/motor/verificare'
 import { genereaza, incalca, rang, type Natura, type Valoare } from '../src/natura'
+import { RUNDE, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
 import { generator } from './ajutor'
-
-type Forme = Record<string, [number, number]>
-
-// toate matricele n x n, toti vectorii de lungime n
-const patrat = (alg: Algoritm, n: number): Forme => Object.fromEntries(alg.intrari.filter((i) => i.tip !== 'scalar').map((i) => [i.nume, i.tip === 'matrice' ? [n, n] : [n, 1]]))
-
-const FORME: Record<string, (alg: Algoritm) => Forme[]> = {
-  matvec: () => [{ A: [4, 3], x: [3, 1] }, { A: [2, 5], x: [5, 1] }, { A: [1, 1], x: [1, 1] }],
-  matmul: () => [{ A: [3, 2], B: [2, 3] }, { A: [2, 4], B: [4, 1] }],
-  KACZMARZ: () => [{ A: [2, 2], b: [2, 1], x: [2, 1] }, { A: [3, 3], b: [3, 1], x: [3, 1] }, { A: [4, 2], b: [4, 1], x: [2, 1] }, { A: [2, 3], b: [2, 1], x: [3, 1] }],
-  RFG: () => [{ x: [3, 1] }, { x: [5, 1] }, { x: [2, 1] }],
-  QR: () => [{ A: [3, 2] }, { A: [4, 4] }, { A: [2, 4] }, { A: [5, 3] }],
-  SQR: () => [{ A: [3, 2], b: [3, 1] }, { A: [5, 3], b: [5, 1] }, { A: [4, 1], b: [4, 1] }],
-}
-const formeAle = (alg: Algoritm): Forme[] => FORME[alg.id]?.(alg) ?? [2, 3, 4, 5].map((n) => patrat(alg, n))
-
-// definitii cu formele date si zerouri in loc de valori
-function goale(alg: Algoritm, forme: Forme): Definitie[] {
-  return alg.intrari.map((i) => {
-    const [m, n] = forme[i.nume] ?? [1, 1]
-    const text = i.tip === 'scalar' ? '0' : i.tip === 'vector' ? Array(m).fill(0).join(' ') : Array.from({ length: m }, () => Array(n).fill(0).join(' ')).join('\n')
-    return { nume: i.nume, tip: i.tip, text }
-  })
-}
-
-// "aleator" apasat pe rand la fiecare intrare, in ordinea din biblioteca
-function toateAleatoare(alg: Algoritm, forme: Forme, rnd: () => number): Definitie[] {
-  let defs = goale(alg, forme)
-  alg.intrari.forEach((_, k) => {
-    defs = aleatoare(defs, k, alg.intrari, rnd)
-  })
-  return defs
-}
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
   for (const alg of BIBLIOTECA) {
     it(`${alg.id}: natura e respectată, algoritmul se termină și identitățile lui se verifică`, () => {
-      const rnd = generator(2026)
-      const program = parseaza(alg.sursa)
-      for (const forme of formeAle(alg)) {
-        for (let runda = 0; runda < 40; runda++) {
-          const defs = toateAleatoare(alg, forme, rnd)
-          const unde = `${alg.id} ${JSON.stringify(defs.map((d) => d.text))}`
-          defs.forEach((d, k) => {
-            expect(abatere(defs, k, alg.intrari), unde).toBeNull()
-            // dimensiunile cerute se pastreaza
-            if (forme[d.nume]) expect(forma(d), unde).toEqual(forme[d.nume])
-          })
-          const intrari = intrariDinDefinitii(defs)
-          // aceeasi limita de pasi ca in aplicatie
-          const rez = urma(program, intrari)
-          // la MPI, un μ care ajunge exact pe o valoare proprie face sistemul singular; algoritmul o spune si se opreste
-          if (alg.id === 'MPI' && rez.final === 'stop') continue
-          expect(rez.final, `${unde}: ${rez.eroare ?? rez.pasi.at(-1)?.mesaj ?? ''}`).toBe('gata')
-          for (const v of verifica(alg.id, intrari, rez.stare, rez.scalari)) {
-            if (v.fel === 'reziduu') expect(v.valoare, `${unde}: ${v.text.ro}`).toBeLessThanOrEqual(v.prag ?? PRAG)
-          }
-        }
+      // "aleator" pe fiecare intrare, de 40 de ori pe fiecare forma, cu samanta 2026
+      const r = testeaza(alg, { parti: ['natura'] })
+      const randuri = (fel: FelRand) => r.randuri.filter((x) => x.fel === fel)
+      // natura e respectata si dimensiunile cerute se pastreaza, pe toate cazurile
+      for (const x of [...randuri('natura'), ...randuri('forma')]) {
+        expect(x.cazuri, x.text.ro).toBe(RUNDE * formeDeTest(alg).length)
+        expect(x.picate, `${x.text.ro}: ${x.primul}`).toBe(0)
       }
+      // rularea se termina; la un algoritm cu `stopAdmis` (MPI) se poate si opri cu mesajul lui
+      for (const x of randuri('terminare')) expect(x.picate, `${x.text.ro}: ${x.primul}`).toBe(0)
+      // fiecare reziduu din verificarile algoritmului este sub pragul lui, pe fiecare rulare terminata
+      for (const x of randuri('reziduu')) {
+        expect(x.picate, `${x.text.ro}: ${x.primul}`).toBe(0)
+        expect(x.valoare, x.text.ro).toBeLessThanOrEqual(x.prag as number)
+      }
+      // verdictul bateriei este acelasi, cu tot cu formulele de cost exacte
+      expect(r.randuri.filter((x) => !x.trece).map((x) => `${x.text.ro}: ${x.primul}`), alg.id).toEqual([])
     })
   }
 

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { verificaAdaptare, type Adaptare } from '../adaptari'
-import { algoritm } from '../motor/biblioteca'
+import { algoritm } from '../biblioteca'
 import type { Intrari } from '../motor/interpretor'
 import { inEngleza } from '../motor/traducere'
 import { usePreferinte } from '../preferinte'
@@ -19,7 +19,7 @@ export function ExercitiuAdaptare({ ex, sursaRulata, intrariRulate, onSolutie }:
   const { t, limba } = usePreferinte()
   // limba intra in dependente: mesajul unei erori de rulare vine din motor, in limba curenta
   const v = useMemo(() => (sursaRulata ? verificaAdaptare(ex, sursaRulata, intrariRulate) : null), [ex, sursaRulata, intrariRulate, limba])
-  const pornire = algoritm(ex.pornire)!.titlu[limba].split(', ')[0]
+  const pornire = algoritm(ex.pornire)!.nume[limba]
   const solutie = limba === 'en' ? inEngleza(ex.solutie) : ex.solutie
   const stare = (ok: boolean) => (ok ? 'ok' : 'rau')
   // starea se spune si in cuvinte, nu doar prin culoare

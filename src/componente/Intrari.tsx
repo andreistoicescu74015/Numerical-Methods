@@ -1,6 +1,6 @@
 import type { CheieText } from '../i18n'
 import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, forma, valoareDinText, type Definitie, type TipIntrare } from '../intrari'
-import type { Intrare } from '../motor/biblioteca'
+import type { Intrare } from '../biblioteca'
 import { STRUCTURI, cerePatrata, esteMatrice, proprietati, type Aleator, type Structura } from '../natura'
 import { usePreferinte } from '../preferinte'
 

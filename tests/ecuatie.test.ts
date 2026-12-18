@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { ecuatia, linieEcuatie } from '../src/ecuatie'
 import { variabilePeLinie } from '../src/motor/analiza'
-import { BIBLIOTECA, algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { matriceDin, vectorDin } from '../src/motor/valori'
@@ -60,7 +60,7 @@ describe('ecuația i a sistemului', () => {
 
   it('fiecare algoritm cu sistem are matricea, necunoscuta și termenul liber în starea finală a exemplului, iar variabila de linie este o variabilă de buclă', () => {
     const cu = BIBLIOTECA.filter((a) => a.ecuatie)
-    expect(cu.map((a) => a.id)).toEqual(['LTRIS', 'UTRIS', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'MPI', 'S_G', 'UTRISb'])
+    expect(cu.map((a) => a.id)).toEqual(['LTRIS', 'UTRIS', 'S_G', 'S_GPP', 'UTRISb', 'JACOBI', 'GS', 'KACZMARZ', 'MPI'])
     for (const a of cu) {
       const program = parseaza(a.sursa)
       const rez = urma(program, exemplu(a.id))

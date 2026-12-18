@@ -1,6 +1,6 @@
 // Intrarile se editeaza ca text: o linie pe rand, numerele despartite prin spatii sau virgule.
 // O definitie are nume, tip si textul cu valorile; biblioteca da definitiile de pornire.
-import type { Algoritm, Intrare } from './motor/biblioteca'
+import type { Algoritm, Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
 import { mesaj } from './motor/mesaje'
 import type { CheieText } from './i18n'

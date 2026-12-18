@@ -1,88 +1,71 @@
 // Estimatorul de complexitate: formula de cost din biblioteca (termenul dominant din curs),
 // evaluata pentru intrarile date, fata de flopii numarati de interpretor. Trei verificari:
 // formulele exacte coincid cu numaratoarea, estimarea se apropie de ea cand n creste, iar ordinul
-// masurat prin dublarea lui n este cel din formula (n, n² sau n³).
+// masurat prin dublarea lui n este cel din formula (n, n² sau n³). Intrarile de marime n si ordinul
+// sunt in inregistrarea fiecarui algoritm (campul `teste.cost`), iar masuratorile le face bateria din
+// src/teste.ts.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm, marimiDin } from '../src/motor/biblioteca'
-import type { Intrari } from '../src/motor/interpretor'
-import { aleatoare, banda, cuSpectru, dominanta, generator, inferioara, peVector, pozitivDefinita, ruleaza, superioara, vector } from './ajutor'
+import { BIBLIOTECA, algoritm, marimiDin } from '../src/biblioteca'
+import { N_EXACT, N_MARE, N_MIC, masoara, testeaza, type Masurat, type RaportTeste } from '../src/teste'
+import { aleatoare, generator, ruleaza } from './ajutor'
 
-// intrari de marime n pentru fiecare algoritm, pe clasa de matrice pe care merge, si ordinul costului
-const CAZURI: Record<string, { intrari: (n: number, rnd: () => number) => Intrari; ordin: number }> = {
-  matvec: { intrari: (n, r) => ({ A: aleatoare(n, n, r), x: vector(n, r) }), ordin: 2 },
-  matmul: { intrari: (n, r) => ({ A: aleatoare(n, n, r), B: aleatoare(n, n, r) }), ordin: 3 },
-  LTRIS: { intrari: (n, r) => ({ L: inferioara(dominanta(n, r), false), b: vector(n, r) }), ordin: 2 },
-  UTRIS: { intrari: (n, r) => ({ U: superioara(dominanta(n, r), false), b: vector(n, r) }), ordin: 2 },
-  G: { intrari: (n, r) => ({ A: dominanta(n, r) }), ordin: 3 },
-  GPP: { intrari: (n, r) => ({ A: aleatoare(n, n, r) }), ordin: 3 },
-  S_GPP: { intrari: (n, r) => ({ A: aleatoare(n, n, r), b: vector(n, r) }), ordin: 3 },
-  S_G: { intrari: (n, r) => ({ A: dominanta(n, r), b: vector(n, r) }), ordin: 3 },
-  // pe o banda de latimi fixe costul creste liniar cu n
-  Gb: { intrari: (n, r) => ({ A: banda(n, 2, 1, r), r: 2, q: 1 }), ordin: 1 },
-  GPPb: { intrari: (n, r) => ({ A: banda(n, 2, 1, r), r: 2, q: 1 }), ordin: 1 },
-  UTRISb: { intrari: (n, r) => ({ U: superioara(banda(n, 0, 2, r), false), b: vector(n, r), q: 2 }), ordin: 1 },
-  LU: { intrari: (n, r) => ({ A: dominanta(n, r) }), ordin: 3 },
-  CHOL: { intrari: (n, r) => ({ A: pozitivDefinita(n, r) }), ordin: 3 },
-  // la metodele iterative ordinul este al unei iteratii
-  JACOBI: { intrari: (n, r) => ({ A: dominanta(n, r), b: vector(n, r), x: Array<number>(n).fill(0), tol: 1e-8, maxiter: 500 }), ordin: 2 },
-  GS: { intrari: (n, r) => ({ A: dominanta(n, r), b: vector(n, r), x: Array<number>(n).fill(0), tol: 1e-8, maxiter: 500 }), ordin: 2 },
-  KACZMARZ: {
-    intrari: (n, r) => {
-      const A = dominanta(n, r)
-      return { A, b: peVector(A, vector(n, r)), x: Array<number>(n).fill(0), tol: 1e-6, maxiter: 500 }
-    },
-    ordin: 2,
-  },
-  RFG: { intrari: (n, r) => ({ x: vector(n, r), k: 1 }), ordin: 1 },
-  QR: { intrari: (n, r) => ({ A: aleatoare(2 * n, n, r) }), ordin: 3 },
-  SQR: { intrari: (n, r) => ({ A: aleatoare(2 * n, n, r), b: vector(2 * n, r) }), ordin: 3 },
-  MP: { intrari: (n, r) => ({ A: cuSpectru([5, 2, ...Array.from({ length: n - 2 }, (_, k) => 1 / (k + 1))], r), y: vector(n, r), tol: 1e-10, maxiter: 500 }), ordin: 2 },
-  // la fiecare iteratie se rezolva un sistem n x n
-  MPI: { intrari: (n, r) => ({ A: cuSpectru([5, 2, ...Array.from({ length: n - 2 }, (_, k) => 1 / (k + 1))], r), y: vector(n, r), tol: 1e-10, maxiter: 500 }), ordin: 3 },
+// partea de cost a bateriei, rulata o singura data pentru fiecare algoritm
+const rapoarte = new Map<string, RaportTeste>()
+function raport(id: string): RaportTeste {
+  let r = rapoarte.get(id)
+  if (!r) rapoarte.set(id, (r = testeaza(algoritm(id)!, { parti: ['cost'] })))
+  return r
 }
 
-function masoara(id: string, n: number) {
-  const intrari = CAZURI[id].intrari(n, generator(n))
-  const rez = ruleaza(id, intrari)
-  expect(rez.final, `${id}, n = ${n}`).toBe('gata')
-  // corpul buclei "cat timp" s-a executat de atatea ori cate evaluari adevarate a avut conditia
-  const iteratii = Math.max(rez.pasi.filter((p) => p.iteratie).length - 1, 0)
-  const estimat = algoritm(id)!.estimare(marimiDin(intrari, iteratii))
-  return { flopi: rez.flopi, estimat, iteratii }
+// o masuratoare a bateriei, pe o rulare terminata
+function terminat(m: Masurat, id: string): Masurat {
+  expect(m.final, `${id}, n = ${m.n}`).toBe('gata')
+  return m
 }
+const dinBaterie = (id: string, n: number) => terminat(raport(id).masurari.find((m) => m.n === n)!, id)
+const masurat = (id: string, n: number) => terminat(masoara(algoritm(id)!, n), id)
 
 describe('estimatorul de complexitate', () => {
   it('fiecare algoritm din bibliotecă are un caz de măsurat', () => {
-    expect(Object.keys(CAZURI).sort()).toEqual(BIBLIOTECA.map((a) => a.id).sort())
+    for (const a of BIBLIOTECA) {
+      expect(typeof a.teste.cost.intrari, a.id).toBe('function')
+      expect(a.teste.cost.ordin, a.id).toBeGreaterThanOrEqual(1)
+    }
   })
 
   it('formulele exacte: 2mn pentru matvec, 2mnl pentru matmul, n² pentru substituții, n(n-1)(4n+1)/6 pentru G', () => {
-    for (const n of [1, 2, 3, 7, 12]) {
-      for (const id of ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'Gb', 'GPPb', 'UTRISb']) {
-        const m = masoara(id, n)
-        expect(m.flopi, `${id}, n = ${n}`).toBe(m.estimat)
+    for (const id of ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'Gb', 'GPPb', 'UTRISb']) expect(algoritm(id)!.teste.cost.exact, id).toBe(true)
+    expect(N_EXACT).toEqual([1, 2, 3, 7, 12])
+    for (const n of N_EXACT) {
+      for (const a of BIBLIOTECA.filter((x) => x.teste.cost.exact)) {
+        const m = dinBaterie(a.id, n)
+        expect(m.flopi, `${a.id}, n = ${n}`).toBe(m.estimat)
       }
-      expect(masoara('G', n).flopi, `G, n = ${n}`).toBe((n * (n - 1) * (4 * n + 1)) / 6)
+      expect(masurat('G', n).flopi, `G, n = ${n}`).toBe((n * (n - 1) * (4 * n + 1)) / 6)
       // pivotarea adauga doar comparatii, care nu sunt flopi
-      expect(masoara('GPP', n).flopi, `GPP, n = ${n}`).toBe(masoara('G', n).flopi)
+      expect(masurat('GPP', n).flopi, `GPP, n = ${n}`).toBe(masurat('G', n).flopi)
     }
     const dreptunghiulara = { A: aleatoare(5, 3, generator(1)), x: [1, 2, 3] }
     expect(ruleaza('matvec', dreptunghiulara).flopi).toBe(2 * 5 * 3)
     expect(ruleaza('matmul', { A: aleatoare(4, 2, generator(2)), B: aleatoare(2, 5, generator(3)) }).flopi).toBe(2 * 4 * 5 * 2)
   })
 
-  for (const id of Object.keys(CAZURI)) {
-    it(`${id}: estimarea se apropie de flopii numărați când n crește, iar ordinul măsurat este ${CAZURI[id].ordin}`, () => {
-      const mic = masoara(id, 12)
-      const mare = masoara(id, 24)
+  for (const alg of BIBLIOTECA) {
+    const { ordin } = alg.teste.cost
+    it(`${alg.id}: estimarea se apropie de flopii numărați când n crește, iar ordinul măsurat este ${ordin}`, () => {
+      expect([N_MIC, N_MARE]).toEqual([12, 24])
+      const mic = dinBaterie(alg.id, N_MIC)
+      const mare = dinBaterie(alg.id, N_MARE)
       const abatere = (x: { flopi: number; estimat: number }) => Math.abs(x.flopi / x.estimat - 1)
       // la n = 24 termenul dominant explica cel putin 88% din cost
-      expect(abatere(mare), `${id}: ${mare.flopi} numărați, ${Math.round(mare.estimat)} estimați`).toBeLessThan(0.12)
+      expect(abatere(mare), `${alg.id}: ${mare.flopi} numărați, ${Math.round(mare.estimat)} estimați`).toBeLessThan(0.12)
       // termenii lasati deoparte au un ordin mai mic: la dublarea lui n, abaterea scade
-      if (abatere(mic) > 0) expect(abatere(mare), id).toBeLessThan(0.7 * abatere(mic))
+      if (abatere(mic) > 0) expect(abatere(mare), alg.id).toBeLessThan(0.7 * abatere(mic))
       const peIteratie = (x: { flopi: number; iteratii: number }) => x.flopi / Math.max(x.iteratii, 1)
-      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), id).toBeGreaterThan(CAZURI[id].ordin - 0.3)
-      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), id).toBeLessThan(CAZURI[id].ordin + 0.3)
+      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), alg.id).toBeGreaterThan(ordin - 0.3)
+      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), alg.id).toBeLessThan(ordin + 0.3)
+      // verdictul bateriei, cu aceleasi praguri, este acelasi
+      expect(raport(alg.id).randuri.filter((x) => !x.trece).map((x) => `${x.text.ro}: ${x.primul}`), alg.id).toEqual([])
     })
   }
 

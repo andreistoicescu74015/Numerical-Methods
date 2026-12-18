@@ -1,6 +1,6 @@
 // Pseudocodul din biblioteca in engleza: aceleasi linii, aceleasi rezultate, fara cuvinte cheie romanesti.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA } from '../src/motor/biblioteca'
+import { BIBLIOTECA } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { inEngleza } from '../src/motor/traducere'

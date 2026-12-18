@@ -11,7 +11,7 @@
 // continuă, cea mai scumpă) și poziția dată de argmax (rămâne prima din interval; când ea ajunge
 // într-o limită de buclă, numărătoarea o spune).
 import type { Expr, Instr, Program, Tinta } from './ast'
-import { algoritm } from './biblioteca'
+import { algoritm } from '../biblioteca'
 import type { Intrari } from './interpretor'
 import { parseaza } from './parser'
 
@@ -90,7 +90,6 @@ const lungime = (v: Val): number => (v.tip === 'matrice' ? v.m * v.n : v.tip ===
 const cunoscut = (v: Val): v is { tip: 'numar'; v: number; nesigur?: boolean } => v.tip === 'numar'
 
 const DIMENSIUNI = new Set(['linii', 'coloane', 'lungime'])
-const ITERATIVE = new Set(['iterative', 'proprii'])
 
 // programele algoritmilor din bibliotecă, parsate o singură dată
 const programe = new Map<string, Program>()
@@ -684,7 +683,7 @@ class Numarator {
       if (!(e instanceof Oprire)) throw e
     }
     this.flop(sub.flopi)
-    if (ITERATIVE.has(alg.grup) || sub.catTimp) {
+    if (alg.fel === 'iterativ' || sub.catTimp) {
       this.apelIterativ = true
       this.catTimp = true
     }

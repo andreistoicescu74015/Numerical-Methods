@@ -258,22 +258,6 @@ export const TEXTE = {
   costNPereche: { ro: 'flopi numărați de {0}, pe aceleași intrări', en: 'flops counted by {0}, on the same inputs' },
   costNPerecheAlta: { ro: 'flopi numărați de {0}, pe o matrice n × n a lui', en: 'flops counted by {0}, on an n × n matrix of its own' },
   costNIndiciuPereche: { ro: '{0}: {1}', en: '{0}: {1}' },
-  costNNotaCHOL: {
-    ro: 'A doua serie: {1} pe aceeași matrice. Cursul (slide-ul "Sisteme simetrice pozitiv definite"): CHOL necesită ≈ n³/3 operații, de două ori mai puține decât eliminarea gaussiană, cu ≈ 2n³/3; raportul din tabel se apropie de 1/2 când n crește.',
-    en: 'The second series: {1} on the same matrix. The course (slide "Sisteme simetrice pozitiv definite"): CHOL takes ≈ n³/3 operations, half as many as Gaussian elimination, with ≈ 2n³/3; the ratio in the table approaches 1/2 as n grows.',
-  },
-  costNNotaQR: {
-    ro: 'A doua serie: {1} pe o matrice n × n a lui, pentru că aici QR cere m > n, iar G o matrice pătrată. Cursul (slide-ul "Triangularizare ortogonala"): QR costă ≈ 2(mn² − n³/3) operații, care pentru m = n se reduc la ≈ 4n³/3, dublul eliminării gaussiene; de aceea în cazul pătrat cursul preferă eliminarea gaussiană. Cu m = n + 1 raportul formulelor este 2 + 3/n, iar cel numărat, din tabel, scade spre el când n crește.',
-    en: 'The second series: {1} on an n × n matrix of its own, because here QR requires m > n and G a square matrix. The course (slide "Triangularizare ortogonala"): QR costs ≈ 2(mn² − n³/3) operations, which for m = n reduce to ≈ 4n³/3, double Gaussian elimination; this is why the course prefers Gaussian elimination in the square case. With m = n + 1 the ratio of the formulas is 2 + 3/n, and the counted one, in the table, decreases towards it as n grows.',
-  },
-  costNNotaBanda: {
-    ro: 'A doua serie: {1} pe aceeași matrice, cu zerourile din afara benzii tratate ca orice element. Cartea cursului (paginile 107-108): dacă r ≪ n sau q ≪ n, numărul de operații al variantei bandă este ≪ 2n³/3. Raportul din tabel este costul numărat al lui {0} împărțit la cel al lui {1}, cu lățimile curente.',
-    en: 'The second series: {1} on the same matrix, with the zeros outside the band treated like any entry. The book of the course (pages 107-108): if r ≪ n or q ≪ n, the number of operations of the banded variant is ≪ 2n³/3. The ratio in the table is the counted cost of {0} divided by that of {1}, with the current widths.',
-  },
-  costNNotaUTRISb: {
-    ro: 'A doua serie: {1} pe aceiași U și b. Cartea cursului (secțiunea 2.9) adaptează UTRIS la bandă oprind suma la min(i + q, n); numărat pe pseudocod, costul este Σ (2 min(q, n − i) + 1) ≈ n(2q + 1) flopi, față de n². Raportul din tabel este costul numărat al lui {0} împărțit la cel al lui {1}, cu q curent.',
-    en: 'The second series: {1} on the same U and b. The book of the course (section 2.9) adapts UTRIS to the band by stopping the sum at min(i + q, n); counted on the pseudocode, the cost is Σ (2 min(q, n − i) + 1) ≈ n(2q + 1) flops, against n². The ratio in the table is the counted cost of {0} divided by that of {1}, with the current q.',
-  },
   conditionare: { ro: 'Condiționare', en: 'Conditioning' },
   conditionareAjutor: {
     ro: 'Teorema de pe slide-ul "Conditionarea sistemelor liniare", cu A neschimbată (ΔA = 0) și x ≠ 0: dacă b se schimbă cu Δb, soluția se schimbă cu ‖Δx‖/‖x‖ ≤ κ(A) ‖Δb‖/‖b‖, unde κ(A) = ‖A⁻¹‖ ‖A‖, iar doar matricea A determină condiționarea. Aici b se schimbă cu ε ‖b‖ în direcția pe care A⁻¹ o mărește cel mai mult, algoritmul rulează din nou în dublă precizie, iar normele sunt norma ∞ (cea mai mare sumă a modulelor pe o linie), pe care cartea cursului o alege pentru că se calculează ușor. La LTRIS și UTRIS contează doar triunghiul pe care îl citește algoritmul, iar la UTRISb doar banda lui.',
@@ -649,13 +633,17 @@ const de = (limba: Limba, n: number) => (limba === 'ro' && n >= 20 && (n % 100 =
 
 // "{1}" pune argumentul; "{1|linie|linii}" pune numarul cu substantivul acordat: "1 linie",
 // "3 linii", "20 de linii"
-export function text(limba: Limba, cheie: CheieText, ...args: (string | number)[]): string {
-  return TEXTE[cheie][limba].replace(/\{(\d+)(?:\|([^|}]*)\|([^}]*))?\}/g, (_, k: string, unu?: string, multe?: string) => {
+export function formateaza(limba: Limba, sablon: string, ...args: (string | number)[]): string {
+  return sablon.replace(/\{(\d+)(?:\|([^|}]*)\|([^}]*))?\}/g, (_, k: string, unu?: string, multe?: string) => {
     const v = args[Number(k)]
     if (unu === undefined || multe === undefined) return String(v ?? '')
     const n = Number(v)
     return `${v} ${de(limba, n)}${n === 1 ? unu : multe}`
   })
+}
+
+export function text(limba: Limba, cheie: CheieText, ...args: (string | number)[]): string {
+  return formateaza(limba, TEXTE[cheie][limba], ...args)
 }
 
 // "1 flop", "19 flopi", "20 de flopi", "120 de flopi", "105 flopi"; in engleza "1 flop", "2 flops"

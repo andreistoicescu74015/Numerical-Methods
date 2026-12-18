@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { operatiiPeLinii } from '../src/motor/analiza'
-import { algoritm, type Algoritm } from '../src/motor/biblioteca'
+import { algoritm, type Algoritm } from '../src/biblioteca'
 import { dimensiuni, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 

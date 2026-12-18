@@ -2,9 +2,8 @@
 // calcul (src/motor/numarare.ts) la câteva dimensiuni mici și interpolare exactă, verificat la
 // alte dimensiuni; apoi evaluat la n oricât de mare, comparat cu alți algoritmi din bibliotecă
 // și cu formulele din curs, și tradus în timp și memorie.
-import { cuLiniaInPlus } from './costuri'
 import type { Program } from './motor/ast'
-import { algoritm, type Algoritm, type Intrare } from './motor/biblioteca'
+import { algoritm, type Algoritm, type Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { EroareNumarare, dimensiuniForme, formeDin, numara, type CheieEroareNumarare, type Forme, type Numaratoare } from './motor/numarare'
@@ -202,7 +201,7 @@ const tablouTex = (nume: string, dims: string[]): string => `${numeTex(nume)} \\
 // cel mult n − 1, indicele reflectorului 1.
 export function scalatBiblioteca(a: Algoritm, intrari: Intrari): Scalat {
   const n0 = dimensiuniForme(formeDin(intrari)).n ?? 2
-  const m = cuLiniaInPlus(a)
+  const m = !!a.liniaInPlus
   // un vector legat de liniile matricei (b la SQR) are lungimea ei, n + 1
   const peLinii = (i: Intrare): boolean => i.dimensiune?.[1] === 'linii' && a.intrari.some((x) => x.nume === i.dimensiune?.[0] && x.tip === 'matrice')
   const forme = (n: number): Forme => {
@@ -346,6 +345,8 @@ export function flopiLa(program: Program, s: Scalat, iter: number, a: Ajustare, 
 export interface Serie {
   id: string
   titlu: Text
+  // numele scurt al unui algoritm din bibliotecă; o formulă din curs îl are în titlu, înainte de virgulă
+  nume?: Text
   polinom: Polinom
   deLa: number
   // algoritmul are bucle „cât timp”: polinomul e pentru `iter` iterații
@@ -401,7 +402,7 @@ export function serieBiblioteca(id: string, iter: number): Serie | null {
   if (a) {
     const intrari = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
     const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, intrari), iter)
-    if (!areEroare(c) && c.flopi) rez = { id, titlu: a.titlu, polinom: c.flopi.polinom, deLa: c.flopi.deLa, iterativ: c.laN0.catTimp }
+    if (!areEroare(c) && c.flopi) rez = { id, titlu: a.titlu, nume: a.nume, polinom: c.flopi.polinom, deLa: c.flopi.deLa, iterativ: c.laN0.catTimp }
   }
   seriiMemo.set(cheie, rez)
   return rez

@@ -20,23 +20,23 @@ import { Raspuns } from './componente/Raspuns'
 import { RanduriVerificare, Verificare, randOk } from './componente/Verificare'
 import { ADAPTARI, adaptare as gasesteAdaptare, type Adaptare } from './adaptari'
 import { ExercitiuAdaptare } from './componente/ExercitiuAdaptare'
-import { CONTRAEXEMPLE, type Contraexemplu } from './contraexemple'
-import { areInvariant, invariant } from './invarianti'
+import type { Contraexemplu } from './contraexemple'
+import { invariant } from './invarianti'
 import { vederi } from './vederi'
 import { areCostPeN } from './costuri'
-import { areConditionare, matriceaSistemului, type ExempluCarte } from './conditionare'
+import type { ExempluCarte } from './conditionare'
 import { ecuatia, linieEcuatie } from './ecuatie'
 import { asteptat } from './exercitiu'
 import { nrFlopi, nrPasi, text, type CheieText } from './i18n'
 import { blocaj, definitiiDin, intrariDinDefinitii, textDinValoare, type Definitie } from './intrari'
 import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
 import { EroareSintaxa, type Program } from './motor/ast'
-import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, marimiDin, type Algoritm } from './motor/biblioteca'
+import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, marimiDin, type Algoritm } from './biblioteca'
 import { stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
 import { inEngleza } from './motor/traducere'
-import { areVerificare, verifica } from './motor/verificare'
+import { verifica } from './motor/verificare'
 import type { Matrice, Tablou, Vector } from './motor/valori'
 import { estePatrata } from './natura'
 import { notiune } from './notiuni'
@@ -390,10 +390,10 @@ function Continut() {
 
   // un exemplu de conditionare din carte: matricea sistemului si b, in dubla precizie, si rularea
   const incarcaExemplu = (ex: ExempluCarte) => {
-    if (!alg) return
+    if (!alg?.conditionare) return
     setCifre(0)
     cifreAlese.current = 0
-    const valori: Record<string, number[] | number[][]> = { [matriceaSistemului(alg.id)]: ex.A, b: ex.b }
+    const valori: Record<string, number[] | number[][]> = { [alg.conditionare.matrice]: ex.A, b: ex.b }
     cuValori(alg.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(valori[i.nume] ?? i.exemplu) })))
   }
 
@@ -582,8 +582,8 @@ function Continut() {
   // o metoda iterativa oprita de maxiter are si ea o stare de verificat: reziduul de la oprire
   const verificari = useMemo(
     () =>
-      alg && rulare && (rulare.rez.final === 'gata' || (rulare.rez.final === 'stop' && (alg.grup === 'iterative' || alg.grup === 'proprii')))
-        ? verifica(alg.id, rulare.intrari, rulare.rez.stare, rulare.rez.scalari, rulare.cifre || undefined)
+      alg && rulare && (rulare.rez.final === 'gata' || (rulare.rez.final === 'stop' && alg.fel === 'iterativ'))
+        ? verifica(alg, rulare.intrari, rulare.rez.stare, rulare.rez.scalari, rulare.cifre || undefined)
         : [],
     [alg, rulare],
   )
@@ -591,7 +591,7 @@ function Continut() {
   // etapele scrise de mana raman valabile doar cat timp pseudocodul e cel din biblioteca
   const dinBiblioteca = !!alg && !!rulare && eSursa(alg, rulare.sursa)
   // matricele din formula algoritmului din biblioteca, la pasul curent
-  const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg.id, rulare.program, rulare.rez, rulare.intrari, k) : []), [rulare, dinBiblioteca, alg, k])
+  const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, k) : []), [rulare, dinBiblioteca, alg, k])
   const etape: Etapa[] = useMemo(() => {
     if (!rulare) return []
     if (alg && eSursa(alg, rulare.sursa)) return alg.etape.map((e) => ({ de: e.linii[0], la: e.linii[1], tex: e.tex, text: e.text[limba] }))
@@ -671,13 +671,15 @@ function Continut() {
   const estimat = alg && dinBiblioteca && rulare && rulare.rez.final !== 'eroare' ? alg.estimare(marimiDin(rulare.intrari, Math.max(iteratii.length - 1, 0))) : null
   // flopii algoritmului pentru matrice oarecare din care e adaptat acesta, pe aceleasi intrari
   const plin = useMemo(() => {
-    if (!alg?.plin || !dinBiblioteca || !rulare || rulare.rez.final !== 'gata') return null
-    const p = algoritm(alg.plin)!
+    if (!alg?.varianta || !dinBiblioteca || !rulare || rulare.rez.final !== 'gata') return null
+    const p = algoritm(alg.varianta)!
     try {
       const intr = Object.fromEntries(p.intrari.map((i) => [i.nume, rulare.intrari[i.nume]]))
       const r = urma(parseaza(p.sursa), intr, { cifre: rulare.cifre || undefined })
-      const [scurt, ...rest] = p.titlu[limba].split(', ')
-      return r.final === 'gata' ? { titlu: rest.length ? `${scurt} (${rest.join(', ')})` : scurt, flopi: r.flopi } : null
+      // "G (eliminare gaussiană)": numele scurt, apoi restul titlului in paranteza
+      const scurt = p.nume[limba]
+      const rest = p.titlu[limba].startsWith(`${scurt}, `) ? p.titlu[limba].slice(scurt.length + 2) : ''
+      return r.final === 'gata' ? { titlu: rest ? `${scurt} (${rest})` : scurt, flopi: r.flopi } : null
     } catch {
       return null
     }
@@ -699,18 +701,18 @@ function Continut() {
 
   // verificarea: inainte de ultimul pas, la ultimul pas, sau dupa o oprire
   const stareVerificare: 'inainte' | 'gata' | 'oprit' = rulare?.rez.final !== 'gata' ? 'oprit' : k === total - 1 ? 'gata' : 'inainte'
-  const cuVerificare = !!alg && areVerificare(alg.id)
+  const cuVerificare = !!alg
   // la sfarsit panoul de verificare se deschide singur
   useEffect(() => {
     if (cuVerificare && stareVerificare === 'gata') setDeschise((s) => ({ ...s, verificare: true }))
   }, [cuVerificare, stareVerificare])
 
-  const geometrie = !!alg && dinBiblioteca && !!rulare && areGeometrie(alg.id, rulare.intrari)
+  const geometrie = !!alg && dinBiblioteca && !!rulare && areGeometrie(alg.geometrie, rulare.intrari)
   // invariantul se verifica si pe un pseudocod modificat, cat timp are tablourile algoritmului
   // in modul exercitiu, invariantul algoritmului de pornire: o adaptare corecta il pastreaza
-  const idInvariant = alg?.id ?? ex?.pornire ?? null
-  const cuInvariant = !!idInvariant && areInvariant(idInvariant) && !!rulare
-  const inv = useMemo(() => (cuInvariant && rulare ? invariant(idInvariant!, rulare.program, rulare.rez, rulare.intrari, k) : null), [cuInvariant, idInvariant, rulare, k])
+  const algInvariant = alg ?? (ex ? (algoritm(ex.pornire) ?? null) : null)
+  const cuInvariant = !!algInvariant?.invariant && !!rulare
+  const inv = useMemo(() => (cuInvariant && rulare ? invariant(algInvariant!, rulare.program, rulare.rez, rulare.intrari, k) : null), [cuInvariant, algInvariant, rulare, k])
   const etapa = etapaCurenta(etape, pas && pas.linie > 0 ? pas.linie : null)
   const ultimaIteratie = iteratii[vazute - 1]
   const rezumatVerificare = stareVerificare === 'inainte' ? t('verificareRezumatLaFinal') : stareVerificare === 'oprit' ? (verificari.length ? '' : t('verificareRezumatOprit')) : verificari.every(randOk) ? t('verificareOk') : t('verificareRau')
@@ -874,11 +876,11 @@ function Continut() {
                   : undefined
               }
             />
-            {alg && CONTRAEXEMPLE[alg.id] && (
+            {alg?.contraexemple && (
               <details className="contraexemple">
-                <summary title={t('contraexempleAjutor')}>{t('contraexemple', CONTRAEXEMPLE[alg.id].length)}</summary>
+                <summary title={t('contraexempleAjutor')}>{t('contraexemple', alg.contraexemple.length)}</summary>
                 <ul>
-                  {CONTRAEXEMPLE[alg.id].map((c) => (
+                  {alg.contraexemple.map((c) => (
                     <li key={c.titlu.ro}>
                       <button type="button" className="mic" onClick={() => incarcaContraexemplu(c)}>
                         {c.titlu[limba]}
@@ -1217,7 +1219,7 @@ function Continut() {
         )}
         {geometrie && (
           <Panou clasa="geometrie" titlu={t('geometrie')} deschis={deschise.geometrie} onToggle={deschide('geometrie')}>
-            <Geometrie id={alg!.id} rez={rulare!.rez} intrari={rulare!.intrari} k={k} ascuns={ascuns} />
+            <Geometrie fel={alg!.geometrie!} rez={rulare!.rez} intrari={rulare!.intrari} k={k} ascuns={ascuns} />
           </Panou>
         )}
         {cuVerificare && (
@@ -1225,7 +1227,7 @@ function Continut() {
             <Verificare randuri={verificari} stare={stareVerificare} cifre={rulare?.cifre ?? 0} onFinal={() => mergi(total - 1)} />
           </Panou>
         )}
-        {alg && dinBiblioteca && rulare && rulare.rez.final === 'gata' && areConditionare(alg.id) && (
+        {alg && dinBiblioteca && rulare && rulare.rez.final === 'gata' && alg.conditionare && (
           <Panou clasa="conditionare" titlu={t('conditionare')} deschis={deschise.conditionare} onToggle={deschide('conditionare')}>
             <Conditionare alg={alg} intrari={rulare.intrari} onExemplu={incarcaExemplu} deschis={deschise.conditionare} />
           </Panou>

@@ -1,10 +1,14 @@
 // Costul in functie de n: punctele exista pentru fiecare algoritm direct din biblioteca, formulele
 // exacte cad pe puncte, iar cele cu termenul dominant se apropie de ele cand n creste.
 import { describe, expect, it } from 'vitest'
-import { DIMENSIUNI, PERECHE_COST, areCostPeN, costuriPeN, perecheCost } from '../src/costuri'
-import { BIBLIOTECA, algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { DIMENSIUNI, areCostPeN, costuriPeN, perecheCost } from '../src/costuri'
+import type { Instr } from '../src/motor/ast'
+import { parseaza } from '../src/motor/parser'
 
 const exemplu = (id: string) => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
+// pseudocodul are o bucla "cat timp", la orice adancime
+const areCatTimp = (instr: Instr[]): boolean => instr.some((s) => s.tip === 'cattimp' || (s.tip === 'pentru' && areCatTimp(s.corp)) || (s.tip === 'daca' && (areCatTimp(s.atunci) || areCatTimp(s.altfel ?? []))))
 
 describe('costul în funcție de n', () => {
   it('fiecare algoritm direct are un punct pentru fiecare n, cu flopi care cresc', () => {
@@ -13,7 +17,11 @@ describe('costul în funcție de n', () => {
       expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI)
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }
-    expect(BIBLIOTECA.filter((a) => !areCostPeN(a)).map((a) => a.id)).toEqual(['JACOBI', 'GS', 'KACZMARZ', 'MP', 'MPI'])
+    // fara panou raman algoritmii iterativi, adica exact cei al caror pseudocod are o bucla "cat timp"
+    for (const a of BIBLIOTECA) {
+      expect(a.fel, a.id).toBe(areCatTimp(parseaza(a.sursa).instr) ? 'iterativ' : 'direct')
+      expect(areCostPeN(a), a.id).toBe(a.fel === 'direct')
+    }
   })
 
   it('formulele exacte cad pe puncte: n² la substituții, 2mn la produsul matrice-vector, 2n³ la produsul de matrice', () => {
@@ -27,9 +35,10 @@ describe('costul în funcție de n', () => {
   })
 
   it('perechile din curs au a doua serie: varianta bandă față de algoritmul plin, Cholesky și QR față de G', () => {
-    expect(Object.keys(PERECHE_COST)).toEqual(['Gb', 'GPPb', 'UTRISb', 'CHOL', 'QR'])
+    const cuPereche = BIBLIOTECA.filter((a) => a.perecheCost).map((a) => a.id)
+    expect([...cuPereche].sort()).toEqual(['Gb', 'GPPb', 'UTRISb', 'CHOL', 'QR'].sort())
     expect(perecheCost(algoritm('G')!)).toBeNull()
-    for (const id of Object.keys(PERECHE_COST)) {
+    for (const id of cuPereche) {
       const p = costuriPeN(algoritm(id)!, exemplu(id))
       expect(p.map((x) => x.n), id).toEqual(DIMENSIUNI)
       for (const x of p) expect(x.pereche, `${id}, n = ${x.n}`).toBeGreaterThan(0)

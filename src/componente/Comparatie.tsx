@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
-import { compatibili, diferenta, numeScurt, pragComun, rulat, ruleazaPe, type Rulat } from '../comparatie'
+import type { Algoritm } from '../biblioteca'
+import { compatibili, diferenta, pragComun, rulat, ruleazaPe, type Rulat } from '../comparatie'
 import type { Definitie } from '../intrari'
-import type { Algoritm } from '../motor/biblioteca'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { nrFlopi } from '../i18n'
 import { usePreferinte } from '../preferinte'
@@ -20,8 +20,6 @@ interface Props {
   // trece la algoritmul ales, cu aceleasi intrari
   onTreci: (id: string) => void
 }
-
-const scurt = numeScurt
 
 // Acelasi set de intrari, rulat si cu alt algoritm din biblioteca: cum se termina, flopii,
 // iteratiile si rezultatul, unul langa altul.
@@ -66,7 +64,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
   }
   const iterative = curent.iteratii > 0 || (alt?.iteratii ?? 0) > 0
   // o metoda directa nu are iteratii de numarat
-  const areIteratii = (r: Rulat) => r.iteratii > 0 || r.alg.grup === 'iterative' || r.alg.grup === 'proprii'
+  const areIteratii = (r: Rulat) => r.iteratii > 0 || r.alg.fel === 'iterativ'
   const dif = alt ? diferenta(curent, alt) : null
   // ambele rulari au o conditie de oprire evaluata de cel putin doua ori: curbele lor, suprapuse
   const curbe = !!alt && curent.puncte.length >= 2 && alt.puncte.length >= 2
@@ -90,8 +88,8 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
             <thead>
               <tr>
                 <th />
-                <th>{scurt(alg, limba)}</th>
-                <th>{scurt(alt.alg, limba)}</th>
+                <th>{alg.nume[limba]}</th>
+                <th>{alt.alg.nume[limba]}</th>
               </tr>
             </thead>
             <tbody>
@@ -131,7 +129,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
                   <option value="flopi">{t('comparatieAxaFlopi')}</option>
                 </select>
               </label>
-              <CurbeComparate serii={[{ nume: scurt(alg, limba), puncte: curent.puncte }, { nume: scurt(alt.alg, limba), puncte: alt.puncte }]} axa={axa} prag={pragComun(curent, alt)} />
+              <CurbeComparate serii={[{ nume: alg.nume[limba], puncte: curent.puncte }, { nume: alt.alg.nume[limba], puncte: alt.puncte }]} axa={axa} prag={pragComun(curent, alt)} />
             </div>
           )}
           {(matrice(curent) || matrice(alt)) && (
@@ -141,7 +139,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
                 return (
                   tex && (
                     <figure key={r.alg.id}>
-                      <figcaption>{scurt(r.alg, limba)}</figcaption>
+                      <figcaption>{r.alg.nume[limba]}</figcaption>
                       <Formula tex={tex} inline />
                     </figure>
                   )
@@ -151,7 +149,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
           )}
           {dif && <p className="ajutor">{t('comparatieDiferenta', dif.nume, fmtValoare(dif.valoare))}</p>}
           <button type="button" className="mic" onClick={() => onTreci(alt.alg.id)}>
-            {t('comparatieTreci', scurt(alt.alg, limba))}
+            {t('comparatieTreci', alt.alg.nume[limba])}
           </button>
         </>
       )}

@@ -3,7 +3,7 @@
 // algebra liniara pe care le promite: LU = A, LLᵀ = A, QR = A, QᵀQ = I, Ax = b, Aᵀ(b - Ax) = 0...
 // Identitatile se calculeaza cu functiile din tests/ajutor.ts, scrise separat de motor.
 import { describe, expect, it } from 'vitest'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import {

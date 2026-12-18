@@ -5,7 +5,7 @@
 // iter < n/6).
 import { describe, expect, it } from 'vitest'
 import { costuriPeN } from '../src/costuri'
-import { BIBLIOTECA, algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { formeDin, numara } from '../src/motor/numarare'
@@ -56,9 +56,9 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     for (const a of BIBLIOTECA) {
       const s = serieBiblioteca(a.id, 3)
       expect(s, a.id).not.toBeNull()
-      expect(s!.iterativ, a.id).toBe(a.grup === 'iterative' || a.grup === 'proprii')
+      expect(s!.iterativ, a.id).toBe(a.fel === 'iterativ')
     }
-    for (const a of BIBLIOTECA.filter((x) => x.grup !== 'iterative' && x.grup !== 'proprii')) {
+    for (const a of BIBLIOTECA.filter((x) => x.fel === 'direct')) {
       const c = cost(a.id)
       for (const p of costuriPeN(a, exemplu(a.id))) if (p.n >= c.flopi!.deLa) expect(evalueaza(c.flopi!.polinom, p.n), `${a.id}, n = ${p.n}`).toBeCloseTo(p.flopi, 6)
     }

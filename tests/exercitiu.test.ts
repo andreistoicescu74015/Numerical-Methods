@@ -1,7 +1,7 @@
 // Modul exercitiu: ce se asteapta la un pas si cum se citeste raspunsul scris de mana.
 import { describe, expect, it } from 'vitest'
 import { asteptat, verifica } from '../src/exercitiu'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 

@@ -2,7 +2,7 @@
 // LLᵀ = A, QR = A), iar in timpul rularii L A_(k+1) = A; B si c sunt cele de pe slide-uri.
 import { describe, expect, it } from 'vitest'
 import { limite } from '../src/invarianti'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
@@ -13,7 +13,7 @@ function ruleaza(id: string, intrari: Intrari) {
   const program = parseaza(algoritm(id)!.sursa)
   const rez = urma(program, intrari)
   expect(rez.final).toBe('gata')
-  const la = (k: number) => vederi(id, program, rez, intrari, k)
+  const la = (k: number) => vederi(algoritm(id)!, program, rez, intrari, k)
   return { program, rez, la, final: la(rez.pasi.length - 1) }
 }
 const mat = (v: Vedere[], nume: string): M => linii(v.find((x) => x.nume === nume)!.tablou as Matrice)

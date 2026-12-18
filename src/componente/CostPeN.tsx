@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react'
-import { numeScurt } from '../comparatie'
-import { DIMENSIUNI, costuriPeN, cuLiniaInPlus, perecheCost } from '../costuri'
-import type { CheieText } from '../i18n'
-import type { Algoritm } from '../motor/biblioteca'
+import type { Algoritm } from '../biblioteca'
+import { DIMENSIUNI, costuriPeN, perecheCost } from '../costuri'
+import { formateaza } from '../i18n'
 import type { Intrari } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
 import { fmtNumar, gradatii, useLatime } from './Convergenta'
@@ -16,9 +15,6 @@ interface Props {
 
 const H = 230
 const M = { sus: 16, jos: 36, stanga: 58, dreapta: 96 }
-
-// ce spune cursul sau cartea despre perechea comparata
-const NOTE: Record<string, CheieText> = { CHOL: 'costNNotaCHOL', QR: 'costNNotaQR', Gb: 'costNNotaBanda', GPPb: 'costNNotaBanda', UTRISb: 'costNNotaUTRISb' }
 
 // Etichetele de la capatul curbelor, departate pe verticala cu cel putin 14 px, in ordinea
 // pozitiilor lor; intoarce pozitiile in ordinea data.
@@ -44,7 +40,7 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
   const pereche = perecheCost(alg)
   const cuPereche = !!pereche && puncte.every((p) => p.pereche !== undefined)
   const aceleasi = cuPereche && puncte.every((p) => p.aceleasi)
-  const numePereche = pereche ? numeScurt(pereche, limba) : ''
+  const numePereche = pereche ? pereche.nume[limba] : ''
   const n0 = DIMENSIUNI[0]
   const n1 = DIMENSIUNI.at(-1)!
   const maxim = Math.max(...puncte.flatMap((p) => [p.flopi, p.formula, cuPereche ? p.pereche! : 0]))
@@ -60,13 +56,13 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
 
   return (
     <>
-      <p className="ajutor">{t(cuLiniaInPlus(alg) ? 'costNAjutorM' : 'costNAjutor')}</p>
+      <p className="ajutor">{t(alg.liniaInPlus ? 'costNAjutorM' : 'costNAjutor')}</p>
       <ul className="legenda-cost">
         <li>
           <svg className="mostra" viewBox="0 0 18 10" aria-hidden="true">
             <circle className="punct" cx="9" cy="5" r="4" />
           </svg>{' '}
-          {cuPereche ? `${t('costNNumarati')}, ${numeScurt(alg, limba)}` : t('costNNumarati')}
+          {cuPereche ? `${t('costNNumarati')}, ${alg.nume[limba]}` : t('costNNumarati')}
         </li>
         <li>
           <svg className="mostra" viewBox="0 0 18 10" aria-hidden="true">
@@ -121,7 +117,7 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
             <circle key={p.n} className="punct" cx={x(p.n)} cy={y(p.flopi)} r={ales?.n === p.n ? 6 : 4} />
           ))}
           <text className="eticheta" x={x(ultim.n) + 8} y={yNumarat} dominantBaseline="middle">
-            {cuPereche ? numeScurt(alg, limba) : t('costNNumarati')}
+            {cuPereche ? alg.nume[limba] : t('costNNumarati')}
           </text>
           <text className="eticheta sters" x={x(ultim.n) + 8} y={yFormula} dominantBaseline="middle">
             {t('costNFormulaScurt')}
@@ -138,20 +134,21 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
           </div>
         )}
       </div>
-      {cuPereche && NOTE[alg.id] && <p className="ajutor">{t(NOTE[alg.id], numeScurt(alg, limba), numePereche)}</p>}
+      {/* ce spune cursul sau cartea despre perechea comparata */}
+      {cuPereche && alg.perecheCost && <p className="ajutor">{formateaza(limba, alg.perecheCost.nota[limba], alg.nume[limba], numePereche)}</p>}
       <details>
         <summary>{t('tabel')}</summary>
         <table>
           <thead>
             <tr>
               <th>n</th>
-              <th>{cuPereche ? numeScurt(alg, limba) : t('costNNumarati')}</th>
+              <th>{cuPereche ? alg.nume[limba] : t('costNNumarati')}</th>
               <th>{t('costNFormulaScurt')}</th>
               <th>{t('costNRaport')}</th>
               {cuPereche && <th>{numePereche}</th>}
               {cuPereche && (
                 <th>
-                  {numeScurt(alg, limba)} / {numePereche}
+                  {alg.nume[limba]} / {numePereche}
                 </th>
               )}
             </tr>

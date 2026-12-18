@@ -3,7 +3,7 @@
 // functiile apelate.
 import { describe, expect, it } from 'vitest'
 import { variabilePeLinie } from '../src/motor/analiza'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'

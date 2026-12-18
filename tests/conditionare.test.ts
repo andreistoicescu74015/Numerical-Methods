@@ -2,7 +2,7 @@
 // sub marginea κ∞(A) ‖Δb‖/‖b‖ si o atinge cand ‖b‖ = ‖A‖‖x‖, in directia aleasa pentru Δb.
 import { describe, expect, it } from 'vitest'
 import { exempleCarte, experiment, inversa, normaInf } from '../src/conditionare'
-import { algoritm } from '../src/motor/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { genereaza } from '../src/natura'
 import { generator } from './ajutor'
 
@@ -26,12 +26,13 @@ describe('condiționarea unui sistem', () => {
       const e = experiment(algoritm('S_GPP')!, { A, b }, 1e-6)!
       expect(e.schimbare).toBeLessThanOrEqual(e.margine * (1 + 1e-6))
     }
+    // fiecare exemplu, pe algoritmii care il declara in inregistrarea lor
     for (const ex of exempleCarte())
-      for (const id of ex.pentru) {
-        const nume = id === 'LTRIS' ? 'L' : id === 'UTRIS' || id === 'UTRISb' ? 'U' : 'A'
-        // UTRISb citeste doar banda: matricea diagonala D este banda cu q = 0
-        const e = experiment(algoritm(id)!, { [nume]: ex.A, b: ex.b, ...(id === 'UTRISb' ? { q: 0 } : {}) }, 1e-6)!
-        expect(e.schimbare, `${ex.id}, ${id}`).toBeLessThanOrEqual(e.margine * (1 + 1e-6))
+      for (const alg of BIBLIOTECA.filter((a) => a.conditionare?.exemple.includes(ex.id))) {
+        const c = alg.conditionare!
+        // varianta banda citeste doar banda: matricea diagonala D este banda cu q = 0
+        const e = experiment(alg, { [c.matrice]: ex.A, b: ex.b, ...(c.citit === 'bandaSuperioara' ? { q: 0 } : {}) }, 1e-6)!
+        expect(e.schimbare, `${ex.id}, ${alg.id}`).toBeLessThanOrEqual(e.margine * (1 + 1e-6))
       }
   })
 

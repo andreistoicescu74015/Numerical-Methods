@@ -1,7 +1,7 @@
 // Ecuatia i a sistemului A x = b din scena, scrisa cu numerele curente: coeficientii liniei i si
 // termenul liber b_i din starea de la pasul curent, necunoscutele cu numele lor; dedesubt,
 // aceeasi ecuatie cu valorile curente ale necunoscutei, ca sa se vada daca este satisfacuta.
-import type { Algoritm } from './motor/biblioteca'
+import type { Algoritm } from './biblioteca'
 import type { Pas } from './motor/interpretor'
 import { fmt, numeLatex } from './motor/latex'
 import type { Matrice, Vector } from './motor/valori'

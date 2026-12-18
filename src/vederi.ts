@@ -1,6 +1,7 @@
 // Matricele din formulele cursului (A = LU, A = LLᵀ, A = QR, μI − A, D⁻¹N...), calculate din
 // starea de la pasul curent si aratate ca grile doar de citit. Pseudocodul ramane cel din curs,
 // care scrie factorii peste A; aici se vede ce inseamna celulele lui.
+import type { Algoritm } from './biblioteca/tipuri'
 import { limite } from './invarianti'
 import type { Program } from './motor/ast'
 import { stareLa, type Intrari, type Rezultat } from './motor/interpretor'
@@ -79,25 +80,27 @@ function householder(A: Matrice, beta: Vector, k: number): Vector {
   return vectorDin(Array.from({ length: A.m }, (_, i) => (i < k ? 0 : i === k ? beta.d[k] : la(A, i, k))))
 }
 
-export function vederi(id: string, program: Program, rez: Rezultat, intrari: Intrari, k: number): Vedere[] {
+// felul matricelor din formula, ales de inregistrarea algoritmului (campul `vederi`): factorii
+// eliminarii fara si cu pivotare, Crout, Cholesky, QR, reflectorul lui RFG, matricea μI − A a
+// metodei puterii inverse, matricea de iteratie Jacobi si Gauss-Seidel
+export type FelVederi = 'eliminare' | 'eliminarePP' | 'crout' | 'cholesky' | 'qr' | 'reflector' | 'deplasare' | 'jacobi' | 'gs'
+
+export function vederi(alg: Pick<Algoritm, 'vederi'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Vedere[] {
   const s = stareLa(rez, k)
   const scalari = rez.pasi[k]?.scalari ?? {}
   const c = compleți(program, rez, k)
-  switch (id) {
-    case 'G':
-    case 'S_G':
-    case 'Gb': {
+  const fel = alg.vederi
+  switch (fel) {
+    case 'eliminare': {
       const A = matrice(s, 'A')
       return A ? eliminare(A, pastrate(rez, 'A', k)) : []
     }
-    case 'GPP':
-    case 'S_GPP':
-    case 'GPPb': {
+    case 'eliminarePP': {
       const A = matrice(s, 'A')
       const p = vector(s, 'p')
       return A && p ? eliminare(A, pastrate(rez, 'A', k), p) : []
     }
-    case 'LU': {
+    case 'crout': {
       const A = matrice(s, 'A')
       if (!A) return []
       const n = A.n
@@ -106,7 +109,7 @@ export function vederi(id: string, program: Program, rez: Rezultat, intrari: Int
         { nume: 'U', text: { ro: 'liniile calculate ale lui U, cu 1 pe diagonală', en: 'the computed rows of U, with 1 on the diagonal' }, tablou: din(n, n, (i, j) => (i < c ? (i === j ? 1 : j > i ? la(A, i, j) : 0) : 0)) },
       ]
     }
-    case 'CHOL': {
+    case 'cholesky': {
       const A = matrice(s, 'A')
       if (!A) return []
       const n = A.n
@@ -116,8 +119,7 @@ export function vederi(id: string, program: Program, rez: Rezultat, intrari: Int
         { nume: 'Lᵀ', text: { ro: 'transpusa lui L, al doilea factor', en: 'the transpose of L, the second factor' }, tablou: din(n, n, (i, j) => la(L, j, i)) },
       ]
     }
-    case 'QR':
-    case 'SQR': {
+    case 'qr': {
       const A = matrice(s, 'A')
       const beta = vector(s, 'β')
       if (!A || !beta) return []
@@ -133,7 +135,7 @@ export function vederi(id: string, program: Program, rez: Rezultat, intrari: Int
       lista.push({ nume: 'Q', text: { ro: 'Q = U₁ ⋯ U_k, reconstruit din vectorii Householder: A = QR la final', en: 'Q = U₁ ⋯ U_k, rebuilt from the Householder vectors: A = QR at the end' }, tablou: Q })
       return lista
     }
-    case 'RFG': {
+    case 'reflector': {
       const x = vector(s, 'x')
       const beta = scalari['β']
       const kk = typeof intrari.k === 'number' ? intrari.k : 1
@@ -141,28 +143,27 @@ export function vederi(id: string, program: Program, rez: Rezultat, intrari: Int
       const u = vectorDin(x.d.map((v, i) => (i + 1 < kk ? 0 : i + 1 === kk ? beta : v)))
       return [{ nume: 'U', text: { ro: 'U_k = I − uuᵀ/β, reflectorul ca matrice; algoritmul nu îl formează, îl aplică prin u și β', en: 'U_k = I − uuᵀ/β, the reflector as a matrix; the algorithm never forms it, it applies it through u and β' }, tablou: reflector(u, beta) }]
     }
-    case 'MPI': {
+    case 'deplasare': {
       const A = matrice(s, 'A')
       const mu = scalari['μ']
       if (!A || mu === undefined) return []
       return [{ nume: 'μI−A', text: { ro: 'matricea sistemului (μI − A) z = y la iterația curentă, înainte de eliminare', en: 'the matrix of the system (μI − A) z = y at the current iteration, before the elimination' }, tablou: din(A.n, A.n, (i, j) => (i === j ? mu : 0) - la(A, i, j)) }]
     }
-    case 'JACOBI':
-    case 'GS': {
+    case 'jacobi':
+    case 'gs': {
       const A = matrice(s, 'A')
       const b = vector(s, 'b')
       if (!A || !b) return []
-      const metoda = id === 'JACOBI' ? 'jacobi' : 'gs'
-      const B = matriceDin(matriceIteratie(linii(A), metoda))
-      const cc = id === 'JACOBI' ? vectorDin(b.d.map((v, i) => v / la(A, i, i))) : rezolva(inferior(A, true), b)
+      const B = matriceDin(matriceIteratie(linii(A), fel))
+      const cc = fel === 'jacobi' ? vectorDin(b.d.map((v, i) => v / la(A, i, i))) : rezolva(inferior(A, true), b)
       const lista: Vedere[] = [
         {
           nume: 'B',
-          text: id === 'JACOBI' ? { ro: 'B = D⁻¹N, matricea de iterație: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c', en: 'B = D⁻¹N, the iteration matrix: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c' } : { ro: 'B = L⁻¹U, matricea de iterație: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c', en: 'B = L⁻¹U, the iteration matrix: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c' },
+          text: fel === 'jacobi' ? { ro: 'B = D⁻¹N, matricea de iterație: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c', en: 'B = D⁻¹N, the iteration matrix: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c' } : { ro: 'B = L⁻¹U, matricea de iterație: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c', en: 'B = L⁻¹U, the iteration matrix: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c' },
           tablou: B,
         },
       ]
-      if (cc) lista.push({ nume: 'c', text: id === 'JACOBI' ? { ro: 'c = D⁻¹b', en: 'c = D⁻¹b' } : { ro: 'c = L⁻¹b', en: 'c = L⁻¹b' }, tablou: cc })
+      if (cc) lista.push({ nume: 'c', text: fel === 'jacobi' ? { ro: 'c = D⁻¹b', en: 'c = D⁻¹b' } : { ro: 'c = L⁻¹b', en: 'c = L⁻¹b' }, tablou: cc })
       return lista
     }
     default:

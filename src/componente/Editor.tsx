@@ -4,7 +4,7 @@ import { HighlightStyle, StreamLanguage, syntaxHighlighting } from '@codemirror/
 import { Compartment, Prec, RangeSetBuilder, StateEffect, StateField } from '@codemirror/state'
 import { Decoration, ViewPlugin, WidgetType, keymap, type DecorationSet, type ViewUpdate } from '@codemirror/view'
 import { tags } from '@lezer/highlight'
-import { BIBLIOTECA } from '../motor/biblioteca'
+import { BIBLIOTECA } from '../biblioteca'
 import type { Tema } from '../preferinte'
 
 // Evidentiere sintactica pentru pseudocod: cuvinte cheie (romana si engleza), functii,

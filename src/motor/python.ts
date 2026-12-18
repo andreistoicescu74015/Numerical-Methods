@@ -12,7 +12,7 @@
 // matrice-vector si `z^T y` produs scalar.
 import { estePatrata } from '../natura'
 import type { Expr, Instr, Interval, Program, Tinta } from './ast'
-import { algoritm } from './biblioteca'
+import { algoritm } from '../biblioteca'
 import type { Limba } from './mesaje'
 import { parseaza } from './parser'
 

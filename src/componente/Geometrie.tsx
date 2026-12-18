@@ -5,10 +5,15 @@ import { usePreferinte } from '../preferinte'
 // Vederea geometrica pentru doua necunoscute: ecuatiile ca drepte si drumul aproximarilor
 // (Jacobi, Gauss-Seidel, Kaczmarz), vectorul metodei puterii pe cercul unitate, reflexia lui RFG.
 
+// Felul desenului, ales de inregistrarea algoritmului (campul `geometrie`): drumul aproximarilor
+// printre dreptele ecuatiilor (cu textul fiecarei metode), solutia CMMP printre dreptele care nu se
+// taie intr-un punct, y pe cercul unitate, reflexia unui vector.
+export type FelGeometrie = 'jacobi' | 'gs' | 'kaczmarz' | 'cmmp' | 'putere' | 'putereInversa' | 'reflector'
+
 type Punct = [number, number]
 
 interface Props {
-  id: string
+  fel: FelGeometrie
   rez: Rezultat
   intrari: Intrari
   k: number
@@ -87,24 +92,25 @@ function segment(a: Punct, b: number, x0: number, x1: number, y0: number, y1: nu
   return puncte.length >= 2 ? [puncte[0], puncte[puncte.length - 1]] : null
 }
 
-export function areGeometrie(id: string, intrari: Intrari): boolean {
+// Desenul se poate face doar cu doua necunoscute: depinde de fel si de dimensiunile intrarilor.
+export function areGeometrie(fel: FelGeometrie | undefined, intrari: Intrari): boolean {
   const A = intrari.A
   const mat = Array.isArray(A) && Array.isArray(A[0]) ? (A as number[][]) : null
-  if (id === 'JACOBI' || id === 'GS' || id === 'KACZMARZ') return !!mat && mat[0].length === 2
+  if (fel === 'jacobi' || fel === 'gs' || fel === 'kaczmarz') return !!mat && mat[0].length === 2
   // CMMP cu doua necunoscute si mai multe ecuatii: dreptele nu trec prin acelasi punct
-  if (id === 'SQR') return !!mat && mat[0].length === 2 && mat.length > 2
-  if (id === 'MP' || id === 'MPI') return !!mat && mat.length === 2 && mat[0].length === 2
-  if (id === 'RFG') return Array.isArray(intrari.x) && (intrari.x as number[]).length === 2 && intrari.k === 1
+  if (fel === 'cmmp') return !!mat && mat[0].length === 2 && mat.length > 2
+  if (fel === 'putere' || fel === 'putereInversa') return !!mat && mat.length === 2 && mat[0].length === 2
+  if (fel === 'reflector') return Array.isArray(intrari.x) && (intrari.x as number[]).length === 2 && intrari.k === 1
   return false
 }
 
 const fmt = (x: number) => String(Number(x.toPrecision(3)))
 
-export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
+export function Geometrie({ fel, rez, intrari, k, ascuns }: Props) {
   const { t } = usePreferinte()
   const vizibil = (pas: number) => pas < k || (pas === k && !ascuns)
   // metoda puterii si metoda puterii inverse: y pe cercul unitate, cu directiile proprii
-  const putere = id === 'MP' || id === 'MPI'
+  const putere = fel === 'putere' || fel === 'putereInversa'
 
   let puncte: Punct[] = []
   let drepte: { a: Punct; b: number; eticheta: string }[] = []
@@ -126,9 +132,9 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
       })
     // la MP, fara o valoare proprie dominanta reala ipoteza metodei nu e indeplinita; la MPI
     // conteaza doar ca valorile proprii sa fie reale
-    directii = proprii(A, id === 'MPI')
-    text = id === 'MPI' ? (directii.length > 0 ? 'geometrieMPI' : 'geometrieMPIComplex') : directii.length > 0 ? 'geometrieMP' : 'geometrieMPFara'
-  } else if (id === 'RFG') {
+    directii = proprii(A, fel === 'putereInversa')
+    text = fel === 'putereInversa' ? (directii.length > 0 ? 'geometrieMPI' : 'geometrieMPIComplex') : directii.length > 0 ? 'geometrieMP' : 'geometrieMPFara'
+  } else if (fel === 'reflector') {
     const x = intrari.x as number[]
     const sigma = (x[0] >= 0 ? 1 : -1) * Math.hypot(x[0], x[1])
     sageti = [{ spre: [x[0], x[1]], clasa: 'intrare', eticheta: 'x' }]
@@ -142,7 +148,7 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
       oglinda = [x[0] + sigma, x[1]]
     }
     text = 'geometrieRFG'
-  } else if (id === 'SQR') {
+  } else if (fel === 'cmmp') {
     const A = intrari.A as number[][]
     const b = intrari.b as number[]
     drepte = A.map((l, i) => ({ a: [l[0], l[1]] as Punct, b: b[i], eticheta: `${i + 1}` }))
@@ -169,7 +175,7 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
     puncte = drum(rez, 'x', intrari.x as number[])
       .filter((x) => vizibil(x.pas))
       .map((x) => [x.v[0], x.v[1]] as Punct)
-    text = id === 'GS' ? 'geometrieGS' : id === 'KACZMARZ' ? 'geometrieKaczmarz' : 'geometrieJacobi'
+    text = fel === 'gs' ? 'geometrieGS' : fel === 'kaczmarz' ? 'geometrieKaczmarz' : 'geometrieJacobi'
   }
 
   // Cadrul: in jurul solutiei (sau al pornirii), cat sa cuprinda pornirea; o aproximare care
@@ -192,7 +198,7 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
   const Y = (y: number) => H - (y - y0) * scara
 
   const curent = puncte.at(-1)
-  const descriere = curent ? t(id === 'SQR' ? 'geometrieXSQR' : 'geometrieDescriere', fmt(curent[0]), fmt(curent[1])) : t(text)
+  const descriere = curent ? t(fel === 'cmmp' ? 'geometrieXSQR' : 'geometrieDescriere', fmt(curent[0]), fmt(curent[1])) : t(text)
   const iese = (p: Punct) => p[0] < x0 || p[0] > x1 || p[1] < y0 || p[1] > y1
   // un punct din afara cadrului se deseneaza pe margine, in directia lui
   const peMargine = (p: Punct): Punct => {
@@ -288,7 +294,7 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
               <span className="mostra curent" aria-hidden="true" /> {t('legendaYCurent')}
             </li>
           </>
-        ) : id === 'RFG' ? (
+        ) : fel === 'reflector' ? (
           <li>
             <span className="mostra oglinda" aria-hidden="true" /> {t('legendaOglinda')}
           </li>
@@ -298,11 +304,11 @@ export function Geometrie({ id, rez, intrari, k, ascuns }: Props) {
               <span className="mostra dreapta" aria-hidden="true" /> {t('legendaDreapta')}
             </li>
             <li>
-              <span className="mostra curent" aria-hidden="true" /> {t(id === 'SQR' ? 'legendaXSQR' : 'legendaXCurent')}
+              <span className="mostra curent" aria-hidden="true" /> {t(fel === 'cmmp' ? 'legendaXSQR' : 'legendaXCurent')}
             </li>
             {sol && (
               <li>
-                <span className="mostra solutie" aria-hidden="true" /> {t(id === 'SQR' ? 'legendaSolutieSQR' : 'legendaSolutie', fmt(sol[0]), fmt(sol[1]))}
+                <span className="mostra solutie" aria-hidden="true" /> {t(fel === 'cmmp' ? 'legendaSolutieSQR' : 'legendaSolutie', fmt(sol[0]), fmt(sol[1]))}
               </li>
             )}
           </>

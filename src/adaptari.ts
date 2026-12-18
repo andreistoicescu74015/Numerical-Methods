@@ -2,7 +2,7 @@
 // studentul porneste de la algoritmul din biblioteca si il scurteaza ca sa nu mai lucreze cu
 // zerourile stiute dinainte. Verificarea: acelasi rezultat ca algoritmul nemodificat pe mai multe
 // intrari cu structura ceruta, cel mult tinta de flopi si niciun zero stiut citit sau scris.
-import { algoritm } from './motor/biblioteca'
+import { algoritm } from './biblioteca'
 import { urma, type Intrari, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { parseaza } from './motor/parser'

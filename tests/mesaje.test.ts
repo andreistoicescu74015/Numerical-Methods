@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nrPasi, text } from '../src/i18n'
-import { algoritm } from '../src/motor/biblioteca'
+import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { setLimba } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
