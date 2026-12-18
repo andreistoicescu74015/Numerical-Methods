@@ -1,7 +1,8 @@
 // Apeluri in lant: programul apeleaza un algoritm care apeleaza la randul lui altii. Biblioteca
-// este inlocuita aici cu trei algoritmi ai testului, ca rezultatul sa nu depinda de ce algoritmi
-// are biblioteca: PIVOT (eliminare cu pivotare partiala), DETP care il apeleaza si intoarce
-// determinantul si numarul de interschimbari, si DET_PROD care apeleaza DETP de doua ori.
+// este inlocuita aici cu algoritmi ai testului, ca rezultatul sa nu depinda de ce algoritmi are
+// biblioteca: PIVOT (eliminare cu pivotare partiala), DETP care il apeleaza si intoarce
+// determinantul si numarul de interschimbari, DET_PROD care apeleaza DETP de doua ori, si ROTS,
+// o rotatie aplicata unei perechi de numere, care lucreaza doar cu scalari.
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
 import { urma } from '../src/motor/interpretor'
@@ -48,6 +49,17 @@ pentru k = 1 : n-1
       { nume: 'B', tip: 'matrice' },
     ],
     iesiri: ['δ'],
+  },
+  {
+    id: 'ROTS',
+    sursa: 't ← c a + s b\nb ← c b - s a\na ← t',
+    intrari: [
+      { nume: 'c', tip: 'scalar' },
+      { nume: 's', tip: 'scalar' },
+      { nume: 'a', tip: 'scalar' },
+      { nume: 'b', tip: 'scalar' },
+    ],
+    iesiri: ['a', 'b'],
   },
 ])
 
@@ -119,6 +131,22 @@ describe('apelurile în lanț', () => {
     expect(cuContor.scalari).toMatchObject({ δ: 2, s: 1, t: 2, w: 3 })
     expect(cuContor.flopi).toBe(6)
     expect(numara(contor, formeDin({ A: intregi.A }), 0).flopi).toBe(6)
+  })
+
+  it('un scalar dat ca argument rămâne în algoritmul apelat ce era la apelant, dată sau contor', () => {
+    // x = (0, 5) da c = 0 si s = 1: date cu valori intregi, ca x_1 si x_2
+    const rotatie = parseaza('r ← √(x_1^2 + x_2^2)\nc ← x_1 / r\ns ← x_2 / r\n[u, v] ← ROTS(c, s, x_1, x_2)')
+    const peDate = urma(rotatie, { x: [0, 5] })
+    expect(peDate.scalari).toMatchObject({ c: 0, s: 1, u: 5, v: 0 })
+    // 3 flopi pentru r, cate unul pentru c si s, 6 in ROTS
+    expect(peDate.flopi).toBe(11)
+    expect(numara(rotatie, formeDin({ x: [0, 5] }), 0).flopi).toBe(11)
+    // aceleasi operatii pe contoare nu sunt flopi, nici in ROTS, nici dupa intoarcere
+    const contoare = parseaza('k ← 2\n[u, v] ← ROTS(0, 1, k, 3)\nw ← u + v')
+    const peContoare = urma(contoare, {})
+    expect(peContoare.scalari).toMatchObject({ u: 3, v: -2, w: 1 })
+    expect(peContoare.flopi).toBe(0)
+    expect(numara(contoare, formeDin({}), 0).flopi).toBe(0)
   })
 
   it.skipIf(faraPython)('fișierul Python rulează și dă rezultatele interpretorului (cere Python cu NumPy)', () => {

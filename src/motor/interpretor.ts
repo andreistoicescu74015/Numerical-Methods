@@ -142,6 +142,9 @@ export interface Optiuni {
   // rezultatul fiecarei operatii (si fiecare intrare) se rotunjeste la atatea cifre semnificative,
   // ca intr-o masina de calcul cu precizie mica; lipsa: dubla precizie
   cifre?: number
+  // scalarii de intrare care tin date si cand au valoare intreaga: argumentele unui apel care erau
+  // date la apelant; ceilalti scalari de intrare tin date doar cand nu sunt intregi
+  date?: Set<string>
 }
 
 export const CADRU = 100
@@ -204,7 +207,7 @@ function toateCelulele(nume: string, t: Tablou, rol: Rol): Celula[] {
 }
 
 export function urma(program: Program, intrari: Intrari, optiuni: Optiuni = {}): Rezultat {
-  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi)
+  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi, optiuni.date)
   const maxPasi = optiuni.maxPasi ?? 20000
   const pasi: Pas[] = []
   let final: Rezultat['final'] = 'gata'
@@ -285,11 +288,13 @@ class Interpretor implements InfoLatex {
     private cifre?: number,
     // limita de pasi a rularii, trecuta si algoritmilor apelati
     private maxPasi?: number,
+    // scalarii de intrare care tin date si cand au valoare intreaga
+    cuDate?: Set<string>,
   ) {
     for (const [nume, v] of Object.entries(intrari)) {
       const x = dinIntrare(v)
       this.env.set(nume, x.tip === 'scalar' ? scalar(this.fl(x.v)) : { ...x, d: x.d.map((e) => this.fl(e)) })
-      if (x.tip === 'scalar' && !Number.isInteger(x.v)) this.date.add(nume)
+      if (x.tip === 'scalar' && (!Number.isInteger(x.v) || cuDate?.has(nume))) this.date.add(nume)
     }
     for (const [nume, v] of Object.entries(dimensiuni(intrari))) if (!this.env.has(nume)) this.env.set(nume, scalar(v))
   }
@@ -520,14 +525,18 @@ class Interpretor implements InfoLatex {
     this.citite = []
     this.uita()
     const intrari: Intrari = {}
+    // un scalar dat ca argument ramane in algoritmul apelat ce este aici, data sau contor, oricare
+    // i-ar fi valoarea
+    const date = new Set<string>()
     // argumentele se evalueaza ca orice expresie a apelantului, cu flopii lor (b - A x costa)
     alg.intrari.forEach((i, k) => {
       const v = this.ev(s.args[k])
       const tip = v.tip === 'rand' ? 'vector' : v.tip
       if (tip !== i.tip) throw this.eroare(mesaj('apelTip', s.nume, i.nume, mesaj(i.tip === 'matrice' ? 'tipMatrice' : i.tip === 'vector' ? 'tipVector' : 'tipNumar'), descrie(v)))
       intrari[i.nume] = v.tip === 'scalar' ? v.v : v.tip === 'matrice' ? linii(v) : [...v.d]
+      if (v.tip === 'scalar' && this.atingeDate(s.args[k])) date.add(i.nume)
     })
-    const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi })
+    const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi, date })
     if (rez.final === 'eroare') throw this.eroare(mesaj('apelEroare', s.nume, rez.eroareText ?? rez.eroare ?? ''))
     if (rez.final === 'stop') throw new Oprire(mesaj('apelOprit', s.nume, rez.pasi.at(-1)?.mesaj ?? ''))
     this.flopi += rez.flopi
