@@ -28,7 +28,7 @@ import type { ExempluCarte } from './conditionare'
 import { ecuatia, linieEcuatie } from './ecuatie'
 import { asteptat } from './exercitiu'
 import { nrFlopi, nrPasi, text, type CheieText } from './i18n'
-import { blocaj, definitiiDin, intrariDinDefinitii, textDinValoare, type Definitie } from './intrari'
+import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from './intrari'
 import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
 import { EroareSintaxa, type Program } from './motor/ast'
 import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, marimiDin, type Algoritm } from './biblioteca'
@@ -251,7 +251,7 @@ function Continut() {
       setRulare(null)
       setK(0)
       setAscuns(false)
-      setEroare({ linie: null, mesaj: text(l, 'nuRuleaza', text(l, b.abatere.cheie, b.nume, ...b.abatere.args)) })
+      setEroare({ linie: null, mesaj: text(l, 'nuRuleaza', textAbatere(l, b.abatere, b.nume)) })
       return
     }
     try {

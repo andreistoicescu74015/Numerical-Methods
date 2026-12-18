@@ -1,7 +1,8 @@
 // Biblioteca adunata din fisiere: ordinea dupa capitol, grup si `ordine`, catalogul, si id-urile
-// pe care o inregistrare le numeste in alta (perechi, varianta), care trebuie sa existe.
+// pe care o inregistrare le numeste (perechi, varianta, naturile intrarilor), care trebuie sa existe.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, CAPITOLE, CATALOG, GRUPURI_ALGORITMI, algoritm } from '../src/biblioteca'
+import { natura } from '../src/natura'
 
 const loc = (lista: { id: string }[], id: string) => lista.findIndex((x) => x.id === id)
 
@@ -44,5 +45,19 @@ describe('biblioteca de algoritmi', () => {
         expect(id, a.id).not.toBe(a.id)
       }
     }
+  })
+
+  it('natura și felul de "aleator" ale unei intrări există și sunt pentru tipul ei, iar "cu" numește alte intrări ale algoritmului', () => {
+    for (const a of BIBLIOTECA)
+      for (const i of a.intrari) {
+        const unde = `${a.id}.${i.nume}`
+        if (i.natura !== undefined) {
+          // o natura ceruta se poate verifica: are `incalca`
+          expect(natura(i.natura)?.incalca, `${unde}: natura "${i.natura}"`).toBeTypeOf('function')
+          expect(natura(i.natura)?.tip, `${unde}: natura "${i.natura}"`).toBe(i.tip)
+        }
+        if (i.aleator !== undefined) expect(natura(i.aleator)?.tip, `${unde}: aleator "${i.aleator}"`).toBe(i.tip)
+        for (const nume of [i.cu ?? []].flat()) expect(a.intrari.some((x) => x !== i && x.nume === nume), `${unde}: cu "${nume}"`).toBe(true)
+      }
   })
 })

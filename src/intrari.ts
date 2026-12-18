@@ -2,9 +2,9 @@
 // O definitie are nume, tip si textul cu valorile; biblioteca da definitiile de pornire.
 import type { Algoritm, Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
-import { mesaj } from './motor/mesaje'
-import type { CheieText } from './i18n'
-import { esteDominanta, esteMatrice, esteVector, genereaza, incalca, matriceIteratie, razaSpectrala, type Abatere, type Structura, type Valoare } from './natura'
+import { mesaj, type Limba } from './motor/mesaje'
+import { TEXTE, formateaza, type CheieText } from './i18n'
+import { TEXTE_ABATERI, esteDeForma, esteDominanta, esteMatrice, esteVector, genereaza, incalca, matriceIteratie, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
 
 export type TipIntrare = Intrare['tip']
 
@@ -110,8 +110,18 @@ function latimiPentru(c: Intrare | undefined, definitii: Definitie[]): [number, 
   return typeof v[0] === 'number' && typeof v[1] === 'number' ? [v[0], v[1]] : undefined
 }
 
+// numele intrarilor de care depinde natura intrarii `c`, in ordinea din `cu`
+const numeCu = (c: Intrare | undefined): string[] => (c?.cu === undefined ? [] : typeof c.cu === 'string' ? [c.cu] : c.cu)
+
+// De ce valoarea `v` nu are natura `natura` ceruta de intrarea `c`, cu valorile intrarilor de care
+// depinde si latimile benzii luate din definitii.
+function incalcaIn(natura: Natura, v: Valoare, c: Intrare, definitii: Definitie[]): Abatere | null {
+  const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(definitii, n)))
+  return incalca(natura, v, cu, latimiPentru(c, definitii), siCu)
+}
+
 // intrarea `c` depinde de intrarea numita `nume`: o foloseste ca matrice a sistemului, vector indexat sau latime de banda
-const depinde = (c: Intrare, nume: string): boolean => c.cu === nume || !!c.latimi?.includes(nume) || c.dimensiune?.[0] === nume
+const depinde = (c: Intrare, nume: string): boolean => numeCu(c).includes(nume) || !!c.latimi?.includes(nume) || c.dimensiune?.[0] === nume
 
 // Valori noi pentru intrarea k, cu dimensiunile ei si cu natura ceruta de algoritm, sau cu tipul
 // ales din meniu. `schimbare` da alt tip sau alte dimensiuni pentru intrarea k. Intrarile a caror
@@ -138,7 +148,8 @@ export function aleatoare(
     const dorita: [number, number] | null = c?.dimensiune && esteMatrice(ref) ? [c.dimensiune[1] === 'linii' ? ref.length : ref[0].length, forma(d)[1]] : null
     const ceruta = idx === k ? schimbare.forma : undefined
     const natura = d.tip === 'matrice' && d.structura ? d.structura : (c?.aleator ?? c?.natura)
-    const cerere = { tip: d.tip, natura, forma: ceruta ?? dorita ?? forma(d), cu: valoare(dupaNume(rez, c?.cu)), latimi: latimiPentru(c, rez) }
+    const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(rez, n)))
+    const cerere = { tip: d.tip, natura, forma: ceruta ?? dorita ?? forma(d), cu, siCu, latimi: latimiPentru(c, rez) }
     rez[idx] = { ...d, text: textDinValoare(genereaza(cerere, rnd)) }
   }
   noua(k)
@@ -146,7 +157,7 @@ export function aleatoare(
     const c = cerinta(d, cerute)
     if (idx === k || !c || (!c.natura && !c.dimensiune) || !depinde(c, rez[k].nume.trim())) return
     const v = valoare(d)
-    if (v === undefined || (c.natura && incalca(c.natura, v, valoare(dupaNume(rez, c.cu)), latimiPentru(c, rez))) || abatereDimensiune(rez, idx, cerute)) noua(idx)
+    if (v === undefined || (c.natura && incalcaIn(c.natura, v, c, rez)) || abatereDimensiune(rez, idx, cerute)) noua(idx)
   })
   return rez
 }
@@ -157,7 +168,12 @@ export function abatere(definitii: Definitie[], k: number, cerute: Intrare[]): A
   const c = cerinta(definitii[k], cerute)
   const v = valoare(definitii[k])
   if (!c?.natura || v === undefined) return null
-  return incalca(c.natura, v, valoare(dupaNume(definitii, c.cu)), latimiPentru(c, definitii))
+  return incalcaIn(c.natura, v, c, definitii)
+}
+
+// Textul unei abateri pentru intrarea `nume`: al naturii care a dat-o (src/naturi), altfel al interfetei.
+export function textAbatere(limba: Limba, a: Abatere, nume: string): string {
+  return formateaza(limba, (TEXTE_ABATERI[a.cheie] ?? TEXTE[a.cheie as CheieText])[limba], nume, ...a.args)
 }
 
 // Nota pentru o matrice scrisa de mana care are natura ceruta, dar nu si conditia suficienta de
@@ -191,12 +207,11 @@ export function abatereDimensiune(definitii: Definitie[], k: number, cerute: Int
 
 // Abaterile cu care un algoritm din biblioteca nu poate rula: forma gresita sau dimensiuni care nu
 // se potrivesc. Prima gasita, cu numele intrarii; null daca nu e niciuna.
-const FORMA: CheieText[] = ['naturaPatrata', 'naturaInalta']
 export function blocaj(definitii: Definitie[], cerute: Intrare[]): { nume: string; abatere: Abatere } | null {
   for (let k = 0; k < definitii.length; k++) {
     const dim = abatereDimensiune(definitii, k, cerute)
     const nat = abatere(definitii, k, cerute)
-    const a = dim ?? (nat && FORMA.includes(nat.cheie) ? nat : null)
+    const a = dim ?? (nat && esteDeForma(nat.cheie) ? nat : null)
     if (a) return { nume: definitii[k].nume.trim(), abatere: a }
   }
   return null

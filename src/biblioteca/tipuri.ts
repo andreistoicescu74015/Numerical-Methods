@@ -40,12 +40,15 @@ export interface Intrare {
   tip: 'matrice' | 'vector' | 'scalar'
   exemplu: number | number[] | number[][]
   descriere: Text
-  // proprietatea din descriere, ca "aleator" sa o respecte si o valoare scrisa de mana care nu o are sa fie semnalata
+  // proprietatea din descriere, ca "aleator" sa o respecte si o valoare scrisa de mana care nu o are
+  // sa fie semnalata: id-ul unei naturi din src/naturi
   natura?: Natura
-  // ce genereaza "aleator" cand e nevoie de mai mult decat cere natura (o conditie suficienta de convergenta)
+  // ce genereaza "aleator" cand e nevoie de mai mult decat cere natura (o conditie suficienta de
+  // convergenta): id-ul unei naturi sau al unui fel doar de generat din src/naturi
   aleator?: Aleator
-  // intrarea de care depinde natura: matricea sistemului pentru un termen liber, vectorul pentru un indice
-  cu?: string
+  // intrarea de care depinde natura: matricea sistemului pentru un termen liber, vectorul pentru un
+  // indice; o lista, in ordinea in care le asteapta natura, cand depinde de mai multe
+  cu?: string | string[]
   // conditia suficienta de convergenta din curs; o matrice scrisa de mana care nu o are primeste o nota
   garantie?: 'dominanta' | 'dominantaSauSpd'
   // pentru o matrice banda: latimea inferioara si cea superioara, ca numar sau ca numele scalarului care o da

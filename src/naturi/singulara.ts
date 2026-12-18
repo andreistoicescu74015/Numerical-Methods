@@ -1,0 +1,28 @@
+// Tipul din meniu: matrice singulara, un contraexemplu.
+import { alege, intre, matrice, pana, rang, type DefNatura, type Rnd } from './_comun'
+
+// O matrice de rang n - 1: ultima linie este o combinatie a primelor doua (sau un multiplu al primei).
+function singulara(n: number, rnd: Rnd): number[][] {
+  if (n === 1) return [[0]]
+  return pana(
+    () => {
+      const A = matrice(n, n, () => intre(rnd, -5, 5))
+      const c = alege(rnd, [-2, -1, 1, 2])
+      A[n - 1] = n > 2 ? A[0].map((x, k) => x + c * A[1][k]) : A[0].map((x) => c * x)
+      return A
+    },
+    (A) => rang(A) === n - 1,
+    // I cu ultima linie inlocuita de prima
+    () => matrice(n, n, (i, j) => (i === n - 1 ? (j === 0 ? 1 : 0) : i === j ? 1 : 0)),
+  )
+}
+
+const natura: DefNatura = {
+  id: 'singulara',
+  tip: 'matrice',
+  patrata: true,
+  meniu: { ordine: 150, titlu: { ro: 'singulară (contraexemplu)', en: 'singular (counterexample)' } },
+  genereaza: ({ forma: [, n] }, rnd) => singulara(n, rnd),
+}
+
+export default natura

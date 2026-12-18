@@ -1,7 +1,7 @@
 // Intrari aleatoare cu samanta fixa pentru datele de test ale inregistrarilor (campul `teste`):
 // matrice pe clasele cerute de algoritmi, la orice marime, scrise separat de motor. Butonul
-// "aleator" al aplicatiei are generatorul lui, cu intregi mici, in src/natura.ts; `cuNatura` si
-// `nenul` il folosesc pe acela.
+// "aleator" al aplicatiei are generatoarele lui, cu intregi mici, in src/naturi; `cuNatura` si
+// `nenul` le folosesc pe acelea.
 import { genereaza, type Aleator } from '../natura'
 
 export type M = number[][]

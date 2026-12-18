@@ -1,7 +1,7 @@
 import type { CheieText } from '../i18n'
-import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, forma, valoareDinText, type Definitie, type TipIntrare } from '../intrari'
+import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, forma, textAbatere, valoareDinText, type Definitie, type TipIntrare } from '../intrari'
 import type { Intrare } from '../biblioteca'
-import { STRUCTURI, cerePatrata, esteMatrice, proprietati, type Aleator, type Structura } from '../natura'
+import { STRUCTURI, cerePatrata, esteMatrice, natura, proprietati, type Structura } from '../natura'
 import { usePreferinte } from '../preferinte'
 
 interface Props {
@@ -15,57 +15,15 @@ interface Props {
   onExemplu?: () => void
 }
 
-const TIP: Record<Structura, CheieText> = {
-  oarecare: 'tipOarecare',
-  simetrica: 'tipSimetrica',
-  spd: 'tipSpd',
-  diagonala: 'tipDiagonala',
-  inferior: 'tipInferior',
-  superior: 'tipSuperior',
-  bidiagonalaInf: 'tipBidiagonalaInf',
-  bidiagonalaSup: 'tipBidiagonalaSup',
-  tridiagonala: 'tipTridiagonala',
-  hessenberg: 'tipHessenberg',
-  dominanta: 'tipDominanta',
-  ortogonala: 'tipOrtogonala',
-  nesingulara: 'tipNesingulara',
-  lider: 'tipLider',
-  singulara: 'tipSingulara',
-}
-
 // cel mult atatea linii sau coloane din butoanele de dimensiune: grila ramane lizibila
 const MAX_DIM = 8
-
-const TITLU_ALEATOR: Record<Exclude<Aleator, 'oarecare' | 'simetrica' | 'diagonala' | 'bidiagonalaInf' | 'bidiagonalaSup' | 'tridiagonala' | 'hessenberg' | 'ortogonala' | 'singulara'>, CheieText> = {
-  inferior: 'aleatorInferior',
-  superior: 'aleatorSuperior',
-  lider: 'aleatorLider',
-  nesingulara: 'aleatorNesingulara',
-  patrata: 'aleatorPatrata',
-  spd: 'aleatorSpd',
-  diagonalaNenula: 'aleatorDiagonala',
-  dominanta: 'aleatorDominanta',
-  liniiNenule: 'aleatorLiniiNenule',
-  liniiDominante: 'aleatorLiniiDominante',
-  coloaneIndependente: 'aleatorColoane',
-  asemenea: 'aleatorAsemenea',
-  pornire: 'aleatorPornire',
-  pornireInversa: 'aleatorPornireInversa',
-  bandaLider: 'aleatorBandaLider',
-  bandaNesingulara: 'aleatorBandaNesingulara',
-  superiorBanda: 'aleatorSuperiorBanda',
-  latime: 'aleatorLatime',
-  nenul: 'aleatorNenul',
-  compatibil: 'aleatorCompatibil',
-  toleranta: 'aleatorToleranta',
-  iteratii: 'aleatorIteratii',
-  indice: 'aleatorIndice',
-}
 
 export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: Props) {
   const { t, limba } = usePreferinte()
   const schimba = (k: number, schimbare: Partial<Definitie>) => onChange(definitii.map((d, i) => (i === k ? { ...d, ...schimbare } : d)))
   const adauga = (tip: TipIntrare) => onChange([...definitii, definitieNoua(definitii, tip)])
+  // titlul din meniu al unui tip de matrice
+  const titluTip = (s: Structura) => natura(s)?.meniu?.titlu[limba] ?? s
 
   return (
     <div className="intrari">
@@ -73,7 +31,8 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
       {definitii.map((d, k) => {
         const ceruta = cerute.find((i) => i.nume === d.nume.trim() && i.tip === d.tip)
         const fel = ceruta?.aleator ?? ceruta?.natura
-        const titluAleator = d.tip === 'matrice' && d.structura ? t('aleatorTip', t(TIP[d.structura])) : t(fel ? TITLU_ALEATOR[fel as keyof typeof TITLU_ALEATOR] : 'aleatorAjutor')
+        // ce genereaza "aleator": tipul ales din meniu, altfel ce spune natura ceruta de algoritm
+        const titluAleator = d.tip === 'matrice' && d.structura ? t('aleatorTip', titluTip(d.structura)) : fel ? (natura(fel)?.aleator?.[limba] ?? t('aleatorTip', titluTip(fel))) : t('aleatorAjutor')
         // o dimensiune gresita opreste rularea, deci se spune prima
         const gresit = abatereDimensiune(definitii, k, cerute) ?? abatere(definitii, k, cerute)
         const nota = gresit ? null : faraGarantie(definitii, k, cerute)
@@ -130,10 +89,10 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
                       value={d.structura ?? ''}
                       onChange={(e) => onAleator(aleatoare(definitii, k, cerute, Math.random, { structura: (e.target.value || null) as Structura | null }))}
                     >
-                      <option value="">{fel ? t('tipCerut') : t('tipOarecare')}</option>
+                      <option value="">{fel ? t('tipCerut') : titluTip('oarecare')}</option>
                       {STRUCTURI.filter((s) => fel || s !== 'oarecare').map((s) => (
                         <option key={s} value={s}>
-                          {t(TIP[s])}
+                          {titluTip(s)}
                         </option>
                       ))}
                     </select>
@@ -171,7 +130,7 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
             )}
             {gresit && (
               <p className="avertisment" role="status">
-                {t(gresit.cheie, d.nume.trim(), ...gresit.args)}
+                {textAbatere(limba, gresit, d.nume.trim())}
               </p>
             )}
             {nota && (

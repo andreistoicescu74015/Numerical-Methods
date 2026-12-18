@@ -2,11 +2,11 @@
 // se termina pe ele si identitatile lui se verifica; valorile care nu o au sunt semnalate. Bucla pe
 // intrari aleatoare este bateria din src/teste.ts, cu formele din inregistrarea fiecarui algoritm.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm } from '../src/biblioteca'
-import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
+import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
+import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { genereaza, incalca, rang, type Natura, type Valoare } from '../src/natura'
+import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
 import { RUNDE, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
 import { generator } from './ajutor'
 
@@ -242,5 +242,92 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
           const v = genereaza({ tip: 'matrice', natura, forma: [natura === 'coloaneIndependente' ? n + 2 : n, n] }, rnd)
           expect(incalca(natura, v), `${natura} ${JSON.stringify(v)}`).toBeNull()
         }
+  })
+
+  it('fiecare abatere de mai sus are textul ei, în ambele limbi, cu toate locurile completate', () => {
+    for (const [natura, v, cu] of CAZURI)
+      for (const limba of ['ro', 'en'] as const) {
+        const scris = textAbatere(limba, incalca(natura, v, cu)!, 'X')
+        expect(scris.length, `${natura}: ${scris}`).toBeGreaterThan(10)
+        expect(scris, natura).not.toMatch(/[{}]/)
+      }
+  })
+})
+
+describe('naturile din src/naturi', () => {
+  it('fiecare fișier este o natură cu id-ul lui, cu un text pentru butonul "aleator" sau un titlu în meniu', () => {
+    const fisiere = Object.keys(import.meta.glob('../src/naturi/*.ts')).map((cale) => cale.slice('../src/naturi/'.length, -'.ts'.length))
+    expect(NATURI.map((d) => d.id).sort()).toEqual(fisiere.filter((f) => !f.startsWith('_')).sort())
+    for (const d of NATURI) {
+      const titlu = d.aleator ?? d.meniu?.titlu
+      expect(titlu?.ro, d.id).toBeTruthy()
+      expect(titlu?.en, d.id).toBeTruthy()
+      for (const text of Object.values(d.abateri ?? {})) expect([text.ro, text.en].every(Boolean), d.id).toBe(true)
+      // o abatere de forma este una dintre abaterile naturii
+      for (const cheie of d.deForma ?? []) expect(Object.keys(d.abateri ?? {}), d.id).toContain(cheie)
+    }
+  })
+
+  it('meniul de tip își păstrează ordinea', () => {
+    expect(STRUCTURI).toEqual(['oarecare', 'simetrica', 'spd', 'diagonala', 'inferior', 'superior', 'bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'hessenberg', 'dominanta', 'ortogonala', 'nesingulara', 'lider', 'singulara'])
+    const locuri = STRUCTURI.map((s) => naturaDupaId(s)!.meniu!.ordine)
+    expect(new Set(locuri).size).toBe(locuri.length)
+  })
+
+  it('o abatere de formă declarată de natură oprește rularea, celelalte abateri ale ei nu', () => {
+    const alg = algoritm('SQR')!
+    const cuA = (text: string, b: string) => definitiiDin(alg).map((d) => (d.nume === 'A' ? { ...d, text } : d.nume === 'b' ? { ...d, text: b } : d))
+    // m ≤ n: triangularizarea nu are ce rezolva
+    expect(blocaj(cuA('1 2\n3 4', '1 2'), alg.intrari)).toMatchObject({ nume: 'A', abatere: { cheie: 'naturaInalta' } })
+    // coloane dependente: avertisment, dar algoritmul ruleaza
+    const dependente = cuA('1 2\n2 4\n3 6', '1 2 3')
+    expect(abatere(dependente, 0, alg.intrari)?.cheie).toBe('naturaColoane')
+    expect(blocaj(dependente, alg.intrari)).toBeNull()
+  })
+
+  describe('o natură care depinde de mai multe intrări', () => {
+    const D = { ro: '', en: '' }
+    // b trebuie sa fie compatibil cu A; c este a doua intrare numita in `cu`
+    const cerute: Intrare[] = [
+      { nume: 'A', tip: 'matrice', exemplu: [[1, 0], [0, 1], [1, 1]], descriere: D },
+      { nume: 'c', tip: 'vector', exemplu: [4, 5], descriere: D },
+      { nume: 'b', tip: 'vector', exemplu: [1, 2, 4], descriere: D, natura: 'compatibil', cu: ['A', 'c'] },
+    ]
+    const defs: Definitie[] = cerute.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(i.exemplu) }))
+
+    it('le primește pe toate, în ordinea din "cu", la verificare și la generare', () => {
+      const d = naturaDupaId('compatibil')!
+      if (d.tip !== 'vector') throw new Error('compatibil este o natură de vector')
+      const { incalca: verificarea, genereaza: generatorul } = d
+      const primite: unknown[] = []
+      d.incalca = (_, l) => {
+        primite.push(l.cu)
+        return null
+      }
+      d.genereaza = (g) => {
+        primite.push(g.cu)
+        return [0, 0, 0]
+      }
+      try {
+        abatere(defs, 2, cerute)
+        aleatoare(defs, 2, cerute, generator(1))
+      } finally {
+        d.incalca = verificarea
+        d.genereaza = generatorul
+      }
+      const [A, c] = [cerute[0].exemplu, cerute[1].exemplu]
+      expect(primite).toEqual([
+        [A, c],
+        [A, c],
+      ])
+    })
+
+    it('este generată din nou când se schimbă oricare dintre ele și nu mai are natura', () => {
+      // b = (1, 2, 4) nu este compatibil cu A; "aleator" pe c il genereaza din nou si pe b
+      expect(abatere(defs, 2, cerute)?.cheie).toBe('naturaCompatibil')
+      const noi = aleatoare(defs, 1, cerute, generator(4))
+      expect(noi[2].text).not.toBe(defs[2].text)
+      expect(abatere(noi, 2, cerute)).toBeNull()
+    })
   })
 })
