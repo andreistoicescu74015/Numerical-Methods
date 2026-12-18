@@ -49,6 +49,9 @@ export interface CodPython {
   iesiriPython: string[]
   // variabilele in care ajung in exemplul de la sfarsit: x_rez cand x este si intrare
   rezultateExemplu: string[]
+  // functiile algoritmilor la care se ajunge din ea prin apeluri, dupa id: fiecare o data si dupa
+  // cele pe care le apeleaza ea insasi
+  apelate: Map<string, CodPython>
 }
 
 const GRECESTI: Record<string, string> = {
@@ -1251,9 +1254,13 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
     stare = urm
   }
 
+  // Functiile la care se ajunge prin apeluri, si prin apelurile algoritmilor apelati: inaintea
+  // fiecarui algoritm apelat stau cele la care ajunge el, iar una intalnita a doua oara nu se repeta.
+  const apelate = new Map<string, CodPython>()
+  for (const [id, c] of em.apeluri) for (const [i, f] of [...c.apelate, [id, c] as const]) if (!apelate.has(i)) apelate.set(i, f)
   // programul nu poate purta numele unei functii pe care o apeleaza (GPP editat ca sa apeleze GPP)
   let functie = functiePython(opt.nume)
-  if ([...em.apeluri.keys()].some((id) => functiePython(id) === functie)) functie = `${functie}_program`
+  if ([...apelate.keys()].some((id) => functiePython(id) === functie)) functie = `${functie}_program`
   const prolog: string[] = [`def ${functie}(${opt.intrari.map((i) => em.nume(i.nume)).join(', ')}):`]
   // comentariul sta la capatul liniei cat incape in 79 de coloane; altfel, pe linia de deasupra
   const cuNota = (cod: string, nota: string) => (cod.length + nota.length + 4 <= 79 ? [`${cod}  # ${nota}`] : [`    # ${nota}`, cod])
@@ -1290,10 +1297,9 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   const antet = COMENTARII.antet[limba].map((l) => `# ${l}`)
   if (indici.length > 0) antet.push(`# ${COMENTARII.pozitii[limba].replace('{0}', indici.map((n) => em.nume(n)).join(', '))}`)
   // functiile algoritmilor apelati stau inaintea functiei programului; sgn o singura data
-  const apelate = [...em.apeluri.values()]
-  const folosesteSgn = em.folosesteSgn || apelate.some((c) => c.folosesteSgn)
+  const folosesteSgn = em.folosesteSgn || [...apelate.values()].some((c) => c.folosesteSgn)
   const sgn = folosesteSgn ? ['def sgn(x):', `    # ${COMENTARII.sgn[limba]}`, '    return 1.0 if x >= 0 else -1.0', '', ''] : []
-  const functiiApelate = apelate.flatMap((c) => [...(c.indici.length > 0 ? [`# ${c.functie[0].slice(4, c.functie[0].indexOf('('))}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : []), ...c.functie, '', ''])
+  const functiiApelate = [...apelate.values()].flatMap((c) => [...(c.indici.length > 0 ? [`# ${c.functie[0].slice(4, c.functie[0].indexOf('('))}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : []), ...c.functie, '', ''])
   // Apelul cu valorile din vizualizator, ca in laborator: datele, apelul, apoi print pe fiecare rezultat.
   const exemplu: string[] = []
   const valori = opt.exemplu
@@ -1317,5 +1323,5 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   }
   const corp = [...prolog, ...em.linii, ...(iesiri.length > 0 ? [`    return ${iesiri.map((n) => em.nume(n)).join(', ')}`] : [])]
   const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...functiiApelate, ...corp, ...exemplu, ''].join('\n')
-  return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate }
+  return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate, apelate }
 }
