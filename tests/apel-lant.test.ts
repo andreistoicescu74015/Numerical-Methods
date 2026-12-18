@@ -1,7 +1,7 @@
 // Apeluri in lant: programul apeleaza un algoritm care apeleaza la randul lui altii. Biblioteca
 // este inlocuita aici cu trei algoritmi ai testului, ca rezultatul sa nu depinda de ce algoritmi
-// are biblioteca: PIVOT (eliminare cu pivotare partiala), DETP care il apeleaza si DET_PROD care
-// apeleaza DETP de doua ori.
+// are biblioteca: PIVOT (eliminare cu pivotare partiala), DETP care il apeleaza si intoarce
+// determinantul si numarul de interschimbari, si DET_PROD care apeleaza DETP de doua ori.
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it, vi } from 'vitest'
 import { urma } from '../src/motor/interpretor'
@@ -32,11 +32,13 @@ pentru k = 1 : n-1
 δ ← 1
 pentru k = 1 : n
     δ ← δ u_kk
+s ← 0
 pentru k = 1 : n-1
     dacă p_k ≠ k atunci
-        δ ← -δ`,
+        δ ← -δ
+        s ← s + 1`,
     intrari: [{ nume: 'A', tip: 'matrice' }],
-    iesiri: ['δ'],
+    iesiri: ['δ', 's'],
   },
   {
     id: 'DET_PROD',
@@ -79,6 +81,9 @@ const OPTIUNI = {
 
 const functii = (cod: string): string[] => [...cod.matchAll(/^def (\w+)\(/gm)].map((m) => m[1])
 
+// testul care ruleaza fisierul generat se sare cand nu exista Python cu NumPy
+const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
+
 describe('apelurile în lanț', () => {
   it('se parsează și rulează: apelul din apel dă determinantul, iar numărătoarea fără calcul dă aceiași flopi', () => {
     const program = parseaza(SURSA)
@@ -99,11 +104,24 @@ describe('apelurile în lanț', () => {
     expect(functii(emitePython(parseaza('δ ← DET_PROD(A, B)'), { nume: 'PIVOT', ...OPTIUNI, iesiri: ['δ'] }).cod)).toEqual(['PIVOT', 'DETP', 'DET_PROD', 'PIVOT_program'])
   })
 
-  it('fișierul Python rulează și dă rezultatele interpretorului (cere Python cu NumPy)', () => {
-    if (spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0) {
-      console.warn('python cu numpy nu e disponibil; testul se sare')
-      return
-    }
+  it('un scalar întors de un apel ține date dacă le ținea în algoritmul apelat, oricare i-ar fi valoarea', () => {
+    // determinanti intregi: det(A) = 2, cu o interschimbare, si det(B) = 8
+    const intregi = { A: [[2, 1], [4, 3]], B: [[4, 2], [2, 3]] }
+    const produs = parseaza('δ ← DET_PROD(A, B)')
+    const rez = urma(produs, intregi)
+    expect(rez.scalari.δ).toBe(16)
+    // doua apeluri DETP a cate 5 flopi, apoi inmultirea α β
+    expect(rez.flopi).toBe(11)
+    expect(numara(produs, formeDin(intregi), 0).flopi).toBe(11)
+    // s numara interschimbarile: ramane contor si la apelant, deci s + 1 nu e flop; δ + 1 este
+    const contor = parseaza('[δ, s] ← DETP(A)\nt ← s + 1\nw ← δ + 1')
+    const cuContor = urma(contor, { A: intregi.A })
+    expect(cuContor.scalari).toMatchObject({ δ: 2, s: 1, t: 2, w: 3 })
+    expect(cuContor.flopi).toBe(6)
+    expect(numara(contor, formeDin({ A: intregi.A }), 0).flopi).toBe(6)
+  })
+
+  it.skipIf(faraPython)('fișierul Python rulează și dă rezultatele interpretorului (cere Python cu NumPy)', () => {
     const program = parseaza(SURSA)
     const r = emitePython(program, { nume: 'program', ...OPTIUNI, exemplu: { A, B } })
     // dupa exemplul de la sfarsitul fisierului, rezultatele lui se tiparesc ca JSON pe ultima linie

@@ -122,6 +122,8 @@ export interface Rezultat {
   pasi: Pas[]
   stare: Record<string, Tablou>
   scalari: Record<string, number>
+  // dintre scalari, cei care la sfarsit tin date, nu indici, contoare sau dimensiuni
+  date: Set<string>
   final: 'stop' | 'eroare' | 'gata'
   // mesajul erorii, cu linia in fata; `eroareText` este acelasi mesaj fara linie
   eroare?: string
@@ -225,7 +227,7 @@ export function urma(program: Program, intrari: Intrari, optiuni: Optiuni = {}):
     it.uita()
     pasi.push(it.pas('final', e.linie, [], { mesaj: eroare, final: 'eroare', formula: e.formula }))
   }
-  return { pasi, stare: it.instantaneu(), scalari: it.scalari(), final, eroare, eroareText, flopi: it.flopi }
+  return { pasi, stare: it.instantaneu(), scalari: it.scalari(), date: it.date, final, eroare, eroareText, flopi: it.flopi }
 }
 
 function cloneazaStare(s: Record<string, Tablou>): Record<string, Tablou> {
@@ -273,7 +275,7 @@ class Interpretor implements InfoLatex {
   private nrPasi = 0
   // scalarii care tin date (venite din tablouri, din alte date sau cu zecimale), nu indici,
   // contoare sau dimensiuni; aritmetica fara date nu se numara ca flopi
-  private date = new Set<string>()
+  date = new Set<string>()
 
   constructor(
     private program: Program,
@@ -541,8 +543,9 @@ class Interpretor implements InfoLatex {
       const v = rez.scalari[iesire]
       if (v === undefined) throw this.eroare(mesaj('apelFaraIesire', s.nume, iesire))
       this.punScalar(t, scalar(v))
-      if (Number.isInteger(v)) this.date.delete(t)
-      else this.date.add(t)
+      // scalarul ramane ce era in algoritmul apelat, data sau contor, oricare i-ar fi valoarea
+      if (rez.date.has(iesire)) this.date.add(t)
+      else this.date.delete(t)
     })
     const tinte = s.tinte.map(numeLatex)
     const f = `${tinte.length === 1 ? tinte[0] : `[${tinte.join(', ')}]`} \\leftarrow \\mathrm{${s.nume.replace(/_/g, '\\_')}}(${s.args.map((a) => latex(a, this, 'simbolic')).join(', ')})`
