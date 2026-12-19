@@ -17,6 +17,7 @@ const alg: Algoritm = {
     ro: 'Rezolvă Ax = b luând ecuațiile pe rând. Pasul pentru ecuația i mută x exact atât cât trebuie ca ea să fie satisfăcută: x ← x − α a_i, unde a_i este linia i a lui A, iar α = (a_iᵀx − b_i) / ‖a_i‖². Aici liniile se iau ciclic, iar reziduul se verifică după fiecare trecere prin toate.',
     en: 'Solves Ax = b by taking the equations one at a time. The step for equation i moves x exactly as far as needed for it to hold: x ← x − α a_i, where a_i is row i of A and α = (a_iᵀx − b_i) / ‖a_i‖². Here the rows are taken cyclically, and the residual is checked after each pass through all of them.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-ul "Metoda Kaczmarz". Slide-ul dă formula actualizării, spune că linia se alege ciclic sau aleator și dă o margine de convergență; bucla și testul de oprire sunt scrise aici ca la Jacobi. Exemplul este ales pentru vizualizator.',
     en: 'Course III, slide "Metoda Kaczmarz". The slide gives the update formula, says the row is chosen cyclically or at random and gives a convergence bound; the loop and the stopping test are written here as for Jacobi. The example is chosen for the visualizer.',

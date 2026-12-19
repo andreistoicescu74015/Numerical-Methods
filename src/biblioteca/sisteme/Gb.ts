@@ -18,6 +18,7 @@ const alg: Algoritm = {
     ro: 'Algoritmul G adaptat la o matrice bandă, cu r diagonale nenule sub diagonala principală și q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează doar r multiplicatori, iar fiecare linie de sub pivot se actualizează doar pe q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
     en: 'Algorithm G adapted to a banded matrix, with r nonzero diagonals below the main diagonal and q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k only r multipliers are computed, and each row below the pivot is updated on q columns only. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
   },
+  origine: 'carte',
   curs: {
     ro: 'Algoritmul 2.14 (Gb) din cartea cursului, secțiunea 2.9 "Sisteme bandă", rând cu rând; definiția matricei bandă este cea din capitolul 1 al cărții (lățimea inferioară și cea superioară), iar slide-urile din cursul I definesc matricele tridiagonale și Hessenberg. Formula de cost nu este în carte, care o lasă cititorului; aici este numărată pe pseudocod. Exemplul este o matrice tridiagonală aleasă pentru vizualizator.',
     en: 'Algorithm 2.14 (Gb) in the book of the course, section 2.9 "Sisteme bandă", line by line; the definition of a banded matrix is the one in chapter 1 of the book (lower and upper bandwidth), and the slides of course I define tridiagonal and Hessenberg matrices. The cost formula is not in the book, which leaves it to the reader; here it is counted on the pseudocode. The example is a tridiagonal matrix chosen for the visualizer.',
@@ -51,7 +52,7 @@ const alg: Algoritm = {
     'U = np.triu({A})',
     dif('L @ U', 'A'),
   ],
-  varianta: 'G',
+  varianta: { baza: 'G' },
   zerouri: { tablou: 'A', zero: (i, j, s) => i - j > s.r || j - i > s.q },
   sursa: `μ peste A
 pentru k = 1 : n-1

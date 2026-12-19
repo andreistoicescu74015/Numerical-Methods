@@ -18,6 +18,7 @@ const alg: Algoritm = {
     ro: 'Ca metoda Jacobi, dar fiecare componentă nouă se folosește imediat: la ecuația i, necunoscutele x_1, ..., x_(i-1) au deja valorile din trecerea curentă. De aceea x se actualizează pe loc, fără un al doilea vector.',
     en: 'Like the Jacobi method, but every new component is used at once: in equation i, the unknowns x_1, ..., x_(i-1) already hold the values of the current sweep. This is why x is updated in place, without a second vector.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-ul "Metoda Gauss-Seidel". Slide-ul dă formula iterației; bucla și testul de oprire sunt scrise aici ca la Jacobi. Exemplul este cel din slide, unde valorile apar cu două zecimale.',
     en: 'Course III, slide "Metoda Gauss-Seidel". The slide gives the iteration formula; the loop and the stopping test are written here as for Jacobi. The example is the one on the slide, where the values appear with two decimals.',

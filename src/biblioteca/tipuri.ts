@@ -1,8 +1,8 @@
 // Tipurile bibliotecii de algoritmi. O inregistrare (src/biblioteca/<capitol>/<ID>.ts) spune tot
 // ce stie aplicatia despre un algoritm: pseudocodul, textele, intrarile, costul, verificarile,
-// panourile pe care le are si datele testelor lui. Aici sunt doar tipuri si marimiDin, fara
-// importuri la rulare, ca o inregistrare sa nu ajunga sa incarce parserul sau interpretorul, care
-// incarca ei biblioteca.
+// panourile pe care le are si datele testelor lui. Aici sunt doar tipuri si functiile care citesc
+// un camp al inregistrarii (marimiDin, intrariBaza, zerouriStiute), fara importuri la rulare, ca o
+// inregistrare sa nu ajunga sa incarce parserul sau interpretorul, care incarca ei biblioteca.
 import type { FelGeometrie } from '../componente/Geometrie'
 import type { ExempluCarte } from '../conditionare'
 import type { Contraexemplu } from '../contraexemple'
@@ -33,6 +33,28 @@ export function marimiDin(intrari: Intrari, iteratii = 0): Marimi {
     else forme[nume] = [v.length, 1]
   }
   return { forme, scalari, iteratii }
+}
+
+// Intrarile algoritmului de baza al unei variante, luate din intrarile ei: fiecare intrare a bazei
+// dupa numele pe care il are in varianta (`numeInBaza`), altfel dupa acelasi nume.
+export function intrariBaza(varianta: Varianta, baza: Algoritm, intrari: Intrari): Intrari {
+  const aici = (nume: string): string => Object.keys(varianta.numeInBaza ?? {}).find((k) => varianta.numeInBaza![k] === nume) ?? nume
+  return Object.fromEntries(baza.intrari.map((i) => [i.nume, intrari[aici(i.nume)]]))
+}
+
+// Pozitiile "i:j" (de la 1) care sunt zero stiut dinainte, pentru fiecare tablou din `zerouri` care
+// este o matrice intre intrari; null cand nu este niciunul.
+export function zerouriStiute(alg: Algoritm, intrari: Intrari): Map<string, Set<string>> | null {
+  const scalari = marimiDin(intrari).scalari
+  const rez = new Map<string, Set<string>>()
+  for (const z of [alg.zerouri ?? []].flat()) {
+    const t = intrari[z.tablou]
+    if (!Array.isArray(t) || !Array.isArray(t[0])) continue
+    const pozitii = new Set<string>()
+    ;(t as number[][]).forEach((l, i) => l.forEach((_, j) => (z.zero(i + 1, j + 1, scalari) ? pozitii.add(`${i + 1}:${j + 1}`) : undefined)))
+    rez.set(z.tablou, pozitii)
+  }
+  return rez.size ? rez : null
 }
 
 export interface Intrare {
@@ -85,6 +107,31 @@ export interface Teste {
   invariant?: { intrari: (rnd: () => number) => Intrari; pasi: number }
 }
 
+// De unde vine pseudocodul: de pe un slide al cursului, din cartea cursului, din seminar, din
+// laborator, sau 'compus', cand pune unul dupa altul mai multi algoritmi ai cursului.
+export type Origine = 'slide' | 'carte' | 'seminar' | 'laborator' | 'compus'
+
+// Legatura unei variante cu algoritmul din care e adaptata (algoritmul pentru matrice oarecare, la
+// o varianta pentru matrice cu structura).
+export interface Varianta {
+  // id-ul algoritmului de baza; i se numara flopii pe aceleasi intrari
+  baza: string
+  // numele din algoritmul de baza al intrarilor care se numesc altfel aici: { H: 'A' } cand
+  // matricea se numeste H aici si A in baza. O intrare care lipseste de aici are acelasi nume.
+  numeInBaza?: Record<string, string>
+  // ce se schimba fata de algoritmul de baza
+  schimbare?: Text
+  // ce se castiga prin adaptare
+  castig?: Text
+}
+
+// Un tablou de intrare si pozitiile lui (de la 1) care sunt zero stiut dinainte si pe care
+// algoritmul nu le atinge; s are scalarii dati (latimile benzii).
+export interface Zerouri {
+  tablou: string
+  zero: (i: number, j: number, s: Record<string, number>) => boolean
+}
+
 export interface Algoritm {
   // cheia din meniu si din adresa (?algoritm=), numele fisierului si numele cu care se apeleaza din pseudocod
   id: string
@@ -103,6 +150,7 @@ export interface Algoritm {
   nume: Text
   // ce calculeaza si cum, pe intelesul cuiva care il vede prima data
   descriere: Text
+  origine: Origine
   // unde este in cursul din anul curent si ce difera aici fata de slide
   curs: Text
   cost: Text
@@ -124,12 +172,10 @@ export interface Algoritm {
   numpy?: string[]
   // pentru metodele iterative: metoda directa cu care se compara costul
   direct?: { nume: Text; flopi: (n: number) => number }
-  // id-ul algoritmului din care e adaptat acesta (algoritmul pentru matrice oarecare, la o varianta
-  // pentru matrice cu structura); i se numara flopii pe aceleasi intrari
-  varianta?: string
-  // tabloul de intrare si pozitiile care sunt zero stiut dinainte si pe care algoritmul nu le atinge;
-  // s are scalarii dati (latimile benzii)
-  zerouri?: { tablou: string; zero: (i: number, j: number, s: Record<string, number>) => boolean }
+  // algoritmul din care e adaptat acesta
+  varianta?: Varianta
+  // zerourile stiute dinainte ale unui tablou de intrare, sau ale mai multora
+  zerouri?: Zerouri | Zerouri[]
   // precizia exemplului, in cifre semnificative, cand exemplul din curs o cere
   cifre?: number
   // sistemul liniar pe care il rezolva sau il aproximeaza, pentru grilele asezate ca ecuatie

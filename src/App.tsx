@@ -31,7 +31,7 @@ import { nrFlopi, nrPasi, text, type CheieText } from './i18n'
 import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from './intrari'
 import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
 import { EroareSintaxa, type Program } from './motor/ast'
-import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, marimiDin, type Algoritm } from './biblioteca'
+import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from './biblioteca'
 import { stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
@@ -672,10 +672,9 @@ function Continut() {
   // flopii algoritmului pentru matrice oarecare din care e adaptat acesta, pe aceleasi intrari
   const plin = useMemo(() => {
     if (!alg?.varianta || !dinBiblioteca || !rulare || rulare.rez.final !== 'gata') return null
-    const p = algoritm(alg.varianta)!
+    const p = algoritm(alg.varianta.baza)!
     try {
-      const intr = Object.fromEntries(p.intrari.map((i) => [i.nume, rulare.intrari[i.nume]]))
-      const r = urma(parseaza(p.sursa), intr, { cifre: rulare.cifre || undefined })
+      const r = urma(parseaza(p.sursa), intrariBaza(alg.varianta, p, rulare.intrari), { cifre: rulare.cifre || undefined })
       // "G (eliminare gaussiană)": numele scurt, apoi restul titlului in paranteza
       const scurt = p.nume[limba]
       const rest = p.titlu[limba].startsWith(`${scurt}, `) ? p.titlu[limba].slice(scurt.length + 2) : ''
@@ -684,16 +683,8 @@ function Continut() {
       return null
     }
   }, [alg, dinBiblioteca, rulare, limba])
-  // pozitiile tabloului care sunt zero stiut dinainte, pentru o matrice banda
-  const zerouri = useMemo(() => {
-    if (!alg?.zerouri || !dinBiblioteca || !rulare) return null
-    const t = rulare.intrari[alg.zerouri.tablou]
-    if (!Array.isArray(t) || !Array.isArray(t[0])) return null
-    const s = Object.fromEntries(Object.entries(rulare.intrari).filter((x): x is [string, number] => typeof x[1] === 'number'))
-    const set = new Set<string>()
-    ;(t as number[][]).forEach((l, i) => l.forEach((_, j) => (alg.zerouri!.zero(i + 1, j + 1, s) ? set.add(`${i + 1}:${j + 1}`) : undefined)))
-    return { tablou: alg.zerouri.tablou, set }
-  }, [alg, dinBiblioteca, rulare])
+  // pozitiile fiecarui tablou care sunt zero stiut dinainte, pentru o matrice banda
+  const zerouri = useMemo(() => (alg && dinBiblioteca && rulare ? zerouriStiute(alg, rulare.intrari) : null), [alg, dinBiblioteca, rulare])
   // ce trebuie sa raspunda studentul la pasul curent, cat timp rezultatul e ascuns
   const dorit = ascuns && pas ? asteptat(pas) : null
   const n = rulare?.rez.scalari.n
@@ -728,7 +719,7 @@ function Continut() {
       gata={finale.gata.get(nume)}
       mult={finale.mult.get(nume)}
       householder={finale.householder.get(nume)}
-      zerouri={zerouri?.tablou === nume ? zerouri.set : undefined}
+      zerouri={zerouri?.get(nume)}
       latimi={latimi.get(nume)}
       ecuatie={inSistem(nume) && linieEc !== null ? linieEc : undefined}
       pasIdx={k}

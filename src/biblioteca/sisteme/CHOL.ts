@@ -17,6 +17,7 @@ const alg: Algoritm = {
     ro: 'Pentru o matrice simetrică și pozitiv definită, scrie A = LLᵀ cu L inferior triunghiulară. La pasul k se calculează întâi elementul diagonal l_kk, printr-un radical, apoi restul coloanei k. L se scrie peste triunghiul inferior al lui A. Dacă numărul de sub radical iese α ≤ 0, A nu este pozitiv definită și algoritmul se oprește.',
     en: 'For a symmetric positive definite matrix, writes A = LLᵀ with L lower triangular. At step k it first computes the diagonal entry l_kk, by a square root, then the rest of column k. L overwrites the lower triangle of A. If the number under the square root comes out α ≤ 0, A is not positive definite and the algorithm stops.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-ul "Algoritm factorizare Cholesky", Algoritmul CHOL, rând cu rând; cele două linii "Tipărește" și "Stop" de pe slide sunt aici una singură, stop cu mesaj. Exemplul din slide-uri este 2 x 2; aici este unul 3 x 3 la care L iese cu numere întregi.',
     en: 'Course III, slide "Algoritm factorizare Cholesky", Algorithm CHOL, line by line; the two slide lines "Tipareste" (print) and "Stop" are a single line here, stop with the message. The example in the slides is 2 x 2; here it is a 3 x 3 one for which L comes out with integer entries.',

@@ -17,6 +17,7 @@ const alg: Algoritm = {
     ro: 'Calculează y = Ax. Fiecare y_i este produsul scalar dintre linia i a lui A și x: se adună a_ij x_j pentru j = 1 : n.',
     en: 'Computes y = Ax. Each y_i is the dot product of row i of A with x: the terms a_ij x_j are added for j = 1 : n.',
   },
+  origine: 'carte',
   curs: {
     ro: 'Algoritmul 1.5 (Gaxpy) din cartea cursului (Dumitrescu, Popeea, Jora); slide-urile nu au un algoritm pentru y = Ax. Cartea calculează y ← Ax + y; aici y pornește de la 0.',
     en: 'Algorithm 1.5 (Gaxpy) in the book of the course (Dumitrescu, Popeea, Jora); the slides have no algorithm for y = Ax. The book computes y ← Ax + y; here y starts from 0.',

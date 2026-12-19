@@ -18,6 +18,7 @@ const alg: Algoritm = {
     ro: 'Rezolvă Ax = b prin aproximări succesive. La fiecare trecere, ecuația i se rezolvă pentru x_i, cu celelalte necunoscute luate din trecerea precedentă. Valorile noi se strâng în y și îl înlocuiesc pe x abia la sfârșitul trecerii. Trecerile se repetă până când reziduul relativ ‖Ax − b‖ / ‖b‖ scade sub tol.',
     en: 'Solves Ax = b by successive approximations. In each sweep, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. The sweeps are repeated until the relative residual ‖Ax − b‖ / ‖b‖ drops below tol.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-urile "Metoda Jacobi" și "Metoda Jacobi - exemplu". Primul dă formula iterației și condițiile de convergență, al doilea spune că se continuă până când norma ‖Ax − b‖ este mică; bucla, raportarea la ‖b‖ și numărul maxim de iterații sunt scrise aici, după modelul algoritmului MP. Exemplul este cel de pe al doilea slide și dă aceleași valori.',
     en: 'Course III, slides "Metoda Jacobi" and "Metoda Jacobi - exemplu". The first gives the iteration formula and the convergence conditions, the second says it continues until the norm ‖Ax − b‖ is small; the loop, the scaling by ‖b‖ and the maximum number of iterations are written here, after the model of algorithm MP. The example is the one on the second slide and gives the same values.',

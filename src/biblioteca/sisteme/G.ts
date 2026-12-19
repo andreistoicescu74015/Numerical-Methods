@@ -19,6 +19,7 @@ const alg: Algoritm = {
     ro: 'Aduce A la forma superior triunghiulară. La pasul k, din fiecare linie i de sub linia k se scade linia k înmulțită cu multiplicatorul μ_ik = a_ik / a_kk, ales ca elementul de sub pivotul a_kk să devină zero. Rezultatul U rămâne în triunghiul superior al lui A, iar multiplicatorii se păstrează sub diagonală, în locul zerourilor.',
     en: 'Brings A to upper triangular form. At step k, row k times the multiplier μ_ik = a_ik / a_kk is subtracted from every row i below it, the multiplier being chosen so that the entry under the pivot a_kk becomes zero. The result U stays in the upper triangle of A, and the multipliers are kept below the diagonal, in place of the zeros.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-ul "Triangularizare prin eliminare gaussiana", Algoritmul G, rând cu rând. Exemplul este cel din slide-urile de dinainte și dă același rezultat.',
     en: 'Course III, slide "Triangularizare prin eliminare gaussiana", Algorithm G, line by line. The example is the one from the preceding slides and gives the same result.',

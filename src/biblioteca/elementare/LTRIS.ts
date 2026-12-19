@@ -16,6 +16,7 @@ const alg: Algoritm = {
     ro: 'Rezolvă Lx = b când L este inferior triunghiulară. Prima ecuație are o singură necunoscută, x_1; fiecare ecuație următoare aduce o singură necunoscută nouă, care se află din cele de dinainte. x pornește ca o copie a lui b.',
     en: 'Solves Lx = b when L is lower triangular. The first equation has a single unknown, x_1; each following equation brings one new unknown, found from the ones before it. x starts as a copy of b.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs II, slide-urile "Rezolvarea sistemelor triunghiulare", algoritmul LTRIS, rând cu rând.',
     en: 'Course II, slides "Rezolvarea sistemelor triunghiulare", algorithm LTRIS, line by line.',

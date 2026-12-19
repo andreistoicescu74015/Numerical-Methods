@@ -16,6 +16,7 @@ const alg: Algoritm = {
     ro: 'Rezolvă Ux = b când U este superior triunghiulară, de jos în sus: ultima ecuație dă x_n, apoi fiecare ecuație de deasupra aduce o singură necunoscută nouă. x pornește ca o copie a lui b.',
     en: 'Solves Ux = b when U is upper triangular, from the bottom up: the last equation gives x_n, then each equation above it brings one new unknown. x starts as a copy of b.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs II, slide-ul "Rezolvarea sistemelor triunghiulare", algoritmul UTRIS, rând cu rând.',
     en: 'Course II, slide "Rezolvarea sistemelor triunghiulare", algorithm UTRIS, line by line.',

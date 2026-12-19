@@ -18,6 +18,7 @@ const alg: Algoritm = {
     ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi.',
     en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs III, slide-ul "Rezolvarea sistemelor liniare utilizand GPP", Algoritmul S_GPP. Slide-ul apelează GPP și UTRIS; aici pașii lor sunt scriși desfășurat, ca fiecare celulă atinsă să se vadă în urmă. În modul "pseudocod propriu" slide-ul se poate scrie și cu apeluri: [U, p] ← GPP(A), pașii pe b, apoi x ← UTRIS(U, b).',
     en: 'Course III, slide "Rezolvarea sistemelor liniare utilizand GPP", Algorithm S_GPP. The slide calls GPP and UTRIS; here their steps are written out, so that every cell touched shows in the trace. In the "your own pseudocode" mode the slide can also be written with calls: [U, p] ← GPP(A), the steps on b, then x ← UTRIS(U, b).',

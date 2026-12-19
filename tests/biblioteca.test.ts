@@ -1,7 +1,9 @@
 // Biblioteca adunata din fisiere: ordinea dupa capitol, grup si `ordine`, catalogul, si id-urile
 // pe care o inregistrare le numeste (perechi, varianta, naturile intrarilor), care trebuie sa existe.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, CAPITOLE, CATALOG, GRUPURI_ALGORITMI, algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, CAPITOLE, CATALOG, GRUPURI_ALGORITMI, algoritm, intrariBaza, zerouriStiute, type Algoritm } from '../src/biblioteca'
+import { urma } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
 import { natura } from '../src/natura'
 
 const loc = (lista: { id: string }[], id: string) => lista.findIndex((x) => x.id === id)
@@ -39,7 +41,7 @@ describe('biblioteca de algoritmi', () => {
 
   it('perechile, perechea de cost și varianta numesc alți algoritmi din bibliotecă', () => {
     for (const a of BIBLIOTECA) {
-      const numite = [...(a.perechi ?? []), ...(a.perecheCost ? [a.perecheCost.cu] : []), ...(a.varianta ? [a.varianta] : [])]
+      const numite = [...(a.perechi ?? []), ...(a.perecheCost ? [a.perecheCost.cu] : []), ...(a.varianta ? [a.varianta.baza] : [])]
       for (const id of numite) {
         expect(algoritm(id), `${a.id} numește ${id}`).toBeDefined()
         expect(id, a.id).not.toBe(a.id)
@@ -75,5 +77,66 @@ describe('biblioteca de algoritmi', () => {
         // "aleator" duce o dimensiune noua doar la intrarile care o urmeaza direct pe cea schimbata
         expect(urmata!.dimensiune, unde).toBeUndefined()
       }
+  })
+
+  it('fiecare intrare a algoritmului de bază se regăsește în variantă, cu același tip, iar baza rulează pe exemplul variantei', () => {
+    for (const a of BIBLIOTECA) {
+      if (!a.varianta) continue
+      const baza = algoritm(a.varianta.baza)!
+      const nume = a.varianta.numeInBaza ?? {}
+      // corespondenta leaga o intrare de aici de o intrare a bazei, fiecare o singura data
+      for (const [aici, inBaza] of Object.entries(nume)) {
+        expect(a.intrari.some((i) => i.nume === aici), `${a.id}: numeInBaza numește "${aici}"`).toBe(true)
+        expect(baza.intrari.some((i) => i.nume === inBaza), `${a.id}: numeInBaza numește "${inBaza}" din ${baza.id}`).toBe(true)
+      }
+      expect(new Set(Object.values(nume)).size, a.id).toBe(Object.values(nume).length)
+      for (const i of baza.intrari) {
+        const aici = Object.keys(nume).find((k) => nume[k] === i.nume) ?? i.nume
+        expect(a.intrari.find((x) => x.nume === aici)?.tip, `${a.id}: intrarea "${i.nume}" a lui ${baza.id}`).toBe(i.tip)
+      }
+      const exemplu = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))
+      expect(urma(parseaza(baza.sursa), intrariBaza(a.varianta, baza, exemplu)).final, `${baza.id} pe exemplul lui ${a.id}`).toBe('gata')
+    }
+  })
+
+  it('intrările bazei se iau din cele ale variantei după corespondența de nume, altfel după același nume', () => {
+    const H = [[2, 1], [4, 3]]
+    expect(intrariBaza({ baza: 'G', numeInBaza: { H: 'A' } }, algoritm('G')!, { H, r: 1 })).toEqual({ A: H })
+    expect(intrariBaza({ baza: 'G' }, algoritm('G')!, { A: H, r: 1 })).toEqual({ A: H })
+    // o intrare cu alt nume si una cu acelasi nume
+    expect(intrariBaza({ baza: 'UTRIS', numeInBaza: { T: 'U' } }, algoritm('UTRIS')!, { T: H, b: [1, 2], q: 1 })).toEqual({ U: H, b: [1, 2] })
+  })
+
+  it('"zerouri" numește matrice de intrare ale algoritmului, fiecare o singură dată', () => {
+    for (const a of BIBLIOTECA) {
+      const tablouri = [a.zerouri ?? []].flat().map((z) => z.tablou)
+      for (const t of tablouri) expect(a.intrari.find((i) => i.nume === t)?.tip, `${a.id}: zerouri pe "${t}"`).toBe('matrice')
+      expect(new Set(tablouri).size, a.id).toBe(tablouri.length)
+    }
+  })
+
+  it('zerourile știute se dau pentru fiecare tablou declarat; o singură declarație înseamnă un singur tablou', () => {
+    const L = [[1, 0, 0], [2, 3, 0], [4, 5, 6]]
+    const U = [[1, 2, 3], [0, 4, 5], [0, 0, 6]]
+    // L inferior triunghiulara, U superior triunghiulara banda de latime q
+    const doua = {
+      zerouri: [
+        { tablou: 'L', zero: (i, j) => j > i },
+        { tablou: 'U', zero: (i, j, s) => i > j || j - i > s.q },
+      ],
+    } as Algoritm
+    const z = zerouriStiute(doua, { L, U, q: 1, b: [1, 2, 3] })!
+    expect([...z.keys()]).toEqual(['L', 'U'])
+    expect([...z.get('L')!].sort()).toEqual(['1:2', '1:3', '2:3'])
+    expect([...z.get('U')!].sort()).toEqual(['1:3', '2:1', '3:1', '3:2'])
+    // un tablou care lipseste dintre intrari sau nu este o matrice se sare
+    expect([...zerouriStiute(doua, { U, q: 2 })!.keys()]).toEqual(['U'])
+    expect(zerouriStiute(doua, { L: [1, 2], q: 1 })).toBeNull()
+    // o singura declaratie, ca la Gb: pe exemplul 5 x 5 tridiagonal, 25 - 13 = 12 zerouri in A
+    const Gb = algoritm('Gb')!
+    const unul = zerouriStiute(Gb, Object.fromEntries(Gb.intrari.map((i) => [i.nume, i.exemplu])))!
+    expect([...unul.keys()]).toEqual(['A'])
+    expect(unul.get('A')!.size).toBe(12)
+    expect(zerouriStiute(algoritm('G')!, { A: U })).toBeNull()
   })
 })

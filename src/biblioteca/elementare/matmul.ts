@@ -17,6 +17,7 @@ const alg: Algoritm = {
     ro: 'Calculează C = AB. Elementul c_ij adună produsele a_ik b_kj pentru k = 1 : l, adică linia i din A înmulțită scalar cu coloana j din B.',
     en: 'Computes C = AB. Entry c_ij adds the products a_ik b_kj for k = 1 : l, that is row i of A dotted with column j of B.',
   },
+  origine: 'slide',
   curs: {
     ro: 'Curs II, slide-ul "Inmultirea matricilor", cu buclele în aceeași ordine. Slide-ul scrie "C = 0"; aici dimensiunile se citesc din A și B, iar C se declară cu "fie", care o umple cu zerouri.',
     en: 'Course II, slide "Inmultirea matricilor", with the loops in the same order. The slide writes "C = 0"; here the sizes are read from A and B, and C is declared with "fie" (let), which fills it with zeros.',

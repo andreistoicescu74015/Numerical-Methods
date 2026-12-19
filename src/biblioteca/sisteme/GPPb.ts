@@ -18,6 +18,7 @@ const alg: Algoritm = {
     ro: 'GPP adaptat la o matrice bandă: pivotul se caută doar de la diagonală până la r poziții sub ea, singurele care pot fi nenule în coloana k. După interschimbare, linia pivotului poate avea elemente nenule până la coloana k + q + r, deci actualizarea merge până acolo: banda de deasupra diagonalei se lărgește de la q la cel mult q + r.',
     en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, the only ones that can be nonzero in column k. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r.',
   },
+  origine: 'carte',
   curs: {
     ro: 'Algoritmul 2.15 (GPPb) din cartea cursului, secțiunea 2.9 "Sisteme bandă". Cartea notează cu r1 = min(k + r, n) și q1 = min(k + q + r, n) ultima linie și ultima coloană atinse la pasul k; aici aceste limite sunt scrise direct în bucle, ca fiecare capăt să se vadă în bucla lui. Exemplul este ales ca pivotarea să mute linii și să lărgească banda.',
     en: 'Algorithm 2.15 (GPPb) in the book of the course, section 2.9 "Sisteme bandă". The book writes r1 = min(k + r, n) and q1 = min(k + q + r, n) for the last row and the last column touched at step k; here these bounds are written straight into the loops, so that each bound is seen in its own loop. The example is chosen so that pivoting moves rows and widens the band.',
@@ -56,7 +57,7 @@ const alg: Algoritm = {
     'print("np.linalg.det(A) =", np.linalg.det(A))',
     dif('semn * np.prod(np.diag({A}))', 'np.linalg.det(A)'),
   ],
-  varianta: 'GPP',
+  varianta: { baza: 'GPP' },
   zerouri: { tablou: 'A', zero: (i, j, s) => i - j > s.r || j - i > s.q + s.r },
   sursa: `μ peste A
 fie p[n-1]

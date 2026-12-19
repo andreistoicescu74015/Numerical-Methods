@@ -16,6 +16,7 @@ const alg: Algoritm = {
     ro: 'UTRIS pentru o matrice superior triunghiulară bandă, cu q diagonale nenule deasupra diagonalei principale, cum o lasă Gb: în ecuația i apar doar necunoscutele x_(i+1), ..., x_(i+q), deci suma se oprește la min(i + q, n).',
     en: 'UTRIS for an upper triangular banded matrix, with q nonzero diagonals above the main one, as Gb leaves it: equation i contains only the unknowns x_(i+1), ..., x_(i+q), so the sum stops at min(i + q, n).',
   },
+  origine: 'carte',
   curs: {
     ro: 'Cartea cursului, secțiunea 2.9 "Sisteme bandă": după Gb, "adaptarea UTRIS la acest caz este imediată", cu formula x_i = (d_i − Σ u_ij x_j)/u_ii pentru j = i+1 : min(i+q, n). Pseudocodul este UTRIS din cursul II cu această limită.',
     en: 'The book of the course, section 2.9 "Sisteme bandă": after Gb, adapting UTRIS to this case is called immediate, with the formula x_i = (d_i − Σ u_ij x_j)/u_ii for j = i+1 : min(i+q, n). The pseudocode is UTRIS of course II with this bound.',
@@ -47,7 +48,7 @@ const alg: Algoritm = {
   iesiri: ['x'],
   numpy: fataDeSolve('U', '{x}'),
   ecuatie: { A: 'U', x: 'x', b: 'b', linie: 'i' },
-  varianta: 'UTRIS',
+  varianta: { baza: 'UTRIS' },
   zerouri: { tablou: 'U', zero: (i, j, s) => i > j || j - i > s.q },
   sursa: `x ← b
 pentru i = n : -1 : 1
