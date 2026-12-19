@@ -354,6 +354,8 @@ export const TEXTE = {
   naturaLungimeLinii: { ro: '{0} trebuie să aibă {1|element|elemente}, câte linii are {2}; are {3}.', en: '{0} must have {1|entry|entries}, as many as {2} has rows; it has {3}.' },
   naturaLungimeColoane: { ro: '{0} trebuie să aibă {1|element|elemente}, câte coloane are {2}; are {3}.', en: '{0} must have {1|entry|entries}, as many as {2} has columns; it has {3}.' },
   naturaLiniiColoane: { ro: '{0} trebuie să aibă {1|linie|linii}, câte coloane are {2}; are {3}.', en: '{0} must have {1|row|rows}, as many as {2} has columns; it has {3}.' },
+  naturaLungimeVector: { ro: '{0} trebuie să aibă {1|element|elemente}, câte are {2}; are {3}.', en: '{0} must have {1|entry|entries}, as many as {2} has; it has {3}.' },
+  naturaOrdin: { ro: '{0} trebuie să fie pătrată de ordin {1}, ca {2}; are {3|linie|linii} și {4|coloană|coloane}.', en: '{0} must be square of order {1}, like {2}; it has {3|row|rows} and {4|column|columns}.' },
   nuRuleaza: { ro: 'Nu pot rula: {0}', en: 'Cannot run: {0}' },
   pastreaza: { ro: 'păstrează la alt algoritm', en: 'keep for another algorithm' },
   pastreazaAjutor: {

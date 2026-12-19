@@ -60,4 +60,20 @@ describe('biblioteca de algoritmi', () => {
         for (const nume of [i.cu ?? []].flat()) expect(a.intrari.some((x) => x !== i && x.nume === nume), `${unde}: cu "${nume}"`).toBe(true)
       }
   })
+
+  it('"dimensiune" numește altă intrare a algoritmului, de tipul cerut de felul legăturii, care nu își ia dimensiunea de la alta', () => {
+    // ce tip are intrarea urmata, pentru fiecare fel de legatura pe care il poate avea un vector sau o matrice
+    const URMATA = { vector: { linii: 'matrice', coloane: 'matrice', lungime: 'vector' }, matrice: { coloane: 'matrice', ordin: 'matrice' }, scalar: {} } as const
+    for (const a of BIBLIOTECA)
+      for (const i of a.intrari) {
+        if (!i.dimensiune) continue
+        const unde = `${a.id}.${i.nume}: dimensiune ["${i.dimensiune.join('", "')}"]`
+        const [nume, fel] = i.dimensiune
+        const urmata = a.intrari.find((x) => x !== i && x.nume === nume)
+        expect(urmata, unde).toBeDefined()
+        expect((URMATA[i.tip] as Record<string, string>)[fel], unde).toBe(urmata!.tip)
+        // "aleator" duce o dimensiune noua doar la intrarile care o urmeaza direct pe cea schimbata
+        expect(urmata!.dimensiune, unde).toBeUndefined()
+      }
+  })
 })

@@ -44,8 +44,10 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
         }
         const props = d.tip === 'matrice' && esteMatrice(valoare) ? proprietati(valoare, ceruta?.garantie === 'dominanta' ? 'jacobi' : ceruta?.garantie ? 'gs' : undefined) : []
         const [m, n] = forma(d)
-        // un vector legat de o matrice isi ia lungimea din ea; o latime de banda sau un exemplu cu forma fixa nu se redimensioneaza
+        // un vector legat de alta intrare isi ia lungimea din ea; o latime de banda sau un exemplu cu forma fixa nu se redimensioneaza
         const redimensionabil = d.tip === 'matrice' || (d.tip === 'vector' && !ceruta?.dimensiune)
+        // o matrice care ia ordinul alteia isi pastreaza meniul de tip, fara butoanele de dimensiune
+        const ordinLegat = d.tip === 'matrice' && ceruta?.dimensiune?.[1] === 'ordin'
         const dim = (noua: [number, number]) => onAleator(aleatoare(definitii, k, cerute, Math.random, { forma: noua }))
         // tipul ales sau natura ceruta pot impune o matrice patrata: atunci un singur control, ordinul
         const patrata = d.tip === 'matrice' && cerePatrata(d.structura ?? fel)
@@ -98,7 +100,7 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
                     </select>
                   </label>
                 )}
-                {patrata ? (
+                {ordinLegat ? null : patrata ? (
                   butoane('dimOrdin', m, (v) => [v, v])
                 ) : d.tip === 'matrice' ? (
                   <>

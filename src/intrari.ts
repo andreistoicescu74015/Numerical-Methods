@@ -120,6 +120,14 @@ function incalcaIn(natura: Natura, v: Valoare, c: Intrare, definitii: Definitie[
   return incalca(natura, v, cu, latimiPentru(c, definitii), siCu)
 }
 
+// Numarul pe care il da intrarea de la care se ia dimensiunea: liniile, coloanele sau ordinul unei
+// matrice, lungimea unui vector. null cat timp valoarea ei nu este de tipul asteptat.
+function dimensiuneData(fel: NonNullable<Intrare['dimensiune']>[1], altul: Valoare | undefined): number | null {
+  if (fel === 'lungime') return esteVector(altul) ? altul.length : null
+  if (!esteMatrice(altul)) return null
+  return fel === 'coloane' ? altul[0].length : altul.length
+}
+
 // intrarea `c` depinde de intrarea numita `nume`: o foloseste ca matrice a sistemului, vector indexat sau latime de banda
 const depinde = (c: Intrare, nume: string): boolean => numeCu(c).includes(nume) || !!c.latimi?.includes(nume) || c.dimensiune?.[0] === nume
 
@@ -143,9 +151,9 @@ export function aleatoare(
   const noua = (idx: number) => {
     const d = rez[idx]
     const c = cerinta(d, cerute)
-    // un vector cu dimensiunea legata de o matrice primeste lungimea ei
-    const ref = valoare(dupaNume(rez, c?.dimensiune?.[0]))
-    const dorita: [number, number] | null = c?.dimensiune && esteMatrice(ref) ? [c.dimensiune[1] === 'linii' ? ref.length : ref[0].length, forma(d)[1]] : null
+    // o intrare cu dimensiunea legata de alta o primeste de la ea; cu 'ordin', si liniile, si coloanele
+    const data = c?.dimensiune ? dimensiuneData(c.dimensiune[1], valoare(dupaNume(rez, c.dimensiune[0]))) : null
+    const dorita: [number, number] | null = data === null ? null : [data, c?.dimensiune?.[1] === 'ordin' ? data : forma(d)[1]]
     const ceruta = idx === k ? schimbare.forma : undefined
     const natura = d.tip === 'matrice' && d.structura ? d.structura : (c?.aleator ?? c?.natura)
     const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(rez, n)))
@@ -191,17 +199,19 @@ export function faraGarantie(definitii: Definitie[], k: number, cerute: Intrare[
 }
 
 // Dimensiunea pe care trebuie sa o aiba intrarea: lungimea unui vector, numarul de linii al unei
-// matrice, dupa liniile sau coloanele altei intrari. Gresita, algoritmul ar rula pe alta problema.
+// matrice, dupa liniile sau coloanele unei matrice ori dupa lungimea unui vector; ordinul unei
+// matrice, dupa ordinul alteia. Gresita, algoritmul ar rula pe alta problema.
 export function abatereDimensiune(definitii: Definitie[], k: number, cerute: Intrare[]): Abatere | null {
   const c = cerinta(definitii[k], cerute)
   const v = valoare(definitii[k])
-  const altul = valoare(dupaNume(definitii, c?.dimensiune?.[0]))
-  if (!c?.dimensiune || v === undefined || typeof v === 'number' || !esteMatrice(altul)) return null
+  if (!c?.dimensiune || v === undefined || typeof v === 'number') return null
   const [nume, dim] = c.dimensiune
-  const dorit = dim === 'linii' ? altul.length : altul[0].length
+  const dorit = dimensiuneData(dim, valoare(dupaNume(definitii, nume)))
+  if (dorit === null) return null
   const are = v.length
+  if (esteMatrice(v) && dim === 'ordin') return are === dorit && v[0].length === dorit ? null : { cheie: 'naturaOrdin', args: [dorit, nume, are, v[0].length] }
   if (are === dorit) return null
-  if (esteVector(v)) return { cheie: dim === 'linii' ? 'naturaLungimeLinii' : 'naturaLungimeColoane', args: [dorit, nume, are] }
+  if (esteVector(v)) return { cheie: dim === 'lungime' ? 'naturaLungimeVector' : dim === 'coloane' ? 'naturaLungimeColoane' : 'naturaLungimeLinii', args: [dorit, nume, are] }
   return { cheie: 'naturaLiniiColoane', args: [dorit, nume, are] }
 }
 

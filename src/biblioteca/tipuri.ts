@@ -53,8 +53,11 @@ export interface Intrare {
   garantie?: 'dominanta' | 'dominantaSauSpd'
   // pentru o matrice banda: latimea inferioara si cea superioara, ca numar sau ca numele scalarului care o da
   latimi?: [string | number, string | number]
-  // lungimea vectorului (sau numarul de linii al matricei) este numarul de linii sau de coloane al altei intrari
-  dimensiune?: [string, 'linii' | 'coloane']
+  // Dimensiunea luata de la alta intrare, numita aici, care nu ia la randul ei dimensiunea de la
+  // alta. 'linii' sau 'coloane': lungimea vectorului (sau numarul de linii al matricei) este numarul
+  // de linii sau de coloane al unei matrice. 'lungime': lungimea vectorului este lungimea altui
+  // vector. 'ordin': matricea este patrata, de ordinul altei matrice.
+  dimensiune?: [string, 'linii' | 'coloane' | 'lungime' | 'ordin']
 }
 
 // O operatie a algoritmului scrisa intre matrice si vectori, cu liniile din pseudocod care o fac.
