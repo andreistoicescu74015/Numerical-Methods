@@ -49,7 +49,7 @@ describe('formulele scrise de mână sunt LaTeX valid pentru KaTeX', () => {
   it('textele nu au ghilimele tipografice, linii de pauză sau săgeți decorative', () => {
     const texte = [
       ...BIBLIOTECA.flatMap((a) => [a.titlu, a.descriere, a.curs, a.cost, a.practic, ...a.etape.map((e) => e.text), ...a.intrari.map((i) => i.descriere)]),
-      ...NOTIUNI.flatMap((n) => [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : [])]),
+      ...NOTIUNI.flatMap((n) => [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), ...(n.sursa ? [n.sursa] : [])]),
       ...Object.values(TEXTE),
     ]
     for (const t of texte) for (const s of [t.ro, t.en]) expect(s).not.toMatch(/[„”“’‘–—→]/)

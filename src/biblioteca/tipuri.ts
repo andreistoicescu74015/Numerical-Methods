@@ -158,7 +158,7 @@ export interface Algoritm {
   estimare: (x: Marimi) => number
   sursa: string
   intrari: Intrare[]
-  // notiunile de baza (src/notiuni.ts) de care are nevoie cineva ca sa urmareasca algoritmul
+  // notiunile de baza (src/notiuni) de care are nevoie cineva ca sa urmareasca algoritmul
   notiuni: string[]
   // ce calculeaza, in forma matriceala (LaTeX)
   forma: string
