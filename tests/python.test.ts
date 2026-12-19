@@ -11,7 +11,7 @@ import { linii } from '../src/motor/valori'
 import { estePatrata } from '../src/natura'
 import { generator } from './ajutor'
 import { SURSA as SURSA_CU_APELURI } from './apel.test'
-import fixturi from './fixtures/algoritmi.json'
+import fixturi from './fixturi'
 
 const RADACINA = join(__dirname, '..')
 

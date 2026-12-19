@@ -1,0 +1,57 @@
+"""Oracolul lui GPPb (eliminarea gaussiana cu pivotare partiala pe o matrice banda) si cazurile lui din tests/fixtures/GPPb.json."""
+
+import numpy as np
+
+from ._comun import pad, r
+
+
+def gppb(A, n, rb, qb):
+    """GPPb (cartea, algoritmul 2.15): pivotul cautat in banda, banda de sus largita la qb + rb."""
+    A = A.copy()
+    p = np.zeros(n, dtype=int)
+    for k in r(1, n - 1):
+        ik = k
+        for i in r(k, min(k + rb, n)):
+            if abs(A[i, k]) > abs(A[ik, k]):
+                ik = i
+        p[k] = ik
+        for j in r(k, min(k + qb + rb, n)):
+            A[k, j], A[ik, j] = A[ik, j], A[k, j]
+        for i in r(k + 1, min(k + rb, n)):
+            A[i, k] = A[i, k] / A[k, k]
+        for i in r(k + 1, min(k + rb, n)):
+            for j in r(k + 1, min(k + qb + rb, n)):
+                A[i, j] = A[i, j] - A[i, k] * A[k, j]
+    return A, p
+
+
+def cazuri():
+    # exemplul din biblioteca, r = q = 1
+    A5 = np.array(
+        [
+            [1.0, 2.0, 0.0, 0.0, 0.0],
+            [3.0, 1.0, 1.0, 0.0, 0.0],
+            [0.0, 4.0, 1.0, 2.0, 0.0],
+            [0.0, 0.0, 1.0, 3.0, 1.0],
+            [0.0, 0.0, 0.0, 2.0, 1.0],
+        ]
+    )
+    F5, p5 = gppb(pad(A5), 5, 1, 1)
+    assert any(p5[k] != k for k in range(1, 5)), "exemplul GPPb trebuie sa aiba macar o interschimbare"
+
+    # banda cu r = 2, q = 1
+    A6 = np.array(
+        [
+            [6.0, -0.4, 0.0, 0.0, 0.0, 0.0],
+            [-0.7, 4.9, 0.3, 0.0, 0.0, 0.0],
+            [-0.6, -1.8, 6.7, 0.0, 0.0, 0.0],
+            [0.0, -0.5, -0.1, 4.9, -1.2, 0.0],
+            [0.0, 0.0, 0.0, -0.4, 5.5, 0.6],
+            [0.0, 0.0, 0.0, 1.2, 0.7, 6.4],
+        ]
+    )
+    F6, p6 = gppb(pad(A6), 6, 2, 1)
+    return [
+        {"descriere": "banda 5x5 din biblioteca, cu interschimbari", "intrari": {"A": A5, "r": 1, "q": 1}, "iesiri": {"A": F5[1:, 1:], "p": p5[1:]}},
+        {"descriere": "banda 6x6 cu r = 2, q = 1", "intrari": {"A": A6, "r": 2, "q": 1}, "iesiri": {"A": F6[1:, 1:], "p": p6[1:]}},
+    ]

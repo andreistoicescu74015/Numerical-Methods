@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import fixturi from './fixtures/algoritmi.json'
+import fixturi from './fixturi'
 
 interface Caz {
   algoritm: string

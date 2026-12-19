@@ -3,7 +3,7 @@ import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica } from '../src/motor/verificare'
-import fixturi from './fixtures/algoritmi.json'
+import fixturi from './fixturi'
 
 function intrariExemplu(alg: Algoritm) {
   return Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu]))
