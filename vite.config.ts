@@ -60,5 +60,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Biblioteca, naturile si fixture-urile se aduna cu import.meta.glob. Cache-ul de module al lui
+    // Vitest pastreaza lista de fisiere a unui astfel de modul cat timp modulul insusi nu se schimba,
+    // deci un fisier nou nu ar ajunge in teste.
+    fsModuleCache: false,
   },
 })
