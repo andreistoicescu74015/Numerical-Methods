@@ -418,8 +418,8 @@ Identifiers in the code are Romanian, after the course and the notation of the s
 Blocks are given by indentation, as in the slides. The step numbering from the slides
 (`1. Pentru k = 1 : n - 1`) is ignored, and keywords work with or without diacritics, in any
 case, in Romanian or English (`pentru`/`for`, `dacă`/`if`, `atunci`/`then`, `altfel`/`else`,
-`cât timp`/`while`, `tipărește`/`print`, `peste`/`over`, `fie`/`let`). Example, Gaussian
-elimination:
+`cât timp`/`while`, `și`/`and`, `sau`/`or`, `ieși`/`return`, `tipărește`/`print`, `peste`/`over`,
+`fie`/`let`). Example, Gaussian elimination:
 
 ```
 μ peste A
@@ -446,19 +446,30 @@ Statements:
   `altfel` at the same indentation.
 - `cât timp condition`, with an indented body.
 - `stop 'message'`, `tipărește 'message'`.
+- `ieși` (or `return`), without an argument, as in `dacă k = n atunci ieși`: the algorithm ends
+  there as if its last line had been reached, and the last step of the trace stands on the line
+  of the exit. Inside a called algorithm it ends the call and the caller goes on. `stop` is for a
+  failure: it ends the run as stopped, with its message, and a called algorithm that stops also
+  stops its caller. Every output of the algorithm must have a value before the exit: in the
+  generated Python the exit is a `return` with the outputs, which fails on a name that has no
+  value yet.
 - `L, U peste A`: the elements `l_ij` and `u_ij` are read from and written to `A`, the way the
   course says the factors are stored over the input matrix.
 - `fie U[m,p], β[p]`: new arrays, filled with zeros.
 - `x ← UTRIS(U, d)`, `[U, p] ← GPP(A)`: a call to a library algorithm, with its inputs in the
   order of the library and its outputs assigned in order. In an assignment, the id of a library
   algorithm followed by `(` is a call when the program has no array with that name; with a
-  matrix `G`, `G(i, j)` is still its element.
+  matrix `G`, `G(i, j)` is still its element. The generated Python contains the function of
+  every algorithm reached, also through the calls of a called algorithm, each of them once.
 - Several statements on one line are separated by `;`; the declarations `fie` and `peste` stand on
   a line of their own. Comments start with `%`.
 
-Expressions: `+ - * /`, multiplication by juxtaposition (`a_ij x_j`), `^2`, `√x` or `sqrt(x)`,
+Expressions: `+ - * /`, multiplication by juxtaposition (`a_ij x_j`), `^` with any exponent
+(`a_ij^2`, `c^k`, `c^{k+1}` or `c^(k+1)`), `√x` or `sqrt(x)`,
 `|x|`, `sgn`, `min`, `max`, `linii(A)`/`rows(A)`, `coloane(A)`/`cols(A)`, `lungime(x)`/`len(x)`,
-`Σ_{j=1}^{k-1} l_ij l_kj`, `argmax_{i=k:n} |a_ik|`. Between arrays: `A x` (matrix times vector),
+`Σ_{j=1}^{k-1} l_ij l_kj`, `argmax_{i=k:n} |a_ik|` and `argmin_{i=k:n} |a_ik|` (the position of
+the largest and of the smallest term), `max_{i=1:n} |x_i|` and `min_{i=1:n} x_i` (the largest and
+the smallest term itself). Between arrays: `A x` (matrix times vector),
 `A B` (matrix times matrix), `x^T y` (dot product), `x y^T` (outer product), `x^T A`, `A^T`,
 `c x`, `x / c`, `x + y`, `x - y`, `‖v‖` or `norm(v)` (the 2-norm of a vector), `‖A‖_F` (the
 Frobenius norm of a matrix; the course writes `‖A‖` for the spectral norm, which the interpreter
@@ -466,10 +477,25 @@ does not compute, so `‖A‖` on a matrix is an error). A vector is a column; `
 `A(i, :) x` is a dot product.
 Elements are written `a_ij`, `x_i`, `a_{i,j-1}` or `A(i,j)`; a lowercase name (`a`, `l`, `u`)
 looks up the matrix with the uppercase letter. Comparisons: `<`, `>`, `≤` or `<=`, `≥` or `>=`,
-`=`, `≠` or `!=`. ASCII alternatives: `<-` for `←`, `<->` for `↔`.
+`=`, `≠` or `!=` or `<>`. ASCII alternatives: `<-` for `←`, `<->` for `↔`.
+
+A condition is one comparison, or several joined with `și` and `sau`. `și` binds tighter than
+`sau`, and parentheses group: `(a < b sau c < d) și e ≠ f`. The second side is evaluated only
+when the first does not settle the result, so in `dacă k ≤ s și β_k ≠ 0 atunci` the element
+`β_k` is not read when `k > s`. For a loop such as `cât timp e > tol și k < maxiter` the
+"Convergence" panel records the first comparison of the condition, here `e` against `tol`.
 
 An indexed element of a variable that is not an array, such as `i_k`, is a scalar with that
 name.
+
+Flops in comparisons and calls: each side of a comparison is counted on its own, and its
+arithmetic is a flop only when that side reads data (an array, or a scalar that holds data and
+not an index or a counter), so `p_k = k+1` costs nothing and `x_k + 1 > k + 1` costs one flop.
+An argument of a call is counted like the right-hand side of an assignment: `k + 1` costs
+nothing, `a_11 + 1` costs one flop. A scalar passed to a call or returned by one stays what it
+was on the other side, data or counter, whatever its value: the `β` returned by `RFG` is data
+even when its value is an integer, and the number of iterations returned by `JACOBI` stays a
+counter.
 
 ## Licence
 
