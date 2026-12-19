@@ -626,6 +626,10 @@ class Emitator {
         this.scoateSume(e.a, nivel)
         this.scoateSume(e.b, nivel)
         return
+      case 'logic':
+        // partea a doua se evalueaza doar cand prima nu hotaraste: sumele ei raman in expresie
+        this.scoateSume(e.a, nivel)
+        return
       case 'neg':
       case 'abs':
       case 'norma':
@@ -644,8 +648,9 @@ class Emitator {
 
   private prec(e: Expr): number {
     switch (e.tip) {
-      // o comparatie folosita ca valoare se scrie float(...), deci e un singur operand
+      // o comparatie sau o conditie compusa folosita ca valoare se scrie float(...), deci e un singur operand
       case 'cmp':
+      case 'logic':
         return 5
       case 'bin':
         return e.op === '+' || e.op === '-' ? 1 : e.op === '^' ? 4 : 2
@@ -741,9 +746,10 @@ class Emitator {
         return this.leaga(e.var, (py) => `${e.fel}(${this.expr(e.corp)} for ${py} in ${interval})`)
       }
       case 'cmp':
+      case 'logic':
         // ca valoare, o comparatie da 1 sau 0, ca in interpretor; un bool NumPy ar aduna logic
         // (True + True este True) si nu s-ar putea scadea
-        return `float(${this.comparatie(e)})`
+        return `float(${this.conditie(e)})`
     }
   }
 
@@ -753,8 +759,13 @@ class Emitator {
     return `${this.copil(e.a, 1)} ${OP[e.op]} ${this.copil(e.b, 1)}`
   }
 
+  // "și" si "sau" devin and si or, care in Python se leaga si se evalueaza la fel: paranteze cere
+  // doar un "sau" aflat intr-un "și"
   private conditie(e: Expr): string {
-    return e.tip === 'cmp' ? this.comparatie(e) : this.expr(e)
+    if (e.tip === 'cmp') return this.comparatie(e)
+    if (e.tip !== 'logic') return this.expr(e)
+    const parte = (x: Expr) => (e.op === 'si' && x.tip === 'logic' && x.op === 'sau' ? `(${this.conditie(x)})` : this.conditie(x))
+    return `${parte(e.a)} ${e.op === 'si' ? 'and' : 'or'} ${parte(e.b)}`
   }
 
   // ---- instructiuni ----
@@ -916,6 +927,7 @@ class Emitator {
         return baze.includes(this.rezolva(e.nume))
       case 'bin':
       case 'cmp':
+      case 'logic':
         return this.pomenesteTablou(e.a, baze) || this.pomenesteTablou(e.b, baze)
       case 'neg':
       case 'abs':
@@ -1051,6 +1063,7 @@ function pomeneste(e: Expr, nume: string): boolean {
       return e.idx.some((x) => x !== null && (x.tip === 'interval' ? pomeneste(x.de, nume) || pomeneste(x.la, nume) : pomeneste(x, nume)))
     case 'bin':
     case 'cmp':
+    case 'logic':
       return pomeneste(e.a, nume) || pomeneste(e.b, nume)
     case 'neg':
     case 'abs':
@@ -1122,6 +1135,7 @@ function inventar(program: Program): Inventar {
         return
       case 'bin':
       case 'cmp':
+      case 'logic':
         dinExpr(e.a)
         dinExpr(e.b)
         return

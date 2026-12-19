@@ -14,6 +14,8 @@ const CUVINTE: [RegExp, string][] = [
   [cuvant('fie'), 'let'],
   [cuvant('tipărește'), 'print'],
   [cuvant('ieși'), 'return'],
+  [cuvant('și'), 'and'],
+  [cuvant('sau'), 'or'],
   [/(?<![\p{L}\p{N}_])linii\(/gu, 'rows('],
   [/(?<![\p{L}\p{N}_])coloane\(/gu, 'cols('],
   [/(?<![\p{L}\p{N}_])lungime\(/gu, 'len('],

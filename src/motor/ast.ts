@@ -6,6 +6,22 @@ export interface Interval {
   la: Expr
 }
 
+export interface Comparatie {
+  tip: 'cmp'
+  op: '<' | '>' | '≤' | '≥' | '=' | '≠'
+  a: Expr
+  b: Expr
+}
+
+// Conditie compusa: "și" leaga mai strans decat "sau". Partile sunt comparatii sau alte conditii
+// compuse; a doua se evalueaza doar cand prima nu hotaraste rezultatul.
+export interface Logic {
+  tip: 'logic'
+  op: 'si' | 'sau'
+  a: Comparatie | Logic
+  b: Comparatie | Logic
+}
+
 export type Expr =
   | { tip: 'num'; v: number }
   | { tip: 'var'; nume: string }
@@ -23,7 +39,8 @@ export type Expr =
   | { tip: 'apel'; nume: string; args: Expr[] }
   | { tip: 'suma'; var: string; de: Expr; la: Expr; corp: Expr }
   | { tip: 'extrem'; fel: 'argmax' | 'argmin' | 'max' | 'min'; var: string; de: Expr; la: Expr; corp: Expr }
-  | { tip: 'cmp'; op: '<' | '>' | '≤' | '≥' | '=' | '≠'; a: Expr; b: Expr }
+  | Comparatie
+  | Logic
 
 export type Tinta = Extract<Expr, { tip: 'var' | 'elem' | 'felie' }>
 

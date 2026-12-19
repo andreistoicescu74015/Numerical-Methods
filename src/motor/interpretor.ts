@@ -506,18 +506,21 @@ class Interpretor implements InfoLatex {
   // numarul iteratiei cand conditia e a unei bucle "cat timp": valorile comparate se pastreaza,
   // ca vederea sa arate cum scade eroarea spre toleranta.
   private conditie(e: Expr, iter?: number): { adevarat: boolean; pas: Pas } {
-    if (e.tip !== 'cmp') throw this.eroare(mesaj('conditieComparatie'))
+    if (e.tip !== 'cmp' && e.tip !== 'logic') throw this.eroare(mesaj('conditieComparatie'))
     this.citite = []
     this.uita()
     const v = this.ev(e)
     const adevarat = v.tip === 'scalar' && v.v !== 0
     const inceput = `${latex(e, this, 'simbolic')}: \\; ${latex(e, this, 'numeric')} \\;\\Rightarrow\\;`
     const extra: Partial<Pas> = { formula: `${inceput} \\text{${mesaj(adevarat ? 'adevarat' : 'fals')}}`, intrebare: `${inceput} \\;?`, adevarat }
-    const a = this.valoare(e.a)
-    const b = this.valoare(e.b)
+    // dintr-o conditie compusa se pastreaza prima comparatie, singura evaluata de fiecare data
+    let prima = e
+    while (prima.tip === 'logic') prima = prima.a
+    const a = this.valoare(prima.a)
+    const b = this.valoare(prima.b)
     if (iter !== undefined && a?.tip === 'scalar' && b?.tip === 'scalar') {
-      const [texStanga, texDreapta] = this.faraCulori(() => [latex(e.a, this, 'simbolic'), latex(e.b, this, 'simbolic')])
-      extra.iteratie = { linie: this.linie, iter, stanga: a.v, dreapta: b.v, texStanga, texDreapta, op: e.op, flopi: this.flopi }
+      const [texStanga, texDreapta] = this.faraCulori(() => [latex(prima.a, this, 'simbolic'), latex(prima.b, this, 'simbolic')])
+      extra.iteratie = { linie: this.linie, iter, stanga: a.v, dreapta: b.v, texStanga, texDreapta, op: prima.op, flopi: this.flopi }
     }
     return { adevarat, pas: this.pas('conditie', this.linie, this.citite, extra) }
   }
@@ -798,6 +801,7 @@ class Interpretor implements InfoLatex {
         return e.fel === 'max' || e.fel === 'min'
       case 'bin':
       case 'cmp':
+      case 'logic':
         return this.atingeDate(e.a) || this.atingeDate(e.b)
       case 'neg':
       case 'abs':
@@ -990,6 +994,17 @@ class Interpretor implements InfoLatex {
           e.op === '<' ? a < b : e.op === '>' ? a > b : e.op === '≤' ? a <= b : e.op === '≥' ? a >= b : e.op === '=' ? a === b : a !== b
         return scalar(r ? 1 : 0)
       }
+      case 'logic': {
+        const a = this.ev(e.a)
+        // Prima parte hotaraste singura cand e falsa la "și" sau adevarata la "sau": a doua nu se
+        // mai evalueaza. Ramane fara valoare, cu indicii la zi, ca formula s-o arate cum e scrisa.
+        if ((a.tip === 'scalar' && a.v !== 0) === (e.op === 'sau')) {
+          this.valori.delete(e.b)
+          this.fixeazaIndici(e.b, new Set())
+          return a
+        }
+        return this.ev(e.b)
+      }
     }
   }
 
@@ -1045,6 +1060,7 @@ class Interpretor implements InfoLatex {
       }
       case 'bin':
       case 'cmp':
+      case 'logic':
         copii.push(e.a, e.b)
         break
       case 'neg':

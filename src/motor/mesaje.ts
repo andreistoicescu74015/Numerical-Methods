@@ -62,6 +62,8 @@ const CATALOG = {
   conditieComparatie: { ro: 'condiția trebuie să fie o comparație', en: 'the condition must be a comparison' },
   adevarat: { ro: 'adevărat', en: 'true' },
   fals: { ro: 'fals', en: 'false' },
+  si: { ro: 'și', en: 'and' },
+  sau: { ro: 'sau', en: 'or' },
   seAsteptaElement: { ro: 'se aștepta un element de tablou', en: 'expected an array element' },
   vectorUnIndice: { ro: '{0}: {1} este vector și are un singur indice', en: '{0}: {1} is a vector and takes one index' },
   indiceVector: { ro: '{0}: indicele {1} iese din vectorul {2} (1..{3})', en: '{0}: index {1} is outside vector {2} (1..{3})' },

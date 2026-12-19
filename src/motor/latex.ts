@@ -1,7 +1,7 @@
 // Randarea expresiilor ca siruri KaTeX, in doua moduri: simbolic (indicii inlocuiti cu
 // valorile lor, numele pastrate) si numeric (fiecare frunza inlocuita cu valoarea ei).
 import type { Expr } from './ast'
-import { numeFunctie } from './mesaje'
+import { mesaj, numeFunctie } from './mesaje'
 import type { Valoare } from './valori'
 
 const GRECESTI: Record<string, string> = {
@@ -78,6 +78,8 @@ export const latexScris = (e: Expr): string => latex(e, SCRIS, 'simbolic')
 
 function prec(e: Expr): number {
   switch (e.tip) {
+    case 'logic':
+      return e.op === 'sau' ? -2 : -1
     case 'cmp':
       return 0
     case 'bin':
@@ -104,6 +106,7 @@ export function contine(e: Expr, nume: Set<string>): boolean {
       return e.idx.some((x) => x !== null && (x.tip === 'interval' ? contine(x.de, nume) || contine(x.la, nume) : contine(x, nume)))
     case 'bin':
     case 'cmp':
+    case 'logic':
       return contine(e.a, nume) || contine(e.b, nume)
     case 'neg':
     case 'abs':
@@ -220,6 +223,12 @@ export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
     case 'cmp': {
       const OP: Record<string, string> = { '<': '<', '>': '>', '≤': '\\le', '≥': '\\ge', '=': '=', '≠': '\\ne' }
       return `${latex(e.a, info, mod)} ${OP[e.op]} ${latex(e.b, info, mod)}`
+    }
+    case 'logic': {
+      const p = prec(e)
+      // partea a doua, cand nu a fost evaluata (prima a hotarat rezultatul), ramane cum e scrisa
+      const b = copil(e.b, p, info, mod === 'numeric' && !info.valoare(e.b) ? 'simbolic' : mod)
+      return `${copil(e.a, p, info, mod)} \\text{ ${mesaj(e.op)} } ${b}`
     }
   }
 }

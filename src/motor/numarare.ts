@@ -371,6 +371,20 @@ class Numarator {
         const r = e.op === '<' ? x < y : e.op === '>' ? x > y : e.op === '≤' ? x <= y : e.op === '≥' ? x >= y : e.op === '=' ? x === y : x !== y
         return NUMAR(r ? 1 : 0)
       }
+      case 'logic': {
+        // o parte cunoscută hotărăște singură când e falsă la "și" sau adevărată la "sau"
+        const hotaraste = (v: Val) => cunoscut(v) && (v.v !== 0) === (e.op === 'sau')
+        const a = this.ev(e.a)
+        // ca la interpretor, partea a doua nu se evaluează când prima hotărăște
+        if (hotaraste(a)) return a
+        const inainte = this.flopi
+        const b = this.ev(e.b)
+        if (cunoscut(a) || hotaraste(b)) return b
+        // prima parte e pe date: rularea sare partea a doua când prima hotărăște, deci flopii
+        // numărați aici pentru ea sunt o margine superioară
+        if (this.flopi > inainte) this.ramuraAleasa = true
+        return SCALAR
+      }
     }
   }
 

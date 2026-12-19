@@ -1,7 +1,7 @@
 // Parser de coborare recursiva pentru pseudocodul din curs. Blocurile sunt date de
 // indentare; numerotarea pasilor din slide-uri ("1. Pentru k = ...") se ignora.
 // Cuvintele cheie merg in romana (cu sau fara diacritice) si in engleza.
-import { EroareSintaxa, type Expr, type Instr, type Interval, type Program, type Tinta } from './ast'
+import { EroareSintaxa, type Comparatie, type Expr, type Instr, type Interval, type Logic, type Program, type Tinta } from './ast'
 import { BIBLIOTECA } from '../biblioteca'
 import { lexeaza, type Tok } from './lexer'
 import { mesaj } from './mesaje'
@@ -21,6 +21,10 @@ const CUVINTE: Record<string, string> = {
   cat: 'cat',
   timp: 'timp',
   while: 'cattimp',
+  si: 'si',
+  and: 'si',
+  sau: 'sau',
+  or: 'sau',
   stop: 'stop',
   iesi: 'iesire',
   return: 'iesire',
@@ -370,12 +374,37 @@ class Cursor {
     throw this.eroare(mesaj('tintaInvalida'))
   }
 
+  // conditie: comparatii legate cu "și" si "sau"; "și" leaga mai strans
   cond(): Expr {
+    let a = this.si()
+    while (this.esteCuvant('sau')) {
+      this.ia()
+      a = { tip: 'logic', op: 'sau', a: this.parte(a), b: this.parte(this.si()) }
+    }
+    return a
+  }
+
+  private si(): Expr {
+    let a = this.comparatie()
+    while (this.esteCuvant('si')) {
+      this.ia()
+      a = { tip: 'logic', op: 'si', a: this.parte(a), b: this.parte(this.comparatie()) }
+    }
+    return a
+  }
+
+  // o parte a unei conditii compuse: o comparatie sau alta conditie compusa
+  private parte(e: Expr): Comparatie | Logic {
+    if (e.tip !== 'cmp' && e.tip !== 'logic') throw this.eroare(mesaj('conditieComparatie'))
+    return e
+  }
+
+  private comparatie(): Expr {
     const a = this.add()
     const t = this.peek()
     if (t.t === 'op' && COMPARATII.has(t.s)) {
       this.ia()
-      return { tip: 'cmp', op: t.s as '<' | '>' | '≤' | '≥' | '=' | '≠', a, b: this.add() }
+      return { tip: 'cmp', op: t.s as Comparatie['op'], a, b: this.add() }
     }
     return a
   }

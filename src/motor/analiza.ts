@@ -28,6 +28,7 @@ function dinExpr(e: Expr, rez: string[], legate: Set<string>): void {
       return
     case 'bin':
     case 'cmp':
+    case 'logic':
       dinExpr(e.a, rez, legate)
       dinExpr(e.b, rez, legate)
       return
@@ -161,17 +162,21 @@ export function operatiiPeLinii(program: Program, pasi: Pas[]): LinieOperatii[] 
 }
 
 // O evaluare a conditiei primei bucle "cat timp": marimea testata la iteratia `iter`, pasul din
-// urma la care s-a evaluat si rezultatul ei (adevarata cat timp bucla continua, falsa la
-// evaluarea care o opreste).
+// urma la care s-a evaluat si rezultatul comparatiei pastrate. La o conditie simpla e adevarata
+// cat timp bucla continua si falsa la evaluarea care o opreste; la una compusa e rezultatul primei
+// comparatii, care poate fi inca adevarata cand bucla se opreste din cauza alteia.
 export interface Evaluare extends Iteratie {
   pas: number
   adevarat: boolean
 }
 
+const adevarata = (p: Iteratie): boolean =>
+  p.op === '<' ? p.stanga < p.dreapta : p.op === '>' ? p.stanga > p.dreapta : p.op === '≤' ? p.stanga <= p.dreapta : p.op === '≥' ? p.stanga >= p.dreapta : p.op === '=' ? p.stanga === p.dreapta : p.stanga !== p.dreapta
+
 // Evaluarile conditiei primei bucle "cat timp", in ordine. O bucla interioara reia numaratoarea;
 // se pastreaza prima parcurgere a primei bucle.
 export function evaluari(pasi: Pas[]): Evaluare[] {
-  const toate = pasi.flatMap((p, idx) => (p.iteratie ? [{ ...p.iteratie, pas: idx, adevarat: !!p.adevarat }] : []))
+  const toate = pasi.flatMap((p, idx) => (p.iteratie ? [{ ...p.iteratie, pas: idx, adevarat: adevarata(p.iteratie) }] : []))
   const prima = toate.filter((p) => p.linie === toate[0]?.linie)
   const reluare = prima.findIndex((p, i) => i > 0 && p.iter === 0)
   return reluare < 0 ? prima : prima.slice(0, reluare)
