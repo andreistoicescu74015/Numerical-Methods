@@ -8,8 +8,8 @@ import { eliminare, ETAPE_GPP, SURSA_GPP } from './_comun'
 const alg: Algoritm = {
   id: 'S_GPP',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 60,
+  grup: 'rezolvare',
+  ordine: 20,
   fel: 'direct',
   notiuni: ['sistem_liniar', 'eliminare', 'pivot', 'substitutie', 'conditionare'],
   titlu: { ro: 'S_GPP, rezolvarea lui Ax = b cu GPP', en: 'S_GPP, solving Ax = b with GPP' },

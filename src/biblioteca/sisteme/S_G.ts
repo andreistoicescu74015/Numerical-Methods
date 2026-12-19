@@ -7,8 +7,8 @@ import { eliminare, LIDER } from './_comun'
 const alg: Algoritm = {
   id: 'S_G',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 50,
+  grup: 'rezolvare',
+  ordine: 10,
   fel: 'direct',
   notiuni: ['sistem_liniar', 'eliminare', 'pivot', 'stabilitate', 'substitutie'],
   titlu: { ro: 'S_G, rezolvarea lui Ax = b cu G, fără pivotare', en: 'S_G, solving Ax = b with G, without pivoting' },

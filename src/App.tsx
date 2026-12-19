@@ -31,7 +31,7 @@ import { nrFlopi, nrPasi, text, type CheieText } from './i18n'
 import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from './intrari'
 import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
 import { EroareSintaxa, type Program } from './motor/ast'
-import { BIBLIOTECA, GRUPURI_ALGORITMI, algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from './biblioteca'
+import { CATALOG, algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from './biblioteca'
 import { stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
@@ -756,9 +756,9 @@ function Continut() {
         <label className="alegere">
           {t('algoritm')}
           <select value={id} onChange={(e) => alege(e.target.value)}>
-            {GRUPURI_ALGORITMI.map((g) => (
-              <optgroup key={g.id} label={g.titlu[limba]}>
-                {BIBLIOTECA.filter((a) => a.grup === g.id).map((a) => (
+            {CATALOG.flatMap((c) => c.grupuri).map(({ grup, algoritmi }) => (
+              <optgroup key={grup.id} label={grup.titlu[limba]}>
+                {algoritmi.map((a) => (
                   <option key={a.id} value={a.id}>
                     {a.titlu[limba]}
                   </option>

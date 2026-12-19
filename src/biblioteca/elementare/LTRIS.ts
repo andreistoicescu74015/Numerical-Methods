@@ -6,7 +6,7 @@ import type { Algoritm } from '../tipuri'
 const alg: Algoritm = {
   id: 'LTRIS',
   capitol: 'elementare',
-  grup: 'directe',
+  grup: 'triunghiulare',
   ordine: 10,
   fel: 'direct',
   notiuni: ['triunghiulara', 'sistem_liniar', 'substitutie', 'flop'],

@@ -460,8 +460,9 @@ describe('codul Python emis din pseudocod', () => {
     })
     for (const p of PROPRII) adauga(p.nume, p.nume, 'program scris de mână, față de interpretor', p.sursa, p.intrari, p.iesiri)
     // valori generate de "aleator", cu natura ceruta de fiecare algoritm, la marimea exemplului si cu o linie si o coloana in plus
-    const rnd = generator(404)
     for (const alg of BIBLIOTECA) {
+      // o samanta pe algoritm, din id, ca valorile lui sa nu depinda de locul din biblioteca
+      const rnd = generator(404 + [...alg.id].reduce((s, c) => s + c.charCodeAt(0), 0))
       for (let runda = 0; runda < 4; runda++) {
         let defs = definitiiDin(alg)
         if (runda >= 2) defs = defs.map((d) => (d.tip === 'matrice' ? { ...d, text: d.text.split('\n').map((l) => `${l} 0`).concat(`${d.text.split('\n')[0]} 0`).join('\n') } : d.tip === 'vector' ? { ...d, text: `${d.text} 0` } : d))

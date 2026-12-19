@@ -17,13 +17,15 @@ const fisiere = import.meta.glob<Algoritm>(['./*/*.ts', '!./*/_*.ts'], { eager: 
 const loc = (lista: { id: string }[], id: string): number => lista.findIndex((x) => x.id === id)
 
 // Inregistrarile, ordonate dupa capitol, grup si `ordine`. Un fisier al carui nume nu este id-ul
-// sau care sta in alt dosar decat capitolul lui, ori un capitol sau un grup care nu e in catalog,
-// opresc incarcarea: altfel algoritmul ar ajunge tacut in alt loc sau ar lipsi din meniu.
+// sau care sta in alt dosar decat capitolul lui, ori un capitol care nu e in catalog sau un grup
+// care nu e al capitolului, opresc incarcarea: altfel algoritmul ar ajunge tacut in alt loc sau ar
+// lipsi din meniu.
 function aduna(): Algoritm[] {
   const rez: Algoritm[] = []
   for (const [cale, a] of Object.entries(fisiere)) {
     if (cale !== `./${a.capitol}/${a.id}.ts`) throw new Error(`${cale}: inregistrarea are id-ul "${a.id}" si capitolul "${a.capitol}"`)
-    if (loc(CAPITOLE, a.capitol) < 0 || loc(GRUPURI_ALGORITMI, a.grup) < 0) throw new Error(`${cale}: capitolul "${a.capitol}" sau grupul "${a.grup}" nu este in catalog.ts`)
+    const capitol = CAPITOLE.find((c) => c.id === a.capitol)
+    if (!capitol || loc(capitol.grupuri, a.grup) < 0) throw new Error(`${cale}: capitolul "${a.capitol}" nu este in catalog.ts sau nu are grupul "${a.grup}"`)
     rez.push(a)
   }
   return rez.sort((a, b) => loc(CAPITOLE, a.capitol) - loc(CAPITOLE, b.capitol) || loc(GRUPURI_ALGORITMI, a.grup) - loc(GRUPURI_ALGORITMI, b.grup) || a.ordine - b.ordine || (a.id < b.id ? -1 : 1))
@@ -45,5 +47,5 @@ export interface CapitolCatalog {
 
 export const CATALOG: CapitolCatalog[] = CAPITOLE.map((capitol) => ({
   capitol,
-  grupuri: GRUPURI_ALGORITMI.map((grup) => ({ grup, algoritmi: BIBLIOTECA.filter((a) => a.capitol === capitol.id && a.grup === grup.id) })).filter((g) => g.algoritmi.length > 0),
+  grupuri: capitol.grupuri.map((grup) => ({ grup, algoritmi: BIBLIOTECA.filter((a) => a.capitol === capitol.id && a.grup === grup.id) })).filter((g) => g.algoritmi.length > 0),
 })).filter((c) => c.grupuri.length > 0)

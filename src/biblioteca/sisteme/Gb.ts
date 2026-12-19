@@ -8,8 +8,8 @@ import G from './G'
 const alg: Algoritm = {
   id: 'Gb',
   capitol: 'sisteme',
-  grup: 'structura',
-  ordine: 10,
+  grup: 'eliminare',
+  ordine: 20,
   fel: 'direct',
   notiuni: ['banda', 'eliminare', 'lider', 'flop'],
   titlu: { ro: 'Gb, eliminare gaussiană pentru matrice bandă', en: 'Gb, Gaussian elimination for banded matrices' },

@@ -60,7 +60,7 @@ describe('ecuația i a sistemului', () => {
 
   it('fiecare algoritm cu sistem are matricea, necunoscuta și termenul liber în starea finală a exemplului, iar variabila de linie este o variabilă de buclă', () => {
     const cu = BIBLIOTECA.filter((a) => a.ecuatie)
-    expect(cu.map((a) => a.id)).toEqual(['LTRIS', 'UTRIS', 'S_G', 'S_GPP', 'UTRISb', 'JACOBI', 'GS', 'KACZMARZ', 'MPI'])
+    expect(cu.map((a) => a.id)).toEqual(['LTRIS', 'UTRIS', 'UTRISb', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'MPI'])
     for (const a of cu) {
       const program = parseaza(a.sursa)
       const rez = urma(program, exemplu(a.id))

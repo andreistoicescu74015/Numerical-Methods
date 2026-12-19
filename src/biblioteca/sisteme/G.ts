@@ -9,8 +9,8 @@ import { eliminare, LIDER } from './_comun'
 const alg: Algoritm = {
   id: 'G',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 30,
+  grup: 'eliminare',
+  ordine: 10,
   fel: 'direct',
   notiuni: ['sistem_liniar', 'eliminare', 'lider', 'pivot', 'factorizare', 'flop'],
   titlu: { ro: 'G, eliminare gaussiană', en: 'G, Gaussian elimination' },

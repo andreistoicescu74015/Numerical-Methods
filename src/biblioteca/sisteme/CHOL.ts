@@ -7,8 +7,8 @@ import type { Algoritm } from '../tipuri'
 const alg: Algoritm = {
   id: 'CHOL',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 80,
+  grup: 'factorizari',
+  ordine: 20,
   fel: 'direct',
   notiuni: ['pozitiv_definita', 'cholesky', 'factorizare', 'transpusa'],
   titlu: { ro: 'CHOL, factorizare Cholesky', en: 'CHOL, Cholesky factorization' },

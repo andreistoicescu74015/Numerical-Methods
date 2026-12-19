@@ -5,8 +5,8 @@ import type { Algoritm } from '../tipuri'
 
 const alg: Algoritm = {
   id: 'UTRISb',
-  capitol: 'sisteme',
-  grup: 'structura',
+  capitol: 'elementare',
+  grup: 'triunghiulare',
   ordine: 30,
   fel: 'direct',
   notiuni: ['banda', 'triunghiulara', 'substitutie'],

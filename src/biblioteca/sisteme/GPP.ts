@@ -10,8 +10,8 @@ import { eliminare, ETAPE_GPP, SURSA_GPP } from './_comun'
 const alg: Algoritm = {
   id: 'GPP',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 40,
+  grup: 'eliminare',
+  ordine: 30,
   fel: 'direct',
   notiuni: ['eliminare', 'pivot', 'stabilitate', 'indici'],
   titlu: { ro: 'GPP, eliminare gaussiană cu pivotare parțială', en: 'GPP, Gaussian elimination with partial pivoting' },

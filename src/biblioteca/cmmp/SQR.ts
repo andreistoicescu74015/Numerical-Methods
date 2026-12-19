@@ -9,8 +9,8 @@ import { ETAPE_QR, SURSA_QR, triangularizare } from './_comun'
 const alg: Algoritm = {
   id: 'SQR',
   capitol: 'cmmp',
-  grup: 'ortogonal',
-  ordine: 30,
+  grup: 'cmmp',
+  ordine: 10,
   fel: 'direct',
   notiuni: ['qr', 'cmmp', 'reflector', 'substitutie', 'conditionare'],
   titlu: { ro: 'SQR, cele mai mici pătrate (CMMP)', en: 'SQR, least squares (CMMP)' },

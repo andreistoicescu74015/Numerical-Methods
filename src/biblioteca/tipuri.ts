@@ -137,7 +137,7 @@ export interface Algoritm {
   id: string
   // capitolul cursului (src/biblioteca/catalog.ts); este si dosarul in care sta fisierul
   capitol: string
-  // grupul din meniu (src/biblioteca/catalog.ts)
+  // grupul din meniu, unul dintre grupurile capitolului (src/biblioteca/catalog.ts)
   grup: string
   // locul in grup: biblioteca se ordoneaza dupa capitol, grup si `ordine`
   ordine: number
@@ -231,4 +231,6 @@ export interface Capitol {
   // cursul din care vine, cu cifre romane, ca in textele `curs` ale algoritmilor
   curs: string
   titlu: Text
+  // grupurile lui din meniu, in ordine
+  grupuri: Grup[]
 }

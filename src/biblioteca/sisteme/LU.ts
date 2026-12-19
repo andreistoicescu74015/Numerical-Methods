@@ -9,8 +9,8 @@ import { eliminare, LIDER } from './_comun'
 const alg: Algoritm = {
   id: 'LU',
   capitol: 'sisteme',
-  grup: 'directe',
-  ordine: 70,
+  grup: 'factorizari',
+  ordine: 10,
   fel: 'direct',
   notiuni: ['factorizare', 'lider', 'eliminare', 'triunghiulara'],
   titlu: { ro: 'LU, factorizare Crout', en: 'LU, Crout factorization' },

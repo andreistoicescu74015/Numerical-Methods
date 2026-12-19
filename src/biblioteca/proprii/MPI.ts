@@ -8,7 +8,7 @@ import type { Algoritm } from '../tipuri'
 const alg: Algoritm = {
   id: 'MPI',
   capitol: 'proprii',
-  grup: 'proprii',
+  grup: 'putere',
   ordine: 20,
   fel: 'iterativ',
   notiuni: ['valoare_proprie', 'metoda_puterii', 'norma', 'produs_scalar', 'eliminare', 'pivot', 'substitutie', 'criteriu_oprire'],

@@ -29,6 +29,42 @@ describe('biblioteca de algoritmi', () => {
     for (const c of CATALOG) for (const g of c.grupuri) for (const a of g.algoritmi) expect([a.capitol, a.grup], a.id).toEqual([c.capitol.id, g.grup.id])
   })
 
+  it('capitolele sunt cele cinci cursuri, fiecare cu grupurile lui, iar un grup ține de un singur capitol', () => {
+    expect(CAPITOLE.map((c) => [c.id, c.curs, c.grupuri.map((g) => g.id)])).toEqual([
+      ['elementare', 'II', ['baza', 'norme', 'triunghiulare']],
+      ['sisteme', 'III', ['eliminare', 'factorizari', 'rezolvare', 'inverse', 'iterative']],
+      ['cmmp', 'IV', ['ortogonal', 'triangularizare', 'cmmp']],
+      ['proprii', 'V', ['putere', 'hessenberg', 'qr_proprii', 'simetrice']],
+      ['dvs', 'VI', ['bidiagonal', 'dvs', 'aplicatii_dvs']],
+    ])
+    const grupuri = GRUPURI_ALGORITMI.map((g) => g.id)
+    expect(grupuri).toEqual(CAPITOLE.flatMap((c) => c.grupuri.map((g) => g.id)))
+    expect(new Set(grupuri).size).toBe(grupuri.length)
+    for (const x of [...CAPITOLE, ...GRUPURI_ALGORITMI]) expect([x.titlu.ro, x.titlu.en].every(Boolean), x.id).toBe(true)
+  })
+
+  it('un capitol sau un grup apare în catalogul derivat exact când are algoritmi', () => {
+    expect(CATALOG.map((c) => c.capitol.id)).toEqual(CAPITOLE.filter((c) => BIBLIOTECA.some((a) => a.capitol === c.id)).map((c) => c.id))
+    for (const c of CATALOG) {
+      expect(c.grupuri.map((g) => g.grup.id), c.capitol.id).toEqual(c.capitol.grupuri.filter((g) => BIBLIOTECA.some((a) => a.grup === g.id)).map((g) => g.id))
+      for (const g of c.grupuri) expect(g.algoritmi.length, g.grup.id).toBeGreaterThan(0)
+    }
+    // grupurile fara algoritmi exista in catalog.ts, dar nu ajung in meniu
+    expect(GRUPURI_ALGORITMI.length).toBeGreaterThan(CATALOG.flatMap((c) => c.grupuri).length)
+  })
+
+  it('o variantă din grupul bazei ei stă imediat după ea sau după alte variante ale ei', () => {
+    let verificate = 0
+    BIBLIOTECA.forEach((a, k) => {
+      const baza = a.varianta && algoritm(a.varianta.baza)
+      if (!baza || baza.grup !== a.grup) return
+      const inainte = BIBLIOTECA[k - 1]
+      expect(inainte.id === baza.id || inainte.varianta?.baza === baza.id, `${a.id} după ${inainte.id}`).toBe(true)
+      verificate++
+    })
+    expect(verificate).toBeGreaterThan(0)
+  })
+
   it('niciun fișier al bibliotecii nu încarcă parserul sau interpretorul, care încarcă ei biblioteca', () => {
     const surse = import.meta.glob<string>('../src/biblioteca/**/*.ts', { eager: true, query: '?raw', import: 'default' })
     expect(Object.keys(surse).length).toBeGreaterThan(BIBLIOTECA.length)

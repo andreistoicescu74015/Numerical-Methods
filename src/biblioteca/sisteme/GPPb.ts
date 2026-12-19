@@ -8,8 +8,8 @@ import GPP from './GPP'
 const alg: Algoritm = {
   id: 'GPPb',
   capitol: 'sisteme',
-  grup: 'structura',
-  ordine: 20,
+  grup: 'eliminare',
+  ordine: 40,
   fel: 'direct',
   notiuni: ['banda', 'eliminare', 'pivot', 'indici'],
   titlu: { ro: 'GPPb, eliminare gaussiană cu pivotare parțială pentru matrice bandă', en: 'GPPb, Gaussian elimination with partial pivoting for banded matrices' },

@@ -4,6 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
+import { CATALOG } from '../src/biblioteca'
 import { text, type CheieText } from '../src/i18n'
 
 // jsdom nu masoara text; CodeMirror cere aceste doua metode pe Range la fiecare cadru.
@@ -281,10 +282,19 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.operatii details')?.textContent).toContain('produs exterior')
   })
 
+  it('meniul de algoritmi are câte un grup pentru fiecare grup cu algoritmi, în ordinea catalogului, și niciun grup gol', async () => {
+    const gazda = await monteaza()
+    const grupuri = [...gazda.querySelectorAll<HTMLOptGroupElement>('header select optgroup')]
+    expect(grupuri.map((g) => g.label)).toEqual([...CATALOG.flatMap((c) => c.grupuri.map((g) => g.grup.titlu.ro)), 'Exerciții de adaptare'])
+    expect(grupuri.every((g) => g.querySelectorAll('option').length > 0)).toBe(true)
+    const algoritmi = [...gazda.querySelectorAll<HTMLOptionElement>('header select option')].map((o) => o.value).filter((v) => !v.includes(':') && v !== 'propriu')
+    expect(algoritmi).toEqual(CATALOG.flatMap((c) => c.grupuri.flatMap((g) => g.algoritmi.map((a) => a.id))))
+  })
+
   it('metodele iterative: panoul de convergență crește cu urma și compară costul cu metoda directă', async () => {
     const gazda = await monteaza()
     await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
-    expect(gazda.querySelector('header select optgroup[label="Sisteme liniare, metode iterative"]')).not.toBeNull()
+    expect(gazda.querySelector('header select optgroup[label="Metode iterative pentru sisteme liniare"]')).not.toBeNull()
     expect(gazda.querySelector('.convergenta')?.textContent).toContain('Convergență')
     expect(gazda.querySelectorAll('.convergenta circle')).toHaveLength(0)
     // rezumatul spune relatia adevarata: ">" cat timp bucla continua, "≤" la evaluarea care o opreste

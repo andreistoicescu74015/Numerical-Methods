@@ -7,8 +7,8 @@ import { ETAPE_QR, SURSA_QR, triangularizare } from './_comun'
 const alg: Algoritm = {
   id: 'QR',
   capitol: 'cmmp',
-  grup: 'ortogonal',
-  ordine: 20,
+  grup: 'triangularizare',
+  ordine: 10,
   fel: 'direct',
   notiuni: ['ortogonala', 'norma', 'reflector', 'qr'],
   titlu: { ro: 'QR, triangularizare ortogonală', en: 'QR, orthogonal triangularization' },
