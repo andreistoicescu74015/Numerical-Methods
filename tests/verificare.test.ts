@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
-import { urma } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { matriceDin } from '../src/motor/valori'
 import { PRAG, valoareDominanta, verifica } from '../src/motor/verificare'
@@ -22,7 +22,8 @@ describe('verificările numerice', () => {
       expect(rez.final).toBe('gata')
       const v = verifica(alg, intrariExemplu(alg), rez.stare, rez.scalari)
       expect(v.length).toBeGreaterThan(0)
-      for (const x of v) if (x.fel === 'reziduu') expect(x.valoare, `${alg.id}: ${x.text.ro}`).toBeLessThan(x.prag ?? PRAG)
+      // ca in aplicatie, un reziduu egal cu pragul trece: cu tol = 0, un rezultat exact da reziduul 0 fata de pragul 0
+      for (const x of v) if (x.fel === 'reziduu') expect(x.valoare, `${alg.id}: ${x.text.ro}`).toBeLessThanOrEqual(x.prag ?? PRAG)
     })
   }
 
@@ -32,17 +33,38 @@ describe('verificările numerice', () => {
       const alg = BIBLIOTECA.find((a) => a.id === caz.algoritm)!
       const rez = urma(parseaza(alg.sursa), caz.intrari)
       for (const x of verifica(alg, caz.intrari, rez.stare, rez.scalari)) {
-        if (x.fel === 'reziduu') expect(x.valoare, `${alg.id}: ${x.text.ro}`).toBeLessThan(x.prag ?? PRAG)
+        if (x.fel === 'reziduu') expect(x.valoare, `${alg.id}: ${x.text.ro}`).toBeLessThanOrEqual(x.prag ?? PRAG)
       }
     }
   })
 
-  it('un rezultat greșit dă un reziduu mare', () => {
+  it('un rezultat greșit dă un reziduu mare; o ieșire greșită cu 10⁻⁶ din ea trece peste pragul unui reziduu, la fiecare algoritm în afară de MPI', () => {
     const alg = BIBLIOTECA.find((a) => a.id === 'CHOL')!
     const rez = urma(parseaza(alg.sursa), intrariExemplu(alg))
     rez.stare.A.d[0] += 0.5
     const v = verifica(alg, intrariExemplu(alg), rez.stare, rez.scalari)
     expect(v[0].valoare).toBeGreaterThan(0.1)
+    const gresit = (x: number) => x * (1 + 1e-6)
+    const nevazute: string[] = []
+    for (const a of BIBLIOTECA) {
+      const intrari: Intrari = intrariExemplu(a)
+      // la Jacobi, Gauss-Seidel si Kaczmarz pragul este tol: fata de 10⁻³ sau 10⁻⁶, cat are in exemple, greseala nu s-ar vedea
+      if (typeof intrari.tol === 'number') intrari.tol = Math.min(intrari.tol, 1e-12)
+      const { final, stare, scalari } = urma(parseaza(a.sursa), intrari)
+      expect(final, a.id).toBe('gata')
+      // regula aplicatiei: niciun reziduu nu este peste pragul lui
+      const trece = (s: typeof stare, sc: typeof scalari) => verifica(a, intrari, s, sc).every((x) => x.fel === 'valoare' || x.valoare <= (x.prag ?? PRAG))
+      expect(trece(stare, scalari), a.id).toBe(true)
+      // p, k si i sunt pozitii si numere de iteratii, deci intregi: la ele 10⁻⁶ nu este o greseala posibila
+      for (const nume of a.iesiri.filter((x) => !['p', 'k', 'i'].includes(x))) {
+        const t = stare[nume]
+        if (t ? trece({ ...stare, [nume]: { ...t, d: t.d.map(gresit) } }, scalari) : trece(stare, { ...scalari, [nume]: gresit(scalari[nume]) })) nevazute.push(`${a.id}: ${nume}`)
+      }
+      // la MP si MPI testul de oprire ia e din rulare, nu din iesiri: cu e = 1, cat are la pornire, nu trebuie sa treaca
+      if (['MP', 'MPI'].includes(a.id)) expect(trece(stare, { ...scalari, e: 1 }), a.id).toBe(false)
+    }
+    // testul de oprire este singurul reziduu al lui MPI, deci y nu e verificat; ‖Ay - μy‖ este doar o valoare de aratat
+    expect(nevazute).toEqual(['MPI: y'])
   })
 
   it('MP raportează valoarea proprie dominantă', () => {
@@ -53,7 +75,7 @@ describe('verificările numerice', () => {
     expect(rand('λ = yᵀAy').fel).toBe('valoare')
     expect(rand('λ = yᵀAy').valoare).toBeCloseTo(3, 4)
     expect(rand('e = ').prag).toBe(1e-15)
-    expect(rand('|λ| față de').valoare).toBeLessThan(rand('|λ| față de').prag!)
+    expect(rand('|λ| față de').valoare).toBeLessThanOrEqual(rand('|λ| față de').prag!)
   })
 
   it('MP pe un vector de pornire fără componentă pe vectorul propriu dominant: λ nu este cea dominantă, iar verificarea o spune', () => {

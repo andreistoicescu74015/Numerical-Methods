@@ -14,6 +14,9 @@ import fixturi from './fixturi'
 
 const RADACINA = join(__dirname, '..')
 
+// testul care ruleaza fisierele generate se sare cand nu exista Python cu NumPy
+const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
+
 type Valoare = number | number[] | number[][]
 
 const tipDin = (v: Valoare): 'matrice' | 'vector' | 'scalar' => (typeof v === 'number' ? 'scalar' : Array.isArray(v[0]) ? 'matrice' : 'vector')
@@ -431,12 +434,7 @@ describe('codul Python emis din pseudocod', () => {
     expect(new Set(r.iesiriPython).size).toBe(litere.length)
   })
 
-  it('codul generat dă aceleași numere ca interpretorul și ca oracolul (cere Python cu NumPy)', () => {
-    const python = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' })
-    if (python.error || python.status !== 0) {
-      console.warn('python cu numpy nu e disponibil; testul se sare')
-      return
-    }
+  it.skipIf(faraPython)('codul generat dă aceleași numere ca interpretorul și ca oracolul (cere Python cu NumPy)', () => {
     const dir = join(RADACINA, 'python', 'generat')
     mkdirSync(dir, { recursive: true })
     const cazuri: unknown[] = []

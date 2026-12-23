@@ -200,7 +200,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['spd', [[1, 2], [2, 1]], undefined, 'naturaPozitivDefinita', [2]],
     ['spd', [[-1, 0], [0, 1]], undefined, 'naturaPozitivDefinita', [1]],
     ['diagonalaNenula', [[1, 2], [3, 0]], undefined, 'naturaDiagonala', [2]],
-    ['liniiNenule', [[1, 2], [0, 0]], undefined, 'naturaLinieNula', [2]],
+    // prima linie are un zero, dar nula este doar a doua
+    ['liniiNenule', [[1, 0], [0, 0]], undefined, 'naturaLinieNula', [2]],
     ['coloaneIndependente', [[1, 2], [3, 4]], undefined, 'naturaInalta', [2, 2]],
     ['coloaneIndependente', [[1, 2], [2, 4], [3, 6]], undefined, 'naturaColoane', [1, 2]],
     ['nenul', [0, 0, 0], undefined, 'naturaNenul', []],
@@ -217,7 +218,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     expect(incalca(natura, v, cu)).toEqual({ cheie, args })
   })
 
-  const BUNE: [Natura, Valoare, Valoare | undefined][] = [
+  // la naturile de tip banda, al patrulea este perechea latimilor [r, q]
+  const BUNE: [Natura, Valoare, Valoare | undefined, [number, number]?][] = [
     ['inferior', [[2, 0], [1, 3]], undefined],
     ['superior', [[2, 1], [0, 3]], undefined],
     // A[1] si A[2] nesingulare; A insasi poate fi singulara
@@ -226,15 +228,32 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // singulara, dar patrata
     ['patrata', [[1, 2], [2, 4]], undefined],
     ['spd', [[4, 2, 2], [2, 5, 3], [2, 3, 6]], undefined],
+    // un element mic pe diagonala nu e zero, iar dominanta nu se cere
+    ['diagonalaNenula', [[0.0001, 1], [1, 1]], undefined],
+    // fiecare linie are un zero, niciuna nu e nula
+    ['liniiNenule', [[1, 0], [0, 2]], undefined],
     ['coloaneIndependente', [[2, 3], [-1, 1], [2, -1]], undefined],
+    ['nenul', [0, 0, 1], undefined],
     ['compatibil', [1, 2, 3], [[1, 0], [0, 1], [1, 1]]],
+    // componenta pe vectorul propriu dominant e₁ este mica, dar nu e zero
+    ['pornire', [0.001, 1], [[3, 0], [0, 1]]],
+    // fara componenta pe e₁: metoda puterii inverse poate porni si de aici
+    ['pornireInversa', [0, 1, 2], [[5, 0, 0], [0, 2, 0], [0, 0, 1]]],
     ['toleranta', 0, undefined],
     ['toleranta', 1e-6, undefined],
     ['iteratii', 1, undefined],
     ['indice', 3, [1, 2, 3]],
+    // plina pana la marginile benzii, cu r diferit de q; A[1] si A[2] nesingulare, A insasi singulara
+    ['bandaLider', [[1, 1, 1], [1, 2, 2], [0, 1, 1]], undefined, [1, 2]],
+    // nesingulara, cu a_11 = 0: GPPb interschimba linii, Gb s-ar opri la impartire
+    ['bandaNesingulara', [[0, 1, 0], [1, 0, 1], [0, 1, 1]], undefined, [1, 1]],
+    ['superiorBanda', [[1, 2, 0], [0, 3, 4], [0, 0, 5]], undefined, [0, 1]],
+    // latimile unei matrice superior triunghiulare pline: r = 0 si q = n - 1
+    ['latime', 0, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],
+    ['latime', 2, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],
   ]
-  it.each(BUNE)('%s are natura cerută: %j', (natura, v, cu) => {
-    expect(incalca(natura, v, cu)).toBeNull()
+  it.each(BUNE)('%s are natura cerută: %j', (natura, v, cu, latimi) => {
+    expect(incalca(natura, v, cu, latimi)).toBeNull()
   })
 
   it('exemplele din bibliotecă au natura pe care o declară', () => {

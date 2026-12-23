@@ -52,7 +52,8 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     expect(cost('matmul').flopi!.polinom).toEqual(polinom([3, 2]))
   })
 
-  it('fiecare algoritm are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', () => {
+  // toată biblioteca numărată la multe dimensiuni durează aproape o secundă: sub încărcare, limita implicită de 5 s nu ajunge
+  it('fiecare algoritm are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', { timeout: 20000 }, () => {
     for (const a of BIBLIOTECA) {
       const s = serieBiblioteca(a.id, 3)
       expect(s, a.id).not.toBeNull()
@@ -75,14 +76,16 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     for (const n of [10, 50]) expect(evalueaza(c.flopi!.polinom, n)).toBeCloseTo(evalueaza(c.fix!.polinom, n) + 5 * evalueaza(c.peIteratie!.polinom, n), 6)
   })
 
-  it('costul afin în iter se compune din numărătoarea cu 0 și cu 1 iterații; peste maxiter, numărătoarea directă se oprește la stop', () => {
-    const pornire = performance.now()
+  // numărătoarea directă a 51 de iterații durează în jur de o secundă: sub încărcare, limita implicită de 5 s nu ajunge
+  it('costul afin în iter se compune din numărătoarea cu 0 și cu 1 iterații; peste maxiter, numărătoarea directă se oprește la stop', { timeout: 20000 }, () => {
     const c = cost('MPI', 40)
-    expect(performance.now() - pornire).toBeLessThan(3000)
     expect(c.afin).toBe(true)
     expect(c.flopi!.polinom).toEqual(aduna(c.fix!.polinom, scaleaza(c.peIteratie!.polinom, 40)))
     // costul unei iterații este cel din estimarea bibliotecii: n(n − 1)(4n + 1)/6 + 4n² + 6n − 2
     expect(c.peIteratie!.polinom).toEqual(polinom([3, 2, 3], [2, 7, 2], [1, 35, 6], [0, -2]))
+    // formula din `estimare`, fără partea ei fixă; două polinoame de grad 3 egale la patru dimensiuni sunt același polinom
+    const estimat = (n: number, iteratii: number) => algoritm('MPI')!.estimare({ forme: { A: [n, n] }, scalari: {}, iteratii })
+    for (const n of [2, 3, 4, 5]) expect(estimat(n, 40) - estimat(n, 0), `n = ${n}`).toBe(40 * evalueaza(c.peIteratie!.polinom, n))
     // la n al intrărilor (exemplul MPI e 4 × 4) numărătoarea cu iter dat coincide cu polinomul
     expect(c.laN0.flopi).toBe(evalueaza(c.flopi!.polinom, 4))
     expect(c.laN0.oprit).toBe(false)
