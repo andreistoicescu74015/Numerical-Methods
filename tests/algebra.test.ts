@@ -398,7 +398,7 @@ describe('metode iterative', () => {
 })
 
 describe('metoda puterii', () => {
-  it('găsește valoarea proprie dominantă a unei matrice cu spectru cunoscut, și când e negativă: Ay = λy, ‖y‖ = 1', () => {
+  it('găsește valoarea proprie dominantă a unei matrice cu spectru cunoscut, și când e negativă: Ay = λy, ‖y‖ = 1; pe o matrice diagonală ajunge la vectorul unitate al celui mai mare element', () => {
     pentruFiecare(
       (n, rnd, unde) => {
         for (const dominanta of [5, -5]) {
@@ -416,6 +416,9 @@ describe('metoda puterii', () => {
       },
       [2, 3, 5, 8],
     )
+    const rez = ruleaza('MP', { A: [[3, 0], [0, 1]], y: [1, 1], tol: 1e-14, maxiter: 200 })
+    expect(Math.abs(vec(rez, 'y')[0])).toBeCloseTo(1, 6)
+    expect(Math.abs(vec(rez, 'y')[1])).toBeLessThan(1e-6)
   })
 
   it('cu cât |λ₂/λ₁| e mai aproape de 1, cu atât are nevoie de mai multe iterații', () => {
@@ -431,12 +434,6 @@ describe('metoda puterii', () => {
       },
       [3, 5],
     )
-  })
-
-  it('pe o matrice diagonală ajunge la vectorul unitate al celui mai mare element', () => {
-    const rez = ruleaza('MP', { A: [[3, 0], [0, 1]], y: [1, 1], tol: 1e-14, maxiter: 200 })
-    expect(Math.abs(vec(rez, 'y')[0])).toBeCloseTo(1, 6)
-    expect(Math.abs(vec(rez, 'y')[1])).toBeLessThan(1e-6)
   })
 })
 

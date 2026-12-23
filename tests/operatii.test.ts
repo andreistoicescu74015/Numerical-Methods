@@ -176,10 +176,11 @@ describe('forme și nume', () => {
 })
 
 describe('pasul de eroare', () => {
-  it('o împărțire la zero arată calculul care nu s-a putut face, cu valorile lui', () => {
+  it('o împărțire la zero devine un pas de eroare cu linia și arată calculul care nu s-a putut face, cu valorile lui', () => {
     const alg = algoritm('G')!
     const rez = urma(parseaza(alg.sursa), { A: [[0, 1], [1, 0]] })
     expect(rez.final).toBe('eroare')
+    expect(rez.eroare).toBe('linia 4: împărțire la zero')
     const ultim = rez.pasi.at(-1)!
     expect(ultim.mesaj).toBe('linia 4: împărțire la zero')
     expect(ultim.formula).toBe('a_{21} \\leftarrow a_{21} / a_{11} = 1 / 0')

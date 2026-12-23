@@ -107,12 +107,6 @@ describe('urma de execuție', () => {
     expect(rez.pasi.at(-1)?.mesaj).toBe('A nu este pozitiv definită')
   })
 
-  it('o împărțire la zero devine un pas de eroare cu linia', () => {
-    const rez = ruleaza('G', { A: [[0, 1], [1, 1]] })
-    expect(rez.final).toBe('eroare')
-    expect(rez.eroare).toBe('linia 4: împărțire la zero')
-  })
-
   it('starea de la un pas nu se schimbă după ce urma a fost generată', () => {
     const rez = ruleaza('G', { A: [[1, 2, 1], [2, 1, 2], [1, 1, 2]] })
     expect(stareLa(rez, 0).A.d).toEqual([1, 2, 1, 2, 1, 2, 1, 1, 2])

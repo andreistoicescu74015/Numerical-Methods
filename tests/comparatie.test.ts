@@ -21,16 +21,6 @@ describe('comparația cu alt algoritm', () => {
     expect(ids('QR', definitiiDin(algoritm('QR')!))).toEqual([])
   })
 
-  it('exemplul cu pivotul 10⁻⁴, pe 3 cifre: S_G dă x = (0, 1), S_GPP dă x = (1, 1)', () => {
-    const S_G = algoritm('S_G')!
-    const intrari = { A: [[0.0001, 1], [1, 1]], b: [1, 2] }
-    const a = ruleazaPe(S_G, intrari, 3)
-    const b = ruleazaPe(algoritm('S_GPP')!, intrari, 3)
-    expect(a.rez.stare.x.d).toEqual([0, 1])
-    expect(b.rez.stare.x.d).toEqual([1, 1])
-    expect(diferenta(a, b)).toEqual({ nume: 'x', valoare: 1 })
-  })
-
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
     const A = [[4, 2, 2, 0], [2, 5, 3, 1], [2, 3, 6, 2], [0, 1, 2, 7]]
     const G = ruleazaPe(algoritm('G')!, { A }, 0).rez.flopi
@@ -46,7 +36,10 @@ describe('comparația cu alt algoritm', () => {
     expect(ruleazaPe(algoritm('G')!, { A: [[2, 1], [1, 3]] }, 0).iteratii).toBe(0)
   })
 
-  it('diferența se calculează doar pentru un vector rezultat comun, la două rulări terminate', () => {
+  it('diferența se calculează doar pentru un vector rezultat comun, la două rulări terminate; pe exemplul cu pivotul 10⁻⁴, pe 3 cifre, este 1 între S_G și S_GPP', () => {
+    // cu 3 cifre S_G da x = (0, 1), iar S_GPP da x = (1, 1): valorile lui x sunt verificate in algebra.test.ts
+    const exemplu = { A: [[0.0001, 1], [1, 1]], b: [1, 2] }
+    expect(diferenta(ruleazaPe(algoritm('S_G')!, exemplu, 3), ruleazaPe(algoritm('S_GPP')!, exemplu, 3))).toEqual({ nume: 'x', valoare: 1 })
     const A = [[0, 1], [1, 1]]
     const b = [1, 2]
     const sg = ruleazaPe(algoritm('S_G')!, { A, b }, 0)
