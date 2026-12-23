@@ -64,21 +64,22 @@ export function valoareDominanta(A: Matrice): number | null {
     const Ay = matvec(A, y)
     return y.d.reduce((s, x, i) => s + x * Ay.d[i], 0)
   }
-  let y = vectorDin(Array.from({ length: n }, (_, i) => 1 + (i + 1) / (n + 2)))
-  let lambda: number | null = null
+  // pornirea si testul de oprire sunt cele din stangaDominant (src/naturi/pornire.ts), unde se
+  // spune de ce: niciun vector propriu la stanga nu este perpendicular pe aceasta pornire
+  let y = vectorDin(Array.from({ length: n }, (_, i) => Math.exp((i + 1) / (n + 1))))
+  let mutare = Infinity
   for (let k = 0; k < 5000; k++) {
     const z = matvec(A, y)
     const nz = norma2(z.d)
     if (nz === 0) return 0
     const nou = vectorDin(z.d.map((x) => x / nz))
-    const cos = Math.abs(nou.d.reduce((s, x, i) => s + x * y.d[i], 0))
+    const semn = nou.d.reduce((s, x, i) => s + x * y.d[i], 0) < 0 ? -1 : 1
+    mutare = normaMax(nou.d.map((x, i) => x - semn * y.d[i]))
     y = nou
-    if (k > 20 && 1 - cos <= 1e-15) {
-      lambda = rayleigh(y)
-      break
-    }
+    if (k > 20 && mutare <= 1e-13) break
   }
-  if (lambda === null) return null
+  if (mutare > 1e-10) return null
+  let lambda = rayleigh(y)
   // metoda puterii lasa in λ o eroare de ordinul lui √tol; cateva iteratii inverse cu deplasarea
   // Rayleigh (algoritmul MPI) o aduc la precizia masinii, ca referinta sa fie mai buna decat λ-ul
   // verificat

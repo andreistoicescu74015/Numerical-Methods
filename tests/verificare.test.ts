@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { PRAG, verifica } from '../src/motor/verificare'
+import { matriceDin } from '../src/motor/valori'
+import { PRAG, valoareDominanta, verifica } from '../src/motor/verificare'
+import { cuVectoriProprii, generator } from './ajutor'
 import fixturi from './fixturi'
 
 function intrariExemplu(alg: Algoritm) {
@@ -63,6 +65,19 @@ describe('verificările numerice', () => {
     // λ = -2, iar valoarea dominanta este -5
     expect(comparatie.valoare).toBeCloseTo(0.6, 6)
     expect(comparatie.valoare).toBeGreaterThan(comparatie.prag!)
+  })
+
+  it('valoarea dominantă de referință este cea bună și când vectorul propriu la stânga are componente întregi', () => {
+    // valorile proprii sunt -4, 2, -1, iar vectorul propriu la stânga al lui -4 este (1, -2, 1),
+    // perpendicular pe orice vector cu componentele în progresie aritmetică
+    expect(valoareDominanta(matriceDin([[-4, 9, -3], [0, 2, 0], [0, 3, -1]]))).toBeCloseTo(-4, 12)
+    const rnd = generator(23)
+    for (let n = 2; n <= 8; n++)
+      for (let runda = 0; runda < 300; runda++) {
+        const l1 = (rnd() < 0.5 ? -1 : 1) * 6
+        const { A } = cuVectoriProprii([l1, ...Array.from({ length: n - 1 }, () => Math.floor(rnd() * 11) - 5)], rnd)
+        expect(valoareDominanta(matriceDin(A)), JSON.stringify(A)).toBeCloseTo(l1, 9)
+      }
   })
 
   it('un program editat care nu mai produce formele așteptate nu aruncă', () => {
