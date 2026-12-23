@@ -8,20 +8,33 @@ import { abatere, esteMatrice, nenul, pana, vectorNul, type DefNatura } from './
 // exact cand y este perpendicular pe aceasta directie.
 function stangaDominant(A: number[][]): number[] | null {
   const n = A.length
-  let w = Array.from({ length: n }, (_, i) => 1 + (i + 1) / (n + 1))
+  // Iteratia ajunge la directia dominanta doar daca pornirea ei nu este perpendiculara pe vectorul
+  // propriu dominant la dreapta. Una cu componente rationale poate fi: (7, 8, 9, 10, 11) este
+  // perpendiculara pe (-1, 1, 0, 1, -1). Numerele e^(i/(n+1)) nu sunt legate prin nicio relatie
+  // liniara cu coeficienti algebrici (teorema Lindemann-Weierstrass), iar un vector propriu al unei
+  // matrice cu elemente rationale se poate scrie cu componente algebrice, deci niciunul nu este
+  // perpendicular pe ea.
+  let w = Array.from({ length: n }, (_, i) => Math.exp((i + 1) / (n + 1)))
   const norma = (v: number[]) => Math.sqrt(v.reduce((s, x) => s + x * x, 0))
+  let mutare = Infinity
   for (let k = 0; k < 5000; k++) {
     const z = Array.from({ length: n }, (_, j) => A.reduce((s, l, i) => s + l[j] * w[i], 0))
     const nz = norma(z)
     if (nz === 0) return null
     const nou = z.map((x) => x / nz)
-    const cos = Math.abs(nou.reduce((s, x, i) => s + x * w[i], 0))
     // semnul se poate schimba la fiecare pas (valoare proprie negativa); directia conteaza
+    const semn = nou.reduce((s, x, i) => s + x * w[i], 0) < 0 ? -1 : 1
+    // Cat s-a mutat directia: cea mai mare diferenta intre componente, de marimea unghiului θ.
+    // 1 - cos θ ≈ θ²/2 nu vede un unghi sub 10⁻⁸ si, din rotunjiri, poate ramane 10⁻¹⁶ si cand
+    // directia sta pe loc.
+    mutare = Math.max(...nou.map((x, i) => Math.abs(x - semn * w[i])))
     w = nou
-    // cos ajunge 1 in dubla precizie abia cand directia nu se mai misca deloc
-    if (k > 20 && 1 - cos <= 1e-16) return w
+    if (k > 20 && mutare <= 1e-13) return w
   }
-  return null
+  // Cu valori proprii apropiate si elemente mari, rotunjirile tin mutarea peste 10⁻¹³ si dupa ce
+  // directia s-a asezat (7·10⁻¹³ pe o matrice de ordin 6 cu valorile proprii 21, 20 si -20). Dupa
+  // toate iteratiile, o mutare sub 10⁻¹⁰ arata tot o directie gasita.
+  return mutare <= 1e-10 ? w : null
 }
 
 const natura: DefNatura = {

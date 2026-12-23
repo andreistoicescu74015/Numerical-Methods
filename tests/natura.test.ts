@@ -8,7 +8,7 @@ import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
 import { RUNDE, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
-import { generator } from './ajutor'
+import { cuVectoriProprii, generator, peVector } from './ajutor'
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
   for (const alg of BIBLIOTECA) {
@@ -79,6 +79,35 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
     expect(incalca('pornire', [1, 1], [[3, 0], [0, 1]])).toBeNull()
     // fără valoare proprie dominantă (rotație) nu se poate spune: nicio notă
     expect(incalca('pornire', [0, 1], [[0, -1], [1, 0]])).toBeNull()
+  })
+
+  it('natura pornire află direcția dominantă și când vectorul propriu dominant are componente întregi', () => {
+    // valorile proprii sunt -6, 3, 3, 1, -1; vectorul propriu dominant la dreapta este
+    // (-1, 1, 0, 1, -1), iar cel la stânga e₁, deci γ₁ = 0 exact când prima componentă este 0
+    const A = [[-6, 0, 0, 0, 0], [21, -5, 10, 6, -14], [-16, 8, -9, -8, 16], [5, 0, -2, 1, 2], [-25, 8, -12, -8, 19]]
+    expect(incalca('pornire', [0, 1, 0, -3, 5], A)).toEqual({ cheie: 'naturaPornire', args: [] })
+    expect(incalca('pornire', [0, 1, 0, 0, 0], A)).toEqual({ cheie: 'naturaPornire', args: [] })
+    expect(incalca('pornire', [1, 0, 0, 0, 0], A)).toBeNull()
+    // "aleator" nu dă un vector cu prima componentă nulă
+    const rnd = generator(19)
+    for (let k = 0; k < 200; k++) {
+      const y = genereaza({ tip: 'vector', natura: 'pornire', forma: [5, 1], cu: A }, rnd) as number[]
+      expect(y[0], JSON.stringify(y)).not.toBe(0)
+    }
+  })
+
+  it('natura pornire pe A = T D T⁻¹ cu T întreagă: y = T c este semnalat exact când c₁ = 0', () => {
+    const rnd = generator(17)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    for (let n = 2; n <= 8; n++)
+      for (let runda = 0; runda < 300; runda++) {
+        // λ₁ = ±6, celelalte între -5 și 5: raportul |λ₂/λ₁| ajunge până la 5/6
+        const { A, T } = cuVectoriProprii([(rnd() < 0.5 ? -1 : 1) * 6, ...Array.from({ length: n - 1 }, () => intre(-5, 5))], rnd)
+        const c = Array.from({ length: n }, () => (rnd() < 0.5 ? -1 : 1) * intre(1, 3))
+        const unde = JSON.stringify(A)
+        expect(incalca('pornire', peVector(T, [0, ...c.slice(1)]), A), unde).toEqual({ cheie: 'naturaPornire', args: [] })
+        expect(incalca('pornire', peVector(T, c), A), unde).toBeNull()
+      }
   })
 
   it('fără natură cerută: întregi între -5 și 5, cu dimensiunile textului', () => {

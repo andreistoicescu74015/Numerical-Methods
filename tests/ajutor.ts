@@ -2,7 +2,7 @@
 // motor, si matrice aleatoare cu samanta fixa, pe clasele cerute de algoritmi. Generatoarele sunt in
 // src/biblioteca/generatoare.ts, de unde le iau si datele de test ale inregistrarilor.
 import { algoritm } from '../src/biblioteca'
-import type { M } from '../src/biblioteca/generatoare'
+import { ori, transpusa, unitate, type M } from '../src/biblioteca/generatoare'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii } from '../src/motor/valori'
@@ -20,6 +20,25 @@ export const coloana = (A: M, j: number): number[] => A.map((r) => r[j])
 export function det(A: M): number {
   if (A.length === 1) return A[0][0]
   return A[0].reduce((s, a, j) => s + (j % 2 ? -1 : 1) * a * det(A.slice(1).map((r) => r.filter((_, c) => c !== j))), 0)
+}
+
+// A = T D T⁻¹ cu valorile proprii date pe diagonala lui D si cu T intreaga, de determinant 1: A
+// si T⁻¹ ies intregi, calculate exact. Vectorii proprii la dreapta sunt coloanele lui T, cei la
+// stanga liniile lui T⁻¹, deci y = T c are in baza vectorilor proprii coordonatele c = T⁻¹ y.
+export function cuVectoriProprii(valori: number[], rnd: () => number): { A: M; T: M; invers: M } {
+  const n = valori.length
+  const mic = () => Math.floor(rnd() * 3) - 1
+  const L = unitate(n).map((l, i) => l.map((e, j) => (j < i ? mic() : e)))
+  const U = unitate(n).map((l, i) => l.map((e, j) => (j > i ? mic() : e)))
+  // inversa unei matrice inferior triunghiulare unitate, prin substitutie: ramane intreaga
+  const inversa = (X: M): M => {
+    const Y = unitate(n)
+    for (let j = 0; j < n; j++) for (let i = j + 1; i < n; i++) for (let k = j; k < i; k++) Y[i][j] -= X[i][k] * Y[k][j]
+    return Y
+  }
+  const T = ori(L, U)
+  const invers = ori(transpusa(inversa(transpusa(U))), inversa(L))
+  return { A: ori(T.map((l) => l.map((x, j) => x * valori[j])), invers), T, invers }
 }
 
 // Ruleaza algoritmul `id` din biblioteca prin interpretor; o eroare la rulare pica testul.
