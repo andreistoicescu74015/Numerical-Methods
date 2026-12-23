@@ -7,7 +7,7 @@ import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariD
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
-import { RUNDE, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
+import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
 import { cuVectoriProprii, generator, peVector } from './ajutor'
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
@@ -41,6 +41,29 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
         const A = intrariDinDefinitii(toateAleatoare(alg, patrat(alg, n), rnd)).A as number[][]
         A.forEach((l, i) => expect(Math.abs(l[i])).toBeGreaterThan(l.reduce((s, x, j) => s + (j === i ? 0 : Math.abs(x)), 0)))
       }
+    }
+  })
+
+  it('Gb, GPPb și UTRISb primesc matrice bandă, nu diagonale: în cel puțin un sfert din cazurile bateriei, banda de deasupra diagonalei are chiar lățimea q declarată', () => {
+    for (const id of ['Gb', 'GPPb', 'UTRISb']) {
+      const alg = algoritm(id)!
+      const matricea = alg.intrari.find((i) => i.tip === 'matrice')!.nume
+      // aceleasi cazuri ca in baterie: aceeasi samanta, aceleasi forme, acelasi numar de runde
+      const rnd = generator(SAMANTA)
+      let cazuri = 0
+      let atinse = 0
+      for (const f of formeDeTest(alg))
+        for (let runda = 0; runda < RUNDE; runda++) {
+          const intrari = intrariDinDefinitii(toateAleatoare(alg, f, rnd))
+          const A = intrari[matricea] as number[][]
+          // cat de departe de diagonala, deasupra ei, ajunge un element nenul
+          const sus = Math.max(0, ...A.flatMap((l, i) => l.map((x, j) => (x === 0 ? 0 : j - i))))
+          cazuri++
+          if (sus === intrari.q) atinse++
+        }
+      // Matricea are latimile din exemplu (1), iar "aleator" da apoi q = 1 sau 2: cam jumatate din cazuri
+      // au banda cat spune q. Doar pe ele se vede o bucla oprita cu o coloana prea devreme.
+      expect(atinse, id).toBeGreaterThan(cazuri / 4)
     }
   })
 

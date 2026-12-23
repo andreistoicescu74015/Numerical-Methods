@@ -9,7 +9,7 @@
 // rula si ea, pentru algoritmul curent.
 import { marimiDin, type Algoritm, type FormeTest, type Text } from './biblioteca'
 import { generator } from './biblioteca/generatoare'
-import { abatere, aleatoare, forma, intrariDinDefinitii, type Definitie } from './intrari'
+import { abatere, aleatoare, forma, intrariDinDefinitii, textDinValoare, type Definitie } from './intrari'
 import { urma, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
 import { PRAG, verifica } from './motor/verificare'
@@ -81,11 +81,14 @@ export const formePatrate = (alg: Algoritm, n: number): FormeTest => Object.from
 // formele pe care se incearca algoritmul: cele declarate, altfel patrate cu n = 2 : 5
 export const formeDeTest = (alg: Algoritm): FormeTest[] => alg.teste.forme ?? [2, 3, 4, 5].map((n) => formePatrate(alg, n))
 
-// definitii cu formele date si zerouri in loc de valori
+// Definitii cu formele date si zerouri in loc de valori. Latimile unei benzi (scalarii numiti in
+// `latimi` al altei intrari) pornesc de la valorile din exemplu: matricea se genereaza inaintea lor,
+// iar cu latimi 0 ar iesi diagonala si ar ramane asa, fiindca o matrice diagonala incape in orice banda.
 function goale(alg: Algoritm, forme: FormeTest): Definitie[] {
+  const latimi = new Set(alg.intrari.flatMap((i) => i.latimi ?? []))
   return alg.intrari.map((i) => {
     const [m, n] = forme[i.nume] ?? [1, 1]
-    const text = i.tip === 'scalar' ? '0' : i.tip === 'vector' ? Array(m).fill(0).join(' ') : Array.from({ length: m }, () => Array(n).fill(0).join(' ')).join('\n')
+    const text = i.tip === 'scalar' ? (latimi.has(i.nume) ? textDinValoare(i.exemplu) : '0') : i.tip === 'vector' ? Array(m).fill(0).join(' ') : Array.from({ length: m }, () => Array(n).fill(0).join(' ')).join('\n')
     return { nume: i.nume, tip: i.tip, text }
   })
 }

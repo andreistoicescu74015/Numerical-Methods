@@ -992,7 +992,8 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
   })
 
-  it('grilele din formulă primesc lățimea coloanelor după valorile lor, ca textul să nu fie tăiat', async () => {
+  // doi algoritmi incarcati si dusi pana la ultimul pas: sub incarcare, limita implicita de 5 s nu ajunge
+  it('grilele din formulă primesc lățimea coloanelor după valorile lor, ca textul să nu fie tăiat', { timeout: 20000 }, async () => {
     const gazda = await monteaza()
     // Fiecare grila din formula, pe coloane: cate caractere i se rezerva (din stilul grilei) si cat de
     // lung e cel mai lung text din coloana. Niciun text nu are voie sa treaca de latimea coloanei lui.
