@@ -38,7 +38,7 @@ describe('verificările numerice', () => {
     }
   })
 
-  it('un rezultat greșit dă un reziduu mare; o ieșire greșită cu 10⁻⁶ din ea trece peste pragul unui reziduu, la fiecare algoritm în afară de MPI', () => {
+  it('un rezultat greșit dă un reziduu mare; o ieșire greșită cu 10⁻⁶ din ea trece peste pragul unui reziduu, la fiecare algoritm', () => {
     const alg = BIBLIOTECA.find((a) => a.id === 'CHOL')!
     const rez = urma(parseaza(alg.sursa), intrariExemplu(alg))
     rez.stare.A.d[0] += 0.5
@@ -63,8 +63,7 @@ describe('verificările numerice', () => {
       // la MP si MPI testul de oprire ia e din rulare, nu din iesiri: cu e = 1, cat are la pornire, nu trebuie sa treaca
       if (['MP', 'MPI'].includes(a.id)) expect(trece(stare, { ...scalari, e: 1 }), a.id).toBe(false)
     }
-    // testul de oprire este singurul reziduu al lui MPI, deci y nu e verificat; ‖Ay - μy‖ este doar o valoare de aratat
-    expect(nevazute).toEqual(['MPI: y'])
+    expect(nevazute).toEqual([])
   })
 
   it('MP raportează valoarea proprie dominantă', () => {
@@ -75,18 +74,82 @@ describe('verificările numerice', () => {
     expect(rand('λ = yᵀAy').fel).toBe('valoare')
     expect(rand('λ = yᵀAy').valoare).toBeCloseTo(3, 4)
     expect(rand('e = ').prag).toBe(1e-15)
-    expect(rand('|λ| față de').valoare).toBeLessThanOrEqual(rand('|λ| față de').prag!)
+    // abaterea lui λ = 3.0000000351815, cat da rularea in algebra.test.ts, de la valoarea dominanta 3
+    expect(rand('|λ| față de').valoare).toBeCloseTo((3.0000000351815 - 3) / 3, 12)
+    expect(rand('‖Ay - λy‖').valoare).toBeLessThanOrEqual(rand('‖Ay - λy‖').prag!)
   })
 
-  it('MP pe un vector de pornire fără componentă pe vectorul propriu dominant: λ nu este cea dominantă, iar verificarea o spune', () => {
+  it('MP: o rulare corectă pe intrări grele nu pică nicio verificare: un λ rămas departe de valoarea dominantă este doar arătat, iar cu tol = 0 pragul lasă loc rotunjirii lui e', () => {
     const alg = BIBLIOTECA.find((a) => a.id === 'MP')!
-    const intrari = { A: [[-2, 3], [0, -5]], y: [1, 0], tol: 1e-6, maxiter: 50 }
-    const rez = urma(parseaza(alg.sursa), intrari)
-    const v = verifica(alg, intrari, rez.stare, rez.scalari)
-    const comparatie = v.find((x) => x.text.ro.startsWith('|λ| față de'))!
-    // λ = -2, iar valoarea dominanta este -5
-    expect(comparatie.valoare).toBeCloseTo(0.6, 6)
-    expect(comparatie.valoare).toBeGreaterThan(comparatie.prag!)
+    // Vectorii proprii ai lui 5 si 4 sunt aproape paraleli la [5 100; 0 4]. Dupa cele 6 iteratii facute din
+    // (1, 1), y este pe directia (r, 1), iar λ = yᵀAy / yᵀy = 5 + (100r - 1) / (r² + 1) = 5.35
+    const r = (101 * 5 ** 6 - 100 * 4 ** 6) / 4 ** 6
+    const cazuri: [Intrari, number][] = [
+      // pornire fara componenta pe vectorul propriu dominant: λ = -2, iar valoarea dominanta este -5
+      [{ A: [[-2, 3], [0, -5]], y: [1, 0], tol: 1e-6, maxiter: 50 }, 0.6],
+      [{ A: [[5, 100], [0, 4]], y: [1, 1], tol: 1e-6, maxiter: 50 }, (100 * r - 1) / (r * r + 1) / 5],
+      // cu tol = 0, MP se opreste cand e se rotunjeste la 0: unghiul, deci si reziduul, mai este de ordinul 10⁻⁸
+      [{ A: [[3, 0], [0, 1]], y: [1, 1], tol: 0, maxiter: 100 }, 0],
+    ]
+    for (const [intrari, abatere] of cazuri) {
+      const rez = urma(parseaza(alg.sursa), intrari)
+      expect(rez.final).toBe('gata')
+      const v = verifica(alg, intrari, rez.stare, rez.scalari)
+      const comparatie = v.find((x) => x.text.ro.startsWith('|λ| față de'))!
+      expect(comparatie.fel).toBe('valoare')
+      expect(comparatie.valoare).toBeCloseTo(abatere, 6)
+      for (const x of v) if (x.fel === 'reziduu') expect(x.valoare, x.text.ro).toBeLessThanOrEqual(x.prag!)
+      // √(2 tol), pana la rotunjirea lui e
+      expect(v.find((x) => x.text.ro.startsWith('‖Ay - λy‖'))!.prag).toBeCloseTo(Math.sqrt(2 * (intrari.tol as number)), 7)
+    }
+  })
+
+  it('MPI: o rulare corectă pe intrări grele are reziduul lui y sub prag, care este 4 tol / (1 - tol), dar cel puțin 10⁻⁹', () => {
+    const alg = BIBLIOTECA.find((a) => a.id === 'MPI')!
+    const cazuri: [Intrari, number][] = [
+      // vectori proprii aproape paraleli, cu o toleranta larga si una fina
+      [{ A: [[5, 100], [0, 4]], y: [1, 1], tol: 1e-2, maxiter: 50 }, 0.04 / 0.99],
+      [{ A: [[5, 100], [0, 4]], y: [1, 1], tol: 1e-6, maxiter: 50 }, 4e-6 / (1 - 1e-6)],
+      // cu tol = 0, MPI se opreste cand e se rotunjeste la 0, iar reziduul ramane de ordinul 10⁻¹⁶
+      [{ A: [[2, 1, 0], [1, 3, 1], [0, 1, 4]], y: [1, 1, 1], tol: 0, maxiter: 50 }, 1e-9],
+    ]
+    for (const [intrari, prag] of cazuri) {
+      const rez = urma(parseaza(alg.sursa), intrari)
+      expect(rez.final).toBe('gata')
+      const reziduul = verifica(alg, intrari, rez.stare, rez.scalari).find((x) => x.text.ro.startsWith('‖Ay - μy‖'))!
+      expect(reziduul.prag).toBeCloseTo(prag, 12)
+      expect(reziduul.valoare).toBeGreaterThan(0)
+      expect(reziduul.valoare).toBeLessThanOrEqual(reziduul.prag!)
+    }
+  })
+
+  it('la o rulare cu t cifre, pragul unui reziduu este cel puțin 10^(2 - t), al aritmeticii; unul propriu mai larg rămâne', () => {
+    const alg = BIBLIOTECA.find((a) => a.id === 'JACOBI')!
+    // cu 3 cifre, e din rulare ajunge sub tol = 10⁻³, dar reziduul recalculat in dubla precizie este 1.86·10⁻³
+    const rez = urma(parseaza(alg.sursa), intrariExemplu(alg), { cifre: 3 })
+    expect(rez.final).toBe('gata')
+    const reziduul = (cifre?: number) => verifica(alg, intrariExemplu(alg), rez.stare, rez.scalari, cifre).find((x) => x.fel === 'reziduu')!
+    expect(reziduul().prag).toBe(1e-3)
+    expect(reziduul().valoare).toBeGreaterThan(1e-3)
+    expect(reziduul(3).prag).toBe(0.1)
+    // la 6 cifre, 10⁻⁴ este sub tol
+    expect(reziduul(6).prag).toBe(1e-3)
+  })
+
+  it('MP cu 6 și cu 8 cifre: exemplul din bibliotecă nu are niciun reziduu peste prag, iar un y oprit după două iterații are', () => {
+    const alg = BIBLIOTECA.find((a) => a.id === 'MP')!
+    const intrari = intrariExemplu(alg)
+    for (const cifre of [6, 8]) {
+      const rez = urma(parseaza(alg.sursa), intrari, { cifre })
+      expect(rez.final).toBe('gata')
+      // aceiasi scalari, deci acelasi e: un y gresit il vede doar reziduul lui y
+      const pestePrag = (stare: typeof rez.stare) => verifica(alg, intrari, stare, rez.scalari, cifre).filter((x) => x.fel === 'reziduu' && !(x.valoare <= x.prag!))
+      // e se rotunjeste la 0 cand unghiul mai este de ordinul lui 10^((1 - t) / 2), mult peste 10^(2 - t)
+      expect(pestePrag(rez.stare), `${cifre} cifre`).toEqual([])
+      const devreme = urma(parseaza(alg.sursa), { ...intrari, maxiter: 1 }, { cifre })
+      expect(devreme.scalari.i).toBe(2)
+      expect(pestePrag(devreme.stare), `${cifre} cifre`).toHaveLength(1)
+    }
   })
 
   it('valoarea dominantă de referință este cea bună și când vectorul propriu la stânga are componente întregi', () => {

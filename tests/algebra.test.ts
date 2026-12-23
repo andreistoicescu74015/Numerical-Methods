@@ -432,16 +432,40 @@ describe('metoda puterii', () => {
     expect(Math.abs(vec(rez, 'y')[1])).toBeLessThan(1e-6)
   })
 
-  it('cu cât |λ₂/λ₁| e mai aproape de 1, cu atât are nevoie de mai multe iterații', () => {
+  // In baza vectorilor proprii ai unei matrice simetrice iteratia este diagonala: y_k este pe directia
+  // Σ γ_j λ_j^k q_j, cu γ = Qᵀy. Cosinusul dintre doi iterati consecutivi, deci e_k, depinde doar de spectru
+  // si de γ. Numarul de iteratii este primul k cu e_k ≤ tol; aici se calculeaza fara A si fara interpretor.
+  function iteratiiPrezise(valori: number[], gamma: number[], tol: number): number {
+    const iterat = (k: number) => gamma.map((g, j) => g * (valori[j] / valori[0]) ** k)
+    for (let k = 1; ; k++) {
+      const [a, b] = [iterat(k), iterat(k - 1)]
+      const cos = Math.abs(a.reduce((s, v, j) => s + v * b[j], 0)) / (norma(a) * norma(b))
+      if (1 - cos <= tol) return k
+    }
+  }
+
+  it('numărul de iterații este cel prezis de spectru: crește când |λ₂/λ₁| se apropie de 1, iar testul i > maxiter lasă să treacă maxiter + 1 iterații', () => {
     pentruFiecare(
       (n, rnd, unde) => {
         const y = vector(n, rnd)
         const restul = Array.from({ length: n - 2 }, () => 0.5)
         const samanta = Math.floor(rnd() * 1e6)
-        const iteratii = (lambda2: number) => ruleaza('MP', { A: cuSpectru([5, lambda2, ...restul], generator(samanta)), y, tol: 1e-10, maxiter: 5000 }).scalari.i
-        const [repede, mediu, incet] = [1, 3, 4.5].map(iteratii)
-        expect(repede, unde).toBeLessThan(mediu)
-        expect(mediu, unde).toBeLessThan(incet)
+        // acelasi Q ca in cuSpectru: un reflector, simetric, deci γ = Qᵀy = Qy
+        const gamma = peVector(ortogonala(n, generator(samanta)), y)
+        const iteratii = [1, 3, 4.5].map((lambda2) => {
+          const valori = [5, lambda2, ...restul]
+          const A = cuSpectru(valori, generator(samanta))
+          const loc = `${unde}, λ₂ = ${lambda2}`
+          const prezis = iteratiiPrezise(valori, gamma, 1e-10)
+          const facute = ruleaza('MP', { A, y, tol: 1e-10, maxiter: 5000 }).scalari.i
+          expect(facute, loc).toBe(prezis)
+          // cu maxiter = prezis - 1 rularea inca se termina, cu unul mai putin se opreste
+          expect(ruleaza('MP', { A, y, tol: 1e-10, maxiter: prezis - 1 }).final, loc).toBe('gata')
+          expect(ruleaza('MP', { A, y, tol: 1e-10, maxiter: prezis - 2 }).final, loc).toBe('stop')
+          return facute
+        })
+        expect(iteratii[0], unde).toBeLessThan(iteratii[1])
+        expect(iteratii[1], unde).toBeLessThan(iteratii[2])
       },
       [3, 5],
     )

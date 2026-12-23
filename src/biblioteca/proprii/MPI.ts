@@ -1,6 +1,6 @@
-import { diferenta, matvec, normaMax } from '../../motor/numeric'
+import { diferenta, matvec, norma2 } from '../../motor/numeric'
 import { vectorDin } from '../../motor/valori'
-import { matrice, PRAG, scara, vector } from '../../motor/verificare'
+import { matrice, PRAG, vector } from '../../motor/verificare'
 import { dif, MAXITER } from '../comun'
 import * as gen from '../generatoare'
 import type { Algoritm } from '../tipuri'
@@ -130,14 +130,22 @@ cât timp e > tol
     return [
       { text: { ro: 'μ = yᵀAy, câtul Rayleigh al lui y la oprire', en: 'μ = yᵀAy, the Rayleigh quotient of y at the stop' }, fel: 'valoare', valoare: mu, precis: true },
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: d.scalari.e ?? Number.NaN, prag: tol },
-      { text: { ro: '‖Ay - μy‖∞ / max(1, ‖Ay‖∞), cât de bine e y vector propriu', en: '‖Ay - μy‖∞ / max(1, ‖Ay‖∞), how well y is an eigenvector' }, fel: 'valoare', valoare: normaMax(diferenta(Ay, vectorDin(y.d.map((v) => mu * v)))) / scara(Ay.d) },
+      {
+        text: { ro: '‖Ay - μy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de 4 tol / (1 - tol)', en: '‖Ay - μy‖₂ / ‖A‖_F, how well y is an eigenvector, against 4 tol / (1 - tol)' },
+        fel: 'reziduu',
+        valoare: norma2(diferenta(Ay, vectorDin(y.d.map((v) => mu * v)))) / (norma2(A.d) || 1),
+        // (μ_k I - A) y este iteratul dinainte impartit la ‖z‖. Partea lui de-a lungul lui y este
+        // μ_k - μ, cel mult 2 ‖A‖ sin θ pentru doi vectori unitate la unghiul θ; partea perpendiculara
+        // este reziduul, tg θ ori ea. Cu e = 1 - cos θ ≤ tol, sin θ tg θ ≤ 2 tol / (1 - tol).
+        prag: Math.max(PRAG, (4 * tol) / (1 - tol)),
+      },
     ]
   },
   teste: {
     // un μ care ajunge exact pe o valoare proprie face sistemul singular; algoritmul o spune si se opreste
     stopAdmis: true,
     // la fiecare iteratie se rezolva un sistem n x n
-    cost: { intrari: (n, r) => ({ A: gen.cuSpectru([5, 2, ...Array.from({ length: n - 2 }, (_, k) => 1 / (k + 1))], r), y: gen.vector(n, r), tol: 1e-10, maxiter: 500 }), ordin: 3 },
+    cost: { intrari: (n, r) => ({ A: gen.cuSpectru([5, 2, ...Array.from({ length: n }, (_, k) => 1 / (k + 1))].slice(0, n), r), y: gen.vector(n, r), tol: 1e-10, maxiter: 500 }), ordin: 3, exact: true },
   },
 }
 

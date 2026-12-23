@@ -43,6 +43,28 @@ def compara(caz, obtinut, unde):
     return probleme
 
 
+def prag_numpy(caz):
+    """Cat poate diferi rezultatul de cel al functiei din NumPy. La metodele directe, rotunjiri.
+    Cele iterative se opresc la o toleranta: diferenta este cel mult reziduul pe care il lasa
+    testul de oprire, inmultit cu numarul de conditionare al problemei."""
+    i = caz["intrari"]
+    rotunjiri = 1e-8
+    if caz["functie"] in ("JACOBI", "GS", "KACZMARZ"):
+        A = np.array(i["A"], dtype=float)
+        if A.shape[0] != A.shape[1]:
+            return rotunjiri
+        # ‖Ax - b‖ ≤ tol ‖b‖, deci ‖x - x*‖ ≤ κ(A) tol ‖x*‖ (teorema de conditionare din curs)
+        return rotunjiri + i["tol"] * np.linalg.cond(A, 2) * np.linalg.norm(np.linalg.solve(A, np.array(i["b"], dtype=float)))
+    if caz["functie"] in ("MP", "MPI"):
+        A = np.array(i["A"], dtype=float)
+        # ‖Ay - λy‖₂ / ‖A‖₂ la oprire: cel mult √(2 tol) la MP, 4 tol / (1 - tol) la MPI
+        reziduu = np.sqrt(2 * i["tol"]) if caz["functie"] == "MP" else 4 * i["tol"] / (1 - i["tol"])
+        # Bauer-Fike: λ este valoare proprie a lui A + E cu ‖E‖₂ = ‖Ay - λy‖₂, deci la cel mult
+        # κ₂(V) ‖E‖₂ de una a lui A, cu V matricea vectorilor proprii
+        return rotunjiri + np.linalg.cond(np.linalg.eig(A)[1], 2) * np.linalg.norm(A, 2) * reziduu
+    return rotunjiri
+
+
 cazuri = json.loads((AICI / "generat" / "cazuri.json").read_text(encoding="utf-8"))
 greseli = 0
 for caz in cazuri:
@@ -82,7 +104,7 @@ for caz in cazuri:
         # Kaczmarz pe o matrice dreptunghiulara tipareste doar reziduul: solutia nu e unica
         if caz["cuNumpy"] and not diferente and "norma reziduului:" not in tiparit.getvalue():
             probleme.append("exemplu: nu tipareste comparatia cu NumPy")
-        mari = [d for d in diferente if not d <= caz["pragNumpy"]]
+        mari = [d for d in diferente if not d <= prag_numpy(caz)]
         if mari:
             probleme.append(f"exemplu: diferenta fata de NumPy {mari[0]:.2e}")
     stare = "ok " if not probleme else "RAU"

@@ -27,6 +27,8 @@ export interface DateVerificare {
   intrari: Record<string, Tablou | number>
   stare: Record<string, Tablou>
   scalari: Record<string, number>
+  // cifrele semnificative la care rularea a rotunjit fiecare operatie; lipsa: dubla precizie
+  cifre?: number
 }
 
 export type Verificator = (d: DateVerificare) => Verificare[]
@@ -162,11 +164,12 @@ function dinIntrari(intrari: Intrari): Record<string, Tablou | number> {
 export const pragCifre = (cifre: number): number => Math.max(PRAG, 10 ** (2 - cifre))
 
 // Verificarile algoritmului `alg`; [] daca starea nu mai are formele asteptate
-// (programul a fost editat). Cu `cifre`, reziduurile fara prag propriu primesc pragul aritmeticii.
+// (programul a fost editat). Cu `cifre`, pragul fiecarui reziduu este cel putin cel al aritmeticii cu
+// atatea cifre: o margine valabila in calcul exact nu poate fi mai stransa decat rotunjirile rularii.
 export function verifica(alg: Pick<Algoritm, 'verifica'>, intrari: Intrari, stare: Record<string, Tablou>, scalari: Record<string, number>, cifre?: number): Verificare[] {
   try {
-    const rez = alg.verifica({ intrari: dinIntrari(intrari), stare, scalari })
-    return cifre ? rez.map((x) => (x.fel === 'reziduu' && x.prag === undefined ? { ...x, prag: pragCifre(cifre) } : x)) : rez
+    const rez = alg.verifica({ intrari: dinIntrari(intrari), stare, scalari, cifre })
+    return cifre ? rez.map((x) => (x.fel === 'reziduu' ? { ...x, prag: Math.max(x.prag ?? 0, pragCifre(cifre)) } : x)) : rez
   } catch {
     return []
   }

@@ -33,11 +33,17 @@ describe('estimatorul de complexitate', () => {
     }
   })
 
-  it('formulele exacte: 2mn pentru matvec, 2mnl pentru matmul, n² pentru substituții, n(n-1)(4n+1)/6 pentru G', () => {
-    for (const id of ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'Gb', 'GPPb', 'UTRISb']) expect(algoritm(id)!.teste.cost.exact, id).toBe(true)
+  it('formulele exacte: 2mn pentru matvec, 2mnl pentru matmul, n² pentru substituții, n(n-1)(4n+1)/6 pentru G, formula pe iterații pentru MPI', () => {
+    for (const id of ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'Gb', 'GPPb', 'UTRISb', 'MPI']) expect(algoritm(id)!.teste.cost.exact, id).toBe(true)
     expect(N_EXACT).toEqual([1, 2, 3, 7, 12])
+    const oprite: string[] = []
     for (const n of N_EXACT) {
       for (const a of BIBLIOTECA.filter((x) => x.teste.cost.exact)) {
+        // o rulare oprita la mijlocul unei iteratii nu are costul formulei
+        if (a.teste.stopAdmis && raport(a.id).masurari.find((m) => m.n === n)!.final === 'stop') {
+          oprite.push(`${a.id}, n = ${n}`)
+          continue
+        }
         const m = dinBaterie(a.id, n)
         expect(m.flopi, `${a.id}, n = ${n}`).toBe(m.estimat)
       }
@@ -45,6 +51,8 @@ describe('estimatorul de complexitate', () => {
       // pivotarea adauga doar comparatii, care nu sunt flopi
       expect(masurat('GPP', n).flopi, `GPP, n = ${n}`).toBe(masurat('G', n).flopi)
     }
+    // la n = 1, y este chiar vectorul propriu: μ = a_11, sistemul e singular, iar MPI se opreste mereu
+    expect(oprite).toEqual(['MPI, n = 1'])
     const dreptunghiulara = { A: aleatoare(5, 3, generator(1)), x: [1, 2, 3] }
     expect(ruleaza('matvec', dreptunghiulara).flopi).toBe(2 * 5 * 3)
     expect(ruleaza('matmul', { A: aleatoare(4, 2, generator(2)), B: aleatoare(2, 5, generator(3)) }).flopi).toBe(2 * 4 * 5 * 2)

@@ -1,6 +1,6 @@
-import { diferenta, matvec, normaMax } from '../../motor/numeric'
+import { diferenta, matvec, norma2 } from '../../motor/numeric'
 import { vectorDin } from '../../motor/valori'
-import { matrice, PRAG, scara, valoareDominanta, vector } from '../../motor/verificare'
+import { matrice, PRAG, valoareDominanta, vector } from '../../motor/verificare'
 import { dif, MAXITER } from '../comun'
 import * as gen from '../generatoare'
 import type { Algoritm } from '../tipuri'
@@ -116,25 +116,31 @@ cât timp e > tol
     const lambda = y.d.reduce((s, v, k) => s + v * Ay.d[k], 0)
     const tol = typeof d.intrari.tol === 'number' ? d.intrari.tol : PRAG
     const dominanta = valoareDominanta(A)
-    // algoritmul promite doar criteriul de oprire; reziduul vectorului propriu scade cu tol
     return [
+      { text: { ro: 'λ = yᵀAy, câtul Rayleigh al lui y', en: 'λ = yᵀAy, the Rayleigh quotient of y' }, fel: 'valoare', valoare: lambda, precis: true },
+      // doar de aratat: abaterea depinde si de matrice, nu numai de tol, deci niciun prag nu e bun pentru toate
       ...(dominanta === null
         ? []
         : [
             {
               text: {
-                ro: '|λ| față de cea mai mare valoare proprie în modul, aflată separat cu metoda puterii și iterația inversă cu deplasare Rayleigh',
-                en: '|λ| against the largest eigenvalue in absolute value, found separately with the power method and inverse iteration with the Rayleigh shift',
+                ro: '|λ| față de cea mai mare valoare proprie în modul, aflată separat cu metoda puterii și iterația inversă cu deplasare Rayleigh: abaterea relativă, care scade odată cu tol (ca tol pentru A simetrică, ca √tol altfel)',
+                en: '|λ| against the largest eigenvalue in absolute value, found separately with the power method and inverse iteration with the Rayleigh shift: the relative gap, which shrinks with tol (like tol for a symmetric A, like √tol otherwise)',
               },
-              fel: 'reziduu' as const,
+              fel: 'valoare' as const,
               valoare: Math.abs(Math.abs(lambda) - Math.abs(dominanta)) / Math.abs(dominanta),
-              // e ≈ θ²/2 < tol lasa in λ o eroare de ordinul lui √tol
-              prag: Math.max(1e-6, 10 * Math.sqrt(tol)),
             },
           ]),
-      { text: { ro: 'λ = yᵀAy, câtul Rayleigh al lui y', en: 'λ = yᵀAy, the Rayleigh quotient of y' }, fel: 'valoare', valoare: lambda, precis: true },
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: d.scalari.e ?? Number.NaN, prag: tol },
-      { text: { ro: '‖Ay - λy‖∞ / max(1, ‖Ay‖∞), cât de bine e y vector propriu', en: '‖Ay - λy‖∞ / max(1, ‖Ay‖∞), how well y is an eigenvector' }, fel: 'valoare', valoare: normaMax(diferenta(Ay, vectorDin(y.d.map((v) => lambda * v)))) / scara(Ay.d) },
+      {
+        text: { ro: '‖Ay - λy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de √(2 tol)', en: '‖Ay - λy‖₂ / ‖A‖_F, how well y is an eigenvector, against √(2 tol)' },
+        fel: 'reziduu',
+        valoare: norma2(diferenta(Ay, vectorDin(y.d.map((v) => lambda * v)))) / (norma2(A.d) || 1),
+        // y = Ap / ‖Ap‖ cu p iteratul dinainte, deci ‖Ay - λy‖ ≤ ‖A‖ sin θ, cu θ unghiul dintre p si
+        // y; e = 1 - cos θ ≤ tol da sin θ ≤ √(2 tol). (n + 2) ε este eroarea de rotunjire a lui e, cu ε
+        // precizia aritmeticii in care s-a rulat: 10^(1 - t) la t cifre, ca la `pragCifre`.
+        prag: Math.sqrt(2 * (tol + (A.n + 2) * (d.cifre ? 10 ** (1 - d.cifre) : Number.EPSILON))),
+      },
     ]
   },
   teste: {

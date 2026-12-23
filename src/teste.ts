@@ -192,7 +192,11 @@ function peCost(alg: Algoritm): { randuri: RandTeste[]; masurari: Masurat[] } {
   const unde = (m: Masurat) => `${alg.id}, n = ${m.n}: ${m.final === 'gata' ? `${m.flopi} numărați, ${Math.round(m.estimat)} estimați` : (m.eroare ?? m.final)}`
   if (exact) {
     const r = rand('costExact', { ro: 'formula de cost este exactă: coincide cu flopii numărați', en: 'the cost formula is exact: it equals the counted flops' })
-    for (const n of N_EXACT) r.caz(la(n).final === 'gata' && la(n).flopi === la(n).estimat, unde(la(n)), abatereRelativa(la(n).flopi, la(n).estimat), 0)
+    for (const n of N_EXACT) {
+      // o rulare oprita nu are costul formulei: MPI la n = 1 se opreste mereu, y fiind chiar vectorul propriu
+      if (alg.teste.stopAdmis && la(n).final === 'stop') continue
+      r.caz(la(n).final === 'gata' && la(n).flopi === la(n).estimat, unde(la(n)), abatereRelativa(la(n).flopi, la(n).estimat), 0)
+    }
     randuri.push(r.r)
   }
   const mic = la(N_MIC)
