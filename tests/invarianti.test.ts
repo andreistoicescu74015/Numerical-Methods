@@ -18,12 +18,13 @@ function cazuri(samanta: number): { id: string; intrari: Intrari; pasi: number }
   return BIBLIOTECA.filter((a) => a.invariant).map((a) => ({ id: a.id, intrari: a.teste.invariant!.intrari(generator(samanta)), pasi: a.teste.invariant!.pasi }))
 }
 
-// cea mai mare abatere a invariantului, peste toate limitele dintre pasi
+// abaterea invariantului la fiecare limita dintre pasi si cea mai mare dintre ele
 function abateri(id: string, sursa: string, intrari: Intrari) {
   const program = parseaza(sursa)
   const rez = urma(program, intrari, { instantanee: 'toate' })
   const lim = limite(program, rez)
-  return { rez, lim, max: Math.max(...lim.map((l) => invariant(algoritm(id)!, program, rez, intrari, l.pas)!.abatere)) }
+  const peLimite = lim.map((l) => invariant(algoritm(id)!, program, rez, intrari, l.pas)!.abatere)
+  return { rez, lim, peLimite, max: Math.max(...peLimite) }
 }
 
 describe('ce rămâne adevărat după fiecare pas', () => {
@@ -56,7 +57,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     }
   })
 
-  it('o linie stricată în G, CHOL sau QR face invariantul să pice', () => {
+  it('o linie stricată în G, CHOL sau QR face invariantul să pice; la CHOL, și când greșeala e doar în ultima coloană a lui L', () => {
     const rnd = generator(7)
     const strica = (id: string, linie: string, stricata: string, intrari: Intrari) => {
       const sursa = algoritm(id)!.sursa
@@ -64,7 +65,13 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       return abateri(id, sursa.replace(linie, stricata), intrari).max
     }
     expect(strica('G', 'a_ij ← a_ij - μ_ik a_kj', 'a_ij ← a_ij - 0.9 μ_ik a_kj', { A: mat('lider', [4, 4], rnd) })).toBeGreaterThan(1e-6)
-    expect(strica('CHOL', 'a_kk ← l_kk = √α', 'a_kk ← l_kk = √α + 0.01', { A: mat('spd', [4, 4], rnd) })).toBeGreaterThan(1e-6)
+    const spd = { A: mat('spd', [4, 4], rnd) }
+    expect(strica('CHOL', 'a_kk ← l_kk = √α', 'a_kk ← l_kk = √α + 0.01', spd)).toBeGreaterThan(1e-6)
+    // (k ≥ n) este 1 doar la ultimul pas: se strica doar l_nn, deci primele n - 1 coloane raman bune la
+    // toate limitele, iar abaterea apare abia la ultima, in ultima coloana a lui A = LLᵀ
+    const doarUltima = abateri('CHOL', algoritm('CHOL')!.sursa.replace('a_kk ← l_kk = √α', 'a_kk ← l_kk = √α + 0.01 * (k ≥ n)'), spd).peLimite
+    expect(Math.max(...doarUltima.slice(0, -1))).toBeLessThan(1e-12)
+    expect(doarUltima.at(-1)).toBeGreaterThan(1e-6)
     expect(strica('QR', 'ν ← (Σ_{i=k}^{m} u_ik a_ij) / β_k', 'ν ← (Σ_{i=k}^{m} u_ik a_ij)', { A: mat('oarecare', [5, 3], rnd) })).toBeGreaterThan(1e-6)
     expect(strica('LTRIS', 'x_i ← x_i / l_ii', 'x_i ← x_i / (2 l_ii)', { L: mat('inferior', [4, 4], rnd), b: vec(4, rnd) })).toBeGreaterThan(1e-6)
   })

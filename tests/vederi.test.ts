@@ -37,20 +37,35 @@ describe('matricele din formulă', () => {
     expect(mat(v, 'L')[1][0]).toBe(2)
   })
 
-  it('GPP pe exemplul de pe slide: PA = LU, cu L din multiplicatorii permutați', () => {
+  it('GPP pe exemplul de pe slide: PA = LU, cu L din multiplicatorii permutați; și pe o matrice cu o interschimbare după pasul lor', () => {
+    // P A: liniile interschimbate in ordinea pasilor
+    const permutata = (A: M, p: number[]): M => {
+      const PA = A.map((l) => [...l])
+      p.forEach((pk, k) => {
+        if (pk > 0 && pk - 1 !== k) [PA[k], PA[pk - 1]] = [PA[pk - 1], PA[k]]
+      })
+      return PA
+    }
     const A = [
       [0.01, 1, 1],
       [1, 2, 0],
       [2, 0, 1],
     ]
     const r = ruleaza('GPP', { A })
-    const p = (r.rez.stare.p as { d: number[] }).d
-    // P A: liniile interschimbate in ordinea pasilor
-    const PA = A.map((l) => [...l])
-    p.forEach((pk, k) => {
-      if (pk > 0 && pk - 1 !== k) [PA[k], PA[pk - 1]] = [PA[pk - 1], PA[k]]
-    })
-    expect(abatere(ori(mat(r.final, 'L'), mat(r.final, 'U')), PA)).toBeLessThan(TOL)
+    expect(abatere(ori(mat(r.final, 'L'), mat(r.final, 'U')), permutata(A, (r.rez.stare.p as { d: number[] }).d))).toBeLessThan(TOL)
+    // Pe slide se interschimba doar la pasul 1. Aici si la pasul 2: pasul 1 aduce sus linia 3 si scrie
+    // multiplicatorii 4/8 si 2/8; pasul 2 schimba liniile 2 si 3 doar de la coloana 2 incolo, deci in
+    // grila ei raman in ordinea 1/2, 1/4, iar in L trebuie sa stea in ordinea 1/4, 1/2.
+    const B = [
+      [2, 1, 1],
+      [4, 3, 3],
+      [8, 7, 9],
+    ]
+    const s = ruleaza('GPP', { A: B })
+    const p = (s.rez.stare.p as { d: number[] }).d
+    expect(p).toEqual([3, 3])
+    expect(mat(s.final, 'L').map((l) => l[0])).toEqual([1, 0.25, 0.5])
+    expect(abatere(ori(mat(s.final, 'L'), mat(s.final, 'U')), permutata(B, p))).toBeLessThan(TOL)
   })
 
   it('Crout și Cholesky refac A la final', () => {

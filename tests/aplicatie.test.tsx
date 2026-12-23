@@ -359,6 +359,10 @@ describe('aplicația montată', () => {
     await apasa(gazda, 'Rulează')
     await comanda(gazda, 'laSfarsit')
     expect(gazda.querySelector('.mesaj.stop')?.textContent).toBe('nu a convers în maxiter iterații')
+    // e = 6⁵⁰/√2 ≈ 5.715·10³⁸, socotit de mana:
+    // 6⁵⁰: (D⁻¹N)² = 6I pentru [1 2; 3 1], deci doua treceri inmultesc reziduul cu 6, iar pana la maxiter sunt 100 de treceri;
+    // 1/√2: reziduul de pornire, cu x = (1, 1) si b = (11, 13): ‖Ax - b‖ / ‖b‖ = ‖(-8, -9)‖ / ‖(11, 13)‖ = √145 / √290.
+    // In card numarul are loc in 7 caractere, cat intr-o celula: "5.72e+38" are 8, deci ramane cu o singura zecimala.
     expect(gazda.querySelector('.pas .valori')?.textContent).toBe('e = 5.7e+38, k = 100, i = 2')
   })
 
@@ -990,14 +994,31 @@ describe('aplicația montată', () => {
 
   it('grilele din formulă primesc lățimea coloanelor după valorile lor, ca textul să nu fie tăiat', async () => {
     const gazda = await monteaza()
+    // Fiecare grila din formula, pe coloane: cate caractere i se rezerva (din stilul grilei) si cat de
+    // lung e cel mai lung text din coloana. Niciun text nu are voie sa treaca de latimea coloanei lui.
+    const grile = () =>
+      Object.fromEntries(
+        [...gazda.querySelectorAll<HTMLElement>('.vederi-grile .grila .celule')].map((g) => {
+          const nume = g.getAttribute('aria-label')!.split(',')[0]
+          const rezervat = [...g.style.gridTemplateColumns.matchAll(/(\d+)ch/g)].map((x) => Number(x[1]))
+          const randuri = [...g.querySelectorAll('.rand')].map((r) => [...r.querySelectorAll('.celula')].map((c) => c.textContent!.length)).filter((r) => r.length > 0)
+          const lung = randuri[0].map((_, j) => Math.max(...randuri.map((r) => r[j])))
+          expect(rezervat, nume).toHaveLength(lung.length)
+          lung.forEach((l, j) => expect(rezervat[j], `${nume}, coloana ${j + 1}`).toBeGreaterThanOrEqual(l))
+          return [nume, { rezervat, lung }] as const
+        }),
+      )
     await scrieIn(gazda.querySelector('header select')!, 'QR')
     await comanda(gazda, 'laSfarsit')
-    const vedere = (nume: string) => [...gazda.querySelectorAll<HTMLElement>('.vederi-grile .grila .celule')].find((g) => g.getAttribute('aria-label')?.startsWith(`${nume},`))!
-    // Q are elemente ca -0.6667, de 7 caractere: fiecare coloana a ei cere macar atat
-    const Q = vedere('Q')
-    expect([...Q.querySelectorAll('.celula')].some((c) => c.textContent?.length === 7)).toBe(true)
-    expect(Q.style.gridTemplateColumns).toBe('var(--indice) max(var(--cel-min), 7ch + 1.1rem) max(var(--cel-min), 7ch + 1.1rem) max(var(--cel-min), 7ch + 1.1rem)')
-    // R are -3 si -1 pe prima linie si -3.162 pe a doua: coloanele au latimi diferite
-    expect(vedere('R').style.gridTemplateColumns).toBe('var(--indice) max(var(--cel-min), 2ch + 1.1rem) max(var(--cel-min), 6ch + 1.1rem)')
+    const qr = grile()
+    // Q are elemente ca -0.6667, de 7 caractere
+    expect(Math.max(...qr.Q.lung)).toBe(7)
+    // R are -3 si -1 pe prima linie si -3.162 pe a doua: a doua coloana primeste mai mult decat prima
+    expect(qr.R.lung).toEqual([2, 6])
+    expect(qr.R.rezervat[0]).toBeLessThan(qr.R.rezervat[1])
+    // c = D⁻¹b de la Jacobi este un vector, deci o singura coloana: 5.5 deasupra lui 1.857
+    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await comanda(gazda, 'laSfarsit')
+    expect(grile().c.lung).toEqual([5])
   })
 })

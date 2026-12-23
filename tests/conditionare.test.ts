@@ -10,12 +10,18 @@ const exemplu = (id: string) => exempleCarte().find((e) => e.id === id)!
 const kappa = (A: number[][]) => normaInf(A) * normaInf(inversa(A)!)
 
 describe('condiționarea unui sistem', () => {
-  it('κ∞ pe exemplele din carte: D = 1, T = n 2ⁿ⁻¹ = 80 pentru n = 5, H₃ ≈ 748', () => {
+  it('κ∞ pe exemplele din carte: D = 1, T = n 2ⁿ⁻¹ = 80 pentru n = 5, H₃ ≈ 748; pe o matrice la care norma ∞ și norma 1 diferă, κ∞ = 9 și nu κ₁ = 4', () => {
     expect(kappa(exemplu('D').A)).toBeCloseTo(1, 12)
     expect(kappa(exemplu('T').A)).toBeCloseTo(80, 9)
     expect(Math.round(kappa(exemplu('H3').A))).toBe(748)
     // det(D) = 10⁻⁴ este mic, dar D este bine conditionata
     expect(exemplu('D').A.reduce((p, l, i) => p * l[i], 1)).toBeCloseTo(1e-4, 15)
+    // La D, T si H₃ norma ∞ si norma 1 coincid, la ele si la inversele lor. Aici nu: inversa este
+    // [1 -1 -1; 0 1 0; 0 0 1], deci la amandoua cea mai mare suma de module pe o linie este 3 (κ∞ = 9),
+    // iar cea mai mare suma pe o coloana este 2 (κ₁ = 4).
+    const N = [[1, 1, 1], [0, 1, 0], [0, 0, 1]]
+    expect(normaInf(N)).toBe(3)
+    expect(kappa(N)).toBe(9)
   })
 
   it('schimbarea lui x nu trece de marginea κ∞ ε, pe sisteme aleatoare și pe exemplele din carte', () => {
