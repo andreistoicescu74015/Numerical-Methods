@@ -55,3 +55,14 @@ export const matrice = (rez: Rezultat, nume: string): M => {
 }
 
 export const vec = (rez: Rezultat, nume: string): number[] => rez.stare[nume].d
+
+// S_GPP scris cu apeluri, ca pe slide: GPP, aceleasi interschimbari si multiplicatori pe b, UTRIS.
+// Sta aici pentru ca o folosesc doua fisiere de test: importata dintr-un fisier de test, i-ar
+// inregistra testele a doua oara.
+export const SURSA = `[U, p] ← GPP(A)
+d ← b
+pentru k = 1 : n-1
+    d_k ↔ d_{p_k}
+    pentru i = k+1 : n
+        d_i ← d_i - u_ik d_k
+x ← UTRIS(U, d)`

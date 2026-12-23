@@ -9,8 +9,7 @@ import { parseaza } from '../src/motor/parser'
 import { emitePython, type OptiuniPython } from '../src/motor/python'
 import { linii } from '../src/motor/valori'
 import { estePatrata } from '../src/natura'
-import { generator } from './ajutor'
-import { SURSA as SURSA_CU_APELURI } from './apel.test'
+import { generator, SURSA as SURSA_CU_APELURI } from './ajutor'
 import fixturi from './fixturi'
 
 const RADACINA = join(__dirname, '..')

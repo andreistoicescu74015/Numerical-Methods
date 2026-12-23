@@ -7,7 +7,7 @@ import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
-import { abatereV } from './ajutor'
+import { abatereV, SURSA } from './ajutor'
 
 const A = [
   [1, 2, 1],
@@ -15,14 +15,6 @@ const A = [
   [1, 1, 2],
 ]
 const b = [4, 5, 4]
-// S_GPP scris cu apeluri, ca pe slide: GPP, aceleasi interschimbari si multiplicatori pe b, UTRIS
-export const SURSA = `[U, p] ← GPP(A)
-d ← b
-pentru k = 1 : n-1
-    d_k ↔ d_{p_k}
-    pentru i = k+1 : n
-        d_i ← d_i - u_ik d_k
-x ← UTRIS(U, d)`
 
 describe('apelurile de algoritmi din bibliotecă', () => {
   it('se parsează: cu mai multe ținte sau cu nume cu "_" la parsare, cu nume simplu ca element care devine apel la rulare', () => {
