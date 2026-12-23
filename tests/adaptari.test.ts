@@ -39,13 +39,25 @@ describe('exercițiile de adaptare la structură', () => {
     }
   })
 
-  it('o soluție care taie prea mult dă alt rezultat; una cu o greșeală de sintaxă e semnalată', () => {
-    const tri = ADAPTARI.find((a) => a.id === 'G-tridiagonala')!
-    // fara actualizarea liniei de sub pivot, rezultatul difera
-    const fara = tri.solutie.replace('            a_ij ← a_ij - μ_ik a_kj', '            a_ij ← a_ij')
-    const v = verificaAdaptare(tri, fara)
+  it('o soluție care taie prea mult dă alt rezultat, deși rulează până la capăt cu mai puțini flopi; una care se oprește cu o eroare sau are o greșeală de sintaxă e semnalată', () => {
+    // G pentru Hessenberg scurtat ca pentru o matrice tridiagonala: linia pivotului este plina, deci
+    // elementele de dupa coloana k+1 raman neactualizate. Ruleaza pana la capat pe toate intrarile, face
+    // mai putini flopi decat tinta si nu atinge zerourile: il respinge doar compararea rezultatului.
+    const hess = ADAPTARI.find((a) => a.id === 'G-Hessenberg')!
+    const scurta = hess.solutie.replace('    pentru j = k+1 : n', '    pentru j = k+1 : min(k+1, n)')
+    const v = verificaAdaptare(hess, scurta)
+    expect(v.eroare).toBeUndefined()
     expect(v.corecte).toBeLessThan(v.intrari)
+    expect(v.flopi).toBeLessThan(v.tinta)
+    expect(v.zerouriAtinse).toBe(0)
     expect(v.reusit).toBe(false)
+    const tri = ADAPTARI.find((a) => a.id === 'G-tridiagonala')!
+    // fara actualizarea liniei de sub pivot, pe una dintre intrari un pivot ramane zero
+    const fara = tri.solutie.replace('            a_ij ← a_ij - μ_ik a_kj', '            a_ij ← a_ij')
+    const oprita = verificaAdaptare(tri, fara)
+    expect(oprita.eroare).toContain('împărțire la zero')
+    expect(oprita.corecte).toBeLessThan(oprita.intrari)
+    expect(oprita.reusit).toBe(false)
     expect(verificaAdaptare(tri, 'pentru k = 1 :').eroare).toBeTruthy()
   })
 

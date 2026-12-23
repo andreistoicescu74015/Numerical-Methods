@@ -59,12 +59,15 @@ describe('produse', () => {
     })
   })
 
-  it('matmul: AI = A, IA = A, (AB)x = A(Bx) și (AB)ᵀ = BᵀAᵀ', () => {
+  it('matmul: C = AB, AI = A, IA = A, (AB)x = A(Bx) și (AB)ᵀ = BᵀAᵀ', () => {
     pentruFiecare((n, rnd, unde) => {
       const A = aleatoare(n + 1, n, rnd)
       const B = aleatoare(n, n + 2, rnd)
       const x = vector(n + 2, rnd)
       const C = matrice(ruleaza('matmul', { A, B }), 'C')
+      // produsul calculat in test, element cu element; abaterea parcurge doar elementele lui C, deci forma se compara separat
+      expect([C.length, C[0].length], unde).toEqual([n + 1, n + 2])
+      expect(abatere(C, ori(A, B)), unde).toBeLessThan(TOL)
       expect(abatere(matrice(ruleaza('matmul', { A, B: unitate(n) }), 'C'), A), unde).toBe(0)
       expect(abatere(matrice(ruleaza('matmul', { A: unitate(n + 1), B: A }), 'C'), A), unde).toBe(0)
       expect(abatereV(peVector(C, x), peVector(A, peVector(B, x))), unde).toBeLessThan(TOL)
@@ -168,13 +171,17 @@ describe('eliminare gaussiană și factorizări', () => {
     })
   })
 
-  it('Cholesky se oprește pe o matrice simetrică fără să fie pozitiv definită', () => {
+  it('Cholesky se oprește pe o matrice simetrică fără să fie pozitiv definită, și când α iese exact 0, pe una pozitiv semidefinită', () => {
     pentruFiecare((n, rnd, unde) => {
       const A = pozitivDefinita(n, rnd).map((r) => r.map((a) => -a))
       expect(ruleaza('CHOL', { A }).final, unde).toBe('stop')
       // o valoare proprie negativa ascunsa: 5, 2 si -1 pe o baza ortogonala oarecare
       if (n >= 3) expect(ruleaza('CHOL', { A: cuSpectru([5, 2, -1, ...Array(n - 3).fill(1)], rnd) }).final, unde).toBe('stop')
     })
+    // la limita: [1 1; 1 1] are valorile proprii 2 si 0, iar la pasul 2 iese α = 1 - 1² = 0; fara oprire ar urma l_22 = 0
+    const semidefinita = ruleaza('CHOL', { A: [[1, 1], [1, 1]] })
+    expect(semidefinita.final).toBe('stop')
+    expect(semidefinita.scalari['α']).toBe(0)
   })
 })
 
@@ -335,11 +342,15 @@ describe('metode iterative', () => {
     )
   })
 
-  it('fără convergență, bucla se oprește la maxiter: raza spectrală a iterației Jacobi este √6 pentru [1 2; 3 1]', () => {
+  it('fără convergență, bucla se oprește la maxiter: raza spectrală a iterației Jacobi este √6 pentru [1 2; 3 1], deci reziduul crește de 6 ori la fiecare două treceri', () => {
     const rez = ruleaza('JACOBI', intrari([[1, 2], [3, 1]], [1, 1], 1e-6, 30))
     expect(rez.final).toBe('stop')
     expect(rez.scalari.k).toBe(30)
     expect(rez.scalari.e).toBeGreaterThan(1e6)
+    // D⁻¹N = [0 -2; -3 0] are valorile proprii ±√6 si patratul 6I: doua treceri inmultesc eroarea, deci si reziduul, cu ρ² = 6
+    const e = rez.pasi.flatMap((p) => (p.iteratie ? [p.iteratie.stanga] : []))
+    expect(e).toHaveLength(31)
+    for (let k = 2; k < e.length; k++) expect(Math.abs(e[k] / e[k - 2] - 6), `trecerea ${k}`).toBeLessThan(TOL)
   })
 
   it('Kaczmarz: după pasul pe linia i ecuația i este satisfăcută; un sistem compatibil dă soluția lui; cu linii ortogonale ajunge o trecere', () => {
@@ -562,16 +573,20 @@ describe('aritmetică cu t cifre', () => {
     expect(r.stare.x.d).toEqual([1.23, 2])
   })
 
-  it('cu precizie mare, rezultatele lui G se apropie de cele în dublă precizie', () => {
+  it('cu precizie mare, rezultatele lui G se apropie de cele în dublă precizie, cu aceeași eroare relativă pentru date de ordinul 10³ și 10⁻³', () => {
     const A = dominanta(6, generator(3))
-    const exact = matrice(ruleaza('G', { A }), 'A')
-    for (const [cifre, tol] of [
-      [6, 1e-3],
-      [10, 1e-7],
-    ]) {
-      const F = urma(parseaza(algoritm('G')!.sursa), { A }, { cifre }).stare.A
-      const linii = Array.from({ length: 6 }, (_, i) => F.d.slice(6 * i, 6 * i + 6))
-      expect(abatere(linii, exact)).toBeLessThan(tol * maxim(exact))
+    for (const scara of [1e3, 1, 1e-3]) {
+      const scalata = A.map((l) => l.map((a) => scara * a))
+      const exact = matrice(ruleaza('G', { A: scalata }), 'A')
+      for (const cifre of [6, 10]) {
+        const F = matrice(rulat('G', { A: scalata }, cifre), 'A')
+        // O rotunjire la t cifre semnificative schimba un numar cu cel mult 5·10^(-t) din marimea lui,
+        // oricat de mare sau de mic ar fi. Pragul 10^(2 - t) pe eroarea relativa a fiecarui element lasa
+        // loc pentru 20 de astfel de rotunjiri; masurat, eroarea e sub 10^(1 - t) la toate cele trei scari.
+        // Cu t zecimale in loc de t cifre semnificative, elementele de ordinul 10⁻³ ar pierde trei cifre.
+        const relativa = Math.max(...F.flatMap((l, i) => l.map((x, j) => Math.abs(x - exact[i][j]) / Math.abs(exact[i][j]))))
+        expect(relativa, `scara ${scara}, ${cifre} cifre`).toBeLessThan(10 ** (2 - cifre))
+      }
     }
   })
 })
