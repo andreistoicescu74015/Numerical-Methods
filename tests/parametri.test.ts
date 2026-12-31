@@ -181,7 +181,9 @@ describe('ce este arătat ca reușită', () => {
 
   it('JACOBI cu un termen liber potrivit merge și unde nu converge în general', () => {
     const puncte = baleiajul('JACOBI', [ALFA, vector('b', '1 0 -1'), ...ITERATIV.slice(2)])
-    expect(intervale(puncte)).toEqual([[-0.92, 0.92]])
+    expect(intervale(puncte)).toEqual([[-0.92, -0.52], [-0.48, 0.92]])
+    // la -1/2 ajunge la o soluție, dar nu este singura
+    expect(intervale(puncte, 'singulara')).toEqual([[-0.5, -0.5]])
   })
 })
 

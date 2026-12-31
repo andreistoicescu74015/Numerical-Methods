@@ -68,12 +68,14 @@ export const sistem = (A: Matrice, x: Vector, b: Vector, nume = 'A'): Verificare
 // Distanta de la x la solutia lui Ax = b, calculata fara rotunjiri: o solutie calculata tot prin eliminare ar fi gresita
 // la fel ca x cand A este rau conditionata, iar eroarea ar iesi 0. Sistemul este cel cu numerele scrise in intrari (0.1
 // este 1/10), pe care le vede studentul, nu cel cu vecinele lor din dubla precizie. Cand A este singulara, nu exista o
-// solutie fata de care sa se masoare, iar randul o spune. Pentru un sistem prea mare nu este niciun rand.
-function randEroare(A: Matrice, x: Vector, b: Vector): Verificare[] {
+// solutie fata de care sa se masoare, iar randul o spune. Pentru un sistem prea mare sau care nu este patrat nu este
+// niciun rand. Norma este cea a reziduului de langa el, ca eroarea sa fie cel mult de κ(A) ori reziduul.
+function randEroare(A: Matrice, x: Vector, b: Vector, norma: '∞' | '2'): Verificare[] {
   const exact = rezolvaExact(A, b)
   if (exact.fel === 'necalculata') return []
   if (exact.fel === 'solutie') {
-    return [{ text: { ro: '‖x - x*‖∞ / ‖x*‖∞, eroarea față de x*, soluția exactă a sistemului cu numerele scrise în intrări', en: '‖x - x*‖∞ / ‖x*‖∞, the error against x*, the exact solution of the system with the numbers written in the inputs' }, fel: 'eroare', valoare: eroareRelativa(x.d, exact) }]
+    const raport = norma === '∞' ? '‖x - x*‖∞ / ‖x*‖∞' : '‖x - x*‖ / ‖x*‖'
+    return [{ text: { ro: `${raport}, eroarea față de x*, soluția exactă a sistemului cu numerele scrise în intrări`, en: `${raport}, the error against x*, the exact solution of the system with the numbers written in the inputs` }, fel: 'eroare', valoare: eroareRelativa(x.d, exact, norma === '∞' ? normaMax : norma2) }]
   }
   const text = exact.compatibil
     ? { ro: 'A este singulară: sistemul cu numerele scrise în intrări are o infinitate de soluții, deci nu există una singură față de care să se măsoare eroarea lui x', en: 'A is singular: the system with the numbers written in the inputs has infinitely many solutions, so there is no single one against which to measure the error of x' }
@@ -84,7 +86,7 @@ function randEroare(A: Matrice, x: Vector, b: Vector): Verificare[] {
 // Pentru un algoritm care rezolva Ax = b direct: reziduul si, langa el, eroarea lui x.
 export function rezolvareDirecta(d: DateVerificare): Verificare[] {
   const [A, x, b] = [matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari')]
-  return [sistem(A, x, b), ...randEroare(A, x, b)]
+  return [sistem(A, x, b), ...randEroare(A, x, b, '∞')]
 }
 
 // Valoarea proprie de modul maxim, prin iteratiile metodei puterii pornite dintr-un vector fara
@@ -131,26 +133,18 @@ export function valoareDominanta(A: Matrice): number | null {
   return lambda
 }
 
-// Metodele iterative promit doar testul de oprire. Langa el se arata numarul de iteratii si, pentru
-// o matrice patrata, eroarea fata de solutia metodei directe: reziduul mic nu e totuna cu eroarea mica.
+// Metodele iterative promit doar testul de oprire. Langa el se arata numarul de iteratii si, pentru o matrice patrata,
+// eroarea fata de solutia exacta: reziduul mic nu e totuna cu eroarea mica.
 export function iterativ(d: DateVerificare): Verificare[] {
   const A = matrice(d, 'A', 'intrari')
   const b = vector(d, 'b', 'intrari')
   const x = vector(d, 'x', 'stare')
   const tol = typeof d.intrari.tol === 'number' ? d.intrari.tol : PRAG
-  const rez: Verificare[] = [
+  return [
     { text: { ro: '‖Ax - b‖ / ‖b‖ la oprire, recalculat, față de tol', en: '‖Ax - b‖ / ‖b‖ at the stop, recomputed, against tol' }, fel: 'reziduu', valoare: norma2(diferenta(matvec(A, x), b)) / norma2(b.d), prag: tol },
     { text: { ro: 'treceri făcute (k)', en: 'sweeps done (k)' }, fel: 'valoare', valoare: d.scalari.k ?? Number.NaN },
+    ...randEroare(A, x, b, '2'),
   ]
-  const exact = A.m === A.n ? rezolva(A, b) : null
-  if (exact) {
-    rez.push({
-      text: { ro: '‖x - x*‖ / ‖x*‖, eroarea față de soluția eliminării gaussiene', en: '‖x - x*‖ / ‖x*‖, the error against the Gaussian elimination solution' },
-      fel: 'eroare',
-      valoare: norma2(diferenta(x, exact)) / norma2(exact.d),
-    })
-  }
-  return rez
 }
 
 export function liniiDin(M: Matrice): number[][] {

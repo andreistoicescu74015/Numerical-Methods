@@ -28,13 +28,43 @@ const distante = (x: number[][], sol: number[]) => x.map((v) => Math.hypot(...v.
 const pornire = (id: string): Valori => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 
 describe('verificarea unei metode iterative', () => {
-  it('promite testul de oprire; distanța până la soluția directă este o eroare, nu un reziduu și nici o valoare de citit', () => {
+  it('promite testul de oprire; distanța până la soluția exactă este o eroare, nu un reziduu și nici o valoare de citit', () => {
     for (const id of ['JACOBI', 'GS', 'KACZMARZ']) {
       const { alg, rez } = ruleaza(id, pornire(id))
       const randuri = verifica(alg, pornire(id), rez.stare, rez.scalari)
       expect(randuri.map((r) => r.fel), id).toEqual(['reziduu', 'valoare', 'eroare'])
       expect(randuri[0].valoare, id).toBeLessThanOrEqual(randuri[0].prag!)
     }
+  })
+
+  it('eroarea se măsoară în norma 2, față de soluția exactă, și când eliminarea cu rotunjiri este ea însăși greșită', () => {
+    const eroarea = (id: string, valori: Valori) => {
+      const { alg, rez } = ruleaza(id, valori)
+      expect(rez.final, id).toBe('gata')
+      return { x: rez.stare.x.d, rand: verifica(alg, valori, rez.stare, rez.scalari)[2] }
+    }
+    const { x, rand } = eroarea('JACOBI', { A: [[4, 1], [1, 3]], b: [6, 7], x: [1, 0], tol: 1e-3, maxiter: 100 })
+    expect(rand.valoare).toBeCloseTo(Math.hypot(x[0] - 1, x[1] - 2) / Math.hypot(1, 2), 15)
+    // soluția este (1, 1), din care pornește și metoda; eliminarea în dublă precizie dă (0, 2)
+    const rau = { A: [[80000001, 80000000], [80000000, 79999999]], b: [160000001, 159999999], x: [1, 1], tol: 1e-9, maxiter: 10 }
+    expect(eroarea('KACZMARZ', rau).rand.valoare).toBe(0)
+  })
+
+  it('Kaczmarz pe un sistem singular cu soluții ajunge la cea mai apropiată de pornire, iar rândul spune că nu este singura', () => {
+    const N = { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]], b: [6, 15, 24], tol: 1e-9, maxiter: 2000 }
+    // Ker A este dat de (1, -2, 1), deci soluțiile sunt (1, 1, 1) + t (1, -2, 1); cea de normă minimă este (1, 1, 1)
+    for (const [start, limita] of [[[0, 0, 0], [1, 1, 1]], [[1, -2, 1], [2, -1, 2]]]) {
+      const { alg, rez } = ruleaza('KACZMARZ', { ...N, x: start })
+      expect(rez.final).toBe('gata')
+      rez.stare.x.d.forEach((v, i) => expect(v).toBeCloseTo(limita[i], 6))
+      const rand = verifica(alg, { ...N, x: start }, rez.stare, rez.scalari)[2]
+      expect([rand.fel, rand.valoare]).toEqual(['eroare', NaN])
+      expect(rand.text.ro).toMatch(/^A este singulară: .* o infinitate de soluții/)
+    }
+    // un sistem care nu este pătrat nu are rândul
+    const drept = { A: [[1, 0], [0, 1], [1, 1]], b: [1, 2, 3], x: [0, 0], tol: 1e-9, maxiter: 100 }
+    const { alg, rez } = ruleaza('KACZMARZ', drept)
+    expect(verifica(alg, drept, rez.stare, rez.scalari)).toHaveLength(2)
   })
 })
 
