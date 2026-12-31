@@ -38,6 +38,7 @@ import {
   type Polinom,
   type Serie,
 } from '../scalare'
+import { textSursa } from '../surse'
 import { useTexte } from '../texte/_comun'
 import { SCALARE } from '../texte/scalare'
 import { putere, useLatime } from './Convergenta'
@@ -455,7 +456,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
             .filter((f) => f)
             .map((f) => (
               <p key={f!.id} className="ajutor">
-                {f!.titlu[limba]}: {f!.sursa[limba]}
+                {f!.titlu[limba]} ({textSursa(f!.sursa)[limba]}): {f!.text[limba]}
               </p>
             ))}
           {altele.length > 0 && (

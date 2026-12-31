@@ -17,6 +17,7 @@ import { parseaza } from '../src/motor/parser'
 import { formeDin, numara, type Forme } from '../src/motor/numarare'
 import { natura } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
+import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 import { masoara } from '../src/teste'
@@ -429,11 +430,10 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
 })
 
 describe('formulele din curs', () => {
-  it('fiecare slide numit este al cursului lui, în amândouă limbile', () => {
-    for (const f of FORMULE_CURS) {
-      const [, curs, titlu] = f.sursa.ro.match(/^Curs (\w+), slide-ul "([^"]+)"/)!
-      expect((TITLURI as Record<string, string[]>)[curs].map((t) => t.trim()), `${f.id}: Curs ${curs}`).toContain(titlu)
-      expect(f.sursa.en, f.id).toMatch(new RegExp(`^Course ${curs}, slide "${titlu}"`))
+  it('fiecare are slide-ul ei, al cursului lui, iar textul de sub grafic spune cursul, nu titlul slide-ului', () => {
+    for (const { id, sursa, text } of FORMULE_CURS) {
+      expect((TITLURI as Record<string, string[]>)[sursa.curs].map((t) => t.trim()), id).toContain(sursa.titlu)
+      for (const l of ['ro', 'en'] as const) expect(`${textSursa(sursa)[l]}: ${text[l]}`, id).not.toMatch(/slide|Inm|Calculul|Inv/)
     }
   })
 })
