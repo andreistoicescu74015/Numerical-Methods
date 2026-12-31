@@ -21,6 +21,7 @@ const natura: DefNatura = {
   id: 'singulara',
   tip: 'matrice',
   patrata: true,
+  aleator: { ro: 'aleator: singulară, de rang n - 1, cu ultima linie o combinație a celorlalte', en: 'random: singular, of rank n - 1, with the last row a combination of the others' },
   meniu: { ordine: 150, titlu: { ro: 'singulară', en: 'singular' } },
   notiune: 'nesingulara',
   abateri: {

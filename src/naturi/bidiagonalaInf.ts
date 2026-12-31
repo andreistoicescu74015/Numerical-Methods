@@ -7,6 +7,7 @@ const natura: DefNatura = {
   id: 'bidiagonalaInf',
   tip: 'matrice',
   patrata: true,
+  aleator: { ro: 'aleator: inferior bidiagonală, cu elementele de pe amândouă diagonalele nenule, deci nesingulară', en: 'random: lower bidiagonal, with nonzero entries on both diagonals, hence nonsingular' },
   meniu: { ordine: 70, titlu: { ro: 'inferior bidiagonală', en: 'lower bidiagonal' } },
   notiune: 'bidiagonala',
   implica: [{ id: 'tridiagonala' }, { id: 'inferior' }],

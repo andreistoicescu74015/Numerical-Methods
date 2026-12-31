@@ -13,19 +13,18 @@ const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p)
 const ARE: Record<Exclude<Structura, 'oarecare'>, string[]> = {
   simetrica: ['propSimetrica'],
   spd: ['propSimetrica', 'propSpd', 'propValoareDominanta'],
-  // BBᵀ, cu B de n - 1 coloane
-  semidefinita: ['propSimetrica', 'propSingulara', 'propSemidefinita'],
+  semidefinita: ['propSimetrica'],
   diagonala: ['propDiagonala', 'propNesingulara'],
   inferior: ['propNesingulara'],
   superior: ['propNesingulara'],
   triunghiularaUnitate: ['propTriunghiularaUnitate', 'propNesingulara', 'propLider'],
   bidiagonalaInf: ['propBidiagonalaInf', 'propNesingulara'],
   bidiagonalaSup: ['propBidiagonalaSup', 'propNesingulara'],
-  // diagonala dominanta, ca eliminarea fara pivotare sa mearga
-  tridiagonala: ['propTridiagonala', 'propDominanta', 'propLider'],
+  // ca eliminarea fara pivotare sa mearga
+  tridiagonala: ['propTridiagonala', 'propNesingulara', 'propLider'],
   banda: [],
-  hessenberg: ['propHessenbergSup', 'propDominanta', 'propLider'],
-  hessenbergInf: ['propHessenbergInf', 'propDominanta', 'propLider'],
+  hessenberg: ['propHessenbergSup', 'propNesingulara', 'propLider'],
+  hessenbergInf: ['propHessenbergInf', 'propNesingulara', 'propLider'],
   dominanta: ['propDominanta', 'propNesingulara', 'propLider'],
   ortogonala: ['propOrtogonala', 'propNesingulara'],
   permutare: ['propPermutare', 'propOrtogonala', 'propNesingulara'],
@@ -49,6 +48,8 @@ describe('tipurile de matrice din meniu', () => {
           expect(are(s, A), unde).toBe(true)
           const spuse = chei(A)
           for (const c of ARE[s]) expect(spuse, unde).toContain(c)
+          // una pozitiv definita este si semidefinita, dar randul spune proprietatea mai tare
+          if (s === 'semidefinita') expect(spuse.filter((c) => ['propSemidefinita', 'propSpd'].includes(c)), unde).toHaveLength(1)
           // forma se spune cat mai precis: o triunghiulara poate iesi si bidiagonala sau diagonala, o banda tridiagonala
           if (s === 'inferior' || s === 'triunghiularaUnitate') expect(spuse[0], unde).toMatch(/propInferior|propBidiagonalaInf|propDiagonala/)
           if (s === 'superior') expect(spuse[0], unde).toMatch(/propSuperior|propBidiagonalaSup|propDiagonala/)

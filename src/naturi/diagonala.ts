@@ -6,6 +6,7 @@ const natura: DefNatura = {
   id: 'diagonala',
   tip: 'matrice',
   patrata: true,
+  aleator: { ro: 'aleator: diagonală, cu elementele de pe diagonală nenule, deci nesingulară', en: 'random: diagonal, with nonzero diagonal entries, hence nonsingular' },
   meniu: { ordine: 40, titlu: { ro: 'diagonală', en: 'diagonal' } },
   notiune: 'diagonala',
   implica: [{ id: 'bidiagonalaInf' }, { id: 'bidiagonalaSup' }, { id: 'simetrica' }],

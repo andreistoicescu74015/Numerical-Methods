@@ -294,6 +294,11 @@ export function dominanta(m: number, n: number, rnd: Rnd, pastrat: (i: number, j
   return A
 }
 
+// Valoarea dată de `genereaza` cu toate submatricele lider principale nesingulare, și A: pe ea merge eliminarea fără
+// pivotare. Dacă 200 de încercări nu ajung, una cu diagonala dominantă.
+export const cuLiderNesingulare = (genereaza: () => number[][], rnd: Rnd): number[][] =>
+  pana(genereaza, (A) => !liderSingular(A, A.length), () => cuDiagonalaDominanta(genereaza(), rnd))
+
 // Pe diagonala, un element mai mare in modul decat suma modulelor celorlalte de pe linie: strict
 // diagonal dominanta pe linii, deci cu submatricele lider principale nesingulare.
 export function cuDiagonalaDominanta(A: number[][], rnd: Rnd): number[][] {

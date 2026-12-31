@@ -33,7 +33,10 @@ const natura: DefNatura = {
   id: 'semidefinita',
   tip: 'matrice',
   patrata: true,
-  aleator: { ro: 'aleator: A = BBᵀ cu B întreagă, n × (n - 1), deci pozitiv semidefinită și singulară', en: 'random: A = BBᵀ with an integer n × (n - 1) matrix B, hence positive semidefinite and singular' },
+  aleator: {
+    ro: 'aleator: A = BBᵀ cu B întreagă, n × (n - 1) sau n × n, deci pozitiv semidefinită; în primul caz singulară, în al doilea de obicei și pozitiv definită',
+    en: 'random: A = BBᵀ with an integer matrix B, n × (n - 1) or n × n, hence positive semidefinite; singular in the first case, usually positive definite too in the second',
+  },
   meniu: { ordine: 35, titlu: { ro: 'simetrică pozitiv semidefinită', en: 'symmetric positive semidefinite' } },
   enunt: { ro: 'simetrică și pozitiv semidefinită', en: 'symmetric and positive semidefinite' },
   notiune: 'semidefinita',
@@ -47,7 +50,7 @@ const natura: DefNatura = {
   },
   incalca: (v) => asimetrie(v, 'naturaNesimetrica') ?? verifica(v),
   repara: OGLINDA,
-  genereaza: ({ forma: [m, n] }, rnd) => gram(m, n - 1, rnd),
+  genereaza: ({ forma: [m, n] }, rnd) => gram(m, intre(rnd, n - 1, n), rnd),
   // orice rang de la 0 la n, deci uneori și pozitiv definită
   oricare: ({ forma: [m, n] }, rnd) => gram(m, intre(rnd, 0, n), rnd),
 }

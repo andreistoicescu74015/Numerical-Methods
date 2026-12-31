@@ -1,25 +1,32 @@
 // Tipul din meniu: matrice ortogonală.
 import { ROTUNJIRI, abatere, intre, laLimita, matrice, nenul, scurt, semn, type DefNatura, type Rnd } from './_comun'
 
-// O matrice ortogonala cu zecimale scurte: rotatii cu cos = 0.6 si sin = 0.8 pe doua perechi de
-// linii, apoi liniile permutate si cu semne schimbate. Fiecare factor este ortogonal, deci si produsul.
+// O matrice ortogonală cu zecimale scurte: rotații cu cosinusul și sinusul 0.6 și 0.8, în oricare ordine, pe perechi de
+// linii aflate la distanța 1, apoi 2, 4, ..., ca fiecare linie să se combine cu cât mai multe altele; una din cinci
+// lipsește, deci rămân și zerouri. Apoi liniile permutate și cu semne schimbate. Fiecare factor este ortogonal, deci și
+// produsul.
 function ortogonala(n: number, rnd: Rnd): number[][] {
-  let Q = matrice(n, n, (i, j) => (i === j ? 1 : 0))
-  for (let t = 0; t < Math.min(2, n - 1); t++) {
-    const i = intre(rnd, 0, n - 2)
-    const j = intre(rnd, i + 1, n - 1)
-    const V = Q
-    Q = V.map((l, a) => (a === i ? l.map((x, c) => 0.6 * x - 0.8 * V[j][c]) : a === j ? l.map((x, c) => 0.8 * V[i][c] + 0.6 * x) : l))
+  const Q = matrice(n, n, (i, j) => (i === j ? 1 : 0))
+  // fiecare rând de rotații adaugă o zecimală; rotunjirea la atâtea scoate zgomotul de la înmulțiri
+  let zece = 1
+  for (let pas = 1; pas < n; pas *= 2) {
+    zece *= 10
+    for (let i = 0; i + pas < n; i++) {
+      if (i & pas || rnd() < 0.2) continue
+      const [c, s] = rnd() < 0.5 ? [0.6, 0.8] : [0.8, 0.6]
+      const [sus, jos] = [Q[i], Q[i + pas]]
+      Q[i] = sus.map((x, k) => c * x - s * jos[k])
+      Q[i + pas] = jos.map((x, k) => s * sus[k] + c * x)
+    }
   }
   const linii = Array.from({ length: n }, (_, i) => i)
   for (let i = n - 1; i > 0; i--) {
     const j = intre(rnd, 0, i)
     ;[linii[i], linii[j]] = [linii[j], linii[i]]
   }
-  // produsele lui 0.6 si 0.8 au cel mult patru zecimale; rotunjirea scoate zgomotul de la inmultiri
   return linii.map((i) => {
     const s = semn(rnd)
-    return Q[i].map((x) => Math.round(s * x * 1e4) / 1e4 + 0)
+    return Q[i].map((x) => Math.round(s * x * zece) / zece + 0)
   })
 }
 
@@ -27,6 +34,7 @@ const natura: DefNatura = {
   id: 'ortogonala',
   tip: 'matrice',
   patrata: true,
+  aleator: { ro: 'aleator: un produs de rotații cu cosinusul și sinusul 0.6 și 0.8, cu liniile amestecate', en: 'random: a product of rotations with cosine and sine 0.6 and 0.8, with the rows shuffled' },
   meniu: { ordine: 120, titlu: { ro: 'ortogonală', en: 'orthogonal' } },
   notiune: 'ortogonala',
   implica: [{ id: 'nesingulara' }],

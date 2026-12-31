@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { NATURI, are, genereaza, implicate, incalca, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
+import { NATURI, STRUCTURI, are, genereaza, implicate, incalca, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
 import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator, norma, peVector, transpusa } from './ajutor'
@@ -149,7 +149,7 @@ describe('valorile care au doar definiția naturii', () => {
     ['dominanta', 'cu dominanța la limită', (A) => A.some((l: number[], i: number) => Math.abs(l[i]) <= 2 * l.reduce((s, x, j) => s + (i === j ? 0 : Math.abs(x)), 0))],
     ['lider', 'singulară', (A) => rang(A) < 4, 30],
     ['spd', 'cu a_11 care nu este pătrat perfect', (A) => !Number.isInteger(Math.sqrt(A[0][0]))],
-    ['semidefinita', 'pozitiv definită', (A) => are('spd', A)],
+    ['semidefinita', 'de rang cel mult 1', (A) => rang(A) <= 1],
     ['ortogonala', 'cu mai mult de patru zecimale', (A) => A.flat().some((x: number) => Math.abs(x * 1e4 - Math.round(x * 1e4)) > 1e-6)],
     ['triunghiularaUnitate', 'superior triunghiulară', (A) => are('superior', A) && !are('diagonala', A)],
     ['permutare', 'matricea unitate', (A) => are('diagonala', A)],
@@ -179,6 +179,64 @@ describe('valorile care au doar definiția naturii', () => {
     expect(cate('genereaza')).toBe(0)
   })
 
+  it('butonul "aleator" nu arată mereu un tip mai îngust decât cel ales, iar unde o face pentru rulare, textul lui o spune', () => {
+    // aproape orice matrice simetrică are o valoare proprie dominantă, deci nici ea, nici forma pătrată nu spun ceva
+    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca && !['patrata', 'cuValoareDominanta'].includes(d.id)).map((d) => d.id)
+    const inPlus: Record<Natura, Natura[]> = {}
+    for (const id of STRUCTURI) {
+      const rnd = generator(79)
+      // ce are fiecare valoare generată cu tipul, la ordinul 4, fără ca tipul să o implice
+      const valori = Array.from({ length: NR }, () => genereaza({ tip: 'matrice', natura: id, forma: [4, 4] }, rnd))
+      const tin = tipuri.filter((alta) => !implicate(id).has(alta) && valori.every((v) => are(alta, v)))
+      if (tin.length) inPlus[id] = tin.sort()
+    }
+    const DIAGONALA_NENULA = ['diagonalaNenula', 'lider', 'nesingulara']
+    expect(inPlus).toEqual({
+      diagonala: ['diagonalaNenula', 'dominanta', 'lider', 'nesingulara'],
+      inferior: DIAGONALA_NENULA,
+      superior: DIAGONALA_NENULA,
+      bidiagonalaInf: DIAGONALA_NENULA,
+      bidiagonalaSup: DIAGONALA_NENULA,
+      // ca eliminarea fără pivotare să meargă
+      tridiagonala: ['lider', 'nesingulara'],
+      hessenberg: ['lider', 'nesingulara'],
+      hessenbergInf: ['lider', 'nesingulara'],
+      triunghiularaUnitate: ['hessenbergInf', 'inferior'],
+      unitatePlusRang1: ['nesingulara'],
+      lider: ['nesingulara'],
+    })
+    const spune: [string, RegExp][] = [
+      ['diagonala', /nesingulară$/],
+      ['inferior', /diagonala nenulă$/],
+      ['superior', /diagonala nenulă$/],
+      ['bidiagonalaInf', /nesingulară$/],
+      ['bidiagonalaSup', /nesingulară$/],
+      ['tridiagonala', /submatricele lider principale nesingulare/],
+      ['hessenberg', /submatricele lider principale nesingulare/],
+      ['hessenbergInf', /submatricele lider principale nesingulare/],
+      ['triunghiularaUnitate', /inferior triunghiulară unitate/],
+      ['unitatePlusRang1', /nesingulară$/],
+      ['lider', /toate submatricele lider principale nesingulare/],
+    ]
+    expect(spune.map(([id]) => id).sort()).toEqual(Object.keys(inPlus).sort())
+    for (const [id, text] of spune) expect(natura(id)!.aleator?.ro, id).toMatch(text)
+    // iar cele al căror fel de a fi generate nu se ghicește din nume îl spun
+    for (const id of ['semidefinita', 'ortogonala', 'singulara', 'spd', 'cuValoareDominanta']) expect(natura(id)!.aleator, id).toBeDefined()
+  })
+
+  it('o matrice ortogonală generată are cel puțin jumătate din elemente nenule, și la ordinul 8, cu cel mult trei zecimale', () => {
+    const rnd = generator(83)
+    for (let n = 1; n <= 8; n++) {
+      const nenule = Array.from({ length: 101 }, () => {
+        const Q = genereaza({ tip: 'matrice', natura: 'ortogonala', forma: [n, n] }, rnd) as number[][]
+        expect(Q.flat().every((x) => Number(x.toFixed(3)) === x)).toBe(true)
+        expect(are('ortogonala', Q)).toBe(true)
+        return Q.flat().filter((x) => x !== 0).length
+      }).sort((a, b) => a - b)
+      expect(nenule[50], `ordinul ${n}`).toBeGreaterThanOrEqual((n * n) / 2)
+    }
+  })
+
   it('pornirea generată pentru metoda puterii inverse ocolește valorile proprii ale oricărei matrice și nu este nulă', () => {
     const rnd = generator(17)
     const y = (cu: Valoare | undefined, n: number) => genereaza({ tip: 'vector', natura: 'pornireInversa', forma: [n, 1], cu }, rnd) as number[]
@@ -197,12 +255,14 @@ describe('valorile care au doar definiția naturii', () => {
   })
 
   it('G merge pe toate tridiagonalele din meniu, dar nu pe toate matricele tridiagonale', () => {
-    // 251 este numărul la care se raportează tabelul tipurilor; se schimbă doar dacă se schimbă generatorul
-    const rnd = generator(11)
     const G = parseaza(algoritm('G')!.sursa)
-    const merg = (gen: () => Valoare) => Array.from({ length: NR }, gen).filter((A) => urma(G, { A }).final === 'gata').length
-    expect(merg(() => genereaza({ tip: 'matrice', natura: 'tridiagonala', forma: [4, 4] }, rnd))).toBe(300)
-    expect(merg(() => oricare('tridiagonala', [4, 4], rnd))).toBe(251)
+    // fiecare numărătoare de la aceeași sămânță: 249 se schimbă doar dacă se schimbă `oricare`
+    const merg = (gen: (rnd: () => number) => Valoare) => {
+      const rnd = generator(11)
+      return Array.from({ length: NR }, () => gen(rnd)).filter((A) => urma(G, { A }).final === 'gata').length
+    }
+    for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf']) for (const n of [1, 2, 4, 8]) expect(merg((rnd) => genereaza({ tip: 'matrice', natura: id, forma: [n, n] }, rnd)), `${id}, ordinul ${n}`).toBe(300)
+    expect(merg((rnd) => oricare('tridiagonala', [4, 4], rnd))).toBe(249)
   })
 })
 
