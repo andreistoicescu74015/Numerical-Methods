@@ -11,7 +11,7 @@ export const FOAIE = {
   duceLa: { ro: 'Duce la', en: 'Leads to' },
   // {0}: câte noțiuni nu se văd
   inca: { ro: 'și încă {0}', en: 'and {0} more' },
-  maiPutine: { ro: 'mai puține', en: 'fewer' },
+  maiPutine: { ro: 'arată mai puține', en: 'show fewer' },
   // nu "o folosesc": o noțiune poate spune și ce nu merge la un algoritm
   algoritmi: { ro: 'Apare la algoritmii', en: 'Appears in the algorithms' },
   sursa: { ro: 'Sursa', en: 'Source' },

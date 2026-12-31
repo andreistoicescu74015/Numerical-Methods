@@ -130,7 +130,6 @@ describe('butonul care închide foaia', () => {
 describe('foaia deschisă din altă noțiune', () => {
   it('are "înapoi" și numele celei din care s-a venit; la întoarcere, aceea este cum a fost lăsată, cu focusul pe legătura apăsată', async () => {
     await deschide(['eliminare'])
-    await apasa(rand('Duce la')!.querySelector('button')!)
     await apasa(legatura('Matrice bandă'))
     expect(cap()).toEqual(['‹ înapoi', 'înapoi la tactul 4×'])
     expect(gazda.querySelector('aside')!.getAttribute('aria-label')).toBe('Matrice bandă')
@@ -142,7 +141,13 @@ describe('foaia deschisă din altă noțiune', () => {
     expect(cap()).toEqual(['noțiune', 'înapoi la tactul 4×'])
     expect(inFata().querySelector('h2')!.textContent).toBe('Eliminarea gaussiană')
     expect(document.activeElement).toBe(legatura('Matrice bandă'))
+
+    await deschide(['dvs'])
+    await apasa(rand('Duce la')!.querySelector('button')!)
+    await apasa(legatura('Aproximarea de rang mic'))
+    await apasa(gazda.querySelector('.foaie-cap button')!)
     expect(rand('Duce la')!.querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(legatura('Aproximarea de rang mic'))
   })
 
   it('numele de deasupra titlului întoarce și el doar o noțiune, din orice adâncime', async () => {
@@ -271,26 +276,29 @@ describe('demonstrația și greșelile', () => {
 })
 
 describe('regulile care țin pe toate noțiunile', () => {
-  it('"Duce la" arată cel mult șase titluri; din rest, câte mai sunt, iar o apăsare le arată pe toate', async () => {
+  it('"Duce la" este întreagă până la douăsprezece titluri; peste, arată primele douăsprezece și câte mai sunt', async () => {
     let taiate = 0
     for (const n of NOTIUNI) {
       const { duceLa } = legaturi(n.id)
-      if (duceLa.length < 5) continue
+      if (duceLa.length < 10) continue
       await deschide([n.id])
       const toate = titluri(duceLa)
       const buton = rand('Duce la')!.querySelector('button')
-      if (duceLa.length <= 6) {
+      if (duceLa.length <= 12) {
         expect([texte(rand('Duce la'), 'a'), buton], n.id).toEqual([toate, null])
         continue
       }
       taiate++
-      expect(texte(rand('Duce la'), 'a'), n.id).toEqual(toate.slice(0, 5))
-      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual([`și încă ${toate.length - 5}`, 'false'])
+      expect(texte(rand('Duce la'), 'a'), n.id).toEqual(toate.slice(0, 12))
+      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual([`și încă ${toate.length - 12}`, 'false'])
       await apasa(buton!)
       expect(texte(rand('Duce la'), 'a'), n.id).toEqual(toate)
-      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual(['mai puține', 'true'])
+      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual(['arată mai puține', 'true'])
+      // butonul este acum după titlurile noi, deci focusul trece pe primul dintre ele
+      expect(document.activeElement!.textContent, n.id).toBe(toate[12])
+      ;(buton as HTMLElement).focus()
       await apasa(buton!)
-      expect(texte(rand('Duce la'), 'a').length, n.id).toBe(5)
+      expect([texte(rand('Duce la'), 'a').length, document.activeElement], n.id).toEqual([12, buton])
     }
     expect(taiate).toBeGreaterThan(0)
   })

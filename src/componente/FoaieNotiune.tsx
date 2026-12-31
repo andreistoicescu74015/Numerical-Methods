@@ -88,8 +88,8 @@ export function FoaieNotiune({ drum, onDrum, inapoiLa, onInchide, pagina, onAlgo
   )
 }
 
-// Câte titluri are "Duce la" înainte de "și încă": cu cinci, rândul are cel mult cinci linii la orice noțiune.
-const DUCE_LA = 5
+// Câte titluri are "Duce la" înainte de "și încă"; o listă nu mai lungă se arată întreagă.
+const DUCE_LA = 12
 
 interface PropsContinut extends Pick<Props, 'onAlgoritm' | 'onCapitol'> {
   id: string
@@ -171,14 +171,19 @@ function Legatura({ catre, titlu, onDeschide, children }: { catre: string; titlu
   )
 }
 
-// O listă pe un rând al foii. Cu `celMult`, de la două în plus restul se arată la cerere: unul singur ocupă cât butonul.
+// O listă pe un rând al foii. Ce trece de `celMult` se arată la cerere, iar focusul trece atunci pe primul de acolo: butonul
+// rămâne după ele.
 function Rand({ titlu, lista, intre = '; ', celMult = Infinity }: { titlu: string; lista: ReactNode[]; intre?: string; celMult?: number }) {
   const x = useTexte(FOAIE)
   const [toate, setToate] = useState(false)
+  const rand = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    if (toate) rand.current!.querySelectorAll('a')[celMult].focus()
+  }, [toate, celMult])
   if (!lista.length) return null
-  const lunga = lista.length > celMult + 1
+  const lunga = lista.length > celMult
   return (
-    <p className="foaie-rand">
+    <p className="foaie-rand" ref={rand}>
       <span>{titlu}:</span> {(lunga && !toate ? lista.slice(0, celMult) : lista).flatMap((l, k) => (k ? [intre, l] : [l]))}
       {lunga && (
         <>
