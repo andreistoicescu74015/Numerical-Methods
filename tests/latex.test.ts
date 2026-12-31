@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { ecuatia } from '../src/ecuatie'
 import { urma, type Intrari, type Optiuni } from '../src/motor/interpretor'
-import { fmt } from '../src/motor/latex'
+import { fmt, numeLatex } from '../src/motor/latex'
 import { parseaza } from '../src/motor/parser'
 import { matriceDin, vectorDin } from '../src/motor/valori'
 
@@ -68,5 +68,33 @@ describe('un număr scris cu o putere a lui 10', () => {
     expect(urma(parseaza('y ← √x_1'), { x: [-2e-7] }).eroareText).toBe('radical din număr negativ: -2e-7')
     expect(urma(parseaza('y ← √x_1'), { x: [-123456] }).eroareText).toBe('radical din număr negativ: -123456')
     expect(urma(parseaza('k ← 2e-7\ny ← x_{k}'), { x: [1] }).eroareText).toBe('indicele 2e-7 nu este întreg')
+  })
+})
+
+describe('literele grecești', () => {
+  // alfabetul, luat din Unicode: ς (sigma de la sfârșitul unui cuvânt) nu este o literă de formulă, iar între
+  // Ρ și Σ este un loc liber
+  const litere = (de: string, la: string) => Array.from({ length: la.codePointAt(0)! - de.codePointAt(0)! + 1 }, (_, k) => String.fromCodePoint(de.codePointAt(0)! + k)).filter((c) => /\p{L}/u.test(c) && c !== 'ς')
+  const [mici, mari] = [litere('α', 'ω'), litere('Α', 'Ω')]
+  // litera desenată, fără clase
+  const desen = (tex: string) => deseneaza(tex).replace(/<annotation.*<\/annotation>/, '').replace(/<[^>]*>/g, '')
+
+  it('toate cele 24, mici și mari, au comanda care desenează chiar litera lor', () => {
+    expect([mici.length, mari.length]).toEqual([24, 24])
+    const nume = [...mici, ...mari].filter((c) => c !== 'Σ')
+    for (const c of nume) {
+      expect(numeLatex(c), c).toMatch(/^\\[A-Za-z]+$/)
+      expect(desen(numeLatex(c)), c).toBe(desen(c))
+    }
+    expect(new Set(nume.map(numeLatex)).size).toBe(47)
+  })
+
+  it('ca nume, etichete și elemente de tablou în pseudocod', () => {
+    for (const c of [...mici, ...mari].filter((x) => x !== 'Σ')) {
+      expect(formula(`${c} ← 2\ny ← ${c} x_1`, { x: [3] })).toBe(`y \\leftarrow ${numeLatex(c)}\\,x_{1} = 2 \\cdot 3 = 6`)
+      expect(formula(`x_1 ← ${c}_1 = x_1 / 2`, { x: [4] })).toContain(`= ${numeLatex(c)}_{1} = `.slice(2))
+    }
+    // Σ este semnul sumei: nu poate fi un nume
+    expect(() => parseaza('Σ ← 2')).toThrow()
   })
 })
