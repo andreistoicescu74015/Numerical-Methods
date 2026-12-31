@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { CheieText } from '../i18n'
 import type { Program } from '../motor/ast'
-import { GRUPURI_ALGORITMI, BIBLIOTECA, type Algoritm } from '../biblioteca'
+import { GRUPURI_ALGORITMI, BIBLIOTECA, marimiDin, type Algoritm } from '../biblioteca'
+import { nrIteratii } from '../comparatie'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { formeDin, numara, type CheieEroareNumarare } from '../motor/numarare'
 import { usePreferinte } from '../preferinte'
@@ -35,6 +36,8 @@ import {
   type Polinom,
   type Serie,
 } from '../scalare'
+import { useTexte } from '../texte/_comun'
+import { SCALARE } from '../texte/scalare'
 import { putere, useLatime } from './Convergenta'
 import { despartite } from './CostPeN'
 import { Formula } from './Formula'
@@ -84,6 +87,7 @@ const CHEI_ERORI: Record<CheieEroareNumarare, CheieText> = {
 // alegerile (iter, seriile) pornesc de la zero cu el.
 export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const { t, limba } = usePreferinte()
+  const text = useTexte(SCALARE)
   const [iterText, setIterText] = useState<string | null>(null)
   const [viteza, setViteza] = useState(0)
   const [alese, setAlese] = useState<string[] | null>(null)
@@ -125,6 +129,19 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   if (!deschis) return null
   if (!scalat) return <p className="ajutor">{t('scalareFaraTablouri')}</p>
   if (!cost) return null
+  // Cand trecerile buclelor depind de date, numaratoarea nu este nici costul, nici o margine a lui: in locul ei se
+  // arata formula de cost a algoritmului. Tot de date depind cand numaratoarea nu mai iese dintr-o bucla pe contoare
+  // din care rularea a iesit.
+  if (areEroare(cost) ? cost.cheie === 'buclaInfinita' && rez.final === 'gata' : cost.laN0.treceri === 'dinDate') {
+    const estimat = alg && (rez.final === 'gata' ? text('estimat', alg.cost[limba], Math.round(alg.estimare(marimiDin(intrari, nrIteratii(rez), rez.scalari))), rez.flopi) : t('scalareInCurs', alg.cost[limba]))
+    return (
+      <p className="ajutor">
+        {text('treceriDinDate')}
+        {estimat && ` ${estimat}`}
+      </p>
+    )
+  }
+
   if (areEroare(cost)) return <p className="ajutor">{t('scalareEroare', t(CHEI_ERORI[cost.cheie], cost.arg))}</p>
 
   const n0 = scalat.n0
@@ -154,9 +171,10 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const motive: CheieText[] = []
   if (!exactNumarare) {
     if (rez.final !== 'gata') motive.push('scalareRulareOprita')
-    if (laRulare.ramuraAleasa) motive.push('scalareRamura')
+    // cu mai putine treceri decat rularea, formula nu este o margine superioara, iar bucla numarata nu foloseste iter
+    if (laRulare.ramuraAleasa && laN0.treceri === 'stiute') motive.push('scalareRamura')
     if (laRulare.indiceDinDate) motive.push('scalareIndice')
-    if (laRulare.apelIterativ) motive.push('scalareApelIterativ')
+    if (laRulare.apelIterativ && laN0.treceri === 'stiute') motive.push('scalareApelIterativ')
   }
   const verificare = exactFormula
     ? t('scalareVerificatOk', n0, rez.flopi)
@@ -261,6 +279,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
           <p className="ajutor">
             {verificare}
             {motive.map((m) => ` ${t(m)}`).join('')} {t('scalareValabil', ajustare.deLa, ajustare.verificatLa.join(', '))}
+            {laN0.treceri === 'minime' && ` ${text('treceriMinime')}`}
             {laN0.oprit && ` ${t('scalareOprit', iter)}`}
             {cuIter && !cost.afin && ` ${t('scalareNeafin', iter)}`}
           </p>

@@ -1,19 +1,49 @@
+// @vitest-environment jsdom
 // Costul la scară: interpolarea dă polinomul exact al numărătorii, cu coeficienții din curs
 // (n(n − 1)(4n + 1)/6 la G, n² la UTRIS, 2n³ − n² la produsul de matrice), fiecare algoritm din
 // bibliotecă al cărui cost nu depinde de date are un polinom care reproduce flopii numărați pe intrări
 // aleatoare, iar pragurile
 // „mai ieftin de la n” sunt cele din curs (Strassen sub 2n³ pentru n > 18, Jacobi sub S_GPP cât
 // iter < n/6).
-import { describe, expect, it, vi } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Scalare } from '../src/componente/Scalare'
 import { costuriPeN } from '../src/costuri'
-import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Instr } from '../src/motor/ast'
-import type { Intrari } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { formeDin, numara, type Forme } from '../src/motor/numarare'
 import { natura } from '../src/natura'
+import { Preferinte } from '../src/preferinte'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
+
+// Un algoritm al testului, care se poate apela: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o trecere
+// poate lua ramura mai ieftină.
+const DEFLATIE = vi.hoisted(() => ({
+  id: 'DEFLATIE',
+  fel: 'iterativ',
+  sursa: `m ← n
+cât timp m > 1
+    dacă x_1 > 100 atunci
+        x ← 2 * (x / 4)
+    altfel
+        x ← x / 2
+    dacă |x_m| < tol atunci
+        m ← m - 1`,
+  intrari: [
+    { nume: 'x', tip: 'vector', exemplu: [8, 4, 2] },
+    { nume: 'tol', tip: 'scalar', exemplu: 0.5 },
+  ],
+  iesiri: ['x'],
+}))
+
+vi.mock('../src/biblioteca', async (original) => {
+  const adevarata = await original<typeof import('../src/biblioteca')>()
+  return { ...adevarata, algoritm: (id: string) => (id === DEFLATIE.id ? DEFLATIE : adevarata.algoritm(id)) }
+})
 
 const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
 
@@ -231,6 +261,72 @@ describe('pseudocodul propriu', () => {
   it('o numărătoare imposibilă spune de ce', () => {
     const c = costLaScara(parseaza('y ← A z'), scalatPropriu({ A: [[1, 2], [3, 4]] })!, 0)
     expect(areEroare(c) && c.eroare).toContain('z')
+  })
+})
+
+describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => {
+  afterEach(() => localStorage.clear())
+  const DEPINDE = { ...DEFLATIE, titlu: { ro: 'PROBA', en: 'PROBA' }, nume: { ro: 'PROBA', en: 'PROBA' }, cost: { ro: '≈ n flopi pe trecere', en: '≈ n flops per pass' }, estimare: (x) => 3 * x.iteratii + x.finale!.s } as Partial<Algoritm> as Algoritm
+  // m scade pe amândouă ramurile unui "dacă" pe date; s este un scalar al rulării
+  const DIN_DATE = 'm ← n\ns ← 4\ncât timp m > 1\n    x ← x / 2\n    dacă |x_m| < tol atunci m ← m - 1\n    altfel m ← m - 2'
+  // m scade într-o buclă pe date, pe care numărătoarea fără iterații nu o face, deci nu mai iese din cea de afară
+  const FARA_CAPAT = 'm ← n\ns ← 4\ncât timp m > 1\n    cât timp m > 1 și |x_m| < tol\n        m ← m - 1\n    x ← x / 2'
+  const panou = (sursa: string, alg: Algoritm | null, limba: 'ro' | 'en' = 'ro', intrari: Intrari = { x: [8, 4, 2], tol: 0.5 }) => {
+    localStorage.setItem('mn.limba', limba)
+    const program = parseaza(sursa)
+    const gazda = document.createElement('div')
+    gazda.innerHTML = renderToStaticMarkup(createElement(Preferinte, { children: createElement(Scalare, { alg, program, intrari, rez: urma(program, intrari), deschis: true }) }))
+    return gazda
+  }
+  const [RAMURA, APEL] = ['formula este o margine superioară', 's-a numărat cu iter iterații']
+  const MINIME = 'deci o rulare dusă până la capăt face cel puțin atâtea treceri.'
+  const DEPIND = 'depinde de valorile din intrări. Numărătoarea fără rulare nu le știe, deci nu dă o formulă în n.'
+
+  it('cu treceri știute rămân motivele de până acum: ramura mai scumpă și iterațiile unui algoritm apelat', () => {
+    const ramura = panou('dacă x_1 > 100 atunci\n    x ← 2 * (x / 4)\naltfel\n    x ← x / 2', null).textContent!
+    expect(ramura).toContain(RAMURA)
+    const apel = panou('[y, k] ← JACOBI(A, b, x, tol, maxiter)', null, 'ro', exemplu('JACOBI')).textContent!
+    expect(apel).toContain(APEL)
+    for (const t of [ramura, apel]) for (const x of [MINIME, DEPIND]) expect(t).not.toContain(x)
+  })
+
+  it('când contorul se schimbă doar într-un "dacă" pe date, formula are cele mai puține treceri și nu este o margine superioară', () => {
+    const p = panou(DEPINDE.sursa, DEPINDE, 'ro', { x: [8, 4, 4], tol: 0.5 })
+    // numărătoarea: 2 treceri a câte 2 · 3 flopi; rularea: 5 treceri a câte 3
+    expect(p.textContent).toContain('Numărătoarea pe intrările curente dă 12 flopi, iar rularea a numărat 15 flopi.')
+    expect(p.textContent).toContain(MINIME)
+    expect(p.textContent).not.toContain(RAMURA)
+    expect(p.querySelector('.scalare-tabel')).not.toBeNull()
+    expect(panou(DEPINDE.sursa, DEPINDE, 'en').textContent).toContain('so a run that reaches the end makes at least as many passes.')
+    // și când o rulare face chiar cele mai puține treceri: formula rămâne a lor
+    expect(panou('m ← n\ncât timp m > 1\n    x ← x / 2\n    dacă |x_m| < tol atunci m ← m - 1', null, 'ro', { x: [0, 0, 0], tol: 0.5 }).textContent).toMatch(/formula dă exact flopii numărați de rulare: 6 flopi\..*face cel puțin atâtea treceri\./)
+  })
+
+  it('la fel printr-un apel, unde numărătoarea nu folosește iter', () => {
+    const t = panou('y ← DEFLATIE(x, tol)', null, 'ro', { x: [8, 4, 4], tol: 0.5 }).textContent!
+    expect(t).toContain('iar rularea a numărat 15 flopi.')
+    expect(t).toContain(MINIME)
+    for (const x of [APEL, RAMURA]) expect(t).not.toContain(x)
+  })
+
+  it('când trecerile depind altfel de date, nu arată numărătoarea, ci formula de cost a algoritmului', () => {
+    // cu x = (8, 4, 2): o trecere, m ← 3 - 2, deci 3 flopi, iar formula dă 3 · 1 + s; în a doua, cinci treceri
+    for (const [sursa, estimat, numarat] of [[DIN_DATE, 7, 3], [FARA_CAPAT, 19, 15]] as const) {
+      const p = panou(sursa, DEPINDE)
+      expect(p.textContent!.endsWith(`${DEPIND} Formula de cost a algoritmului (≈ n flopi pe trecere) dă ${estimat} flopi pentru rularea curentă, care a numărat ${numarat} flopi.`), p.textContent!).toBe(true)
+      expect(p.querySelector('table, svg, input, .katex')).toBeNull()
+      const en = panou(sursa, DEPINDE, 'en').textContent!
+      expect(en.endsWith(`so it gives no formula in n. The cost formula of the algorithm (≈ n flops per pass) gives ${estimat} flops for the current run, which counted ${numarat} flops.`), en).toBe(true)
+      // pseudocodul propriu nu are o formulă de cost
+      expect(panou(sursa, null).textContent!.endsWith(DEPIND)).toBe(true)
+    }
+    // o buclă din care nu iese nici rularea este o greșeală a pseudocodului
+    expect(panou('m ← n\ncât timp m > 1\n    x ← x / 2', null, 'ro', { x: [1, 2] }).textContent).toBe('Numărătoarea nu s-a putut face: o buclă pe contoare nu se termină.')
+  })
+
+  it('o rulare oprită nu are costul formulei: rămâne doar formula', () => {
+    const oprita = `${DIN_DATE}\n    stop 'gata'`
+    expect(panou(oprita, DEPINDE).textContent).toMatch(/o formulă în n\. În curs: ≈ n flopi pe trecere\.$/)
   })
 })
 

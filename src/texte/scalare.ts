@@ -9,3 +9,20 @@ export const COST_PE_N = {
     en: 'Here the dots start at n = {0}: on smaller inputs the algorithm has no finished run.',
   },
 } satisfies Record<string, Text>
+
+// panoul "Complexitate la scară", când numărătoarea nu este costul oricărei rulări
+export const SCALARE = {
+  treceriMinime: {
+    ro: 'O buclă "cât timp", a programului sau a unui algoritm apelat, se încheie după valoarea unui contor, care se schimbă doar când este îndeplinită o condiție pe date. Formula numără o singură trecere pentru fiecare schimbare, deci o rulare dusă până la capăt face cel puțin atâtea treceri.',
+    en: 'A "while" loop, of the program or of a called algorithm, ends by the value of a counter, which changes only when a condition on data holds. The formula counts a single pass for each change, so a run that reaches the end makes at least as many passes.',
+  },
+  treceriDinDate: {
+    ro: 'Câte treceri fac buclele "cât timp" ale programului sau ale algoritmilor apelați depinde de valorile din intrări. Numărătoarea fără rulare nu le știe, deci nu dă o formulă în n.',
+    en: 'How many passes the "while" loops of the program or of the called algorithms make depends on the values in the inputs. A count without a run does not know them, so it gives no formula in n.',
+  },
+  // {0}: formula de cost a algoritmului, {1}: valoarea ei, {2}: flopii rulării
+  estimat: {
+    ro: 'Formula de cost a algoritmului ({0}) dă {1|flop|flopi} pentru rularea curentă, care a numărat {2|flop|flopi}.',
+    en: 'The cost formula of the algorithm ({0}) gives {1|flop|flops} for the current run, which counted {2|flop|flops}.',
+  },
+} satisfies Record<string, Text>
