@@ -87,6 +87,16 @@ describe('crestăturile de pe urmă', () => {
 })
 
 describe('sistemul din scenă', () => {
+  it('la LU, u_kj este un element al lui U, nu o componentă a unui vector Householder: nicio celulă nu este "păstrată"', () => {
+    const p = problema('LU')
+    // și după un comentariu adăugat în pseudocod
+    for (const x of [p, { ...p, sursa: `${p.sursa}\n% gata` }]) {
+      const d = la(x)
+      expect([d.pastrate.size, d.householder.size, d.gata.get('A')?.size]).toEqual([0, 0, 9])
+    }
+    expect(la(problema('QR')).householder.get('A')?.size).toBeGreaterThan(0)
+  })
+
   it('la LTRIS, linia i a pseudocodului dă ecuația marcată, scrisă cu numerele ei', () => {
     const p = problema('LTRIS', { L: [[2, 0], [1, 3]], b: [2, 7] })
     // pasul 1, x ← b, nu lucrează pe o ecuație

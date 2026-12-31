@@ -57,7 +57,8 @@ export function executa(p: StareProblema, limba: Limba): RezultatRulare {
     const program = parseaza(p.sursa)
     const intrari = intrariDinDefinitii(p.definitii)
     const date = p.apel && aceleasi(p.definitii, p.apel.definitii) ? p.apel.date : undefined
-    const rez = urma(program, intrari, { culori: true, cifre: p.cifre || undefined, date })
+    // etichetele valorilor păstrate sunt ale algoritmului și după ce pseudocodul lui a fost schimbat
+    const rez = urma(program, intrari, { culori: true, cifre: p.cifre || undefined, date, pastrate: alg?.fisa?.pastrate })
     return { fel: 'rulat', rulare: { program, rez, intrari, din: p } }
   } catch (e) {
     return { fel: 'eroare', linie: e instanceof EroareSintaxa ? e.linie : null, mesaj: e instanceof Error ? e.message : String(e) }
