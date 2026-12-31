@@ -21,7 +21,11 @@ export function compatibili(curent: string, definitii: Definitie[], rude: Relati
   const peStructura = (r: Relatie) => {
     if (!r.inversa || (r.fel !== 'structura' && r.fel !== 'caz')) return true
     const ale = definitiiPe(r.alg, r.intrari(v)!)
-    return ale.every((_, k) => !abatere(ale, k, r.alg.intrari))
+    return ale.every((_, k) => {
+      const a = abatere(ale, k, r.alg.intrari)
+      // la limita nu se stie ca structura lipseste, deci comparatia ramane
+      return !a || a.laLimita
+    })
   }
   const inrudite = rude.filter((r) => comun(r) && r.intrari(v) && peStructura(r))
   const restul = BIBLIOTECA.filter((a) => a.id !== curent && !inrudite.some((r) => r.alg === a)).map(dupaNume)
