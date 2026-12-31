@@ -135,12 +135,14 @@ export interface Moment {
   completi: number
   // bucla principala s-a incheiat; la un algoritm fara bucla, rularea a ajuns la capat
   final: boolean
-  // pozitiile "i:j" ale unui tablou scrise pana acum (un vector are j = 1)
+  // pozitiile "i:j" ale unui tablou calculate pana acum (un vector are j = 1); o declaratie, "fie L[n,n]", nu
+  // calculeaza niciuna
   scrise: (tablou: string) => ReadonlySet<string>
   // dintre ele, cele a caror ultima scriere a fost o valoare pastrata pentru mai tarziu, cu eticheta μ
   // sau u: celulele mov din grila
   pastrate: (tablou: string) => ReadonlySet<string>
-  // valorile unui tablou, de la intrare si dupa fiecare pas care il schimba, pana acum
+  // valorile unui tablou, de la intrare si dupa fiecare pas care il schimba, pana acum; zerourile unei
+  // declaratii nu sunt printre ele
   drum: (tablou: string) => number[][]
 }
 

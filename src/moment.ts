@@ -1,7 +1,7 @@
 // Momentul unei rulari, asa cum il primesc functiile din fise (vederi, invariant, desene, marimi
 // urmarite, matricea unei etape). Fisele nu importa acest fisier: el incarca interpretorul.
 import type { Instr, Program } from './motor/ast'
-import { stareLa, type Intrari, type Rezultat } from './motor/interpretor'
+import { stareLa, type Intrari, type Pas, type Rezultat } from './motor/interpretor'
 import { cloneaza, matriceDin, scrie, vectorDin, type Tablou } from './motor/valori'
 import type { Fisa, Moment } from './biblioteca/fisa'
 
@@ -24,7 +24,7 @@ function ultimaLinie(s: Instr): number {
   return s.linie
 }
 
-// Granitele buclei principale. La "pentru", aceleasi ca `limite` din src/invarianti.ts; la "cat timp",
+// Granitele buclei principale. La "pentru", inceputul fiecarui pas si iesirea; la "cat timp",
 // evaluarile conditiei, ultima fiind iesirea. O rulare oprita in bucla ramane la inceputul pasului la
 // care s-a oprit.
 export function granite(program: Program, rez: Rezultat, linie?: number): Granita[] {
@@ -60,10 +60,16 @@ export function moment(fisa: Pick<Fisa, 'bucla'>, program: Program, rez: Rezulta
   const g = granite(program, rez, fisa.bucla)
   const ultima = g.filter((x) => x.pas <= k).at(-1)
   const cu = buclaPrincipala(program, fisa.bucla) !== undefined
+  const pasi = rez.pasi.slice(0, Math.max(k + 1, 0))
+  // "fie" face tabloul din nou, plin cu zerouri: nicio pozitie a lui nu este calculata
+  const declara = (p: Pas, tablou: string): boolean => p.fel === 'fie' && !!p.noi?.[tablou]
   // ultima scriere a fiecarei celule: a fost sau nu o valoare pastrata (μ, u)
   const celule = (tablou: string): Map<string, boolean> => {
     const s = new Map<string, boolean>()
-    for (let i = 0; i <= k && i < rez.pasi.length; i++) for (const c of rez.pasi[i].celule) if (c.nume === tablou && c.rol === 'scris') s.set(`${c.i}:${c.j ?? 1}`, !!c.mult)
+    for (const p of pasi) {
+      if (declara(p, tablou)) s.clear()
+      else for (const c of p.celule) if (c.nume === tablou && c.rol === 'scris') s.set(`${c.i}:${c.j ?? 1}`, !!c.mult)
+    }
     return s
   }
   return {
@@ -77,14 +83,14 @@ export function moment(fisa: Pick<Fisa, 'bucla'>, program: Program, rez: Rezulta
     drum: (nume) => {
       const start = date[nume]
       let t: Tablou | undefined = typeof start === 'object' ? cloneaza(start) : undefined
-      const rezultat = t ? [[...t.d]] : []
-      for (let i = 0; i <= k && i < rez.pasi.length; i++) {
-        const p = rez.pasi[i]
+      let rezultat = t ? [[...t.d]] : []
+      for (const p of pasi) {
         const nou = p.noi?.[nume]?.nou
         const scrieri = p.scrieri.filter((w) => w.nume === nume)
         if (nou) t = cloneaza(nou)
         if (t) for (const w of scrieri) scrie(t, w.nou, w.i, w.j)
-        if (t && (nou || scrieri.length)) rezultat.push([...t.d])
+        if (declara(p, nume)) rezultat = []
+        else if (t && (nou || scrieri.length)) rezultat.push([...t.d])
       }
       return rezultat
     },

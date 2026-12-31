@@ -5,7 +5,7 @@ import { algoritm } from '../src/biblioteca'
 import * as f from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { invariant } from '../src/invarianti'
-import { granite } from '../src/moment'
+import { granite, moment } from '../src/moment'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
@@ -320,6 +320,30 @@ describe('matricele din formulă', () => {
       expect(rez.final).toBe('eroare')
       expect(vederi(gpp, program, rez, { A }, rez.pasi.length - 1)).toEqual([])
     }
+  })
+
+  it('o declarație nu calculează nicio poziție: "scrise" și "drum" pornesc după ea, iar P_k lipsește până la linia care scrie p_k', () => {
+    const gpp = algoritm('GPP')!
+    const intrari = { A: [[1, 2], [3, 4]] }
+    const program = parseaza(gpp.sursa)
+    const rez = urma(program, intrari)
+    const la = (k: number) => moment({}, program, rez, intrari, k)
+    expect(rez.pasi[0].fel).toBe('fie')
+    expect([...la(0).scrise('p')]).toEqual([])
+    expect(la(0).drum('p')).toEqual([])
+    const linia5 = rez.pasi.findIndex((p) => p.linie === 5)
+    const P = f.matricePk('A', 'p')
+    for (let k = 0; k < linia5; k++) expect(P.calcul(la(k)), `pasul ${k + 1}`).toBeNull()
+    expect(P.calcul(la(linia5))).toMatchObject({ d: [0, 1, 1, 0] })
+    expect([[...la(linia5).scrise('p')], la(linia5).drum('p')]).toEqual([['1:1'], [[2]]])
+    // tabloul declarat este gol pana la prima scriere, iar o declaratie din bucla il goleste din nou
+    const L = `fie L[n,n]
+pentru k = 1 : 2
+    l_kk ← a_kk
+    fie L[n,n]`
+    const pL = parseaza(L)
+    const rL = urma(pL, intrari)
+    expect(rL.pasi.map((_, k) => moment({}, pL, rL, intrari, k).scrise('L').size)).toEqual([0, 0, 1, 0, 0, 1, 0, 0])
   })
 
   // Ajutoarele din src/biblioteca/factori.ts, chemate cu numele din pseudocodul bibliotecii, apoi cu altele: pe
