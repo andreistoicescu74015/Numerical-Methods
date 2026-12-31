@@ -1,0 +1,114 @@
+// Cursul VI: descompunerea valorilor singulare, ce se citeste din ea, cum se calculeaza si la ce foloseste.
+import type { FisierCapitol } from './_forma'
+
+const capitol: FisierCapitol = {
+  curs: 'VI',
+  introducere: {
+    ro: 'Orice matrice reală A, de orice formă și de orice rang, se scrie A = UΣVᵀ, cu U și V ortogonale și cu Σ care are 0 în afara diagonalei și, pe diagonală, numere mai mari sau egale cu 0, în ordine descrescătoare: valorile singulare. Capitolul arată întâi ce se citește din această descompunere, numită pe scurt DVS: legătura cu valorile proprii, normele, numărul de condiționare, pseudoinversa și baze pentru subspațiile legate de A. Urmează algoritmul care o calculează, în două etape, și cât de precis este rezultatul. Aplicațiile încheie capitolul: aproximarea unei matrice cu una de rang mai mic și cele mai mici pătrate pentru matrice de orice rang. Primele noțiuni numesc uneori algoritmul DVS, explicat la locul lui: el înmulțește matricea la stânga și la dreapta cu matrice ortogonale, până când elementele din afara diagonalei devin neglijabile.',
+    en: 'Every real matrix A, of any shape and of any rank, is written A = UΣVᵀ, with U and V orthogonal and with Σ having 0 off the diagonal and, on the diagonal, numbers greater than or equal to 0, in decreasing order: the singular values. The chapter first shows what is read from this decomposition, called the SVD for short: the link with the eigenvalues, the norms, the condition number, the pseudoinverse and bases for the subspaces attached to A. Next comes the algorithm that computes it, in two stages, and how accurate the result is. The applications close the chapter: the approximation of a matrix by one of lower rank and least squares for matrices of any rank. The first notions sometimes name the SVD algorithm, explained in its place: it multiplies the matrix on the left and on the right by orthogonal matrices, until the entries off the diagonal become negligible.',
+  },
+  sectiuni: [
+    {
+      id: 'descompunerea',
+      titlu: { ro: 'Descompunerea și ce face ea cu un vector', en: 'The decomposition and what it does to a vector' },
+      text: {
+        ro: 'În A = UΣVᵀ, coloanele u_j ale lui U și v_j ale lui V se numesc vectori singulari, iar A duce fiecare v_j care are o valoare singulară σ_j în σ_j u_j. Înmulțirea cu A se face deci în trei pași: Vᵀ și U păstrează lungimile, iar Σ înmulțește coordonatele cu valorile singulare, renunțând la unele sau adăugând zerouri când A nu este pătrată; de aceea imaginile vectorilor de normă cel mult 1 umplu un elipsoid. Desfăcută pe termeni, aceeași descompunere scrie o matrice nenulă de rang r ca o sumă de r matrice de rang 1, σ_i u_i v_iᵀ, cu cei mai mari σ_i la început. Când matricea are chiar rangul 1, deci forma uvᵀ, descompunerea se află direct, cu doi reflectori.',
+        en: 'In A = UΣVᵀ, the columns u_j of U and v_j of V are called singular vectors, and A takes every v_j that has a singular value σ_j to σ_j u_j. Multiplication by A is therefore done in three steps: Vᵀ and U keep the lengths, and Σ multiplies the coordinates by the singular values, dropping some or adding zeros when A is not square; this is why the images of the vectors of norm at most 1 fill an ellipsoid. Written term by term, the same decomposition gives a nonzero matrix of rank r as a sum of r matrices of rank 1, σ_i u_i v_iᵀ, with the largest σ_i first. When the matrix has rank 1 itself, hence the form uvᵀ, the decomposition is found directly, with two reflectors.',
+      },
+      notiuni: ['dvs', 'vectori_singulari', 'geometrie_dvs', 'suma_rang1_dvs', 'matrice_rang1_dvs'],
+      algoritmi: [],
+    },
+    {
+      id: 'legatura-cu-valorile-proprii',
+      titlu: { ro: 'Legătura cu valorile proprii', en: 'The link with the eigenvalues' },
+      text: {
+        ro: 'Valorile singulare nenule ale lui A sunt radicalii valorilor proprii nenule ale lui AᵀA, iar coloanele lui V sunt vectori proprii ai lui AᵀA. La o matrice reală simetrică valorile singulare sunt modulele valorilor proprii, iar dacă matricea este și pozitiv semidefinită, se poate lua U = V, deci o descompunere spectrală ordonată descrescător este și DVS. De aici se calculează radicalul unei matrice simetrice pozitiv semidefinite, singura matrice de același fel al cărei pătrat este matricea dată. Ultima noțiune rămâne la matricele reale simetrice: două dintre ele comută, adică AB = BA, exact când au o bază ortonormală comună de vectori proprii.',
+        en: 'The nonzero singular values of A are the square roots of the nonzero eigenvalues of AᵀA, and the columns of V are eigenvectors of AᵀA. For a real symmetric matrix the singular values are the absolute values of the eigenvalues, and if the matrix is also positive semidefinite, one can take U = V, so a spectral decomposition in decreasing order is an SVD as well. From here one computes the square root of a symmetric positive semidefinite matrix, the only matrix of the same kind whose square is the given matrix. The last notion stays with the real symmetric matrices: two of them commute, that is, AB = BA, exactly when they have a common orthonormal basis of eigenvectors.',
+      },
+      notiuni: ['valori_proprii_dvs', 'simetrica_dvs', 'radical_matrice', 'comutativitate_simetrice'],
+      algoritmi: [],
+    },
+    {
+      id: 'marimi-din-valorile-singulare',
+      titlu: { ro: 'Mărimi care se citesc din valorile singulare', en: 'Quantities read from the singular values' },
+      text: {
+        ro: 'Înmulțirea la stânga și la dreapta cu matrice ortogonale nu schimbă valorile singulare. Norma spectrală și norma Frobenius au aceeași proprietate și se scriu cu ele: prima este σ_1, a doua este radicalul sumei pătratelor lor. Suma lor, norma nucleară, ia locul rangului când se caută o matrice de rang mic cu restricții liniare: ea este o funcție convexă, la care orice minim local este și global, pe când rangul nu este. Pentru o matrice nesingulară de ordin n, numărul de condiționare în norma 2 este σ_1/σ_n, iar σ_n este distanța, în norma spectrală, până la cea mai apropiată matrice singulară.',
+        en: 'Multiplication on the left and on the right by orthogonal matrices does not change the singular values. The spectral norm and the Frobenius norm have the same property and are written with them: the first is σ_1, the second is the square root of the sum of their squares. Their sum, the nuclear norm, takes the place of the rank when a matrix of low rank is looked for under linear constraints: it is a convex function, for which every local minimum is also a global one, while the rank is not. For a nonsingular matrix of order n, the condition number in the 2-norm is σ_1/σ_n, and σ_n is the distance, in the spectral norm, to the closest singular matrix.',
+      },
+      notiuni: ['echivalenta_ortogonala', 'norme_dvs', 'norma_nucleara', 'conditionare_dvs'],
+      algoritmi: [],
+    },
+    {
+      id: 'pseudoinversa-si-subspatii',
+      titlu: { ro: 'Pseudoinversa și subspațiile unei matrice', en: 'The pseudoinverse and the subspaces of a matrix' },
+      text: {
+        ro: 'Formulele pseudoinversei cu (AᵀA)⁻¹ și cu (AAᵀ)⁻¹ cer coloane, respectiv linii, liniar independente. DVS o dă pentru orice matrice: A⁺ = VΣ⁺Uᵀ, unde Σ⁺, de tip n × m pentru A de tip m × n, are pe diagonală inversele valorilor singulare nenule și 0 în rest. Dacă r este rangul lui A, primele r coloane ale lui U și ale lui V formează baze ortonormale pentru Im A și Im Aᵀ, iar celelalte coloane, pentru Ker Aᵀ și Ker A; cu ele se scriu proiectorii ortogonali pe aceste subspații.',
+        en: 'The formulas of the pseudoinverse with (AᵀA)⁻¹ and with (AAᵀ)⁻¹ ask for linearly independent columns and rows, in this order. The SVD gives it for every matrix: A⁺ = VΣ⁺Uᵀ, where Σ⁺, of type n × m for A of type m × n, has on the diagonal the inverses of the nonzero singular values and 0 elsewhere. If r is the rank of A, the first r columns of U and of V form orthonormal bases for Im A and Im Aᵀ, and the other columns, for Ker Aᵀ and Ker A; the orthogonal projectors onto these subspaces are written with them.',
+      },
+      notiuni: ['pseudoinversa_dvs', 'subspatii_dvs'],
+      algoritmi: [],
+    },
+    {
+      id: 'forma-bidiagonala',
+      titlu: { ro: 'Prima etapă a calculului: forma bidiagonală', en: 'The first stage of the computation: the bidiagonal form' },
+      text: {
+        ro: 'În calculul cu rotunjire valorile singulare mici față de σ_1 se pot pierde dacă se formează AᵀA, de aceea algoritmul DVS aplică transformări ortogonale direct lui A. O matrice superior bidiagonală are elemente nenule doar pe diagonală și imediat deasupra ei; algoritmul aduce întâi matricea la această formă, apoi micșorează, prin iterații, elementele de deasupra diagonalei. Prima etapă cere un număr fix de reflectori, aplicați pe rând la stânga și la dreapta, lui A când m ≥ n și lui Aᵀ când m < n. La o matrice triunghiulară sau tridiagonală reflectorii ar strica zerourile pe care ea le are deja, de aceea se folosesc rotații, unele modificate: o rotație modificată anulează prima componentă a unei perechi, pe când una obișnuită o anulează pe a doua.',
+        en: 'In rounded arithmetic the singular values that are small compared with σ_1 can be lost if AᵀA is formed, which is why the SVD algorithm applies orthogonal transformations directly to A. An upper bidiagonal matrix has nonzero entries only on the diagonal and right above it; the algorithm first brings the matrix to this form, then reduces, by iterations, the entries above the diagonal. The first stage takes a fixed number of reflectors, applied in turn on the left and on the right, to A when m ≥ n and to Aᵀ when m < n. For a triangular or tridiagonal matrix the reflectors would destroy the zeros it already has, which is why rotations are used, some of them modified: a modified rotation annihilates the first component of a pair, while an ordinary one annihilates the second.',
+      },
+      notiuni: ['gramian_dvs', 'bidiagonala', 'algoritm_dvs', 'bidiagonalizare', 'rotatie_modificata', 'bidiagonalizare_structura'],
+      algoritmi: [],
+    },
+    {
+      id: 'pasul-dvs',
+      titlu: { ro: 'A doua etapă: un pas DVS', en: 'The second stage: one SVD step' },
+      text: {
+        ro: 'Dacă J este matricea superior bidiagonală, T = JᵀJ este tridiagonală și simetrică, iar valorile ei proprii sunt pătratele valorilor singulare ale lui J; pe ea ar lucra algoritmul QR simetric. Când T este ireductibilă, adică are toate elementele de lângă diagonală nenule, un pas DVS face, până la semne, același lucru ca un pas QR simetric pe T, fără să o formeze: din câteva elemente ale ei calculează deplasarea Wilkinson și prima rotație. Rotația, aplicată lui J, strică forma bidiagonală într-un singur loc, iar un șir de rotații, la stânga și la dreapta, o reface; matricea nouă are aceleași valori singulare ca J.',
+        en: 'If J is the upper bidiagonal matrix, T = JᵀJ is tridiagonal and symmetric, and its eigenvalues are the squares of the singular values of J; the symmetric QR algorithm would work on it. When T is irreducible, that is, when all its entries next to the diagonal are nonzero, an SVD step does, up to signs, the same thing as a symmetric QR step on T, without forming it: from a few of its entries it computes the Wilkinson shift and the first rotation. The rotation, applied to J, breaks the bidiagonal form in a single place, and a sequence of rotations, on the left and on the right, restores it; the new matrix has the same singular values as J.',
+      },
+      notiuni: ['tridiagonala_jtj', 'deplasare_dvs', 'pas_dvs', 'refacere_bidiagonala'],
+      algoritmi: [],
+    },
+    {
+      id: 'sfarsitul-calculului',
+      titlu: { ro: 'Blocuri, semne și ordine: sfârșitul calculului', en: 'Blocks, signs and order: the end of the computation' },
+      text: {
+        ro: 'Un element de deasupra diagonalei destul de mic față de vecinii lui de pe diagonală se înlocuiește cu 0, iar matricea bidiagonală se desparte în două mai mici; pasul DVS se face doar pe un bloc fără astfel de zerouri. Dacă pe diagonala blocului apare un 0 în altă parte decât pe ultimul loc, pasul nu se poate face, iar un șir de rotații modificate anulează linia în care se află și desparte astfel matricea. Valorile singulare ale unui bloc 2 × 2 se calculează direct, cu o formulă. La sfârșit, elementele diagonalei pot fi negative și neordonate: semnul se corectează schimbând semnul unei coloane a lui V, iar la ordonare coloanele lui U și ale lui V se mută la fel ca valorile.',
+        en: 'An entry above the diagonal that is small enough compared with its neighbours on the diagonal is replaced with 0, and the bidiagonal matrix splits into two smaller ones; the SVD step is done only on a block without such zeros. If a 0 appears on the diagonal of the block in another place than the last one, the step cannot be done, and a sequence of modified rotations annihilates the row in which it stands and thus splits the matrix. The singular values of a 2 × 2 block are computed directly, with a formula. At the end, the entries of the diagonal can be negative and unordered: the sign is corrected by changing the sign of a column of V, and at the ordering the columns of U and of V are moved in the same way as the values.',
+      },
+      notiuni: ['bloc_ireductibil_dvs', 'zero_diagonal_dvs', 'dvs_2x2', 'ordonare_dvs'],
+      algoritmi: [],
+    },
+    {
+      id: 'precizia-valorilor-singulare',
+      titlu: { ro: 'Cât de precise sunt valorile singulare', en: 'How accurate the singular values are' },
+      text: {
+        ro: 'Ca și valorile proprii ale unei matrice simetrice, valorile singulare se descriu prin minime și maxime luate pe subspații, aici ale raportului ‖Ax‖/‖x‖. O perturbație E a matricei schimbă fiecare valoare singulară cu cel mult ‖E‖₂; vectorii singulari se pot schimba însă mult când două valori singulare sunt apropiate. Algoritmul DVS folosește doar transformări ortogonale, care nu amplifică rotunjirile: eroarea fiecărei valori singulare calculate este cel mult σ_1 ε înmulțit cu un polinom de grad mic în m și n, unde ε este precizia mașinii. Valorile singulare mari ies deci cu eroare relativă mică, iar cele de mărimea lui σ_1 ε nu se pot deosebi de 0.',
+        en: 'Like the eigenvalues of a symmetric matrix, the singular values are described by minima and maxima taken over subspaces, here of the ratio ‖Ax‖/‖x‖. A perturbation E of the matrix changes each singular value by at most ‖E‖₂; the singular vectors, however, can change a lot when two singular values are close. The SVD algorithm uses only orthogonal transformations, which do not amplify the roundings: the error of each computed singular value is at most σ_1 ε times a polynomial of low degree in m and n, where ε is the machine precision. The large singular values therefore come out with a small relative error, and those of the size of σ_1 ε cannot be told from 0.',
+      },
+      notiuni: ['minimax_singulare', 'perturbatii_singulare', 'stabilitate_dvs'],
+      algoritmi: [],
+    },
+    {
+      id: 'rang-mai-mic',
+      titlu: { ro: 'Aproximarea cu o matrice de rang mai mic', en: 'Approximation by a matrix of lower rank' },
+      text: {
+        ro: 'Pentru o matrice A de rang r și k < r, suma primilor k termeni σ_i u_i v_iᵀ are rangul k, iar nicio matrice de rang k nu este mai aproape de A decât ea, nici în norma spectrală, nici în norma Frobenius; eroarea în norma spectrală este σ_(k+1). Numărul k se poate alege după partea pe care o au primele valori singulare din suma tuturor; eroarea în norma Frobenius depinde însă de pătratele lor. În calculul cu rotunjire rangul se înlocuiește cu rangul numeric, numărul valorilor singulare mai mari decât o toleranță. La completarea de matrice se cunosc doar unele elemente și se caută o matrice de rang mic care le are; una dintre metode repetă aproximarea de rang mic și ia din ea elementele lipsă.',
+        en: 'For a matrix A of rank r and k < r, the sum of the first k terms σ_i u_i v_iᵀ has rank k, and no matrix of rank k is closer to A than it is, neither in the spectral norm nor in the Frobenius norm; the error in the spectral norm is σ_(k+1). The number k can be chosen by the share that the first singular values have in the sum of all of them; the error in the Frobenius norm, however, depends on their squares. In rounded arithmetic the rank is replaced by the numerical rank, the number of singular values larger than a tolerance. In matrix completion only some entries are known and a matrix of low rank that has them is looked for; one of the methods repeats the low rank approximation and takes the missing entries from it.',
+      },
+      notiuni: ['aproximare_rang_k', 'procent_informatie', 'rang_numeric', 'completare_matrice'],
+      algoritmi: [],
+    },
+    {
+      id: 'cele-mai-mici-patrate',
+      titlu: { ro: 'Cele mai mici pătrate pentru matrice de orice rang', en: 'Least squares for matrices of any rank' },
+      text: {
+        ro: 'Pentru orice matrice A, dintre vectorii x care fac reziduul b − Ax cel mai scurt, cel de normă minimă este x* = A⁺b, o sumă cu câte un termen pentru fiecare valoare singulară nenulă. Un termen cu σ_j foarte mic ar amplifica erorile din b: el se lasă deoparte, după rangul numeric, sau se micșorează, minimizând ‖b − Ax‖² + α‖x‖² cu α > 0. Problema celor mai mici pătrate totală admite erori și în A, de tip m × n cu m > n. Când σ_n(A) > σ_(n+1)([A b]), soluția ei este unică și se citește din ultimul vector singular la dreapta al matricei [A b].',
+        en: 'For every matrix A, among the vectors x that make the residual b − Ax the shortest, the one of minimum norm is x* = A⁺b, a sum with one term for each nonzero singular value. A term with a very small σ_j would amplify the errors in b: it is left out, by the numerical rank, or reduced, by minimizing ‖b − Ax‖² + α‖x‖² with α > 0. The total least squares problem allows errors in A too, of type m × n with m > n. When σ_n(A) > σ_(n+1)([A b]), its solution is unique and is read from the last right singular vector of the matrix [A b].',
+      },
+      notiuni: ['cmmp_dvs', 'cmmp_regularizat', 'cmmp_totala'],
+      algoritmi: [],
+    },
+  ],
+}
+
+export default capitol
