@@ -559,7 +559,7 @@ const grup: GrupNotiuni = {
       },
       sursa: [
         { doc: 'slide', curs: 'VI', titlu: 'Aplicatia II: matrix completion' },
-        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia II: matrix completion cu aplicare in recuperarea' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia II: matrix completion cu aplicare in recuperarea de imagine' },
         { doc: 'slide', curs: 'I', titlu: 'Aplicatia DVS 3: matrix completion' },
         { doc: 'slide', curs: 'IV', titlu: 'Matrix completion' },
         { doc: 'slide', curs: 'IV', titlu: 'Matrix completion cont.' },

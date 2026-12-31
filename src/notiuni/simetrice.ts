@@ -130,7 +130,7 @@ const grup: GrupNotiuni = {
           },
         },
         {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA (etapa de preprocesare in Big Data analysis)' },
           scrie: {
             ro: '"avem un set de m date {x_1, ..., x_N} ⊆ Rⁿ".',
             en: '"avem un set de m date {x_1, ..., x_N} ⊆ Rⁿ" (we have a set of m data {x_1, ..., x_N} ⊆ Rⁿ).',
