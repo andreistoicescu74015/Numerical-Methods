@@ -5,6 +5,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Invariant, invariantOk } from '../src/componente/Invariant'
+import { Scris } from '../src/componente/Scris'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { surseFisa } from '../src/biblioteca/deduse'
@@ -47,7 +48,7 @@ function panou(inv: ReturnType<typeof invariant>): string {
   vi.stubGlobal('localStorage', { getItem: () => null })
   return renderToStaticMarkup(createElement(Preferinte, { children: createElement(Invariant, { inv, cifre: 0, onPas: () => {} }) }))
 }
-const inHtml = (text: string): string => text.replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+const inHtml = (text: string): string => renderToStaticMarkup(createElement(Scris, { text }))
 // un invariant scris aici, la fiecare granita a unei rulari duse la capat
 function laGranite(inv: Fisa['invariant'], sursa: string, intrari: Intrari) {
   const program = parseaza(sursa)

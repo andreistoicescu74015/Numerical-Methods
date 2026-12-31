@@ -4,6 +4,7 @@ import type { Evaluare } from '../motor/analiza'
 import { usePreferinte } from '../preferinte'
 import { axaValori, fmtNumar, gradatii, useLatime } from './Convergenta'
 import { Formula } from './Formula'
+import { ScrisSvg } from './Scris'
 
 export interface Serie {
   nume: string
@@ -87,7 +88,7 @@ export function CurbeComparate({ serii, axa, prag }: Props) {
             <g key={k}>
               <line className="rigla" x1={M.stanga} x2={L - M.dreapta} y1={y(g.v)} y2={y(g.v)} />
               <text className="gradatie" x={M.stanga - 8} y={y(g.v)} textAnchor="end" dominantBaseline="middle">
-                {g.text}
+                <ScrisSvg text={g.text} />
               </text>
             </g>
           ))}

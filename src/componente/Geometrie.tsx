@@ -5,6 +5,7 @@ import type { Program } from '../motor/ast'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
 import { ScenaPlana } from './ScenaPlana'
+import { Scris, ScrisSvg } from './Scris'
 
 // Vederea geometrica pentru doua necunoscute: ecuatiile ca drepte si drumul aproximarilor
 // (Jacobi, Gauss-Seidel, Kaczmarz), vectorul metodei puterii pe cercul unitate, reflexia lui RFG.
@@ -235,16 +236,18 @@ function DesenDupaFel({ fel, rez, intrari, k, ascuns }: Props & { fel: FelGeomet
 
   return (
     <>
-      <p className="ajutor">{t(text)}</p>
+      <p className="ajutor">
+        <Scris text={t(text)} />
+      </p>
       <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={descriere}>
         {/* axele */}
         {y0 < 0 && y1 > 0 && <line className="axa" x1={0} x2={L} y1={Y(0)} y2={Y(0)} />}
         {x0 < 0 && x1 > 0 && <line className="axa" x1={X(0)} x2={X(0)} y1={0} y2={H} />}
         <text className="gradatie" x={L - 4} y={Math.min(Math.max(Y(0) - 6, 12), H - 4)} textAnchor="end">
-          x₁
+          <ScrisSvg text="x₁" />
         </text>
         <text className="gradatie" x={Math.min(Math.max(X(0) + 6, 4), L - 20)} y={12}>
-          x₂
+          <ScrisSvg text="x₂" />
         </text>
         {putere && <circle className="cerc" cx={X(0)} cy={Y(0)} r={scara} />}
         {directii.map((d, i) => (
@@ -281,7 +284,7 @@ function DesenDupaFel({ fel, rez, intrari, k, ascuns }: Props & { fel: FelGeomet
             <line className={`sageata ${s.clasa}`} x1={X(0)} y1={Y(0)} x2={X(s.spre[0])} y2={Y(s.spre[1])} />
             <circle className={`varf ${s.clasa}`} cx={X(s.spre[0])} cy={Y(s.spre[1])} r={4} />
             <text className="eticheta" x={X(s.spre[0]) + 8} y={Y(s.spre[1]) - 6}>
-              {s.eticheta}
+              <ScrisSvg text={s.eticheta} />
             </text>
           </g>
         ))}

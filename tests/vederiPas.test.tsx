@@ -18,6 +18,7 @@ import { parseaza } from '../src/motor/parser'
 import { Preferinte } from '../src/preferinte'
 import { iese, incape, latimeProdus, produsCuNumere, type Egalitate, type MatriceScrisa } from '../src/produs'
 import { NUME_MARIMI } from '../src/texte/vederiPas'
+import { cumSeVede } from './scris'
 
 async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
   const gazda = document.createElement('div')
@@ -132,6 +133,22 @@ describe('vederile filei Pas', () => {
       expect(montate(g), v).toEqual([FEL[v]])
       if (asteptate.length > 1) expect(pastile(g).map((b) => b.getAttribute('aria-pressed'))).toEqual(asteptate.map((x) => String(x === v)))
     }
+  })
+
+  it('indicii și exponenții textelor sunt scriși jos și sus, la fiecare vedere', async () => {
+    let cate = 0
+    for (const [id, ex] of VEDERI) {
+      const g = await deseneaza(<Pagina r={peExemplu(id, ex)} />)
+      for (let i = 0; i < Math.max(1, pastile(g).length); i++) {
+        if (i > 0) await apasa(pastile(g)[i])
+        const fara = g.cloneNode(true) as HTMLElement
+        fara.querySelectorAll('.katex').forEach((x) => x.remove())
+        // a_ik, x₁, 2ⁿ⁻¹; numele S_GPP rămâne cum este
+        expect(fara.textContent, `${id} ${i}`).not.toMatch(/[a-zα-ω]_|[²³¹⁰-ⁿ₀-ₜ]/)
+        cate += fara.querySelectorAll('sub, sup, tspan').length
+      }
+    }
+    expect(cate).toBeGreaterThan(100)
   })
 
   it('alegerea rămâne la alt pas, iar la un algoritm care nu o are este în față prima', async () => {
@@ -395,7 +412,7 @@ describe('curba unei mărimi', () => {
     expect(eticheta(g)).toContain('tol')
     expect(eticheta(g)).toMatch(/ = 0\.001$/)
     // valorile scad de la 1 la 1e-5: axa este logaritmică
-    expect([...g.querySelectorAll('.gradatie')].map((x) => x.textContent)).toContain('10⁻⁴')
+    expect([...g.querySelectorAll('.gradatie')].map((x) => x.textContent)).toContain(cumSeVede('10⁻⁴'))
     expect(g.textContent).toContain('Pe scară logaritmică.')
     expect([...g.querySelectorAll('.legenda-curbe li')].map((x) => x.textContent?.trim())).toEqual(['1: 3.2e-4', '2: 1e-5'])
     expect([...g.querySelectorAll('svg .eticheta')].map((x) => x.textContent).sort()).toEqual(['1', '2'])

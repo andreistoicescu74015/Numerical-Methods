@@ -6,6 +6,7 @@ import { CURBA } from '../texte/vederiPas'
 import { EtichetaPrag, axaValori, cadru, etichetaPragului, fmtNumar, gradatiiX, loculValorii, useLatime } from './Convergenta'
 import './CurbaPasi.css'
 import { Formula } from './Formula'
+import { Scris, ScrisSvg } from './Scris'
 
 // Valorile unei mărimi la o oprire a rulării.
 export interface PunctCurba {
@@ -63,7 +64,7 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
   const axa = axaValori(toate, logaritmic)
   const introducere = (
     <p className="ajutor">
-      <Formula tex={nume} inline />: {text.replace(/[^.]$/, '$&.')} {axa.logaritmic && tx('logaritmica')}
+      <Formula tex={nume} inline />: <Scris text={text.replace(/[^.]$/, '$&.')} /> {axa.logaritmic && tx('logaritmica')}
     </p>
   )
   if (!puncte.some((p) => p.valori.some((v) => v !== null))) return <div className="curba-pasi">{introducere}</div>
@@ -135,7 +136,7 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
             <g key={k}>
               <line className="rigla" x1={M.stanga} x2={L - M.dreapta} y1={y(g.v)} y2={y(g.v)} />
               <text className="gradatie" x={M.stanga - 8} y={y(g.v)} textAnchor="end" dominantBaseline="middle">
-                {g.text}
+                <ScrisSvg text={g.text} />
               </text>
             </g>
           ))}

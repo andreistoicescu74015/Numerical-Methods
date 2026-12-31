@@ -7,6 +7,7 @@ import { useTexte } from '../texte/_comun'
 import { INVARIANT } from '../texte/invariant'
 import { Formula } from './Formula'
 import { Produs } from './Produs'
+import { Scris } from './Scris'
 import { fmtValoare } from './Verificare'
 
 interface Props {
@@ -56,19 +57,23 @@ export function Invariant({ inv, cifre, schimbat = false, egalitati, onPas }: Pr
       )}
       {/* randul se rupe la "=", nu dupa minusul din "n-1:n" */}
       <Formula tex={inv.tex.replaceAll('\\!-\\!', '\\!-\\nobreak\\!')} rupt />
-      <p>{inv.text[limba]}</p>
+      <p>
+        <Scris text={inv.text[limba]} />
+      </p>
       {egalitati && <Produs egalitati={egalitati} semn={cifre > 0 ? '≈' : '='} />}
       <p className={`verificat ${ok ? 'ok' : 'rau'}`}>{schimbat ? tx('verificatAtunci', ...rezultat) : t('invariantVerificat', ...rezultat)}</p>
       {inv.seMentine && !faraPasi && (
         <details className="practic">
           <summary>{tx('seMentine')}</summary>
-          <p>{inv.seMentine.text[limba]}</p>
+          <p>
+            <Scris text={inv.seMentine.text[limba]} />
+          </p>
           <Formula tex={inv.seMentine.formula} rupt />
         </details>
       )}
       {onPas && inv.curs && (
         <p className="in-curs">
-          <span>{t('inCurs')}</span> {inv.curs[limba]}
+          <span>{t('inCurs')}</span> <Scris text={inv.curs[limba]} />
         </p>
       )}
     </>

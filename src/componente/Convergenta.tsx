@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import type { Evaluare } from '../motor/analiza'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
+import { Scris, ScrisSvg } from './Scris'
 import { nrFlopi } from '../i18n'
 import './Convergenta.css'
 
@@ -235,7 +236,7 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
             <g key={k}>
               <line className="rigla" x1={M.stanga} x2={L - M.dreapta} y1={y(g.v)} y2={y(g.v)} />
               <text className="gradatie" x={M.stanga - 8} y={y(g.v)} textAnchor="end" dominantBaseline="middle">
-                {g.text}
+                <ScrisSvg text={g.text} />
               </text>
             </g>
           ))}
@@ -278,7 +279,11 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
           </div>
         )}
       </div>
-      {nota && <p className="ajutor">{nota}</p>}
+      {nota && (
+        <p className="ajutor">
+          <Scris text={nota} />
+        </p>
+      )}
       <details>
         <summary>{t('tabel')}</summary>
         <table>

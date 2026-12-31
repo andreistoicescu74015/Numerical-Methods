@@ -2,6 +2,7 @@ import type { Forma, Punct, RolForma, Scena } from '../biblioteca/fisa'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { TEXTE_SCENE } from '../texte/scene'
+import { Scris, ScrisSvg } from './Scris'
 import './ScenaPlana.css'
 
 // Un desen in plan scris de o fisa: textul lui, formele cu aceeasi scara pe ambele axe si legenda. Formele se
@@ -193,7 +194,7 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
           {linie}
           <circle className={`varf ${ROL[f.rol]}`} cx={X(f.la[0])} cy={Y(f.la[1])} r={4} />
           <text className="eticheta" x={X(f.la[0]) + 8} y={Y(f.la[1]) - 6}>
-            {f.nume}
+            <ScrisSvg text={f.nume} />
           </text>
         </g>
       )
@@ -213,7 +214,7 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
       <g key={i}>
         {linie}
         <text className="gradatie" x={Math.min(Math.max(ex, 18), L - 34)} y={Math.min(Math.max(ey - 6, 26), H - 8)}>
-          {nume}
+          <ScrisSvg text={nume} />
         </text>
       </g>
     )
@@ -226,17 +227,23 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
 
   return (
     <>
-      {cuTitlu && <h3 className="titlu-scena">{scena.titlu[limba]}</h3>}
-      <p className="ajutor">{scena.text[limba]}</p>
+      {cuTitlu && (
+        <h3 className="titlu-scena">
+          <Scris text={scena.titlu[limba]} />
+        </h3>
+      )}
+      <p className="ajutor">
+        <Scris text={scena.text[limba]} />
+      </p>
       <svg className="scena-plana" viewBox={`0 0 ${L} ${H}`} role="img" aria-label={spune('curent') ?? scena.text[limba]}>
         {/* axele */}
         {y0 < 0 && y1 > 0 && <line className="axa" x1={0} x2={L} y1={Y(0)} y2={Y(0)} />}
         {x0 < 0 && x1 > 0 && <line className="axa" x1={X(0)} x2={X(0)} y1={0} y2={H} />}
         <text className="gradatie" x={L - 4} y={Math.min(Math.max(Y(0) - 6, 12), H - 4)} textAnchor="end">
-          x₁
+          <ScrisSvg text="x₁" />
         </text>
         <text className="gradatie" x={Math.min(Math.max(X(0) + 6, 4), L - 20)} y={12}>
-          x₂
+          <ScrisSvg text="x₂" />
         </text>
         {forme.map(deseneaza)}
       </svg>
@@ -249,7 +256,7 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
         <ul className="legenda-scena">
           {randuri.map((r) => (
             <li key={r.rol}>
-              <span className={`mostra ${r.mostra}`} aria-hidden="true" /> {r.text}
+              <span className={`mostra ${r.mostra}`} aria-hidden="true" /> <Scris text={r.text} />
             </li>
           ))}
         </ul>

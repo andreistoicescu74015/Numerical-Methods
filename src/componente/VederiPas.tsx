@@ -17,6 +17,7 @@ import { CurbaPasi, puncteMarime } from './CurbaPasi'
 import { Formula } from './Formula'
 import { Invariant } from './Invariant'
 import { ScenaPlana } from './ScenaPlana'
+import { Scris } from './Scris'
 import './VederiPas.css'
 
 interface Rulare {
@@ -144,7 +145,7 @@ export function VederiPas({ alg, dinBiblioteca, program, rez, intrari, cifre, it
     ...marimi.map((m, i) => ({ id: id('marime', i), nume: NUME_MARIMI[m.nume]?.[limba] ?? <Formula tex={m.nume} inline />, continut: <VedereMarime key={m.nume} alg={alg!} nr={i} onPas={onPas} {...rulare} /> })),
     ...scene.map((s, i) => {
       const forme = () => s.forme(moment(fisa!, program, rez, intrari, la))
-      return { id: id('plan', i), nume: scene.length > 1 ? s.titlu[limba] : tx('inPlan'), continut: <Desen key={s.titlu.ro} scena={s} forme={forme} /> }
+      return { id: id('plan', i), nume: scene.length > 1 ? <Scris text={s.titlu[limba]} /> : tx('inPlan'), continut: <Desen key={s.titlu.ro} scena={s} forme={forme} /> }
     }),
   ]
   const inFata = vederi.find((v) => v.id === aleasa) ?? vederi[0]
