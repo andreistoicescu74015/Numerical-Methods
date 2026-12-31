@@ -11,8 +11,8 @@ const grup: GrupNotiuni = {
       grup: 'notatii',
       titlu: { ro: 'Vector', en: 'Vector' },
       text: {
-        ro: 'Un vector x din Rⁿ este o coloană de n numere; x_i este al i-lea număr. În curs vectorii sunt mereu coloane, iar xᵀ este același vector scris pe un rând.',
-        en: 'A vector x in Rⁿ is a column of n numbers; x_i is the i-th one. In the course vectors are always columns, and xᵀ is the same vector written as a row.',
+        ro: 'Un vector x din Rⁿ este o coloană de n numere; x_i este al i-lea număr. Vectorii sunt mereu coloane, iar xᵀ este același vector scris pe un rând.',
+        en: 'A vector x in Rⁿ is a column of n numbers; x_i is the i-th one. Vectors are always columns, and xᵀ is the same vector written as a row.',
       },
       formula: 'x = \\begin{bmatrix} x_1 \\\\ \\vdots \\\\ x_n \\end{bmatrix}, \\qquad x^T = \\begin{bmatrix} x_1 & \\cdots & x_n \\end{bmatrix}',
       sursa: [
@@ -131,8 +131,8 @@ const grup: GrupNotiuni = {
       },
       formula: 'A^{[k]} = A(1\\!:\\!k,\\, 1\\!:\\!k)',
       exemplu: {
-        ro: 'Exemplul din curs: pentru A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] și A[2] = [1 2; 2 1] au determinanții 1 și −3, deci eliminarea merge până la capăt.',
-        en: 'The course example: for A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] and A[2] = [1 2; 2 1] have determinants 1 and −3, so elimination runs to the end.',
+        ro: 'Pentru A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] și A[2] = [1 2; 2 1] au determinanții 1 și −3, deci eliminarea merge până la capăt.',
+        en: 'For A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] and A[2] = [1 2; 2 1] have determinants 1 and −3, so elimination runs to the end.',
       },
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' },
@@ -147,8 +147,8 @@ const grup: GrupNotiuni = {
       grup: 'notatii',
       titlu: { ro: 'Matrice bandă, tridiagonală, Hessenberg', en: 'Banded, tridiagonal and Hessenberg matrices' },
       text: {
-        ro: 'O matrice bandă are elementele nenule doar lângă diagonală: cel mult r diagonale sub ea și q deasupra, adică a_ij = 0 când i − j > r sau j − i > q. Tridiagonala are r = q = 1; superior Hessenberg are r = 1 și q = n − 1, deci zerouri doar sub prima subdiagonală. Cartea cursului arată că eliminarea gaussiană fără pivotare păstrează banda (U are q diagonale deasupra, multiplicatorii stau pe r poziții sub diagonală), deci buclele se pot opri la marginea benzii; cartea spune că atunci costul este mult sub 2n³/3, iar numărând buclele algoritmului Gb ies ≈ n(2rq + r) flopi. Cu pivotare parțială, banda de deasupra se poate lărgi până la q + r.',
-        en: 'A banded matrix has its nonzero entries only near the diagonal: at most r diagonals below it and q above, that is a_ij = 0 when i − j > r or j − i > q. A tridiagonal matrix has r = q = 1; an upper Hessenberg one has r = 1 and q = n − 1, so zeros only below the first subdiagonal. The course book shows that Gaussian elimination without pivoting keeps the band (U has q diagonals above, the multipliers sit in r positions below the diagonal), so the loops can stop at the edge of the band; the book says the cost is then far below 2n³/3, and counting the loops of algorithm Gb gives ≈ n(2rq + r) flops. With partial pivoting, the band above can widen up to q + r.',
+        ro: 'O matrice bandă are elementele nenule doar lângă diagonală: cel mult r diagonale sub ea și q deasupra, adică a_ij = 0 când i − j > r sau j − i > q. Tridiagonala are r = q = 1; superior Hessenberg are r = 1 și q = n − 1, deci zerouri doar sub prima subdiagonală. Eliminarea gaussiană fără pivotare, când merge până la capăt, păstrează banda: U are cel mult q diagonale deasupra celei principale, iar multiplicatorii stau pe cel mult r poziții sub ea, deci buclele se pot opri la marginea benzii. Algoritmul Gb costă cel mult n(2rq + r) flopi, față de ≈ 2n³/3 la o matrice plină. Cu pivotare parțială, banda de deasupra se poate lărgi până la q + r.',
+        en: 'A banded matrix has its nonzero entries only near the diagonal: at most r diagonals below it and q above, that is a_ij = 0 when i − j > r or j − i > q. A tridiagonal matrix has r = q = 1; an upper Hessenberg one has r = 1 and q = n − 1, so zeros only below the first subdiagonal. Gaussian elimination without pivoting, when it runs to the end, keeps the band: U has at most q diagonals above the main one, and the multipliers sit in at most r positions below it, so the loops can stop at the edge of the band. Algorithm Gb costs at most n(2rq + r) flops, against ≈ 2n³/3 for a full matrix. With partial pivoting, the band above can widen up to q + r.',
       },
       formula: 'a_{ij} = 0 \\;\\; (i - j > r), \\qquad a_{ij} = 0 \\;\\; (j - i > q), \\qquad T = \\begin{bmatrix} \\times & \\times & 0 & 0 \\\\ \\times & \\times & \\times & 0 \\\\ 0 & \\times & \\times & \\times \\\\ 0 & 0 & \\times & \\times \\end{bmatrix}',
       sursa: [
@@ -204,8 +204,8 @@ const grup: GrupNotiuni = {
       grup: 'notatii',
       titlu: { ro: 'Matrice ortogonală', en: 'Orthogonal matrix' },
       text: {
-        ro: 'Q este ortogonală dacă QᵀQ = I: coloanele ei au norma 1 și sunt perpendiculare două câte două, iar inversa este chiar transpusa. Înmulțirea cu Q nu schimbă lungimile, ‖Qx‖ = ‖x‖, și nici normele unei matrice: ‖QAZ‖ = ‖A‖ în norma spectrală și în norma Frobenius, pentru Q și Z ortogonale. Produsul a două matrice ortogonale este tot o matrice ortogonală; de aceea un șir de reflectori sau de rotații dă o matrice ortogonală. Cartea cursului arată separat că triangularizarea ortogonală (Algoritmul QR) este numeric stabilă.',
-        en: 'Q is orthogonal when QᵀQ = I: its columns have norm 1 and are pairwise perpendicular, and the inverse is the transpose itself. Multiplying by Q keeps lengths, ‖Qx‖ = ‖x‖, and also the norms of a matrix: ‖QAZ‖ = ‖A‖ in the spectral norm and in the Frobenius norm, for orthogonal Q and Z. The product of two orthogonal matrices is again an orthogonal matrix; this is why a sequence of reflectors or rotations gives an orthogonal matrix. The course book shows separately that orthogonal triangularization (Algorithm QR) is numerically stable.',
+        ro: 'Q este ortogonală dacă QᵀQ = I: coloanele ei au norma 1 și sunt perpendiculare două câte două, iar inversa este chiar transpusa. Înmulțirea cu Q nu schimbă lungimile, ‖Qx‖ = ‖x‖, și nici normele unei matrice: ‖QAZ‖ = ‖A‖ în norma spectrală și în norma Frobenius, pentru Q și Z ortogonale. Produsul a două matrice ortogonale este tot o matrice ortogonală; de aceea un șir de reflectori sau de rotații dă o matrice ortogonală. Pentru că păstrează lungimile, înmulțirea cu Q nu mărește erorile făcute înainte de ea; pe asta se sprijină stabilitatea numerică a algoritmului QR.',
+        en: 'Q is orthogonal when QᵀQ = I: its columns have norm 1 and are pairwise perpendicular, and the inverse is the transpose itself. Multiplying by Q keeps lengths, ‖Qx‖ = ‖x‖, and also the norms of a matrix: ‖QAZ‖ = ‖A‖ in the spectral norm and in the Frobenius norm, for orthogonal Q and Z. The product of two orthogonal matrices is again an orthogonal matrix; this is why a sequence of reflectors or rotations gives an orthogonal matrix. Because it keeps lengths, multiplying by Q does not enlarge the errors made before it; the numerical stability of algorithm QR rests on this.',
       },
       formula: 'Q^T Q = I, \\qquad \\|Qx\\| = \\|x\\|, \\qquad \\|QAZ\\|_2 = \\|A\\|_2, \\quad \\|QAZ\\|_F = \\|A\\|_F',
       sursa: [

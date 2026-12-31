@@ -9,7 +9,7 @@ import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
 import { EXEMPLUL, randSursa } from '../src/notiuni/_sursa'
 import { textSursa, type Sursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
-import { greseliSursa } from './tipare'
+import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
 // Titlul scris aici si cel scos din PDF difera prin exponenti, semne si spatii; "≠" iese din PDF "6=".
 const norma = (t: string) => t.replace('6=', '≠').replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -93,6 +93,18 @@ describe('noțiunile', () => {
     expect(randSursa([slide('IV', 'a'), { doc: 'carte', loc: 'secțiunea 3.8', pentru: { ro: 'Stabilitatea', en: 'Stability' } }, { ...slide('IV', 'b'), pentru: EXEMPLUL }]).ro).toBe('Cursul IV. Stabilitatea: cartea cursului, secțiunea 3.8. Exemplul: Cursul IV.')
     expect(randSursa([{ doc: 'carte', loc: 'Teorema 2.9' }]).ro).toBe('Cartea cursului, Teorema 2.9.')
     for (const n of NOTIUNI) for (const l of ['ro', 'en'] as const) expect(greseliSursa(randSursa(n.sursa)[l], l), n.id).toEqual([])
+  })
+
+  it('textele spun faptele ca atare, în ambele limbi: nicio sursă numită în afara rândului "Sursa"', () => {
+    for (const n of NOTIUNI)
+      for (const t of [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : [])]) {
+        for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l), n.id).toEqual([])
+        expect([t.ro.trim() !== '', t.en.trim() !== ''], n.id).toEqual([true, true])
+        expect(`${t.ro} ${t.en}`, n.id).not.toMatch(TIPARE.stil)
+        expect(autoriNumiti(t.en, 'en'), `${n.id}: ${t.ro}`).toBe(autoriNumiti(t.ro, 'ro'))
+        // un exemplu porneste de la datele lui, nu de la locul din care este
+        expect(`${t.ro} ${t.en}`, n.id).not.toMatch(/[Ee]xemplul din curs|course example/)
+      }
   })
 
   it('formula fiecărei noțiuni rămâne LaTeX valid în bucățile în care o taie panoul', () => {
