@@ -487,15 +487,21 @@ function desfaFormula(s: Atrib, formula: string): Parti | null {
   return {
     tinta,
     eticheta,
-    simbolic: numere.reduce((t, b) => (b.gol ? t.replace(b.nume!, () => `\\underbrace{${b.nume}}_{\\text{${mesaj('sumaGoala')}}}`) : t), simbolic),
+    simbolic,
     numere: numere.map((b) => (b.nume === numeTinta ? { ...b, rol: 'inainte' as const } : b)),
     rezultat: rezultat === undefined || rezultat === simbolic ? undefined : { tex: rezultat, linii: linii(rezultat) },
   }
 }
 
-// formula întreagă, din părțile ei
-const formulaDin = ({ tinta, eticheta, simbolic, numere, rezultat }: Parti): string =>
-  [`${tinta}${SAGEATA}${eticheta ? `${eticheta} = ` : ''}${simbolic}`, ...(numere.length ? [numere.map((b) => b.tex).join('')] : []), ...(rezultat ? [rezultat.tex] : [])].join(' = ')
+// Formula întreagă a unui rând. Motorul scrie un bloc cu intervalul gol ca paranteze fără nimic între ele; aici este
+// 0, cu "nimic de adunat" sub numele lui, ca la o sumă fără termeni.
+function formulaIntreaga(formula: string, parti?: Parti): string {
+  const goale = parti?.numere.filter((b) => b.gol) ?? []
+  if (!parti || !goale.length) return formula
+  const simbolic = goale.reduce((t, b) => t.replace(b.nume!, () => `\\underbrace{${b.nume}}_{\\text{${mesaj('sumaGoala')}}}`), parti.simbolic)
+  const buc = [`${parti.eticheta ? `${parti.eticheta} = ` : ''}${simbolic}`, parti.numere.map((b) => b.tex).join(''), ...(parti.rezultat ? [parti.rezultat.tex] : [])]
+  return `${parti.tinta}${SAGEATA}${buc.join(' = ')}`
+}
 
 // ---------------------------------------------------------------- cardurile
 
@@ -522,7 +528,7 @@ export interface RandCard {
   scrise: number
   // Un singur element al blocului, calculat cu numere: pasul din urmă care îl scrie. Lipsește când îl scriu mai
   // mulți pași, ca într-o acumulare.
-  element?: { nume: string; i: number; j?: number; tex: string }
+  element?: { nume: string; i: number; j?: number; tex: string; parti?: Parti }
   schimb?: Schimb
 }
 
@@ -640,10 +646,10 @@ function randuri(pasi: Pas[], inUrma: Pas[], cu: Map<number, Instr[]>, fara: Map
     rez.push({
       linie: p.linie,
       fel: scrise > 1 ? 'bloc' : 'instructiune',
-      tex: cuParti?.numere.some((b) => b.gol) ? formulaDin(cuParti) : pas.formula!,
+      tex: formulaIntreaga(pas.formula!, cuParti),
       ...(cuParti ? { parti: cuParti } : {}),
       scrise,
-      ...(scrise > 1 && unu ? { element: { nume: w.nume, i: w.i, j: w.j, tex: unu.formula! } } : {}),
+      ...(scrise > 1 && unu ? { element: { nume: w.nume, i: w.i, j: w.j, tex: unu.formula!, parti: desfaPasul(unu, fara).parti } } : {}),
     })
   }
   return rez
@@ -822,4 +828,20 @@ export function cardIteratie({ program, intrari, rez, tacte, bucla }: Pick<DateC
       .map(({ etapa, linii, pasi }) => ({ etapa, linii, schimbare: schimbareaEtapei(pasi, cu, testate, new Set(testate.size ? Object.keys(intrari) : []), rez.date) })),
     bucla: test ? { linie: test.linie, tex: `${test.texStanga} ${OPERATORI[test.op] ?? test.op} ${test.texDreapta}`, stanga: test.stanga, op: test.op, dreapta: test.dreapta, continua: !!urmator!.adevarat } : null,
   }
+}
+
+// Locul unei opriri de la nivelul iterație. Se numără doar trecerile prin bucle, la toate buclele la rând: la JACOBI,
+// a șasea trecere este iterația 6, deși înaintea ei mai sunt o oprire și reziduul de pornire. La un algoritm fără
+// bucle se numără opririle.
+export type PozitieIteratie = { fel: 'iteratie' | 'parte'; nr: number; din: number } | { fel: 'inainte' | 'intre' | 'dupa' | 'incheiere' }
+
+export function pozitiaIteratiei(iteratii: Oprire[], k: number): PozitieIteratie {
+  if (iteratii[k].fel === 'final') return { fel: 'incheiere' }
+  const lucru = iteratii.filter((o) => o.fel === 'lucru')
+  const treceri = lucru.filter((o) => o.bucle.length)
+  const nr = lucru.indexOf(iteratii[k])
+  if (!treceri.length) return { fel: 'parte', nr: nr + 1, din: lucru.length }
+  const trecute = lucru.slice(0, nr).filter((o) => o.bucle.length).length
+  if (iteratii[k].bucle.length) return { fel: 'iteratie', nr: trecute + 1, din: treceri.length }
+  return { fel: trecute === 0 ? 'inainte' : trecute === treceri.length ? 'dupa' : 'intre' }
 }

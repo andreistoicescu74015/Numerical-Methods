@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Etapa } from '../src/biblioteca/fisa'
-import { cardIteratie, carduri, peBlocuri, rulareaPeBlocuri, type Card, type RandCard } from '../src/bloc'
+import { cardIteratie, carduri, peBlocuri, pozitiaIteratiei, rulareaPeBlocuri, type Card, type RandCard } from '../src/bloc'
 import type { Instr } from '../src/motor/ast'
 import { urma, type Intrari, type Optiuni } from '../src/motor/interpretor'
 import { latexScris } from '../src/motor/latex'
@@ -306,5 +306,18 @@ describe('cardul unei iterații', () => {
     expect(rezultate('KACZMARZ', 2)[0]).toBe('\\alpha: 2')
     expect(rezultate('MPI', 2)).toEqual(['\\mu: 1', 'B 4x4', 'z 4x1', 'e: 1'])
     expect(rezultate('matmul', 2)).toEqual([null, 'C 3x1'])
+  })
+})
+
+describe('locul unei iterații', () => {
+  it('numără trecerile prin bucle, nu opririle', () => {
+    const pozitii = (id: string) => {
+      const { iteratie: l } = alLui(id)
+      return l.slice(1).map((_, k) => pozitiaIteratiei(l, k + 1)).map((p) => ('nr' in p ? `${p.fel} ${p.nr}/${p.din}` : p.fel))
+    }
+    expect(pozitii('GPP')).toEqual(['iteratie 1/2', 'iteratie 2/2', 'incheiere'])
+    expect(pozitii('JACOBI').slice(0, 2)).toEqual(['inainte', 'iteratie 1/12'])
+    expect(pozitii('SQR')).toEqual(['iteratie 1/6', 'iteratie 2/6', 'iteratie 3/6', 'iteratie 4/6', 'intre', 'iteratie 5/6', 'iteratie 6/6', 'dupa', 'incheiere'])
+    expect(pozitii('RFG')).toEqual(['parte 1/3', 'parte 2/3', 'parte 3/3', 'incheiere'])
   })
 })
