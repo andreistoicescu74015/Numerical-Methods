@@ -182,12 +182,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
           scrie: {
-            ro: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)".',
-            en: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)" (the eigenvalue decomposition of the covariance matrix XᵀX can be used too, with the same result, but it is more expensive, since XᵀX has to be computed).',
+            ro: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)", fără nicio condiție pe N și n.',
+            en: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)" (the eigenvalue decomposition of the covariance matrix XᵀX can be used too, with the same result, but it is more expensive, since XᵀX has to be computed), with no condition on N and n.',
           },
           corect: {
-            ro: 'Depinde de forma lui X: este mai costisitor când n este mult mai mare decât N, dar mai ieftin când N ≥ n. Pentru 150 de flori cu câte 4 măsurători, calculul prin XᵀX cere ≈ Nn² + 9n³ ≈ 3000 de flopi, iar DVS cu U și V se estimează la ≈ 4N²n + 8Nn² + 8n³ ≈ 380000. Motivul pentru care XᵀX se evită este precizia: formarea ei poate pierde valorile singulare mici.',
-            en: 'It depends on the shape of X: it is more expensive when n is much larger than N, but cheaper when N ≥ n. For 150 flowers with 4 measurements each, the computation through XᵀX takes ≈ Nn² + 9n³ ≈ 3000 flops, while the SVD with U and V is estimated at ≈ 4N²n + 8Nn² + 8n³ ≈ 380000. The reason why XᵀX is avoided is the accuracy: forming it can lose the small singular values.',
+            ro: 'Este adevărat când n este mult mai mare decât N, ca la imagini, unde n este numărul de pixeli, iar XᵀX este de ordin n. Când N este mult mai mare decât n este invers: pentru 150 de flori cu câte 4 măsurători, valorile singulare și V cer ≈ 3900 de flopi prin XᵀX, din care ≈ 3000 pentru formarea ei, și ≈ 8700 prin DVS, fără U. Scorurile XV_r costă apoi la fel pe amândouă căile.',
+            en: 'It is true when n is much larger than N, as for images, where n is the number of pixels and XᵀX is of order n. When N is much larger than n it is the other way round: for 150 flowers with 4 measurements each, the singular values and V take ≈ 3900 flops through XᵀX, of which ≈ 3000 for forming it, and ≈ 8700 through the SVD, without U. The scores XV_r then cost the same both ways.',
           },
         },
       ],
