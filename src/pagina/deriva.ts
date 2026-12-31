@@ -1,5 +1,5 @@
 // Ce se calculează dintr-o rulare și un pas al ei, pentru toate zonele paginii: funcții pure, fără React.
-import { algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from '../biblioteca'
+import { marimiDin, zerouriStiute, type Algoritm } from '../biblioteca'
 import type { Moment } from '../biblioteca/fisa'
 import type { Marcaj } from '../componente/Comenzi'
 import { fmtCelula } from '../componente/Grila'
@@ -13,6 +13,7 @@ import { parseaza } from '../motor/parser'
 import type { Matrice, Tablou, Vector } from '../motor/valori'
 import { verifica, type Verificare } from '../motor/verificare'
 import { OPERATII } from '../operatii'
+import { baza } from '../relatii'
 import { eSursa, type RulareCurenta } from './problema'
 
 // peste atâția pași, cursorul pe urmă păstrează doar crestăturile mari
@@ -235,12 +236,15 @@ export const costEstimat = (r: RulareCurenta, alg: Algoritm, evaluari: number): 
   r.rez.final === 'eroare' ? null : alg.estimare(marimiDin(r.intrari, Math.max(evaluari - 1, 0)))
 
 // Flopii algoritmului pentru matrice oarecare din care este adaptat acesta, pe aceleași intrări; null când
-// nu este o adaptare sau când unul dintre ei nu ajunge la sfârșit.
+// nu este o adaptare, când din intrările lui nu se pot obține cele ale bazei sau când unul dintre ei nu ajunge
+// la sfârșit.
 export function costBaza(r: RulareCurenta, alg: Algoritm, limba: Limba): { titlu: string; flopi: number } | null {
-  if (!alg.varianta || r.rez.final !== 'gata') return null
-  const p = algoritm(alg.varianta.baza)!
+  if (r.rez.final !== 'gata') return null
+  const b = baza(alg, r.intrari)
+  if (!b?.intrari) return null
+  const p = b.alg
   try {
-    const rez = urma(parseaza(p.sursa), intrariBaza(alg.varianta, p, r.intrari), { cifre: r.din.cifre || undefined })
+    const rez = urma(parseaza(p.sursa), b.intrari, { cifre: r.din.cifre || undefined })
     // "G (eliminare gaussiană)": numele scurt, apoi restul titlului în paranteză
     const scurt = p.nume[limba]
     const rest = p.titlu[limba].startsWith(`${scurt}, `) ? p.titlu[limba].slice(scurt.length + 2) : ''

@@ -2,6 +2,7 @@
 // de pe urmă, ecuația sistemului, costul. Valorile așteptate sunt socotite de mână pe urme scurte.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import type { Legatura } from '../src/biblioteca/fisa'
 import type { StareProblema } from '../src/pagina/problema'
 import { anotareLinie, costBaza, costEstimat, deriva, etapele, latimiColoane, type Pozitii } from '../src/pagina/deriva'
 import { problema, propriu, rulata } from './rulare'
@@ -165,5 +166,24 @@ describe('restul paginii', () => {
     expect(costBaza(g, algoritm('G')!, 'ro')).toBeNull()
     expect(costBaza(rulata(problema('Gb')), algoritm('Gb')!, 'ro')).toEqual({ titlu: 'G (eliminare gaussiană)', flopi: 70 })
     expect(costEstimat(rulata(problema('G', { A: [[0, 1], [1, 0]] })), algoritm('G')!, 0)).toBeNull()
+  })
+
+  it('costul bazei se numără și când intrările ei se calculează din cele ale variantei', () => {
+    // y = A x ca produs de matrice, cu x drept matrice cu o coloană; relația o dă testul
+    const alg = algoritm('matvec')!
+    const r = rulata(problema('matvec', { A: [[1, 2], [3, 4], [5, 6]], x: [1, 1] }))
+    const cost = (intrari: Legatura['intrari']) => {
+      alg.fisa!.legaturi.push({ cu: 'matmul', fel: 'structura', schimbare: { ro: '', en: '' }, intrari })
+      try {
+        return costBaza(r, alg, 'ro')
+      } finally {
+        alg.fisa!.legaturi.pop()
+      }
+    }
+    // 2 · 3 · 2 · 1 flopi
+    expect(cost(({ A, x }) => ({ A, B: (x as number[]).map((v) => [v]) }))?.flopi).toBe(12)
+    // baza se știe, dar lui B îi lipsește o linie
+    expect(cost(({ A }) => ({ A, B: [[1]] }))).toBeNull()
+    expect(costBaza(r, alg, 'ro')).toBeNull()
   })
 })
