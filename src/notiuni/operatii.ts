@@ -67,8 +67,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
           scrie: {
-            ro: 'Dintre condițiile care definesc o normă lipsește aceea ca ‖x‖ = 0 doar pentru x = 0.',
-            en: 'Of the conditions that define a norm, the one that ‖x‖ = 0 only for x = 0 is missing.',
+            ro: '"norma este o functie ce satisface urmatoarele conditii: ‖x‖ ≥ 0; ‖αx‖ = |α|‖x‖ ∀α ∈ R, x ∈ Rⁿ; ‖x + y‖ ≤ ‖x‖ + ‖y‖". Lipsește condiția ca ‖x‖ = 0 doar pentru x = 0.',
+            en: '"norma este o functie ce satisface urmatoarele conditii: ‖x‖ ≥ 0; ‖αx‖ = |α|‖x‖ ∀α ∈ R, x ∈ Rⁿ; ‖x + y‖ ≤ ‖x‖ + ‖y‖" (a norm is a function that satisfies the conditions ‖x‖ ≥ 0; ‖αx‖ = |α|‖x‖ ∀α ∈ R, x ∈ Rⁿ; ‖x + y‖ ≤ ‖x‖ + ‖y‖). The condition that ‖x‖ = 0 only for x = 0 is missing.',
           },
           corect: {
             ro: 'O normă este 0 doar pentru x = 0. Fără această condiție, și |x_1| ar fi o normă pe R².',
