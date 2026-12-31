@@ -89,7 +89,7 @@ describe('noțiunile', () => {
 
   it('rândul "Sursa" strânge cursurile, spune fiecare loc o dată și nu arată pagini sau slide-uri', () => {
     const slide = (curs: 'I' | 'II' | 'IV', titlu: string) => ({ doc: 'slide' as const, curs, titlu })
-    expect(randSursa([slide('I', 'a'), slide('II', 'b'), slide('II', 'c'), { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' }])).toEqual({
+    expect(randSursa([slide('II', 'b'), slide('I', 'a'), slide('II', 'c'), { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' }])).toEqual({
       ro: 'Cursurile I și II; Seminarul 1, secțiunea 1.1.2.',
       en: 'Courses I and II; Seminar 1, section 1.1.2.',
     })

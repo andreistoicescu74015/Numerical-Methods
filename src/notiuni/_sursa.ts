@@ -22,7 +22,7 @@ const LISTA: Record<Limba, { cursuri: string; si: string }> = { ro: { cursuri: '
 export function randSursa(locuri: LocSursa[]): Text {
   const inLimba = (l: Limba): string => {
     const faraNume = locuri.filter((s) => !s.pentru)
-    const cursuri = [...new Set(faraNume.flatMap((s) => (s.doc === 'slide' ? [s.curs] : [])))]
+    const cursuri = [...new Set(faraNume.flatMap((s) => (s.doc === 'slide' ? [s.curs] : [])))].sort()
     const stranse = cursuri.length > 1 ? `${LISTA[l].cursuri} ${cursuri.slice(0, -1).join(', ')}${LISTA[l].si}${cursuri.at(-1)}` : null
     const texte = faraNume.map((s) => (s.doc === 'slide' && stranse ? stranse : textSursa(s)[l]))
     const cuNume = locuri.flatMap((s) => (s.pentru ? [`${s.pentru[l]}: ${textSursa(s)[l]}`] : []))

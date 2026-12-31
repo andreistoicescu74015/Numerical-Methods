@@ -61,7 +61,9 @@ export function Notiuni({ tinta, cerere }: Props) {
                   </summary>
                   {n.greseli.map((g, k) => (
                     <p key={k}>
-                      {numeSursa(g.loc)[limba]}: {g.scrie[limba]} {CORECT[limba]}: {g.corect[limba]}
+                      {numeSursa(g.loc)[limba]}: {g.scrie[limba]}
+                      <br />
+                      {CORECT[limba]}: {g.corect[limba]}
                     </p>
                   ))}
                 </details>
