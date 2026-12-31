@@ -1,13 +1,16 @@
 // Matricele din formula, calculate din starea curenta: la final factorii refac A (LU = A, PA = LU,
 // LLᵀ = A, QR = A), iar in timpul rularii L A_(k+1) = A; B si c sunt cele de pe slide-uri.
 import { describe, expect, it } from 'vitest'
-import { limite } from '../src/invarianti'
 import { algoritm } from '../src/biblioteca'
+import * as f from '../src/biblioteca/factori'
+import type { Fisa } from '../src/biblioteca/fisa'
+import { granite } from '../src/moment'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
 import { vederi, type Vedere } from '../src/vederi'
-import { abatere, ori, transpusa, unitate, type M } from './ajutor'
+import { abatere, aleatoare, generator, ori, transpusa, unitate, type M } from './ajutor'
+import { TIPARE, greseliText } from './tipare'
 
 function ruleaza(id: string, intrari: Intrari) {
   const program = parseaza(algoritm(id)!.sursa)
@@ -29,7 +32,7 @@ describe('matricele din formulă', () => {
   it('G: la final LU = A, iar după primul pas L A_(2) = A', () => {
     const r = ruleaza('G', { A: A3 })
     expect(abatere(ori(mat(r.final, 'L'), mat(r.final, 'U')), A3)).toBeLessThan(TOL)
-    const dupaUnPas = limite(r.program, r.rez).find((l) => l.complete === 1)!
+    const dupaUnPas = granite(r.program, r.rez).find((g) => g.completi === 1)!
     const v = r.la(dupaUnPas.pas)
     expect(abatere(ori(mat(v, 'L'), mat(v, 'U')), A3)).toBeLessThan(TOL)
     // L are deocamdata o singura coloana de multiplicatori
@@ -169,7 +172,7 @@ describe('matricele din formulă', () => {
     // multiplicatorul lui l_21; dupa pasul 1 in care nu s-a calculat este 0
     const gppb = ruleaza('GPPb', { A: [[2, 1, 0], [1, 0, 1], [0, 1, 4]], r: 1, q: 1 })
     expect(goale(gppb.la(0), 'L')).toEqual(['2:1', '3:1', '3:2'])
-    const unPas = limite(gppb.program, gppb.rez).find((l) => l.complete === 1)!.pas
+    const unPas = granite(gppb.program, gppb.rez).find((g) => g.completi === 1)!.pas
     expect(goale(gppb.la(unPas), 'L')).toEqual(['3:2'])
     expect(mat(gppb.la(unPas), 'L').map((l) => l[0])).toEqual([1, 0.5, 0])
     expect((gppb.rez.stare.p as { d: number[] }).d).toEqual([1, 3])
@@ -249,8 +252,35 @@ describe('matricele din formulă', () => {
       expect(abatere(ori(mat(r.final, 'Q'), R), A)).toBeLessThan(TOL)
       expect(r.final.find((v) => v.nume === 'R')!.necalculate?.size).toBe(0)
       // inainte de ultimul pas al buclei, ultima linie nu este inca a lui R
-      const ultimul = limite(r.program, r.rez).filter((l) => !l.final).at(-1)!.pas
+      const ultimul = granite(r.program, r.rez).filter((g) => !g.final).at(-1)!.pas
       expect([...r.la(ultimul).find((v) => v.nume === 'R')!.necalculate!]).toContain(`${A.length}:${A.length}`)
+    }
+  })
+
+  it('QR: în pasul în curs, un element al lui R apare exact când se scrie, și când reflectorul nu îi schimbă valoarea', () => {
+    const rnd = generator(11)
+    // coloane ortogonale (ν = 0), r_11 = β_1 = 2, o coloana nula, formele patrata si lata
+    const matrici: M[] = [[[1, 1], [1, -1], [0, 0]], [[-2, 1, 1], [0, 3, 1], [0, 4, 1], [0, 0, 1]], [[1, 1, 1], [0, 0, 1], [0, 0, 2], [0, 0, 2]], aleatoare(4, 4, rnd), aleatoare(2, 4, rnd), aleatoare(5, 3, rnd)]
+    for (const [id, A] of [...matrici.map((A) => ['QR', A] as const), ...matrici.filter((A) => A.length > A[0].length).map((A) => ['SQR', A] as const)]) {
+      const intrari: Intrari = id === 'QR' ? { A } : { A, b: A.map((_, i) => i + 1) }
+      const program = parseaza(algoritm(id)!.sursa)
+      const rez = urma(program, intrari)
+      const [m, n] = [A.length, A[0].length]
+      const g = granite(program, rez)
+      let cuR = 0
+      rez.pasi.forEach((_, k) => {
+        const R = vederi(algoritm(id)!, program, rez, intrari, k).find((v) => v.nume === 'R')
+        if (!R) return
+        cuR++
+        const { pas, completi } = g.filter((x) => x.pas <= k).at(-1) ?? { pas: 0, completi: 0 }
+        const terminate = completi === Math.min(m - 1, n) ? m : completi
+        // celulele scrise de la inceputul pasului, fara componentele lui u
+        const scrise = new Set(rez.pasi.slice(pas, k + 1).flatMap((p) => p.celule.filter((c) => c.nume === 'A' && c.rol === 'scris' && !c.mult).map((c) => `${c.i}:${c.j}`)))
+        const gol = (i: number, j: number) => j >= i && i > terminate && !(i === completi + 1 && scrise.has(`${i}:${j}`))
+        const asteptate = A.flatMap((l, i) => l.flatMap((_, j) => (gol(i + 1, j + 1) ? [`${i + 1}:${j + 1}`] : [])))
+        expect([...R.necalculate!].sort(), `${id} ${JSON.stringify(A)}, pasul ${k + 1}, linia ${rez.pasi[k].linie}`).toEqual(asteptate.sort())
+      })
+      expect(cuR, id).toBeGreaterThan(m * n)
     }
   })
 
@@ -289,6 +319,52 @@ describe('matricele din formulă', () => {
       expect(rez.final).toBe('eroare')
       expect(vederi(gpp, program, rez, { A }, rez.pasi.length - 1)).toEqual([])
     }
+  })
+
+  // Ajutoarele din src/biblioteca/factori.ts, chemate cu numele din pseudocodul bibliotecii, apoi cu altele: pe
+  // acelasi pseudocod, cu tablourile redenumite, dau la fiecare pas aceleasi matrice si aceleasi celule
+  // goale, cu noile nume in texte.
+  describe('ajutoarele citesc tablourile după numele primit', () => {
+    const [plina, inalta] = [[[4, 2, 2], [2, 5, 3], [2, 3, 6]], [[2, 3], [-1, 1], [2, -1]]]
+    const iterativ = { A: [[4, 1, 0], [1, 5, 2], [0, 2, 6]], b: [1, 2, 3], x: [1, 1, 1], tol: 1e-3, maxiter: 50 }
+    // algoritmul, intrarile, numele noi, ce scrie o fisa; `z` da numele de acum al unui tablou
+    const cazuri: [string, Intrari, Record<string, string>, (z: (nume: string) => string) => Pick<Fisa, 'vederi'>][] = [
+      ['G', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriEliminare(z('A')) })],
+      ['GPP', { A: [[2, 1, 1], [4, 3, 3], [8, 7, 9]] }, { A: 'H', p: 's' }, (z) => ({ vederi: f.factoriEliminare(z('A'), z('p')) })],
+      ['LU', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCrout(z('A')) })],
+      ['CHOL', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCholesky(z('A')) })],
+      ['QR', { A: inalta }, { A: 'H', β: 'γ' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β')) })],
+      ['SQR', { A: inalta, b: [1, 2, 3] }, { A: 'H', β: 'γ', t: 'w' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β'), z('t')) })],
+      ['RFG', { x: [2, -1, 2, 1], k: 2 }, { x: 'y', β: 'γ', k: 'p' }, (z) => ({ vederi: [f.matriceReflector(z('x'), z('β'), z('k'))] })],
+      ['MPI', { A: [[2, 1], [1, 3]], y: [1, 0], tol: 1e-6, maxiter: 50 }, { A: 'H', μ: 'λ' }, (z) => ({ vederi: [f.matriceDeplasata(z('A'), z('μ'))] })],
+      ['JACOBI', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('jacobi', z('A'), z('b')) })],
+      ['GS', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('gs', z('A'), z('b')) })],
+    ]
+
+    it.each(cazuri)('%s', (id, intrari, nume, scrie) => {
+      const inlocuieste = (t: string, cu: string[][]) => cu.reduce((s, [de, la]) => s.replace(new RegExp(`(?<!\\p{L})${de}(?!\\p{L})`, 'gu'), la), t)
+      // in pseudocod, elementele unei matrice au litera ei mica: H si h_ij
+      const inPseudocod = (t: string) => inlocuieste(t, Object.entries(nume).flatMap(([de, la]) => (de === de.toLowerCase() ? [[de, la]] : [[de, la], [de.toLowerCase(), la.toLowerCase()]])))
+      const inTex = (t: string) => t.replace(/\\[a-zA-Z]+|\p{L}/gu, (c) => nume[c] ?? c)
+      // in texte, numele stau si in produse scrise legat: PA = LU, μI − A
+      const legate = Object.entries(nume).flatMap(([de, la]) => [[de, la], [`P${de}`, `P${la}`], [`${de}I`, `${la}I`]])
+      const inText = (t: { ro: string; en: string }) => ({ ro: inlocuieste(t.ro, legate), en: inlocuieste(t.en, legate) })
+      const cu = (sursa: string, date: Intrari, fisa: Pick<Fisa, 'vederi'>) => {
+        const program = parseaza(sursa)
+        const rez = urma(program, date)
+        expect(rez.final).toBe('gata')
+        const alg = { fisa: fisa as Fisa }
+        return rez.pasi.map((_, k) => vederi(alg, program, rez, date, k))
+      }
+      const { sursa } = algoritm(id)!
+      const vechi = cu(sursa, intrari, scrie((x) => x))
+      const nou = cu(inPseudocod(sursa), Object.fromEntries(Object.entries(intrari).map(([n, v]) => [nume[n] ?? n, v])), scrie((x) => nume[x] ?? x))
+      expect(nou.length).toBe(vechi.length)
+      vechi.forEach((v, k) => expect(nou[k], `pasul ${k + 1}`).toEqual(v.map((x) => ({ ...x, nume: inTex(x.nume), text: inText(x.text) }))))
+      expect(vechi.at(-1)!.length).toBeGreaterThan(0)
+      // textele vederilor nu numesc o sursa si nu au semnele pe care proiectul nu le foloseste
+      for (const { text } of vechi.at(-1)!) expect([...greseliText(text.ro, 'ro'), ...greseliText(text.en, 'en'), TIPARE.stil.test(text.ro + text.en)], text.ro).toEqual([false])
+    })
   })
 
   it('algoritmii fără factorizare nu au vederi', () => {
