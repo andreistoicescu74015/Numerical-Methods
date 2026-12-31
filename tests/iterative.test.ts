@@ -1,4 +1,4 @@
-// Metodele iterative pentru Ax = b: ce verifică rularea lor și ce arată matricele din formulă.
+// Metodele iterative pentru Ax = b: ce verifică rularea lor, ce arată matricele din formulă și numerele din texte.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import type { Valori } from '../src/biblioteca/fisa'
@@ -63,6 +63,7 @@ describe('numerele din explicațiile exemplelor', () => {
     const { rez, x } = treceri('JACOBI', { ...v, A: [...v.A].reverse(), b: [...v.b].reverse() })
     expect([rez.final, rez.scalari.k, x.at(-1)]).toEqual(['gata', 2, [1, 1]])
   })
+
   it('Gauss-Seidel pe [16 3; 7 -11]: 7 treceri, iar de la a doua reziduul scade de 8.4 ori', () => {
     const { rez, x, e } = treceri('GS', pornire('GS'))
     expect(rez.scalari.k).toBe(7)
@@ -94,5 +95,38 @@ describe('numerele din explicațiile exemplelor', () => {
     expect([rho(A, 'jacobi'), cifre(rho(A, 'gs'))]).toEqual([0, 2])
     // același sistem, aceeași toleranță: 12 treceri Jacobi, 6 Gauss-Seidel
     expect(treceri('GS', pornire('JACOBI')).rez.scalari.k).toBe(6)
+  })
+  it('Kaczmarz: distanța până la soluție se înjumătățește la fiecare trecere între două drepte la 45°', () => {
+    const { rez, x } = treceri('KACZMARZ', pornire('KACZMARZ'))
+    expect(rez.scalari.k).toBe(9)
+    const pasi = rez.pasi.flatMap((p, k) => (p.linie === 6 ? [stareLa(rez, k).x.d.map((v) => cifre(v, 12))] : []))
+    expect(pasi.slice(0, 2)).toEqual([[2, 1], [2.5, 2.5]])
+    const pana = x.map(([a, b]) => Math.hypot(a - 1, b - 3))
+    for (let k = 1; k < pana.length; k++) expect(pana[k] / pana[k - 1]).toBeCloseTo(0.5, 9)
+  })
+
+  it('Kaczmarz: fără soluție reziduul rămâne 0.63; eroarea perpendiculară scade abia la al treilea pas', () => {
+    const fara = treceri('KACZMARZ', exemplu('KACZMARZ', 'fara-solutie'))
+    expect(fara.e.slice(1).every((v) => cifre(v, 2) === 0.63)).toBe(true)
+    const { rez } = treceri('KACZMARZ', exemplu('KACZMARZ', 'pasi-pe-loc'))
+    const erori = rez.pasi.flatMap((p, k) => (p.linie === 6 ? [Math.hypot(...stareLa(rez, k).x.d.map((v, i) => v - [1, 2, 3][i]))] : []))
+    expect(erori.slice(0, 3).map((v) => cifre(v))).toEqual([1, 1, 0.816])
+    expect(rez.scalari.k).toBe(46)
+  })
+
+  it('Kaczmarz pe două ecuații cu trei necunoscute: din 0, soluția de normă minimă; din altă pornire, altă soluție', () => {
+    const v = exemplu('KACZMARZ', 'subdeterminat')
+    const spre = (x: number[]) => treceri('KACZMARZ', { ...v, x, tol: 1e-12, maxiter: 200 }).rez.stare.x.d
+    spre([0, 0, 0]).forEach((t, i) => expect(t).toBeCloseTo([1, 2, 1][i], 9))
+    spre([1, 1, 1]).forEach((t, i) => expect(t).toBeCloseTo([4 / 3, 5 / 3, 4 / 3][i], 9))
+    expect(Math.hypot(1, 2, 1)).toBeLessThan(Math.hypot(0, 3, 0))
+  })
+
+  it('Kaczmarz: 18 treceri unde Jacobi și Gauss-Seidel diverg, 99 în loc de 18 pe labirint', () => {
+    for (const id of ['JACOBI', 'GS']) expect(treceri(id, exemplu('GS', 'raza-peste-1')).rez.final, id).toBe('stop')
+    for (const [cheie, k] of [['raza-peste-1', 18], ['labirint', 99]] as const) {
+      const { rez } = treceri('KACZMARZ', exemplu('GS', cheie))
+      expect([rez.final, rez.scalari.k], cheie).toEqual(['gata', k])
+    }
   })
 })
