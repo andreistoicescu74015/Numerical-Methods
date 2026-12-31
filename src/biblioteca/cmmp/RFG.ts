@@ -1,36 +1,157 @@
 import { identitate, matvec, produs, reflector, transpusa } from '../../motor/numeric'
 import { vectorDin } from '../../motor/valori'
 import { reziduu, vector } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { dif } from '../comun'
+import { matriceReflector } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
+import { EXEMPLU_QR } from './_comun'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' }
+
+const fisa: Fisa = {
   id: 'RFG',
   capitol: 'cmmp',
   grup: 'ortogonal',
   ordine: 10,
   fel: 'direct',
-  notiuni: ['ortogonala', 'norma', 'reflector'],
+  problema: 'transformare',
   titlu: { ro: 'RFG, reflector Householder pentru un vector', en: 'RFG, Householder reflector for a vector' },
   nume: { ro: 'RFG', en: 'RFG' },
+  rezumat: { ro: 'reflectorul U_k pentru care U_k x are zerouri sub poziția k', en: 'the reflector U_k for which U_k x has zeros below position k' },
   descriere: {
-    ro: 'Construiește reflectorul Householder U_k care anulează componentele k+1, ..., m ale unui vector x: U_k x are −σ pe poziția k și zerouri sub ea, unde |σ| este norma lui x(k : m). Vectorul Householder u se scalează ca în curs (u_i = x_i/σ, u_k = 1 + x_k/σ); partea lui de sub poziția k se scrie peste x, în locul zerourilor, iar β = u_k se păstrează separat.',
-    en: 'Builds the Householder reflector U_k that annihilates components k+1, ..., m of a vector x: U_k x has −σ in position k and zeros below it, where |σ| is the norm of x(k : m). The Householder vector u is scaled as in the course (u_i = x_i/σ, u_k = 1 + x_k/σ); its part below position k overwrites x, in place of the zeros, and β = u_k is kept separately.',
+    ro: 'Construiește reflectorul Householder U_k care anulează componentele k+1, ..., m ale unui vector x: U_k x are −σ pe poziția k și zerouri sub ea, unde |σ| este norma lui x(k : m), iar primele k − 1 componente rămân neschimbate. Vectorul Householder u este scalat: u_i = x_i/σ sub poziția k și u_k = 1 + x_k/σ. Partea lui de sub poziția k se scrie peste x, în locul zerourilor, iar β = u_k se păstrează separat. Este pasul de bază al algoritmului QR, care îl face pe fiecare coloană.',
+    en: 'Builds the Householder reflector U_k that annihilates components k+1, ..., m of a vector x: U_k x has −σ in position k and zeros below it, where |σ| is the norm of x(k : m), and the first k − 1 components stay unchanged. The Householder vector u is scaled: u_i = x_i/σ below position k and u_k = 1 + x_k/σ. Its part below position k overwrites x, in place of the zeros, and β = u_k is kept separately. It is the basic step of algorithm QR, which does it on every column.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs IV, slide-ul "Transformari ortogonale - reflectori", algoritmul RFG. Linia β ← 0 nu este pe slide; este convenția cărții cursului pentru cazul în care nu este nimic de anulat (reflectorul este atunci I, semnalat prin β = 0). Exemplul este prima coloană a matricei din exemplul de triangularizare ortogonală și dă valorile de acolo: σ = 3, u = (5/3, −1/3, 2/3), β = 5/3. Vederea geometrică apare pentru un vector de lungime 2 cu k = 1; exemplul are lungimea 3.',
-    en: 'Course IV, slide "Transformari ortogonale - reflectori", algorithm RFG. The line β ← 0 is not on the slide; it is the convention of the book of the course for the case when there is nothing to annihilate (the reflector is then I, signalled by β = 0). The example is the first column of the matrix in the orthogonal triangularization example and gives the values found there: σ = 3, u = (5/3, −1/3, 2/3), β = 5/3. The geometric view appears for a vector of length 2 with k = 1; the example has length 3.',
+  precizie: {
+    ro: 'σ are semnul lui x_k, deci u_k = 1 + |x_k|/‖x(k : m)‖ este o adunare, cu rezultatul între 1 și 2, și nu pierde cifre prin scăderea unor numere apropiate. De aceea vectorul u calculat diferă de cel exact, în normă, cu cel mult de ordinul m ε_M, unde ε_M este precizia mașinii.',
+    en: 'σ has the sign of x_k, so u_k = 1 + |x_k|/‖x(k : m)‖ is an addition, with a result between 1 and 2, and loses no digits by subtracting close numbers. This is why the computed vector u differs from the exact one, in norm, by at most the order of m ε_M, where ε_M is the machine precision.',
   },
-  cost: { ro: '≈ 3(m − k + 1) flopi și un radical, numărați pe pseudocod', en: '≈ 3(m − k + 1) flops and one square root, counted on the pseudocode' },
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { doc: 'carte', loc: 'secțiunea 3.1', ce: 'teorie', pentru: { ro: 'Convențiile β = 0 și sgn(0) = 1', en: 'The conventions β = 0 and sgn(0) = 1' } },
+    { doc: 'carte', loc: 'relația (3.148)', ce: 'teorie', pentru: { ro: 'Precizia lui u', en: 'The accuracy of u' } },
+  ],
+  fataDeSursa: [
+    {
+      linii: [1, 1],
+      text: {
+        ro: 'Linie adăugată: m ← lungime(x). În curs, m se știe din x ∈ Rᵐ.',
+        en: 'Added line: m ← len(x). In the course, m is known from x ∈ Rᵐ.',
+      },
+    },
+    {
+      linii: [2, 2],
+      text: {
+        ro: 'Linie adăugată: β ← 0. În curs, RFG nu dă nicio valoare lui β când k = m sau când x(k : m) = 0, deși algoritmul RF, care aplică reflectorul, testează β ≠ 0; corect este ca β să fie atunci 0, adică U_k = I.',
+        en: 'Added line: β ← 0. In the course, RFG gives β no value when k = m or when x(k : m) = 0, although algorithm RF, which applies the reflector, tests β ≠ 0; the correct value of β is then 0, that is U_k = I.',
+      },
+      greseala: ALGORITM,
+    },
+    {
+      linii: [6, 6],
+      text: {
+        ro: 'Aici sgn(0) = 1, ca în cartea cursului. În Cursul IV valoarea lui sgn în 0 nu este dată; cu sgn(0) = 0, ca în multe limbaje de programare, pentru x_k = 0 ar ieși σ = 0, iar linia următoare ar împărți la 0.',
+        en: 'Here sgn(0) = 1, as in the course book. In Course IV the value of sgn at 0 is not given; with sgn(0) = 0, as in many programming languages, x_k = 0 would give σ = 0, and the next line would divide by 0.',
+      },
+    },
+    {
+      linii: [7, 7],
+      text: {
+        ro: 'Cartea cursului numără ≈ 2(m − k) flopi și un radical, pentru vectorul u nescalat. Scalarea adaugă câte o împărțire pentru fiecare componentă, de aceea aici sunt ≈ 3(m − k + 1).',
+        en: 'The course book counts ≈ 2(m − k) flops and one square root, for the unscaled vector u. The scaling adds one division for every component, which is why here there are ≈ 3(m − k + 1).',
+      },
+    },
+  ],
+
+  sursa: `m ← lungime(x)
+β ← 0    % rămâne 0 când k = m sau x(k:m) = 0
+dacă k < m atunci
+    σ ← ‖x(k:m)‖
+    dacă σ ≠ 0 atunci
+        σ ← sgn(x_k) σ
+        x_i ← u_i = x_i / σ, i = k : m
+        β ← u_k = 1 + x_k
+        x_k ← -σ`,
+  traduceri: { '% rămâne 0 când k = m sau x(k:m) = 0': '% stays 0 when k = m or x(k:m) = 0' },
+  variabile: {
+    x: { ro: 'neschimbat până la poziția k − 1, −σ pe poziția k, iar sub ea componentele lui u; neschimbat de tot când β = 0', en: 'unchanged up to position k − 1, −σ in position k, and below it the components of u; unchanged altogether when β = 0' },
+    β: { ro: 'u_k, componenta lui u de pe poziția k; 0 înseamnă U_k = I', en: 'u_k, the component of u in position k; 0 means U_k = I' },
+    m: { ro: 'lungimea lui x', en: 'the length of x' },
+    σ: { ro: 'norma lui x(k : m), cu semnul lui x_k', en: 'the norm of x(k : m), with the sign of x_k' },
+  },
+
+  intrari: [
+    { nume: 'x', tip: 'vector', descriere: { ro: 'lungime m', en: 'length m' } },
+    { nume: 'k', tip: 'scalar', descriere: { ro: 'indicele reflectorului', en: 'the index of the reflector' }, ipoteze: [{ natura: 'indice' }], cu: 'x' },
+  ],
+  exemple: [
+    {
+      id: 'prima-coloana-qr',
+      titlu: { ro: 'trei componente, k = 1', en: 'three components, k = 1' },
+      explicatie: {
+        ro: 'σ = √(2² + (−1)² + 2²) = 3, cu semnul lui x_1 = 2. Rezultă u = (5/3, −1/3, 2/3), β = 5/3 și U_1 x = (−3, 0, 0); în x rămân −3 și, sub el, −1/3 și 2/3.',
+        en: 'σ = √(2² + (−1)² + 2²) = 3, with the sign of x_1 = 2. This gives u = (5/3, −1/3, 2/3), β = 5/3 and U_1 x = (−3, 0, 0); x is left with −3 and, below it, −1/3 and 2/3.',
+      },
+      valori: { x: [2, -1, 2], k: 1 },
+      sursa: EXEMPLU_QR,
+      final: 'gata',
+    },
+    {
+      id: 'xk-nul',
+      titlu: { ro: 'x_k = 0: sgn(0) = 1', en: 'x_k = 0: sgn(0) = 1' },
+      explicatie: {
+        ro: 'Cu sgn(0) = 1, σ = 5, u = (1, 0.6, 0.8), β = 1 și U_1 x = (−5, 0, 0). Cu sgn(0) = 0, σ ar deveni 0 și împărțirea la σ nu s-ar putea face.',
+        en: 'With sgn(0) = 1, σ = 5, u = (1, 0.6, 0.8), β = 1 and U_1 x = (−5, 0, 0). With sgn(0) = 0, σ would become 0 and the division by σ could not be done.',
+      },
+      valori: { x: [0, 3, 4], k: 1 },
+      final: 'gata',
+    },
+    {
+      id: 'nimic-de-anulat',
+      titlu: { ro: 'nimic de anulat: β = 0', en: 'nothing to annihilate: β = 0' },
+      explicatie: {
+        ro: 'x(2 : 3) = 0, deci σ = 0 și reflectorul nu are ce anula: este matricea unitate, semnalată prin β = 0, iar x rămâne neschimbat.',
+        en: 'x(2 : 3) = 0, so σ = 0 and the reflector has nothing to annihilate: it is the identity matrix, signalled by β = 0, and x stays unchanged.',
+      },
+      valori: { x: [2, 0, 0], k: 2 },
+      final: 'gata',
+    },
+    {
+      id: 'in-plan',
+      titlu: { ro: 'în plan: x oglindit pe prima axă', en: 'in the plane: x mirrored onto the first axis' },
+      explicatie: {
+        ro: 'σ = 5, u = (1.6, 0.8) și β = 1.6. U_1 îl oglindește pe x = (3, 4) în (−5, 0), față de dreapta prin origine perpendiculară pe u; lungimea 5 se păstrează.',
+        en: 'σ = 5, u = (1.6, 0.8) and β = 1.6. U_1 mirrors x = (3, 4) into (−5, 0), across the line through the origin perpendicular to u; the length 5 is kept.',
+      },
+      valori: { x: [3, 4], k: 1 },
+      final: 'gata',
+    },
+    {
+      id: 'k-de-la-0',
+      titlu: { ro: 'k numărat de la 0', en: 'k counted from 0' },
+      explicatie: {
+        ro: 'Componentele lui x sunt numerotate de la 1, deci x(0 : 3) nu există și algoritmul se oprește la calculul normei. Pentru prima componentă, k = 1.',
+        en: 'The components of x are numbered from 1, so x(0 : 3) does not exist and the algorithm stops when it computes the norm. For the first component, k = 1.',
+      },
+      valori: { x: [2, -1, 2], k: 0 },
+      final: 'eroare',
+    },
+  ],
+  iesiri: ['x', 'β'],
+
+  cost: { ro: '≈ 3(m − k + 1) flopi și un radical', en: '≈ 3(m − k + 1) flops and one square root' },
   estimare: (x) => 3 * (x.forme.x[0] - x.scalari.k + 1),
+
   forma: 'U_k = I_m - \\dfrac{u u^T}{\\beta}, \\qquad U_k x = (x_1, \\dots, x_{k-1}, -\\sigma, 0, \\dots, 0)^T',
   etape: [
     {
       linii: [4, 6],
       tex: '\\sigma = \\operatorname{sgn}(x_k)\\, \\|x(k\\!:\\!m)\\|',
       text: { ro: 'norma părții care se transformă, cu semnul lui x_k', en: 'the norm of the part being transformed, with the sign of x_k' },
+      notiuni: ['norma', 'anulare'],
     },
     {
       linii: [7, 8],
@@ -43,50 +164,16 @@ const alg: Algoritm = {
       text: { ro: 'rezultatul transformării pe poziția k; sub ea ar fi zerouri, dar acolo se păstrează u', en: 'the result of the transformation in position k; below it there would be zeros, but u is kept there' },
     },
   ],
-  practic: {
-    ro: 'Este pasul de bază al triangularizării ortogonale (Algoritmul QR). Slide-ul motivează scalarea prin stabilitatea numerică și prin faptul că u contează doar ca direcție; după scalare β = u_k, deci pe lângă vector se memorează un singur număr. Semnul lui σ este cel al lui x_k, ca u_k = 1 + |x_k|/‖x(k : m)‖ să fie între 1 și 2, fără scăderi de numere apropiate; cartea cursului (pagina 129) numește alegerea esențială pentru stabilitate. Tot cartea cere sgn(0) = 1: cu convenția sgn(0) = 0 a multor limbaje, pentru x_k = 0 linia σ ← sgn(x_k) σ ar da σ = 0 și împărțirea la σ de pe linia următoare nu s-ar mai putea face (contraexemplul "x_k = 0: sgn(0) = 1"). Reflectorul nu se formează ca matrice: pe un vector y se aplică prin y ← y − ν u, cu ν = uᵀy / β.',
-    en: 'It is the basic step of orthogonal triangularization (Algorithm QR). The slide motivates the scaling by numerical stability and by the fact that u matters only as a direction; after scaling β = u_k, so a single number is stored besides the vector. The sign of σ is that of x_k, so that u_k = 1 + |x_k|/‖x(k : m)‖ lies between 1 and 2, with no subtraction of close numbers; the book of the course (page 129) calls this choice essential for stability. The book also requires sgn(0) = 1: with the convention sgn(0) = 0 of many languages, for x_k = 0 the line σ ← sgn(x_k) σ would give σ = 0 and the division by σ on the next line could not be done (the counterexample "x_k = 0: sgn(0) = 1"). The reflector is not formed as a matrix: it is applied to a vector y by y ← y − ν u, with ν = uᵀy / β.',
-  },
-  iesiri: ['x', 'β'],
+  notiuni: ['ortogonala', 'reflector'],
+
+  legaturi: [],
+
+  vederi: [matriceReflector('x', 'β', 'k')],
+
   numpy: [
     '# U_k x are pe pozitia k norma lui x(k:m), cu semnul opus lui x_k',
     'print("np.linalg.norm(x[k - 1:]) =", np.linalg.norm(x[k - 1:]))',
     dif('abs({x}[k - 1])', 'np.linalg.norm(x[k - 1:])'),
-  ],
-  sursa: `m ← lungime(x)
-β ← 0    % nu este pe slide
-dacă k < m atunci
-    σ ← ‖x(k:m)‖
-    dacă σ ≠ 0 atunci
-        σ ← sgn(x_k) σ
-        x_i ← u_i = x_i / σ, i = k : m
-        β ← u_k = 1 + x_k
-        x_k ← -σ`,
-  intrari: [
-    { nume: 'x', tip: 'vector', exemplu: [2, -1, 2], descriere: { ro: 'lungime m', en: 'length m' } },
-    { nume: 'k', tip: 'scalar', exemplu: 1, descriere: { ro: 'indicele reflectorului, un întreg între 1 și m', en: 'the index of the reflector, an integer between 1 and m' }, natura: 'indice', cu: 'x' },
-  ],
-  vederi: 'reflector',
-  geometrie: 'reflector',
-  contraexemple: [
-    {
-      titlu: { ro: 'x_k = 0: sgn(0) = 1', en: 'x_k = 0: sgn(0) = 1' },
-      explicatie: {
-        ro: 'Cu sgn(0) = 1, cum o definește cartea cursului, σ = 5, u = (1, 0.6, 0.8), β = 1 și U₁x = (−5, 0, 0). Cu un sgn(0) = 0, σ ar deveni 0 și împărțirea la σ nu s-ar putea face.',
-        en: 'With sgn(0) = 1, as the book of the course defines it, σ = 5, u = (1, 0.6, 0.8), β = 1 and U₁x = (−5, 0, 0). With sgn(0) = 0, σ would become 0 and the division by σ could not be done.',
-      },
-      valori: { x: [0, 3, 4], k: 1 },
-      final: 'gata',
-    },
-    {
-      titlu: { ro: 'nimic de anulat: β = 0', en: 'nothing to annihilate: β = 0' },
-      explicatie: {
-        ro: 'x(2:3) = 0, deci reflectorul nu are ce anula: este matricea unitate, semnalată prin β = 0 (convenția cărții cursului), iar x rămâne neschimbat.',
-        en: 'x(2:3) = 0, so the reflector has nothing to annihilate: it is the identity matrix, signalled by β = 0 (the convention of the book of the course), and x stays unchanged.',
-      },
-      valori: { x: [2, 0, 0], k: 2 },
-      final: 'gata',
-    },
   ],
   verifica: (d) => {
     // u are zerouri pana la k, beta pe pozitia k si partea esentiala, pastrata in x, sub ea
@@ -105,7 +192,8 @@ dacă k < m atunci
   teste: {
     forme: [{ x: [3, 1] }, { x: [5, 1] }, { x: [2, 1] }],
     cost: { intrari: (n, r) => ({ x: gen.vector(n, r), k: 1 }), ordin: 1 },
+    stricat: ['x_k ← -σ', 'x_k ← σ'],
   },
 }
 
-export default alg
+export default fisa

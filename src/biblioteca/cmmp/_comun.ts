@@ -1,5 +1,8 @@
 // Ce impart inregistrarile capitolului: costul triangularizarii ortogonale, pseudocodul si etapele QR.
+import type { Sursa } from '../../surse'
 import type { Etapa, Marimi } from '../tipuri'
+
+export const EXEMPLU_QR: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Triangularizare ortogonala - exemplu 1' }
 
 // 2(mn² − n³/3) pentru m ≥ n; cu rolurile schimbate cand matricea e lata
 export const triangularizare = (x: Marimi) => {
