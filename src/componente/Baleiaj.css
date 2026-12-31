@@ -1,0 +1,125 @@
+/* parametrul mutat pe un interval: un semn pentru fiecare valoare încercată, cursorul valorii de acum sub ele */
+.baleiaj {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  font-size: 0.82rem;
+}
+
+.baleiaj h3 {
+  margin: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--titlu);
+}
+
+.baleiaj p,
+.baleiaj ul {
+  margin: 0;
+}
+
+.baleiaj .interval {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.baleiaj .interval input {
+  width: 4.5rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid var(--contur-control);
+  border-radius: 0.25rem;
+  background: var(--panou);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 0.8rem;
+}
+
+/* centrul butonului unui cursor merge de la 8px la 8px de margini, iar un semn are cam 3px */
+.baleiaj > svg {
+  display: block;
+  width: calc(100% - 13px);
+  height: 2rem;
+  margin: 0 6.5px;
+  border-bottom: 1px solid var(--contur-control);
+  cursor: pointer;
+}
+
+.baleiaj input[type='range'] {
+  width: 100%;
+  margin: 0;
+  accent-color: var(--titlu);
+}
+
+/* înălțimea semnului (din componentă) spune felul și fără culoare */
+.baleiaj .semn {
+  shape-rendering: crispEdges;
+}
+
+.baleiaj .semn.merge {
+  fill: var(--c-gata);
+}
+
+.baleiaj .semn.altRezultat {
+  fill: var(--c-scris);
+}
+
+.baleiaj .semn.seOpreste {
+  fill: var(--c-pivot);
+}
+
+.baleiaj .lovire {
+  fill: transparent;
+}
+
+.baleiaj .lovire:hover {
+  fill: var(--text);
+  fill-opacity: 0.25;
+}
+
+.baleiaj .capete {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--text-sters);
+}
+
+/* două rânduri, ca panoul să nu se miște când textul valorii arătate este mai lung */
+.baleiaj .acum {
+  min-height: 2.9em;
+  font-variant-numeric: tabular-nums;
+}
+
+.baleiaj .rezultat {
+  font-weight: 600;
+}
+
+.legenda-baleiaj {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0;
+  list-style: none;
+  color: var(--text-sters);
+}
+
+.legenda-baleiaj li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.legenda-baleiaj .mostra {
+  flex: none;
+  width: 0.6rem;
+  height: 1rem;
+  border-bottom: 1px solid var(--contur-control);
+}
+
+/* contrastul ridicat al sistemului: înălțimea rămâne, culoarea este una */
+@media (forced-colors: active) {
+  .baleiaj .semn {
+    fill: CanvasText;
+  }
+}
