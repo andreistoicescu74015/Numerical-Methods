@@ -43,17 +43,21 @@ export function BaleiajPanou(p: Props) {
 // deci o bucată ține cel puțin cât ea.
 const BUCATA = 12
 // Semnul fiecărui fel, ca bucăți [de unde, cât] din înălțime, de sus în jos: se deosebesc și fără culoare.
-const SEMNE: Record<FelPunct, [number, number][]> = {
+export const SEMNE: Record<FelPunct, [number, number][]> = {
   merge: [[0, 100]],
   oSolutie: [[0, 45], [55, 45]],
-  eroareMare: [[30, 70]],
-  altRezultat: [[55, 45]],
+  faraEroare: [[0, 15], [30, 70]],
+  neverificat: [[15, 85]],
+  eroareMare: [[40, 60]],
+  altRezultat: [[60, 40]],
   singulara: [[0, 25], [75, 25]],
   seOpreste: [[80, 20]],
   limita: [[0, 20]],
   nuPorneste: [],
 }
 const FELURI = Object.keys(SEMNE) as FelPunct[]
+// felurile de reușită, fiecare cu propoziția lui
+const REUSITE = { merge: 'undeMerge', oSolutie: 'undeSolutie', faraEroare: 'undeFaraEroare', neverificat: 'undeNeverificat' } as const
 
 // un semn de lățime `lat`, la locul `x`
 const Semn = ({ fel, x, lat }: { fel: FelPunct; x: number; lat: number }) => (
@@ -98,33 +102,25 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
   // punctele unei alte probleme nu se arată pe axa acesteia
   const puncte = facut.cheie === cheie ? facut.puncte : []
   const gata = valori.length > 0 && puncte.length === valori.length
-  // unde se întâmplă un fel: "α de la -1 la -0.5; egal cu 1"; prea multe intervale se rezumă la câte valori cuprind
-  const scrise = (fel: FelPunct): string => {
+  const cate = (fel: FelPunct) => puncte.filter((p) => felPunct(p) === fel).length
+  // unde se întâmplă un fel, "α de la -1 la -0.5; egal cu 1"; null când intervalele sunt prea multe
+  const scrise = (fel: FelPunct): string | null => {
     const lista = intervale(puncte, fel)
-    if (lista.length > INTERVALE_SCRISE) return text('catValori', puncte.filter((p) => felPunct(p) === fel).length)
-    return `${nume} ${lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')}`
+    return lista.length > INTERVALE_SCRISE ? null : `${nume} ${lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')}`
   }
-  const reusite = puncte.filter((p) => felPunct(p) === 'merge').length
-  const oSolutie = puncte.some((p) => felPunct(p) === 'oSolutie')
-  const undeMerge = !gata
-    ? text('progres', puncte.length, valori.length)
-    : reusite === 0
-      ? oSolutie
-        ? ''
-        : text('nicaieri', nume)
-      : reusite === puncte.length
-        ? text('pesteTot', nume)
-        : intervale(puncte).length > INTERVALE_SCRISE
-          ? text('catMerge', nume, reusite, puncte.length)
-          : text('undeMerge', scrise('merge'))
-  const rezultat = [undeMerge, gata && oSolutie ? text('undeSolutie', scrise('oSolutie')) : ''].filter(Boolean).join(' ')
+  const unde = (fel: FelPunct) => (cate(fel) === puncte.length ? text('toateValorile', nume) : (scrise(fel) ?? text('dinValori', nume, cate(fel), puncte.length)))
+  const reusite = (Object.keys(REUSITE) as (keyof typeof REUSITE)[]).filter(cate)
+  const rezultat = !gata ? text('progres', puncte.length, valori.length) : reusite.length ? reusite.map((f) => text(REUSITE[f], unde(f))).join(' ') : text('nicaieri', nume)
 
   const descrie = (valoare: number): string => {
     const aici = `${nume} = ${valoare}`
     const p = puncte.find((x) => x.valoare === valoare)
     if (!p) return aici
     const fel = felPunct(p)
-    if (fel === 'merge') return text(p.iteratii ? 'lucreazaIteratii' : 'lucreaza', aici, p.flopi, p.iteratii) + (p.eroare === undefined ? '' : ` ${text('cuEroare', fmtValoare(p.eroare))}`)
+    if (fel === 'merge' || fel === 'faraEroare' || fel === 'neverificat') {
+      const capat = text(p.iteratii ? 'lucreazaIteratii' : 'lucreaza', aici, p.flopi, p.iteratii)
+      return fel === 'neverificat' ? capat : `${capat} ${fel === 'merge' ? text('cuEroare', fmtValoare(p.eroare!)) : text('faraEroare')}`
+    }
     if (fel === 'oSolutie') return text('oSolutie', aici, p.iteratii)
     if (fel === 'eroareMare') return text('eroareMare', aici, fmtValoare(p.eroare!))
     if (fel === 'limita') return text(p.iteratii ? 'limitaIteratii' : 'limita', aici, PASI_MAXIM, p.iteratii)
@@ -133,9 +129,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
   }
   // locul valorii de acum; o valoare scrisă de mână poate cădea între două încercate
   const loc = valori.reduce((ales, v, k) => (Math.abs(v - acum) < Math.abs(valori[ales] - acum) ? k : ales), 0)
-  const feluri = FELURI.filter((f) => puncte.some((p) => felPunct(p) === f))
-  // ce înseamnă "merge" ține de ce s-a putut verifica
-  const cuvinte = (f: FelPunct) => (f !== 'merge' ? f : !alg ? 'capat' : puncte.some((p) => p.eroare !== undefined) ? 'merge' : 'mergeReziduu')
+  const feluri = FELURI.filter(cate)
 
   return (
     <section className="baleiaj" aria-label={text('titlu', nume)}>
@@ -168,14 +162,15 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
                       <Semn fel={f} x={0} lat={10} />
                     </svg>
                     <span>
-                      {LEGENDA_BALEIAJ[cuvinte(f)][limba]}
-                      {f !== 'merge' && ` (${scrise(f)})`}
+                      {LEGENDA_BALEIAJ[f][limba]}
+                      {!(f in REUSITE) && ` (${scrise(f) ?? text('catValori', cate(f))})`}
                     </span>
                   </li>
                 ))}
               </ul>
               <p className="ajutor incercate">
                 {text('incercate', valori.length, Number((valori[1] - valori[0]).toPrecision(6)))}
+                {puncte.some((p) => p.eroare !== undefined) && ` ${text('pragEroare')}`}
                 {alg?.fel === 'iterativ' && ` ${text('iterativ')}`}
               </p>
             </>

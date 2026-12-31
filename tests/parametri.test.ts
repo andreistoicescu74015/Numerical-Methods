@@ -98,26 +98,26 @@ describe('baleiajul pe A(α) = [1 α α; α 1 α; α α 1], α de la -1 la 1.2',
 
   it('CHOL merge exact unde A este pozitiv definită, -1/2 < α < 1', () => {
     const puncte = baleiajul('CHOL', [ALFA])
-    expect(intervale(puncte)).toEqual([[-0.48, 0.98]])
-    for (const p of puncte) expect(felPunct(p) === 'merge', `α = ${p.valoare}`).toBe(pozitivDefinita(p.valoare))
+    expect(intervale(puncte, 'faraEroare')).toEqual([[-0.48, 0.98]])
+    for (const p of puncte) expect(felPunct(p) === 'faraEroare', `α = ${p.valoare}`).toBe(pozitivDefinita(p.valoare))
     // la α = -1/2 cad primii doi pivoți, 1 și 3/4, și se oprește la al treilea, 0
     expect(la(puncte, -0.5)).toMatchObject({ final: 'stop', oprit: { variabila: 'k', valoare: 3 }, iteratii: 0, reziduu: null })
   })
 
   it('G merge peste tot în afară de -1 și 1, unde al doilea pivot, 1 - α², este 0', () => {
     const puncte = baleiajul('G', [ALFA])
-    expect(puncte.filter((p) => felPunct(p) !== 'merge').map((p) => [p.valoare, p.oprit]).sort()).toEqual([-1, 1].map((a) => [a, { variabila: 'k', valoare: 2 }]))
-    expect(intervale(puncte)).toEqual([[-0.98, 0.98], [1.02, 1.2]])
+    expect(puncte.filter((p) => felPunct(p) !== 'faraEroare').map((p) => [p.valoare, p.oprit]).sort()).toEqual([-1, 1].map((a) => [a, { variabila: 'k', valoare: 2 }]))
+    expect(intervale(puncte, 'faraEroare')).toEqual([[-0.98, 0.98], [1.02, 1.2]])
   })
 
   it('JACOBI și GS merg de la -0.46 la 0.46 și de la -0.48 la 0.94, în cel mult 200 de iterații', () => {
     const jacobi = baleiajul('JACOBI', ITERATIV)
-    expect(intervale(jacobi)).toEqual([[-0.46, 0.46]])
+    expect(intervale(jacobi, 'merge')).toEqual([[-0.46, 0.46]])
     expect(la(jacobi, 0.48)).toMatchObject({ final: 'stop', iteratii: 200 })
     expect(la(jacobi, 0.48).oprit).toBeUndefined()
     expect(la(jacobi, 0.46).iteratii).toBe(165)
     expect(la(jacobi, 0.46).reziduu).toBeLessThanOrEqual(1)
-    expect(intervale(baleiajul('GS', ITERATIV))).toEqual([[-0.48, 0.94]])
+    expect(intervale(baleiajul('GS', ITERATIV), 'merge')).toEqual([[-0.48, 0.94]])
   })
 
   it('cu destule iterații, JACOBI ajunge la |α| < 1/2, iar GS la -1/2 < α < 1: raza spectrală este sub 1 exact acolo', () => {
@@ -154,7 +154,7 @@ describe('ce este arătat ca reușită', () => {
     expect(la(puncte, 9)).toMatchObject({ final: 'gata', eroare: NaN })
     expect(la(puncte, 9).reziduu).toBeLessThanOrEqual(1)
     expect(intervale(puncte, 'singulara')).toEqual([[9, 9]])
-    expect(intervale(puncte)).toEqual([[8, 8.98], [9.02, 10]])
+    expect(intervale(puncte, 'merge')).toEqual([[8, 8.98], [9.02, 10]])
     // la fel cu numerele împărțite la 10, care nu se păstrează exact
     expect(intervale(pe('S_GPP', '0.1 0.2 0.3\n0.4 0.5 0.6\n0.7 0.8 α', '0.6 1.5 2.4', 0, 1), 'singulara')).toEqual([[0.9, 0.9]])
   })
@@ -166,6 +166,23 @@ describe('ce este arătat ca reușită', () => {
     expect(intervale(puncte, 'singulara')).toEqual([])
     // fără soluții nu ajunge la toleranță
     expect(felPunct(la(baleiajul('KACZMARZ', [matrice('1 2 3\n4 5 6\n7 8 α'), vector('b', '6 15 25'), ...intrari.slice(1)], { parametri: [{ nume: 'α', de: 8, la: 10, acum: 1 }] }), 9))).toBe('seOpreste')
+  })
+
+  it('nu este un x a cărui eroare nu se măsoară: UTRIS cu reziduul sub prag și cu x_1 greșit pe jumătate', () => {
+    // x_2 = 1/3, iar x_1 = b_1 - 10¹⁶/3 iese 1 în loc de 2/3
+    const alg = algoritm('UTRIS')!
+    const definitii: Definitie[] = [{ nume: 'U', tip: 'matrice', text: '1 α\n0 3' }, vector('b', '3333333333333334 1')]
+    const puncte = [...baleiaj({ alg, sursa: alg.sursa, definitii, parametri: [{ nume: 'α', de: 0, la: 2e16, acum: 1 }], dupa: 'α', cifre: 0 })]
+    expect(la(puncte, 1e16).reziduu).toBeLessThanOrEqual(1)
+    expect(la(puncte, 1e16).eroare).toBeUndefined()
+    expect(new Set(puncte.map(felPunct))).toEqual(new Set(['faraEroare']))
+    expect(urma(parseaza(alg.sursa), { U: [[1, 1e16], [0, 3]], b: [3333333333333334, 1] }).stare.x.d[0]).toBe(1)
+  })
+
+  it('o matrice fără valoare proprie dominantă nu are eroare, chiar dacă vecinele ei au', () => {
+    const intrari = [vector('y', '1 1'), scalar('tol', '1e-6'), scalar('maxiter', '200')]
+    const puncte = baleiajul('MP', [matrice('0 1\n1 α'), ...intrari], { parametri: [{ nume: 'α', de: -1, la: 1, acum: 1 }] })
+    expect([felPunct(la(puncte, 0)), felPunct(la(puncte, 1))]).toEqual(['faraEroare', 'merge'])
   })
 
   it('nu este un x cu eroarea mare, deși reziduul este sub prag', () => {
@@ -190,7 +207,7 @@ describe('ce este arătat ca reușită', () => {
 
   it('JACOBI cu un termen liber potrivit merge și unde nu converge în general', () => {
     const puncte = baleiajul('JACOBI', [ALFA, vector('b', '1 0 -1'), ...ITERATIV.slice(2)])
-    expect(intervale(puncte)).toEqual([[-0.92, -0.52], [-0.48, 0.92]])
+    expect(intervale(puncte, 'merge')).toEqual([[-0.92, -0.52], [-0.48, 0.92]])
     // la -1/2 ajunge la o soluție, dar nu este singura
     expect(intervale(puncte, 'singulara')).toEqual([[-0.5, -0.5]])
   })
@@ -210,9 +227,9 @@ describe('un punct al baleiajului', () => {
     expect(oprite(-2)).toEqual([-0.5])
   })
 
-  it('un pseudocod propriu nu are ce să verifice: merge când ajunge la capăt', () => {
+  it('un pseudocod propriu nu are ce să verifice: se spune doar că ajunge la capăt', () => {
     const puncte = baleiajul('G', [scalar('a', 'α')], { alg: null, sursa: 'x ← 1 / a' })
-    expect(puncte.filter((p) => felPunct(p) !== 'merge').map((p) => p.valoare)).toEqual([0])
+    expect(puncte.filter((p) => felPunct(p) !== 'neverificat').map((p) => p.valoare)).toEqual([0])
     expect(la(puncte, 0.5).reziduu).toBeNull()
   })
 

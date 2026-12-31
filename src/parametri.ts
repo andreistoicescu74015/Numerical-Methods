@@ -187,11 +187,14 @@ export function* baleiaj(b: Baleiaj): Generator<PunctBaleiaj> {
   }
 }
 
-// Cum s-a încheiat o rulare. 'merge': ajunge la capăt, reziduurile sunt sub prag, iar eroarea, când se poate măsura,
-// este sub EROARE_MARE. 'oSolutie': la fel, dar pe un sistem cu o infinitate de soluții, din care algoritmul dă una.
-export type FelPunct = 'merge' | 'oSolutie' | 'eroareMare' | 'singulara' | 'altRezultat' | 'seOpreste' | 'limita' | 'nuPorneste'
+// Cum s-a încheiat o rulare. 'merge': ajunge la capăt, reziduurile sunt sub prag, iar eroarea este sub EROARE_MARE.
+// 'oSolutie': la fel, dar pe un sistem cu o infinitate de soluții, din care algoritmul dă una. 'faraEroare':
+// reziduurile sunt sub prag, dar eroarea nu se măsoară, deci nu se spune că merge. 'neverificat': ajunge la capăt, iar
+// un pseudocod propriu nu are ce verifica.
+export type FelPunct = 'merge' | 'oSolutie' | 'faraEroare' | 'neverificat' | 'eroareMare' | 'singulara' | 'altRezultat' | 'seOpreste' | 'limita' | 'nuPorneste'
 
-// de la o zecime, nici prima cifră a rezultatului nu mai este sigură
+// De la o zecime, nici prima cifră a rezultatului nu mai este sigură. Pragul este o alegere a aplicației, nu vine din
+// curs, iar banda o spune.
 export const EROARE_MARE = 0.1
 
 export function felPunct({ final, reziduu, eroare, oSolutie }: PunctBaleiaj): FelPunct {
@@ -200,11 +203,12 @@ export function felPunct({ final, reziduu, eroare, oSolutie }: PunctBaleiaj): Fe
   const subPrag = reziduu === null || reziduu <= 1
   if (Number.isNaN(eroare)) return oSolutie && subPrag ? 'oSolutie' : 'singulara'
   if (!subPrag) return 'altRezultat'
-  return eroare !== undefined && eroare >= EROARE_MARE ? 'eroareMare' : 'merge'
+  if (eroare === undefined) return reziduu === null ? 'neverificat' : 'faraEroare'
+  return eroare >= EROARE_MARE ? 'eroareMare' : 'merge'
 }
 
 // Intervalele de valori vecine pentru care rularea s-a încheiat la fel, cu capetele lor, în ordine.
-export function intervale(puncte: PunctBaleiaj[], fel: FelPunct = 'merge'): [number, number][] {
+export function intervale(puncte: PunctBaleiaj[], fel: FelPunct): [number, number][] {
   const rez: [number, number][] = []
   let dinainte = -2
   for (const p of [...puncte].sort((a, b) => a.k - b.k)) {

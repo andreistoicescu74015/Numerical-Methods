@@ -4,11 +4,11 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { BaleiajPanou } from '../src/componente/Baleiaj'
+import { BaleiajPanou, SEMNE } from '../src/componente/Baleiaj'
 import type { Definitie } from '../src/intrari'
 import type { Parametru } from '../src/parametri'
 import { Preferinte } from '../src/preferinte'
-import { BALEIAJ } from '../src/texte/parametri'
+import { BALEIAJ, LEGENDA_BALEIAJ } from '../src/texte/parametri'
 
 const onValoare = vi.fn()
 const onInterval = vi.fn()
@@ -59,11 +59,12 @@ describe('banda unui parametru', () => {
     expect(semne(gazda)).toHaveLength(111)
     const oprite = semne(gazda).filter((s) => s.classList.contains('seOpreste'))
     expect(oprite.map((s) => [...s.querySelectorAll('rect')].map((x) => [x.getAttribute('x'), x.getAttribute('y'), x.getAttribute('height')]))).toEqual([[['0', '80', '20']], [['100', '80', '20']]])
-    expect(text(gazda, 'rezultat')).toBe('Merge pentru α de la -0.98 la 0.98; de la 1.02 la 1.2.')
+    expect(text(gazda, 'rezultat')).toBe('Ajunge la capăt cu reziduurile sub prag pentru α de la -0.98 la 0.98; de la 1.02 la 1.2; eroarea nu se măsoară aici.')
     expect(gazda.querySelector('.baleiaj > svg')?.getAttribute('aria-label')).toBe(text(gazda, 'rezultat'))
     expect(text(gazda, 'acum')).toBe('α = 1: algoritmul se oprește la k = 2.')
     // legenda are doar felurile care apar, cu valorile lor
-    expect(legenda(gazda)).toEqual(['merge: ajunge la capăt, cu reziduurile sub prag', 'algoritmul se oprește înainte de sfârșit (α egal cu -1; egal cu 1)'])
+    expect(legenda(gazda)).toEqual(['ajunge la capăt, cu reziduurile sub prag; eroarea nu se măsoară aici', 'algoritmul se oprește înainte de sfârșit (α egal cu -1; egal cu 1)'])
+    expect(text(gazda, 'incercate')).not.toContain('10%')
     expect(text(gazda, 'incercate')).toMatch(/^S-au încercat 111 valori, din 0\.02 în 0\.02;/)
   })
 
@@ -77,9 +78,10 @@ describe('banda unui parametru', () => {
     expect(legenda(gazda)).toEqual(['merge: ajunge la capăt, cu reziduurile sub prag și cu eroarea sub 10%', 'ajunge la capăt, dar A este singulară: nu există o soluție unică (α egal cu 9)'])
     await deseneaza([alfa(8, { de: 8, la: 10 })], '1 2 3\n4 5 6\n7 8 α', [b])
     expect(text(gazda, 'acum')).toMatch(/^α = 8: ajunge la capăt, cu 28 de flopi\. Eroarea este \S+\.$/)
-    // semnele: niciunul nu este la fel cu altul
-    const forme = [...gazda.querySelectorAll('.legenda-baleiaj .semn')].map((s) => [...s.querySelectorAll('rect')].map((x) => `${x.getAttribute('y')}+${x.getAttribute('height')}`).join())
-    expect(forme).toEqual(['0+100', '0+25,75+25'])
+    // pragul de 10% este al aplicației, și se spune doar unde se măsoară o eroare
+    expect(text(gazda, 'incercate')).toContain('Pragul de 10% pentru eroare este o alegere a aplicației.')
+    // niciun semn nu este la fel cu altul
+    expect(new Set(Object.values(SEMNE).map((s) => JSON.stringify(s))).size).toBe(Object.keys(LEGENDA_BALEIAJ).length)
     await deseneaza([alfa(79999999, { de: 79999998, la: 80000000 })], '80000001 80000000\n80000000 α', [{ ...b, text: '160000001 159999999' }])
     await terminat()
     expect(text(gazda, 'acum')).toBe('α = 79999999: ajunge la capăt cu reziduurile sub prag, dar eroarea este 1.')
@@ -93,7 +95,7 @@ describe('banda unui parametru', () => {
     await terminat()
     expect(text(gazda, 'rezultat')).toBe('Ajunge la una dintre infinitatea de soluții pentru α egal cu 4.')
     expect(text(gazda, 'acum')).toMatch(/^α = 4: A este singulară, iar metoda ajunge după \d+ iterați[ei] la una dintre infinitatea de soluții\.$/)
-    expect(legenda(gazda)[0]).toBe('A este singulară, iar algoritmul ajunge la una dintre infinitatea de soluții (α egal cu 4)')
+    expect(legenda(gazda)[0]).toBe('A este singulară, iar algoritmul ajunge la una dintre infinitatea de soluții')
   })
 
   it('la o metodă iterativă, textul și legenda spun același lucru despre "merge"', async () => {
@@ -122,7 +124,7 @@ describe('banda unui parametru', () => {
     expect(onValoare).toHaveBeenLastCalledWith('α', 0)
     await deseneaza([alfa(0)])
     expect(semne(gazda)).toHaveLength(111)
-    expect(text(gazda, 'acum')).toMatch(/^α = 0: ajunge la capăt, cu \d+ flopi\.$/)
+    expect(text(gazda, 'acum')).toMatch(/^α = 0: ajunge la capăt, cu \d+ flopi\. Eroarea nu se măsoară aici\.$/)
     // o valoare scrisă de mână, între două încercate: cursorul stă la cea mai apropiată
     await deseneaza([alfa(0.333)])
     expect([cursor.value, text(gazda, 'acum')]).toEqual(['67', 'α = 0.333'])
@@ -161,7 +163,7 @@ describe('banda unui parametru', () => {
     await deseneaza([alfa(1)], 'α 1\n1 1')
     expect([semne(gazda).length, text(gazda, 'rezultat')]).toEqual([0, 'Se încearcă: 0 din 111 valori.'])
     await toate()
-    expect(text(gazda, 'rezultat')).toBe('Merge pentru α de la -1 la -0.02; de la 0.02 la 1.2.')
+    expect(text(gazda, 'rezultat')).toBe('Ajunge la capăt cu reziduurile sub prag pentru α de la -1 la -0.02; de la 0.02 la 1.2; eroarea nu se măsoară aici.')
   })
 
   it('spune ce a citit ca parametru și ce nu se poate citi', async () => {
@@ -180,8 +182,11 @@ describe('banda unui parametru', () => {
     await deseneaza([alfa(1), { nume: 'β', de: 0, la: 1, acum: 0.5 }], 'α 1\n1 β')
     await terminat()
     const benzi = [...gazda.querySelectorAll('.baleiaj')]
-    expect(benzi.map((b) => b.getAttribute('aria-label'))).toEqual(['For which values of α the algorithm works', 'For which values of β the algorithm works'])
-    expect(benzi.map((b) => text(b, 'rezultat'))).toEqual(['It works for α from -1 to -0.02; from 0.02 to 1.2.', 'It works for all the values of β that were tried.'])
+    expect(benzi.map((b) => b.getAttribute('aria-label'))).toEqual(['How the algorithm ends as α changes', 'How the algorithm ends as β changes'])
+    expect(benzi.map((b) => text(b, 'rezultat'))).toEqual([
+      'It runs to the end with the residuals below the threshold for α from -1 to -0.02; from 0.02 to 1.2; the error is not measured here.',
+      'It runs to the end with the residuals below the threshold for all the values of β that were tried; the error is not measured here.',
+    ])
   })
 })
 
