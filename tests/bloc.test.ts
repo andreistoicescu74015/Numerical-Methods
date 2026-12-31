@@ -196,8 +196,9 @@ describe('cardurile pe exemplele din curs', () => {
     const [schimb, eliminare] = alLui('S_GPP').carduri[9].randuri
     expect([curat(schimb.tex), schimb.schimb]).toEqual(['b_1 ↔ b_2: 4 ↔ 5', { nume: 'b', pe: 'linii', unu: 1, doi: 2 }])
     expect(curat(eliminare.tex)).toBe('b(2:3) ← b(2:3) - b_1 μ(2:3, 1) = [4; 4] - 5 · [0.5; 0.5] = [1.5; 1.5]')
-    const coloane = ruleaza('pentru k = 1 : 1\n    pentru i = 1 : m\n        a_ik ↔ a_{i,k+1}', { A: [[1, 2], [3, 4]] }).carduri[1].randuri[0]
-    expect([curat(coloane.tex), coloane.schimb!.pe]).toEqual(['a(1:2, 1) ↔ a(1:2, 2): [1; 3] ↔ [2; 4]', 'coloane'])
+    const coloane = (cu: string) => ruleaza(`pentru k = 1 : 1\n    pentru i = 1 : m\n        a_ik ↔ a_{i,${cu}}`, { A: [[1, 2], [3, 4]] }).carduri[1].randuri
+    expect(coloane('k+1').map((r) => [curat(r.tex), r.schimb!.pe])).toEqual([['a(1:2, 1) ↔ a(1:2, 2): [1; 3] ↔ [2; 4]', 'coloane']])
+    expect(coloane('k').map((r) => r.schimb)).toEqual([{ nume: 'A', pe: 'coloane', unu: 1, doi: 1, de: 1, la: 2 }])
   })
 
   it('un tact care nu calculează spune ce a făcut', () => {

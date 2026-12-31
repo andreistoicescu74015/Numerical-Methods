@@ -591,7 +591,8 @@ const bmatrix = (linii: string[][]): string => `\\begin{bmatrix} ${linii.map((l)
 function randSchimb(s: Schimba, pasi: Pas[]): RandCard | null {
   const perechi = pasi.map((p) => p.scrieri)
   const [[a, b]] = perechi
-  const pe = a.j === b.j ? 'linii' : 'coloane'
+  // un element schimbat cu el însuși nu spune singur dacă bucla merge pe o linie sau pe o coloană
+  const pe = a.j === b.j && perechi.every(([x]) => x.i === a.i) ? 'linii' : 'coloane'
   // indicele care se schimbă și cel de-a lungul căruia merge bucla
   const [mutat, curent] = pe === 'linii' ? (['i', 'j'] as const) : (['j', 'i'] as const)
   if (a.nume !== b.nume || perechi.some(([x, y]) => x[mutat] !== a[mutat] || y[mutat] !== b[mutat] || x[curent] !== y[curent])) return null
