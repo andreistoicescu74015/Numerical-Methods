@@ -1,0 +1,17 @@
+/* indicii si exponentii textelor; inaltimea zero a randului lor nu departeaza randurile textului */
+sub,
+sup {
+  font-size: 0.72em;
+  line-height: 0;
+}
+
+/* un indice al unui indice ramane citet */
+:is(sub, sup) :is(sub, sup) {
+  font-size: 0.85em;
+}
+
+/* o matrice scrisa pe un rand trece intreaga pe randul urmator; se rupe doar cand nu incape nici singura */
+.matrice-rand {
+  display: inline-block;
+  max-width: 100%;
+}
