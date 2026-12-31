@@ -8,6 +8,7 @@ import { parseaza } from '../src/motor/parser'
 import { verifica } from '../src/motor/verificare'
 import { matriceIteratie, proprietati, razaSpectrala } from '../src/natura'
 import { vederi } from '../src/vederi'
+import { generator } from './ajutor'
 
 const ruleaza = (id: string, valori: Valori) => {
   const alg = algoritm(id)!
@@ -164,10 +165,12 @@ describe('numerele din explicațiile exemplelor', () => {
   it('Kaczmarz: fără soluție reziduul rămâne 0.63; eroarea perpendiculară scade abia la al treilea pas', () => {
     const fara = treceri('KACZMARZ', exemplu('KACZMARZ', 'fara-solutie'))
     expect(fara.e.slice(1).every((v) => cifre(v, 2) === 0.63)).toBe(true)
+    expect(fara.x.slice(1).every((v) => v.every((t) => cifre(t, 12) === 1.5))).toBe(true)
     const { rez } = treceri('KACZMARZ', exemplu('KACZMARZ', 'pasi-pe-loc'))
     const erori = rez.pasi.flatMap((p, k) => (p.linie === 6 ? [Math.hypot(...stareLa(rez, k).x.d.map((v, i) => v - [1, 2, 3][i]))] : []))
     expect(erori.slice(0, 3).map((v) => cifre(v))).toEqual([1, 1, 0.816])
     expect(rez.scalari.k).toBe(46)
+    for (const cheie of ['linie-nula', 'b-nul']) expect(ruleaza('KACZMARZ', exemplu('KACZMARZ', cheie)).rez.final, cheie).toBe('eroare')
   })
 
   it('Kaczmarz pe două ecuații cu trei necunoscute: din 0, soluția de normă minimă; din altă pornire, altă soluție', () => {
@@ -184,5 +187,23 @@ describe('numerele din explicațiile exemplelor', () => {
       const { rez } = treceri('KACZMARZ', exemplu('GS', cheie))
       expect([rez.final, rez.scalari.k], cheie).toEqual(['gata', k])
     }
+  })
+
+  it('Kaczmarz între două drepte aproape paralele: 200 de treceri nu ajung, deși în calcul exact converge', () => {
+    const { rez, x } = treceri('KACZMARZ', { A: [[1, 1], [1, 1.1]], b: [3, 3.2], x: [0, 0], tol: 1e-6, maxiter: 200 })
+    expect(rez.final).toBe('stop')
+    // o trecere înmulțește distanța cu pătratul cosinusului unghiului dintre drepte
+    const d = distante(x, [1, 2])
+    for (let k = 2; k < d.length; k++) expect(d[k] / d[k - 1]).toBeCloseTo(2.1 ** 2 / (2 * 2.21), 9)
+  })
+
+  it('flopii unei treceri fără testul de oprire: ≈ 6n² la Kaczmarz, ≈ 2n² la Jacobi', () => {
+    const pe = (id: string, linii: number[]) => {
+      const { alg, rez } = ruleaza(id, { ...algoritm('KACZMARZ')!.teste.cost.intrari(24, generator(3)), maxiter: 1 })
+      expect(alg.id).toBe(id)
+      return rez.pasi.reduce((s, p, k) => s + (linii.includes(p.linie) ? p.flopi - (rez.pasi[k - 1]?.flopi ?? 0) : 0), 0) / 24 ** 2
+    }
+    expect(pe('KACZMARZ', [5, 6])).toBeCloseTo(6, 0)
+    expect(pe('JACOBI', [6])).toBeCloseTo(2, 0)
   })
 })

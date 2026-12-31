@@ -31,8 +31,8 @@ const fisa: Fisa = {
     {
       linii: [1, 3],
       text: {
-        ro: 'Linii adăugate: reziduul de pornire și bucla, cu același test de oprire ca la Jacobi.',
-        en: 'Added lines: the starting residual and the loop, with the same stopping test as for Jacobi.',
+        ro: 'Linii adăugate: reziduul de pornire și bucla. Ea se oprește când ‖Ax − b‖ / ‖b‖ este cel mult tol, iar după maxiter treceri, cu un mesaj.',
+        en: 'Added lines: the starting residual and the loop. It stops when ‖Ax − b‖ / ‖b‖ is at most tol and, after maxiter sweeps, with a message.',
       },
     },
     {
@@ -83,8 +83,8 @@ cât timp e > tol
       id: 'doua-drepte',
       titlu: { ro: 'două drepte la 45°', en: 'two lines at 45°' },
       explicatie: {
-        ro: 'Primul pas duce x din (0, 0) în (2, 1), pe dreapta 2x_1 + x_2 = 5, iar al doilea în (2.5, 2.5), pe dreapta x_1 + 3x_2 = 10. Cele două drepte se taie sub un unghi de 45° în soluția (1, 3), iar distanța până la ea se înjumătățește la fiecare trecere. Reziduul ajunge sub 10⁻³ după 9 treceri.',
-        en: 'The first step takes x from (0, 0) to (2, 1), on the line 2x_1 + x_2 = 5, and the second to (2.5, 2.5), on the line x_1 + 3x_2 = 10. The two lines meet at an angle of 45° in the solution (1, 3), and the distance to it is halved at every sweep. The residual gets below 10⁻³ after 9 sweeps.',
+        ro: 'Primul pas duce x din (0, 0) în (2, 1), pe dreapta 2x_1 + x_2 = 5, iar al doilea în (2.5, 2.5), pe dreapta x_1 + 3x_2 = 10. Cele două drepte se taie sub un unghi de 45° în soluția (1, 3), iar distanța până la ea se înjumătățește la fiecare trecere. Reziduul relativ ajunge sub 10⁻³ după 9 treceri.',
+        en: 'The first step takes x from (0, 0) to (2, 1), on the line 2x_1 + x_2 = 5, and the second to (2.5, 2.5), on the line x_1 + 3x_2 = 10. The two lines meet at an angle of 45° in the solution (1, 3), and the distance to it is halved at every sweep. The relative residual gets below 10⁻³ after 9 sweeps.',
       },
       valori: { A: [[2, 1], [1, 3]], b: [5, 10], x: [0, 0], tol: 1e-3, maxiter: 100 },
       final: 'gata',
@@ -110,11 +110,21 @@ cât timp e > tol
       final: 'eroare',
     },
     {
+      id: 'b-nul',
+      titlu: { ro: 'termen liber nul', en: 'zero right-hand side' },
+      explicatie: {
+        ro: 'Testul de oprire împarte la ‖b‖ = 0, deci algoritmul se oprește înaintea primei treceri. Pașii metodei nu au nevoie de ‖b‖, dar aici A este nesingulară, deci singura soluție este x = 0 și nu este nimic de calculat.',
+        en: 'The stopping test divides by ‖b‖ = 0, so the algorithm stops before the first sweep. The steps of the method do not need ‖b‖, but here A is nonsingular, so the only solution is x = 0 and there is nothing to compute.',
+      },
+      valori: { A: [[2, 1], [1, 3]], b: [0, 0], x: [1, 1], tol: 1e-3, maxiter: 100 },
+      final: 'eroare',
+    },
+    {
       id: 'pasi-pe-loc',
       titlu: { ro: 'pași care nu micșorează eroarea', en: 'steps that do not reduce the error' },
       explicatie: {
-        ro: 'Soluția este x* = (1, 2, 3), iar eroarea de pornire x − x* = (0, 0, 1) este perpendiculară pe primele două linii: primii doi pași nu schimbă x. Abia pasul pe linia a treia micșorează eroarea, de la 1 la √(2/3) ≈ 0.816, apoi metoda converge: reziduul ajunge sub 10⁻⁹ după 46 de treceri.',
-        en: 'The solution is x* = (1, 2, 3), and the starting error x − x* = (0, 0, 1) is perpendicular to the first two rows: the first two steps do not change x. Only the step on the third row reduces the error, from 1 to √(2/3) ≈ 0.816, then the method converges: the residual gets below 10⁻⁹ after 46 sweeps.',
+        ro: 'Soluția este x* = (1, 2, 3), iar eroarea de pornire x − x* = (0, 0, 1) este perpendiculară pe primele două linii: primii doi pași nu schimbă x. Abia pasul pe linia a treia micșorează eroarea, de la 1 la √(2/3) ≈ 0.816, apoi metoda converge: reziduul relativ ajunge sub 10⁻⁹ după 46 de treceri.',
+        en: 'The solution is x* = (1, 2, 3), and the starting error x − x* = (0, 0, 1) is perpendicular to the first two rows: the first two steps do not change x. Only the step on the third row reduces the error, from 1 to √(2/3) ≈ 0.816, then the method converges: the relative residual gets below 10⁻⁹ after 46 sweeps.',
       },
       valori: { A: [[1, 0, 0], [0, 1, 0], [1, 1, 1]], b: [1, 2, 6], x: [1, 2, 4], tol: 1e-9, maxiter: 200 },
       final: 'gata',
@@ -170,8 +180,8 @@ cât timp e > tol
         en: 'At equation i, x moves perpendicularly to its line (plane), not parallel to the axis of x_i.',
       },
       castig: {
-        ro: 'În calcul exact converge din orice pornire pentru orice sistem care are soluție și nu are linii nule: matricea nu trebuie să fie pătrată, cu diagonala nenulă sau dominantă. Când converg amândouă, poate fi însă mult mai lentă: pe sistemul de ordinul 10 al labirintului, unul dintre exemplele de la Gauss-Seidel, îi trebuie 99 de treceri în loc de 18, la aceeași toleranță.',
-        en: 'In exact arithmetic it converges from any start for every system that has a solution and no zero rows: the matrix need not be square, with a nonzero diagonal or dominant. When both converge, however, it can be much slower: on the system of order 10 of the maze, one of the examples of Gauss-Seidel, it needs 99 sweeps instead of 18, at the same tolerance.',
+        ro: 'În calcul exact converge din orice pornire pentru orice sistem care are soluție și nu are linii nule, spre soluția cea mai apropiată de pornire: matricea nu trebuie să fie pătrată, cu diagonala nenulă sau dominantă. Poate fi însă mult mai lentă: între două drepte aproape paralele x înaintează foarte puțin la o trecere, iar pe sistemul de ordinul 10 al labirintului, unul dintre exemplele de la Gauss-Seidel, îi trebuie 99 de treceri în loc de 18 ca reziduul relativ să ajungă sub 2 · 10⁻⁴.',
+        en: 'In exact arithmetic it converges from any start for every system that has a solution and no zero rows, to the solution nearest to the start: the matrix need not be square, with a nonzero diagonal or dominant. It can be much slower, however: between two nearly parallel lines x advances very little in a sweep, and on the system of order 10 of the maze, one of the examples of Gauss-Seidel, it needs 99 sweeps instead of 18 for the relative residual to get below 2 · 10⁻⁴.',
       },
     },
     {
@@ -182,8 +192,8 @@ cât timp e > tol
         en: 'A step changes the whole vector x, so that equation i holds, instead of solving it only for x_i.',
       },
       castig: {
-        ro: 'Converge și pe sisteme pe care Jacobi diverge: pentru A = [1 2; 3 1] și b = (3, 4) ajunge din x = 0 sub 10⁻⁶ în 18 treceri. O trecere costă însă ≈ 6mn flopi, pe o matrice pătrată de trei ori mai mult decât la Jacobi.',
-        en: 'It also converges on systems on which Jacobi diverges: for A = [1 2; 3 1] and b = (3, 4) it gets from x = 0 below 10⁻⁶ in 18 sweeps. A sweep costs ≈ 6mn flops though, on a square matrix three times as much as for Jacobi.',
+        ro: 'Converge și pe sisteme pe care Jacobi diverge: pentru A = [1 2; 3 1] și b = (3, 4), din x = 0, reziduul relativ ajunge sub 10⁻⁶ în 18 treceri. O trecere costă însă, fără testul de oprire, ≈ 6mn flopi, pe o matrice pătrată de trei ori mai mult decât la Jacobi.',
+        en: 'It also converges on systems on which Jacobi diverges: for A = [1 2; 3 1] and b = (3, 4), from x = 0, the relative residual gets below 10⁻⁶ in 18 sweeps. Without the stopping test, a sweep costs ≈ 6mn flops though, on a square matrix three times as much as for Jacobi.',
       },
     },
     {
@@ -191,8 +201,8 @@ cât timp e > tol
       fel: 'metoda',
       schimbare: DE_LA_APROXIMARE,
       castig: {
-        ro: 'Merge și când A nu este pătrată sau are coloane dependente, cât timp sistemul are soluție, iar un pas citește o singură linie a ei. O trecere costă ≈ 8mn flopi cu tot cu testul de oprire, deci pe o matrice pătrată metoda este mai ieftină doar când ajunge la tol în mai puțin de n/12 treceri.',
-        en: 'It also works when A is not square or has dependent columns, as long as the system has a solution, and a step reads a single row of it. A sweep costs ≈ 8mn flops together with the stopping test, so on a square matrix the method is cheaper only when it reaches tol in fewer than n/12 sweeps.',
+        ro: 'Merge și când A nu este pătrată sau are coloane dependente, cât timp sistemul are soluție și nicio linie a lui A nu este nulă, iar un pas citește o singură linie a lui A. O trecere costă ≈ 8mn flopi cu tot cu testul de oprire, deci pe o matrice pătrată fără zerouri metoda este mai ieftină doar când ajunge la tol în mai puțin de n/12 treceri.',
+        en: 'It also works when A is not square or has dependent columns, as long as the system has a solution and no row of A is zero, and a step reads a single row of A. A sweep costs ≈ 8mn flops together with the stopping test, so on a square matrix without zeros the method is cheaper only when it reaches tol in fewer than n/12 sweeps.',
       },
     },
   ],
