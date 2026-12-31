@@ -73,29 +73,36 @@ the one from the image.
 - Inputs have a name, a type (matrix, vector or scalar) and values, one row per line or with `;`
   between rows; a matrix pasted as `[1 2; 3 4]` (MATLAB) or `[[1, 2], [3, 4]]` (NumPy) is read too. `m` and
   `n` are the sizes of the first matrix; with no matrix, `n` is the length of the first vector.
-  A decimal comma (`0,5`) is accepted when the numbers are separated by spaces.
+  A comma between two digits is a decimal comma when the row has spaces (`0,5 1,5`) or nothing else in it
+  (`0,5`); otherwise it separates the numbers (`1,2,3`, and between brackets also `[1,2; 3,4]`).
 - Each input of a library algorithm has a nature, written next to it (upper triangular,
   symmetric positive definite, a right-hand side for which the system has a solution). "random"
-  keeps the sizes, generates small integers with that nature and runs at once: a triangular
+  keeps the sizes, generates a value with that nature and runs at once: a triangular
   matrix with a nonzero diagonal, A = LLᵀ with an integer L for Cholesky, a strictly diagonally
   dominant matrix for Jacobi and Gauss-Seidel so that they converge, b = Ax for Kaczmarz, a
-  tolerance from a short list. A value typed by hand that lacks the nature gets a warning under
-  its field saying what is wrong; a value too close to the limit of the nature for double precision to
-  tell (a matrix that is singular or very close to a singular one) gets a warning that says so. "initial example" restores the
+  tolerance from a short list. The entries are small integers, except for an orthogonal matrix, which has
+  short decimals, and for one with a dominant eigenvalue, whose integers can reach a few hundreds.
+- A value typed by hand gets one of three answers about its nature. When it lacks the nature, a warning
+  under its field says what is wrong. When it is so close to the limit of the nature that rounding could
+  change the answer (0.8 on the diagonal beside 0.7 and 0.1, a matrix singular or very close to a singular
+  one), the warning says that instead. A matrix of integers is judged without rounding, so it always gets a
+  yes or a no, and a certain yes holds for every nature that this one implies. "initial example" restores the
   inputs the algorithm starts with.
 - Under each matrix, "type" picks the kind of matrix that "random" generates, with the
   definitions of the course: general, symmetric, symmetric positive definite or semidefinite, diagonal,
   lower or upper triangular, unit triangular, lower or upper bidiagonal, tridiagonal, banded, upper or
-  lower Hessenberg (tridiagonal and Hessenberg with a dominant diagonal, so that elimination without
-  pivoting runs), strictly diagonally dominant, orthogonal, permutation, identity plus rank 1,
-  nonsingular, with nonsingular leading submatrices, with a dominant eigenvalue, or singular as a
-  counterexample. The default
-  is the nature the algorithm asks for; another type is allowed and gets its warning. The buttons
+  lower Hessenberg, strictly diagonally dominant by rows, orthogonal, permutation, identity plus rank 1,
+  nonsingular, with nonsingular leading submatrices of order below n, with a dominant eigenvalue, or
+  singular. Every type but the general one is square here, although the course defines the diagonal, the
+  triangular and the banded matrices for m rows and n columns. "random" gives only a part of a type where
+  the algorithms need it: a nonzero diagonal for the diagonal, triangular and bidiagonal ones, nonsingular
+  leading submatrices for the tridiagonal and Hessenberg ones, so that elimination without pivoting runs.
+  The default is the nature the algorithm asks for; another type is allowed and gets its warning. The buttons
   next to it change the number of rows and columns (one "order" when the matrix has to be
   square), and the vectors tied to the matrix follow. A line under the matrix says which of these
   properties the typed matrix has, its rank, the leading submatrix where elimination would meet a
-  zero pivot, the step where Cholesky would stop and, for Jacobi and Gauss-Seidel, the spectral
-  radius of the iteration matrix.
+  zero pivot and the step where Cholesky would stop, both in exact arithmetic, and, for Jacobi and
+  Gauss-Seidel, the spectral radius of the iteration matrix.
 - "Counterexamples and edge cases", under the inputs, loads inputs that break a hypothesis of
   the algorithm or reach an edge case and runs them: a zero diagonal entry for LTRIS, UTRIS and
   UTRISb, a zero pivot for G, S_G and LU, the matrix that stops G for GPP, a singular matrix for
