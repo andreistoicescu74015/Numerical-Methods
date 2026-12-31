@@ -14,6 +14,7 @@ const ALGORITMUL_UTRIS: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea s
 const INVERSA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Calculul inversei unei matrice' }
 const REZIDUUL: Sursa = { doc: 'carte', loc: 'secțiunea 2.7' }
 const COST: Sursa = { doc: 'carte', loc: 'Algoritmul 2.9' }
+const P_SISTEME: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare multiple utilizand LU' }
 const EXEMPLU_G: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' }
 
 const fisa: Fisa = {
@@ -28,11 +29,11 @@ const fisa: Fisa = {
   rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană cu pivotare parțială', en: 'x from Ax = b, by Gaussian elimination with partial pivoting' },
   descriere: {
     ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar termenul liber transformat, peste b. A⁻¹ nu se calculează: inversa obținută tot din GPP, urmată de produsul A⁻¹b, ar costa ≈ 2n³ flopi, de 2.5 ori mai mult la n = 10 și de aproape trei ori când n este mare.',
-    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b. A⁻¹ is not computed: the inverse, also obtained from GPP, followed by the product A⁻¹b would cost ≈ 2n³ flops, 2.5 times as much at n = 10 and almost three times when n is large.',
+    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b. A⁻¹ is not computed: the inverse, also obtained from GPP, followed by the product A⁻¹b, would cost ≈ 2n³ flops, 2.5 times as much at n = 10 and almost three times when n is large.',
   },
   precizie: {
-    ro: 'Un reziduu ‖b − Ax‖ mic nu înseamnă un x precis când A este rău condiționată: eroarea relativă poate fi de κ(A) ori reziduul relativ. În dublă precizie, pentru matricea Hilbert de ordinul 12, cu elementele 1/(i + j − 1) și κ(A) de ordinul 10¹⁶, și pentru b format din sumele liniilor ei, reziduul relativ este ≈ 3 · 10⁻¹⁶, dar eroarea relativă a lui x este de ordinul 10⁻¹: nici prima zecimală nu mai este sigură.',
-    en: 'A small residual ‖b − Ax‖ does not mean an accurate x when A is ill conditioned: the relative error can be κ(A) times the relative residual. In double precision, for the Hilbert matrix of order 12, with the entries 1/(i + j − 1) and κ(A) of the order of 10¹⁶, and for b made of its row sums, the relative residual is ≈ 3 · 10⁻¹⁶, but the relative error of x is of the order of 10⁻¹: not even the first decimal is certain.',
+    ro: 'Un reziduu ‖b − Ax‖ mic nu înseamnă un x precis când A este rău condiționată: eroarea relativă poate fi de κ(A) ori reziduul relativ. În dublă precizie, pentru A = [80000001 80000000; 80000000 79999999] și b = (160000001, 159999999), reziduul calculat este 0, dar x iese ≈ (0, 2), deși soluția exactă este (1, 1).',
+    en: 'A small residual ‖b − Ax‖ does not mean an accurate x when A is ill conditioned: the relative error can be κ(A) times the relative residual. In double precision, for A = [80000001 80000000; 80000000 79999999] and b = (160000001, 159999999), the computed residual is 0, but x comes out ≈ (0, 2), although the exact solution is (1, 1).',
   },
   echivalent: [
     {
@@ -43,10 +44,10 @@ const fisa: Fisa = {
       },
     },
     {
-      apel: 'scipy.linalg.solve(A, b)',
+      apel: 'scipy.linalg.solve(A, b, assume_a="gen")',
       diferenta: {
-        ro: 'Estimează și numărul de condiționare al lui A, iar când A este foarte rău condiționată dă avertismentul LinAlgWarning.',
-        en: 'It also estimates the condition number of A, and when A is very ill conditioned it gives the warning LinAlgWarning.',
+        ro: 'Face tot eliminarea cu pivotare parțială și estimează și numărul de condiționare al lui A: când A este foarte rău condiționată, dă avertismentul LinAlgWarning. Fără assume_a, SciPy 1.17.1 alege metoda după structura lui A, iar pentru o matrice simetrică și pozitiv definită folosește factorizarea Cholesky.',
+        en: 'It also does elimination with partial pivoting and estimates the condition number of A as well: when A is very ill conditioned, it gives the warning LinAlgWarning. Without assume_a, SciPy 1.17.1 chooses the method by the structure of A, and for a symmetric positive definite matrix it uses the Cholesky factorization.',
       },
     },
   ],
@@ -73,6 +74,20 @@ const fisa: Fisa = {
         ro: 'În curs, substituția este un apel, x = UTRIS(U, b); aici algoritmul UTRIS este scris linie cu linie. Forma cu apeluri se poate rula ca pseudocod propriu: [U, p] ← GPP(A), liniile 13-16 cu u_ik în loc de μ_ik, apoi x ← UTRIS(U, b).',
         en: 'In the course the substitution is a call, x = UTRIS(U, b); here algorithm UTRIS is written line by line. The form with calls can be run as your own pseudocode: [U, p] ← GPP(A), lines 13-16 with u_ik instead of μ_ik, then x ← UTRIS(U, b).',
       },
+    },
+    {
+      text: {
+        ro: 'Despre p sisteme cu aceeași matrice, cursul scrie "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare". O rezolvare cu S_GPP costă însă ≈ 2n³/3 flopi, deci p rezolvări costă ≈ 2pn³/3.',
+        en: 'About p systems with the same matrix, the course writes "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare" (the naive use of S_GPP p times would take pn³/3 flops, unacceptably many). One solution with S_GPP, however, costs ≈ 2n³/3 flops, so p solutions cost ≈ 2pn³/3.',
+      },
+      greseala: P_SISTEME,
+    },
+    {
+      text: {
+        ro: 'Și cartea cursului scrie, despre p sisteme cu aceeași matrice, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi"; corect este ≈ 2pn³/3, pentru că o rezolvare cu S_GPP costă ≈ 2n³/3.',
+        en: 'The course book also writes, about p systems with the same matrix, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi" (the naive use of S_GPP p times would take pn³/3 flops); the correct count is ≈ 2pn³/3, because one solution with S_GPP costs ≈ 2n³/3.',
+      },
+      greseala: { doc: 'carte', loc: 'secțiunea 2.5' },
     },
   ],
 
@@ -125,8 +140,8 @@ pentru i = n : -1 : 1
       id: 'hilbert-3-cifre',
       titlu: { ro: 'rău condiționată: matricea Hilbert, cu 3 cifre', en: 'ill conditioned: the Hilbert matrix, with 3 digits' },
       explicatie: {
-        ro: 'Elementele sunt 1/(i + j − 1), iar b este format din sumele liniilor, deci soluția exactă este (1, 1, 1). Cu 3 cifre, x iese (1.08, 0.494, 1.5), deși reziduul relativ este doar 0.003: numărul de condiționare, 748 în norma ∞, mărește erorile de rotunjire.',
-        en: 'The entries are 1/(i + j − 1), and b is made of the row sums, so the exact solution is (1, 1, 1). With 3 digits, x comes out (1.08, 0.494, 1.5), although the relative residual is only 0.003: the condition number, 748 in the ∞-norm, magnifies the rounding errors.',
+        ro: 'Elementele sunt 1/(i + j − 1), iar b este format din sumele liniilor, deci soluția exactă este (1, 1, 1). Cu 3 cifre, x iese (1.08, 0.494, 1.5), deși reziduul relativ este doar 0.0035. Aproape toată eroarea vine din rotunjirea datelor la 3 cifre: sistemul cu A și b rotunjite are soluția exactă ≈ (1.09, 0.488, 1.49), pentru că numărul de condiționare este mare, 748 în norma ∞.',
+        en: 'The entries are 1/(i + j − 1), and b is made of the row sums, so the exact solution is (1, 1, 1). With 3 digits, x comes out (1.08, 0.494, 1.5), although the relative residual is only 0.0035. Almost all of the error comes from rounding the data to 3 digits: the system with A and b rounded has the exact solution ≈ (1.09, 0.488, 1.49), because the condition number is large, 748 in the ∞-norm.',
       },
       valori: { A: [[1, 1 / 2, 1 / 3], [1 / 2, 1 / 3, 1 / 4], [1 / 3, 1 / 4, 1 / 5]], b: [11 / 6, 13 / 12, 47 / 60] },
       cifre: 3,
@@ -141,6 +156,16 @@ pentru i = n : -1 : 1
       },
       valori: { A: SINGULARA, b: [1, 2, 3] },
       final: 'eroare',
+    },
+    {
+      id: 'reziduu-nul',
+      titlu: { ro: 'reziduu 0, dar soluție greșită', en: 'residual 0, but a wrong solution' },
+      explicatie: {
+        ro: 'A are determinantul −1, deci este nesingulară, iar b este format din sumele liniilor, deci soluția exactă este (1, 1). În calcul exact, la pasul 2 u_22 și termenul liber sunt egale, ≈ −1.25 · 10⁻⁸. Amândouă ies din scăderea a două numere aproape egale, de ordinul 10⁸, așa că rotunjirile le strică: în dublă precizie ies ≈ −1.49 · 10⁻⁸ și ≈ −2.98 · 10⁻⁸, de unde x_2 = 2 și x_1 ≈ 0. Reziduul calculat este totuși 0: A este foarte rău condiționată, cu κ(A) ≈ 2.6 · 10¹⁶ în norma ∞.',
+        en: 'A has the determinant −1, so it is nonsingular, and b is made of the row sums, so the exact solution is (1, 1). In exact arithmetic, u_22 and the right-hand side of step 2 are equal, ≈ −1.25 · 10⁻⁸. Both come from the subtraction of two almost equal numbers, of the order of 10⁸, so rounding spoils them: in double precision they come out ≈ −1.49 · 10⁻⁸ and ≈ −2.98 · 10⁻⁸, hence x_2 = 2 and x_1 ≈ 0. The computed residual is 0 nonetheless: A is very ill conditioned, with κ(A) ≈ 2.6 · 10¹⁶ in the ∞-norm.',
+      },
+      valori: { A: [[80000001, 80000000], [80000000, 79999999]], b: [160000001, 159999999] },
+      final: 'gata',
     },
   ],
   iesiri: ['x'],
