@@ -56,12 +56,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
           scrie: {
-            ro: '‖x‖₀, numărul de elemente nenule, este o seminormă.',
-            en: '‖x‖₀, the number of nonzero entries, is a seminorm.',
+            ro: '"Pentru p = 0 seminorma ‖x‖₀ = nr. de elemente nenule din x".',
+            en: '"Pentru p = 0 seminorma ‖x‖₀ = nr. de elemente nenule din x" (for p = 0 the seminorm ‖x‖₀ = the number of nonzero entries of x).',
           },
           corect: {
-            ro: 'Nu este nici seminormă, pentru că ‖αx‖₀ = ‖x‖₀ pentru orice α ≠ 0, în loc de |α| ‖x‖₀.',
-            en: 'It is not a seminorm either, because ‖αx‖₀ = ‖x‖₀ for every α ≠ 0, instead of |α| ‖x‖₀.',
+            ro: '‖x‖₀ nu este nici măcar o seminormă, pentru că ‖αx‖₀ = ‖x‖₀ pentru orice α ≠ 0, în loc de |α| ‖x‖₀.',
+            en: '‖x‖₀ is not even a seminorm, because ‖αx‖₀ = ‖x‖₀ for every α ≠ 0, instead of |α| ‖x‖₀.',
           },
         },
         {

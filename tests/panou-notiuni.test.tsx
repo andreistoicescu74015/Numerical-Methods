@@ -67,7 +67,7 @@ describe('panoul noțiunilor', () => {
     const greseli = notiune('norma_p').querySelector<HTMLDetailsElement>('details.greseli')!
     expect(greseli.open).toBe(false)
     expect(greseli.querySelector('summary')?.textContent).toBe('Greșeli ale surselor (2)')
-    expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: ‖x‖₀.* este o seminormă\.Corect: Nu este nici seminormă/)
+    expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: "Pentru p = 0 seminorma ‖x‖₀.*"\.Corect: ‖x‖₀ nu este nici măcar o seminormă/)
     expect(notiune('vector').querySelector('.greseli')).toBeNull()
   })
 
