@@ -8,7 +8,7 @@ import { Invariant, invariantOk } from '../src/componente/Invariant'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { surseFisa } from '../src/biblioteca/deduse'
-import { invariantCholesky, invariantEliminare, invariantInapoi } from '../src/biblioteca/factori'
+import { invariantCholesky, invariantEliminare, invariantInainte, invariantInapoi } from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { granite } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -106,8 +106,8 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       ['LU', { A: plina }, 'Primele 2 coloane ale lui L și primele 2 linii ale lui U sunt gata: în primele 2 coloane și în primele 2 linii', 'The first 2 columns of L and the first 2 rows of U are done: in the first 2 columns and in the first 2 rows'],
       ['CHOL', { A: plina }, 'Primele 2 coloane ale lui L sunt gata: în primele 2 coloane', 'The first 2 columns of L are done: in the first 2 columns'],
       ['QR', { A: plina }, 'primii 2 reflectori, U_1 până la U_2: are zerouri sub diagonală în primele 2 coloane', 'the first 2 reflectors, U_1 to U_2: it has zeros below the diagonal in the first 2 columns'],
-      ['LTRIS', { L: plina, b }, 'Primele 2 necunoscute sunt aflate și verifică primele 2 ecuații', 'The first 2 unknowns are found and satisfy the first 2 equations'],
-      ['UTRIS', { U: plina, b }, 'Ultimele 2 necunoscute sunt aflate și verifică ultimele 2 ecuații', 'The last 2 unknowns are found and satisfy the last 2 equations'],
+      ['LTRIS', { L: plina, b }, 'Primele 2 necunoscute sunt aflate și, dacă L este inferior triunghiulară, verifică primele 2 ecuații', 'The first 2 unknowns are found and, if L is lower triangular, satisfy the first 2 equations'],
+      ['UTRIS', { U: plina, b }, 'Ultimele 2 necunoscute sunt aflate și, dacă U este superior triunghiulară, verifică ultimele 2 ecuații', 'The last 2 unknowns are found and, if U is upper triangular, satisfy the last 2 equations'],
     ]
     for (const [id, intrari, ro, en] of cazuri) {
       const program = parseaza(algoritm(id)!.sursa)
@@ -312,6 +312,27 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(laGranite(cu('GPPb', ['r', 'q']), gppb, { A, r, q })[1].text.ro).toMatch(/Liniile de la r \+ 2 în jos sunt încă cele ale matricei inițiale, iar cele de deasupra lor au zerouri după coloana q \+ r \+ 1\.$/)
     expect(laGranite(cu('GPPb', [1, 1]), gppb, { A: mat('bandaLider', [4, 4], rnd, [1, 1]), r: 1, q: 1 })[1].text.en).toMatch(/The rows from 3 down are .* after column 3\.$/)
     expect(laGranite(cu('Gb', ['r', 'q']), gb, { A, r, q })[1].text.ro).toMatch(/Zerourile din afara benzii au rămas zerouri\.$/)
+  })
+
+  it('pe o matrice care nu este triunghiulară, sau care iese din bandă, abaterea substituției este a sistemului scris, iar enunțul spune condiția', () => {
+    const [inainte, inapoi, cuBanda] = [invariantInainte('L', 'x', 'b', LOC), invariantInapoi('U', 'x', 'b', LOC), invariantInapoi('U', 'x', 'b', LOC, 'q')]
+    // algoritmul, elementul pe care nu il citeste, abaterea la sfarsit: cea mai mare diferenta dintre ecuatii, la scara
+    const cazuri: [string, Fisa['invariant'], Intrari, number][] = [
+      ['LTRIS', inainte, { L: [[2, 1], [1, 3]], b: [4, 5] }, 1 / 5],
+      ['UTRIS', inapoi, { U: [[2, 1], [1, 3]], b: [5, 3] }, 2 / 5],
+      ['UTRISb', cuBanda, { U: [[1, 1, 1], [0, 1, 1], [0, 0, 1]], b: [3, 2, 1], q: 1 }, 1 / 4],
+      ['UTRISb', cuBanda, { U: [[1, 1, 0], [1, 2, 1], [0, 0, 1]], b: [2, 3, 1], q: 1 }, 1 / 4],
+    ]
+    for (const [id, inv, intrari, abatere] of cazuri) {
+      const ultima = laGranite(inv, algoritm(id)!.sursa, intrari).at(-1)!
+      expect(ultima.final, id).toBe(true)
+      expect(ultima.abatere, id).toBeCloseTo(abatere, 12)
+      expect(invariantOk(ultima, 0), id).toBe(false)
+      expect([ultima.text.ro.includes('; dacă '), ultima.text.en.includes('; if ')], id).toEqual([true, true])
+    }
+    expect(laGranite(cuBanda, algoritm('UTRISb')!.sursa, cazuri[2][2]).at(-1)!.text.ro).toBe('Toate necunoscutele sunt aflate; dacă U este superior triunghiulară, cu banda de lățime q, ele verifică toate ecuațiile, deci x este soluția.')
+    // cu forma ceruta, la toate granitele
+    expect(Math.max(...laGranite(inainte, algoritm('LTRIS')!.sursa, { L: [[2, 0], [1, 3]], b: [4, 5] }).map((x) => x.abatere))).toBe(0)
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {

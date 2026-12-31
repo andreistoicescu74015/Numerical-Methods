@@ -587,7 +587,8 @@ export function factoriIteratie(metoda: 'jacobi' | 'gs', A: string, b: string): 
 // ---------------------------------------------------------------- substitutiile
 
 // Abaterea ecuatiilor deja rezolvate din T x = b: primele c, cu T inferior triunghiulara, sau ultimele c, cu T
-// superior triunghiulara. Din T se citeste doar triunghiul.
+// superior triunghiulara. Din T se citeste tot blocul din formula aratata, si elementele pe care algoritmul nu le
+// citeste: pe o matrice care nu este triunghiulara, x nu este solutia sistemului scris, iar abaterea o arata.
 function abatereSubstitutie(m: Moment, T: string, x: string, b: string, inainte: boolean): number {
   const M = matrice(m.intrari, T)
   const d = vector(m.intrari, b).d
@@ -598,7 +599,7 @@ function abatereSubstitutie(m: Moment, T: string, x: string, b: string, inainte:
     const i = inainte ? r : M.n + 1 - r
     let s = 0
     let modul = 0
-    for (let j = inainte ? 1 : i; j <= (inainte ? i : M.n); j++) {
+    for (let j = inainte ? 1 : M.n + 1 - m.completi; j <= (inainte ? m.completi : M.n); j++) {
       s += la(M, i, j) * y[j - 1]
       modul += Math.abs(la(M, i, j) * y[j - 1])
     }
@@ -609,17 +610,19 @@ function abatereSubstitutie(m: Moment, T: string, x: string, b: string, inainte:
 }
 
 const NICIUNA: Text = { ro: 'Nicio necunoscută nu este încă aflată.', en: 'No unknown is found yet.' }
-const toateAflate = (x: string): Text => ({ ro: `Toate necunoscutele sunt aflate și verifică toate ecuațiile: ${x} este soluția.`, en: `All unknowns are found and satisfy all equations: ${x} is the solution.` })
+// `forma`: ce trebuie sa fie matricea; pe alta, algoritmul rezolva alt sistem, deci enuntul spune conditia
+const toateAflate = (x: string, forma: Text): Text => ({ ro: `Toate necunoscutele sunt aflate; dacă ${forma.ro}, ele verifică toate ecuațiile, deci ${x} este soluția.`, en: `All unknowns are found; if ${forma.en}, they satisfy all equations, so ${x} is the solution.` })
 
 // Substitutia inainte, L x = b cu L inferior triunghiulara.
 export function invariantInainte(L: string, x: string, b: string, sursa: Sursa): Invariant {
   const l = L.toLowerCase()
+  const forma: Text = { ro: `${L} este inferior triunghiulară`, en: `${L} is lower triangular` }
   return {
     sursa,
     seMentine: {
       text: {
-        ro: `Pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j < i, sunt deja aflate, pentru că ${L} este inferior triunghiulară. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${l}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${l}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${l}_ii ≠ 0). Ecuația i este astfel verificată, iar primele i − 1 rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
-        en: `Step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j < i, are already found, because ${L} is lower triangular. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${l}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${l}_ii divides by the coefficient of ${x}_i (the division needs ${l}_ii ≠ 0). Equation i is thus satisfied, and the first i − 1 stay satisfied, because their unknowns no longer change.`,
+        ro: `Cu ${L} inferior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j < i, sunt deja aflate. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${l}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${l}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${l}_ii ≠ 0). Ecuația i este astfel verificată, iar primele i − 1 rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
+        en: `With ${L} lower triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j < i, are already found. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${l}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${l}_ii divides by the coefficient of ${x}_i (the division needs ${l}_ii ≠ 0). Equation i is thus satisfied, and the first i − 1 stay satisfied, because their unknowns no longer change.`,
       },
       formula: `${l}_{ii} ${x}_i = ${b}_i - \\sum_{j=1}^{i-1} ${l}_{ij} ${x}_j`,
     },
@@ -631,26 +634,30 @@ export function invariantInainte(L: string, x: string, b: string, sursa: Sursa):
       c === 0
         ? NICIUNA
         : final
-          ? toateAflate(x)
+          ? toateAflate(x, forma)
           : {
-              ro: `${cate(c, 'Prima necunoscută este aflată și verifică prima ecuație', 'Primele {0} necunoscute sunt aflate și verifică primele {0} ecuații')}; fiecare ecuație următoare aduce o singură necunoscută nouă.`,
-              en: `${cate(c, 'The first unknown is found and satisfies the first equation', 'The first {0} unknowns are found and satisfy the first {0} equations')}; each following equation brings one new unknown.`,
+              ro: `${cate(c, `Prima necunoscută este aflată și, dacă ${forma.ro}, verifică prima ecuație`, `Primele {0} necunoscute sunt aflate și, dacă ${forma.ro}, verifică primele {0} ecuații`)}; fiecare ecuație următoare aduce atunci o singură necunoscută nouă.`,
+              en: `${cate(c, `The first unknown is found and, if ${forma.en}, satisfies the first equation`, `The first {0} unknowns are found and, if ${forma.en}, satisfy the first {0} equations`)}; each following equation then brings one new unknown.`,
             },
     abatere: (m) => abatereSubstitutie(m, L, x, b, true),
   }
 }
 
 // Substitutia inapoi, U x = b cu U superior triunghiulara. `banda`: latimea lui U deasupra diagonalei, un numar sau
-// numele scalarului, cand bucla se opreste la marginea ei.
+// numele scalarului, cand bucla se opreste la marginea ei; intra atunci in conditia din enunt.
 export function invariantInapoi(U: string, x: string, b: string, sursa: Sursa, banda?: string | number): Invariant {
   const u = U.toLowerCase()
+  const forma: Text = {
+    ro: `${U} este superior triunghiulară${banda === undefined ? '' : `, cu banda de lățime ${banda}`}`,
+    en: `${U} is upper triangular${banda === undefined ? '' : `, with a band of width ${banda}`}`,
+  }
   return {
     sursa,
     seMentine: {
       text: siApoi(
         {
-          ro: `Pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j > i, sunt deja aflate, pentru că ${U} este superior triunghiulară. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${u}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${u}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${u}_ii ≠ 0). Ecuația i este astfel verificată, iar cele de sub ea rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
-          en: `Step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j > i, are already found, because ${U} is upper triangular. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${u}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${u}_ii divides by the coefficient of ${x}_i (the division needs ${u}_ii ≠ 0). Equation i is thus satisfied, and the ones below it stay satisfied, because their unknowns no longer change.`,
+          ro: `Cu ${U} superior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j > i, sunt deja aflate. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${u}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${u}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${u}_ii ≠ 0). Ecuația i este astfel verificată, iar cele de sub ea rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
+          en: `With ${U} upper triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j > i, are already found. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${u}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${u}_ii divides by the coefficient of ${x}_i (the division needs ${u}_ii ≠ 0). Equation i is thus satisfied, and the ones below it stay satisfied, because their unknowns no longer change.`,
         },
         banda === undefined
           ? undefined
@@ -670,10 +677,10 @@ export function invariantInapoi(U: string, x: string, b: string, sursa: Sursa, b
       c === 0
         ? NICIUNA
         : final
-          ? toateAflate(x)
+          ? toateAflate(x, forma)
           : {
-              ro: `${cate(c, 'Ultima necunoscută este aflată și verifică ultima ecuație', 'Ultimele {0} necunoscute sunt aflate și verifică ultimele {0} ecuații')}; fiecare ecuație de deasupra aduce o singură necunoscută nouă.`,
-              en: `${cate(c, 'The last unknown is found and satisfies the last equation', 'The last {0} unknowns are found and satisfy the last {0} equations')}; each equation above brings one new unknown.`,
+              ro: `${cate(c, `Ultima necunoscută este aflată și, dacă ${forma.ro}, verifică ultima ecuație`, `Ultimele {0} necunoscute sunt aflate și, dacă ${forma.ro}, verifică ultimele {0} ecuații`)}; fiecare ecuație de deasupra aduce atunci o singură necunoscută nouă.`,
+              en: `${cate(c, `The last unknown is found and, if ${forma.en}, satisfies the last equation`, `The last {0} unknowns are found and, if ${forma.en}, satisfy the last {0} equations`)}; each equation above then brings one new unknown.`,
             },
     abatere: (m) => abatereSubstitutie(m, U, x, b, false),
   }
