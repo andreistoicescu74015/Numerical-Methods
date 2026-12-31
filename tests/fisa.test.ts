@@ -15,7 +15,7 @@ import { notiune } from '../src/notiuni'
 import { cuvinteFaraEngleza } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
-import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
+import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
 const CU_FISA: [string, Algoritm, Fisa][] = BIBLIOTECA.flatMap((a) => (a.fisa ? [[a.id, a, a.fisa] as [string, Algoritm, Fisa]] : []))
 const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
@@ -86,38 +86,51 @@ describe('fișele algoritmilor', () => {
         if (TIPARE.comentariuDeDeosebire.test(c.text)) expect(f.fataDeSursa.some((d) => inLinii(c.linie, d.linii)), `linia ${c.linie}: ${c.text}`).toBe(true)
       }
       const en = inEngleza(f.sursa, f.traduceri)
-      for (const t of [...comentarii(f).map((c) => c.text), ...(f.sursa.replace(/%.*/g, '').match(/'[^']*'/g) ?? [])]) expect(en.includes(t), t).toBe(false)
+      for (const t of [...comentarii(f).map((c) => c.text), ...(f.sursa.replace(/%.*/g, '').match(/'[^']*'/g) ?? [])]) if (areCuvinte(t)) expect(en.includes(t), t).toBe(false)
       for (const t of Object.keys(f.traduceri ?? {})) expect(f.sursa, `traducere fără loc în pseudocod: ${t}`).toContain(t)
     })
 
     it('"variabile" spune ce ține fiecare ieșire și fiecare nume făcut de algoritm, și nimic în plus', () => {
       const program = parseaza(f.sursa)
-      const deBucla = new Set(['m', 'n'])
-      const mergi = (l: any[]): void => l.forEach((s) => { if (s.tip === 'pentru') deBucla.add(s.var); if (s.bucla) deBucla.add(s.bucla.var); for (const c of [s.corp, s.atunci, s.altfel]) if (Array.isArray(c)) mergi(c) })
+      const deBucla = new Set<string>()
+      const atribuite = new Set<string>()
+      const mergi = (l: any[]): void =>
+        l.forEach((s) => {
+          if (s.tip === 'pentru') deBucla.add(s.var)
+          if (s.bucla) deBucla.add(s.bucla.var)
+          if (s.tip === 'atrib' && s.tinta.tip === 'var') atribuite.add(s.tinta.nume)
+          if (s.tip === 'apel') s.tinte.forEach((t: string) => atribuite.add(t))
+          for (const c of [s.corp, s.atunci, s.altfel]) if (Array.isArray(c)) mergi(c)
+        })
       mergi(program.instr)
+      // m si n sunt dimensiunile primei matrice, cat timp algoritmul nu le da el alta valoare
+      for (const n of ['m', 'n']) if (!atribuite.has(n)) deBucla.add(n)
       const nume = new Set(f.iesiri)
       for (const e of f.exemple) for (const p of ruleaza(f.sursa, e.valori, e.cifre).rez.pasi) for (const n of [...Object.keys(p.scalari), ...Object.keys(p.noi ?? {})]) if (!deBucla.has(n) && !f.intrari.some((i) => i.nume === n)) nume.add(n)
       expect(Object.keys(f.variabile).sort()).toEqual([...nume].sort())
     })
 
     it('vederile, matricele etapelor, desenele și mărimile dau numere la fiecare pas al fiecărui exemplu', () => {
-      const folosite = new Set<string>()
+      // fiecare se vede pe cel putin un exemplu; o matrice poate fi a mai multor etape, iar o vedere si matricea
+      // unei etape pot avea acelasi nume
+      const vazute = new Set<string>()
+      const declarate = new Set([...(f.vederi ?? []).map((v) => `vederea ${v.nume}`), ...f.etape.flatMap((s) => (s.matrice ? [`etapa ${s.matrice.nume}`] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).map((u) => `mărimea ${u.nume}`)])
       for (const e of f.exemple) {
         const { program, rez } = ruleaza(f.sursa, e.valori, e.cifre)
         for (let k = 0; k < rez.pasi.length; k++) {
           const x = moment(f, program, rez, e.valori, k)
-          for (const v of [...(f.vederi ?? []), ...f.etape.flatMap((s) => (s.matrice && inLinii(rez.pasi[k].linie, s.linii) ? [s.matrice] : []))]) {
+          const aici = f.etape.flatMap((s) => (s.matrice && inLinii(rez.pasi[k].linie, s.linii) ? [s.matrice] : []))
+          for (const [fel, v] of [...(f.vederi ?? []).map((v) => ['vederea', v] as const), ...aici.map((v) => ['etapa', v] as const)]) {
             const g = v.calcul(x)
             if (!g) continue
-            folosite.add(v.nume)
+            vazute.add(`${fel} ${v.nume}`)
             if (e.final === 'gata') expect(('tablou' in g ? g.tablou : g).d.every(Number.isFinite), `${e.id}, pasul ${k + 1}, ${v.nume}`).toBe(true)
           }
-          f.scene?.forEach((s, i) => { const d = s.forme(x); if (d) { folosite.add(`scena ${i}`); expect(JSON.stringify(d)).not.toContain('null') } })
-          f.urmarite?.forEach((u) => { if (u.valoare(x) !== null) folosite.add(u.nume) })
+          f.scene?.forEach((s, i) => { const d = s.forme(x); if (d) { vazute.add(`scena ${i}`); expect(JSON.stringify(d)).not.toContain('null') } })
+          f.urmarite?.forEach((u) => { if (u.valoare(x) !== null) vazute.add(`mărimea ${u.nume}`) })
         }
       }
-      // fiecare se vede pe cel putin un exemplu
-      expect([...folosite].sort()).toEqual([...(f.vederi ?? []).map((v) => v.nume), ...f.etape.flatMap((s) => (s.matrice ? [s.matrice.nume] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).map((u) => u.nume)].sort())
+      expect([...vazute].sort()).toEqual([...declarate].sort())
     })
 
     it('invariantul ține la fiecare graniță, iar linia stricată se vede în el și în verificare', () => {

@@ -40,6 +40,9 @@ export const TIPARE = {
   plural: /(primele|primii|ultimele|first|last) [01]\b/i,
 }
 
+// Un comentariu sau un mesaj din pseudocod care are cuvinte cere o forma engleza; o formula ("% P_k A") nu.
+export const areCuvinte = (text: string): boolean => /[a-zăâîșț]{2,}/.test(text)
+
 const ABREVIERE = /(?:(?<![\p{L}\p{N}_])(?:p|pag|pp|cf|ex|etc|e\.g|i\.e|nr|sect|sec|Alg|alg|coef|fig|vol|ed|vs|art|Ref|Cap|cap|al|dr|prof|ec|eq)|\.\.)\.$|cont\.$/u
 
 // propozitiile unui text: o sursa numita se judeca pe propozitie

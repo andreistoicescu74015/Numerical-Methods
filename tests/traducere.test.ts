@@ -4,6 +4,7 @@ import { BIBLIOTECA } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { inEngleza } from '../src/motor/traducere'
+import { areCuvinte } from './tipare'
 
 const exemplu = (a: (typeof BIBLIOTECA)[number]) => Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))
 
@@ -27,8 +28,8 @@ describe('pseudocodul din bibliotecă, în engleză', () => {
   it('fiecare comentariu și fiecare mesaj din bibliotecă are o formă engleză; o formulă, fără cuvinte, rămâne cum e', () => {
     const texte = (sursa: string) => sursa.split('\n').flatMap((linie) => linie.match(/%.*|'[^']*'/g) ?? [])
     const netraduse = BIBLIOTECA.flatMap((a) => {
-      const en = texte(inEngleza(a.sursa))
-      return texte(a.sursa).filter((t, k) => /[a-zăâîșț]{2,}/.test(t) && t === en[k]).map((t) => `${a.id}: ${t}`)
+      const en = texte(inEngleza(a.sursa, a.fisa?.traduceri))
+      return texte(a.sursa).filter((t, k) => areCuvinte(t) && t === en[k]).map((t) => `${a.id}: ${t}`)
     })
     expect(netraduse).toEqual([])
     // y este deja vector propriu, deci μI − A este singulara: mesajul opririi, in engleza
