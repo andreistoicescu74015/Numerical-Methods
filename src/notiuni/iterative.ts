@@ -160,8 +160,8 @@ const grup: GrupNotiuni = {
       grup: 'iterative',
       titlu: { ro: 'Metoda Kaczmarz', en: 'The Kaczmarz method' },
       text: {
-        ro: 'Fiecare ecuație a_iᵀx = b_i, unde a_iᵀ este linia i a lui A, descrie o dreaptă în plan când sunt două necunoscute și un plan în spațiu când sunt trei; soluția stă la intersecția lor. Un pas ia o ecuație și mută x pe dreapta (planul) ei, pe drumul cel mai scurt, adică perpendicular. Trecând pe rând prin ecuațiile unui sistem care are soluție, x se apropie de intersecție. Un pas folosește o singură linie a lui A și costă O(n) operații, deci metoda se poate aplica și unui sistem prea mare ca matricea lui să fie ținută întreagă în memorie. Liniile se pot lua ciclic sau aleator. Pornind din x⁽⁰⁾ = 0, x rămâne o combinație liniară a liniilor lui A, deci pentru un sistem cu o infinitate de soluții metoda se apropie de cea de normă minimă.',
-        en: 'Each equation a_iᵀx = b_i, where a_iᵀ is row i of A, describes a line in the plane when there are two unknowns and a plane in space when there are three; the solution lies at their intersection. One step takes an equation and moves x onto its line (plane) along the shortest path, that is perpendicularly. Going in turn through the equations of a system that has a solution, x approaches the intersection. One step uses a single row of A and costs O(n) operations, so the method can also be applied to a system too large for its whole matrix to be kept in memory. The rows can be taken cyclically or at random. Starting from x⁽⁰⁾ = 0, x stays a linear combination of the rows of A, so for a system with infinitely many solutions the method approaches the one of minimal norm.',
+        ro: 'Fiecare ecuație a_iᵀx = b_i, unde a_iᵀ este linia i a lui A, descrie o dreaptă în plan când sunt două necunoscute și un plan în spațiu când sunt trei; soluția stă la intersecția lor. Un pas ia o ecuație și mută x pe dreapta (planul) ei, pe drumul cel mai scurt, adică perpendicular. Trecând pe rând prin ecuațiile unui sistem care are soluție, x se apropie de intersecție. Un pas folosește o singură linie a lui A și costă O(n) operații, deci metoda se poate aplica și unui sistem prea mare ca matricea lui să fie ținută întreagă în memorie. Liniile se pot lua ciclic sau aleator. Dacă sistemul are soluție și nicio linie nu este nulă, metoda cu liniile luate în ordine converge liniar, în calcul exact, din orice pornire, la soluția cea mai apropiată de ea. Din x⁽⁰⁾ = 0, x rămâne o combinație liniară a liniilor lui A, deci limita este soluția de normă minimă.',
+        en: 'Each equation a_iᵀx = b_i, where a_iᵀ is row i of A, describes a line in the plane when there are two unknowns and a plane in space when there are three; the solution lies at their intersection. One step takes an equation and moves x onto its line (plane) along the shortest path, that is perpendicularly. Going in turn through the equations of a system that has a solution, x approaches the intersection. One step uses a single row of A and costs O(n) operations, so the method can also be applied to a system too large for its whole matrix to be kept in memory. The rows can be taken cyclically or at random. If the system has a solution and no row is zero, the method with the rows taken in order converges linearly, in exact arithmetic, from any start, to the solution nearest to it. From x⁽⁰⁾ = 0, x stays a linear combination of the rows of A, so the limit is the solution of minimal norm.',
       },
       formula: 'x \\leftarrow x - \\frac{a_i^T x - b_i}{\\|a_i\\|^2}\\, a_i',
       exemplu: {
@@ -199,8 +199,8 @@ const grup: GrupNotiuni = {
       grup: 'iterative',
       titlu: { ro: 'Convergența liniară', en: 'Linear convergence' },
       text: {
-        ro: 'O metodă iterativă converge liniar dacă, de la un pas la altul, eroarea se înmulțește cu un factor aproximativ constant q < 1: după k pași este de ordinul qᵏ. Fiecare pas aduce atunci același număr de cifre corecte, iar pe o scară logaritmică graficul erorii este o dreaptă care coboară. Factorul este ρ(B) la metodele Jacobi și Gauss-Seidel și |λ/λ_1| la metoda puterii, cu λ_1 valoarea proprie dominantă și λ cea cu modulul cel mai mare dintre cele diferite de λ_1. La metoda Kaczmarz, pentru un sistem cu soluția x* și când linia fiecărui pas se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², media lui ‖x⁽ᵏ⁾ − x*‖² este cel mult (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖²; factorul este sub 1 doar dacă λ_min(AᵀA) > 0, adică atunci când A are coloanele liniar independente. La parcurgerea ciclică un pas poate lăsa eroarea neschimbată. Pentru un sistem fără soluție șirul Kaczmarz nu converge, pentru că după fiecare pas x satisface ecuația folosită, iar ecuațiile nu pot fi satisfăcute toate deodată.',
-        en: 'An iterative method converges linearly when, from one step to the next, the error is multiplied by an approximately constant factor q < 1: after k steps it is of the order of qᵏ. Every step then brings the same number of correct digits, and on a logarithmic scale the graph of the error is a descending straight line. The factor is ρ(B) for the Jacobi and Gauss-Seidel methods and |λ/λ_1| for the power method, with λ_1 the dominant eigenvalue and λ the one of largest absolute value among those different from λ_1. For the Kaczmarz method, on a system with the solution x* and when the row of each step is chosen at random, with probability proportional to ‖a_i‖², the mean of ‖x⁽ᵏ⁾ − x*‖² is at most (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖²; the factor is below 1 only if λ_min(AᵀA) > 0, that is when A has linearly independent columns. With cyclic sweeps a step can leave the error unchanged. For a system with no solution the Kaczmarz sequence does not converge, because after every step x satisfies the equation just used, and the equations cannot all be satisfied at once.',
+        ro: 'O metodă iterativă converge liniar dacă, de la un pas la altul, eroarea se înmulțește cu un factor aproximativ constant q < 1: după k pași este de ordinul qᵏ. Fiecare pas aduce atunci același număr de cifre corecte, iar pe o scară logaritmică graficul erorii este o dreaptă care coboară. Factorul este ρ(B) la metodele Jacobi și Gauss-Seidel și |λ/λ_1| la metoda puterii, cu λ_1 valoarea proprie dominantă și λ cea cu modulul cel mai mare dintre cele diferite de λ_1. La metoda Kaczmarz, pentru un sistem cu soluția x* și când linia fiecărui pas se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², media lui ‖x⁽ᵏ⁾ − x*‖² este cel mult (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖²; factorul este sub 1 doar dacă λ_min(AᵀA) > 0, adică atunci când A are coloanele liniar independente. La parcurgerea ciclică un pas poate lăsa eroarea neschimbată. Dacă sistemul are soluție și nicio linie nu este nulă, trecerile prin toate liniile, luate în ordine, converg totuși liniar, în calcul exact, oricare ar fi forma și rangul lui A și oricare ar fi pornirea, la soluția cea mai apropiată de pornire; marginea de dinainte, adevărată în medie, nu este una pentru această ordine. Pentru un sistem fără soluție șirul Kaczmarz nu converge, pentru că după fiecare pas x satisface ecuația folosită, iar ecuațiile nu pot fi satisfăcute toate deodată.',
+        en: 'An iterative method converges linearly when, from one step to the next, the error is multiplied by an approximately constant factor q < 1: after k steps it is of the order of qᵏ. Every step then brings the same number of correct digits, and on a logarithmic scale the graph of the error is a descending straight line. The factor is ρ(B) for the Jacobi and Gauss-Seidel methods and |λ/λ_1| for the power method, with λ_1 the dominant eigenvalue and λ the one of largest absolute value among those different from λ_1. For the Kaczmarz method, on a system with the solution x* and when the row of each step is chosen at random, with probability proportional to ‖a_i‖², the mean of ‖x⁽ᵏ⁾ − x*‖² is at most (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖²; the factor is below 1 only if λ_min(AᵀA) > 0, that is when A has linearly independent columns. With cyclic sweeps a step can leave the error unchanged. If the system has a solution and no row is zero, the sweeps through all the rows, taken in order, still converge linearly, in exact arithmetic, whatever the shape and the rank of A and whatever the start, to the solution nearest to the start; the bound above, true on average, is not one for this order. For a system with no solution the Kaczmarz sequence does not converge, because after every step x satisfies the equation just used, and the equations cannot all be satisfied at once.',
       },
       formula: '\\|e^{(k+1)}\\| \\approx q\\, \\|e^{(k)}\\|, \\quad 0 < q < 1, \\qquad \\|e^{(k)}\\| \\approx q^k\\, \\|e^{(0)}\\|',
       exemplu: {
@@ -210,8 +210,8 @@ const grup: GrupNotiuni = {
       demonstratie: [
         {
           text: {
-            ro: 'De demonstrat: marginea pentru metoda Kaczmarz. Sistemul are soluția x*, iar la fiecare pas linia i se alege cu probabilitatea ‖a_i‖²/‖A‖_F²; suma acestor probabilități este 1, pentru că ‖A‖_F² este suma pătratelor normelor liniilor.',
-            en: 'To prove: the bound for the Kaczmarz method. The system has the solution x*, and at every step row i is chosen with probability ‖a_i‖²/‖A‖_F²; these probabilities add up to 1, because ‖A‖_F² is the sum of the squares of the norms of the rows.',
+            ro: 'De demonstrat: pentru metoda Kaczmarz, întâi marginea în medie, la linii alese la întâmplare, apoi convergența la linii luate în ordine. Pentru margine, sistemul are soluția x*, iar la fiecare pas linia i se alege cu probabilitatea ‖a_i‖²/‖A‖_F²; suma acestor probabilități este 1, pentru că ‖A‖_F² este suma pătratelor normelor liniilor.',
+            en: 'To prove: for the Kaczmarz method, first the bound on average, for rows chosen at random, then the convergence for rows taken in order. For the bound, the system has the solution x*, and at every step row i is chosen with probability ‖a_i‖²/‖A‖_F²; these probabilities add up to 1, because ‖A‖_F² is the sum of the squares of the norms of the rows.',
           },
         },
         {
@@ -241,6 +241,38 @@ const grup: GrupNotiuni = {
             en: 'The choices are independent, so after k steps the factor appears to the power k.',
           },
         },
+        {
+          text: {
+            ro: 'Acum liniile luate în ordine, pentru un sistem care are soluție și nu are linii nule. Pentru orice soluție x*, eroarea x − x* se scrie p + s, cu p în Ker A și s o combinație liniară a liniilor. Un pas scade din ea un multiplu al lui a_i, care este perpendicular pe p, deci p nu se schimbă niciodată.',
+            en: 'Now the rows taken in order, for a system that has a solution and no zero rows. For any solution x*, the error x − x* is written p + s, with p in Ker A and s a linear combination of the rows. A step subtracts from it a multiple of a_i, which is perpendicular to p, so p never changes.',
+          },
+          formula: 'x - x^* = p + s, \\quad A p = 0, \\qquad s \\leftarrow s - \\frac{a_i^T s}{\\|a_i\\|^2}\\, a_i',
+        },
+        {
+          text: {
+            ro: 'Pătratul lui ‖s‖ scade cu (a_iᵀs)²/‖a_i‖². Dacă a_iᵀs = 0, pasul nu schimbă nici norma, nici pe s.',
+            en: 'The square of ‖s‖ decreases by (a_iᵀs)²/‖a_i‖². If a_iᵀs = 0, the step changes neither the norm nor s itself.',
+          },
+        },
+        {
+          text: {
+            ro: 'Dacă o trecere întreagă lasă norma neschimbată, același s trece deci prin toți pașii și a_iᵀs = 0 pentru orice i. Atunci As = 0, iar s, combinație a liniilor, este perpendicular pe el însuși: s = 0. Pentru s ≠ 0, o trecere micșorează strict norma.',
+            en: 'If a whole sweep leaves the norm unchanged, the same s therefore goes through all the steps and a_iᵀs = 0 for every i. Then As = 0, and s, a combination of the rows, is perpendicular to itself: s = 0. For s ≠ 0, a sweep strictly decreases the norm.',
+          },
+        },
+        {
+          text: {
+            ro: 'Raportul dintre norma lui s de după o trecere și cea dinainte nu depinde de lungimea lui s, deci ajunge privit pe combinațiile liniilor cu norma 1. Acolo are un maxim q, pentru că este o funcție continuă pe o mulțime închisă și mărginită, iar q este sub 1. Cu s⁽ᵏ⁾ se notează s de după k treceri.',
+            en: 'The ratio between the norm of s after a sweep and the one before it does not depend on the length of s, so it is enough to look at the combinations of the rows with norm 1. There it has a maximum q, because it is a continuous function on a closed and bounded set, and q is below 1. Here s⁽ᵏ⁾ denotes s after k sweeps.',
+          },
+          formula: '\\|s^{(k)}\\| \\le q^k\\, \\|s^{(0)}\\|, \\quad q < 1',
+        },
+        {
+          text: {
+            ro: 'Deci s tinde la 0, iar x la x* + p, care este soluție, pentru că Ap = 0. Diferența dintre x⁽⁰⁾ și această limită este o combinație a liniilor, perpendiculară pe Ker A, deci limita este soluția cea mai apropiată de x⁽⁰⁾; din x⁽⁰⁾ = 0, cea de normă minimă.',
+            en: 'So s tends to 0, and x to x* + p, which is a solution because Ap = 0. The difference between x⁽⁰⁾ and this limit is a combination of the rows, perpendicular to Ker A, so the limit is the solution nearest to x⁽⁰⁾; from x⁽⁰⁾ = 0, the one of minimal norm.',
+          },
+        },
       ],
       greseli: [
         {
@@ -250,8 +282,8 @@ const grup: GrupNotiuni = {
             en: 'The method always converges linearly, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖², with the rows chosen cyclically or at random and with no condition on the matrix A.',
           },
           corect: {
-            ro: 'Marginea este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge.',
-            en: 'The bound is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge.',
+            ro: 'Marginea este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge, iar o linie nulă oprește metoda, pentru că pasul ei împarte la 0.',
+            en: 'The bound is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge, and a zero row stops the method, because its step divides by 0.',
           },
         },
       ],
@@ -261,7 +293,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
         { doc: 'slide', curs: 'V', titlu: 'Metoda puterii', pentru: { ro: 'Factorul metodei puterii', en: 'The factor of the power method' } },
       ],
-      cere: ['eroare_iteratie', 'criteriu_oprire', 'kaczmarz', 'metoda_puterii', 'independenta_liniara', 'jacobi', 'gauss_seidel'],
+      cere: ['eroare_iteratie', 'criteriu_oprire', 'kaczmarz', 'metoda_puterii', 'independenta_liniara', 'jacobi', 'gauss_seidel', 'imagine_nucleu', 'solutie_normala'],
     },
     {
       id: 'convergenta_patratica',
