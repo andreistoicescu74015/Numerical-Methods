@@ -83,12 +83,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 4.1.4' },
           scrie: {
-            ro: 'Câtul Rayleigh μ(x) = xᴴAx / xᴴx este o funcție definită pe C \\ {0}.',
-            en: 'The Rayleigh quotient μ(x) = xᴴAx / xᴴx is a function defined on C \\ {0}.',
+            ro: 'Câtul Rayleigh este "funcția reală de n variabile complexe μ : C \\ {0}", cu valori în R, "definită de μ(x) = xᴴAx / xᴴx".',
+            en: 'The Rayleigh quotient is "funcția reală de n variabile complexe μ : C \\ {0}" (the real function of n complex variables μ on C \\ {0}), with values in R, "definită de μ(x) = xᴴAx / xᴴx" (defined by this formula).',
           },
           corect: {
-            ro: 'Este definită pe Cⁿ \\ {0}: x este un vector cu n componente.',
-            en: 'It is defined on Cⁿ \\ {0}: x is a vector with n components.',
+            ro: 'Funcția este definită pe Cⁿ \\ {0}: x este un vector cu n componente.',
+            en: 'The function is defined on Cⁿ \\ {0}: x is a vector with n components.',
           },
         },
       ],
@@ -121,8 +121,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Reducerea dimensiuni datelor via PCA' },
           scrie: {
-            ro: 'Partea de informație a primelor r componente este (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n); în Cursul VI aceeași parte este (σ_1 + ... + σ_r)/(σ_1 + ... + σ_n).',
-            en: 'The part of the information held by the first r components is (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n); in Course VI the same part is (σ_1 + ... + σ_r)/(σ_1 + ... + σ_n).',
+            ro: 'Partea de informație a primelor r componente principale este "Σ_(i=1:r) λ_i / Σ_(i=1:n) λ_i"; în Cursul VI, a primelor 2 din 4 este "(σ_1 + σ_2)/Σ_(i=1:4) σ_i".',
+            en: 'The share of information in the first r principal components is "Σ_(i=1:r) λ_i / Σ_(i=1:n) λ_i"; in Course VI, the share of the first 2 out of 4 is "(σ_1 + σ_2)/Σ_(i=1:4) σ_i".',
           },
           corect: {
             ro: 'Sunt două rapoarte diferite, pentru că λ_i = σ_i²; primul dă partea păstrată din suma pătratelor datelor. Pentru datele (2, 2), (−2, −2), (1, −1) și (−1, 1) prima componentă are 80% după primul și 67% după al doilea.',
@@ -181,8 +181,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 2: Graph Clustering' },
           scrie: {
-            ro: 'Matricea lui Laplace este stocastică pe linii (suma elementelor fiecărei linii este 0).',
-            en: 'The Laplacian matrix is row stochastic (the entries of every row add up to 0).',
+            ro: 'Matricea lui Laplace este "matrice pozitiv semidefinita si row stochastic (suma elementelor fiecarei linii este 0)".',
+            en: 'The Laplacian matrix is "matrice pozitiv semidefinita si row stochastic (suma elementelor fiecarei linii este 0)" (a positive semidefinite and row stochastic matrix, the sum of the entries of every row being 0).',
           },
           corect: {
             ro: 'Suma elementelor fiecărei linii este 0, adică Le = 0, dar matricea nu este stocastică: o matrice stocastică pe linii are elementele ≥ 0 și suma fiecărei linii 1.',
@@ -223,8 +223,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Teorema Courant-Fischer' },
           scrie: {
-            ro: 'λ_k este minimul, după subspațiile V cu dim V = k, al maximului lui xᵀAx pe vectorii de normă 1 din W = V⊥.',
-            en: 'λ_k is the minimum, over the subspaces V with dim V = k, of the maximum of xᵀAx over the vectors of norm 1 in W = V⊥.',
+            ro: '"λ_k = max_(dimV = k) min_(x ∈ V_S) xᵀAx = min_(dimV = k) max_(x ∈ W_S) xᵀAx", cu W = V⊥, V_S și W_S fiind mulțimile vectorilor de normă 1 din V și din W.',
+            en: '"λ_k = max_(dimV = k) min_(x ∈ V_S) xᵀAx = min_(dimV = k) max_(x ∈ W_S) xᵀAx", with W = V⊥, V_S and W_S being the sets of the vectors of norm 1 in V and in W.',
           },
           corect: {
             ro: 'Maximul se ia pe subspații de dimensiune n − k + 1, deci W = V⊥ cu dim V = k − 1. Cu dim V = k, W are dimensiunea n − k și rezultă λ_(k+1), iar pentru k = n W conține doar vectorul nul.',
@@ -234,8 +234,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Teorema Courant-Fischer' },
           scrie: {
-            ro: 'Teorema Courant-Fisher.',
-            en: 'The Courant-Fisher theorem.',
+            ro: '"Teorema Courant-Fisher".',
+            en: '"Teorema Courant-Fisher" (the Courant-Fisher theorem).',
           },
           corect: {
             ro: 'Teorema Courant-Fischer, ca în titlu.',
@@ -245,8 +245,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Teorema Courant-Fischer - exemplu' },
           scrie: {
-            ro: 'Pentru A = [2 1; 1 2], λ_1 este maximul, după b ∈ R², al minimului lui x²bᵀAb, luat după x ∈ R² cu |x| = 1/‖b‖.',
-            en: 'For A = [2 1; 1 2], λ_1 is the maximum, over b ∈ R², of the minimum of x²bᵀAb, taken over x ∈ R² with |x| = 1/‖b‖.',
+            ro: '"λ_1 = max_(b ∈ R²) min_(x ∈ R², |x| = 1/‖b‖) x²bᵀAb", pentru A = [2 1; 1 2].',
+            en: '"λ_1 = max_(b ∈ R²) min_(x ∈ R², |x| = 1/‖b‖) x²bᵀAb", for A = [2 1; 1 2].',
           },
           corect: {
             ro: 'x ∈ R: subspațiul generat de b este format din vectorii bx, cu x un număr real.',
@@ -256,8 +256,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 4.4' },
           scrie: {
-            ro: 'λ_k este minimul, după subspațiile V cu dim V = k, al maximului lui xᴴAx pe vectorii de normă 1 din W = V⊥; nota spune același lucru cu subspații de dimensiune n − k.',
-            en: 'λ_k is the minimum, over the subspaces V with dim V = k, of the maximum of xᴴAx over the vectors of norm 1 in W = V⊥; the footnote says the same with subspaces of dimension n − k.',
+            ro: '"λ_k = max_(dimV = k) min_(x ∈ V_S) xᴴAx = min_(dimV = k) max_(x ∈ W_S) xᴴAx", cu W = V⊥, V_S și W_S fiind mulțimile vectorilor de normă 1 din V și din W; nota scrie ultimul termen "min_(dimV = n − k) max_(x ∈ V_S) xᴴAx".',
+            en: '"λ_k = max_(dimV = k) min_(x ∈ V_S) xᴴAx = min_(dimV = k) max_(x ∈ W_S) xᴴAx", with W = V⊥, V_S and W_S being the sets of the vectors of norm 1 in V and in W; the note writes the last term as "min_(dimV = n − k) max_(x ∈ V_S) xᴴAx".',
           },
           corect: {
             ro: 'Maximul se ia pe subspații de dimensiune n − k + 1; cu dimensiunea n − k rezultă λ_(k+1).',
@@ -267,8 +267,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 4.4' },
           scrie: {
-            ro: 'În demonstrație: pentru că dim W = n − k, există un vector x de normă 1 din W pentru care y = Qᴴx are componentele k + 1 : n nule.',
-            en: 'In the proof: because dim W = n − k, there is a vector x of norm 1 in W for which y = Qᴴx has the components k + 1 : n equal to zero.',
+            ro: 'În demonstrație, "Întrucât dimW = n − k, există un vector x ∈ W_S astfel încât vectorul y = Qᴴx are componentele k + 1 : n nule".',
+            en: 'In the proof, "Întrucât dimW = n − k, există un vector x ∈ W_S astfel încât vectorul y = Qᴴx are componentele k + 1 : n nule" (since dim W = n − k, there is a vector x ∈ W_S such that the components k + 1 : n of the vector y = Qᴴx are zero).',
           },
           corect: {
             ro: 'Un astfel de vector există sigur doar dacă dim W este cel puțin n − k + 1. Pentru A = diag(3, 1), k = 1 și W generat de e_2 nu există.',
@@ -318,19 +318,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Exemplul 4.11' },
           scrie: {
-            ro: 'F_2 = [1.000 0.901; 0.901 1.000] are valorile proprii 1.901 și 0.101.',
-            en: 'F_2 = [1.000 0.901; 0.901 1.000] has the eigenvalues 1.901 and 0.101.',
+            ro: '"λ(F_2) = {1.901, 0.101}", pentru F_2 = [1.000 0.901; 0.901 1.000].',
+            en: '"λ(F_2) = {1.901, 0.101}", for F_2 = [1.000 0.901; 0.901 1.000].',
           },
           corect: {
-            ro: 'Are valorile proprii 1.901 și 0.099: suma lor trebuie să fie urma, 2.',
-            en: 'It has the eigenvalues 1.901 and 0.099: their sum must be the trace, 2.',
+            ro: 'Valorile proprii sunt 1.901 și 0.099: suma lor trebuie să fie urma, 2.',
+            en: 'The eigenvalues are 1.901 and 0.099: their sum must be the trace, 2.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'secțiunea 4.11' },
           scrie: {
-            ro: 'Transformările acumulate de algoritmul QR dau o matrice Q̂ cu Q̂ᴴQ̂ = I + E și ‖E‖ ≤ p(n)‖A‖ε_M.',
-            en: 'The transformations accumulated by the QR algorithm give a matrix Q̂ with Q̂ᴴQ̂ = I + E and ‖E‖ ≤ p(n)‖A‖ε_M.',
+            ro: '"Q̂ᴴQ̂ = I_n + E, cu ‖E‖ ≤ p(n)‖A‖ε_M", pentru matricea Q̂ a transformărilor acumulate de algoritmul QR.',
+            en: '"Q̂ᴴQ̂ = I_n + E, cu ‖E‖ ≤ p(n)‖A‖ε_M" (with this bound on ‖E‖), for the matrix Q̂ of the transformations accumulated by the QR algorithm.',
           },
           corect: {
             ro: '‖E‖ ≤ p(n)ε_M, fără factorul ‖A‖: abaterea lui Q̂ de la ortogonalitate nu depinde de mărimea lui A.',
@@ -384,8 +384,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu de neconvergenta Alg. QR' },
           scrie: {
-            ro: 'Matricea de permutare H = [0 0 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 0] are valorile proprii λ_1 = 1, λ_(2,3) = ±i și λ_4 = 1.',
-            en: 'The permutation matrix H = [0 0 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 0] has the eigenvalues λ_1 = 1, λ_(2,3) = ±i and λ_4 = 1.',
+            ro: '"avand valorile proprii (exacte), λ_1 = 1, λ_(2,3) = ±i, λ_4 = 1", pentru H = [0 0 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 0].',
+            en: '"avand valorile proprii (exacte), λ_1 = 1, λ_(2,3) = ±i, λ_4 = 1" (having these exact eigenvalues), for H = [0 0 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 0].',
           },
           corect: {
             ro: 'Valorile proprii sunt 1, −1, i și −i: suma lor trebuie să fie urma matricei, 0.',
@@ -419,8 +419,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Tema' },
           scrie: {
-            ro: 'A ⪰ D dacă și numai dacă λ_max(D⁻¹A) ≤ 1.',
-            en: 'A ⪰ D if and only if λ_max(D⁻¹A) ≤ 1.',
+            ro: '"aratati ca A ⪰ D daca si numai daca λ_max(D⁻¹A) ≤ 1".',
+            en: '"aratati ca A ⪰ D daca si numai daca λ_max(D⁻¹A) ≤ 1" (show that A ⪰ D if and only if λ_max(D⁻¹A) ≤ 1).',
           },
           corect: {
             ro: 'A ⪯ D dacă și numai dacă λ_max(D⁻¹A) ≤ 1. Pentru A = 2I și D = I, A ⪰ D, dar λ_max(D⁻¹A) = 2.',
@@ -451,8 +451,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 3: diagonalizare simultana matrici simetrice' },
           scrie: {
-            ro: 'Există T inversabilă pentru care TᵀAT = I și TᵀBD = D, cu D diagonală.',
-            en: 'There is an invertible T for which TᵀAT = I and TᵀBD = D, with D diagonal.',
+            ro: '"exista o transformare comuna T inversabila astfel incat TᵀAT = I_n, TᵀBD = D (diag.)".',
+            en: '"exista o transformare comuna T inversabila astfel incat TᵀAT = I_n, TᵀBD = D (diag.)" (there is a common invertible transformation T such that these two relations hold, with D diagonal).',
           },
           corect: {
             ro: 'TᵀBT = D, cum arată și calculul de la sfârșit.',
@@ -483,8 +483,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia IV - simplificare model/ comutativitate matrici' },
           scrie: {
-            ro: 'Matricele simetrice, de fapt normale, care comută au A = UΣ_AUᵀ și B = UΣ_BUᵀ, iar comutarea este echivalentă cu AB simetrică.',
-            en: 'Symmetric, in fact normal, matrices that commute have A = UΣ_AUᵀ and B = UΣ_BUᵀ, and commuting is equivalent to AB being symmetric.',
+            ro: '"matricile simetrice (de fapt normale) A, B ∈ Rⁿˣⁿ comuta, adica AB = BA, daca împărtășesc aceeași structură de vectori proprii (sunt simultan diagonalizabile): A = UΣ_AUᵀ si B = UΣ_BUᵀ" și "Comutarea este echivalenta cu AB simetrica!".',
+            en: '"matricile simetrice (de fapt normale) A, B ∈ Rⁿˣⁿ comuta, adica AB = BA, daca împărtășesc aceeași structură de vectori proprii (sunt simultan diagonalizabile): A = UΣ_AUᵀ si B = UΣ_BUᵀ" (the symmetric matrices, in fact normal ones, A, B ∈ Rⁿˣⁿ commute, that is AB = BA, if they share the same structure of eigenvectors, being simultaneously diagonalizable: A = UΣ_AUᵀ and B = UΣ_BUᵀ) and "Comutarea este echivalenta cu AB simetrica!" (commuting is equivalent to AB symmetric).',
           },
           corect: {
             ro: 'Relațiile cu U reală și echivalența cu AB simetrică sunt adevărate doar pentru matrice simetrice. Pentru matrice normale U este unitară, în general complexă: R, rotația cu 30 de grade, și R² comută, dar R · R² = [0 −1; 1 0] nu este simetrică.',
