@@ -321,6 +321,9 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // 0.7 + 0.1 = 0.8 pe hârtie, dar 0.7999999999999999 în dublă precizie; 0.1 + 0.3 = 0.4 și acolo
     ['dominanta', [[0.8, -0.7, -0.1], [-0.7, 0.8, -0.1], [-0.1, -0.7, 0.8]], undefined, 'naturaAproapeDominanta', [1, 0.8]],
     ['dominanta', [[2, 1, 0], [0.1, 0.4, 0.3], [0, 0, 1]], undefined, 'naturaAproapeDominanta', [2, 0.4]],
+    // QᵀQ = (1 + 10⁻¹⁰) I; apoi o rotație cu 1/√2 scris cu 10 zecimale
+    ['ortogonala', [[1, -0.00001], [0.00001, 1]], undefined, 'naturaAproapeOrtogonala', []],
+    ['ortogonala', [[0.7071067812, 0.7071067812], [-0.7071067812, 0.7071067812]], undefined, 'naturaAproapeOrtogonala', []],
     // A este nesingulară, deci sistemul are soluție, dar o matrice foarte apropiată de A nu îl mai are compatibil
     ['compatibil', [1, 2, 3], [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], 'naturaAproapeIncompatibil', []],
     ['unitatePlusRang1', [[1.1, 0.3], [0.7, 3.1]], undefined, 'naturaAproapeUnitatePlusRang1', []],
@@ -515,6 +518,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['dominanta', [[2, 1], [5, 7]], undefined],
     // rotația cu cos = 0.6 și sin = 0.8
     ['ortogonala', [[0.6, -0.8], [0.8, 0.6]], undefined],
+    // 1/√2 cu 15 zecimale, cât scrie MATLAB cu format long
+    ['ortogonala', [[0.707106781186548, 0.707106781186548], [-0.707106781186548, 0.707106781186548]], undefined],
     ['singulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined],
     ['oarecare', [[1, 2, 3], [4, 5, 6]], undefined],
     // fără lățimi date: superior Hessenberg este bandă, iar o matrice 2 x 2 este tridiagonală
