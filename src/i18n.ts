@@ -225,8 +225,8 @@ export const TEXTE = {
   costNIndiciuPereche: { ro: '{0}: {1}', en: '{0}: {1}' },
   conditionare: { ro: 'Condiționare', en: 'Conditioning' },
   conditionareAjutor: {
-    ro: 'Fie A nesingulară și x ≠ 0 soluția lui Ax = b. Dacă b se schimbă cu Δb, iar A rămâne aceeași, soluția se schimbă cu Δx, iar ‖Δx‖/‖x‖ ≤ κ(A) ‖Δb‖/‖b‖, unde κ(A) = ‖A⁻¹‖ ‖A‖ depinde doar de A. Aici b se schimbă cu ε ‖b‖ în direcția pe care A⁻¹ o mărește cel mai mult, algoritmul rulează din nou în dublă precizie, iar normele sunt norma ∞ (cea mai mare sumă a modulelor pe o linie), pe care cartea cursului o alege pentru că se calculează ușor. La LTRIS și UTRIS contează doar triunghiul pe care îl citește algoritmul, iar la UTRISb doar banda lui.',
-    en: 'Let A be nonsingular and x ≠ 0 the solution of Ax = b. If b changes by Δb and A stays the same, the solution changes by Δx, and ‖Δx‖/‖x‖ ≤ κ(A) ‖Δb‖/‖b‖, where κ(A) = ‖A⁻¹‖ ‖A‖ depends only on A. Here b changes by ε ‖b‖ in the direction that A⁻¹ enlarges most, the algorithm runs again in double precision, and the norms are the ∞-norm (the largest sum of absolute values in a row), which the book of the course picks because it is easy to compute. For LTRIS and UTRIS only the triangle the algorithm reads counts, and for UTRISb only its band.',
+    ro: 'Fie A nesingulară și x ≠ 0 soluția lui Ax = b. Dacă b se schimbă cu Δb, iar A rămâne aceeași, soluția se schimbă cu Δx, iar ‖Δx‖/‖x‖ ≤ κ(A) ‖Δb‖/‖b‖. Numărul κ(A) = ‖A⁻¹‖ ‖A‖, cu norma de matrice care vine din norma vectorilor, nu depinde de b. Aici b se schimbă cu ε ‖b‖ în direcția pe care A⁻¹ o mărește cel mai mult, algoritmul rulează din nou în dublă precizie, iar normele sunt norma ∞ (cea mai mare sumă a modulelor pe o linie), pe care cartea cursului o alege pentru că se calculează ușor. La LTRIS și UTRIS contează doar triunghiul pe care îl citește algoritmul, iar la UTRISb doar banda lui.',
+    en: 'Let A be nonsingular and x ≠ 0 the solution of Ax = b. If b changes by Δb and A stays the same, the solution changes by Δx, and ‖Δx‖/‖x‖ ≤ κ(A) ‖Δb‖/‖b‖. The number κ(A) = ‖A⁻¹‖ ‖A‖, with the matrix norm that comes from the norm of the vectors, does not depend on b. Here b changes by ε ‖b‖ in the direction that A⁻¹ enlarges most, the algorithm runs again in double precision, and the norms are the ∞-norm (the largest sum of absolute values in a row), which the book of the course picks because it is easy to compute. For LTRIS and UTRIS only the triangle the algorithm reads counts, and for UTRISb only its band.',
   },
   conditionareEps: { ro: 'schimbarea relativă a lui b, ε', en: 'the relative change of b, ε' },
   condNormaA: { ro: '‖{0}‖∞', en: '‖{0}‖∞' },
@@ -236,8 +236,8 @@ export const TEXTE = {
   condDx: { ro: '‖Δx‖∞ / ‖x‖∞, după rularea din nou', en: '‖Δx‖∞ / ‖x‖∞, after running again' },
   condMargine: { ro: 'marginea κ∞(A) ‖Δb‖∞ / ‖b‖∞', en: 'the bound κ∞(A) ‖Δb‖∞ / ‖b‖∞' },
   condFactor: {
-    ro: 'Schimbarea relativă a lui x este de {0} ori cea a lui b; teorema permite cel mult de κ∞(A) = {1} ori.',
-    en: 'The relative change of x is {0} times that of b; the theorem allows at most κ∞(A) = {1} times.',
+    ro: 'Schimbarea relativă a lui x este de {0} ori cea a lui b; marginea de mai sus permite cel mult de κ∞(A) = {1} ori.',
+    en: 'The relative change of x is {0} times that of b; the bound above allows at most κ∞(A) = {1} times.',
   },
   condBZero: { ro: 'Cu b = 0, soluția este x = 0, deci schimbarea relativă a lui x nu se poate calcula; alege un b nenul.', en: 'With b = 0, the solution is x = 0, so the relative change of x cannot be computed; pick a nonzero b.' },
   condSingulara: { ro: 'Matricea sistemului este singulară sau intrările nu au forma cerută, deci experimentul nu se face.', en: 'The matrix of the system is singular or the inputs do not have the required shape, so the experiment is not run.' },

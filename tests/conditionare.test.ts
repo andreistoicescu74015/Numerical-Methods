@@ -1,6 +1,7 @@
 // Experimentul de conditionare: κ∞ pe exemplele din cartea cursului, iar schimbarea lui x ramane
 // sub marginea κ∞(A) ‖Δb‖/‖b‖ si o atinge cand ‖b‖ = ‖A‖‖x‖, in directia aleasa pentru Δb.
 import { describe, expect, it } from 'vitest'
+import { TEXTE } from '../src/i18n'
 import { exempleCarte, experiment, inversa, normaInf } from '../src/conditionare'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { genereaza } from '../src/natura'
@@ -22,6 +23,16 @@ describe('condiționarea unui sistem', () => {
     const N = [[1, 1, 1], [0, 1, 0], [0, 0, 1]]
     expect(normaInf(N)).toBe(3)
     expect(kappa(N)).toBe(9)
+  })
+
+  it('marginea cere norma de matrice care vine din norma vectorilor, iar textul panoului o spune', () => {
+    // cu cel mai mare element în locul normei, κ ar fi 1/2, iar b schimbat de tot (Δb = b) îl schimbă de tot și pe x
+    const A = [[1, 1], [1, -1]]
+    const mare = (M: number[][]) => Math.max(...M.flat().map(Math.abs))
+    expect(mare(A) * mare(inversa(A)!)).toBe(0.5)
+    expect(kappa(A)).toBe(2)
+    expect(TEXTE.conditionareAjutor.ro).toContain('cu norma de matrice care vine din norma vectorilor')
+    expect(TEXTE.conditionareAjutor.en).toContain('with the matrix norm that comes from the norm of the vectors')
   })
 
   it('schimbarea lui x nu trece de marginea κ∞ ε, pe sisteme aleatoare și pe exemplele din carte', () => {
