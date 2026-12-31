@@ -97,11 +97,11 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
   // punctele unei alte probleme nu se arată pe axa acesteia
   const puncte = facut.cheie === cheie ? facut.puncte : []
   const gata = valori.length > 0 && puncte.length === valori.length
-  // intervalele unui fel, scrise; prea multe se rezumă la câte valori cuprind
+  // unde se întâmplă un fel: "α de la -1 la -0.5; egal cu 1"; prea multe intervale se rezumă la câte valori cuprind
   const scrise = (fel: FelPunct): string => {
     const lista = intervale(puncte, fel)
     if (lista.length > INTERVALE_SCRISE) return text('catValori', puncte.filter((p) => felPunct(p) === fel).length)
-    return lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')
+    return `${nume} ${lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')}`
   }
   const reusite = puncte.filter((p) => felPunct(p) === 'merge').length
   const rezultat = !gata
@@ -112,7 +112,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
         ? text('pesteTot', nume)
         : intervale(puncte).length > INTERVALE_SCRISE
           ? text('catMerge', nume, reusite, puncte.length)
-          : text('undeMerge', nume, scrise('merge'))
+          : text('undeMerge', scrise('merge'))
 
   const descrie = (valoare: number): string => {
     const aici = `${nume} = ${valoare}`
@@ -163,7 +163,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
                     </svg>
                     <span>
                       {LEGENDA_BALEIAJ[cuvinte(f)][limba]}
-                      {f !== 'merge' && ` (${nume} ${scrise(f)})`}
+                      {f !== 'merge' && ` (${scrise(f)})`}
                     </span>
                   </li>
                 ))}

@@ -32,8 +32,8 @@ export const BALEIAJ = {
 
   // {0}: câte s-au încercat, {1}: câte sunt
   progres: { ro: 'Se încearcă: {0} din {1|valoare|valori}.', en: 'Trying: {0} of {1|value|values}.' },
-  // {1}: intervalele, despărțite prin ";"; când sunt prea multe, se spune numai pentru câte valori din câte
-  undeMerge: { ro: 'Merge pentru {0} {1}.', en: 'It works for {0} {1}.' },
+  // {0}: intervalele, cu numele parametrului; când sunt prea multe, se spune numai pentru câte valori din câte
+  undeMerge: { ro: 'Merge pentru {0}.', en: 'It works for {0}.' },
   catMerge: { ro: 'Merge pentru {1} din cele {2|valoare|valori} încercate ale lui {0}.', en: 'It works for {1} of the {2|value|values} of {0} that were tried.' },
   catValori: { ro: '{0|valoare|valori}', en: '{0|value|values}' },
   interval: { ro: 'de la {0} la {1}', en: 'from {0} to {1}' },
