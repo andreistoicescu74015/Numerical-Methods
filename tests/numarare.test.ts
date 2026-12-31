@@ -2,7 +2,7 @@
 // din bibliotecă (exemplul lui, intrările lui de măsurat costul și intrări de la "aleator"), pe
 // pseudocod propriu cu apeluri și pe ramurile "dacă"; buclele "cât timp" se numără cu iterațiile date.
 // Unde câți flopi se fac depinde de valori, diferența trebuie să aibă o cauză în pseudocod.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { nrIteratii } from '../src/comparatie'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { intrariDinDefinitii } from '../src/intrari'
@@ -13,6 +13,27 @@ import { formeDin, numara, type Numaratoare } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
 import { formeDeTest, toateAleatoare } from '../src/teste'
 import { generator, ruleaza } from './ajutor'
+
+// Un algoritm al testului, care se poate apela: ca la deflație, m scade doar când x_m a ajuns sub tol.
+const DEFLATIE = vi.hoisted(() => ({
+  id: 'DEFLATIE',
+  fel: 'iterativ',
+  sursa: `m ← n
+cât timp m > 1
+    x ← x / 2
+    dacă |x_m| < tol atunci
+        m ← m - 1`,
+  intrari: [
+    { nume: 'x', tip: 'vector' },
+    { nume: 'tol', tip: 'scalar' },
+  ],
+  iesiri: ['x'],
+}))
+
+vi.mock('../src/biblioteca', async (original) => {
+  const adevarata = await original<typeof import('../src/biblioteca')>()
+  return { ...adevarata, algoritm: (id: string) => (id === DEFLATIE.id ? DEFLATIE : adevarata.algoritm(id)) }
+})
 
 const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 
@@ -36,6 +57,7 @@ function cauze(sursa: string, rez: Rezultat, n: Numaratoare): string[] {
     ...(n.ramuraAleasa ? ['o ramură aleasă după cost'] : []),
     ...(n.indiceDinDate ? ['o limită luată din date'] : []),
     ...(n.apelIterativ ? ['iterațiile unui algoritm apelat'] : []),
+    ...(n.treceri !== 'stiute' ? ['treceri care depind de date ale unei bucle pe contoare'] : []),
     ...(instr.filter((s) => s.tip === 'cattimp').length > 1 ? ['mai multe bucle "cât timp"'] : []),
     ...(sarita && n.flopi > rez.flopi ? ['o ramură sărită de rulare'] : []),
   ]
@@ -81,6 +103,7 @@ describe('numărătoarea fără calcul', () => {
       if (n.catTimp) expect(a.fel, a.id).toBe('iterativ')
       if (n.ramuraAleasa) expect(toate.some((s) => (s.tip === 'daca' && s.altfel) || s.tip === 'iesire'), a.id).toBe(true)
       if (n.indiceDinDate) expect(limite.some((x) => x.tip === 'elem' || (x.tip === 'var' && calculate.has(x.nume))), a.id).toBe(true)
+      if (n.treceri !== 'stiute') expect(toate.some((s) => s.tip === 'cattimp'), a.id).toBe(true)
       if (n.oprit) expect(seOpreste(parseaza(a.sursa).instr), a.id).toBe(true)
     }
   })
@@ -185,6 +208,7 @@ cât timp e > tol
   it('o buclă „cât timp” pe contoare nu cere iter; apelul unui algoritm iterativ, da', () => {
     const contor = numara(parseaza('k ← 0\ncât timp k < n\n    k ← k + 1\n    x ← x / 2'), { x: { tip: 'vector', n: 4 } }, 7)
     expect(contor.catTimp).toBe(false)
+    expect(contor.treceri).toBe('stiute')
     expect(contor.liniiCatTimp).toEqual([])
     expect(contor.flopi).toBe(16)
     const peDate = numara(parseaza('e ← ‖x‖\ncât timp e > tol\n    x ← x / 2\n    e ← ‖x‖'), { x: { tip: 'vector', n: 4 }, tol: { tip: 'scalar', v: 0.5 } }, 150000)
@@ -193,6 +217,44 @@ cât timp e > tol
     const apel = numara(parseaza('[y, k] ← JACOBI(A, b, x, tol, maxiter)'), { A: { tip: 'matrice', m: 2, n: 2 }, b: { tip: 'vector', n: 2 }, x: { tip: 'vector', n: 2 }, tol: { tip: 'scalar', v: 0.001 }, maxiter: { tip: 'scalar', v: 100 } }, 3)
     expect(apel.apelIterativ).toBe(true)
     expect(apel.catTimp).toBe(true)
+  })
+
+  it('un contor schimbat într-un "dacă" pe date: numărătoarea face cele mai puține treceri posibile', () => {
+    const p = parseaza(DEFLATIE.sursa)
+    const n = numara(p, formeDin({ x: [1, 1, 1, 1], tol: 0.5 }), 0)
+    expect(n).toMatchObject({ treceri: 'minime', catTimp: false, flopi: 3 * 4 })
+    // o rulare face cel puțin atâtea; exact atâtea când x este de la început sub tol
+    const rularea = (x: number[]) => urma(p, { x, tol: 0.5 })
+    expect(rularea([0, 0, 0, 0])).toMatchObject({ final: 'gata', flopi: n.flopi })
+    const rnd = generator(7)
+    const flopi = Array.from({ length: 20 }, () => rularea(Array.from({ length: 4 }, () => 8 * rnd())).flopi)
+    expect(Math.min(...flopi)).toBeGreaterThan(n.flopi)
+    // la fel printr-un apel
+    const apel = numara(parseaza('y ← DEFLATIE(x, tol)\nz ← y / 2'), formeDin({ x: [1, 1, 1, 1], tol: 0.5 }), 0)
+    expect(apel).toMatchObject({ treceri: 'minime', apelIterativ: true, flopi: 3 * 4 + 4 })
+  })
+
+  it('un contor care depinde altfel de date: numărul de treceri nu este o margine', () => {
+    const treceri = (corp: string) => numara(parseaza(`m ← n\ni ← 1\ngata ← 0\ncât timp m > 1 și i < n + 5 și gata = 0\n${corp}`), formeDin({ x: [4, 3, 2, 1], tol: 0.5 }), 1).treceri
+    // aceeași formă cu a deflației, ca reper; un scalar care nu ajunge în condiție nu contează
+    expect(treceri('    x ← x / 2\n    k ← i + 1\n    dacă x_m < tol atunci m ← m - 1')).toBe('minime')
+    expect(treceri('    dacă m < n + 1 atunci\n        dacă x_m < tol atunci m ← m - 1')).toBe('minime')
+    // contorul se schimbă și în afara ramurii
+    expect(treceri('    i ← i + 1\n    dacă x_m < tol atunci m ← m - 1')).toBe('dinDate')
+    // pe amândouă ramurile
+    expect(treceri('    dacă x_m < tol atunci m ← m - 1\n    altfel m ← m - 2')).toBe('dinDate')
+    // de mai multe ori într-o trecere
+    expect(treceri('    pentru k = 1 : 2\n        dacă x_k < tol atunci m ← m - 1')).toBe('dinDate')
+    // în două ramuri deosebite
+    expect(treceri('    dacă x_1 < tol atunci m ← m - 1\n    dacă x_2 < tol atunci m ← m - 1')).toBe('dinDate')
+    // într-o buclă pe date
+    expect(treceri('    cât timp m > 1 și x_m < tol\n        m ← m - 1\n    x ← x / 2')).toBe('dinDate')
+    // prin alt contor: condiția citește doar gata, care se pune după m
+    expect(numara(parseaza('m ← n\ngata ← 0\ncât timp gata = 0\n    dacă x_m < tol atunci m ← m - 1\n    dacă m < 2 atunci gata ← 1'), formeDin({ x: [4, 3, 2, 1], tol: 0.5 }), 1).treceri).toBe('dinDate')
+    // o ieșire pe date oprește bucla mai devreme
+    expect(treceri('    i ← i + 1\n    dacă x_1 < tol atunci ieși')).toBe('dinDate')
+    // o ramură pe date care nu atinge contoarele
+    expect(treceri('    i ← i + 1\n    dacă x_1 < tol atunci t ← x_1 / 2')).toBe('stiute')
   })
 
   it('ține minte cel mai mare scalar de intrare dintr-o limită', () => {

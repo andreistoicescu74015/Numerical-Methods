@@ -10,7 +10,9 @@
 // ori), o ramură „dacă” cu condiție pe date (se ia ramura care nu oprește programul; dacă amândouă
 // continuă, cea mai scumpă) și poziția dată de argmax (rămâne prima din interval; când ea ajunge
 // într-o limită de buclă, numărătoarea o spune). O ramură care încheie programul cu "ieși" se
-// ocolește ca una care îl oprește, iar numărătoarea spune că a ales.
+// ocolește ca una care îl oprește, iar numărătoarea spune că a ales. Când o ramură sau o buclă pe date
+// schimbă un contor din condiția unei bucle "cât timp" (m ← m − 1 la o deflație), numărătoarea spune și
+// că numărul de treceri al acelei bucle depinde de date.
 import type { Expr, Instr, Program, Tinta } from './ast'
 import { algoritm } from '../biblioteca'
 import type { Intrari } from './interpretor'
@@ -39,6 +41,15 @@ export function dimensiuniForme(forme: Forme): Record<string, number> {
   return x && x.tip === 'vector' ? { n: x.n } : {}
 }
 
+// Câte treceri fac buclele "cât timp" cu condiție pe contoare, numărate fără `iter`:
+// - 'stiute': în corpul buclei contoarele nu se schimbă după date;
+// - 'minime': contoarele se schimbă doar într-un "dacă" pe date, pe care numărătoarea îl ia la fiecare
+//   trecere; o rulare terminată repetă trecerile în care nu îl ia, deci face cel puțin atâtea;
+// - 'dinDate': contoarele se schimbă altfel după date, iar numărul găsit nu este o margine.
+const TRECERI = ['stiute', 'minime', 'dinDate'] as const
+export type Treceri = (typeof TRECERI)[number]
+const celMaiNesigur = (l: Treceri[]): Treceri => TRECERI[Math.max(0, ...l.map((x) => TRECERI.indexOf(x)))]
+
 export interface Numaratoare {
   flopi: number
   // flopii pe fiecare linie de pseudocod care a numărat ceva
@@ -52,6 +63,9 @@ export interface Numaratoare {
   catTimp: boolean
   // liniile acestor bucle, în ordinea primei lor execuții
   liniiCatTimp: number[]
+  // câte treceri fac celelalte bucle "cât timp", cele pe contoare, ale programului și ale algoritmilor
+  // apelați: cazul cel mai nesigur dintre ele
+  treceri: Treceri
   // programul apelează un algoritm iterativ din bibliotecă, numărat cu `iter` iterații
   apelIterativ: boolean
   // un „stop” a încheiat numărătoarea înainte de sfârșitul programului
@@ -107,6 +121,69 @@ const programul = (id: string): Program => {
   return p
 }
 
+type CatTimp = Extract<Instr, { tip: 'cattimp' }>
+
+// Un scalar scris în corpul unei bucle, cu scalarii citiți pentru valoarea lui și cu instrucțiunile din
+// corp în care stă, de afară înăuntru; `nume` lipsește la un "ieși".
+interface Schimbare {
+  nume?: string
+  din: string[]
+  pe: Instr[]
+}
+
+// scalarii citiți de o expresie sau de o listă de expresii
+function cititi(x: unknown): string[] {
+  if (Array.isArray(x)) return x.flatMap(cititi)
+  if (!x || typeof x !== 'object') return []
+  const e = x as Partial<Expr>
+  return [...(e.tip === 'var' ? [e.nume!] : e.tip === 'elem' ? [e.sursa!] : []), ...Object.values(x).flatMap(cititi)]
+}
+
+const deCareDepinde = (s: Instr): string[] => (s.tip === 'daca' || s.tip === 'cattimp' ? cititi(s.cond) : s.tip === 'pentru' ? cititi([s.de, s.la, s.pas]) : [])
+
+function schimbari(l: Instr[], pe: Instr[] = []): Schimbare[] {
+  return l.flatMap((s): Schimbare[] => {
+    switch (s.tip) {
+      case 'atrib':
+        return [{ nume: s.tinta.tip === 'elem' ? s.tinta.sursa : s.tinta.nume, din: cititi(s.expr), pe }]
+      case 'schimb':
+        return cititi([s.a, s.b]).map((nume) => ({ nume, din: cititi([s.a, s.b]), pe }))
+      case 'apel':
+        return s.tinte.map((nume) => ({ nume, din: cititi(s.args), pe }))
+      case 'iesire':
+        return [{ din: [], pe }]
+      case 'pentru':
+        return [{ nume: s.var, din: deCareDepinde(s), pe }, ...schimbari(s.corp, [...pe, s])]
+      case 'cattimp':
+        return schimbari(s.corp, [...pe, s])
+      case 'daca':
+        return schimbari([...s.atunci, ...(s.altfel ?? [])], [...pe, s])
+      default:
+        return []
+    }
+  })
+}
+
+// Câte treceri face o buclă a cărei condiție s-a știut fără date; `peDate` sunt instrucțiunile a căror
+// condiție a depins de date.
+function treceriBuclei(b: CatTimp, peDate: ReadonlySet<Instr>): Treceri {
+  const toate = schimbari(b.corp)
+  // contoarele care hotărăsc ieșirea: cele din condiție și cele din care se calculează ele
+  const contoare = new Set(cititi(b.cond))
+  const hotarate = () => toate.filter((x) => x.nume === undefined || contoare.has(x.nume))
+  for (let inainte = -1; inainte < contoare.size; ) {
+    inainte = contoare.size
+    for (const x of hotarate()) for (const n of [...x.din, ...x.pe.filter((s) => !peDate.has(s)).flatMap(deCareDepinde)]) contoare.add(n)
+  }
+  const ale = hotarate()
+  const d = ale.flatMap((x) => x.pe).find((s) => peDate.has(s))
+  if (!d) return 'stiute'
+  // Toate se schimbă în același "dacă" fără "altfel", încercat o dată pe trecere: cât timp nu este luat,
+  // contoarele rămân, iar trecerea se repetă de la aceeași stare.
+  const doarIn = (x: Schimbare) => x.nume !== undefined && x.pe.filter((s) => peDate.has(s)).every((s) => s === d) && x.pe.includes(d) && x.pe.slice(0, x.pe.indexOf(d)).every((s) => s.tip === 'daca')
+  return d.tip === 'daca' && !d.altfel && ale.every(doarIn) ? 'minime' : 'dinDate'
+}
+
 class Numarator {
   scalari = new Map<string, number>()
   // scalarii cunoscuți doar nesigur (poziția dată de argmax)
@@ -129,6 +206,11 @@ class Numarator {
   apelIterativ = false
   indiceDinDate = false
   limite = 0
+  // ce spun algoritmii apelați despre trecerile buclelor lor
+  treceriApelate: Treceri = 'stiute'
+  // instrucțiunile a căror condiție a depins de date, și buclele "cât timp" cu o condiție știută
+  private peDate = new Set<Instr>()
+  private peContoare = new Set<CatTimp>()
 
   constructor(
     intrari: Forme,
@@ -171,6 +253,14 @@ class Numarator {
     this.apelIterativ = alt.apelIterativ
     this.indiceDinDate = alt.indiceDinDate
     this.limite = alt.limite
+    this.treceriApelate = alt.treceriApelate
+    this.peDate = new Set(alt.peDate)
+    this.peContoare = new Set(alt.peContoare)
+  }
+
+  treceri(): Treceri {
+    const ale = [...this.peContoare].filter((b) => !this.peDate.has(b)).map((b) => treceriBuclei(b, this.peDate))
+    return celMaiNesigur([...ale, this.treceriApelate])
   }
 
   elemente(): number {
@@ -554,11 +644,13 @@ class Numarator {
           this.linie = s.linie
           const c = this.conditie(s.cond)
           if (c.cunoscut) {
+            this.peContoare.add(s)
             if (!c.adevarat) return
             if (it > 100000) throw new EroareNumarare('buclaInfinita')
           } else {
             if (!peDate) {
               peDate = true
+              this.peDate.add(s)
               this.catTimp = true
               if (!this.liniiCatTimp.includes(s.linie)) this.liniiCatTimp.push(s.linie)
             }
@@ -590,6 +682,7 @@ class Numarator {
       else if (s.altfel) this.bloc(s.altfel)
       return
     }
+    this.peDate.add(s)
     // ramura care oprește programul nu este drumul obișnuit al algoritmului; nici cea care îl
     // încheie cu "ieși" nu se ia, dar atunci numărătoarea spune că a ales
     const incheie = (b: Instr[]) => b.some((i) => i.tip === 'stop' || i.tip === 'iesire')
@@ -725,6 +818,7 @@ class Numarator {
     this.ramuraAleasa ||= sub.ramuraAleasa
     this.indiceDinDate ||= sub.indiceDinDate
     this.limite = Math.max(this.limite, sub.limite)
+    this.treceriApelate = celMaiNesigur([this.treceriApelate, sub.treceri()])
     alg.iesiri.forEach((iesire, k) => {
       const tinta = tinte[k]
       if (!tinta) return
@@ -757,6 +851,7 @@ export function numara(program: Program, intrari: Forme, iter: number): Numarato
     ramuraAleasa: it.ramuraAleasa,
     catTimp: it.catTimp,
     liniiCatTimp: it.liniiCatTimp,
+    treceri: it.treceri(),
     apelIterativ: it.apelIterativ,
     oprit,
     indiceDinDate: it.indiceDinDate,
