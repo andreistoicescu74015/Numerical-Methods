@@ -2,7 +2,7 @@
 // rând fără câmp lipsește.
 import { algoritm, type Algoritm } from '../biblioteca'
 import { enunt, incalcate } from '../biblioteca/deduse'
-import type { Echivalent, Exemplu } from '../biblioteca/fisa'
+import type { Echivalent, Exemplu, FelLegatura } from '../biblioteca/fisa'
 import { capat, type Capat } from '../contract'
 import { formateaza } from '../i18n'
 import type { Limba } from '../motor/mesaje'
@@ -14,12 +14,17 @@ export interface DeRetinut {
   calculeaza: string | null
   mergePe: string[]
   cost: string
-  // rudele despre care vorbește fișa, cu ce se câștigă față de ele
-  fata: { ruda: Algoritm; castig: string }[]
-  // cele ale căror fișe vorbesc despre algoritmul de aici, după fel
-  altele: { fel: string; rude: Algoritm[] }[]
+  // Rudele despre care vorbește fișa, cu ce se câștigă față de ele. `intreg`: prima propoziție a textului ascunde ce se
+  // pierde sau nu spune ce se câștigă, deci textul nu se scurtează.
+  fata: { ruda: Algoritm; fel: FelLegatura; castig: string; intreg: boolean }[]
+  // cele ale căror fișe vorbesc despre algoritmul de aici, după fel, cu ce scriu ele că se câștigă
+  altele: { fel: string; rude: { alg: Algoritm; castig?: string }[] }[]
   biblioteci: Echivalent[]
 }
+
+// Relațiile al căror text nu ține doar cu prima propoziție. O pereche iese de aici când fișa ei spune din prima
+// propoziție și ce se câștigă, și ce se pierde.
+const INTREGI = ['Gb/G', 'Gb/GPP', 'GPPb/GPP', 'LU/GPP', 'MPI/MP']
 
 const cuPunct = (t: string) => (t.endsWith('.') ? t : `${t}.`)
 
@@ -65,13 +70,13 @@ function mergePe(a: Algoritm, limba: Limba): string[] {
 
 export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {
   const f = a.fisa
-  const altele = new Map<string, Algoritm[]>()
-  for (const r of relatii(a.id)) if (r.inversa && r.fel) altele.set(FELURI[r.fel][limba], [...(altele.get(FELURI[r.fel][limba]) ?? []), r.alg])
+  const altele = new Map<string, DeRetinut['altele'][number]['rude']>()
+  for (const r of relatii(a.id)) if (r.inversa && r.fel) altele.set(FELURI[r.fel][limba], [...(altele.get(FELURI[r.fel][limba]) ?? []), { alg: r.alg, castig: r.castig?.[limba] }])
   return {
     calculeaza: f ? cuPunct(f.rezumat[limba]) : null,
     mergePe: f ? mergePe(a, limba) : [],
     cost: cuPunct(a.cost[limba]),
-    fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, castig: (l.castig ?? l.schimbare)[limba] })),
+    fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, fel: l.fel, castig: (l.castig ?? l.schimbare)[limba], intreg: INTREGI.includes(`${a.id}/${l.cu}`) })),
     altele: [...altele].map(([fel, rude]) => ({ fel, rude })),
     biblioteci: f?.echivalent ?? [],
   }

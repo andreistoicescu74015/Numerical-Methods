@@ -88,15 +88,22 @@ describe('blocul "De reținut"', () => {
   it('rudele: întâi cele din fișă, cu ce se câștigă, apoi cele ale căror fișe vorbesc despre el, după fel', () => {
     const { fata, altele } = deRetinut(alg('GPP'), 'ro')
     const [G] = alg('GPP').fisa!.legaturi
-    expect(fata).toEqual([{ ruda: alg('G'), castig: G.castig!.ro }])
+    expect(fata).toEqual([{ ruda: alg('G'), fel: 'metoda', castig: G.castig!.ro, intreg: false }])
     // doar cele de azi: o fișă nouă poate vorbi și ea despre GPP
     const deAzi = ['LU', 'QR', 'Gb', 'GPPb']
-    expect(altele.map((x) => [x.fel, x.rude.map((a) => a.id).filter((id) => deAzi.includes(id))]).filter(([, ids]) => ids.length)).toEqual([
+    expect(altele.map((x) => [x.fel, x.rude.map((y) => y.alg.id).filter((id) => deAzi.includes(id))]).filter(([, ids]) => ids.length)).toEqual([
       ['Prin altă metodă', ['LU', 'QR', 'Gb']],
       ['Pentru o matrice cu structură', ['GPPb']],
     ])
+    // la celelalte, câștigul este cel din fișa lor, care vorbește despre ele
+    expect(deRetinut(alg('G'), 'en').altele[0].rude[0]).toEqual({ alg: alg('GPP'), castig: G.castig!.en })
     // o relație fără câștig scris spune ce este altfel
     expect(deRetinut(cu('GPP', { legaturi: [{ ...G, castig: undefined }] }), 'en').fata[0].castig).toBe(G.schimbare.en)
+  })
+
+  it('un text a cărui primă propoziție nu ține singură rămâne întreg; fiecare are ce ascunde', () => {
+    const intregi = BIBLIOTECA.flatMap((a) => deRetinut(a, 'ro').fata.filter((x) => x.intreg).map((x) => [`${a.id}/${x.ruda.id}`, x.castig.split('. ').length > 1]))
+    expect(intregi).toEqual([['Gb/G', true], ['Gb/GPP', true], ['GPPb/GPP', true], ['LU/GPP', true], ['MPI/MP', true]])
   })
 
   it('un rând fără câmp lipsește, iar un algoritm fără fișă rămâne cu costul', () => {
@@ -109,7 +116,10 @@ describe('blocul "De reținut"', () => {
     for (const a of BIBLIOTECA) {
       const cerute = a.fisa!.intrari.filter((i) => i.tip !== 'scalar').flatMap((i) => (i.ipoteze ?? []).filter((h) => !h.suficienta))
       expect(deRetinut(a, 'ro').mergePe.length, a.id).toBeGreaterThanOrEqual(cerute.length)
-      for (const x of [...deRetinut(a, 'ro').mergePe, ...deRetinut(a, 'en').mergePe]) expect(x, a.id).toMatch(/[^.]\.$/)
+      for (const x of [...deRetinut(a, 'ro').mergePe, ...deRetinut(a, 'en').mergePe]) {
+        expect(x, a.id).toMatch(/[^.]\.$/)
+        expect(x, a.id).not.toMatch(/undefined|\{\d/)
+      }
     }
   })
 })

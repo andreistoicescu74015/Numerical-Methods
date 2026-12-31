@@ -263,7 +263,19 @@ describe('fila Despre', () => {
     expect(rand.textContent).toBe(`Față de G: ${castig} mai puțin`)
     expect(buton.getAttribute('aria-expanded')).toBe('true')
     // deosebirea unei funcții de bibliotecă stă sub apelul ei
-    expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A)'])
+    expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A), cu o deosebire'])
+  })
+
+  it('un text care nu ține doar cu prima propoziție se vede întreg, iar ce scriu celelalte fișe se deschide la cerere', async () => {
+    const gazda = await la('/?algoritm=LU')
+    const { legaturi } = algoritm('LU')!.fisa!
+    expect(texte(gazda, '[data-rand="rude"] p').slice(0, 2)).toEqual([`Față de G: ${legaturi[0].castig!.ro.split('. ')[0]}. mai mult`, `Față de GPP: ${legaturi[1].castig!.ro}`])
+    const peCHOL = algoritm('CHOL')!.fisa!.legaturi.find((l) => l.cu === 'LU')!
+    expect(texte(gazda, '[data-rand="rude"] details > *').slice(0, 1)).toEqual(['câștigul și prețul'])
+    expect(texte(gazda, '[data-rand="rude"] details > *')).toContain(`CHOL: ${peCHOL.castig!.ro}`)
+    // SQR nu se compară cu QR, ci îl cuprinde
+    await alege(gazda, 'SQR')
+    expect(texte(gazda, '[data-rand="rude"] p')[0]).toMatch(/^Se sprijină pe QR: /)
   })
 
   it('o rudă se deschide din bloc', async () => {

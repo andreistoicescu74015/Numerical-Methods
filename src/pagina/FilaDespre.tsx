@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Algoritm } from '../biblioteca'
 import { randuriSursa } from '../biblioteca/deduse'
 import { ExercitiuAdaptare } from '../componente/ExercitiuAdaptare'
@@ -148,10 +148,22 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
   const s = useTexte(DESPRE)
   const r = useMemo(() => deRetinut(alg, limba), [alg, limba])
 
+  const castiguri = r.altele.flatMap((x) => x.rude).filter((x) => x.castig)
   const legatura = (a: Algoritm) => (
     <button type="button" className="legatura" title={a.titlu[limba]} onClick={() => onAlege(a.id)}>
       {a.nume[limba]}
     </button>
+  )
+  // într-o coloană îngustă, un apel lung se rupe după un punct
+  const apelul = (apel: string) => (
+    <code>
+      {apel.split(/(?<=\.)/).map((x, k) => (
+        <Fragment key={k}>
+          {k > 0 && <wbr />}
+          {x}
+        </Fragment>
+      ))}
+    </code>
   )
   const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'rude' | 'biblioteci', continut: ReactNode) => (
     <div className="rand-retinut" data-rand={eticheta}>
@@ -170,23 +182,36 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
           rand(
             'rude',
             <>
-              {r.fata.map(({ ruda, castig }) => (
-                <Propozitii key={ruda.id} text={castig} despre={`${s('fataDe')} ${ruda.nume[limba]}`}>
-                  {s('fataDe')} {legatura(ruda)}:{' '}
-                </Propozitii>
-              ))}
+              {r.fata.map(({ ruda, fel, castig, intreg }) => {
+                const fata = s(fel === 'continua' ? 'sprijinit' : 'fataDe')
+                return (
+                  <Propozitii key={ruda.id} text={castig} intreg={intreg} despre={`${fata} ${ruda.nume[limba]}`}>
+                    {fata} {legatura(ruda)}:{' '}
+                  </Propozitii>
+                )
+              })}
               {r.altele.map(({ fel, rude }) => (
                 <p key={fel}>
                   {fel}:{' '}
-                  {rude.map((a, k) => (
-                    <span key={a.id}>
+                  {rude.map(({ alg }, k) => (
+                    <span key={alg.id}>
                       {k > 0 && ', '}
-                      {legatura(a)}
+                      {legatura(alg)}
                     </span>
                   ))}
                   .
                 </p>
               ))}
+              {castiguri.length > 0 && (
+                <details>
+                  <summary>{s('ceSeCastiga')}</summary>
+                  {castiguri.map(({ alg, castig }) => (
+                    <p key={alg.id}>
+                      {alg.nume[limba]}: {castig}
+                    </p>
+                  ))}
+                </details>
+              )}
             </>,
           )}
         {r.biblioteci.length > 0 &&
@@ -196,13 +221,14 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
               diferenta ? (
                 <details key={apel}>
                   <summary>
-                    <code>{apel}</code>
+                    {apelul(apel)}
+                    {s('cuDeosebire')}
                   </summary>
                   <p>{diferenta[limba]}</p>
                 </details>
               ) : (
                 <p key={apel}>
-                  <code>{apel}</code>
+                  {apelul(apel)}
                 </p>
               ),
             ),
@@ -212,21 +238,20 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
   )
 }
 
-// Prima propoziție a unui text; restul se deschide la cerere. Fiecare propoziție a unei fișe este adevărată singură,
-// deci cea dintâi se poate citi și fără celelalte.
-function Propozitii({ text, despre, children }: { text: string; despre: string; children?: ReactNode }) {
+// Prima propoziție a unui text; restul se deschide la cerere. Cu `intreg`, tot textul.
+function Propozitii({ text, intreg, despre, children }: { text: string; intreg: boolean; despre: string; children?: ReactNode }) {
   const s = useTexte(DESPRE)
-  const [intreg, setIntreg] = useState(false)
-  const [prima, ...restul] = text.split(/(?<=\.) (?=\p{Lu})/u)
+  const [deschis, setDeschis] = useState(false)
+  const [prima, ...restul] = intreg ? [text] : text.split(/(?<=\.) (?=\p{Lu})/u)
   return (
     <p>
       {children}
-      {intreg ? text : prima}
+      {deschis ? text : prima}
       {restul.length > 0 && (
         <>
           {' '}
-          <button type="button" className="legatura mai-mult" aria-expanded={intreg} aria-label={`${s(intreg ? 'maiPutin' : 'maiMult')}: ${despre}`} onClick={() => setIntreg(!intreg)}>
-            {s(intreg ? 'maiPutin' : 'maiMult')}
+          <button type="button" className="legatura mai-mult" aria-expanded={deschis} aria-label={`${s(deschis ? 'maiPutin' : 'maiMult')}: ${despre}`} onClick={() => setDeschis(!deschis)}>
+            {s(deschis ? 'maiPutin' : 'maiMult')}
           </button>
         </>
       )}
