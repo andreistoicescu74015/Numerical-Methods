@@ -22,9 +22,12 @@ const t = (l: Limba, cheie: keyof typeof TEXTE_GRESELI, ...args: (string | numbe
 const citit = (e: Element) => e.textContent!.replaceAll('\u2060', '')
 const numele = (la: NonNullable<GresealaAratata['la']>, l: Limba) => (la.fel === 'algoritm' ? t(l, 'algoritmul', la.id) : t(l, 'notiunea', cumSeVede(notiune(la.id)!.titlu[l])))
 
-// jsdom nu așază nimic. Aici introducerea are 100 px, numele unei surse 40 și o intrare `inalt`.
+// jsdom nu așază nimic. Aici introducerea are 100 px, numele unei surse 40, o intrare `inalt`, iar fereastra listei `fereastra`.
 let inalt = 90
+let fereastra = 600
 beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get: () => inalt })
+  Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get: () => fereastra })
   Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
     configurable: true,
     get(this: HTMLElement) {
@@ -66,6 +69,12 @@ async function monteaza(limba: Limba, props: Partial<PropsPaginaGreseli> = {}) {
         lista.scrollTop = la
         lista.dispatchEvent(new Event('scroll'))
       }),
+    // o tastă apăsată pe ce are focusul; ce face browserul cu ea se vede din `prevenita`
+    tasta: async (key: string, shiftKey = false) => {
+      const e = new KeyboardEvent('keydown', { key, shiftKey, bubbles: true, cancelable: true })
+      await act(async () => document.activeElement!.dispatchEvent(e))
+      return { prevenita: e.defaultPrevented }
+    },
     // un clic în cuprins; browserul anunță singur derularea, aici o anunță testul
     apasa: (b: HTMLElement) =>
       act(async () => {
@@ -79,6 +88,7 @@ beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   inalt = 90
+  fereastra = 600
 })
 afterEach(async () => {
   await demonteaza()
@@ -234,6 +244,56 @@ describe('stările paginii', () => {
     } finally {
       vi.unstubAllGlobals()
     }
+  })
+})
+
+describe('tastatura', () => {
+  it('un rând al cuprinsului dă focusul intrării lui, iar o sursă numelui ei: de acolo derulează tastele', async () => {
+    const p = await monteaza('ro')
+    const rand = (inceput: string) => p.cuprins().find((b) => b.textContent!.startsWith(inceput))!
+    await p.apasa(rand('Cartea cursului'))
+    expect(document.activeElement).toBe(p.grupa('carte').querySelector('h3'))
+    const r = randuriCuprins(SURSE.find((s) => s.sursa === 'carte')!.greseli).find((x) => x.la?.fel === 'notiune')!
+    await p.apasa(rand(cumSeVede(notiune(r.la!.id)!.titlu.ro)))
+    expect(document.activeElement).toBe(p.intrarea(`carte-${r.prima + 1}`))
+  })
+
+  it('Tab pleacă de la intrarea la care se citește, de oriunde a rămas focusul', async () => {
+    const p = await monteaza('ro')
+    const legatura = (id: string) => p.intrarea(id).querySelector('button')!
+    // de la titlu, după o derulare
+    await p.deruleaza(p.intrarea('III-10').offsetTop)
+    expect(await p.tasta('Tab')).toEqual({ prevenita: false })
+    expect(document.activeElement).toBe(p.intrarea('III-10'))
+    // de la o legătură care se vede, la vecina ei, cum face browserul
+    act(() => legatura('III-11').focus())
+    await p.tasta('Tab')
+    expect(document.activeElement).toBe(legatura('III-11'))
+    // de la una care nu se mai vede
+    await p.deruleaza(p.intrarea('carte-30').offsetTop)
+    await p.tasta('Tab')
+    expect(document.activeElement).toBe(p.intrarea('carte-30'))
+    // din cuprins: de pe ultimul rând se intră în listă, de pe celelalte se merge mai departe prin cuprins
+    act(() => p.cuprins()[0].focus())
+    await p.tasta('Tab')
+    expect(document.activeElement).toBe(p.cuprins()[0])
+    act(() => p.cuprins().at(-1)!.focus())
+    await p.tasta('Tab')
+    expect(document.activeElement).toBe(p.intrarea('carte-30'))
+    // la început, de la titlu
+    await p.deruleaza(0)
+    await p.tasta('Tab')
+    expect(document.activeElement).toBe(p.lista.querySelector('h2'))
+  })
+
+  it('Shift+Tab de pe o intrare sau de pe un titlu duce la rândul marcat în cuprins, iar de pe o legătură, la cea dinainte', async () => {
+    const p = await monteaza('ro')
+    await p.apasa(p.cuprins().find((b) => b.textContent!.startsWith('Seminarul'))!)
+    expect(await p.tasta('Tab', true)).toEqual({ prevenita: true })
+    expect(document.activeElement).toBe(document.querySelector('nav [aria-current]'))
+    act(() => p.intrarea('seminar-1').querySelector('button')!.focus())
+    expect(await p.tasta('Tab', true)).toEqual({ prevenita: false })
+    expect(document.activeElement).toBe(p.intrarea('seminar-1').querySelector('button'))
   })
 })
 

@@ -264,13 +264,14 @@
   border-radius: 0.125rem;
 }
 
-/* titlul și intrarea la care s-a întors cititorul primesc focusul de la pagină, nu din Tab */
+/* titlul primește focusul la deschidere; o intrare are chenarul ei în locul conturului */
 .greseli-lista :is(h2, li):focus {
   outline: none;
 }
 
-/* chenarul stă între liniile intrării și iese puțin în lături */
-.greseli-lista .intoarsa::before {
+/* Intrarea la care s-a întors cititorul și cea la care a ajuns din cuprins cu tastatura. Chenarul stă între liniile ei și
+   iese puțin în lături. */
+.greseli-lista li:is(.intoarsa, :focus-visible)::before {
   content: '';
   position: absolute;
   inset: 3px -0.625rem -1px;

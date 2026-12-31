@@ -1,4 +1,4 @@
-import { memo, useLayoutEffect, useRef, useState } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { algoritm } from '../biblioteca'
 import { notiune } from '../notiuni'
 import { usePreferinte } from '../preferinte'
@@ -64,8 +64,15 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
   const loc = useRef<LocGreseala | null>(null)
 
   const element = (sursa: IdSursa, nr?: number) => lista.current!.querySelector<HTMLElement>(nr ? `#greseala-${sursa}-${nr}` : `#greseli-${sursa}`)!
+  const seVede = (e: HTMLElement) => {
+    const { scrollTop, clientHeight } = lista.current!
+    return e.offsetTop < scrollTop + clientHeight && e.offsetTop + e.offsetHeight > scrollTop
+  }
+  // Din cuprins, focusul trece la intrare sau la numele sursei: de acolo derulează tastele și pleacă Tab.
   const mergiLa = (sursa: IdSursa, nr?: number) => {
-    lista.current!.scrollTop = element(sursa, nr).offsetTop
+    const e = element(sursa, nr)
+    lista.current!.scrollTop = e.offsetTop
+    ;(nr ? e : e.querySelector('h3')!).focus({ preventScroll: true })
   }
 
   // Citește locul din cât s-a derulat. O intrare încape în fereastra listei, deci prima care începe în ea se vede
@@ -80,6 +87,22 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
     }
     const acum = loc.current
     setCurent((c) => (c?.sursa === acum?.sursa && c?.nr === acum?.nr ? c : acum && { sursa: acum.sursa, nr: acum.nr }))
+  }
+
+  // Lista se derulează și fără focus, deci Tab pleacă de la intrarea la care se citește, nu de unde a rămas focusul; doar o
+  // legătură care se vede își păstrează vecinele. Shift+Tab de pe o intrare sau de pe un titlu duce la rândul din cuprins.
+  const laTab = (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key !== 'Tab') return
+    const deLa = e.target as HTMLElement
+    if (lista.current!.contains(deLa)) {
+      if (deLa.matches('button') && seVede(deLa.closest('li')!)) return
+      if (e.shiftKey) {
+        e.preventDefault()
+        e.currentTarget.querySelector<HTMLElement>('nav [aria-current]')!.focus()
+        return
+      }
+    } else if (e.shiftKey || deLa !== [...e.currentTarget.querySelectorAll('nav button')].at(-1)) return
+    ;(loc.current ? element(loc.current.sursa, loc.current.nr) : titlu.current!).focus({ preventScroll: true })
   }
 
   useLayoutEffect(() => {
@@ -105,7 +128,7 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
   const deLa = intors && surse.find((s) => s.sursa === intors.sursa)!.greseli[intors.nr - 1].la
   const total = surse.reduce((n, s) => n + s.greseli.length, 0)
   return (
-    <div className="pagina-greseli">
+    <div className="pagina-greseli" onKeyDown={laTab}>
       <div className="greseli-sus">
         <strong>{t('titlu')}</strong>
         <p>
@@ -219,12 +242,12 @@ const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, 
   return (
     <section id={`greseli-${sursa}`}>
       <div className="cap">
-        <h3>{titlu[limba]}</h3>
+        <h3 tabIndex={-1}>{titlu[limba]}</h3>
         <span>{t('cate', greseli.length)}</span>
       </div>
       <ul>
         {greseli.map(({ loc, scrie, corect, la }, k) => (
-          <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === intoarsa ? 'intoarsa' : undefined} tabIndex={k + 1 === intoarsa ? -1 : undefined}>
+          <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === intoarsa ? 'intoarsa' : undefined} tabIndex={-1}>
             {/* fără niciun citat, sursa omite ceva, iar textul spune ce */}
             <span className="eticheta">{t(scrie[limba].includes('"') ? 'scrie' : 'lipseste')}</span>
             <p>
