@@ -180,6 +180,24 @@ describe('filele', () => {
     expect(filaInFata(gazda)).toBe('pas')
   })
 
+  it('un clic în verificarea adusă de pagină nu ia locul filei alese; un exemplu rulat de acolo, da', async () => {
+    const gazda = await la('/?algoritm=S_GPP')
+    await faraIntrebari(gazda)
+    await alegeFila(gazda, 'cod')
+    await comanda(gazda, 'laSfarsit')
+    await act(async () => panou(gazda, 'verificare').querySelector<HTMLElement>('td')!.click())
+    await comanda(gazda, 'pasInapoi')
+    expect(filaInFata(gazda)).toBe('cod')
+    await comanda(gazda, 'laSfarsit')
+    const p = panou(gazda, 'conditionare')
+    await act(async () => {
+      p.open = true
+      p.dispatchEvent(new Event('toggle'))
+    })
+    await act(async () => p.querySelector<HTMLButtonElement>('.exemple-carte button')!.click())
+    expect([pozitie(gazda)?.pas, filaInFata(gazda)]).toEqual([1, 'incearca'])
+  })
+
   it('ce s-a ales într-un panou rămâne și după ce fila lui a fost ascunsă, iar un experiment nu rulează cât nu se vede', async () => {
     const gazda = await monteaza()
     await comutaPanoul(gazda, 'comparatie')

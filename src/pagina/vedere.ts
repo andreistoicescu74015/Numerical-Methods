@@ -171,8 +171,9 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
       setAleasa(f === aPaginii ? null : f)
       if (deVerificat) setCuVerificarea(false)
     },
-    // Studentul lucrează în fila `f`: rămâne în față și la o rulare nouă, chiar dacă o adusese pagina.
-    lucreazaIn: setAleasa,
+    // Studentul lucrează în fila `f`: rămâne în față și la o rulare nouă, chiar dacă o adusese pagina. Fila pe care o alesese
+    // el rămâne alegerea lui, în afară de când rulează altceva din `f` (`deTot`).
+    lucreazaIn: (f: Fila, deTot = false) => setAleasa((a) => (deTot ? f : (a ?? f))),
     // Un panou din fila `f` se vede: este deschis, iar fila este în față. Ce costă la fiecare pas se calculează
     // și se desenează doar atunci.
     seVede: (f: Fila, p: NumePanou) => fila === f && panouri[p],
