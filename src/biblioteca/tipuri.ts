@@ -212,9 +212,10 @@ export interface Algoritm {
   // "Verificare"); ajutoarele sunt in src/motor/verificare.ts
   verifica: Verificator
   // ce ramane adevarat dupa fiecare pas al buclei exterioare (panoul "Ce ramane adevarat"), ca fel;
-  // enunturile si calculul sunt in src/invarianti.ts
+  // enunturile si calculul sunt in src/biblioteca/factori.ts, iar src/invarianti.ts alege ajutorul felului
   invariant?: FelInvariant
-  // matricele din formula aratate sub grile (L, U, Q, R, B, c...), ca fel; calculul este in src/vederi.ts
+  // matricele din formula aratate sub grile (L, U, Q, R, B, c...), ca fel; calculul este in
+  // src/biblioteca/factori.ts, iar src/vederi.ts alege ajutorul felului
   vederi?: FelVederi
   // desenul din "Vedere geometrica", ca fel, cu desenele in src/componente/Geometrie.tsx, sau ca
   // scenele scrise in fisa
