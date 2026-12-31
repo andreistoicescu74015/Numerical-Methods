@@ -12,7 +12,7 @@ import { parseaza } from '../src/motor/parser'
 import { linii } from '../src/motor/valori'
 import { estePatrata } from '../src/natura'
 import { sursaIn } from '../src/pagina/problema'
-import { generator, SURSA as SURSA_CU_APELURI } from './ajutor'
+import { deCalcul, generator, SURSA as SURSA_CU_APELURI } from './ajutor'
 import { FIXTURI } from './fixturi'
 
 type Valoare = number | number[] | number[][]
@@ -34,8 +34,9 @@ function emite(id: string, limba: Limba = 'ro'): CodMatlab {
 const program = (sursa: string, intrari: Intrari = {}, iesiri?: string[], nume = 'program', limba: Limba = 'ro'): CodMatlab =>
   emiteMatlab(sursa, { nume, intrari: Object.entries(intrari).map(([n, v]) => ({ nume: n, tip: tipDin(v) })), iesiri, limba, exemplu: intrari })
 
-// liniile din corpul functiei, fara alineatul ei
-const corp = (r: CodMatlab): string => r.linii.slice(1, -1).map((l) => l.slice(4)).join('\n')
+// liniile din corpul functiei, fara alineatul ei si fara verificarea de la capat, care are testul ei
+const VERIFICARE = /\n?% .*\nif ~all\(isfinite\(.*\)\)\n    error\('\w+:nefinit', '.*'\);\nend$/
+const corp = (r: CodMatlab): string => r.linii.slice(1, -1).map((l) => l.slice(4)).join('\n').replace(VERIFICARE, '')
 
 // Programe care nu sunt in biblioteca, pentru ce difera intre pseudocod si MATLAB: orientarea vectorilor, numele care ar
 // acoperi o functie, buclele fara nicio trecere, extremele, interschimbarile, iesirea inainte de sfarsit.
@@ -139,6 +140,10 @@ x ← 3`,
     iesiri: [],
   },
   { nume: 'fara_intrari', sursa: 'p_{k-1} ← 1\np_k ← 3\nτ ← 3 p_k - p_{k-1}', intrari: {}, iesiri: ['τ'] },
+  { nume: 'depasire', sursa: 't ← c c', intrari: { c: 1e200 }, iesiri: ['t'] },
+  { nume: 'radical_din_negativ', sursa: 't ← √c', intrari: { c: -1 }, iesiri: ['t'] },
+  // e este 0/0: conditia este falsa si x ar iesi neatins
+  { nume: 'nan_in_conditie', sursa: 'e ← c / c\nx ← 1\ncât timp e > 0.1\n    x ← x / 2\n    e ← e / 2', intrari: { c: 0 }, iesiri: ['x'] },
   { nume: 'oprire_in_apel', sursa: '% factorul Cholesky\nL ← CHOL(A)', intrari: { A: [[1, 2], [2, 1]] }, iesiri: ['L'] },
 ]
 
@@ -162,6 +167,10 @@ function A = G(A)
                 A(i, j) = A(i, j) - A(i, k) * A(k, j);
             end
         end
+    end
+    % o impartire la 0 sau o depasire nu opreste MATLAB: da Inf sau NaN
+    if ~all(isfinite(A(:)))
+        error('G:nefinit', 'rezultat infinit sau nedefinit');
     end
 end
 `)
@@ -321,6 +330,22 @@ x(:) = 3;`)
     expect(corp(program('cât timp Σ_{i=1}^{n} x_i^2 > 1\n    x ← x / 2', { x: [3, 4] }))).toContain('while sum(arrayfun(@(i) x(i)^2, 1:n)) > 1\n')
   })
 
+  it('la capăt funcția se oprește dacă o ieșire sau scalarul unei condiții de buclă nu este finit; radicalul se oprește singur', () => {
+    const verificat = (r: CodMatlab) => /if ~all\(isfinite\((.*)\)\)$/m.exec(r.linii.join('\n'))?.[1]
+    // e si k tin bucla lui Kaczmarz: cu b = 0, e este 0/0, conditia este falsa si x ar iesi cum a intrat
+    expect(verificat(emite('KACZMARZ'))).toBe('[x(:); k; e]')
+    expect(verificat(emite('GPP'))).toBe('[A(:); p(:)]')
+    expect(verificat(program('t ← 2 c', { c: 1 }))).toBe('t')
+    // o iesire care poate sa nu aiba valoare nu se citeste; una care este [] doar la "ieși", da
+    expect(verificat(program('y ← 1\ndacă c > 0 atunci x ← 1', { c: 1 }, ['y', 'x']))).toBe('y')
+    expect(verificat(program('dacă c > 1 atunci ieși\nx ← 1 / c', { c: 1 }, ['x']))).toBe('x')
+    // o bucla din corpul alteia poate sa nu porneasca, deci scalarul ei nu se citeste
+    expect(verificat(program('t ← 0\npentru i = 1 : c\n    e ← 1\n    cât timp e > 0.1\n        e ← e / 2\n        t ← t + e', { c: 1 }, ['t']))).toBe('t')
+    expect(program('t ← c\nieși', { c: 1 }).cod).not.toContain('nefinit')
+    expect(program('L ← CHOL(A)', { A: [[1]] }, undefined, 'factor', 'en').cod).toContain("    % a division by 0 or an overflow does not stop MATLAB: it gives Inf or NaN\n    if ~all(isfinite(A(:)))\n        error('CHOL:nefinit', 'infinite or undefined result');\n    end\nend\n")
+    expect(corp(program('t ← √c', { c: 4 }))).toBe('t = realsqrt(c);')
+  })
+
   it('mesajul unui stop trece neschimbat prin formatul lui error', () => {
     const p = PROGRAME.find((x) => x.nume === 'oprire_cu_semne')!
     expect(corp(program(p.sursa, p.intrari, p.iesiri))).toContain("error('program:stop', '100%% din C:\\\\temp nu e-n regula: ''n'' > 1');")
@@ -376,14 +401,15 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
     for (const limba of ['ro', 'en'] as const) for (const alg of BIBLIOTECA) for (const l of emite(alg.id, limba).linii) expect(l.length, `${alg.id}: ${l}`).toBeLessThanOrEqual(100)
   })
 
-  it('scrie fișierele și cazurile pentru python/verifica_export.m: fiecare rulare se încheie în interpretor', () => {
+  it('scrie fișierele și cazurile pentru python/verifica_export.m: fiecare rulare se încheie în interpretor sau se oprește la un calcul', () => {
     const dir = join(__dirname, '..', 'python', 'generat', 'matlab')
     rmSync(dir, { recursive: true, force: true })
     mkdirSync(dir, { recursive: true })
     const cazuri: Record<string, unknown>[] = []
     const adauga = (r: CodMatlab, sursa: string, descriere: string, intrari: Intrari, neunice: string[] = [], exemplu = false) => {
       const rez = urma(parseaza(sursa), intrari)
-      expect(rez.final, `${r.functie}, ${descriere}: ${rez.eroare ?? ''}`).not.toBe('eroare')
+      const calcul = deCalcul(rez)
+      if (!calcul) expect(rez.final, `${r.functie}, ${descriere}: ${rez.eroare ?? ''}`).not.toBe('eroare')
       const valoare = (n: string): Valoare => {
         const t = rez.stare[n]
         // o iesire fara valoare este [] in MATLAB
@@ -399,7 +425,9 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
         neunice: r.iesiri.map((n) => neunice.includes(n)),
         stop: rez.final === 'stop',
         mesaj: rez.final === 'stop' ? (rez.pasi.at(-1)?.mesaj ?? '') : '',
-        exemplu: exemplu && rez.final !== 'stop',
+        // o impartire la 0, o depasire sau un radical dintr-un numar negativ: si functia trebuie sa se incheie cu o eroare
+        calcul,
+        exemplu: exemplu && rez.final === 'gata',
         rezultate: r.rezultateExemplu,
       })
     }
@@ -409,8 +437,11 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
       const caz = (descriere: string, intrari: Intrari, exemplu = false) => adauga(r, alg.sursa, descriere, Object.fromEntries(alg.intrari.map((i) => [i.nume, intrari[i.nume]])), alg.teste.neunice, exemplu)
       caz('exemplul din biblioteca', Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu])), true)
       for (const c of FIXTURI[alg.id] ?? []) caz(`fixtura: ${c.descriere}`, c.intrari)
-      // contraexemplele care se incheie si in dubla precizie, unele cu stop; o impartire la zero nu are pereche in MATLAB
-      for (const c of alg.contraexemple ?? []) if (urma(parseaza(alg.sursa), c.valori).final !== 'eroare') caz(`contraexemplu: ${c.titlu.ro}`, c.valori)
+      // contraexemplele, in dubla precizie; o intrare de alta forma decat cea ceruta nu este despre calcule
+      for (const c of alg.contraexemple ?? []) {
+        const rez = urma(parseaza(alg.sursa), c.valori)
+        if (rez.final !== 'eroare' || deCalcul(rez)) caz(`contraexemplu: ${c.titlu.ro}`, c.valori)
+      }
       // valori cu natura ceruta, la marimea exemplului si cu o linie si o coloana in plus
       const rnd = generator(404 + [...alg.id].reduce((s, c) => s + c.charCodeAt(0), 0))
       for (let runda = 0; runda < 4; runda++) {
@@ -425,6 +456,7 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
       const unu = Object.fromEntries(alg.intrari.map((i) => [i.nume, i.tip === 'matrice' ? [[2]] : i.tip === 'vector' ? [3] : i.exemplu]))
       if (urma(parseaza(alg.sursa), unu).final !== 'eroare') caz('n = 1', unu)
     }
+    adauga(emite('ROTG'), algoritm('ROTG')!.sursa, 'norma depaseste', { x: [1e200, 1e200] })
     for (const p of PROGRAME) {
       const r = program(p.sursa, p.intrari, p.iesiri, p.nume)
       writeFileSync(join(dir, `${r.functie}.m`), r.cod, 'utf8')

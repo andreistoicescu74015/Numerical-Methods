@@ -4,6 +4,7 @@
 import { algoritm } from '../src/biblioteca'
 import { ori, transpusa, unitate, type M } from '../src/biblioteca/generatoare'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
+import { mesaj } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
 import { linii } from '../src/motor/valori'
 
@@ -47,6 +48,11 @@ export function ruleaza(id: string, intrari: Intrari): Rezultat {
   if (rez.final === 'eroare') throw new Error(`${id}: ${rez.eroare}`)
   return rez
 }
+
+// Rularea s-a oprit la o impartire la zero, la o depasire sau la un radical dintr-un numar negativ, nu la un indice sau
+// la o forma.
+export const deCalcul = (rez: Rezultat): boolean =>
+  rez.final === 'eroare' && [mesaj('impartireZero'), mesaj('rezultatInfinit'), mesaj('radicalNegativ', '')].some((m) => rez.eroareText!.includes(m))
 
 export const matrice = (rez: Rezultat, nume: string): M => {
   const t = rez.stare[nume]

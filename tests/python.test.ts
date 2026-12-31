@@ -4,13 +4,12 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { aleatoare, definitiiDin, intrariDinDefinitii } from '../src/intrari'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
-import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
-import { mesaj } from '../src/motor/mesaje'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython, type OptiuniPython } from '../src/motor/python'
 import { linii } from '../src/motor/valori'
 import { estePatrata, type Natura } from '../src/natura'
-import { generator, SURSA as SURSA_CU_APELURI } from './ajutor'
+import { deCalcul, generator, SURSA as SURSA_CU_APELURI } from './ajutor'
 import fixturi from './fixturi'
 
 const RADACINA = join(__dirname, '..')
@@ -373,10 +372,6 @@ const OPRITE: { nume: string; sursa: string; intrari: Intrari }[] = [
   { nume: 'zero_pe_zero', sursa: 't ← min(1, x_1 / x_2)', intrari: { x: [0, 0] } },
   { nume: 'radical_din_negativ', sursa: 'dacă √x_1 > 0 atunci t ← 1\naltfel t ← 0', intrari: { x: [-1] } },
 ]
-
-// rularea s-a oprit la o impartire la zero, la o depasire sau la un radical dintr-un numar negativ, nu la un indice sau la o forma
-const deCalcul = (rez: Rezultat): boolean =>
-  rez.final === 'eroare' && [mesaj('impartireZero'), mesaj('rezultatInfinit'), mesaj('radicalNegativ', '')].some((m) => rez.eroareText!.includes(m))
 
 describe('codul Python emis din pseudocod', () => {
   it('G: NumPy, indici de la 0, copia de lucru și rezultatul', () => {

@@ -4,14 +4,15 @@
 // comentariile raman la locul lor.
 //
 // Ce se rescrie: o suma devine o bucla pusa inaintea instructiunii, argmax cere a doua iesire a lui `max`, un
-// vector nou este `zeros(n, 1)`, iar o bucla scrisa dupa o atribuire are trei randuri.
+// vector nou este `zeros(n, 1)`, iar o bucla scrisa dupa o atribuire are trei randuri. La capat se adauga o verificare:
+// un rezultat care nu este finit da o eroare, ca in interpretor.
 //
 // Vectorii au in MATLAB orientare. Aici un nume tine mereu o coloana, ca in pseudocod: o linie data unui nume se
 // transpune, iar un vector dat la intrare devine coloana.
 import { algoritm } from '../biblioteca'
 import { estePatrata } from '../natura'
 import type { Expr, Instr, Program, Tinta } from './ast'
-import { EmitatorComun, GRECESTI, SUMA, apelateInLant, inventar, rupe, type Inventar, type OptiuniExport, type TipNume } from './emitator'
+import { EmitatorComun, GRECESTI, SUMA, apelateInLant, inventar, pomeneste, rupe, type Inventar, type OptiuniExport, type TipNume } from './emitator'
 import type { Limba } from './mesaje'
 import { parseaza } from './parser'
 import { inEngleza } from './traducere'
@@ -40,7 +41,7 @@ const LITERE: Record<string, string> = { ...GRECESTI, ε: 'epsilon', λ: 'lambda
 // cuvintele cheie MATLAB si functiile chemate de codul emis, pe care un nume din pseudocod nu le poate lua
 const REZERVATE = new Set([
   ...['break', 'case', 'catch', 'classdef', 'continue', 'else', 'elseif', 'end', 'for', 'function', 'global', 'if', 'otherwise', 'parfor', 'persistent', 'return', 'spmd', 'switch', 'try', 'while'],
-  ...['abs', 'arrayfun', 'disp', 'error', 'find', 'length', 'max', 'min', 'norm', 'numel', 'sgn', 'size', 'sqrt', 'sum', 'zeros'],
+  ...['abs', 'all', 'arrayfun', 'disp', 'error', 'find', 'isfinite', 'length', 'max', 'min', 'norm', 'numel', 'realsqrt', 'sgn', 'size', 'sum', 'zeros'],
 ])
 
 const COMENTARII = {
@@ -54,6 +55,8 @@ const COMENTARII = {
   pesteUnul: { ro: '{0} peste {1}: {2} sta in {3}', en: '{0} over {1}: {2} is stored in {3}' },
   pesteMulte: { ro: '{0} peste {1}: {2} stau in {3}', en: '{0} over {1}: {2} are stored in {3}' },
   faraValoare: { ro: 'ramane [] daca algoritmul se incheie inainte sa ii dea o valoare', en: 'stays [] if the algorithm ends before giving it a value' },
+  nefinit: { ro: 'o impartire la 0 sau o depasire nu opreste MATLAB: da Inf sau NaN', en: 'a division by 0 or an overflow does not stop MATLAB: it gives Inf or NaN' },
+  mesajNefinit: { ro: 'rezultat infinit sau nedefinit', en: 'infinite or undefined result' },
   sgn: { ro: 'sgn(0) = 1; sign(0) = 0 din MATLAB ar duce la o impartire la 0', en: 'sgn(0) = 1; sign(0) = 0 of MATLAB would lead to a division by 0' },
 }
 
@@ -201,6 +204,9 @@ class Emitator extends EmitatorComun {
       case 'sgn':
         this.folosesteSgn = true
         return `sgn(${args[0]})`
+      case 'sqrt':
+        // sqrt da un numar complex pentru unul negativ si merge mai departe; realsqrt se opreste, ca interpretorul
+        return `realsqrt(${args[0]})`
       case 'linii':
         return `size(${args[0]}, 1)`
       case 'coloane':
@@ -607,9 +613,10 @@ class Emitator extends EmitatorComun {
   }
 }
 
-// Iesirile care pot fi inca fara valoare la un "ieși". O bucla poate sa nu faca nicio trecere, iar o ramura sa nu se
-// execute, deci ce se atribuie doar in ele nu este sigur dupa ele.
-function faraValoareLaIesire(program: Program, iesiri: string[], date: Set<string>): string[] {
+// `lipsa`: iesirile care pot fi inca fara valoare la un "ieși". `laCapat`: numele care au sigur valoare la sfarsitul
+// programului, sau null cand el iese mereu inainte. O bucla poate sa nu faca nicio trecere, iar o ramura sa nu se execute,
+// deci ce se atribuie doar in ele nu este sigur dupa ele.
+function valoriLaIesire(program: Program, iesiri: string[], date: Set<string>): { lipsa: Set<string>; laCapat: Set<string> | null } {
   const lipsa = new Set<string>()
   // numele care au sigur valoare dupa bloc; null cand executia nu trece de el
   const bloc = (instr: Instr[], inainte: Set<string>): Set<string> | null => {
@@ -629,8 +636,8 @@ function faraValoareLaIesire(program: Program, iesiri: string[], date: Set<strin
     }
     return au
   }
-  bloc(program.instr, date)
-  return [...lipsa]
+  const laCapat = bloc(program.instr, date)
+  return { lipsa, laCapat }
 }
 
 // Liniile functiei ca text. Un comentariu care nu incape la capatul liniei sta deasupra ei, iar o atribuire prea lunga
@@ -690,12 +697,27 @@ export function emiteMatlab(sursa: string, opt: OptiuniExport, apelata = false):
   // MATLAB da eroare cand functia se incheie fara ca o iesire ceruta sa aiba valoare, si atunci se pierd si celelalte
   // iesiri. La un algoritm apelat eroarea este cea buna: si interpretorul opreste apelul care cere o astfel de iesire.
   const date = new Set([...numeIntrari, ...(A ? ['m', 'n'] : x ? ['n'] : [])])
-  if (!apelata) for (const n of faraValoareLaIesire(program, iesiri, date)) prolog.push({ nivel: 1, text: `${em.nume(n)} = [];`, nota: em.comentariu('faraValoare') })
+  const { lipsa, laCapat } = valoriLaIesire(program, iesiri, date)
+  if (!apelata) for (const n of lipsa) prolog.push({ nivel: 1, text: `${em.nume(n)} = [];`, nota: em.comentariu('faraValoare') })
+
+  // MATLAB nu se opreste la o valoare care nu este un numar finit, deci la capat se uita functia la ce intoarce si la
+  // scalarii din conditiile buclelor: cu un NaN in ea, conditia este falsa si bucla se incheie ca dupa o convergenta.
+  const conditii = program.instr.flatMap((s) => (s.tip === 'cattimp' ? [...inv.atribuite].filter((n) => em.tipuri.get(n) === 'scalar' && pomeneste(s.cond, n)) : []))
+  const finite = [...new Set([...iesiri, ...conditii])].filter((n) => laCapat?.has(n)).map((n) => (em.tipuri.get(n) === 'scalar' ? em.nume(n) : `${em.nume(n)}(:)`))
+  const verificare: Linie[] =
+    finite.length === 0
+      ? []
+      : [
+          { nivel: 1, text: `% ${em.comentariu('nefinit')}` },
+          { nivel: 1, text: `if ~all(isfinite(${finite.length === 1 ? finite[0] : `[${finite.join('; ')}]`}))` },
+          { nivel: 2, text: `error(${sirMatlab(`${functie}:nefinit`)}, ${sirMatlab(em.comentariu('mesajNefinit'))});` },
+          { nivel: 1, text: 'end' },
+        ]
 
   const numeIesiri = iesiri.map((n) => em.nume(n))
   const lista = (nume: string[]) => (nume.length === 0 ? '' : `${nume.length === 1 ? nume[0] : `[${nume.join(', ')}]`} = `)
   const argumente = opt.intrari.map((i) => em.nume(i.nume))
-  const linii = [`function ${lista(numeIesiri)}${functie}(${argumente.join(', ')})`, ...scrieLinii([...prolog, ...em.linii]), 'end']
+  const linii = [`function ${lista(numeIesiri)}${functie}(${argumente.join(', ')})`, ...scrieLinii([...prolog, ...em.linii, ...verificare]), 'end']
 
   // Apelul cu valorile din vizualizator sta in antet, ca text de ajutor: `help` il arata, iar functia ramane buna de
   // chemat din alta parte. O variabila cu numele functiei ar acoperi-o, deci primeste alt nume.

@@ -4,11 +4,13 @@
 % trebuie sa fie aceleasi. Pentru fiecare fisier se ruleaza si exemplul din antetul lui, copiat ca text.
 %
 % Pragul este cel din verifica_export.py: 1e-9. O oprire cu `stop` trebuie sa apara unde o asteapta interpretorul, cu
-% mesajul din pseudocod.
+% mesajul din pseudocod. Unde interpretorul se opreste la o impartire la 0, la o depasire sau la un radical dintr-un
+% numar negativ, si functia trebuie sa se incheie cu o eroare; MATLAB da mai intai Inf sau NaN, deci poate fi alta.
 %
-% Norma: codul foloseste norm din MATLAB, care la numere foarte mici sau foarte mari nu depaseste, pe cand interpretorul
-% calculeaza radicalul sumei patratelor. Un caz care difera se ruleaza inca o data cu norma calculata asa; daca atunci
-% rezultatele sunt cele asteptate, diferenta vine numai din norm si cazul se scrie cu ALTFEL, separat de probleme.
+% Norma: codul foloseste norm din MATLAB, care la numere foarte mici sau foarte mari nu depaseste si poate da alta ultima
+% cifra, pe cand interpretorul calculeaza radicalul sumei patratelor. Un caz care difera se ruleaza inca o data cu norma
+% calculata asa; daca atunci rezultatele sunt cele asteptate, diferenta vine numai din norm si cazul se scrie cu ALTFEL,
+% separat de probleme.
 %
 % Fisierele generate si lista de cazuri le scrie testul tests/matlab.test.ts; rulare de mana, dupa `npm test`:
 %     matlab -batch "run('python/verifica_export.m')"
@@ -31,7 +33,7 @@ for f = functii
         if ~isempty(p)
             [cuEa, ramase] = cuNormaDirecta(ale(c), folder);
             if isempty(ramase)
-                fprintf('    ALTFEL %s: norm din MATLAB nu depaseste (%s)\n', ale(c).descriere, strjoin(p, '; '));
+                fprintf('    ALTFEL %s: norm din MATLAB da altceva (%s)\n', ale(c).descriere, strjoin(p, '; '));
                 dinNorma = dinNorma + 1;
                 [d, p] = deal(cuEa, {});
             end
@@ -39,7 +41,7 @@ for f = functii
         mare = max(mare, d);
         probleme = [probleme, strcat(ale(c).descriere, {': '}, p)]; %#ok<AGROW>
     end
-    fprintf('%-26s %7d %7d %10.2e\n', f{1}, numel(ale), sum([ale.stop]), mare);
+    fprintf('%-26s %7d %7d %10.2e\n', f{1}, numel(ale), sum([ale.stop] | [ale.calcul]), mare);
     for p = probleme, fprintf('    RAU %s\n', p{1}); end
     greseli = greseli + numel(probleme);
 end
@@ -64,6 +66,7 @@ function [d, probleme] = verifica(caz)
         probleme = {oprit};
         return
     end
+    if caz.calcul, return; end
     if caz.stop
         % interpretorul pune in fata mesajului numele algoritmului apelat care s-a oprit
         if ~endsWith(caz.mesaj, mesaj), probleme = {['alt mesaj la oprire: ' mesaj]}; end
@@ -124,9 +127,10 @@ function [iesiri, problema, mesaj] = cheama(caz, intrari)
     try
         [iesiri{:}] = feval(caz.functie, intrari{:});
         if caz.stop, problema = 'trebuia sa se opreasca cu stop'; end
+        if caz.calcul, problema = 'trebuia sa se opreasca la un calcul'; end
     catch e
         mesaj = e.message;
-        if ~caz.stop || ~endsWith(e.identifier, ':stop')
+        if ~(caz.stop && endsWith(e.identifier, ':stop')) && ~(caz.calcul && endsWith(e.identifier, {':nefinit', ':complexResult', ':stop'}))
             problema = [e.identifier ' ' strrep(e.message, newline, ' ')];
         end
     end
