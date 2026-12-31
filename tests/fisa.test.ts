@@ -4,8 +4,8 @@
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
-import { enunt, incalcate, randuriSursa, surseFisa } from '../src/biblioteca/deduse'
-import type { Fisa, Text, Valori } from '../src/biblioteca/fisa'
+import { dinFisa, enunt, incalcate, randuriSursa, surseFisa } from '../src/biblioteca/deduse'
+import type { Fisa, Ipoteza, Text, Valori } from '../src/biblioteca/fisa'
 import { buclaPrincipala, granite, moment } from '../src/moment'
 import type { Program } from '../src/motor/ast'
 import { urma, type Rezultat } from '../src/motor/interpretor'
@@ -74,6 +74,14 @@ describe('fișele algoritmilor', () => {
     const intrari = { A: [[1, 2], [3, 4], [5, 6]], tol: 1e-3 }
     expect(marimiDin(intrari, 7, { iter: 7, k: 2 })).toEqual({ forme: { A: [3, 2] }, scalari: { tol: 1e-3 }, iteratii: 7, finale: { iter: 7, k: 2 } })
     expect(marimiDin(intrari, 7).finale).toBeUndefined()
+  })
+
+  it('o condiție suficientă este despre convergență doar la o metodă iterativă', () => {
+    // de proba: fisa lui GPP, cu alte ipoteze si cu alt fel
+    const [, , f] = CU_FISA.find(([id]) => id === 'GPP')!
+    const garantie = (fel: Fisa['fel'], ...naturi: string[]) => dinFisa({ ...f, fel, intrari: [{ ...f.intrari[0], ipoteze: naturi.map((x): Ipoteza => ({ natura: x, suficienta: true })) }] }, natura, algoritm).intrari[0].garantie
+    expect([garantie('iterativ', 'dominanta'), garantie('iterativ', 'dominanta', 'spd'), garantie('iterativ', 'spd')]).toEqual(['dominanta', 'dominantaSauSpd', undefined])
+    expect([garantie('direct', 'dominanta'), garantie('direct', 'dominanta', 'spd')]).toEqual([undefined, undefined])
   })
 
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {

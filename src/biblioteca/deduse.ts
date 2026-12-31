@@ -110,7 +110,8 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     const cerute = (i.ipoteze ?? []).filter((h) => !h.suficienta)
     const enunturi = cerute.map((h) => enunt(h, naturi))
     const naturiCerute = cerute.flatMap((h) => h.natura ?? [])
-    // conditiile suficiente de convergenta, in cele doua forme pe care le stie interfata
+    // Conditiile suficiente de convergenta ale unei metode iterative, in cele doua forme pe care le stie interfata.
+    // La un algoritm direct o conditie suficienta spune altceva (ca nu este nevoie de pivotare).
     const suficiente = (i.ipoteze ?? []).flatMap((h) => (h.suficienta && h.natura ? [h.natura] : []))
     return {
       nume: i.nume,
@@ -119,7 +120,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
       descriere: { ro: [i.descriere, ...enunturi].map((t) => t.ro).join(', '), en: [i.descriere, ...enunturi].map((t) => t.en).join(', ') },
       natura: naturiCerute[0],
       naturi: naturiCerute.length > 1 ? naturiCerute : undefined,
-      garantie: !suficiente.includes('dominanta') ? undefined : suficiente.includes('spd') ? 'dominantaSauSpd' : 'dominanta',
+      garantie: f.fel !== 'iterativ' || !suficiente.includes('dominanta') ? undefined : suficiente.includes('spd') ? 'dominantaSauSpd' : 'dominanta',
       aleator: i.aleator,
       cu: i.cu,
       latimi: i.latimi,
