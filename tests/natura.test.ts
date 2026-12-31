@@ -336,6 +336,17 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     }
   })
 
+  it('o intrare cu mai multe naturi cerute este verificată pe toate, în ordinea lor', () => {
+    const cerute: Intrare[] = [{ nume: 'T', tip: 'matrice', exemplu: [[2, 1], [1, 2]], descriere: { ro: '', en: '' }, natura: 'tridiagonala', naturi: ['tridiagonala', 'spd'] }]
+    const cu = (text: string) => abatere([{ nume: 'T', tip: 'matrice', text }], 0, cerute)
+    expect(cu('4 1 0\n1 4 1\n0 1 4')).toBeNull()
+    // plină, dar pozitiv definită: cade doar prima
+    expect(cu('4 1 1\n1 4 1\n1 1 4')).toEqual({ cheie: 'naturaTridiagonala', args: [1, 3, 1] })
+    // tridiagonală, dar nu pozitiv definită: cade doar a doua
+    expect(cu('1 2 0\n2 1 0\n0 0 1')).toEqual({ cheie: 'naturaPozitivDefinita', args: [2] })
+    expect(cu('1 2 0\n0 1 0\n0 0 1')).toEqual({ cheie: 'naturaSimetrica', args: [2, 1, 0, 2] })
+  })
+
   it('metoda puterii și cea inversă nu pornesc pe o matrice care nu e pătrată', () => {
     for (const id of ['MP', 'MPI']) {
       const alg = algoritm(id)!
