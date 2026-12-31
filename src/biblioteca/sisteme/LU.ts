@@ -1,66 +1,181 @@
-import { PIVOT_NUL, PIVOT_NUL_TEXT } from '../../contraexemple'
+import { PIVOT_NUL } from '../../contraexemple'
 import { inferior, produs, superior } from '../../motor/numeric'
 import { matrice, reziduu } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { dif } from '../comun'
+import { factoriCrout, invariantCrout } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { eliminare, LIDER } from './_comun'
+import { eliminare } from './_comun'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Factorizari LU compacte' }
+const TEOREMA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' }
+const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana - exemplu' }
+const PIVOT_MIC: Sursa = { doc: 'carte', loc: 'secțiunea 2.4.2' }
+
+const fisa: Fisa = {
   id: 'LU',
   capitol: 'sisteme',
   grup: 'factorizari',
   ordine: 10,
   fel: 'direct',
-  notiuni: ['factorizare', 'lider', 'eliminare', 'triunghiulara'],
+  problema: 'factorizare',
   titlu: { ro: 'LU, factorizare Crout', en: 'LU, Crout factorization' },
   nume: { ro: 'LU', en: 'LU' },
+  rezumat: { ro: 'A = LU în forma Crout, cu 1 pe diagonala lui U', en: 'A = LU in the Crout form, with ones on the diagonal of U' },
   descriere: {
     ro: 'Scrie A = LU, cu L inferior triunghiulară și U superior triunghiulară cu 1 pe diagonală. La pasul k se calculează coloana k a lui L, apoi linia k a lui U, din egalitatea A = LU citită element cu element. L și U se scriu peste A; diagonala de 1 a lui U nu se memorează.',
     en: 'Writes A = LU, with L lower triangular and U upper triangular with ones on the diagonal. At step k it computes column k of L, then row k of U, from the equality A = LU read entry by entry. L and U overwrite A; the unit diagonal of U is not stored.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs III, slide-ul "Factorizari LU compacte", Algoritmul Crout, rând cu rând. Slide-urile nu au un exemplu numeric pentru el; aici se folosește matricea de la algoritmul G.',
-    en: 'Course III, slide "Factorizari LU compacte", the Crout algorithm, line by line. The slides have no numerical example for it; the matrix of algorithm G is used here.',
+  precizie: {
+    ro: 'Un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar erorile de rotunjire cresc odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
+    en: 'An entry l_kk that is small against the rest of row k makes the entries of U very large, and the rounding errors grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
-  cost: { ro: '≈ 2n³/3 flopi', en: '≈ 2n³/3 flops' },
-  estimare: eliminare('A'),
-  forma: 'A = L U, \\qquad u_{kk} = 1',
-  etape: [
+  echivalent: [
     {
-      linii: [3, 4],
-      tex: 'L(k\\!:\\!n,\\, k) = A(k\\!:\\!n,\\, k) - L(k\\!:\\!n,\\, 1\\!:\\!k-1)\\; U(1\\!:\\!k-1,\\, k)',
-      text: { ro: 'coloana k a lui L, din egalitatea A = LU citită pe coloana k', en: 'column k of L, from the equality A = LU read along column k' },
-    },
-    {
-      linii: [5, 6],
-      tex: 'U(k,\\, k+1\\!:\\!n) = \\bigl(A(k,\\, k+1\\!:\\!n) - L(k,\\, 1\\!:\\!k-1)\\; U(1\\!:\\!k-1,\\, k+1\\!:\\!n)\\bigr) / l_{kk}',
-      text: { ro: 'linia k a lui U, din aceeași egalitate citită pe linia k', en: 'row k of U, from the same equality read along row k' },
+      apel: 'scipy.linalg.lu(A)',
+      diferenta: {
+        ro: 'Factorizează cu pivotare parțială și întoarce P, L și U cu A = PLU, unde 1 stă pe diagonala lui L, nu pe a lui U. P de acolo este transpusa matricei de permutare din PA = LU.',
+        en: 'It factorizes with partial pivoting and returns P, L and U with A = PLU, where the ones are on the diagonal of L, not on that of U. The P returned is the transpose of the permutation matrix in PA = LU.',
+      },
     },
   ],
-  practic: {
-    ro: 'Teorema din curs: factorizarea există și este unică dacă și numai dacă submatricele lider principale A[k], k = 1 : n-1, sunt nesingulare. Varianta cu 1 pe diagonala lui L se numește Doolittle și este cea pe care o produce eliminarea gaussiană. Slide-ul "Factorizari LU compacte" le leagă: cu D = diag(U_Do), L_Cr = L_Do D și U_Cr = D⁻¹U_Do; dacă D se păstrează separat, A = LDU cu ambele triunghiulare unitate, factorizarea LDU definită în curs. După factorizare, Ax = b se rezolvă cu două substituții: Ly = b, apoi Ux = y. Fără pivotare, un l_kk mic are același efect ca un pivot mic la algoritmul G; scipy.linalg.lu factorizează cu pivotare parțială și întoarce P, L, U cu A = PLU; cursul scrie PA = LU, deci P din SciPy este transpusa permutării din curs.',
-    en: 'The theorem of the course: the factorization exists and is unique if and only if the leading principal submatrices A[k], k = 1 : n-1, are nonsingular. The variant with ones on the diagonal of L is called Doolittle and is the one Gaussian elimination produces. The slide "Factorizari LU compacte" links the two: with D = diag(U_Do), L_Cr = L_Do D and U_Cr = D⁻¹U_Do; if D is kept apart, A = LDU with both triangular factors unit, the LDU factorization defined in the course. After the factorization, Ax = b is solved with two substitutions: Ly = b, then Ux = y. Without pivoting, a small l_kk has the same effect as a small pivot in algorithm G; scipy.linalg.lu factorizes with partial pivoting and returns P, L, U with A = PLU; the course writes PA = LU, so the P of SciPy is the transpose of the permutation in the course.',
-  },
-  iesiri: ['A'],
-  numpy: [
-    '# NumPy nu are factorizarea Crout: se verifica A = LU cu L, U luate din rezultat',
-    'L = np.tril({A})',
-    'U = np.triu({A}, 1) + np.eye(len(A))',
-    dif('L @ U', 'A'),
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { ...TEOREMA, ce: 'teorie', pentru: { ro: 'Existența și unicitatea', en: 'Existence and uniqueness' } },
+    { ...PIVOT_MIC, ce: 'teorie', pentru: { ro: 'Un element l_kk mic', en: 'A small entry l_kk' } },
+    { ...ALGORITM, ce: 'cost' },
   ],
+  fataDeSursa: [
+    {
+      linii: [1, 1],
+      text: {
+        ro: 'Linie adăugată: declarația. În curs, antetul algoritmului spune în cuvinte că L și U se memorează peste elementele lui A, în afară de diagonala lui U.',
+        en: 'Added line: the declaration. In the course, the header of the algorithm says in words that L and U are stored over the entries of A, except for the diagonal of U.',
+      },
+    },
+    {
+      text: {
+        ro: 'Cursul scrie factorizarea Crout și cu ajutorul celei Doolittle, L_Cr = L_Do D și U_Cr = D⁻¹U_Do, cu D diagonala lui U_Do, fără nicio condiție. Formula cere D inversabilă, adică A nesingulară; algoritmul de aici nu folosește D și merge și când doar A[1], ..., A[n−1] sunt nesingulare.',
+        en: 'The course also writes the Crout factorization with the help of the Doolittle one, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, with no condition. The formula needs D invertible, that is A nonsingular; the algorithm here does not use D and also works when only A[1], ..., A[n−1] are nonsingular.',
+      },
+      greseala: ALGORITM,
+    },
+  ],
+
   sursa: `L, U peste A
 pentru k = 1 : n
     pentru i = k : n
         a_ik ← l_ik = a_ik - Σ_{s=1}^{k-1} l_is u_sk
     pentru j = k+1 : n
         a_kj ← u_kj = (a_kj - Σ_{s=1}^{k-1} l_ks u_sj) / l_kk`,
-  intrari: [{ nume: 'A', tip: 'matrice', exemplu: [[1, 2, 1], [2, 1, 2], [1, 1, 2]], descriere: LIDER, natura: 'lider' }],
-  invariant: 'crout',
-  vederi: 'crout',
-  perechi: ['G', 'GPP'],
-  contraexemple: [{ titlu: { ro: 'pivot nul, deși A este nesingulară', en: 'zero pivot, although A is nonsingular' }, explicatie: PIVOT_NUL_TEXT, valori: { A: PIVOT_NUL }, final: 'eroare' }],
+  variabile: {
+    A: { ro: 'L în triunghiul inferior, cu diagonala; deasupra ei, U fără diagonala de 1', en: 'L in the lower triangle, with the diagonal; above it, U without its diagonal of ones' },
+  },
+
+  intrari: [{ nume: 'A', tip: 'matrice', descriere: { ro: 'n × n', en: 'n × n' }, ipoteze: [{ natura: 'lider', sursa: TEOREMA }] }],
+  exemple: [
+    {
+      id: 'factorizare-3x3',
+      titlu: { ro: 'factorizare 3 × 3', en: '3 × 3 factorization' },
+      explicatie: {
+        ro: 'La pasul 1, coloana 1 a lui L este chiar coloana 1 a lui A, (1, 2, 1), iar restul liniei 1 a lui A, (2, 1), se împarte la l_11 = 1. La pasul 2 ies l_22 = 1 − 2 · 2 = −3, l_32 = 1 − 1 · 2 = −1 și u_23 = 0, iar la pasul 3, l_33 = 1. Deci L = [1 0 0; 2 −3 0; 1 −1 1] și U = [1 2 1; 0 1 0; 0 0 1].',
+        en: 'At step 1, column 1 of L is column 1 of A itself, (1, 2, 1), and the rest of row 1 of A, (2, 1), is divided by l_11 = 1. At step 2 l_22 = 1 − 2 · 2 = −3, l_32 = 1 − 1 · 2 = −1 and u_23 = 0 come out, and at step 3, l_33 = 1. So L = [1 0 0; 2 −3 0; 1 −1 1] and U = [1 2 1; 0 1 0; 0 0 1].',
+      },
+      valori: { A: [[1, 2, 1], [2, 1, 2], [1, 1, 2]] },
+      sursa: EXEMPLU,
+      final: 'gata',
+    },
+    {
+      id: 'singulara',
+      titlu: { ro: 'singulară, dar cu factorizare', en: 'singular, yet with a factorization' },
+      explicatie: {
+        ro: 'Linia 2 este dublul liniei 1, deci A este singulară, dar A[1] = 1 este nesingulară: factorizarea cu 1 pe diagonala lui U există și este unică. Singularitatea se vede în l_22 = 4 − 2 · 2 = 0, la care algoritmul nu mai are ce să împartă. Ies L = [1 0; 2 0] și U = [1 2; 0 1].',
+        en: 'Row 2 is twice row 1, so A is singular, but A[1] = 1 is nonsingular: the factorization with ones on the diagonal of U exists and is unique. The singularity shows in l_22 = 4 − 2 · 2 = 0, by which the algorithm has nothing left to divide. The result is L = [1 0; 2 0] and U = [1 2; 0 1].',
+      },
+      valori: { A: [[1, 2], [2, 4]] },
+      final: 'gata',
+    },
+    {
+      id: 'pivot-mic',
+      titlu: { ro: 'l_11 foarte mic, dar nenul', en: 'l_11 very small, but nonzero' },
+      explicatie: {
+        ro: 'l_11 = 10⁻²⁰ dă u_12 = 10²⁰, iar l_22 = 1 − 10²⁰ se rotunjește la −10²⁰: elementul a_22 = 1 se pierde. Algoritmul ajunge la capăt, dar produsul LU iese [10⁻²⁰ 1; 1 0], nu A. GPP, care aduce pivotul 1 din linia 2, factorizează corect aceeași matrice.',
+        en: 'l_11 = 10⁻²⁰ gives u_12 = 10²⁰, and l_22 = 1 − 10²⁰ is rounded to −10²⁰: the entry a_22 = 1 is lost. The algorithm runs to the end, but the product LU comes out [10⁻²⁰ 1; 1 0], not A. GPP, which brings the pivot 1 from row 2, factorizes the same matrix correctly.',
+      },
+      valori: { A: [[1e-20, 1], [1, 1]] },
+      final: 'altRezultat',
+    },
+    {
+      id: 'pivot-nul',
+      titlu: { ro: 'pivot nul, deși A este nesingulară', en: 'zero pivot, although A is nonsingular' },
+      explicatie: {
+        ro: 'a_11 = 0, deci submatricea lider A[1] este singulară: l_11 = 0, iar restul liniei 1 nu se poate împărți la el. A este totuși nesingulară, iar GPP, care schimbă linii între ele, merge pe aceeași matrice până la capăt.',
+        en: 'a_11 = 0, so the leading submatrix A[1] is singular: l_11 = 0, and the rest of row 1 cannot be divided by it. A is nonsingular nonetheless, and GPP, which swaps rows, runs to the end on the same matrix.',
+      },
+      valori: { A: PIVOT_NUL },
+      final: 'eroare',
+    },
+  ],
+  iesiri: ['A'],
+
+  cost: { ro: '≈ 2n³/3 flopi', en: '≈ 2n³/3 flops' },
+  estimare: eliminare('A'),
+
+  forma: 'A = L U, \\qquad u_{kk} = 1',
+  etape: [
+    {
+      linii: [3, 4],
+      tex: 'L(k\\!:\\!n,\\, k) = A(k\\!:\\!n,\\, k) - L(k\\!:\\!n,\\, 1\\!:\\!k-1)\\; U(1\\!:\\!k-1,\\, k)',
+      text: { ro: 'coloana k a lui L, din egalitatea A = LU citită pe coloana k', en: 'column k of L, from the equality A = LU read along column k' },
+      notiuni: ['factorizare_compacta'],
+    },
+    {
+      linii: [5, 6],
+      tex: 'U(k,\\, k+1\\!:\\!n) = \\bigl(A(k,\\, k+1\\!:\\!n) - L(k,\\, 1\\!:\\!k-1)\\; U(1\\!:\\!k-1,\\, k+1\\!:\\!n)\\bigr) / l_{kk}',
+      text: { ro: 'linia k a lui U, din aceeași egalitate citită pe linia k', en: 'row k of U, from the same equality read along row k' },
+      notiuni: ['pivot'],
+    },
+  ],
+  notiuni: ['factorizare', 'lider', 'eliminare', 'triunghiulara'],
+
+  legaturi: [
+    {
+      cu: 'G',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Calculează L și U direct din egalitatea A = LU, câte o coloană a lui L și câte o linie a lui U, fără matricele intermediare ale eliminării. 1 stă pe diagonala lui U, nu pe a lui L.',
+        en: 'It computes L and U straight from the equality A = LU, one column of L and one row of U at a time, without the intermediate matrices of the elimination. The ones are on the diagonal of U, not on that of L.',
+      },
+      castig: {
+        ro: 'Flopii sunt aceiași, ≈ 2n³/3, dar fiecare element se scrie o singură dată, cu valoarea lui finală, pe când la G se rescrie la fiecare pas care îl atinge. În calcul exact, l_kk de aici este chiar u_kk de la G, deci condiția pusă lui A este aceeași.',
+        en: 'The flops are the same, ≈ 2n³/3, but each entry is written only once, with its final value, while in G it is rewritten at every step that reaches it. In exact arithmetic l_kk here is exactly u_kk of G, so the condition put on A is the same.',
+      },
+    },
+    {
+      cu: 'GPP',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Factorizează chiar A, nu PA: nu schimbă linii între ele. 1 stă pe diagonala lui U, nu pe a lui L.',
+        en: 'It factorizes A itself, not PA: it swaps no rows. The ones are on the diagonal of U, not on that of L.',
+      },
+      castig: {
+        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p. În schimb se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare, iar un l_kk mic îi strică rezultatul; în calcul exact, GPP merge pe orice matrice nesingulară.',
+        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p. In exchange it stops at a zero l_kk, with k < n, also on nonsingular matrices, and a small l_kk spoils its result; in exact arithmetic, GPP runs on any nonsingular matrix.',
+      },
+    },
+  ],
+
+  vederi: factoriCrout('A'),
+  invariant: invariantCrout('A', ALGORITM),
+
+  numpy: [
+    '# NumPy nu are factorizarea Crout: se verifica A = LU cu L, U luate din rezultat',
+    'L = np.tril({A})',
+    'U = np.triu({A}, 1) + np.eye(len(A))',
+    dif('L @ U', 'A'),
+  ],
   verifica: (d) => {
     const F = matrice(d, 'A', 'stare')
     return [reziduu({ ro: 'LU față de A, cu U unitate', en: 'LU against A, with unit U' }, produs(inferior(F, true), superior(F, false, true)), matrice(d, 'A', 'intrari'))]
@@ -68,7 +183,8 @@ pentru k = 1 : n
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.dominanta(n, r) }), ordin: 3 },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('lider', [5, 5], r) }), pasi: 5 },
+    stricat: ['l_ik = a_ik - Σ', 'l_ik = a_ik + Σ'],
   },
 }
 
-export default alg
+export default fisa
