@@ -6,7 +6,7 @@ import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
 import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { NATURI, STRUCTURI, are, genereaza, incalca, natura as naturaDupaId, oricare, rang, type Natura, type Valoare } from '../src/natura'
+import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, incalca, natura as naturaDupaId, oricare, rang, type Natura, type Valoare } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'
 import { notiune } from '../src/notiuni'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
@@ -208,7 +208,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['nesingulara', [[0.5, 1], [1, 2]], undefined, 'naturaSingulara', [1, 2]],
     ['lider', [[0, 0.1], [0.1, 0.3]], undefined, 'naturaLider', [1]],
     ['patrata', [[1, 2, 3], [4, 5, 6]], undefined, 'naturaPatrata', [2, 3]],
-    ['spd', [[4, 1], [2, 3]], undefined, 'naturaSimetrica', [2, 1, 2, 1]],
+    ['spd', [[4, 1], [2, 3]], undefined, 'naturaNesimetrica', [2, 1, 2, 1]],
     ['spd', [[1, 2], [2, 1]], undefined, 'naturaPozitivDefinita', [2]],
     ['spd', [[-1, 0], [0, 1]], undefined, 'naturaPozitivDefinita', [1]],
     ['diagonalaNenula', [[1, 2], [3, 0]], undefined, 'naturaDiagonala', [2]],
@@ -445,7 +445,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     expect(cu('4 1 1\n1 4 1\n1 1 4')).toEqual({ cheie: 'naturaTridiagonala', args: [1, 3, 1] })
     // tridiagonală, dar nu pozitiv definită: cade doar a doua
     expect(cu('1 2 0\n2 1 0\n0 0 1')).toEqual({ cheie: 'naturaPozitivDefinita', args: [2] })
-    expect(cu('1 2 0\n0 1 0\n0 0 1')).toEqual({ cheie: 'naturaSimetrica', args: [2, 1, 0, 2] })
+    expect(cu('1 2 0\n0 1 0\n0 0 1')).toEqual({ cheie: 'naturaNesimetrica', args: [2, 1, 0, 2] })
   })
 
   it('o natură sigur încălcată se spune înaintea uneia la limită, oricare ar fi ordinea lor', () => {
@@ -558,6 +558,16 @@ describe('naturile din src/naturi', () => {
     }
     // "contraexemplu" ține de meniu, nu de proprietate
     expect(naturaDupaId('singulara')!.enunt).toEqual({ ro: 'singulară', en: 'singular' })
+  })
+
+  it('textele abaterilor spun faptul, fără un algoritm și fără o sursă: pagina unui tip le arată singure', () => {
+    for (const [cheie, text] of Object.entries(TEXTE_ABATERI)) {
+      expect(`${text.ro} ${text.en}`, cheie).not.toMatch(/algorit|algorithm|citește|reads? |pasul ei|its step/i)
+      for (const l of ['ro', 'en'] as const) {
+        expect(greseliText(text[l], l), cheie).toEqual([])
+        expect(text[l], cheie).not.toMatch(TIPARE.stil)
+      }
+    }
   })
 
   it('repararea pe loc dă valorii tiparul sau simetria cerută și schimbă doar ce le strica', () => {

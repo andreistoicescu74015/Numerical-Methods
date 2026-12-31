@@ -142,9 +142,10 @@ export function latimiBanda(A: number[][]): [number, number] {
   return [jos, sus]
 }
 
-// Textele abaterilor pe care le pot da mai multe naturi, prin verificarile de mai jos.
+// Textele abaterilor pe care le pot da mai multe naturi, prin verificarile de mai jos. Ca și textele din fișierele
+// naturilor, ele spun faptul și nu numesc un algoritm: pagina unui tip de matrice le arată singure.
 export const ABATERI_COMUNE: Record<string, Text> = {
-  naturaDiagonala: { ro: 'Elementul ({1}, {1}) de pe diagonala lui {0} este 0, iar algoritmul împarte la el.', en: 'Diagonal entry ({1}, {1}) of {0} is 0, and the algorithm divides by it.' },
+  naturaDiagonala: { ro: 'Elementul ({1}, {1}) de pe diagonala lui {0} este 0, iar pe diagonală trebuie să fie doar elemente nenule.', en: 'Diagonal entry ({1}, {1}) of {0} is 0, and all the diagonal entries must be nonzero.' },
   naturaLider: {
     ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară: determinantul ei este 0.',
     en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular: its determinant is 0.',
@@ -161,11 +162,11 @@ export const ABATERI_COMUNE: Record<string, Text> = {
     ro: '{0} este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să devină singulară. În dublă precizie, eliminarea se poate opri la un pivot 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
     en: '{0} is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest one is enough to make it singular. In double precision the elimination may stop at a pivot 0, and the solution of a system with {0} may have many wrong digits.',
   },
-  naturaNenul: { ro: '{0} nu poate fi vectorul nul: algoritmul împarte la norma lui.', en: '{0} cannot be the zero vector: the algorithm divides by its norm.' },
+  naturaNenul: { ro: '{0} este vectorul nul: are norma 0 și nu se poate împărți la ea.', en: '{0} is the zero vector: its norm is 0, and dividing by it is not possible.' },
   naturaNesimetrica: { ro: '{0} nu este simetrică: elementul ({1}, {2}) este {3}, iar ({2}, {1}) este {4}.', en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}.' },
   naturaBanda: {
-    ro: '{0} nu este bandă de lățime inferioară {1} și superioară {2}: elementul ({3}, {4}) este {5}, dar algoritmul nu îl citește.',
-    en: '{0} is not banded with lower width {1} and upper width {2}: entry ({3}, {4}) is {5}, but the algorithm does not read it.',
+    ro: '{0} nu este bandă de lățime inferioară {1} și superioară {2}: elementul ({3}, {4}) este {5}, iar în afara benzii trebuie să fie doar zerouri.',
+    en: '{0} is not banded with lower width {1} and upper width {2}: entry ({3}, {4}) is {5}, and outside the band there must be only zeros.',
   },
 }
 

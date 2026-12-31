@@ -7,7 +7,7 @@ const natura: DefNatura = {
   aleator: { ro: 'aleator: fără linii nule', en: 'random: no zero rows' },
   enunt: { ro: 'fără linii nule', en: 'with no zero rows' },
   abateri: {
-    naturaLinieNula: { ro: 'Linia {1} a lui {0} are toate elementele 0, iar pasul ei împarte la norma liniei.', en: 'Row {1} of {0} is all zeros, and its step divides by the norm of the row.' },
+    naturaLinieNula: { ro: 'Linia {1} a lui {0} este nulă: are norma 0 și nu se poate împărți la ea.', en: 'Row {1} of {0} is zero: its norm is 0, and dividing by it is not possible.' },
   },
   incalca(v) {
     const i = v.findIndex((l) => l.every((x) => x === 0))

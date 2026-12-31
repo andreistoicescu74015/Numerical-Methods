@@ -33,10 +33,6 @@ const natura: DefNatura = {
     { id: 'lider', sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } },
   ],
   abateri: {
-    naturaSimetrica: {
-      ro: '{0} nu este simetrică: elementul ({1}, {2}) este {3}, iar ({2}, {1}) este {4}. Algoritmul citește doar triunghiul inferior.',
-      en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}. The algorithm reads only the lower triangle.',
-    },
     naturaPozitivDefinita: {
       ro: '{0} nu este pozitiv definită: determinantul submatricei lider principale {0}[{1}] (colțul din stânga sus, de {1} x {1}) nu este pozitiv, iar la o matrice pozitiv definită toți acești determinanți sunt.',
       en: '{0} is not positive definite: the determinant of the leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is not positive, and for a positive definite matrix all these determinants are.',
@@ -46,7 +42,7 @@ const natura: DefNatura = {
       en: '{0} is not positive definite or is very close to a matrix that is not: lowering its diagonal entries by at most 10⁻⁹ of the largest entry is enough for it not to be. In double precision the Cholesky factorization may stop at an α ≤ 0, and the solution of a system with {0} may have many wrong digits.',
     },
   },
-  incalca: (v) => asimetrie(v, 'naturaSimetrica') ?? verifica(v),
+  incalca: (v) => asimetrie(v, 'naturaNesimetrica') ?? verifica(v),
   repara: OGLINDA,
   genereaza({ forma: [m, n] }, rnd) {
     // A = L Lᵀ cu L intreaga si diagonala pozitiva: factorul Cholesky iese exact L
