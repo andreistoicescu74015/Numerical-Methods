@@ -23,23 +23,23 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' },
           scrie: {
-            ro: 'Cu u_1 = x + ‖x‖e_1, reflectorul dă U_1x = ‖x‖e_1.',
-            en: 'With u_1 = x + ‖x‖e_1, the reflector gives U_1x = ‖x‖e_1.',
+            ro: 'Cu "u_1 = x + ‖x‖e_1" rezultă "U_1x = ‖x‖e_1".',
+            en: 'With "u_1 = x + ‖x‖e_1", the result is "U_1x = ‖x‖e_1".',
           },
           corect: {
-            ro: 'U_1x = −‖x‖e_1. Pentru x = (3, 4): u_1 = (8, 4) și U_1x = (−5, 0).',
-            en: 'U_1x = −‖x‖e_1. For x = (3, 4): u_1 = (8, 4) and U_1x = (−5, 0).',
+            ro: 'Semnul este minus: U_1x = −‖x‖e_1. Pentru x = (3, 4): u_1 = x + ‖x‖e_1 = (8, 4) și U_1x = (−5, 0).',
+            en: 'The sign is minus: U_1x = −‖x‖e_1. For x = (3, 4): u_1 = x + ‖x‖e_1 = (8, 4) and U_1x = (−5, 0).',
           },
         },
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' },
           scrie: {
-            ro: 'Cu x̃ partea x(k : m) a lui x și u_k = x̃ + ‖x̃‖e_k, reflectorul dă (U_kx)(k : m) = ‖x‖e_1.',
-            en: 'With x̃ the part x(k : m) of x and u_k = x̃ + ‖x̃‖e_k, the reflector gives (U_kx)(k : m) = ‖x‖e_1.',
+            ro: 'Cu "x̃ = [0(1 : k − 1) x(k : m)]ᵀ" și "u_k = x̃ + ‖x̃‖e_k" rezultă "(U_kx)(k : m) = ‖x‖e_1".',
+            en: 'With "x̃ = [0(1 : k − 1) x(k : m)]ᵀ" and "u_k = x̃ + ‖x̃‖e_k", the result is "(U_kx)(k : m) = ‖x‖e_1".',
           },
           corect: {
-            ro: '(U_kx)(k : m) = −‖x̃‖e_1: semnul este minus, iar norma este doar a părții x(k : m).',
-            en: '(U_kx)(k : m) = −‖x̃‖e_1: the sign is minus, and the norm is only that of the part x(k : m).',
+            ro: '(U_kx)(k : m) = −‖x̃‖e_1, unde x̃ are componentele x(k : m) ale lui x și 0 în rest: semnul este minus, iar norma este doar a acestei părți a lui x.',
+            en: '(U_kx)(k : m) = −‖x̃‖e_1, where x̃ has the components x(k : m) of x and 0 elsewhere: the sign is minus, and the norm is only that of this part of x.',
           },
         },
       ],
@@ -65,12 +65,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Triangularizare ortogonala - exemplu 2' },
           scrie: {
-            ro: 'Pentru A = [R; C], cu R superior triunghiulară de ordin n, numărul de operații se reduce la 2[(m − n)n² − n³/3].',
-            en: 'For A = [R; C], with R upper triangular of order n, the number of operations drops to 2[(m − n)n² − n³/3].',
+            ro: 'Pentru A = [R; C], cu R superior triunghiulară de ordin n, "numarul de operatii se reduc de la 2(mn² − n³/3) la 2[(m − n)n² − n³/3]".',
+            en: 'For A = [R; C], with R upper triangular of order n, "numarul de operatii se reduc de la 2(mn² − n³/3) la 2[(m − n)n² − n³/3]" (the number of operations drops from 2(mn² − n³/3) to 2[(m − n)n² − n³/3]).',
           },
           corect: {
-            ro: 'Se reduce la ≈ 2(m − n)n²: fiecare vector Householder are doar m − n + 1 elemente nenule. Formula scrisă dă −72 pentru m = 7 și n = 6.',
-            en: 'It drops to ≈ 2(m − n)n²: every Householder vector has only m − n + 1 nonzero entries. The formula written gives −72 for m = 7 and n = 6.',
+            ro: 'Numărul de operații se reduce la ≈ 2(m − n)n²: fiecare vector Householder are doar m − n + 1 elemente nenule. Formula scrisă dă −72 pentru m = 7 și n = 6.',
+            en: 'The number of operations drops to ≈ 2(m − n)n²: every Householder vector has only m − n + 1 nonzero entries. The formula written gives −72 for m = 7 and n = 6.',
           },
         },
       ],
@@ -96,12 +96,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 3.3' },
           scrie: {
-            ro: 'Triangularizarea cu rotații face de două ori mai multe operații decât cea cu reflectori.',
-            en: 'Triangularization with rotations takes twice as many operations as with reflectors.',
+            ro: 'Despre triangularizarea cu rotații: "numărul de operații efectuat aici este dublu față de algoritmul similar care utilizează reflectori".',
+            en: 'About triangularization with rotations: "numărul de operații efectuat aici este dublu față de algoritmul similar care utilizează reflectori" (the number of operations made here is double that of the similar algorithm that uses reflectors).',
           },
           corect: {
-            ro: 'Face de aproximativ 1.5 ori mai mulți flopi, ≈ 3n²(m − n/3) față de ≈ 2n²(m − n/3); doar înmulțirile sunt de două ori mai multe.',
-            en: 'It takes about 1.5 times as many flops, ≈ 3n²(m − n/3) against ≈ 2n²(m − n/3); only the multiplications are twice as many.',
+            ro: 'Triangularizarea cu rotații face de aproximativ 1.5 ori mai mulți flopi decât cea cu reflectori, ≈ 3n²(m − n/3) față de ≈ 2n²(m − n/3); doar înmulțirile sunt de două ori mai multe.',
+            en: 'Triangularization with rotations takes about 1.5 times as many flops as with reflectors, ≈ 3n²(m − n/3) against ≈ 2n²(m − n/3); only the multiplications are twice as many.',
           },
         },
       ],
@@ -151,12 +151,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
           scrie: {
-            ro: 'Că Q′ și Q″ dau baze ortonormale pentru Im A și Ker Aᵀ se demonstrează în problema rezolvată 3.9.',
-            en: 'That Q′ and Q″ give orthonormal bases of Im A and Ker Aᵀ is proved in solved problem 3.9.',
+            ro: 'Că Q(:, 1 : n) și Q(:, n + 1 : m) dau baze ortonormale pentru Im A și Ker Aᵀ: "vezi problema rezolvată 3.9".',
+            en: 'That Q(:, 1 : n) and Q(:, n + 1 : m) give orthonormal bases of Im A and Ker Aᵀ: "vezi problema rezolvată 3.9" (see solved problem 3.9).',
           },
           corect: {
-            ro: 'Se demonstrează în problema rezolvată 3.8.',
-            en: 'It is proved in solved problem 3.8.',
+            ro: 'Că Q(:, 1 : n) și Q(:, n + 1 : m) dau baze ortonormale pentru Im A și Ker Aᵀ se demonstrează în problema rezolvată 3.8.',
+            en: 'That Q(:, 1 : n) and Q(:, n + 1 : m) give orthonormal bases of Im A and Ker Aᵀ is proved in solved problem 3.8.',
           },
         },
       ],
@@ -282,8 +282,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m ≤ n' },
           scrie: {
-            ro: 'Problema găsirii soluției normale are soluție unică dacă și numai dacă A este epică.',
-            en: 'The problem of finding the normal solution has a unique solution if and only if A is epic.',
+            ro: 'Despre soluția normală, cea de normă minimă dintre soluțiile sistemului Ax = b: "Problema (CMMP) are solutie unica ⇔ A este epica".',
+            en: 'About the normal solution, the one of minimal norm among the solutions of the system Ax = b: "Problema (CMMP) are solutie unica ⇔ A este epica" (problem (CMMP) has a unique solution ⇔ A is epic).',
           },
           corect: {
             ro: 'Soluția normală este unică ori de câte ori sistemul are soluții. A epică este condiția ca sistemul să aibă soluții pentru orice b.',
@@ -293,12 +293,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.11' },
           scrie: {
-            ro: 'Se cere o interpretare geometrică a ecuației aᵀx = γ pentru m = 2.',
-            en: 'A geometric interpretation of the equation aᵀx = γ is asked for m = 2.',
+            ro: 'Pentru ecuația aᵀx = γ, cu a ∈ Rⁿ: "Dați o interpretare geometrică pentru m = 2".',
+            en: 'For the equation aᵀx = γ, with a ∈ Rⁿ: "Dați o interpretare geometrică pentru m = 2" (give a geometric interpretation for m = 2).',
           },
           corect: {
-            ro: 'Pentru n = 2: este o singură ecuație, deci m = 1, cu două necunoscute, cum arată și figura.',
-            en: 'For n = 2: it is a single equation, so m = 1, with two unknowns, as the figure shows too.',
+            ro: 'Interpretarea geometrică a ecuației aᵀx = γ este pentru n = 2: este o singură ecuație, deci m = 1, cu două necunoscute, cum arată și figura.',
+            en: 'The geometric interpretation of the equation aᵀx = γ is for n = 2: it is a single equation, so m = 1, with two unknowns, as the figure shows too.',
           },
         },
       ],
@@ -329,30 +329,30 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatii - descompunerea valorilor singulare' },
           scrie: {
-            ro: 'Pentru rang întreg pe linii, A⁺ = (AᵀA)⁻¹Aᵀ.',
-            en: 'For full row rank, A⁺ = (AᵀA)⁻¹Aᵀ.',
+            ro: '"rang intreg pe linii: A† = (AᵀA)⁻¹Aᵀ".',
+            en: '"rang intreg pe linii: A† = (AᵀA)⁻¹Aᵀ" (full row rank: A† = (AᵀA)⁻¹Aᵀ).',
           },
           corect: {
-            ro: 'Formula este pentru rang întreg pe coloane; pentru rang întreg pe linii, A⁺ = Aᵀ(AAᵀ)⁻¹. Pentru A = [1 0 1; 0 1 1], AᵀA este singulară.',
-            en: 'The formula is for full column rank; for full row rank, A⁺ = Aᵀ(AAᵀ)⁻¹. For A = [1 0 1; 0 1 1], AᵀA is singular.',
+            ro: 'Formula (AᵀA)⁻¹Aᵀ este pentru rang întreg pe coloane; pentru rang întreg pe linii, A⁺ = Aᵀ(AAᵀ)⁻¹. Pentru A = [1 0 1; 0 1 1], AᵀA este singulară.',
+            en: 'The formula (AᵀA)⁻¹Aᵀ is for full column rank; for full row rank, A⁺ = Aᵀ(AAᵀ)⁻¹. For A = [1 0 1; 0 1 1], AᵀA is singular.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Patru metode de a rezolva cmmp - recapitulare' },
           scrie: {
-            ro: 'A⁺ lasă pe loc orice vector din Im A: A⁺Ax = x.',
-            en: 'A⁺ leaves every vector of Im A in place: A⁺Ax = x.',
+            ro: 'Despre pseudoinversa A⁺: "orice vector din Im(A) il lasa pe loc: A⁺Ax = x".',
+            en: 'About the pseudoinverse A⁺: "orice vector din Im(A) il lasa pe loc: A⁺Ax = x" (it leaves every vector of Im(A) in place: A⁺Ax = x).',
           },
           corect: {
-            ro: 'A⁺ duce vectori din Rᵐ în Rⁿ, deci nu îi poate lăsa pe loc. Adevărat este AA⁺v = v pentru v din Im A, iar A⁺Ax = x pentru x din Im Aᵀ.',
-            en: 'A⁺ sends vectors from Rᵐ to Rⁿ, so it cannot leave them in place. What is true is AA⁺v = v for v in Im A, and A⁺Ax = x for x in Im Aᵀ.',
+            ro: 'Un vector v din Im A este lăsat pe loc de produsul AA⁺, AA⁺v = v, nu de A⁺, care îl duce în Im Aᵀ. Relația A⁺Ax = x este adevărată pentru x din Im Aᵀ. Pentru A = [2; 0], A⁺ = [1/2 0] duce vectorul (2, 0) din Im A în 1.',
+            en: 'A vector v of Im A is left in place by the product AA⁺, AA⁺v = v, not by A⁺, which sends it to Im Aᵀ. The relation A⁺Ax = x is true for x in Im Aᵀ. For A = [2; 0], A⁺ = [1/2 0] sends the vector (2, 0) of Im A to 1.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'secțiunea 3.7' },
           scrie: {
-            ro: 'Pentru A monică, I − AA⁺ este proiectorul ortogonal pe complementul lui Im A, care este Ker A.',
-            en: 'For A monic, I − AA⁺ is the orthogonal projector onto the complement of Im A, which is Ker A.',
+            ro: 'Pentru A monică: "P_1 = AA⁺ și P_2 = I_m − P_1 sunt proiectorii (ortogonali) pe subspațiile S = Im A și respectiv S⊥ = Ker A".',
+            en: 'For A monic: "P_1 = AA⁺ și P_2 = I_m − P_1 sunt proiectorii (ortogonali) pe subspațiile S = Im A și respectiv S⊥ = Ker A" (P_1 = AA⁺ and P_2 = I_m − P_1 are the orthogonal projectors onto the subspaces S = Im A and S⊥ = Ker A respectively).',
           },
           corect: {
             ro: 'Complementul ortogonal al lui Im A este Ker Aᵀ; Ker A conține doar vectorul nul când A este monică.',
@@ -432,19 +432,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
           scrie: {
-            ro: 'R′ din factorizarea QR a lui A coincide cu factorul Cholesky al gramianului AᵀA.',
-            en: 'R′ of the QR factorization of A coincides with the Cholesky factor of the Gramian AᵀA.',
+            ro: '"mat. sup tr. R′ din factorizarea QR a lui A coincide cu factorul Cholesky al gramianului".',
+            en: '"mat. sup tr. R′ din factorizarea QR a lui A coincide cu factorul Cholesky al gramianului" (the upper triangular matrix R′ of the QR factorization of A coincides with the Cholesky factor of the Gramian).',
           },
           corect: {
-            ro: 'Coincide doar dacă R′ are diagonala pozitivă. Altfel se schimbă întâi semnul liniilor cu elementul diagonal negativ; pentru A = [3; 4], un reflector dă R′ = [−5], iar factorul este [5].',
-            en: 'It coincides only if R′ has a positive diagonal. Otherwise the sign of the rows with a negative diagonal entry is changed first; for A = [3; 4], a reflector gives R′ = [−5], and the factor is [5].',
+            ro: 'R′ din factorizarea QR a lui A coincide cu factorul Cholesky al lui AᵀA doar dacă are diagonala pozitivă. Altfel se schimbă întâi semnul liniilor cu elementul diagonal negativ; pentru A = [3; 4], un reflector dă R′ = [−5], iar factorul este [5].',
+            en: 'R′ of the QR factorization of A coincides with the Cholesky factor of AᵀA only if it has a positive diagonal. Otherwise the sign of the rows with a negative diagonal entry is changed first; for A = [3; 4], a reflector gives R′ = [−5], and the factor is [5].',
           },
         },
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
           scrie: {
-            ro: 'AᵀA este rău condiționată, pentru că cere ridicarea la pătrat a elementelor lui A.',
-            en: 'AᵀA is ill conditioned, because it needs the squares of the entries of A.',
+            ro: '"necesita calcularea lui AᵀA care este rau conditionata (necesita ridicarea la patrat a elementelor din A)".',
+            en: '"necesita calcularea lui AᵀA care este rau conditionata (necesita ridicarea la patrat a elementelor din A)" (it requires computing AᵀA, which is ill conditioned, as it requires squaring the entries of A).',
           },
           corect: {
             ro: 'κ(AᵀA) = κ(A)²: gramianul este rău condiționat doar când A este deja destul de rău condiționată. Pentru coloane ortonormale, AᵀA = I.',
@@ -478,8 +478,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Triangularizarea ortogonala completa' },
           scrie: {
-            ro: 'Pentru descompunerea valorilor singulare trimite la cursul XI.',
-            en: 'For the singular value decomposition it points to course XI.',
+            ro: '"vezi si capitolul DVS (curs XI)".',
+            en: '"vezi si capitolul DVS (curs XI)" (see also the chapter on the SVD, course XI).',
           },
           corect: {
             ro: 'Descompunerea valorilor singulare este în Cursul VI.',
@@ -510,34 +510,34 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatie CMMP 4 - reconstructie tomografica' },
           scrie: {
-            ro: 'Minimul lui ‖x‖_α cu Ax = b este o problemă de cele mai mici pătrate și pentru α = 0 sau α = 1.',
-            en: 'The minimum of ‖x‖_α with Ax = b is a least squares problem for α = 0 or α = 1 too.',
+            ro: '"Reformulare in termeni de problema CMMP: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α unde de obicei se alege α = 2 sau α = 0 sau α = 1".',
+            en: '"Reformulare in termeni de problema CMMP: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α unde de obicei se alege α = 2 sau α = 0 sau α = 1" (reformulation in terms of the least squares problem: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α, where one usually takes α = 2 or α = 0 or α = 1).',
           },
           corect: {
-            ro: 'Doar pentru α = 2. Pentru α = 0 și α = 1 nu se minimizează o sumă de pătrate.',
-            en: 'Only for α = 2. For α = 0 and α = 1 it is not a sum of squares that is minimized.',
+            ro: 'Doar cea cu α = 2 este o problemă de cele mai mici pătrate. Pentru α = 0 și α = 1 nu se minimizează o sumă de pătrate.',
+            en: 'Only the one with α = 2 is a least squares problem. For α = 0 and α = 1 it is not a sum of squares that is minimized.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Aplicatie CMMP - 5' },
           scrie: {
-            ro: 'Minimul lui ‖x‖_α cu Ax = b este o problemă de cele mai mici pătrate și pentru α = 0 sau α = 1.',
-            en: 'The minimum of ‖x‖_α with Ax = b is a least squares problem for α = 0 or α = 1 too.',
+            ro: '"reformulare in termeni de problema CMMP: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α unde de obicei se alege α = 2 sau α = 0 sau α = 1".',
+            en: '"reformulare in termeni de problema CMMP: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α unde de obicei se alege α = 2 sau α = 0 sau α = 1" (reformulation in terms of the least squares problem: min_(x ∈ Rⁿ: Ax = b) ‖x‖_α, where one usually takes α = 2 or α = 0 or α = 1).',
           },
           corect: {
-            ro: 'Doar pentru α = 2. Pentru α = 0 și α = 1 nu se minimizează o sumă de pătrate.',
-            en: 'Only for α = 2. For α = 0 and α = 1 it is not a sum of squares that is minimized.',
+            ro: 'Doar cea cu α = 2 este o problemă de cele mai mici pătrate. Pentru α = 0 și α = 1 nu se minimizează o sumă de pătrate.',
+            en: 'Only the one with α = 2 is a least squares problem. For α = 0 and α = 1 it is not a sum of squares that is minimized.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'IV', titlu: 'Compressed sensing cont.' },
           scrie: {
-            ro: 'Minimul normei 1 cu restricția Ax = b se numește lasso.',
-            en: 'The minimum of the 1-norm with the constraint Ax = b is called lasso.',
+            ro: '"Diferenta dintre cmmp si lasso: min_x ‖x‖₂ s.l. Ax = b vrs. min_x ‖x‖₁ s.l. Ax = b".',
+            en: '"Diferenta dintre cmmp si lasso: min_x ‖x‖₂ s.l. Ax = b vrs. min_x ‖x‖₁ s.l. Ax = b" (the difference between least squares and lasso: min_x ‖x‖₂ subject to Ax = b versus min_x ‖x‖₁ subject to Ax = b).',
           },
           corect: {
-            ro: 'Se numește basis pursuit. Lasso este minimul lui ‖Ax − b‖² + λ‖x‖₁, fără restricția Ax = b.',
-            en: 'It is called basis pursuit. Lasso is the minimum of ‖Ax − b‖² + λ‖x‖₁, without the constraint Ax = b.',
+            ro: 'Minimul lui ‖x‖₁ cu restricția Ax = b se numește basis pursuit. Lasso este minimul lui ‖Ax − b‖² + λ‖x‖₁, fără restricția Ax = b.',
+            en: 'The minimum of ‖x‖₁ with the constraint Ax = b is called basis pursuit. Lasso is the minimum of ‖Ax − b‖² + λ‖x‖₁, without the constraint Ax = b.',
           },
         },
       ],
@@ -639,12 +639,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.12' },
           scrie: {
-            ro: 'f(x) se scrie ca o singură sumă după i = 1 : m, care adună și pătratele x_i², iar în derivata ei suma este după i = 1 : n.',
-            en: 'f(x) is written as a single sum over i = 1 : m, which also adds the squares x_i², and in its derivative the sum is over i = 1 : n.',
+            ro: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", iar derivata după x_k este "Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
+            en: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", and the derivative with respect to x_k is "Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
           },
           corect: {
-            ro: 'Sunt două sume: a pătratelor reziduurilor, după i = 1 : m, și a pătratelor x_j², după j = 1 : n. Derivata după x_k este suma după i = 1 : m a termenilor 2a_ik(a_i1 x_1 + ... + a_in x_n − b_i), plus 2x_k.',
-            en: 'There are two sums: of the squared residuals, over i = 1 : m, and of the squares x_j², over j = 1 : n. The derivative with respect to x_k is the sum over i = 1 : m of the terms 2a_ik(a_i1 x_1 + ... + a_in x_n − b_i), plus 2x_k.',
+            ro: 'Sunt două sume: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². Derivata după x_k este Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, cu i de la 1 la m, câte ecuații sunt.',
+            en: 'There are two sums: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². The derivative with respect to x_k is Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, with i from 1 to m, the number of equations.',
           },
         },
       ],
