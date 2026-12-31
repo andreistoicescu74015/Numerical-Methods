@@ -769,6 +769,18 @@ describe('valoarea proprie dominantă', () => {
     }
   })
 
+  it('o matrice ortogonală nu are o valoare proprie dominantă, în afară de I și -I: toate valorile ei au modulul 1', () => {
+    const rnd = generator(89)
+    for (let k = 0; k < 700; k++) {
+      const n = 2 + (k % 7)
+      const Q = genereaza({ tip: 'matrice', natura: 'ortogonala', forma: [n, n] }, rnd) as number[][]
+      const inmultitaCuI = Q.every((l, i) => l.every((x, j) => x === (i === j ? Q[0][0] : 0)))
+      expect(vd(Q), JSON.stringify(Q)).toBe(inmultitaCuI ? 'da' : 'naturaValoareDominanta')
+    }
+    // la câteva rotunjiri de I, valorile proprii 1 ± 1.4 · 10⁻¹⁶ rămân nehotărâte
+    expect(vd([[1, 1e-16], [2e-16, 1]])).toBe('la limită')
+  })
+
   it('la limită: două valori proprii pe care rotunjirile le pot uni, despărți sau face egale în modul', () => {
     // [1.1 0.1; -0.1 0.9] are valoarea dublă 1, dar elementele păstrate dau două valori apropiate
     const limita = [[[1.1, 0.1], [-0.1, 0.9]], [[1, -1e-9], [1e-9, 1]].map((l, i) => l.map((x, j) => (i === j ? x + 0.1 : x)))]

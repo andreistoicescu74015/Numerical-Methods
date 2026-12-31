@@ -1,5 +1,5 @@
 // Tipul din meniu: matrice ortogonală.
-import { ROTUNJIRI, abatere, intre, laLimita, matrice, nenul, scurt, semn, type DefNatura, type Rnd } from './_comun'
+import { ROTUNJIRI, abatere, intre, laLimita, matrice, nenul, scurt, semn, type Abatere, type DefNatura, type Rnd } from './_comun'
 
 // O matrice ortogonală cu zecimale scurte: rotații cu cosinusul și sinusul 0.6 și 0.8, în oricare ordine, pe perechi de
 // linii aflate la distanța 1, apoi 2, 4, ..., ca fiecare linie să se combine cu cât mai multe altele; una din cinci
@@ -30,6 +30,25 @@ function ortogonala(n: number, rnd: Rnd): number[][] {
   })
 }
 
+// QᵀQ = I, element cu element. Elementele unei matrice ortogonale nu se pot păstra toate exact, deci o abatere de
+// mărimea rotunjirilor, cât lasă și 15 zecimale, este un da; de acolo până la 10⁻⁹ răspunsul este la limită.
+export function verifica(v: number[][]): Abatere | null {
+  const n = v[0].length
+  let limita = false
+  for (let j = 0; j < n; j++)
+    for (let i = 0; i <= j; i++) {
+      const s = v.reduce((t, l) => t + l[i] * l[j], 0)
+      const diferenta = Math.abs(s - (i === j ? 1 : 0))
+      if (diferenta > n * ROTUNJIRI) limita = true
+      if (diferenta <= 1e-9) continue
+      if (i < j) return abatere('naturaColoaneOblice', i + 1, j + 1, scurt(s))
+      // o normă foarte aproape de 1 s-ar scrie tot 1 cu șase cifre
+      const norma = Math.sqrt(s)
+      return abatere('naturaColoanaNorma', j + 1, scurt(norma, scurt(norma) === 1 ? 12 : 6))
+    }
+  return limita ? laLimita('naturaAproapeOrtogonala') : null
+}
+
 const natura: DefNatura = {
   id: 'ortogonala',
   tip: 'matrice',
@@ -49,24 +68,7 @@ const natura: DefNatura = {
       en: '{0} is orthogonal or very close to an orthogonal matrix: the entries of {0}ᵀ{0} differ from those of I by at most 10⁻⁹, but by more than rounding in double precision can explain. This is what comes out, for example, when an orthogonal matrix is written with too few decimals.',
     },
   },
-  // QᵀQ = I, element cu element. Elementele unei matrice ortogonale nu se pot păstra toate exact, deci o abatere de
-  // mărimea rotunjirilor, cât lasă și 15 zecimale, este un da; de acolo până la 10⁻⁹ răspunsul este la limită.
-  incalca(v) {
-    const n = v[0].length
-    let limita = false
-    for (let j = 0; j < n; j++)
-      for (let i = 0; i <= j; i++) {
-        const s = v.reduce((t, l) => t + l[i] * l[j], 0)
-        const diferenta = Math.abs(s - (i === j ? 1 : 0))
-        if (diferenta > n * ROTUNJIRI) limita = true
-        if (diferenta <= 1e-9) continue
-        if (i < j) return abatere('naturaColoaneOblice', i + 1, j + 1, scurt(s))
-        // o normă foarte aproape de 1 s-ar scrie tot 1 cu șase cifre
-        const norma = Math.sqrt(s)
-        return abatere('naturaColoanaNorma', j + 1, scurt(norma, scurt(norma) === 1 ? 12 : 6))
-      }
-    return limita ? laLimita('naturaAproapeOrtogonala') : null
-  },
+  incalca: verifica,
   genereaza: ({ forma: [, n] }, rnd) => ortogonala(n, rnd),
   // un produs de cel mult n reflectori I - 2uuᵀ/uᵀu: orice matrice ortogonală se poate scrie așa
   oricare({ forma: [m, n] }, rnd) {

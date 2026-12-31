@@ -4,6 +4,11 @@
 import { ROTUNJIRI, abatere, intregi, laLimita, latimiBanda, matrice, oarecare, pana, sigurPozitivDefinita, type Abatere, type DefNatura } from './_comun'
 import { spectru } from './_spectru'
 import { asemenea } from './asemenea'
+import { verifica as faraOrtogonalitate } from './ortogonala'
+
+// Toate valorile proprii ale unei matrice ortogonale au modulul 1, iar ele sunt egale doar la I și -I. O matrice la
+// câteva rotunjiri de una dintre ele nu se judecă așa.
+const ortogonalaDeparteDeI = (A: number[][]): boolean => !faraOrtogonalitate(A) && A.some((l, i) => l.some((x, j) => i !== j && Math.abs(x) > 1e-7))
 
 export function verifica(A: number[][]): Abatere | null {
   let cate = 'una'
@@ -12,7 +17,8 @@ export function verifica(A: number[][]): Abatere | null {
     const [sus, jos] = [1, -1].map((s) => Math.max(0, ...A.map((l, i) => s * l[i])))
     if (sus === jos) cate = sus ? 'maiMulte' : 'nule'
     else if (!intregi(A) && Math.abs(sus - jos) <= ROTUNJIRI * Math.max(sus, jos)) cate = 'nesigur'
-  } else if (!sigurPozitivDefinita(A)) cate = spectru(A) // la una pozitiv definită, toate valorile proprii sunt pozitive
+  } else if (ortogonalaDeparteDeI(A)) cate = 'maiMulte'
+  else if (!sigurPozitivDefinita(A)) cate = spectru(A) // la una pozitiv definită, toate valorile proprii sunt pozitive
   if (cate === 'una') return null
   if (cate === 'nesigur') return laLimita('naturaAproapeValoareDominanta')
   return abatere(cate === 'nule' ? 'naturaToateNule' : 'naturaValoareDominanta')
