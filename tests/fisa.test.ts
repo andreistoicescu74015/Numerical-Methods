@@ -3,7 +3,7 @@
 // Se ruleaza pe fiecare algoritm care are `fisa`, deci o fisa adaugata nu cere nicio schimbare aici.
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
 import { enunt, incalcate, randuriSursa, surseFisa } from '../src/biblioteca/deduse'
 import type { Fisa, Text, Valori } from '../src/biblioteca/fisa'
 import { buclaPrincipala, granite, moment } from '../src/moment'
@@ -57,6 +57,12 @@ const norma = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '�
 
 describe('fișele algoritmilor', () => {
   it('există cel puțin una, ca testele de mai jos să verifice ceva', () => expect(CU_FISA.length).toBeGreaterThan(0))
+
+  it('formula costului poate citi scalarii de la sfârșitul rulării, când există o rulare', () => {
+    const intrari = { A: [[1, 2], [3, 4], [5, 6]], tol: 1e-3 }
+    expect(marimiDin(intrari, 7, { iter: 7, k: 2 })).toEqual({ forme: { A: [3, 2] }, scalari: { tol: 1e-3 }, iteratii: 7, finale: { iter: 7, k: 2 } })
+    expect(marimiDin(intrari, 7).finale).toBeUndefined()
+  })
 
   describe.each(CU_FISA)('%s', (id, a, f) => {
     it('fiecare exemplu are toate intrările și se termină cum spune; cel de pornire respectă ipotezele', () => {

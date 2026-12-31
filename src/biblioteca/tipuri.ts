@@ -23,9 +23,12 @@ export interface Marimi {
   scalari: Record<string, number>
   // de cate ori s-a executat corpul buclei "cat timp"
   iteratii: number
+  // scalarii de la sfarsitul rularii, cu iesirile scalare ale unui algoritm apelat, pentru un cost care depinde de
+  // date; lipsa: costul se estimeaza fara rulare
+  finale?: Record<string, number>
 }
 
-export function marimiDin(intrari: Intrari, iteratii = 0): Marimi {
+export function marimiDin(intrari: Intrari, iteratii = 0, finale?: Record<string, number>): Marimi {
   const forme: Marimi['forme'] = {}
   const scalari: Marimi['scalari'] = {}
   for (const [nume, v] of Object.entries(intrari)) {
@@ -33,7 +36,7 @@ export function marimiDin(intrari: Intrari, iteratii = 0): Marimi {
     else if (Array.isArray(v[0])) forme[nume] = [v.length, (v[0] as number[]).length]
     else forme[nume] = [v.length, 1]
   }
-  return { forme, scalari, iteratii }
+  return { forme, scalari, iteratii, finale }
 }
 
 // Intrarile algoritmului de baza al unei variante, luate din intrarile ei: fiecare intrare a bazei
@@ -102,6 +105,9 @@ export interface Teste {
   forme?: FormeTest[]
   // pe intrari aleatoare rularea se poate incheia corect si cu "stop"
   stopAdmis?: boolean
+  // iesirile care nu sunt unice (Q pana la semnul coloanelor): doua rulari corecte le pot da diferite, deci nu se
+  // compara element cu element
+  neunice?: string[]
   // Masurarea costului: intrari de marime n pe clasa de matrice pe care merge algoritmul, cu rnd
   // dat (aceeasi samanta, aceleasi intrari), si ordinul costului in n (la metodele iterative, al
   // unei iteratii). `exact`: formula din `estimare` este numarul exact de flopi, nu doar termenul dominant.
