@@ -14,18 +14,18 @@ export interface DeRetinut {
   calculeaza: string | null
   mergePe: string[]
   cost: string
-  // Rudele despre care vorbește fișa, cu ce se câștigă față de ele. `intreg`: prima propoziție a textului ascunde ce se
-  // pierde sau nu spune ce se câștigă, deci textul nu se scurtează.
-  fata: { ruda: Algoritm; fel: FelLegatura; castig: string; intreg: boolean }[]
+  // Rudele despre care vorbește fișa, cu ce se câștigă față de ele. `scurt`: textul se vede întâi doar cu prima propoziție.
+  fata: { ruda: Algoritm; fel: FelLegatura; castig: string; scurt: boolean }[]
   // Cele ale căror fișe vorbesc despre algoritmul de aici, după fel, doar cu numele: textul lor este scris pentru pagina
   // celuilalt, unde "aici" înseamnă alt algoritm.
   altele: { fel: string; rude: Algoritm[] }[]
   biblioteci: Echivalent[]
 }
 
-// Relațiile al căror text nu ține doar cu prima propoziție. O pereche iese de aici când fișa ei spune din prima
-// propoziție și ce se câștigă, și ce se pierde.
-const INTREGI = ['Gb/G', 'Gb/GPP', 'GPPb/GPP', 'LU/GPP', 'MPI/MP']
+// Relațiile al căror text se poate scurta la prima propoziție: ea spune câștigul, iar ce urmează este un amănunt sau stă
+// și în alt rând al blocului (comparațiile la "Cost", ce matrice se cere și când converge la "Merge pe"). O relație care
+// nu este aici se vede întreagă, ca prețul ei să nu rămână ascuns.
+const SCURTATE = ['UTRISb/UTRIS', 'GPP/G', 'LU/G', 'CHOL/G', 'CHOL/LU', 'CHOL_TRID/CHOL', 'JACOBI/S_GPP', 'GS/S_GPP']
 
 const cuPunct = (t: string) => (t.endsWith('.') ? t : `${t}.`)
 
@@ -80,7 +80,7 @@ export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {
     calculeaza: f ? cuPunct(f.rezumat[limba]) : null,
     mergePe: f ? mergePe(a, limba) : [],
     cost: cuPunct(a.cost[limba]),
-    fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, fel: l.fel, castig: (l.castig ?? l.schimbare)[limba], intreg: INTREGI.includes(`${a.id}/${l.cu}`) })),
+    fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, fel: l.fel, castig: (l.castig ?? l.schimbare)[limba], scurt: SCURTATE.includes(`${a.id}/${l.cu}`) })),
     altele: [...altele].map(([fel, rude]) => ({ fel, rude })),
     biblioteci: f?.echivalent ?? [],
   }

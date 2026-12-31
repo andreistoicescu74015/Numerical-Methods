@@ -181,10 +181,10 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
           rand(
             'rude',
             <>
-              {r.fata.map(({ ruda, fel, castig, intreg }) => {
+              {r.fata.map(({ ruda, fel, castig, scurt }) => {
                 const fata = s(fel === 'continua' ? 'sprijinit' : 'fataDe')
                 return (
-                  <Propozitii key={ruda.id} text={castig} intreg={intreg} despre={`${fata} ${ruda.nume[limba]}`}>
+                  <Propozitii key={ruda.id} text={castig} scurt={scurt} despre={`${fata} ${ruda.nume[limba]}`}>
                     {fata} {legatura(ruda)}:{' '}
                   </Propozitii>
                 )
@@ -227,11 +227,11 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
   )
 }
 
-// Prima propoziție a unui text; restul se deschide la cerere. Cu `intreg`, tot textul.
-function Propozitii({ text, intreg, despre, children }: { text: string; intreg: boolean; despre: string; children?: ReactNode }) {
+// Un text; cu `scurt`, prima lui propoziție, iar restul la cerere.
+function Propozitii({ text, scurt, despre, children }: { text: string; scurt: boolean; despre: string; children?: ReactNode }) {
   const s = useTexte(DESPRE)
   const [deschis, setDeschis] = useState(false)
-  const [prima, ...restul] = intreg ? [text] : text.split(/(?<=\.) (?=\p{Lu})/u)
+  const [prima, ...restul] = scurt ? text.split(/(?<=\.) (?=\p{Lu})/u) : [text]
   return (
     <p>
       {children}

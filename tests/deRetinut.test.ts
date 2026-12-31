@@ -91,7 +91,7 @@ describe('blocul "De reținut"', () => {
   it('rudele: întâi cele din fișă, cu ce se câștigă, apoi cele ale căror fișe vorbesc despre el, după fel', () => {
     const { fata, altele } = deRetinut(alg('GPP'), 'ro')
     const [G] = alg('GPP').fisa!.legaturi
-    expect(fata).toEqual([{ ruda: alg('G'), fel: 'metoda', castig: G.castig!.ro, intreg: false }])
+    expect(fata).toEqual([{ ruda: alg('G'), fel: 'metoda', castig: G.castig!.ro, scurt: true }])
     // doar cele de azi: o fișă nouă poate vorbi și ea despre GPP
     const deAzi = ['LU', 'QR', 'Gb', 'GPPb']
     expect(altele.map((x) => [x.fel, x.rude.map((y) => y.id).filter((id) => deAzi.includes(id))]).filter(([, ids]) => ids.length)).toEqual([
@@ -102,9 +102,13 @@ describe('blocul "De reținut"', () => {
     expect(deRetinut(cu('GPP', { legaturi: [{ ...G, castig: undefined }] }), 'en').fata[0].castig).toBe(G.schimbare.en)
   })
 
-  it('un text a cărui primă propoziție nu ține singură rămâne întreg; fiecare are ce ascunde', () => {
-    const intregi = BIBLIOTECA.flatMap((a) => deRetinut(a, 'ro').fata.filter((x) => x.intreg).map((x) => [`${a.id}/${x.ruda.id}`, x.castig.split('. ').length > 1]))
-    expect(intregi).toEqual([['Gb/G', true], ['Gb/GPP', true], ['GPPb/GPP', true], ['LU/GPP', true], ['MPI/MP', true]])
+  it('textul unei relații se vede întreg, în afară de cele citite și trecute pe listă: o fișă nouă nu își poate ascunde prețul', () => {
+    const scurte = BIBLIOTECA.flatMap((a) => deRetinut(a, 'ro').fata.filter((x) => x.scurt).map((x) => [`${a.id}/${x.ruda.id}`, x.castig.split('. ').length > 1]))
+    const lista = ['UTRISb/UTRIS', 'GPP/G', 'LU/G', 'CHOL/G', 'CHOL/LU', 'CHOL_TRID/CHOL', 'JACOBI/S_GPP', 'GS/S_GPP']
+    // fiecare pereche de pe listă există și are ce scurta
+    expect(Object.fromEntries(scurte)).toEqual(Object.fromEntries(lista.map((x) => [x, true])))
+    // LU și S_LU se opresc și pe matrice nesingulare: a doua propoziție o spune
+    for (const [id, cu] of [['LU', 'GPP'], ['S_LU', 'S_GPP']]) expect(deRetinut(alg(id), 'ro').fata.find((x) => x.ruda.id === cu)).toMatchObject({ scurt: false, castig: expect.stringContaining('În schimb se oprește') })
   })
 
   it('un rând fără câmp lipsește, iar un algoritm fără fișă rămâne cu costul', () => {
