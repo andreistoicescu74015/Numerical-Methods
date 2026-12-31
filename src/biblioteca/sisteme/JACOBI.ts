@@ -1,105 +1,201 @@
 import { SPD_NEDOMINANTA } from '../../contraexemple'
 import { iterativ } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { fataDeSolve, MAXITER } from '../comun'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { GPP_DIRECT, PORNIRE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_comun'
+import { COMUNE, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
-const alg: Algoritm = {
+const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' }
+const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu' }
+
+const fisa: Fisa = {
   id: 'JACOBI',
   capitol: 'sisteme',
   grup: 'iterative',
   ordine: 10,
   fel: 'iterativ',
-  notiuni: ['metode_iterative', 'jacobi', 'criteriu_oprire', 'conditionare', 'norma'],
+  problema: 'sistem',
   titlu: { ro: 'Jacobi', en: 'Jacobi' },
   nume: { ro: 'Jacobi', en: 'Jacobi' },
+  rezumat: { ro: 'Ax = b, cu fiecare componentă calculată din trecerea precedentă', en: 'Ax = b, with every component computed from the previous sweep' },
   descriere: {
-    ro: 'Rezolvă Ax = b prin aproximări succesive. La fiecare trecere, ecuația i se rezolvă pentru x_i, cu celelalte necunoscute luate din trecerea precedentă. Valorile noi se strâng în y și îl înlocuiesc pe x abia la sfârșitul trecerii. Trecerile se repetă până când reziduul relativ ‖Ax − b‖ / ‖b‖ scade sub tol.',
-    en: 'Solves Ax = b by successive approximations. In each sweep, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. The sweeps are repeated until the relative residual ‖Ax − b‖ / ‖b‖ drops below tol.',
+    ro: `Rezolvă Ax = b prin aproximări succesive. La fiecare iterație, adică la fiecare trecere prin toate ecuațiile, ecuația i se rezolvă pentru x_i, cu celelalte necunoscute luate din trecerea precedentă. Valorile noi se strâng în y și îl înlocuiesc pe x abia la sfârșitul trecerii. ${REPETARE.ro}`,
+    en: `Solves Ax = b by successive approximations. In each iteration, that is in each sweep through all equations, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. ${REPETARE.en}`,
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs III, slide-urile "Metoda Jacobi" și "Metoda Jacobi - exemplu". Primul dă formula iterației și condițiile de convergență, al doilea spune că se continuă până când norma ‖Ax − b‖ este mică; bucla, raportarea la ‖b‖ și numărul maxim de iterații sunt scrise aici, după modelul algoritmului MP. Exemplul este cel de pe al doilea slide și dă aceleași valori.',
-    en: 'Course III, slides "Metoda Jacobi" and "Metoda Jacobi - exemplu". The first gives the iteration formula and the convergence conditions, the second says it continues until the norm ‖Ax − b‖ is small; the loop, the scaling by ‖b‖ and the maximum number of iterations are written here, after the model of algorithm MP. The example is the one on the second slide and gives the same values.',
+
+  surse: [
+    { ...METODA, ce: 'teorie', pentru: { ro: 'Formula iterației și convergența', en: 'The iteration formula and the convergence' } },
+    { ...EXEMPLU, ce: 'teorie', pentru: { ro: 'Testul de oprire', en: 'The stopping test' } },
+  ],
+  fataDeSursa: [
+    {
+      linii: [1, 4],
+      text: { ro: `Linii adăugate: declarația lui y, reziduul de pornire și bucla. ${OPRIRE_CURS.ro}`, en: `Added lines: the declaration of y, the starting residual and the loop. ${OPRIRE_CURS.en}` },
+    },
+    {
+      linii: [5, 6],
+      text: {
+        ro: 'Formula lui x_i se aplică pe rând pentru i = 1 : n, iar suma după j ≠ i este scrisă ca două sume, cu j < i și cu j > i. În curs este una singură.',
+        en: 'The formula of x_i is applied in turn for i = 1 : n, and the sum over j ≠ i is written as two sums, with j < i and with j > i. In the course it is a single one.',
+      },
+    },
+    {
+      linii: [7, 8],
+      text: {
+        ro: 'Linii adăugate: aproximarea nouă, din y, trece în x, apoi se calculează reziduul ei, pentru testul de oprire. În curs, cele două aproximări sunt termeni ai unui șir, x⁽ᵏ⁾ și x⁽ᵏ⁺¹⁾.',
+        en: 'Added lines: the new approximation, from y, goes into x, then its residual is computed, for the stopping test. In the course, the two approximations are terms of a sequence, x⁽ᵏ⁾ and x⁽ᵏ⁺¹⁾.',
+      },
+    },
+    {
+      text: {
+        ro: 'În curs, la descompunerea A = D − N se spune doar că D este diagonala lui A. Rezultă N = D − A: elementele din afara diagonalei lui A, cu semnul schimbat, ca în D⁻¹N = [0 −1/2; −5/7 0] din exemplu.',
+        en: 'In the course, for the splitting A = D − N, only D is described, as the diagonal of A. It follows that N = D − A: the entries of A off the diagonal, with the opposite sign, as in D⁻¹N = [0 −1/2; −5/7 0] of the example.',
+      },
+    },
+    {
+      text: { ro: 'În curs, numele metodei apare o dată ca "Jocabi"; corect este Jacobi.', en: 'In the course, the name of the method appears once as "Jocabi"; the correct name is Jacobi.' },
+      greseala: METODA,
+    },
+  ],
+
+  sursa: `fie y[n]
+r ← A x - b; e ← ‖r‖ / ‖b‖; k ← 0
+cât timp e > tol
+    dacă k ≥ maxiter atunci stop 'nu a convers în maxiter iterații'
+    pentru i = 1 : n
+        y_i ← (b_i - Σ_{j=1}^{i-1} a_ij x_j - Σ_{j=i+1}^{n} a_ij x_j) / a_ii
+    x ← y
+    r ← A x - b; e ← ‖r‖ / ‖b‖; k ← k + 1`,
+  traduceri: MESAJ_ITERATII,
+  variabile: {
+    ...COMUNE,
+    y: { ro: 'componentele calculate în trecerea curentă, cât timp x le mai ține pe cele dinainte', en: 'the components computed in the current sweep, while x still holds the earlier ones' },
   },
+
+  intrari: [
+    {
+      nume: 'A',
+      tip: 'matrice',
+      descriere: { ro: 'n × n', en: 'n × n' },
+      ipoteze: [
+        { natura: 'diagonalaNenula', sursa: METODA },
+        { natura: 'dominanta', suficienta: true, sursa: METODA },
+        {
+          text: { ro: 'cu raza spectrală ρ(D⁻¹N) sub 1, unde D este diagonala lui A, iar N = D − A', en: 'with the spectral radius ρ(D⁻¹N) below 1, where D is the diagonal of A and N = D − A' },
+          suficienta: true,
+          sursa: METODA,
+        },
+      ],
+      aleator: 'dominanta',
+    },
+    { nume: 'b', tip: 'vector', descriere: { ro: 'lungime n', en: 'length n' }, ipoteze: [{ natura: 'nenul' }], dimensiune: ['A', 'linii'] },
+    { nume: 'x', tip: 'vector', descriere: PORNIRE, dimensiune: ['A', 'coloane'] },
+    { nume: 'tol', tip: 'scalar', descriere: TOLERANTA, ipoteze: [{ natura: 'toleranta' }] },
+    { nume: 'maxiter', tip: 'scalar', descriere: MAXITER, ipoteze: [{ natura: 'iteratii' }] },
+  ],
+  exemple: [
+    {
+      id: 'dominanta',
+      titlu: { ro: 'strict diagonal dominantă: converge', en: 'strictly diagonally dominant: converges' },
+      explicatie: {
+        ro: 'A = [2 1; 5 7] este strict diagonal dominantă, deci metoda converge din orice pornire. Cu b = (11, 13) și x pornit din (1, 1), x trece prin (5, 8/7) și (69/14, −12/7), iar după 12 treceri este ≈ (7.098, −3.213), lângă soluția (64/9, −29/9) ≈ (7.111, −3.222). Reziduul relativ nu scade la fiecare trecere, ci urcă și coboară: 0.473, 1.17, 0.169, 0.419, 0.0604. Aici (D⁻¹N)² = (5/14) I, deci el se înmulțește cu 5/14 la fiecare două treceri.',
+        en: 'A = [2 1; 5 7] is strictly diagonally dominant, so the method converges from any start. With b = (11, 13) and x started at (1, 1), x goes through (5, 8/7) and (69/14, −12/7), and after 12 sweeps it is ≈ (7.098, −3.213), next to the solution (64/9, −29/9) ≈ (7.111, −3.222). The relative residual does not decrease at every sweep, it goes up and down: 0.473, 1.17, 0.169, 0.419, 0.0604. Here (D⁻¹N)² = (5/14) I, so it is multiplied by 5/14 every two sweeps.',
+      },
+      valori: { A: [[2, 1], [5, 7]], b: [11, 13], x: [1, 1], tol: 1e-3, maxiter: 100 },
+      sursa: EXEMPLU,
+      final: 'gata',
+    },
+    {
+      id: 'raza-peste-1',
+      titlu: { ro: 'ρ(D⁻¹N) > 1: diverge', en: 'ρ(D⁻¹N) > 1: diverges' },
+      explicatie: {
+        ro: 'A nu este strict diagonal dominantă, iar D⁻¹N = [0 −2; −3 0] are raza spectrală √6 ≈ 2.45, peste 1. Distanța până la soluția (1, 1) se înmulțește cu 6 la fiecare două treceri, iar bucla se oprește la maxiter.',
+        en: 'A is not strictly diagonally dominant, and D⁻¹N = [0 −2; −3 0] has the spectral radius √6 ≈ 2.45, above 1. The distance to the solution (1, 1) is multiplied by 6 every two sweeps, and the loop stops at maxiter.',
+      },
+      valori: { A: [[1, 2], [3, 1]], b: [3, 4], x: [0, 0], tol: 1e-6, maxiter: 30 },
+      final: 'stop',
+    },
+    {
+      id: 'nedominanta-converge',
+      titlu: { ro: 'nu e dominantă, dar converge', en: 'not dominant, but converges' },
+      explicatie: {
+        ro: 'A nu este strict diagonal dominantă, dar D⁻¹N = [0 −10; −0.01 0] are raza spectrală √0.1 ≈ 0.32, sub 1, deci metoda converge: dominanța este suficientă, nu și necesară. Prima aproximare, (11, 1.01), este mai departe de soluția (1, 1) decât pornirea (0, 0), apoi distanța se înmulțește cu 0.1 la fiecare două treceri. Depărtarea de la un pas nu arată singură divergența.',
+        en: 'A is not strictly diagonally dominant, but D⁻¹N = [0 −10; −0.01 0] has the spectral radius √0.1 ≈ 0.32, below 1, so the method converges: dominance is sufficient, not necessary. The first approximation, (11, 1.01), is farther from the solution (1, 1) than the start (0, 0), then the distance is multiplied by 0.1 every two sweeps. Moving away at one step does not by itself show divergence.',
+      },
+      valori: { A: [[1, 10], [0.01, 1]], b: [11, 1.01], x: [0, 0], tol: 1e-6, maxiter: 100 },
+      final: 'gata',
+    },
+    {
+      id: 'pozitiv-definita',
+      titlu: { ro: 'pozitiv definită: Jacobi diverge', en: 'positive definite: Jacobi diverges' },
+      explicatie: {
+        ro: 'A este simetrică și pozitiv definită, cu valorile proprii 2.8, 0.1 și 0.1. Condiția aceasta ajunge pentru Gauss-Seidel, care converge pe aceeași matrice, dar nu și pentru Jacobi: ρ(D⁻¹N) = 1.8, peste 1. Componentele lui x trec dintr-o parte în alta a soluției și se depărtează de ea de 1.8 ori la fiecare trecere.',
+        en: 'A is symmetric and positive definite, with the eigenvalues 2.8, 0.1 and 0.1. This condition is enough for Gauss-Seidel, which converges on the same matrix, but not for Jacobi: ρ(D⁻¹N) = 1.8, above 1. The components of x jump from one side of the solution to the other and move away from it 1.8 times at every sweep.',
+      },
+      valori: { A: SPD_NEDOMINANTA, b: [1, 1, 1], x: [0, 0, 0], tol: 1e-6, maxiter: 40 },
+      final: 'stop',
+    },
+    {
+      id: 'zero-pe-diagonala',
+      titlu: { ro: 'un zero pe diagonală', en: 'a zero on the diagonal' },
+      explicatie: {
+        ro: 'Ecuația 2 nu îl conține pe x_2, deci nu se poate rezolva pentru el: algoritmul se oprește la împărțirea la a_22 = 0. A este totuși nesingulară, cu soluția (1, 1). Cu cele două ecuații schimbate între ele, diagonala devine (1, 1), iar metoda ajunge la soluție în două treceri.',
+        en: 'Equation 2 does not contain x_2, so it cannot be solved for it: the algorithm stops at the division by a_22 = 0. A is nonsingular nonetheless, with the solution (1, 1). With the two equations swapped, the diagonal becomes (1, 1) and the method reaches the solution in two sweeps.',
+      },
+      valori: { A: [[2, 1], [1, 0]], b: [3, 1], x: [0, 0], tol: 1e-6, maxiter: 30 },
+      final: 'eroare',
+    },
+    {
+      id: 'b-nul',
+      titlu: { ro: 'termen liber nul', en: 'zero right-hand side' },
+      explicatie: {
+        ro: 'Testul de oprire împarte la ‖b‖ = 0, deci algoritmul se oprește înaintea primei treceri. Când b = 0 și A este nesingulară, singura soluție este x = 0 și nu este nimic de calculat.',
+        en: 'The stopping test divides by ‖b‖ = 0, so the algorithm stops before the first sweep. When b = 0 and A is nonsingular, the only solution is x = 0 and there is nothing to compute.',
+      },
+      valori: { A: [[2, 1], [5, 7]], b: [0, 0], x: [1, 1], tol: 1e-3, maxiter: 100 },
+      final: 'eroare',
+    },
+  ],
+  iesiri: ['x', 'k'],
+
   cost: { ro: '≈ 2n² flopi pe iterație, plus ≈ 2n² pentru reziduu', en: '≈ 2n² flops per iteration, plus ≈ 2n² for the residual' },
   // reziduul se calculeaza o data la pornire si o data dupa fiecare iteratie
   estimare: (x) => (4 * x.iteratii + 2) * x.forme.A[0] ** 2,
+
   forma: 'D\\, x^{(k+1)} = N x^{(k)} + b, \\qquad A = D - N, \\quad D = \\operatorname{diag}(a_{11}, \\dots, a_{nn})',
   etape: [
-    { linii: [2, 2], tex: 'r = A x - b, \\qquad e = \\|r\\| / \\|b\\|', text: REZIDUU_PORNIRE },
+    { linii: [2, 2], tex: 'r = A x - b, \\qquad e = \\|r\\| / \\|b\\|', text: REZIDUU_PORNIRE, notiuni: ['norma'] },
     {
       linii: [5, 6],
       tex: 'y_i = \\Bigl(b_i - \\sum_{j \\ne i} a_{ij}\\, x_j\\Bigr) / a_{ii}',
-      text: { ro: 'ecuația i rezolvată pentru x_i, cu celelalte necunoscute din trecerea precedentă', en: 'equation i solved for x_i, with the other unknowns from the previous sweep' },
+      text: {
+        ro: 'ecuația i rezolvată pentru x_i, cu celelalte necunoscute din trecerea precedentă; în forma matriceală, N are elementele din afara diagonalei lui A, cu semnul schimbat',
+        en: 'equation i solved for x_i, with the other unknowns from the previous sweep; in the matrix form, N has the entries of A off the diagonal, with the opposite sign',
+      },
+      notiuni: ['jacobi'],
     },
     {
       linii: [7, 7],
       tex: 'x \\leftarrow y',
       text: { ro: 'noua aproximare o înlocuiește pe cea veche abia după ce toate componentele au fost calculate', en: 'the new approximation replaces the old one only after all components have been computed' },
     },
-    { linii: [8, 8], tex: 'r = A x - b, \\qquad e = \\|r\\| / \\|b\\|', text: TEST_OPRIRE },
+    { linii: [8, 8], tex: 'r = A x - b, \\qquad e = \\|r\\| / \\|b\\|', text: TEST_OPRIRE, notiuni: ['criteriu_oprire', 'conditionare'] },
   ],
-  practic: {
-    ro: 'Are nevoie de toate elementele diagonale nenule. Cursul dă două condiții de convergență: raza spectrală a matricei D⁻¹N să fie sub 1, sau A să fie strict diagonal dominantă (pe fiecare linie, |a_ii| mai mare decât suma modulelor celorlalte elemente); butonul "aleator" generează astfel de matrice. Reziduul nu scade neapărat la fiecare trecere: pe exemplul din curs, D⁻¹N = [0 −1/2; −5/7 0] are valorile proprii ±√(5/14) ≈ ±0.6, deci eroarea se înmulțește cu 5/14 abia din două în două treceri, iar graficul convergenței urcă și coboară. Cursul recomandă metodele directe pentru n < 500 și pe cele iterative pentru sisteme foarte mari. Un reziduu mic spune că Ax este aproape de b; cât de aproape este x de soluție depinde și de condiționarea lui A.',
-    en: 'It needs all diagonal entries to be nonzero. The course gives two convergence conditions: the spectral radius of the matrix D⁻¹N is below 1, or A is strictly diagonally dominant (in every row, |a_ii| exceeds the sum of the absolute values of the other entries); the "random" button generates such matrices. The residual does not necessarily shrink at every sweep: on the course example, D⁻¹N = [0 −1/2; −5/7 0] has the eigenvalues ±√(5/14) ≈ ±0.6, so the error is multiplied by 5/14 only every two sweeps, and the convergence chart goes up and down. The course recommends direct methods for n < 500 and iterative ones for very large systems. A small residual says that Ax is close to b; how close x is to the solution also depends on the conditioning of A.',
-  },
-  iesiri: ['x', 'k'],
-  numpy: fataDeSolve('A', '{x}'),
-  direct: GPP_DIRECT,
+  notiuni: ['metode_iterative', 'diagonal_dominanta', 'eroare_iteratie'],
+
+  legaturi: [FATA_DE_S_GPP],
+
+  vederi: iteratie('jacobi'),
   ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i' },
-  sursa: `fie y[n]
-r ← A x - b; e ← ‖r‖ / ‖b‖; k ← 0
-cât timp e > tol    % bucla nu este pe slide
-    dacă k ≥ maxiter atunci stop 'nu a convers în maxiter iterații'
-    pentru i = 1 : n
-        y_i ← (b_i - Σ_{j=1}^{i-1} a_ij x_j - Σ_{j=i+1}^{n} a_ij x_j) / a_ii
-    x ← y
-    r ← A x - b; e ← ‖r‖ / ‖b‖; k ← k + 1`,
-  intrari: [
-    { nume: 'A', tip: 'matrice', exemplu: [[2, 1], [5, 7]], descriere: { ro: 'n × n, cu diagonala nenulă', en: 'n × n, with a nonzero diagonal' }, natura: 'diagonalaNenula', aleator: 'dominanta', garantie: 'dominanta' },
-    { nume: 'b', tip: 'vector', exemplu: [11, 13], descriere: { ro: 'lungime n, nenul', en: 'length n, nonzero' }, natura: 'nenul', dimensiune: ['A', 'linii'] },
-    { nume: 'x', tip: 'vector', exemplu: [1, 1], descriere: PORNIRE, dimensiune: ['A', 'coloane'] },
-    { nume: 'tol', tip: 'scalar', exemplu: 1e-3, descriere: TOLERANTA, natura: 'toleranta' },
-    { nume: 'maxiter', tip: 'scalar', exemplu: 100, descriere: MAXITER, natura: 'iteratii' },
-  ],
-  vederi: 'jacobi',
-  geometrie: 'jacobi',
-  perechi: ['GS', 'KACZMARZ', 'S_GPP'],
-  contraexemple: [
-    {
-      titlu: { ro: 'ρ(D⁻¹N) > 1: diverge', en: 'ρ(D⁻¹N) > 1: diverges' },
-      explicatie: {
-        ro: 'A nu este diagonal dominantă, iar ρ(D⁻¹N) = √6 ≈ 2.45 > 1: niciuna dintre condițiile de pe slide-ul "Metoda Jacobi" nu e îndeplinită, aproximările se depărtează de soluție și bucla se oprește la maxiter.',
-        en: 'A is not diagonally dominant and ρ(D⁻¹N) = √6 ≈ 2.45 > 1: neither condition on the slide "Metoda Jacobi" holds, the approximations move away from the solution and the loop stops at maxiter.',
-      },
-      valori: { A: [[1, 2], [3, 1]], b: [3, 4], x: [0, 0], tol: 1e-6, maxiter: 30 },
-      final: 'stop',
-    },
-    {
-      titlu: { ro: 'nu e dominantă, dar converge', en: 'not dominant, but converges' },
-      explicatie: {
-        ro: 'A nu este diagonal dominantă, dar ρ(D⁻¹N) = √0.1 ≈ 0.32 < 1, cealaltă condiție de pe slide, deci metoda converge. Prima aproximare iese departe de soluție și revine: depărtarea de la un pas nu arată singură divergența.',
-        en: 'A is not diagonally dominant, but ρ(D⁻¹N) = √0.1 ≈ 0.32 < 1, the other condition on the slide, so the method converges. The first approximation lands far from the solution and comes back: moving away at one step does not by itself show divergence.',
-      },
-      valori: { A: [[1, 10], [0.01, 1]], b: [11, 1.01], x: [0, 0], tol: 1e-6, maxiter: 100 },
-      final: 'gata',
-    },
-    {
-      titlu: { ro: 'pozitiv definită: Jacobi diverge', en: 'positive definite: Jacobi diverges' },
-      explicatie: {
-        ro: 'A este simetrică și pozitiv definită, dar pentru Jacobi slide-ul nu dă condiția aceasta: ρ(D⁻¹N) = 1.8 > 1 și metoda diverge. Gauss-Seidel pe aceeași matrice converge (slide-ul "Metoda Gauss-Seidel").',
-        en: 'A is symmetric positive definite, but for Jacobi the slide does not give this condition: ρ(D⁻¹N) = 1.8 > 1 and the method diverges. Gauss-Seidel on the same matrix converges (slide "Metoda Gauss-Seidel").',
-      },
-      valori: { A: SPD_NEDOMINANTA, b: [1, 1, 1], x: [0, 0, 0], tol: 1e-6, maxiter: 40 },
-      final: 'stop',
-    },
-  ],
+
+  numpy: fataDeSolve('A', '{x}'),
   verifica: (d) => iterativ(d),
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.dominanta(n, r), b: gen.vector(n, r), x: Array<number>(n).fill(0), tol: 1e-8, maxiter: 500 }), ordin: 2 },
+    // o iteratie care ajunge la capat a gasit solutia, oricum ar fi scrisa, deci linia stricata nu trebuie sa convearga
+    stricat: ['(b_i - Σ_{j=1}^{i-1}', '(b_i + Σ_{j=1}^{i-1}'],
   },
 }
 
-export default alg
+export default fisa
