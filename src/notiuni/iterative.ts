@@ -282,8 +282,8 @@ const grup: GrupNotiuni = {
             en: '"metoda converge intotdeauna liniar: ‖xᵏ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁰ − x*‖²" (the method always converges linearly: ‖xᵏ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁰ − x*‖²) and "nu cere conditii asupra matricii A" (it asks for no conditions on the matrix A), with the row chosen "ciclic, aleator" (cyclically, at random).',
           },
           corect: {
-            ro: 'Marginea (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge, iar o linie nulă oprește metoda, pentru că pasul ei împarte la 0.',
-            en: 'The bound (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge, and a zero row stops the method, because its step divides by 0.',
+            ro: 'Marginea (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge. Când liniile se iau pe rând, o linie nulă oprește metoda, pentru că pasul ei împarte la 0.',
+            en: 'The bound (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge. When the rows are taken in turn, a zero row stops the method, because its step divides by 0.',
           },
         },
       ],
