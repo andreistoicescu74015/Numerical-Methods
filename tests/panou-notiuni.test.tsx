@@ -7,6 +7,7 @@ import { CorpNotiune } from '../src/componente/CorpNotiune'
 import { Notiuni } from '../src/componente/Notiuni'
 import { notiune as notiuneaCuId } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
+import { cumSeVede } from './scris'
 
 // cele peste o suta de formule ale panoului nu sunt privite aici
 vi.mock('../src/componente/Formula', () => ({ Formula: ({ tex }: { tex: string }) => tex }))
@@ -45,8 +46,8 @@ describe('panoul noțiunilor', () => {
       document.body.innerHTML = ''
       const corp = (await monteaza())('rezolvitori')
       const table = corp.querySelector('table')!
-      expect([...table.querySelectorAll('thead th[scope="col"]')].map((c) => c.textContent)).toEqual(tabel!.cap.map((c) => c[limba]))
-      expect([...table.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent))).toEqual(tabel!.randuri.map((r) => r.map((c) => c[limba])))
+      expect([...table.querySelectorAll('thead th[scope="col"]')].map((c) => c.textContent)).toEqual(tabel!.cap.map((c) => cumSeVede(c[limba])))
+      expect([...table.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent))).toEqual(tabel!.randuri.map((r) => r.map((c) => cumSeVede(c[limba]))))
       expect([...table.querySelectorAll('tbody tr')].every((r) => r.children[0].matches('th[scope="row"]') && r.querySelectorAll('td').length === tabel!.cap.length - 1)).toBe(true)
       expect([table.parentElement!.previousElementSibling?.tagName, table.parentElement!.nextElementSibling?.className]).toEqual(['P', 'exemplu'])
     }
@@ -67,7 +68,9 @@ describe('panoul noțiunilor', () => {
     const greseli = notiune('norma_p').querySelector<HTMLDetailsElement>('details.greseli')!
     expect(greseli.open).toBe(false)
     expect(greseli.querySelector('summary')?.textContent).toBe('Greșeli ale surselor (2)')
-    expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: "Pentru p = 0 seminorma ‖x‖₀.*"\.Corect: ‖x‖₀ nu este nici măcar o seminormă/)
+    // indicele este un element al lui, nu un semn din text
+    expect(greseli.querySelector('p sub')?.textContent).toBe('0')
+    expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: "Pentru p = 0 seminorma ‖x‖0.*"\.Corect: ‖x‖0 nu este nici măcar o seminormă/)
     expect(notiune('vector').querySelector('.greseli')).toBeNull()
   })
 

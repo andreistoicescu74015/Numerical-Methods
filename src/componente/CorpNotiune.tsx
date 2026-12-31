@@ -2,6 +2,7 @@ import type { Notiune } from '../notiuni'
 import { numeSursa, randSursa } from '../notiuni/_sursa'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
+import { Scris } from './Scris'
 import './CorpNotiune.css'
 
 const SURSA = { ro: 'Sursa', en: 'Source' }
@@ -15,7 +16,9 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
   const { limba } = usePreferinte()
   return (
     <>
-      <p>{n.text[limba]}</p>
+      <p>
+        <Scris text={n.text[limba]} />
+      </p>
       {n.tabel && (
         <div className="tabel-notiune">
           <table>
@@ -23,7 +26,7 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
               <tr>
                 {n.tabel.cap.map((c, k) => (
                   <th key={k} scope="col">
-                    {c[limba]}
+                    <Scris text={c[limba]} />
                   </th>
                 ))}
               </tr>
@@ -31,9 +34,13 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
             <tbody>
               {n.tabel.randuri.map(([despre, ...celule], i) => (
                 <tr key={i}>
-                  <th scope="row">{despre[limba]}</th>
+                  <th scope="row">
+                    <Scris text={despre[limba]} />
+                  </th>
                   {celule.map((c, k) => (
-                    <td key={k}>{c[limba]}</td>
+                    <td key={k}>
+                      <Scris text={c[limba]} />
+                    </td>
                   ))}
                 </tr>
               ))}
@@ -42,13 +49,19 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
         </div>
       )}
       {n.formula && <Formula tex={n.formula} />}
-      {n.exemplu && <p className="exemplu">{n.exemplu[limba]}</p>}
+      {n.exemplu && (
+        <p className="exemplu">
+          <Scris text={n.exemplu[limba]} />
+        </p>
+      )}
       {n.demonstratie && (
         <details className="practic demonstratie">
           <summary>{DEMONSTRATIA[limba]}</summary>
           {n.demonstratie.map((pas, k) => (
             <div key={k}>
-              <p>{pas.text[limba]}</p>
+              <p>
+                <Scris text={pas.text[limba]} />
+              </p>
               <Formula tex={pas.formula} />
             </div>
           ))}
@@ -56,7 +69,7 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
       )}
       {n.sursa.length > 0 && (
         <p className="ajutor sursa">
-          {SURSA[limba]}: {randSursa(n.sursa)[limba]}
+          {SURSA[limba]}: <Scris text={randSursa(n.sursa)[limba]} />
         </p>
       )}
       {n.greseli && (
@@ -66,9 +79,9 @@ export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
           </summary>
           {n.greseli.map((g, k) => (
             <p key={k}>
-              {numeSursa(g.loc)[limba]}: {g.scrie[limba]}
+              <Scris text={numeSursa(g.loc)[limba]} />: <Scris text={g.scrie[limba]} />
               <br />
-              {CORECT[limba]}: {g.corect[limba]}
+              {CORECT[limba]}: <Scris text={g.corect[limba]} />
             </p>
           ))}
         </details>
