@@ -66,7 +66,7 @@ export const BALEIAJ = {
   // {1}: câte iterații
   oSolutie: { ro: '{0}: A este singulară, iar metoda ajunge după {1|iterație|iterații} la una dintre infinitatea de soluții.', en: '{0}: A is singular, and after {1|iteration|iterations} the method reaches one of the infinitely many solutions.' },
   eroareMare: { ro: '{0}: ajunge la capăt cu reziduurile sub prag, dar eroarea este {1}.', en: '{0}: runs to the end with the residuals below the threshold, but the error is {1}.' },
-  singulara: { ro: '{0}: ajunge la capăt, dar A este singulară, deci nu există o soluție unică.', en: '{0}: runs to the end, but A is singular, so there is no unique solution.' },
+  singulara: { ro: '{0}: ajunge la capăt, dar matricea sistemului este singulară, deci nu există o soluție unică.', en: '{0}: runs to the end, but the matrix of the system is singular, so there is no unique solution.' },
   altRezultat: { ro: '{0}: ajunge la capăt, dar un reziduu este peste pragul lui.', en: '{0}: runs to the end, but a residual is above its threshold.' },
   oprit: { ro: '{0}: algoritmul se oprește înainte de sfârșit.', en: '{0}: the algorithm stops before the end.' },
   // {1}: variabila buclei principale, {2}: valoarea ei
@@ -88,7 +88,7 @@ export const LEGENDA_BALEIAJ: Record<FelPunct, Text> = {
   neverificat: { ro: 'ajunge la capăt; rezultatul nu se verifică', en: 'runs to the end; the result is not checked' },
   oSolutie: { ro: 'A este singulară, iar algoritmul ajunge la una dintre infinitatea de soluții', en: 'A is singular, and the algorithm reaches one of the infinitely many solutions' },
   eroareMare: { ro: 'ajunge la capăt cu reziduurile sub prag, dar cu o eroare de cel puțin 10%', en: 'runs to the end with the residuals below the threshold, but with an error of at least 10%' },
-  singulara: { ro: 'ajunge la capăt, dar A este singulară: nu există o soluție unică', en: 'runs to the end, but A is singular: there is no unique solution' },
+  singulara: { ro: 'ajunge la capăt, dar matricea sistemului este singulară: nu există o soluție unică', en: 'runs to the end, but the matrix of the system is singular: there is no unique solution' },
   altRezultat: { ro: 'ajunge la capăt, cu un reziduu peste prag', en: 'runs to the end, with a residual above the threshold' },
   seOpreste: { ro: 'algoritmul se oprește înainte de sfârșit', en: 'the algorithm stops before the end' },
   limita: { ro: 'aplicația oprește rularea, care are prea mulți pași', en: 'the app stops the run, which has too many steps' },

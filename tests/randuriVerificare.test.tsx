@@ -120,6 +120,20 @@ describe('eroarea față de soluția exactă', () => {
     expect([rezumatVerificare(fara, 'ro'), rezumatVerificare(fara, 'en')]).toEqual([expect.stringMatching(/^reziduu .+, fără soluție$/), expect.stringMatching(/^residual .+, no solution$/)])
   })
 
+  it('la un sistem triunghiular, eroarea este tot față de sistemul scris, cu toate elementele matricei', async () => {
+    // x_2 = 1/3, iar x_1 = b_1 - 10¹⁶/3 iese 1 în loc de 2/3, cu un reziduu de ordinul rotunjirilor
+    const u = randuri('UTRIS', { U: [[1, 1e16], [0, 3]], b: [3333333333333334, 1] })
+    expect(u.map((x) => x.fel)).toEqual(['reziduu', 'eroare'])
+    expect(u[0].valoare).toBeLessThan(1e-15)
+    expect(u[1].valoare).toBeCloseTo(0.5, 12)
+    // un element pe care substituția nu îl citește: x iese al altui sistem, iar soluția celui scris este (1.4, 1.2), (2.4, 0.2)
+    // sau (1, 1, 1)
+    for (const [id, exemplu, eroare] of [['LTRIS', 'element-deasupra-diagonalei', 0.6 / 1.4], ['UTRIS', 'element-sub-diagonala', 0.8 / 2.4], ['UTRISb', 'element-in-afara-benzii', 1]] as const) expect(randuri(...exemplul(id, exemplu))[1].valoare, id).toBeCloseTo(eroare, 12)
+    // cu elementul necitit, matricea scrisă poate fi singulară, deși diagonala nu are niciun 0
+    expect(randuri('LTRIS', { L: [[1, 1], [1, 1]], b: [2, 2] })[1].text.ro).toMatch(/^L este singulară: .* o infinitate de soluții/)
+    expect(randuri('UTRISb', { U: [[1, 1], [1, 1]], b: [2, 1], q: 1 })[1].text.en).toMatch(/^U is singular: .* has no solution/)
+  })
+
   it('un sistem prea mare pentru calculul exact rămâne cu reziduul', () => {
     const n = 18
     const A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1e300 : i < j ? 1e-300 : 0)))

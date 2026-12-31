@@ -74,8 +74,8 @@ describe('banda unui parametru', () => {
     await deseneaza([alfa(9, { de: 8, la: 10 })], '1 2 3\n4 5 6\n7 8 α', [b])
     await terminat()
     expect(text(gazda, 'rezultat')).toBe('Merge pentru α de la 8 la 8.98; de la 9.02 la 10.')
-    expect(text(gazda, 'acum')).toBe('α = 9: ajunge la capăt, dar A este singulară, deci nu există o soluție unică.')
-    expect(legenda(gazda)).toEqual(['merge: ajunge la capăt, cu reziduurile sub prag și cu eroarea sub 10%', 'ajunge la capăt, dar A este singulară: nu există o soluție unică (α egal cu 9)'])
+    expect(text(gazda, 'acum')).toBe('α = 9: ajunge la capăt, dar matricea sistemului este singulară, deci nu există o soluție unică.')
+    expect(legenda(gazda)).toEqual(['merge: ajunge la capăt, cu reziduurile sub prag și cu eroarea sub 10%', 'ajunge la capăt, dar matricea sistemului este singulară: nu există o soluție unică (α egal cu 9)'])
     await deseneaza([alfa(8, { de: 8, la: 10 })], '1 2 3\n4 5 6\n7 8 α', [b])
     expect(text(gazda, 'acum')).toMatch(/^α = 8: ajunge la capăt, cu 28 de flopi\. Eroarea este \S+\.$/)
     // pragul de 10% este al aplicației, și se spune doar unde se măsoară o eroare

@@ -168,14 +168,18 @@ describe('ce este arătat ca reușită', () => {
     expect(felPunct(la(baleiajul('KACZMARZ', [matrice('1 2 3\n4 5 6\n7 8 α'), vector('b', '6 15 25'), ...intrari.slice(1)], { parametri: [{ nume: 'α', de: 8, la: 10, acum: 1 }] }), 9))).toBe('seOpreste')
   })
 
-  it('nu este un x a cărui eroare nu se măsoară: UTRIS cu reziduul sub prag și cu x_1 greșit pe jumătate', () => {
+  it('nu este un x greșit pe jumătate, deși reziduul este sub prag: UTRIS la un element de mărimea lui 10¹⁶', () => {
     // x_2 = 1/3, iar x_1 = b_1 - 10¹⁶/3 iese 1 în loc de 2/3
     const alg = algoritm('UTRIS')!
     const definitii: Definitie[] = [{ nume: 'U', tip: 'matrice', text: '1 α\n0 3' }, vector('b', '3333333333333334 1')]
     const puncte = [...baleiaj({ alg, sursa: alg.sursa, definitii, parametri: [{ nume: 'α', de: 0, la: 2e16, acum: 1 }], dupa: 'α', cifre: 0 })]
     expect(la(puncte, 1e16).reziduu).toBeLessThanOrEqual(1)
-    expect(la(puncte, 1e16).eroare).toBeUndefined()
-    expect(new Set(puncte.map(felPunct))).toEqual(new Set(['faraEroare']))
+    expect(la(puncte, 1e16).eroare).toBeCloseTo(0.5, 12)
+    expect(felPunct(la(puncte, 1e16))).toBe('eroareMare')
+    // cu un element nenul sub diagonală, matricea scrisă poate fi singulară: α = 3 dă [1 1; 3 3]
+    const subDiagonala: Definitie[] = [{ nume: 'U', tip: 'matrice', text: '1 1\nα 3' }, vector('b', '2 3')]
+    const [singular] = [...baleiaj({ alg, sursa: alg.sursa, definitii: subDiagonala, parametri: [{ nume: 'α', de: 3, la: 4, acum: 3 }], dupa: 'α', cifre: 0 })]
+    expect([singular.valoare, felPunct(singular)]).toEqual([3, 'singulara'])
     expect(urma(parseaza(alg.sursa), { U: [[1, 1e16], [0, 3]], b: [3333333333333334, 1] }).stare.x.d[0]).toBe(1)
   })
 

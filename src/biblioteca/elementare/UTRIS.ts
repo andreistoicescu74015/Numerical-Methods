@@ -1,4 +1,4 @@
-import { matrice, sistem, vector } from '../../motor/verificare'
+import { rezolvareDirecta } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
 import { invariantInapoi } from '../factori'
@@ -218,7 +218,7 @@ pentru i = n : -1 : 1
   conditionare: { matrice: 'U', citit: 'superior', exemple: ['D', 'T'] },
 
   numpy: fataDeSolve('U', '{x}'),
-  verifica: (d) => [sistem(matrice(d, 'U', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'), 'U')],
+  verifica: (d) => rezolvareDirecta(d, 'U'),
   teste: {
     cost: { intrari: (n, r) => ({ U: gen.superioara(gen.dominanta(n, r), false), b: gen.vector(n, r) }), ordin: 2, exact: true },
     invariant: { intrari: (r) => ({ U: gen.cuNatura('superior', [5, 5], r), b: gen.nenul(5, r) }), pasi: 5 },

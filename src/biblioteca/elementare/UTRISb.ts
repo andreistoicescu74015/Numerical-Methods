@@ -1,4 +1,4 @@
-import { matrice, sistem, vector } from '../../motor/verificare'
+import { rezolvareDirecta } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
 import { invariantInapoi } from '../factori'
@@ -168,7 +168,7 @@ pentru i = n : -1 : 1
   conditionare: { matrice: 'U', citit: 'bandaSuperioara', exemple: ['D'] },
 
   numpy: fataDeSolve('U', '{x}'),
-  verifica: (d) => [sistem(matrice(d, 'U', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'), 'U')],
+  verifica: (d) => rezolvareDirecta(d, 'U'),
   teste: {
     // pe o banda de latime fixa costul creste liniar cu n
     cost: { intrari: (n, r) => ({ U: gen.superioara(gen.banda(n, 0, 2, r), false), b: gen.vector(n, r), q: 2 }), ordin: 1, exact: true },

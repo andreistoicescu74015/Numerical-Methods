@@ -1,4 +1,4 @@
-import { matrice, sistem, vector } from '../../motor/verificare'
+import { rezolvareDirecta } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
 import { invariantInainte } from '../factori'
@@ -178,7 +178,7 @@ pentru i = 1 : n
   conditionare: { matrice: 'L', citit: 'inferior', exemple: ['D'] },
 
   numpy: fataDeSolve('L', '{x}'),
-  verifica: (d) => [sistem(matrice(d, 'L', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'), 'L')],
+  verifica: (d) => rezolvareDirecta(d, 'L'),
   teste: {
     cost: { intrari: (n, r) => ({ L: gen.inferioara(gen.dominanta(n, r), false), b: gen.vector(n, r) }), ordin: 2, exact: true },
     invariant: { intrari: (r) => ({ L: gen.cuNatura('inferior', [5, 5], r), b: gen.nenul(5, r) }), pasi: 5 },
