@@ -13,7 +13,7 @@ import { ScenaPlana } from '../src/componente/ScenaPlana'
 import { VederiPas } from '../src/componente/VederiPas'
 import { granite, moment } from '../src/moment'
 import { evaluari } from '../src/motor/analiza'
-import { urma, type Intrari } from '../src/motor/interpretor'
+import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { Preferinte } from '../src/preferinte'
 import { iese, incape, latimeProdus, produsCuNumere, type Egalitate, type MatriceScrisa } from '../src/produs'
@@ -172,24 +172,52 @@ describe('vederile filei Pas', () => {
 describe('ce se vede la sfârșitul unei opriri', () => {
   const tex = (g: HTMLElement) => g.querySelector('.invariant .formula annotation')!.textContent!.replace(/\\displaystyle |[{}]|\\,/g, '')
   const verificat = (g: HTMLElement) => g.querySelector('.verificat')!.textContent
+  // rândul de deasupra formulei, care spune de când este enunțul; null când grila arată chiar matricea lui
+  const deCand = (g: HTMLElement) => g.querySelector('.moment')?.textContent?.trim() ?? null
 
   it('GPP: după ultimul pas al lui k = 1 este A_2, verificată pe grilă; înaintea lui, A_1, verificată la începutul pasului', async () => {
     const r = peExemplu('GPP')
     // pasul 24 al urmei încheie prima trecere; al 25-lea este antetul lui k = 2
     expect(tex(await deseneaza(<Pagina r={r} k={23} />))).toBe('A_2 = M_1 P_1 A')
-    expect(verificat(await deseneaza(<Pagina r={r} k={23} />))).toBe('Verificat pe valorile din grilă: abaterea 0, ok.')
+    const la = await deseneaza(<Pagina r={r} k={23} />)
+    expect([deCand(la), verificat(la)]).toEqual([null, 'Verificat pe valorile din grilă: abaterea 0, ok.'])
     const inainte = await deseneaza(<Pagina r={r} k={22} />)
     expect(tex(inainte)).toBe('A_1 = A')
-    expect(verificat(inainte)).toBe('Verificat pe valorile de la începutul pasului k = 1: abaterea 0, ok.')
+    expect([deCand(inainte), verificat(inainte)]).toEqual(['La începutul pasului k = 1:', 'Verificat pe valorile de atunci: abaterea 0, ok.'])
     // cât timp rezultatul pasului este ascuns, enunțul de după el nu se arată
     expect(tex(await deseneaza(<Pagina r={r} k={23} ascuns />))).toBe('A_1 = A')
     // înaintea primului pas, unde grila are matricea scrisă de student
     expect(tex(await deseneaza(<Pagina r={r} k={-1} />))).toBe('A_1 = A')
   })
 
-  it('după buclă, când algoritmul lucrează mai departe, enunțul este al ieșirii din ea', async () => {
-    const g = await deseneaza(<Pagina r={peExemplu('S_GPP')} />)
-    expect(verificat(g)).toBe('Verificat pe valorile de la ieșirea din buclă: abaterea 0, ok.')
+  it('de câte ori grila nu mai este matricea din enunț, rândul de deasupra spune de când este el', async () => {
+    for (const id of ['G', 'Gb', 'GPP', 'GPPb', 'S_G', 'S_GPP', 'QR', 'SQR']) {
+      const r = peExemplu(id)
+      const limite = granite(r.program, r.rez, r.alg!.fisa!.bucla)
+      const A = (k: number) => JSON.stringify(stareLa(r.rez, k).A.d)
+      for (let k = limite[0].pas; k < r.rez.pasi.length; k++) {
+        const limita = limite.filter((x) => x.pas <= k + 1).at(-1)!
+        if (A(k) === A(limita.pas)) continue
+        const g = await deseneaza(<Pagina r={r} k={k} />)
+        expect(deCand(g), `${id}, pasul ${k + 1}`).toMatch(limita.final ? /^La ieșirea din buclă:$/ : new RegExp(`^La începutul pasului k = ${limita.completi + 1}:$`))
+      }
+    }
+  })
+
+  it('la o buclă "cât timp" se numără iterațiile, în ambele limbi', async () => {
+    const r = peExemplu('MP')
+    // z ← A y din a doua iterație: grila are deja alt z
+    const limita = granite(r.program, r.rez)[1].pas
+    const k = r.rez.pasi.findIndex((p, j) => j > limita && (p.scrieri.length > 0 || !!p.noi))
+    const ro = await deseneaza(<Pagina r={r} k={k} pornire="invariant" />)
+    expect([deCand(ro), verificat(ro)]).toEqual(['La începutul iterației 2:', 'Verificat pe valorile de atunci: abaterea 0, ok.'])
+    localStorage.setItem('mn.limba', 'en')
+    const en = await deseneaza(<Pagina r={r} k={k} pornire="invariant" />)
+    expect([deCand(en), verificat(en)]).toEqual(['At the start of iteration 2:', 'Checked on the values at that moment: deviation 0, ok.'])
+    const gpp = await deseneaza(<Pagina r={peExemplu('GPP')} k={22} />)
+    expect(deCand(gpp)).toBe('At the start of step k = 1:')
+    const dupa = await deseneaza(<Pagina r={peExemplu('S_GPP')} />)
+    expect(deCand(dupa)).toBe('On leaving the loop:')
   })
 
   it('introducerea, limita verificată și locul din curs nu sunt în vedere', async () => {
@@ -367,6 +395,14 @@ describe('curba unei mărimi', () => {
     expect(await curba(sub, Infinity).then(eticheta)).toBeUndefined()
   })
 
+  it('o singură curbă cu două praguri nu are legendă, deci valorile lor stau lângă nume', async () => {
+    const una: Marime = { ...sub, valoare: (m) => el(m, 2, 1), prag: tol(() => [1e-3, 1e-2]) }
+    const g = await curba(una, Infinity)
+    expect(g.querySelectorAll('line.prag')).toHaveLength(2)
+    expect(g.querySelector('.legenda-curbe')).toBeNull()
+    expect(eticheta(g)).toMatch(/ = 0\.001, 0\.01$/)
+  })
+
   it('se vede până la oprirea curentă, care este marcată, pe axa întregii rulări', async () => {
     const [una] = [{ ...sub, valoare: (m: Moment) => el(m, 2, 1), prag: tol(() => 1e-3) }]
     const g = await curba(una, momente[3].pas)
@@ -387,6 +423,7 @@ describe('curba unei mărimi', () => {
     const g = await curba({ ...sub, valoare: (m) => (m.completi === 2 ? null : el(m, 2, 1)) }, Infinity)
     expect(g.querySelectorAll('.serie')).toHaveLength(2)
     expect(g.querySelectorAll('.punct')).toHaveLength(5)
+    expect(g.querySelector('svg[role="img"]')?.getAttribute('aria-label')).toBe('grafic cu 5 valori; ultima este 3.2e-4')
     const goala = await curba({ ...sub, valoare: () => null }, Infinity)
     expect(goala.querySelector('.grafic')).toBeNull()
     expect(goala.textContent).toContain('elementele de sub diagonală.')

@@ -4,17 +4,13 @@ import type { Dictionar } from './_comun'
 export const INVARIANT = {
   faraPasi: { ro: 'Bucla nu are niciun pas de făcut:', en: 'The loop has no step to make:' },
   seMentine: { ro: 'De ce se menține după încă un pas, în calcul exact', en: 'Why it still holds after one more step, in exact arithmetic' },
-  // Pasul în curs a schimbat deja grila, deci valorile verificate nu mai sunt cele de pe ecran. {0}: "k = 2" sau, la
-  // "cât timp", numărul pasului; {1}: abaterea; {2}: "ok"
-  verificatLaInceput: {
-    ro: 'Verificat pe valorile de la începutul pasului {0}: abaterea {1}, {2}.',
-    en: 'Checked on the values at the start of step {0}: deviation {1}, {2}.',
-  },
-  // bucla s-a încheiat, iar algoritmul lucrează mai departe
-  verificatLaIesire: {
-    ro: 'Verificat pe valorile de la ieșirea din buclă: abaterea {0}, {1}.',
-    en: 'Checked on the values at the exit from the loop: deviation {0}, {1}.',
-  },
+  // Când este adevărat enunțul, după ce pasul în curs sau restul algoritmului a schimbat grila. {0}: "k = 2"
+  laInceputulPasului: { ro: 'La începutul pasului {0}:', en: 'At the start of step {0}:' },
+  // la o buclă "cât timp"; {0}: numărul iterației
+  laInceputulIteratiei: { ro: 'La începutul iterației {0}:', en: 'At the start of iteration {0}:' },
+  laIesire: { ro: 'La ieșirea din buclă:', en: 'On leaving the loop:' },
+  // {0}: abaterea; {1}: "ok"
+  verificatAtunci: { ro: 'Verificat pe valorile de atunci: abaterea {0}, {1}.', en: 'Checked on the values at that moment: deviation {0}, {1}.' },
   // pseudocodul sau intrările schimbate nu mai au tablourile din formulă
   neverificat: {
     ro: 'Pe acest pseudocod și pe aceste intrări, proprietatea nu se poate verifica.',

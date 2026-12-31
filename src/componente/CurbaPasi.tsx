@@ -109,8 +109,8 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
       const v = p.valori[i] ?? null
       return v === null ? [] : [{ x: x(p.x), y: y(v) }]
     })
-  // la mai multe praguri, valorile lor stau în legendă
-  const etichetaP = prag !== undefined && pragAcum.length > 0 ? etichetaPragului(prag, linii.length === 1 ? fmtNumar(pragAcum[0]) : undefined, pragAcum.map(y), indici.map((i) => locuri(puncte, i)), L, M) : null
+  // câte un prag pentru fiecare curbă: valorile lor stau în legendă, lângă ale curbelor
+  const etichetaP = prag !== undefined && pragAcum.length > 0 ? etichetaPragului(prag, linii.length > 1 && cate > 1 ? undefined : pragAcum.map(fmtNumar).join(', '), pragAcum.map(y), indici.map((i) => locuri(puncte, i)), L, M) : null
   const scrise = curent ? indici.map((i) => curent.valori[i] ?? null) : []
   // o singură curbă are valoarea lângă punctul curent; la mai multe, numerele elementelor stau unul sub altul
   const singura = cate === 1 && curent && scrise[0] !== null ? { v: scrise[0], ...loculValorii(locuri(vizibile, 0), fmtNumar(scrise[0]), L, M, etichetaP?.cutie) } : null
@@ -120,9 +120,9 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
 
   const ales = peste !== null && peste < vizibile.length ? vizibile[peste] : null
   const scrie = (v: number | null | undefined) => (v === null || v === undefined ? '-' : fmtNumar(v))
-  const numarate = vizibile.length
+  const numarate = vizibile.filter((p) => p.valori.some((v) => v !== null)).length
   const descriere = [
-    cate === 1 ? tx('descriere', numarate, scrie(scrise[0])) : tx('descriereMulte', cate, numarate, scrise.map(scrie).join(', ')),
+    cate === 1 ? tx('descriere', numarate, scrie(vizibile.flatMap((p) => p.valori[0] ?? []).at(-1))) : tx('descriereMulte', cate, numarate, scrise.map(scrie).join(', ')),
     ...(pragAcum.length ? [tx('descrierePrag', pragAcum.map(fmtNumar).join(', '))] : []),
   ].join('; ')
 

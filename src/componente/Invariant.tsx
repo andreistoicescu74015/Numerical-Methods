@@ -33,11 +33,20 @@ export function Invariant({ inv, cifre, schimbat = false, egalitati, onPas }: Pr
   const rezultat = [fmtValoare(inv.abatere), ok ? t('verificareOk') : t('verificareRau')]
   // o bucla fara niciun pas nu are la ce sa raspunda
   const faraPasi = inv.final && inv.complete === 0
+  // De cand este enuntul. In vedere se scrie doar dupa ce pasul in curs, sau ce urmeaza dupa bucla, a schimbat grila:
+  // altfel "matricea curenta" ar parea cea de pe ecran.
+  const limita = ((): string | null => {
+    if (faraPasi) return tx('faraPasi')
+    if (onPas) return inv.final ? t('invariantFinal', nrPasi(limba, inv.complete)) : t('invariantDupa', inv.variabila ?? inv.complete + 1, nrPasi(limba, inv.complete, true))
+    if (!schimbat) return null
+    if (inv.final) return tx('laIesire')
+    return inv.variabila ? tx('laInceputulPasului', inv.variabila) : tx('laInceputulIteratiei', inv.complete + 1)
+  })()
   return (
     <>
-      {(onPas || faraPasi) && (
+      {limita && (
         <p className="moment">
-          {faraPasi ? tx('faraPasi') : inv.final ? t('invariantFinal', nrPasi(limba, inv.complete)) : t('invariantDupa', inv.variabila ?? inv.complete + 1, nrPasi(limba, inv.complete, true))}{' '}
+          {limita}{' '}
           {onPas && (
             <button type="button" className="mic" onClick={() => onPas(inv.pas)}>
               {t('invariantMergi')}
@@ -49,9 +58,7 @@ export function Invariant({ inv, cifre, schimbat = false, egalitati, onPas }: Pr
       <Formula tex={inv.tex.replaceAll('\\!-\\!', '\\!-\\nobreak\\!')} rupt />
       <p>{inv.text[limba]}</p>
       {egalitati && <Produs egalitati={egalitati} semn={cifre > 0 ? '≈' : '='} />}
-      <p className={`verificat ${ok ? 'ok' : 'rau'}`}>
-        {!schimbat ? t('invariantVerificat', ...rezultat) : inv.final ? tx('verificatLaIesire', ...rezultat) : tx('verificatLaInceput', inv.variabila ?? inv.complete + 1, ...rezultat)}
-      </p>
+      <p className={`verificat ${ok ? 'ok' : 'rau'}`}>{schimbat ? tx('verificatAtunci', ...rezultat) : t('invariantVerificat', ...rezultat)}</p>
       {inv.seMentine && !faraPasi && (
         <details className="practic">
           <summary>{tx('seMentine')}</summary>
