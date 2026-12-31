@@ -215,7 +215,9 @@ describe('ce arată o pagină fără să fie scris', () => {
     expect(cuprinde(pagina('tridiagonala')).map((x) => x.natura)).toEqual(['bidiagonalaInf', 'bidiagonalaSup', 'diagonala'])
     const hess = esteSi(pagina('hessenberg', 'hessenbergInf'))
     expect(hess).toEqual([{ natura: 'banda', din: ['hessenberg', 'hessenbergInf'] }])
-    // naturile compuse ale formei vechi nu sunt tipuri
+    // o condiție a unui algoritm nu este un tip: diagonala nenulă, liniile nenule
+    expect(esteSi(pagina('dominanta')).map((x) => x.natura)).toEqual(['nesingulara', 'lider'])
+    // nici una care cere două lucruri deodată
     expect(cuprinde(pagina('banda')).map((x) => x.natura)).not.toContain('bandaLider')
   })
 
@@ -239,13 +241,19 @@ describe('algoritmii unui tip', () => {
 
   it('din biblioteca de azi: cine cere tipul, pe cine îl garantează, cine este adaptat la unul mai larg', () => {
     const [gb, gppb] = algoritmiiTipului(pagina('tridiagonala')).filter((x) => x.fel === 'adaptat')
-    expect(gb).toMatchObject({ id: 'Gb', intrare: 'A', natura: 'tridiagonala', prin: 'banda', inPlus: ['lider'], baza: 'G' })
+    expect(gb).toMatchObject({ id: 'Gb', intrare: 'A', naturi: ['tridiagonala'], prin: 'banda', inPlus: ['lider'], baza: 'G' })
     expect(gppb).toMatchObject({ id: 'GPPb', prin: 'banda', inPlus: ['nesingulara'], baza: 'GPP' })
     // UTRISb cere și zerourile de sub diagonală: este al triunghiularei, nu al tridiagonalei
     expect(lista(['tridiagonala'])).not.toContain('UTRISb adaptat')
     expect(lista(['superior'])).toEqual(expect.arrayContaining(['UTRIS cere', 'UTRISb cere']))
     expect(lista(['dominanta'])).toEqual(expect.arrayContaining(['JACOBI suficient', 'GS suficient']))
     expect(lista(['spd'])).toEqual(expect.arrayContaining(['CHOL cere', 'GS suficient']))
+    // o eliminare nu are ce pregăti pe o matrice deja triunghiulară: rămâne la tipurile care nu sunt
+    for (const id of ['diagonala', 'inferior', 'superior', 'bidiagonalaInf', 'bidiagonalaSup']) expect(lista([id]).join(), id).not.toMatch(/Gb|GPPb/)
+    expect(lista(['bidiagonalaSup'])).toEqual(['UTRISb adaptat'])
+    for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf', 'banda']) expect(lista([id]).join(), id).toMatch(/Gb .*GPPb/)
+    // același rând pentru amândouă naturile paginii
+    expect(algoritmiiTipului(pagina('hessenberg', 'hessenbergInf')).find((x) => x.id === 'Gb')?.naturi).toEqual(['hessenberg', 'hessenbergInf'])
     // merg pe orice matrice pătrată, deci nu folosesc tipul
     for (const id of ['MP', 'GPP', 'S_GPP']) expect(lista(['tridiagonala']).join(), id).not.toMatch(new RegExp(`(^|,)${id} `))
   })
@@ -263,11 +271,11 @@ describe('algoritmii unui tip', () => {
 
   it('dintr-o fișă în forma nouă: câștigul apare la tipul de care ține', () => {
     const b = [chol, cholTrid]
-    expect(algoritmiiTipului(pagina('tridiagonala'), b)).toEqual([{ id: 'CHOL_TRID', fel: 'cere', intrare: 'T', natura: 'tridiagonala', prin: 'tridiagonala', inPlus: ['spd'], baza: 'CHOL', castig }])
+    expect(algoritmiiTipului(pagina('tridiagonala'), b)).toEqual([{ id: 'CHOL_TRID', fel: 'cere', intrare: 'T', naturi: ['tridiagonala'], prin: 'tridiagonala', inPlus: ['spd'], baza: 'CHOL', castig }])
     // la pozitiv definită îl cere, dar câștigul vine din zerouri, deci nu se scrie acolo
     expect(algoritmiiTipului(pagina('spd'), b)).toEqual([
-      { id: 'CHOL', fel: 'cere', intrare: 'A', natura: 'spd', prin: 'spd', inPlus: [] },
-      { id: 'CHOL_TRID', fel: 'cere', intrare: 'T', natura: 'spd', prin: 'spd', inPlus: ['tridiagonala'] },
+      { id: 'CHOL', fel: 'cere', intrare: 'A', naturi: ['spd'], prin: 'spd', inPlus: [] },
+      { id: 'CHOL_TRID', fel: 'cere', intrare: 'T', naturi: ['spd'], prin: 'spd', inPlus: ['tridiagonala'] },
     ])
     // două legături de structură: fiecare tip o vede pe a lui
     const deLaGb = fisa('CHOL_TRID', 'T', [{ natura: 'tridiagonala' }, { natura: 'spd' }], [{ cu: 'Gb', fel: 'structura', intrari: { T: 'A' }, castig: text }, { cu: 'CHOL', fel: 'structura', intrari: { T: 'A' }, castig }])
@@ -286,15 +294,15 @@ describe('algoritmii unui tip', () => {
       // o altă metodă nu este o adaptare la o structură
       fisa('ALTUL', 'H', [{ natura: 'hessenberg' }], [{ cu: 'G', fel: 'metoda', castig }]),
     ]
-    expect(algoritmiiTipului(pagina('tridiagonala'), b)).toEqual([{ id: 'G_HESS', fel: 'adaptat', intrare: 'H', natura: 'tridiagonala', prin: 'hessenberg', inPlus: ['lider'], baza: 'G', castig }])
+    expect(algoritmiiTipului(pagina('tridiagonala'), b)).toEqual([{ id: 'G_HESS', fel: 'adaptat', intrare: 'H', naturi: ['tridiagonala'], prin: 'hessenberg', inPlus: ['lider'], baza: 'G', castig }])
     expect(lista(['dominanta'], b)).toEqual(['JACOBI suficient'])
     // față de altă metodă, câștigul se scrie la tipul pe care îl cere el și nu îl cere cealaltă
     expect(algoritmiiTipului(pagina('hessenberg'), b)[1]).toMatchObject({ id: 'ALTUL', fel: 'cere', baza: 'G', castig })
     const cholDinG = fisa('CHOL', 'A', [{ natura: 'spd' }], [{ cu: 'G', fel: 'metoda', castig }])
-    expect(algoritmiiTipului(pagina('spd'), [b[0], cholDinG])).toEqual([{ id: 'CHOL', fel: 'cere', intrare: 'A', natura: 'spd', prin: 'spd', inPlus: [], baza: 'G', castig }])
+    expect(algoritmiiTipului(pagina('spd'), [b[0], cholDinG])).toEqual([{ id: 'CHOL', fel: 'cere', intrare: 'A', naturi: ['spd'], prin: 'spd', inPlus: [], baza: 'G', castig }])
     // celelalte legături (altă ordine a buclelor, oglinda, un caz) nu vorbesc despre tip
     const uut = fisa('UUT', 'A', [{ natura: 'spd' }], [{ cu: 'G', fel: 'oglinda', castig }])
-    expect(algoritmiiTipului(pagina('spd'), [b[0], uut])).toEqual([{ id: 'UUT', fel: 'cere', intrare: 'A', natura: 'spd', prin: 'spd', inPlus: [] }])
+    expect(algoritmiiTipului(pagina('spd'), [b[0], uut])).toEqual([{ id: 'UUT', fel: 'cere', intrare: 'A', naturi: ['spd'], prin: 'spd', inPlus: [] }])
     expect(lista(['lider'], b)).toEqual(['G cere', 'G_HESS cere'])
   })
 })

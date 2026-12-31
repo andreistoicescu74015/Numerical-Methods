@@ -49,15 +49,10 @@ export function desenTip(id: string, n: number, latimi?: Latimi): Desen | null {
 
 // ---------------------------------------------------------------- legăturile cu alte tipuri
 
-// Naturile care cer două lucruri deodată: o fișă le cere pe rând, dar înregistrările în forma veche le numesc încă. Se
-// șterg odată cu ele.
-const COMPUSE: Record<string, string[]> = {
-  bandaLider: ['banda', 'lider'],
-  bandaNesingulara: ['banda', 'nesingulara'],
-  superiorBanda: ['superior', 'banda'],
-}
-// forma pătrată o are orice tip, deci nu spune nimic despre el
-const deLa = (id: string): string[] => [...implicate(id).keys()].filter((x) => x !== 'patrata')
+// Naturi care nu sunt tipuri de matrice, deci nu au pagină și nu sunt rude: condițiile pe care le cere un algoritm și
+// cele care cer două lucruri deodată.
+const NU_TIPURI = ['patrata', 'diagonalaNenula', 'liniiNenule', 'coloaneIndependente', 'bandaLider', 'bandaNesingulara', 'superiorBanda']
+const deLa = (id: string): string[] => [...implicate(id).keys()]
 
 export interface Inrudita {
   // natura celuilalt tip
@@ -66,7 +61,7 @@ export interface Inrudita {
   din: string[]
 }
 const inrudite = (t: Pick<TipMatrice, 'naturi'>, altele: string[], leaga: (a: string, alta: string) => boolean): Inrudita[] =>
-  altele.filter((x) => !t.naturi.includes(x) && !(x in COMPUSE)).flatMap((x) => {
+  altele.filter((x) => !t.naturi.includes(x) && !NU_TIPURI.includes(x)).flatMap((x) => {
     const din = t.naturi.filter((id) => leaga(id, x))
     return din.length ? [{ natura: x, din }] : []
   })
@@ -85,8 +80,8 @@ export interface AlgoritmDeTip {
   fel: 'cere' | 'suficient' | 'adaptat'
   // intrarea în care se pune matricea
   intrare: string
-  // natura paginii și ipoteza algoritmului care îi leagă
-  natura: string
+  // naturile paginii pentru care ține rândul și ipoteza algoritmului care îi leagă de ele
+  naturi: string[]
   prin: string
   // ce mai cere de la aceeași intrare și tipul nu dă
   inPlus: string[]
@@ -96,14 +91,12 @@ export interface AlgoritmDeTip {
   castig?: Text
 }
 
-const desface = (ids: string[]): string[] => [...new Set(ids.flatMap((id) => COMPUSE[id] ?? [id]))]
-
 // Naturile pe care le cere o intrare și cele care doar garantează reușita, din fișă sau din forma veche.
 function ipoteze(a: Algoritm, intrare: string): { cerute: string[]; suficiente: string[] } {
   const h = a.fisa?.intrari.find((i) => i.nume === intrare)?.ipoteze
-  if (h) return { cerute: desface(h.flatMap((x) => (!x.suficienta && x.natura) || [])), suficiente: h.flatMap((x) => (x.suficienta && x.natura) || []) }
+  if (h) return { cerute: h.flatMap((x) => (!x.suficienta && x.natura) || []), suficiente: h.flatMap((x) => (x.suficienta && x.natura) || []) }
   const i = a.intrari.find((x) => x.nume === intrare)
-  return { cerute: desface(i?.naturi ?? (i?.natura ? [i.natura] : [])), suficiente: !i?.garantie ? [] : i.garantie === 'dominanta' ? ['dominanta'] : ['dominanta', 'spd'] }
+  return { cerute: i?.naturi ?? (i?.natura ? [i.natura] : []), suficiente: !i?.garantie ? [] : i.garantie === 'dominanta' ? ['dominanta'] : ['dominanta', 'spd'] }
 }
 
 interface Comparatie {
@@ -116,11 +109,8 @@ interface Comparatie {
 // Algoritmii cu care se compară: întâi cei din care este adaptat la o structură, apoi celelalte metode. Când o funcție
 // construiește matricea bazei din alte intrări (I + uvᵀ, din u și v), nicio intrare de aici nu are tipul, deci
 // legătura nu spune nimic despre el.
-function comparatii(a: Algoritm): Comparatie[] {
-  if (!a.fisa) return a.varianta ? [{ fel: 'structura', baza: a.varianta.baza, nume: a.varianta.numeInBaza ?? {}, castig: a.varianta.castig }] : []
-  const { legaturi } = a.fisa
-  return (['structura', 'metoda'] as const).flatMap((fel) => legaturi.flatMap((l) => (l.fel === fel && typeof l.intrari !== 'function' ? [{ fel, baza: l.cu, nume: l.intrari ?? {}, castig: l.castig }] : [])))
-}
+const comparatii = (a: Algoritm): Comparatie[] =>
+  (['structura', 'metoda'] as const).flatMap((fel) => (a.fisa?.legaturi ?? []).flatMap((l) => (l.fel === fel && typeof l.intrari !== 'function' ? [{ fel, baza: l.cu, nume: l.intrari ?? {}, castig: l.castig }] : [])))
 
 const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'suficient', 'adaptat']
 
@@ -130,26 +120,37 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
   const nenule = (id: string) => desenTip(id, 5)?.nenul ?? []
   // `alta` cere zerouri pe care natura `id` nu le are: algoritmul este al unui tip mai îngust
   const maiIngusta = (alta: string, id: string) => nenule(alta).some((l, i) => l.some((x, j) => !x && nenule(id)[i]?.[j]))
+  // O eliminare pregătește un sistem triunghiular. Pe o matrice care este deja triunghiulară nu are ce pregăti:
+  // sistemul se rezolvă direct prin substituție, iar comparația cu eliminarea unei matrice pline ar fi falsă.
+  const pregateste = (a: Algoritm) => a.fisa?.problema === 'triangularizare' || a.fisa?.problema === 'factorizare'
+  const triunghiulara = (id: string) => {
+    const x = nenule(id)
+    return x.length > 0 && (x.every((l, i) => l.every((e, j) => !e || i <= j)) || x.every((l, i) => l.every((e, j) => !e || i >= j)))
+  }
   const rez = biblioteca.flatMap((a) => {
     const gasite = a.intrari.filter((i) => i.tip === 'matrice').flatMap(({ nume }) =>
       t.naturi.flatMap((id): AlgoritmDeTip[] => {
         const { cerute, suficiente } = ipoteze(a, nume)
         const are = deLa(id)
-        const inPlus = cerute.filter((x) => !are.includes(x) && x !== 'patrata')
+        const inPlus = cerute.filter((x) => !are.includes(x))
         // Câștigul vine din ce cere în plus față de bază, de la aceeași intrare, deci ține de tip doar când tipul îl
         // are. La altă metodă trebuie să fie chiar tipul: altfel câștigul poate veni din altă parte.
         const [dinTip] = comparatii(a).flatMap(({ fel, baza, nume: altele, castig }) => {
           const b = biblioteca.find((x) => x.id === baza)
-          const prin = b && cerute.find((x) => (fel === 'structura' ? are.includes(x) : x === id) && !ipoteze(b, altele[nume] ?? nume).cerute.includes(x))
+          const prin = b && cerute.find((x) => (fel === 'structura' ? are.includes(x) && !NU_TIPURI.includes(x) : x === id) && !ipoteze(b, altele[nume] ?? nume).cerute.includes(x))
           return prin ? [{ prin, baza, castig }] : []
         })
-        const rand = (fel: AlgoritmDeTip['fel'], prin: string) => [{ id: a.id, fel, intrare: nume, natura: id, prin, inPlus, baza: dinTip?.baza, castig: dinTip?.castig }]
+        const rand = (fel: AlgoritmDeTip['fel'], prin: string) => [{ id: a.id, fel, intrare: nume, naturi: [id], prin, inPlus, baza: dinTip?.baza, castig: dinTip?.castig }]
         if (cerute.includes(id)) return rand('cere', id)
         if (suficiente.includes(id)) return rand('suficient', id)
-        return dinTip && !inPlus.some((x) => maiIngusta(x, id)) ? rand('adaptat', dinTip.prin) : []
+        return dinTip && !inPlus.some((x) => maiIngusta(x, id)) && !(pregateste(a) && triunghiulara(id)) ? rand('adaptat', dinTip.prin) : []
       }),
     )
-    return gasite.sort((x, y) => FELURI.indexOf(x.fel) - FELURI.indexOf(y.fel)).slice(0, 1)
+    // același rând pentru toate naturile paginii care îl au la fel; dacă diferă, rămâne cel mai apropiat de tip
+    const [primul, ...restul] = gasite.sort((x, y) => FELURI.indexOf(x.fel) - FELURI.indexOf(y.fel))
+    if (!primul) return []
+    const laFel = (x: AlgoritmDeTip) => x.fel === primul.fel && x.intrare === primul.intrare && x.inPlus.join() === primul.inPlus.join()
+    return [{ ...primul, naturi: [primul, ...restul.filter(laFel)].flatMap((x) => x.naturi) }]
   })
   return rez.sort((x, y) => FELURI.indexOf(x.fel) - FELURI.indexOf(y.fel))
 }
