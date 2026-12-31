@@ -397,8 +397,8 @@ const grup: GrupNotiuni = {
             en: 'If H_k is irreducible, the result of the implicit step will be essentially the same as that of the explicit double step; without loss of generality, R̂ is nonsingular. The course book writes the same.',
           },
           corect: {
-            ro: 'Rezultatele coincid până la semne când, în plus, cel mult una dintre deplasări este valoare proprie a lui H_k. Când amândouă sunt, R̂ este singulară și ele pot să difere. Pentru H = [1 0 0; 1 2 1; 0 1 2], cu deplasările 1 și 3, blocul 2 × 2 din colțul dreapta jos poate ieși [2.354 0.646; 1.354 1.646] sau [1.646 1.354; 0.646 2.354], după factorizarea QR aleasă.',
-            en: 'The results coincide up to signs when, in addition, at most one of the shifts is an eigenvalue of H_k. When both are, R̂ is singular and they may differ. For H = [1 0 0; 1 2 1; 0 1 2], with the shifts 1 and 3, the 2 × 2 block in the lower right corner can come out as [2.354 0.646; 1.354 1.646] or as [1.646 1.354; 0.646 2.354], depending on the QR factorization chosen.',
+            ro: 'Rezultatele coincid până la semne când, în plus, cel mult una dintre deplasări este valoare proprie a lui H_k. Când amândouă sunt, R̂ este singulară și ele pot să difere.',
+            en: 'The results coincide up to signs when, in addition, at most one of the shifts is an eigenvalue of H_k. When both are, R̂ is singular and they may differ.',
           },
         },
       ],
