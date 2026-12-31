@@ -15,7 +15,7 @@ const fisa: Fisa = {
   problema: 'ortogonalizare',
   titlu: { ro: 'QR, triangularizare ortogonală', en: 'QR, orthogonal triangularization' },
   nume: { ro: 'QR', en: 'QR' },
-  rezumat: { ro: 'QᵀA = R superior triunghiulară, cu Q ortogonală, din reflectori', en: 'QᵀA = R upper triangular, with Q orthogonal, from reflectors' },
+  rezumat: { ro: 'QᵀA = R triunghiulară, din reflectori', en: 'QᵀA = R triangular, from reflectors' },
   descriere: {
     ro: 'Aduce orice matrice A, m × n, la forma superior triunghiulară R prin înmulțiri cu reflectori Householder: U_s ··· U_1 A = R, deci A = QR cu Q = U_1 ··· U_s ortogonală. La pasul k se construiește reflectorul care anulează coloana k sub diagonală, ca în RFG, și se aplică pe coloanele rămase. R se scrie peste triunghiul superior al lui A, partea de sub diagonală a vectorului u_k în locul zerourilor, iar β_k = u_kk într-un vector separat. Matricea Q nu se formează: u_k și β_k ajung ca reflectorii să fie aplicați pe rând oricărui vector, de exemplu pentru Qᵀb.',
     en: 'Brings any matrix A, m × n, to upper triangular form R by multiplications with Householder reflectors: U_s ··· U_1 A = R, so A = QR with Q = U_1 ··· U_s orthogonal. At step k it builds the reflector that annihilates column k below the diagonal, as in RFG, and applies it to the remaining columns. R overwrites the upper triangle of A, the part of the vector u_k below the diagonal takes the place of the zeros, and β_k = u_kk goes into a separate vector. The matrix Q is not formed: u_k and β_k are enough to apply the reflectors in turn to any vector, for example to get Qᵀb.',

@@ -20,7 +20,7 @@ const fisa: Fisa = {
   problema: 'valoriProprii',
   titlu: { ro: 'MP, metoda puterii', en: 'MP, power method' },
   nume: { ro: 'MP', en: 'MP' },
-  rezumat: { ro: 'un vector propriu al valorii proprii dominante', en: 'an eigenvector of the dominant eigenvalue' },
+  rezumat: { ro: 'un vector propriu pentru |λ| maxim', en: 'an eigenvector for the largest |λ|' },
   descriere: {
     ro: 'Găsește un vector propriu al valorii proprii dominante: cea nenulă, cu modulul strict mai mare decât al oricărei valori proprii diferite de ea. Vectorul y se înmulțește repetat cu A și se normează, y ← Ay / ‖Ay‖. Dacă pornirea, scrisă ca sumă de vectori proprii ai lui A, are o parte nenulă în subspațiul propriu al valorii dominante, direcția lui y se apropie de a acestei părți, cu atât mai repede cu cât celelalte valori proprii au modulul mai mic față de al celei dominante. Iterația se oprește când doi vectori consecutivi au practic aceeași direcție: e = |1 − |zᵀy|| nu mai trece de tol.',
     en: 'Finds an eigenvector of the dominant eigenvalue: the nonzero one whose absolute value is strictly larger than that of every eigenvalue different from it. The vector y is repeatedly multiplied by A and normalized, y ← Ay / ‖Ay‖. If the start, written as a sum of eigenvectors of A, has a nonzero part in the eigenspace of the dominant value, the direction of y approaches that of this part; the smaller the other eigenvalues are in absolute value compared with the dominant one, the faster this happens. The iteration stops when two consecutive vectors have practically the same direction: e = |1 − |zᵀy|| no longer exceeds tol.',

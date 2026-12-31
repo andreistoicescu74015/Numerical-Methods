@@ -20,7 +20,7 @@ const fisa: Fisa = {
   problema: 'transformare',
   titlu: { ro: 'RFG, reflector Householder pentru un vector', en: 'RFG, Householder reflector for a vector' },
   nume: { ro: 'RFG', en: 'RFG' },
-  rezumat: { ro: 'reflectorul U_k pentru care U_k x are zerouri sub poziția k', en: 'the reflector U_k for which U_k x has zeros below position k' },
+  rezumat: { ro: 'reflectorul care anulează x(k+1 : m)', en: 'the reflector annihilating x(k+1 : m)' },
   descriere: {
     ro: 'Construiește reflectorul Householder U_k care anulează componentele k+1, ..., m ale unui vector x: U_k x are −σ pe poziția k și zerouri sub ea, unde |σ| este norma lui x(k : m), iar primele k − 1 componente rămân neschimbate. Vectorul Householder u este scalat: u_i = x_i/σ sub poziția k și u_k = 1 + x_k/σ. Partea lui de sub poziția k se scrie peste x, în locul zerourilor, iar β = u_k se păstrează separat. Când k = m sau x(k : m) = 0 nu este nimic de anulat: U_k = I, x rămâne neschimbat și β = 0. Este pasul de bază al algoritmului QR, care îl face pe rând pe primele min(m − 1, n) coloane ale unei matrice m × n.',
     en: 'Builds the Householder reflector U_k that annihilates components k+1, ..., m of a vector x: U_k x has −σ in position k and zeros below it, where |σ| is the norm of x(k : m), and the first k − 1 components stay unchanged. The Householder vector u is scaled: u_i = x_i/σ below position k and u_k = 1 + x_k/σ. Its part below position k overwrites x, in place of the zeros, and β = u_k is kept separately. When k = m or x(k : m) = 0 there is nothing to annihilate: U_k = I, x stays unchanged and β = 0. It is the basic step of algorithm QR, which does it in turn on the first min(m − 1, n) columns of an m × n matrix.',

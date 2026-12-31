@@ -22,7 +22,7 @@ const fisa: Fisa = {
   problema: 'factorizare',
   titlu: { ro: 'LU, factorizare Crout', en: 'LU, Crout factorization' },
   nume: { ro: 'LU', en: 'LU' },
-  rezumat: { ro: 'A = LU în forma Crout, cu 1 pe diagonala lui U', en: 'A = LU in the Crout form, with ones on the diagonal of U' },
+  rezumat: { ro: 'A = LU, cu 1 pe diagonala lui U', en: 'A = LU, with ones on the diagonal of U' },
   descriere: {
     ro: 'Scrie A = LU, cu L inferior triunghiulară și U superior triunghiulară cu 1 pe diagonală. La pasul k se calculează coloana k a lui L, apoi linia k a lui U, din egalitatea A = LU citită element cu element. L și U se scriu peste A; diagonala de 1 a lui U nu se memorează.',
     en: 'Writes A = LU, with L lower triangular and U upper triangular with ones on the diagonal. At step k it computes column k of L, then row k of U, from the equality A = LU read entry by entry. L and U overwrite A; the unit diagonal of U is not stored.',

@@ -16,7 +16,7 @@ const fisa: Fisa = {
   problema: 'produs',
   titlu: { ro: 'Înmulțire matrice-vector', en: 'Matrix-vector product' },
   nume: { ro: 'Înmulțire matrice-vector', en: 'Matrix-vector product' },
-  rezumat: { ro: 'y = Ax, produsul dintre o matrice și un vector', en: 'y = Ax, the product of a matrix and a vector' },
+  rezumat: { ro: 'y = Ax, linie cu linie', en: 'y = Ax, row by row' },
   descriere: {
     ro: 'Calculează y = Ax. Fiecare y_i este produsul scalar dintre linia i a lui A și x: se adună a_ij x_j pentru j = 1 : n.',
     en: 'Computes y = Ax. Each y_i is the dot product of row i of A with x: the terms a_ij x_j are added for j = 1 : n.',

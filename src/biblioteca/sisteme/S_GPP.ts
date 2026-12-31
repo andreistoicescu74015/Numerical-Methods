@@ -26,7 +26,7 @@ const fisa: Fisa = {
   problema: 'sistem',
   titlu: { ro: 'S_GPP, rezolvarea lui Ax = b cu GPP', en: 'S_GPP, solving Ax = b with GPP' },
   nume: { ro: 'S_GPP', en: 'S_GPP' },
-  rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană cu pivotare parțială', en: 'x from Ax = b, by Gaussian elimination with partial pivoting' },
+  rezumat: { ro: 'x din Ax = b, cu pivotare parțială', en: 'x from Ax = b, with partial pivoting' },
   descriere: {
     ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar termenul liber transformat, peste b. A⁻¹ nu se calculează: inversa obținută tot din GPP, urmată de produsul A⁻¹b, ar costa ≈ 2n³ flopi, de 2.5 ori mai mult la n = 10 și de aproape trei ori când n este mare.',
     en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b. A⁻¹ is not computed: the inverse, also obtained from GPP, followed by the product A⁻¹b, would cost ≈ 2n³ flops, 2.5 times as much at n = 10 and almost three times when n is large.',

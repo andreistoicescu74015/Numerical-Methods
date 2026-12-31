@@ -26,7 +26,7 @@ const fisa: Fisa = {
   problema: 'transformare',
   titlu: { ro: 'ROTG, rotația Givens care anulează o componentă', en: 'ROTG, the Givens rotation that annihilates a component' },
   nume: { ro: 'ROTG', en: 'ROTG' },
-  rezumat: { ro: 'c și s pentru care rotația P dă Px = (r, 0)', en: 'c and s for which the rotation P gives Px = (r, 0)' },
+  rezumat: { ro: 'rotația P pentru care Px = (r, 0)', en: 'the rotation P with Px = (r, 0)' },
   descriere: {
     ro: 'Pentru un vector x cu două componente, găsește rotația P = [c s; −s c], cu c² + s² = 1, pentru care Px = (r, 0): a doua componentă devine zero, iar prima devine r, cu |r| = ‖x‖. Pentru x = 0 nu este nimic de anulat: c = 1, s = 0, iar x rămâne neschimbat. Pentru x ≠ 0, c = x_1/r și s = x_2/r, iar r are semnul lui x_2 când |x_2| ≥ |x_1| și pe al lui x_1 în rest. Peste x_1 se scrie atunci r, iar peste x_2, în locul zeroului, un singur număr, z, din care algoritmul ROT reface mai târziu perechea (c, s): z = 1 când c = 0, altfel z = 1/c când |x_2| ≥ |x_1| și z = s când |x_2| < |x_1|.',
     en: 'For a vector x with two components, finds the rotation P = [c s; −s c], with c² + s² = 1, for which Px = (r, 0): the second component becomes zero, and the first becomes r, with |r| = ‖x‖. For x = 0 there is nothing to annihilate: c = 1, s = 0, and x stays unchanged. For x ≠ 0, c = x_1/r and s = x_2/r, and r has the sign of x_2 when |x_2| ≥ |x_1| and that of x_1 otherwise. Then r is written over x_1, and over x_2, in place of the zero, a single number z, from which algorithm ROT later rebuilds the pair (c, s): z = 1 when c = 0, otherwise z = 1/c when |x_2| ≥ |x_1| and z = s when |x_2| < |x_1|.',

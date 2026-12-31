@@ -16,7 +16,7 @@ const fisa: Fisa = {
   problema: 'produs',
   titlu: { ro: 'Înmulțire matrice-matrice', en: 'Matrix-matrix product' },
   nume: { ro: 'Înmulțire matrice-matrice', en: 'Matrix-matrix product' },
-  rezumat: { ro: 'C = AB, produsul a două matrice', en: 'C = AB, the product of two matrices' },
+  rezumat: { ro: 'C = AB, element cu element', en: 'C = AB, entry by entry' },
   descriere: {
     ro: 'Calculează C = AB. Elementul c_ij adună produsele a_ik b_kj pentru k = 1 : l, adică linia i din A înmulțită scalar cu coloana j din B.',
     en: 'Computes C = AB. Entry c_ij adds the products a_ik b_kj for k = 1 : l, that is row i of A dotted with column j of B.',

@@ -16,7 +16,7 @@ const fisa: Fisa = {
   problema: 'sistemTriunghiular',
   titlu: { ro: 'LTRIS, substituție înainte', en: 'LTRIS, forward substitution' },
   nume: { ro: 'LTRIS', en: 'LTRIS' },
-  rezumat: { ro: 'soluția lui Lx = b, cu L inferior triunghiulară', en: 'the solution of Lx = b, with L lower triangular' },
+  rezumat: { ro: 'x din Lx = b, de sus în jos', en: 'x from Lx = b, top to bottom' },
   descriere: {
     ro: 'Rezolvă Lx = b când L este inferior triunghiulară. Prima ecuație are o singură necunoscută, x_1; fiecare ecuație următoare aduce o singură necunoscută nouă, care se află din cele de dinainte. După o factorizare A = LU, sistemul Ax = b se rezolvă în doi pași: întâi Ly = b, prin substituție înainte, apoi Ux = y.',
     en: 'Solves Lx = b when L is lower triangular. The first equation has a single unknown, x_1; each following equation brings one new unknown, found from the ones before it. After a factorization A = LU, the system Ax = b is solved in two steps: first Ly = b, by forward substitution, then Ux = y.',

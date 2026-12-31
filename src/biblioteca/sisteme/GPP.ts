@@ -23,7 +23,7 @@ const fisa: Fisa = {
   problema: 'triangularizare',
   titlu: { ro: 'GPP, eliminare gaussiană cu pivotare parțială', en: 'GPP, Gaussian elimination with partial pivoting' },
   nume: { ro: 'GPP', en: 'GPP' },
-  rezumat: { ro: 'PA = LU, cu cel mai mare pivot din coloană', en: 'PA = LU, with the largest pivot in the column' },
+  rezumat: { ro: 'PA = LU, cu pivotare parțială', en: 'PA = LU, with partial pivoting' },
   descriere: {
     ro: 'Eliminare gaussiană în care, la pasul k, pivotul este elementul cu cel mai mare modul din coloana k, de la diagonală în jos. Linia lui se interschimbă cu linia k, apoi eliminarea continuă ca în algoritmul G. Vectorul p reține ce linie a fost adusă la fiecare pas.',
     en: 'Gaussian elimination in which, at step k, the pivot is the entry with the largest absolute value in column k, on or below the diagonal. Its row is swapped with row k, then elimination goes on as in algorithm G. The vector p records which row was brought up at each step.',

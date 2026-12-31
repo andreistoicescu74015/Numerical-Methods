@@ -19,7 +19,7 @@ const fisa: Fisa = {
   problema: 'sistem',
   titlu: { ro: 'Gauss-Seidel', en: 'Gauss-Seidel' },
   nume: { ro: 'Gauss-Seidel', en: 'Gauss-Seidel' },
-  rezumat: { ro: 'Ax = b, cu fiecare componentă nouă folosită imediat', en: 'Ax = b, with every new component used at once' },
+  rezumat: { ro: 'x din Ax = b, cu x_i nou folosit imediat', en: 'x from Ax = b, each new x_i used at once' },
   descriere: {
     ro: `Rezolvă Ax = b prin aproximări succesive, ca metoda Jacobi, dar fiecare componentă nouă se folosește imediat: la ecuația i, necunoscutele x_1, ..., x_(i-1) au deja valorile din trecerea curentă. De aceea x se actualizează pe loc, fără un al doilea vector. O iterație este o trecere prin toate ecuațiile. ${REPETARE.ro}`,
     en: `Solves Ax = b by successive approximations, like the Jacobi method, but every new component is used at once: in equation i, the unknowns x_1, ..., x_(i-1) already hold the values of the current sweep. This is why x is updated in place, without a second vector. One iteration is a sweep through all equations. ${REPETARE.en}`,

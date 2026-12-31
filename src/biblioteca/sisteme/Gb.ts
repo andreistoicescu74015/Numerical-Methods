@@ -21,7 +21,7 @@ const fisa: Fisa = {
   problema: 'triangularizare',
   titlu: { ro: 'Gb, eliminare gaussiană pentru matrice bandă', en: 'Gb, Gaussian elimination for banded matrices' },
   nume: { ro: 'Gb', en: 'Gb' },
-  rezumat: { ro: 'A = LU pe o matrice bandă, cu calcule doar în bandă', en: 'A = LU for a banded matrix, computing only inside the band' },
+  rezumat: { ro: 'A = LU, fără pivotare, cu A bandă', en: 'A = LU, no pivoting, with A banded' },
   descriere: {
     ro: 'Algoritmul G adaptat la o matrice bandă: sub diagonala principală, doar primele r diagonale pot avea elemente nenule, iar deasupra ei, doar primele q. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar pe linia fiecăruia se actualizează cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
     en: 'Algorithm G adapted to a banded matrix: below the main diagonal, only the first r diagonals can hold nonzero entries, and above it, only the first q. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and on the row of each one at most q columns are updated. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',

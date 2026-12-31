@@ -20,7 +20,7 @@ const fisa: Fisa = {
   problema: 'sistem',
   titlu: { ro: 'S_LU, rezolvarea lui Ax = b cu factorizarea LU', en: 'S_LU, solving Ax = b with the LU factorization' },
   nume: { ro: 'S_LU', en: 'S_LU' },
-  rezumat: { ro: 'x din Ax = b, cu A = LU și două sisteme triunghiulare', en: 'x from Ax = b, with A = LU and two triangular systems' },
+  rezumat: { ro: 'x din Ax = b, cu A = LU (Crout)', en: 'x from Ax = b, with A = LU (Crout)' },
   descriere: {
     ro: 'Rezolvă Ax = b în trei pași. Întâi scrie A = LU cu algoritmul LU (factorizarea Crout). Sistemul este atunci L(Ux) = b: cu notația y = Ux, se rezolvă Ly = b prin substituție înainte, apoi Ux = y prin substituție înapoi. LU scrie amândoi factorii peste A, fără diagonala de 1 a lui U, deci, înaintea celor două sisteme, L și U se scot din A ca două matrice triunghiulare, iar pe diagonala lui U se pune 1.',
     en: 'Solves Ax = b in three steps. First it writes A = LU with algorithm LU (the Crout factorization). The system is then L(Ux) = b: with the notation y = Ux, it solves Ly = b by forward substitution, then Ux = y by back substitution. LU writes both factors over A, without the unit diagonal of U, so, before the two systems, L and U are taken out of A as two triangular matrices, and the diagonal of U is set to 1.',

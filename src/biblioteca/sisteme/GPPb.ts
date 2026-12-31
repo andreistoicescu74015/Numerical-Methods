@@ -22,7 +22,7 @@ const fisa: Fisa = {
   problema: 'triangularizare',
   titlu: { ro: 'GPPb, eliminare gaussiană cu pivotare parțială pentru matrice bandă', en: 'GPPb, Gaussian elimination with partial pivoting for banded matrices' },
   nume: { ro: 'GPPb', en: 'GPPb' },
-  rezumat: { ro: 'PA = LU pe o matrice bandă, cu pivotul căutat doar în bandă', en: 'PA = LU for a banded matrix, the pivot searched only in the band' },
+  rezumat: { ro: 'PA = LU, cu A bandă', en: 'PA = LU, with A banded' },
   descriere: {
     ro: 'GPP adaptat la o matrice bandă: pivotul se caută doar de la diagonală până la r poziții sub ea, pentru că mai jos coloana k are zerouri. După interschimbare, linia pivotului poate avea elemente nenule până la coloana k + q + r, deci actualizarea merge până acolo: banda de deasupra diagonalei se lărgește de la q la cel mult q + r. Pivotarea completă nu se folosește aici, pentru că interschimbă și coloane, iar atunci banda, în general, nu se mai păstrează.',
     en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, because column k has zeros further down. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r. Complete pivoting is not used here, because it also swaps columns, and then the band is in general no longer kept.',

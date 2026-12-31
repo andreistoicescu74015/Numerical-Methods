@@ -35,7 +35,7 @@ const fisa: Fisa = {
   problema: 'cmmp',
   titlu: { ro: 'SQR, cele mai mici pătrate (CMMP)', en: 'SQR, least squares (CMMP)' },
   nume: { ro: 'SQR', en: 'SQR' },
-  rezumat: { ro: 'x cu ‖b − Ax‖ minimă, pentru m > n, din QᵀA = R', en: 'the x with ‖b − Ax‖ minimal, for m > n, from QᵀA = R' },
+  rezumat: { ro: 'x cu ‖b − Ax‖ minimă, pentru m > n', en: 'x with ‖b − Ax‖ minimal, for m > n' },
   descriere: {
     ro: 'Pentru un sistem cu mai multe ecuații decât necunoscute (m > n), găsește x pentru care reziduul b − Ax are norma cât mai mică. Întâi triangularizează A cu algoritmul QR, apoi aplică aceiași reflectori pe b (d = Qᵀb) și rezolvă sistemul superior triunghiular format din primele n linii. Norma părții rămase din d, r = ‖d(n+1 : m)‖, este norma reziduului minim. Produsul AᵀA nu se formează, pentru că, în norma 2, numărul lui de condiționare este pătratul celui al lui A: κ(AᵀA) = κ(A)².',
     en: 'For a system with more equations than unknowns (m > n), finds the x for which the residual b − Ax has the smallest norm. It first triangularizes A with algorithm QR, then applies the same reflectors to b (d = Qᵀb) and solves the upper triangular system formed by the first n rows. The norm of the remaining part of d, r = ‖d(n+1 : m)‖, is the norm of the minimal residual. The product AᵀA is not formed, because, in the 2-norm, its condition number is the square of that of A: κ(AᵀA) = κ(A)².',

@@ -18,7 +18,7 @@ const fisa: Fisa = {
   problema: 'sistem',
   titlu: { ro: 'Jacobi', en: 'Jacobi' },
   nume: { ro: 'Jacobi', en: 'Jacobi' },
-  rezumat: { ro: 'Ax = b, cu fiecare componentă calculată din trecerea precedentă', en: 'Ax = b, with every component computed from the previous sweep' },
+  rezumat: { ro: 'x din Ax = b, cu x_i doar din x vechi', en: 'x from Ax = b, x_i only from the old x' },
   descriere: {
     ro: `Rezolvă Ax = b prin aproximări succesive. La fiecare iterație, adică la fiecare trecere prin toate ecuațiile, ecuația i se rezolvă pentru x_i, cu celelalte necunoscute luate din trecerea precedentă. Valorile noi se strâng în y și îl înlocuiesc pe x abia la sfârșitul trecerii. ${REPETARE.ro}`,
     en: `Solves Ax = b by successive approximations. In each iteration, that is in each sweep through all equations, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. ${REPETARE.en}`,

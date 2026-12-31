@@ -19,7 +19,7 @@ const fisa: Fisa = {
   problema: 'factorizare',
   titlu: { ro: 'CHOL, factorizare Cholesky', en: 'CHOL, Cholesky factorization' },
   nume: { ro: 'CHOL', en: 'CHOL' },
-  rezumat: { ro: 'A = LLᵀ, pentru A simetrică și pozitiv definită', en: 'A = LLᵀ, for A symmetric and positive definite' },
+  rezumat: { ro: 'A = LLᵀ, cu A pozitiv definită', en: 'A = LLᵀ, with A positive definite' },
   descriere: {
     ro: 'Pentru o matrice simetrică și pozitiv definită, scrie A = LLᵀ cu L inferior triunghiulară, cu diagonala pozitivă. La pasul k se calculează întâi elementul diagonal l_kk, printr-un radical, apoi restul coloanei k. Se citește doar triunghiul inferior al lui A, iar L se scrie peste el. În calcul exact, un număr α ≤ 0 sub radical arată că A nu este pozitiv definită, iar algoritmul se oprește.',
     en: 'For a symmetric positive definite matrix, writes A = LLᵀ with L lower triangular, with a positive diagonal. At step k it first computes the diagonal entry l_kk, by a square root, then the rest of column k. Only the lower triangle of A is read, and L overwrites it. In exact arithmetic, a number α ≤ 0 under the square root shows that A is not positive definite, and the algorithm stops.',

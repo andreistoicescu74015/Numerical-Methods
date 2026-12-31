@@ -16,7 +16,7 @@ const fisa: Fisa = {
   problema: 'sistemTriunghiular',
   titlu: { ro: 'UTRISb, substituție înapoi pentru matrice bandă', en: 'UTRISb, back substitution for banded matrices' },
   nume: { ro: 'UTRISb', en: 'UTRISb' },
-  rezumat: { ro: 'soluția lui Ux = b, cu U superior triunghiulară bandă', en: 'the solution of Ux = b, with U upper triangular and banded' },
+  rezumat: { ro: 'x din Ux = b, cu U bandă', en: 'x from Ux = b, with U banded' },
   descriere: {
     ro: 'Rezolvă Ux = b, de jos în sus, când U este superior triunghiulară bandă: deasupra diagonalei principale, doar primele q diagonale pot avea elemente nenule. În ecuația i apar cel mult necunoscutele x_i, x_(i+1), ..., x_(i+q), deci termenii u_ij x_j se scad doar până la j = min(i + q, n). Așa este U după algoritmul Gb, care păstrează lățimea q.',
     en: 'Solves Ux = b, from the bottom up, when U is upper triangular and banded: above the main diagonal, only the first q diagonals can hold nonzero entries. Equation i contains at most the unknowns x_i, x_(i+1), ..., x_(i+q), so the terms u_ij x_j are subtracted only up to j = min(i + q, n). This is how U is after algorithm Gb, which keeps the width q.',

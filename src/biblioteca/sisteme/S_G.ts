@@ -22,7 +22,7 @@ const fisa: Fisa = {
   problema: 'sistem',
   titlu: { ro: 'S_G, rezolvarea lui Ax = b cu G, fără pivotare', en: 'S_G, solving Ax = b with G, without pivoting' },
   nume: { ro: 'S_G', en: 'S_G' },
-  rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană fără pivotare', en: 'x from Ax = b, by Gaussian elimination without pivoting' },
+  rezumat: { ro: 'x din Ax = b, fără pivotare', en: 'x from Ax = b, without pivoting' },
   descriere: {
     ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu algoritmul G, fără interschimbări de linii, aplică aceiași multiplicatori pe b, din care iese d, apoi rezolvă Ux = d prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar d peste b.',
     en: 'Solves Ax = b in three steps: it triangularizes A with algorithm G, without row swaps, applies the same multipliers to b, which gives d, then solves Ux = d by back substitution. The multipliers and U overwrite A, and d overwrites b.',

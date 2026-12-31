@@ -16,7 +16,7 @@ const fisa: Fisa = {
   problema: 'sistemTriunghiular',
   titlu: { ro: 'UTRIS, substituție înapoi', en: 'UTRIS, back substitution' },
   nume: { ro: 'UTRIS', en: 'UTRIS' },
-  rezumat: { ro: 'soluția lui Ux = b, cu U superior triunghiulară', en: 'the solution of Ux = b, with U upper triangular' },
+  rezumat: { ro: 'x din Ux = b, de jos în sus', en: 'x from Ux = b, bottom to top' },
   descriere: {
     ro: 'Rezolvă Ux = b când U este superior triunghiulară, de jos în sus: ultima ecuație dă x_n, apoi fiecare ecuație de deasupra aduce o singură necunoscută nouă. Este ultimul pas când un sistem este adus întâi la forma superior triunghiulară, prin eliminare gaussiană sau prin triangularizare ortogonală.',
     en: 'Solves Ux = b when U is upper triangular, from the bottom up: the last equation gives x_n, then each equation above it brings one new unknown. It is the last step when a system is first brought to upper triangular form, by Gaussian elimination or by orthogonal triangularization.',

@@ -21,7 +21,7 @@ const fisa: Fisa = {
   problema: 'triangularizare',
   titlu: { ro: 'G, eliminare gaussiană', en: 'G, Gaussian elimination' },
   nume: { ro: 'G', en: 'G' },
-  rezumat: { ro: 'A = LU, fără pivotare: la pasul k pivotul este a_kk', en: 'A = LU, without pivoting: at step k the pivot is a_kk' },
+  rezumat: { ro: 'A = LU, fără pivotare', en: 'A = LU, without pivoting' },
   descriere: {
     ro: 'Aduce A la forma superior triunghiulară. La pasul k, din fiecare linie i de sub linia k se scade linia k înmulțită cu multiplicatorul μ_ik = a_ik / a_kk, ales ca elementul de sub pivotul a_kk să devină zero. Rezultatul U rămâne în triunghiul superior al lui A, iar multiplicatorii se păstrează sub diagonală, în locul zerourilor; cu ei, A = LU, unde L are 1 pe diagonală și multiplicatorii sub ea. În calcul exact, dacă A este nesingulară, și U este nesingulară; dacă A este singulară, u_nn iese 0.',
     en: 'Brings A to upper triangular form. At step k, row k times the multiplier μ_ik = a_ik / a_kk is subtracted from every row i below it, the multiplier being chosen so that the entry under the pivot a_kk becomes zero. The result U stays in the upper triangle of A, and the multipliers are kept below the diagonal, in place of the zeros; with them, A = LU, where L has ones on the diagonal and the multipliers below it. In exact arithmetic, if A is nonsingular, U is nonsingular too; if A is singular, u_nn comes out 0.',
