@@ -78,6 +78,13 @@ describe('formulele cu fracții', () => {
     }
   })
 
+  it('și pe blocuri: coloana de multiplicatori a lui G, dintr-o dată', () => {
+    const A = [[3, 1, 2], [1, 4, 1], [2, 1, 5]]
+    expect(formula('pentru k = 1 : 1\n    A(k+1:n, k) ← A(k+1:n, k) / a_kk', { A })).toMatch(/ = \\begin\{bmatrix\} 1 \\\\ 2 \\end\{bmatrix\} \/ 3 = \\begin\{bmatrix\} \\tfrac\{1\}\{3\} \\\\\[0\.4em\] \\tfrac\{2\}\{3\} \\end\{bmatrix\}$/)
+    // blocul citit este și el în fracții
+    expect(formula('y ← 3 A(2:3, 1)', { A: [[1], [1 / 3], [2 / 3]] })).toContain('= 3 \\cdot \\begin{bmatrix} \\tfrac{1}{3} \\\\[0.4em] \\tfrac{2}{3} \\end{bmatrix} = \\begin{bmatrix} 1 \\\\ 2 \\end{bmatrix}')
+  })
+
   it('interschimbarea, argmax, sumele, vectorii și numerele din pseudocod', () => {
     const x = [1 / 3, 0.5]
     expect(formula('x_1 ↔ x_2', { x })).toBe('x_{1} \\leftrightarrow x_{2}: \\; \\tfrac{1}{3} \\leftrightarrow \\tfrac{1}{2}')
