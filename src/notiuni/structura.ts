@@ -255,7 +255,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - II' },
         { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - varianta simpla' },
       ],
-      cere: ['produs_exterior', 'identitate', 'determinant', 'actualizare_rang1', 'produs_scalar', 'nesingulara'],
+      cere: ['produs_exterior', 'identitate', 'determinant', 'produs_scalar', 'nesingulara'],
     },
     {
       id: 'bidiagonala',
