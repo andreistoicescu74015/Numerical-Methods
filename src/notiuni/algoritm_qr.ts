@@ -118,8 +118,8 @@ const grup: GrupNotiuni = {
       grup: 'algoritm_qr',
       titlu: { ro: 'De ce converge șirul QR', en: 'Why the QR sequence converges' },
       text: {
-        ro: 'Convergența șirului QR se explică prin două procese ascunse în el. Primul: ultima coloană a transformării cumulate Q̃_k = Q_1 ··· Q_(k−1) face, de la un pas la altul, o iterație a metodei puterii inverse pentru matricea Hᵀ, cu deplasarea μ_k. Dacă deplasarea este câtul Rayleigh al acestei coloane, convergența către o valoare proprie simplă este, în apropierea limitei, pătratică; iar acest cât este chiar elementul din colțul dreapta jos al matricei curente, μ_k = h_nn⁽ᵏ⁾. Când ultima coloană devine vector propriu al lui Hᵀ, ultima linie a matricei curente devine (0, ..., 0, λ): elementul h_(n,n−1) tinde la 0 și o valoare proprie apare în colț. Al doilea: prima coloană a lui Q̃_k face metoda puterii cu deplasare pentru H. Dacă matricele H − μ_kI au o valoare proprie dominantă, coloana tinde către vectorul ei propriu și elementul h_21 tinde la 0, dar mai lent; dacă modulul cel mai mare aparține unei perechi complex conjugate, h_21 nu tinde la 0. Cele două deflații au loc în același timp, iar celelalte elemente de sub diagonală au și ele, de regulă, tendința de a se anula. Dacă toate valorile proprii sunt reale, în practică ajung în medie aproximativ trei iterații pentru fiecare.',
-        en: 'The convergence of the QR sequence is explained by two processes hidden in it. The first: the last column of the accumulated transformation Q̃_k = Q_1 ··· Q_(k−1) performs, from one step to the next, an iteration of the inverse power method for the matrix Hᵀ, with the shift μ_k. If the shift is the Rayleigh quotient of this column, the convergence to a simple eigenvalue is quadratic close to the limit; and this quotient is precisely the entry in the lower right corner of the current matrix, μ_k = h_nn⁽ᵏ⁾. When the last column becomes an eigenvector of Hᵀ, the last row of the current matrix becomes (0, ..., 0, λ): the entry h_(n,n−1) tends to 0 and an eigenvalue appears in the corner. The second: the first column of Q̃_k performs the power method with shift for H. If the matrices H − μ_kI have a dominant eigenvalue, the column tends to its eigenvector and the entry h_21 tends to 0, but more slowly; if the largest absolute value belongs to a complex conjugate pair, h_21 does not tend to 0. The two deflations take place at the same time, and the other entries below the diagonal, as a rule, also tend to vanish. If all the eigenvalues are real, in practice about three iterations are enough on average for each.',
+        ro: 'Convergența șirului QR se explică prin două procese ascunse în el. Primul: ultima coloană a transformării cumulate Q̃_k = Q_1 ··· Q_(k−1) face, de la un pas la altul, o iterație a metodei puterii inverse pentru matricea Hᵀ, cu deplasarea μ_k. Dacă deplasarea este câtul Rayleigh al acestei coloane, convergența către o valoare proprie simplă este, în apropierea limitei, pătratică; iar acest cât este chiar elementul din colțul dreapta jos al matricei curente, μ_k = h_nn⁽ᵏ⁾. Când ultima coloană devine vector propriu al lui Hᵀ, ultima linie a matricei curente devine (0, ..., 0, λ): elementul h_(n,n−1) tinde la 0 și o valoare proprie apare în colț. Al doilea: prima coloană a lui Q̃_k face metoda puterii cu deplasare pentru H. Dacă matricele H − μ_kI au o valoare proprie dominantă, coloana tinde către vectorul ei propriu și elementul h_21 tinde la 0, dar mai lent; dacă modulul cel mai mare aparține unei perechi complex conjugate, h_21 nu tinde la 0. Cele două deflații au loc în același timp, iar celelalte elemente de sub diagonală au și ele, de regulă, tendința de a se anula. Dacă toate valorile proprii sunt reale, în practică ajung în medie între două și patru iterații pentru fiecare, după toleranță.',
+        en: 'The convergence of the QR sequence is explained by two processes hidden in it. The first: the last column of the accumulated transformation Q̃_k = Q_1 ··· Q_(k−1) performs, from one step to the next, an iteration of the inverse power method for the matrix Hᵀ, with the shift μ_k. If the shift is the Rayleigh quotient of this column, the convergence to a simple eigenvalue is quadratic close to the limit; and this quotient is precisely the entry in the lower right corner of the current matrix, μ_k = h_nn⁽ᵏ⁾. When the last column becomes an eigenvector of Hᵀ, the last row of the current matrix becomes (0, ..., 0, λ): the entry h_(n,n−1) tends to 0 and an eigenvalue appears in the corner. The second: the first column of Q̃_k performs the power method with shift for H. If the matrices H − μ_kI have a dominant eigenvalue, the column tends to its eigenvector and the entry h_21 tends to 0, but more slowly; if the largest absolute value belongs to a complex conjugate pair, h_21 does not tend to 0. The two deflations take place at the same time, and the other entries below the diagonal, as a rule, also tend to vanish. If all the eigenvalues are real, in practice two to four iterations are enough on average for each, depending on the tolerance.',
       },
       formula: '\\tilde{q}_n^{(k+1)} = r_{nn}^{(k)} \\bigl( H^T - \\mu_k I_n \\bigr)^{-1} \\tilde{q}_n^{(k)} \\;\\; (\\mu_k \\notin \\lambda(H)), \\qquad \\mu_k = \\bigl( \\tilde{q}_n^{(k)} \\bigr)^T H\\, \\tilde{q}_n^{(k)} = h_{nn}^{(k)}',
       exemplu: {
@@ -206,6 +206,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru T = [1 1 0; 1 2 1; 0 1 1] și μ = t_33 = 1: T − I = [0 1 0; 1 1 1; 0 1 0]. Prima rotație aduce linia 2 în locul liniei 1, a doua anulează elementul (3, 2); cu r > 0 la fiecare rotație rezultă R = [1 1 1; 0 √2 0; 0 0 0]. După înmulțirile la dreapta și adunarea lui μ: T ← [2 √2 0; √2 1 0; 0 0 1]. Elementul (3, 2) este exact 0, pentru că deplasarea 1 era chiar o valoare proprie; celelalte două, 3 și 0, sunt ale blocului [2 √2; √2 1].',
         en: 'For T = [1 1 0; 1 2 1; 0 1 1] and μ = t_33 = 1: T − I = [0 1 0; 1 1 1; 0 1 0]. The first rotation brings row 2 in place of row 1, the second annihilates the entry (3, 2); with r > 0 in every rotation the result is R = [1 1 1; 0 √2 0; 0 0 0]. After the multiplications on the right and the addition of μ: T ← [2 √2 0; √2 1 0; 0 0 1]. The entry (3, 2) is exactly 0, because the shift 1 was itself an eigenvalue; the other two, 3 and 0, belong to the block [2 √2; √2 1].',
       },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'Problema 3.23' },
+          scrie: {
+            ro: '"Qᵀ = P_12P_23 ... P_(n−1,n)".',
+            en: '"Qᵀ = P_12P_23 ... P_(n−1,n)".',
+          },
+          corect: {
+            ro: 'Prima rotație aplicată stă la dreapta: Qᵀ = P_(n−1,n) ... P_23P_12. Cu ordinea tipărită rotația P_(n−1,n) ar lucra prima, iar QᵀA nu ar ieși superior triunghiulară.',
+            en: 'The first rotation applied stands on the right: Qᵀ = P_(n−1,n) ... P_23P_12. With the printed order the rotation P_(n−1,n) would work first, and QᵀA would not come out upper triangular.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
         { doc: 'slide', curs: 'V', titlu: 'Un pas simplu QR cu deplasare explicita' },
@@ -266,19 +279,33 @@ const grup: GrupNotiuni = {
       grup: 'algoritm_qr',
       titlu: { ro: 'Matrice Hessenberg ireductibilă', en: 'Irreducible Hessenberg matrix' },
       text: {
-        ro: 'O matrice superior Hessenberg este ireductibilă dacă toate elementele subdiagonalei sunt nenule: h_(j+1,j) ≠ 0 pentru j = 1 : n − 1. Dacă un element subdiagonal este 0, matricea este superior triunghiulară pe blocuri, iar spectrul ei este reuniunea spectrelor celor două blocuri diagonale: problema se desparte în două probleme mai mici, fiecare cu o matrice Hessenberg. De aceea pașii QR cu deplasare implicită se aplică doar unui bloc ireductibil, iar algoritmul caută la fiecare iterație zerourile de pe subdiagonală. La fel, o matrice tridiagonală simetrică este ireductibilă dacă toate elementele de lângă diagonală sunt nenule.',
-        en: 'An upper Hessenberg matrix is irreducible when all the entries of its subdiagonal are nonzero: h_(j+1,j) ≠ 0 for j = 1 : n − 1. If a subdiagonal entry is 0, the matrix is block upper triangular, and its spectrum is the union of the spectra of the two diagonal blocks: the problem splits into two smaller problems, each with a Hessenberg matrix. This is why the QR steps with implicit shift are applied only to an irreducible block, and the algorithm looks for the zeros of the subdiagonal at every iteration. Likewise, a symmetric tridiagonal matrix is irreducible when all the entries next to the diagonal are nonzero.',
+        ro: 'O matrice superior Hessenberg este ireductibilă dacă toate elementele subdiagonalei sunt nenule: h_(j+1,j) ≠ 0 pentru j = 1 : n − 1. Dacă un element subdiagonal este 0, matricea este superior triunghiulară pe blocuri, iar spectrul ei este reuniunea spectrelor celor două blocuri diagonale: problema se desparte în două probleme mai mici, fiecare cu o matrice Hessenberg. De aceea pașii QR cu deplasare implicită se aplică doar unui bloc ireductibil, iar algoritmul caută la fiecare iterație zerourile de pe subdiagonală. La fel, o matrice tridiagonală simetrică este ireductibilă dacă toate elementele de lângă diagonală sunt nenule; valorile ei proprii sunt atunci toate diferite.',
+        en: 'An upper Hessenberg matrix is irreducible when all the entries of its subdiagonal are nonzero: h_(j+1,j) ≠ 0 for j = 1 : n − 1. If a subdiagonal entry is 0, the matrix is block upper triangular, and its spectrum is the union of the spectra of the two diagonal blocks: the problem splits into two smaller problems, each with a Hessenberg matrix. This is why the QR steps with implicit shift are applied only to an irreducible block, and the algorithm looks for the zeros of the subdiagonal at every iteration. Likewise, a symmetric tridiagonal matrix is irreducible when all the entries next to the diagonal are nonzero; its eigenvalues are then all different.',
       },
       formula: 'h_{j+1,j} \\neq 0, \\quad j = 1 : n - 1',
       exemplu: {
         ro: 'H = [1 2 3; 4 5 6; 0 0 7] are h_32 = 0, deci este reductibilă: valorile ei proprii sunt cele ale blocului [1 2; 4 5], adică 3 + 2√3 și 3 − 2√3, și 7. Matricea [1 2 3; 4 5 6; 0 8 7] este ireductibilă.',
         en: 'H = [1 2 3; 4 5 6; 0 0 7] has h_32 = 0, so it is reducible: its eigenvalues are those of the block [1 2; 4 5], that is 3 + 2√3 and 3 − 2√3, and 7. The matrix [1 2 3; 4 5 6; 0 8 7] is irreducible.',
       },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'Problema 4.63' },
+          scrie: {
+            ro: '"x(2 : n) = S_12⁻¹S_11x(1)".',
+            en: '"x(2 : n) = S_12⁻¹S_11x(1)".',
+          },
+          corect: {
+            ro: 'Lipsește un minus: din S_11x(1) + S_12x(2 : n) = 0 rezultă x(2 : n) = −S_12⁻¹S_11x(1). Pentru T = [2 1; 1 2] și λ = 3, S_11 = −1 și S_12 = 1, iar vectorul propriu este (1, 1); forma tipărită dă (1, −1). Concluzia răspunsului rămâne adevărată.',
+            en: 'A minus sign is missing: S_11x(1) + S_12x(2 : n) = 0 gives x(2 : n) = −S_12⁻¹S_11x(1). For T = [2 1; 1 2] and λ = 3, S_11 = −1 and S_12 = 1, and the eigenvector is (1, 1); the printed form gives (1, −1). The conclusion of the answer stays true.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Ideea algoritmului QR cu deplasare implicita' },
         { doc: 'slide', curs: 'V', titlu: 'Algoritm QR pentru matrici reale' },
         { doc: 'slide', curs: 'V', titlu: 'Un pas QR simetric cu deplasare implicita' },
         { doc: 'carte', loc: 'Definiția 4.6' },
+        { doc: 'carte', loc: 'Problema 4.63', pentru: { ro: 'Valorile proprii diferite', en: 'The different eigenvalues' } },
       ],
       cere: ['hessenberg', 'spectru', 'bloc'],
     },
