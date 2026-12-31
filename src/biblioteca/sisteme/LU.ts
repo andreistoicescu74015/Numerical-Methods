@@ -11,7 +11,7 @@ import { eliminare } from './_comun'
 const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Factorizari LU compacte' }
 const TEOREMA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana - exemplu' }
-const PIVOT_MIC: Sursa = { doc: 'carte', loc: 'secțiunea 2.4.2' }
+const COMPACTE: Sursa = { doc: 'carte', loc: 'secțiunea 2.4.2' }
 
 const fisa: Fisa = {
   id: 'LU',
@@ -44,7 +44,7 @@ const fisa: Fisa = {
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },
     { ...TEOREMA, ce: 'teorie', pentru: { ro: 'Existența și unicitatea', en: 'Existence and uniqueness' } },
-    { ...PIVOT_MIC, ce: 'teorie', pentru: { ro: 'Un element l_kk mic', en: 'A small entry l_kk' } },
+    { ...COMPACTE, ce: 'teorie', pentru: { ro: 'Un element l_kk mic', en: 'A small entry l_kk' } },
     { ...ALGORITM, ce: 'cost' },
   ],
   fataDeSursa: [
@@ -61,6 +61,13 @@ const fisa: Fisa = {
         en: 'The course also writes the Crout factorization with the help of the Doolittle one, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, with no condition. The formula needs D invertible, that is A nonsingular; the algorithm here does not use D and also works when only A[1], ..., A[n−1] are nonsingular.',
       },
       greseala: ALGORITM,
+    },
+    {
+      text: {
+        ro: 'Cartea cursului face aceeași trecere, tot fără condiția ca A să fie nesingulară, și scrie D = diag(u_11, u_12, ..., u_nn); al doilea element este u_22.',
+        en: 'The course book makes the same passage, also without the condition that A is nonsingular, and writes D = diag(u_11, u_12, ..., u_nn); the second entry is u_22.',
+      },
+      greseala: COMPACTE,
     },
   ],
 
