@@ -38,6 +38,21 @@ describe('panoul noțiunilor', () => {
     expect(notiune('culori').querySelector('.sursa')).toBeNull()
   })
 
+  it('tabelul stă între text și exemplu, cu capul și prima coloană ca titluri, în limba interfeței', async () => {
+    const { tabel } = notiuneaCuId('rezolvitori')!
+    for (const limba of ['ro', 'en'] as const) {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      document.body.innerHTML = ''
+      const corp = (await monteaza())('rezolvitori')
+      const table = corp.querySelector('table')!
+      expect([...table.querySelectorAll('thead th[scope="col"]')].map((c) => c.textContent)).toEqual(tabel!.cap.map((c) => c[limba]))
+      expect([...table.querySelectorAll('tbody tr')].map((r) => [...r.children].map((c) => c.textContent))).toEqual(tabel!.randuri.map((r) => r.map((c) => c[limba])))
+      expect([...table.querySelectorAll('tbody tr')].every((r) => r.children[0].matches('th[scope="row"]') && r.querySelectorAll('td').length === tabel!.cap.length - 1)).toBe(true)
+      expect([table.parentElement!.previousElementSibling?.tagName, table.parentElement!.nextElementSibling?.className]).toEqual(['P', 'exemplu'])
+    }
+    expect((await arata(<CorpNotiune notiune={notiuneaCuId('vector')!} />)).querySelector('table')).toBeNull()
+  })
+
   it('demonstrația stă pliată sub text, pas cu pas', async () => {
     const notiune = await monteaza()
     const dem = notiune('cholesky').querySelector<HTMLDetailsElement>('details.demonstratie')!

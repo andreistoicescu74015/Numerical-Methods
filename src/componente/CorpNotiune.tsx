@@ -2,19 +2,45 @@ import type { Notiune } from '../notiuni'
 import { numeSursa, randSursa } from '../notiuni/_sursa'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
+import './CorpNotiune.css'
 
 const SURSA = { ro: 'Sursa', en: 'Source' }
 const DEMONSTRATIA = { ro: 'Demonstrația', en: 'The proof' }
 const GRESELI = { ro: 'Greșeli ale surselor', en: 'Mistakes of the sources' }
 const CORECT = { ro: 'Corect', en: 'Correct' }
 
-// Tot ce spune o notiune, fara titlu: textul, formula, exemplul, demonstratia, sursa si greselile surselor. Titlul il
+// Tot ce spune o notiune, fara titlu: textul, tabelul, formula, exemplul, demonstratia, sursa si greselile surselor. Titlul il
 // pune cine o arata, pentru ca nivelul lui tine de locul in care sta.
 export function CorpNotiune({ notiune: n }: { notiune: Notiune }) {
   const { limba } = usePreferinte()
   return (
     <>
       <p>{n.text[limba]}</p>
+      {n.tabel && (
+        <div className="tabel-notiune">
+          <table>
+            <thead>
+              <tr>
+                {n.tabel.cap.map((c, k) => (
+                  <th key={k} scope="col">
+                    {c[limba]}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {n.tabel.randuri.map(([despre, ...celule], i) => (
+                <tr key={i}>
+                  <th scope="row">{despre[limba]}</th>
+                  {celule.map((c, k) => (
+                    <td key={k}>{c[limba]}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       {n.formula && <Formula tex={n.formula} />}
       {n.exemplu && <p className="exemplu">{n.exemplu[limba]}</p>}
       {n.demonstratie && (

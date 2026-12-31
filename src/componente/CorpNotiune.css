@@ -1,0 +1,31 @@
+/* Tabelul unei noțiuni: cuvinte, nu numere. Ocupă lățimea locului în care stă, iar textul unei celule trece pe rândul
+   următor; dacă nici așa nu încape, se derulează în locul lui. */
+.tabel-notiune {
+  margin: 0.4rem 0;
+  overflow-x: auto;
+}
+
+.tabel-notiune table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.tabel-notiune th,
+.tabel-notiune td {
+  padding: 0.2rem 0.45rem 0.2rem 0;
+  border-bottom: 1px solid var(--contur);
+  text-align: left;
+  vertical-align: top;
+  font-weight: 400;
+}
+
+.tabel-notiune tr > :last-child {
+  padding-right: 0;
+}
+
+.tabel-notiune thead th {
+  font-weight: 600;
+  color: var(--titlu);
+}

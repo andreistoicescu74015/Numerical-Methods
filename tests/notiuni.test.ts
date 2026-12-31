@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA } from '../src/biblioteca'
 import { bucatiFormula } from '../src/componente/Formula'
 import { FARA_LOC, type Greseala } from '../src/greseli'
-import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
+import { GRUPURI, NOTIUNI, notiune, type Notiune } from '../src/notiuni'
 import { EXEMPLUL, randSursa } from '../src/notiuni/_sursa'
 import { textSursa, type LocNotiune } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
@@ -20,6 +20,9 @@ const ramasInRomana = (s: LocNotiune) => (textSursa(s).en.match(/[ăâîșț]\p{
 
 // greselile de la notiuni si cele fara loc, cu id-ul notiunii; forma lor o verifica tests/greseli.test.ts
 const GRESELI: [string, Greseala][] = [...NOTIUNI.flatMap((n) => (n.greseli ?? []).map((g): [string, Greseala] => [n.id, g])), ...FARA_LOC.map((g): [string, Greseala] => ['fără loc', g])]
+
+// textele din tabelul unei notiuni, cu tot cu capul lui
+const celule = (n: Notiune) => (n.tabel ? [...n.tabel.cap, ...n.tabel.randuri.flat()] : [])
 
 describe('noțiunile', () => {
   it('fiecare fișier din src/notiuni este un grup, iar noțiunile stau grup după grup, în ordinea grupurilor', () => {
@@ -110,7 +113,7 @@ describe('noțiunile', () => {
 
   it('textele spun faptele ca atare, în ambele limbi: nicio sursă numită în afara rândului "Sursa"', () => {
     for (const n of NOTIUNI)
-      for (const t of [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), ...(n.demonstratie ?? []).map((p) => p.text)]) {
+      for (const t of [n.titlu, n.text, ...celule(n), ...(n.exemplu ? [n.exemplu] : []), ...(n.demonstratie ?? []).map((p) => p.text)]) {
         for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l), n.id).toEqual([])
         expect([t.ro.trim() !== '', t.en.trim() !== ''], n.id).toEqual([true, true])
         expect(`${t.ro} ${t.en}`, n.id).not.toMatch(TIPARE.stil)
@@ -118,6 +121,20 @@ describe('noțiunile', () => {
         // un exemplu porneste de la datele lui, nu de la locul din care este
         expect(`${t.ro} ${t.en}`, n.id).not.toMatch(/[Ee]xemplul din curs|course example/)
       }
+  })
+
+  it('un tabel are pe fiecare rând câte o celulă pentru fiecare coloană, iar prima spune despre ce este rândul', () => {
+    const cu = NOTIUNI.filter((n) => n.tabel)
+    expect(cu.length).toBeGreaterThan(0)
+    for (const { id, tabel } of cu) {
+      expect(tabel!.cap.length, id).toBeGreaterThan(1)
+      expect(tabel!.randuri.length, id).toBeGreaterThan(1)
+      expect(tabel!.randuri.map((r) => r.length), id).toEqual(tabel!.randuri.map(() => tabel!.cap.length))
+      for (const l of ['ro', 'en'] as const) {
+        expect(new Set(tabel!.cap.map((c) => c[l])).size, `${id}: două coloane cu același nume`).toBe(tabel!.cap.length)
+        expect(new Set(tabel!.randuri.map((r) => r[0][l])).size, `${id}: două rânduri despre același lucru`).toBe(tabel!.randuri.length)
+      }
+    }
   })
 
   it('o demonstrație spune întâi ce demonstrează, apoi are cel puțin doi pași, dintre care unul cu o formulă', () => {

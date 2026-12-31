@@ -10,7 +10,10 @@ export interface Notiune {
   grup: string
   titlu: Text
   text: Text
-  // formula KaTeX, afisata sub text
+  // Un tabel, aratat sub text: capul si randurile, cu tot atatea celule. Celulele sunt cuvinte, in cele doua limbi, asa
+  // incat tabelul se citeste fara legenda; prima celula a unui rand spune despre ce este randul.
+  tabel?: { cap: Text[]; randuri: Text[][] }
+  // formula KaTeX, afisata sub text si sub tabel
   formula?: string
   exemplu?: Text
   // Demonstratia intreaga, pe pasi, aratata pliata: primul pas spune ce se demonstreaza si cu ce ipoteze. Un
