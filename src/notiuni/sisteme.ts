@@ -152,8 +152,8 @@ const grup: GrupNotiuni = {
       grup: 'sisteme',
       titlu: { ro: 'Matrice de permutare elementară (PE)', en: 'Elementary permutation matrix (PE)' },
       text: {
-        ro: 'Matricea de permutare elementară P_ij este matricea unitate cu liniile i și j schimbate între ele. Înmulțită la stânga, P_ij A schimbă între ele liniile i și j ale lui A; înmulțită la dreapta, A P_ij schimbă coloanele i și j. Este simetrică și ortogonală, deci este propria ei inversă, iar determinantul ei este −1. Nici ea nu se formează: se memorează doar indicii, iar aplicarea ei este o interschimbare. Produsul P = P_(n−1) ··· P_1 al permutărilor făcute de GPP strânge toate interschimbările de linii într-o singură matrice, cea din PA = LU.',
-        en: 'The elementary permutation matrix P_ij is the identity matrix with rows i and j swapped. Multiplied on the left, P_ij A swaps rows i and j of A; multiplied on the right, A P_ij swaps columns i and j. It is symmetric and orthogonal, so it is its own inverse, and its determinant is −1. It is not formed either: only the indices are stored, and applying it is a swap. The product P = P_(n−1) ··· P_1 of the permutations made by GPP gathers all the row swaps in a single matrix, the one in PA = LU.',
+        ro: 'Matricea de permutare elementară P_ij este matricea unitate cu liniile i și j schimbate între ele. Înmulțită la stânga, P_ij A schimbă între ele liniile i și j ale lui A; înmulțită la dreapta, A P_ij schimbă coloanele i și j. Este simetrică și ortogonală, deci este propria ei inversă, iar determinantul ei este −1. Nici ea nu se formează: se memorează doar indicii, iar aplicarea ei este o interschimbare. În general, o matrice de permutare este matricea unitate cu liniile așezate într-o ordine oarecare: are un singur 1 pe fiecare linie și pe fiecare coloană și 0 în rest, este un produs de matrice P_ij și este ortogonală, dar nu neapărat simetrică. Produsul P = P_(n−1) ··· P_1 al permutărilor făcute de GPP strânge toate interschimbările de linii într-o singură matrice, cea din PA = LU.',
+        en: 'The elementary permutation matrix P_ij is the identity matrix with rows i and j swapped. Multiplied on the left, P_ij A swaps rows i and j of A; multiplied on the right, A P_ij swaps columns i and j. It is symmetric and orthogonal, so it is its own inverse, and its determinant is −1. It is not formed either: only the indices are stored, and applying it is a swap. In general, a permutation matrix is the identity matrix with its rows placed in any order: it has a single 1 in every row and in every column and 0 elsewhere, it is a product of matrices P_ij and it is orthogonal, but not necessarily symmetric. The product P = P_(n−1) ··· P_1 of the permutations made by GPP gathers all the row swaps in a single matrix, the one in PA = LU.',
       },
       formula: 'P_{ij}^T = P_{ij}, \\qquad P_{ij}^{-1} = P_{ij}, \\qquad \\det P_{ij} = -1',
       exemplu: {
@@ -165,6 +165,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Matrice de permutare - Proprietati' },
         { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
         { doc: 'slide', curs: 'III', titlu: 'Matrice de permutare - exemplu', pentru: EXEMPLUL },
+        { doc: 'carte', loc: 'secțiunea 2.1', pentru: { ro: 'Matricea de permutare în general', en: 'The general permutation matrix' } },
       ],
       cere: ['identitate', 'ortogonala', 'transpusa', 'pivot'],
     },
