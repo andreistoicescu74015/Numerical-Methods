@@ -27,7 +27,7 @@ function valoare(d: DefNatura, n: number, rnd: () => number, fel: 'oricare' | 'g
 describe('implicațiile dintre naturi', () => {
   it.each(NATURI.map((d) => [d.id, d] as const))('%s: valorile care au doar definiția ei au și toate naturile implicate', (id, d) => {
     const tinta = [...implicate(id).keys()].filter(verificabila)
-    for (const i of d.implica ?? []) expect([natura(i.id)?.tip, verificabila(i.id), i.id !== id], `${id} → ${i.id}`).toEqual([d.tip, true, true])
+    for (const i of d.implica ?? []) expect([natura(i.id)?.tip, verificabila(i.id), i.id !== id], `${id} implică ${i.id}`).toEqual([d.tip, true, true])
     const rnd = generator(7)
     for (let k = 0; k < NR; k++) {
       const { v, l } = valoare(d, 1 + (k % 6), rnd)
