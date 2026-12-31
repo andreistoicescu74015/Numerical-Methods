@@ -27,6 +27,17 @@ const grup: GrupNotiuni = {
           },
         },
         {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
+          scrie: {
+            ro: 'În demonstrație, din A = LU, cu D = diag(u_11, ..., u_nn) și U′ = D⁻¹U, rezultă A = LDU′. La fel scrie cartea cursului.',
+            en: 'In the proof, from A = LU, with D = diag(u_11, ..., u_nn) and U′ = D⁻¹U, it follows that A = LDU′. The course book writes the same.',
+          },
+          corect: {
+            ro: 'D are inversă doar dacă A este nesingulară, iar teorema admite și A singulară. Atunci u_nn = 0, iar ultima linie a lui U′ se ia (0, ..., 0, 1): [1 1; 1 1] = [1 0; 1 1] · diag(1, 0) · [1 1; 0 1].',
+            en: 'D has an inverse only if A is nonsingular, while the theorem also admits a singular A. Then u_nn = 0, and the last row of U′ is taken as (0, ..., 0, 1): [1 1; 1 1] = [1 0; 1 1] · diag(1, 0) · [1 1; 0 1].',
+          },
+        },
+        {
           loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
           scrie: {
             ro: 'L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
