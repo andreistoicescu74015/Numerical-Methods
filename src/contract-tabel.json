@@ -1,6 +1,6 @@
 {
   "optiuni": {"samanta":7,"ordin":4,"rulate":{"direct":400,"iterativ":100}},
-  "suma": "ae5a711c",
+  "suma": "c33f572f",
   "celule": {
     "matvec": {
       "oarecare": {"rulate":400,"laCapat":400,"trec":400,"flopi":32},
@@ -522,7 +522,7 @@
       "hessenberg": {"rulate":100,"laCapat":72,"trec":72,"prima":{"valori":{"A":[[-5,-5,5,2],[0,-1,0,-3],[0,1,3,-3],[0,0,-4,3]],"y":[0,-3,-1,-2],"tol":1e-15,"maxiter":50},"final":"stop","linie":4}},
       "hessenbergInf": {"rulate":100,"laCapat":75,"trec":75,"prima":{"valori":{"A":[[-2,-4,0,0],[-4,5,-2,0],[-3,1,-2,-5],[2,5,1,4]],"y":[2,5,-4,0],"tol":1e-15,"maxiter":50},"final":"stop","linie":4}},
       "dominanta": {"rulate":100,"laCapat":76,"trec":76,"prima":{"valori":{"A":[[11,1,-2,-5],[2,9,1,4],[2,5,8,0],[2,4,5,12]],"y":[2,1,3,5],"tol":1e-15,"maxiter":50},"final":"stop","linie":4}},
-      "ortogonala": {"rulate":100,"laCapat":31,"trec":31,"prima":{"valori":{"A":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"y":[-5,5,2,0],"tol":1e-15,"maxiter":50},"final":"stop","linie":14}},
+      "ortogonala": {"rulate":100,"laCapat":31,"trec":31,"prima":{"valori":{"A":[[1,0,0,0],[0,1,0,0],[0,0,1,0],[0,0,0,1]],"y":[-5,5,2,0],"tol":1e-15,"maxiter":50},"final":"stop","linie":14},"laLimita":24},
       "permutare": {"rulate":100,"laCapat":44,"trec":44,"prima":{"valori":{"A":[[0,0,1,0],[0,1,0,0],[0,0,0,1],[1,0,0,0]],"y":[2,0,-1,0],"tol":1e-15,"maxiter":50},"final":"stop","linie":4}},
       "unitatePlusRang1": {"rulate":100,"laCapat":62,"trec":62,"prima":{"valori":{"A":[[-5,0,-6,15],[0,1,0,0],[6,0,7,-15],[2,0,2,-4]],"y":[-3,4,-3,-4],"tol":1e-15,"maxiter":50},"final":"stop","linie":14}},
       "nesingulara": {"rulate":100,"laCapat":79,"trec":79,"prima":{"valori":{"A":[[2,5,1,4],[2,5,-4,0],[2,4,5,4],[1,5,5,1]],"y":[4,-5,0,-2],"tol":1e-15,"maxiter":50},"final":"stop","linie":4}},
