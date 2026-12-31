@@ -36,7 +36,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: asemenea cu o matrice diagonală care are o valoare proprie dominantă', en: 'random: similar to a diagonal matrix that has a dominant eigenvalue' },
-  enunt: { ro: 'cu o valoare proprie dominantă', en: 'with a dominant eigenvalue' },
+  meniu: { ordine: 145, titlu: { ro: 'cu o valoare proprie dominantă', en: 'with a dominant eigenvalue' } },
   notiune: 'valoare_dominanta',
   abateri: {
     naturaValoareDominanta: {

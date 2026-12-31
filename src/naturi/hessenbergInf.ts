@@ -8,7 +8,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: inferior Hessenberg', en: 'random: lower Hessenberg' },
-  enunt: { ro: 'inferior Hessenberg', en: 'lower Hessenberg' },
+  meniu: { ordine: 105, titlu: { ro: 'inferior Hessenberg', en: 'lower Hessenberg' } },
   notiune: 'hessenberg',
   implica: [{ id: 'banda' }],
   abateri: {

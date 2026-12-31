@@ -9,7 +9,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: bandă îngustă, cu elemente nenule pe marginile ei', en: 'random: a narrow band, with nonzero entries on its edges' },
-  enunt: { ro: 'bandă', en: 'banded' },
+  meniu: { ordine: 95, titlu: { ro: 'bandă', en: 'banded' } },
   notiune: 'banda',
   abateri: {
     naturaFaraBanda: {

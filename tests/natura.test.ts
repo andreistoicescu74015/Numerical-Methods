@@ -606,7 +606,7 @@ describe('naturile din src/naturi', () => {
     const rnd = generator(23)
     for (const s of STRUCTURI) {
       expect(naturaDupaId(s)!.incalca, s).toBeTypeOf('function')
-      for (const n of [1, 2, 3, 6])
+      for (const n of [1, 2, 3, 4, 6])
         for (let k = 0; k < 25; k++) {
           const v = genereaza({ tip: 'matrice', natura: s, forma: [n, n] }, rnd)
           expect(incalca(s, v), `${s} ${JSON.stringify(v)}`).toBeNull()
@@ -614,20 +614,13 @@ describe('naturile din src/naturi', () => {
     }
   })
 
-  it('naturile care nu sunt în meniu își respectă și ele definiția, la mai multe mărimi', () => {
+  it('cu lățimile date de intrare, o matrice bandă le are chiar pe acelea', () => {
     const rnd = generator(29)
-    for (const s of ['banda', 'hessenbergInf', 'semidefinita', 'triunghiularaUnitate', 'permutare', 'unitatePlusRang1', 'cuValoareDominanta'])
-      for (const n of [1, 2, 3, 4, 6])
-        for (let k = 0; k < 25; k++) {
-          const v = genereaza({ tip: 'matrice', natura: s, forma: [n, n] }, rnd)
-          expect(incalca(s, v), `${s} ${JSON.stringify(v)}`).toBeNull()
-        }
-    // cu lățimile date de intrare, banda le are chiar pe acelea
     for (const latimi of [[0, 0], [0, 2], [2, 1], [1, 3]] as [number, number][]) expect(latimiBanda(genereaza({ tip: 'matrice', natura: 'banda', forma: [6, 6], latimi }, rnd) as number[][])).toEqual(latimi)
   })
 
   it('meniul de tip își păstrează ordinea', () => {
-    expect(STRUCTURI).toEqual(['oarecare', 'simetrica', 'spd', 'diagonala', 'inferior', 'superior', 'bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'hessenberg', 'dominanta', 'ortogonala', 'nesingulara', 'lider', 'singulara'])
+    expect(STRUCTURI).toEqual(['oarecare', 'simetrica', 'spd', 'semidefinita', 'diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'banda', 'hessenberg', 'hessenbergInf', 'dominanta', 'ortogonala', 'permutare', 'unitatePlusRang1', 'nesingulara', 'lider', 'cuValoareDominanta', 'singulara'])
     const locuri = STRUCTURI.map((s) => naturaDupaId(s)!.meniu!.ordine)
     expect(new Set(locuri).size).toBe(locuri.length)
   })

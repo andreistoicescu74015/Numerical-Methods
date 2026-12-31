@@ -32,6 +32,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: A = BBᵀ cu B întreagă, n × (n - 1), deci pozitiv semidefinită și singulară', en: 'random: A = BBᵀ with an integer n × (n - 1) matrix B, hence positive semidefinite and singular' },
+  meniu: { ordine: 35, titlu: { ro: 'simetrică pozitiv semidefinită', en: 'symmetric positive semidefinite' } },
   enunt: { ro: 'simetrică și pozitiv semidefinită', en: 'symmetric and positive semidefinite' },
   notiune: 'semidefinita',
   implica: [{ id: 'simetrica' }],

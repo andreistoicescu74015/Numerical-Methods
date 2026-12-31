@@ -7,7 +7,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: inferior triunghiulară unitate', en: 'random: unit lower triangular' },
-  enunt: { ro: 'triunghiulară unitate', en: 'unit triangular' },
+  meniu: { ordine: 65, titlu: { ro: 'triunghiulară unitate', en: 'unit triangular' } },
   notiune: 'triunghiulara_unitate',
   // determinantul este produsul diagonalei, 1, și la fiecare submatrice lider principală
   implica: [

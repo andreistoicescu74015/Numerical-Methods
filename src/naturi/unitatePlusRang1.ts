@@ -8,6 +8,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: I + uvᵀ cu u și v întregi, nenuli, cu vᵀu ≠ −1, deci nesingulară', en: 'random: I + uvᵀ with nonzero integer u and v and vᵀu ≠ −1, hence nonsingular' },
+  meniu: { ordine: 127, titlu: { ro: 'unitate plus rang 1, I + uvᵀ', en: 'identity plus rank 1, I + uvᵀ' } },
   enunt: { ro: 'de forma I + uvᵀ', en: 'of the form I + uvᵀ' },
   notiune: 'unitate_plus_rang1',
   abateri: {

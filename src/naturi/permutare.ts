@@ -17,6 +17,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: liniile matricei unitate, amestecate', en: 'random: the rows of the identity matrix, shuffled' },
+  meniu: { ordine: 125, titlu: { ro: 'de permutare', en: 'permutation' } },
   enunt: { ro: 'matrice de permutare', en: 'a permutation matrix' },
   notiune: 'permutare_elementara',
   implica: [{ id: 'ortogonala' }],

@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { aleatoare, forma, valoareDinText, type Definitie } from '../src/intrari'
 import { algoritm } from '../src/biblioteca'
-import { STRUCTURI, cerePatrata, genereaza, proprietati, type Structura } from '../src/natura'
+import { STRUCTURI, are, cerePatrata, genereaza, proprietati, type Structura } from '../src/natura'
 import { generator } from './ajutor'
 
 const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p) => p.cheie)
@@ -13,18 +13,26 @@ const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p)
 const ARE: Record<Exclude<Structura, 'oarecare'>, string[]> = {
   simetrica: ['propSimetrica'],
   spd: ['propSimetrica', 'propSpd'],
+  // BBᵀ, cu B de n - 1 coloane
+  semidefinita: ['propSimetrica', 'propSingulara'],
   diagonala: ['propDiagonala', 'propNesingulara'],
   inferior: ['propNesingulara'],
   superior: ['propNesingulara'],
+  triunghiularaUnitate: ['propNesingulara', 'propLider'],
   bidiagonalaInf: ['propBidiagonalaInf', 'propNesingulara'],
   bidiagonalaSup: ['propBidiagonalaSup', 'propNesingulara'],
   // diagonala dominanta, ca eliminarea fara pivotare sa mearga
   tridiagonala: ['propTridiagonala', 'propDominanta', 'propLider'],
+  banda: [],
   hessenberg: ['propHessenbergSup', 'propDominanta', 'propLider'],
+  hessenbergInf: ['propHessenbergInf', 'propDominanta', 'propLider'],
   dominanta: ['propDominanta', 'propNesingulara', 'propLider'],
   ortogonala: ['propOrtogonala', 'propNesingulara'],
+  permutare: ['propOrtogonala', 'propNesingulara'],
+  unitatePlusRang1: ['propNesingulara'],
   nesingulara: ['propNesingulara'],
   lider: ['propLider'],
+  cuValoareDominanta: [],
   singulara: [],
 }
 
@@ -33,15 +41,18 @@ describe('tipurile de matrice din meniu', () => {
     const rnd = generator(11)
     for (const s of STRUCTURI.filter((x) => x !== 'oarecare') as Exclude<Structura, 'oarecare'>[]) {
       // o matrice cu banda (bidiagonala, tridiagonala, Hessenberg) are nevoie de cel putin 3 linii ca sa se deosebeasca
-      for (const n of ['bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'hessenberg'].includes(s) ? [3, 4, 6] : [2, 3, 5]) {
+      for (const n of ['bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'banda', 'hessenberg', 'hessenbergInf'].includes(s) ? [3, 4, 6] : [2, 3, 5]) {
         for (let rep = 0; rep < 5; rep++) {
           const A = genereaza({ tip: 'matrice', natura: s, forma: [n, n + 1] }, rnd) as number[][]
           const unde = `${s}, n = ${n}`
           expect([A.length, A[0].length], unde).toEqual([n, n])
-          const are = chei(A)
-          for (const c of ARE[s]) expect(are, unde).toContain(c)
-          // o triunghiulara cu zerouri sub (sau peste) diagonala iese diagonala, cazul cel mai precis
-          if (s === 'inferior' || s === 'superior') expect(are[0], unde).toMatch(s === 'inferior' ? /propInferior|propDiagonala/ : /propSuperior|propDiagonala/)
+          expect(are(s, A), unde).toBe(true)
+          const spuse = chei(A)
+          for (const c of ARE[s]) expect(spuse, unde).toContain(c)
+          // forma se spune cat mai precis: o triunghiulara poate iesi si bidiagonala sau diagonala, o banda tridiagonala
+          if (s === 'inferior' || s === 'triunghiularaUnitate') expect(spuse[0], unde).toMatch(/propInferior|propBidiagonalaInf|propDiagonala/)
+          if (s === 'superior') expect(spuse[0], unde).toMatch(/propSuperior|propBidiagonalaSup|propDiagonala/)
+          if (s === 'banda') expect(spuse[0], unde).toMatch(n === 3 ? /propTridiagonala/ : /propTridiagonala|propBanda/)
           if (s === 'singulara') expect(proprietati(A).find((p) => p.cheie === 'propSingulara')?.args, unde).toEqual([n - 1])
         }
       }
