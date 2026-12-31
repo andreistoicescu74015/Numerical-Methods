@@ -4,9 +4,6 @@
 export const FARA_CITAT: string[] = [
   // src/notiuni/operatii.ts
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
-  // src/notiuni/spatii.ts
-  'noțiunea independenta_liniara | Cursul II, "Spatiul vectorial Rⁿ" | Vectorii u_1, ..., u_p sunt liniar independenți dacă nu exis',
-  'noțiunea imagine_nucleu | Cursul II, "Matrice in R^(m×n)" | Ker A = {x ∈ Rˣ : Ax = 0}.',
   // src/notiuni/factorizari.ts
   'noțiunea factorizare | Cursul III, "Factorizari LU rezultate din eliminarea gaussiana" | L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
   'noțiunea bordare | Cursul III, "Cholesky pentru matrici cu structura - I" | Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 ș',

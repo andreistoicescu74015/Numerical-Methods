@@ -62,12 +62,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
           scrie: {
-            ro: 'Vectorii u_1, ..., u_p sunt liniar independenți dacă nu există o combinație liniară netrivială a elementelor lui X care să fie nulă.',
-            en: 'The vectors u_1, ..., u_p are linearly independent when no nontrivial linear combination of the elements of X is zero.',
+            ro: '"vectorii {u_1, ..., u_p} sunt linear independenti daca nu exista o combinatie liniara netriviala a elementelor lui X care sa fie nula".',
+            en: '"vectorii {u_1, ..., u_p} sunt linear independenti daca nu exista o combinatie liniara netriviala a elementelor lui X care sa fie nula" (the vectors {u_1, ..., u_p} are linearly independent if there is no nontrivial linear combination of the elements of X that is zero).',
           },
           corect: {
-            ro: 'Combinația este a vectorilor u_1, ..., u_p; X nu este definit.',
-            en: 'The combination is one of the vectors u_1, ..., u_p; X is not defined.',
+            ro: 'Combinația este a vectorilor u_1, ..., u_p: ei sunt liniar independenți dacă nicio combinație netrivială a lor nu este nulă. X nu este definit.',
+            en: 'The combination is one of the vectors u_1, ..., u_p: they are linearly independent if no nontrivial combination of them is zero. X is not defined.',
           },
         },
       ],
@@ -153,8 +153,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
           scrie: {
-            ro: 'Ker A = {x ∈ Rˣ : Ax = 0}.',
-            en: 'Ker A = {x ∈ Rˣ : Ax = 0}.',
+            ro: '"nucleul unei matrici: Ker A = {x ∈ Rˣ : Ax = 0}".',
+            en: '"nucleul unei matrici: Ker A = {x ∈ Rˣ : Ax = 0}" (the kernel of a matrix: Ker A = {x ∈ Rˣ : Ax = 0}).',
           },
           corect: {
             ro: 'Ker A = {x ∈ Rⁿ : Ax = 0}, unde n este numărul de coloane ale lui A.',
