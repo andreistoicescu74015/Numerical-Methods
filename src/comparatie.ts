@@ -1,25 +1,31 @@
 // Comparatia cu alt algoritm din biblioteca pe aceleasi intrari si cu aceeasi aritmetica: cum se
 // termina, cati flopi numara, cate iteratii face si ce rezultat da.
-import { blocaj, type Definitie } from './intrari'
+import { abatere, intrariDinDefinitii, type Definitie } from './intrari'
 import { evaluari, type Evaluare } from './motor/analiza'
 import { BIBLIOTECA, algoritm, type Algoritm } from './biblioteca'
 import { urma, type Intrari, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
+import { definitiiPe, dupaNume, relatii, type Relatie } from './relatii'
 
-// Perechile pe care le compara cursul sunt in inregistrarea fiecarui algoritm (campul `perechi`):
-// pivotare sau nu (slide-urile de pivotare), Cholesky fata de eliminare (de doua ori mai putine
-// operatii), QR fata de eliminare in cazul patrat (cost dublu), metodele iterative intre ele si fata
-// de GPP (aplicatia de pe slide-ul cu Gauss-Seidel), metoda puterii fata de metoda puterii inverse
-// (slide-ul "Exemple numerice MP/MPI"), varianta banda fata de algoritmul plin.
-// Algoritmii care pot rula pe definitiile date: fiecare intrare a lor exista, cu acelasi nume si
-// tip, si are forma ceruta (patrata, cu dimensiunile potrivite). Perechile din curs vin primele.
-export function compatibili(curent: string, definitii: Definitie[]): Algoritm[] {
-  // un algoritm din biblioteca se compara doar cu unul care calculeaza macar un rezultat cu acelasi nume
+// Algoritmii care pot rula pe definitiile date, fiecare cu felul in care isi ia intrarile din ele: intai
+// rudele algoritmului curent, in ordinea din src/relatii.ts, si cand isi numesc altfel intrarile, apoi
+// restul bibliotecii, cand intrarile lor sunt aici cu aceleasi nume.
+export function compatibili(curent: string, definitii: Definitie[], rude: Relatie[] = relatii(curent)): Relatie[] {
+  const v = intrariDinDefinitii(definitii)
   const al = algoritm(curent)
-  const comun = (a: Algoritm) => !al || a.iesiri.some((n) => al.iesiri.includes(n))
-  const potrivit = (a: Algoritm) => a.id !== curent && comun(a) && a.intrari.every((i) => definitii.some((d) => d.nume.trim() === i.nume && d.tip === i.tip)) && !blocaj(definitii, a.intrari)
-  const perechi = (al?.perechi ?? []).map((id) => algoritm(id)!).filter(potrivit)
-  return [...perechi, ...BIBLIOTECA.filter((a) => potrivit(a) && !perechi.includes(a))]
+  // Doi algoritmi se compara cand calculeaza macar un rezultat cu acelasi nume. O relatie scrisa spune ca
+  // rezolva aceeasi problema, deci ajunge si fara el; nu si 'continua', care porneste de la iesirile celuilalt.
+  const comun = (r: Relatie) => !al || (r.fel && r.fel !== 'continua') || r.alg.iesiri.some((n) => al.iesiri.includes(r.numeAici(n)))
+  // O varianta pentru o structura sau un caz particular rezolva problema de aici doar pe intrari care au
+  // structura; pe altele ar da un rezultat fara inteles.
+  const peStructura = (r: Relatie) => {
+    if (!r.inversa || (r.fel !== 'structura' && r.fel !== 'caz')) return true
+    const ale = definitiiPe(r.alg, r.intrari(v)!)
+    return ale.every((_, k) => !abatere(ale, k, r.alg.intrari))
+  }
+  const inrudite = rude.filter((r) => comun(r) && r.intrari(v) && peStructura(r))
+  const restul = BIBLIOTECA.filter((a) => a.id !== curent && !inrudite.some((r) => r.alg === a)).map(dupaNume)
+  return [...inrudite, ...restul.filter((r) => comun(r) && r.intrari(v))]
 }
 
 // Iteratiile buclei "cat timp" exterioare: evaluarile conditiei ei, fara prima.
@@ -86,17 +92,18 @@ export type AltaOrdine = 'linii' | 'coloane' | 'liniiColoane'
 // si inseamna acelasi lucru: cea mai mare diferenta dintre ele, pe elemente. Cu interschimbari
 // diferite, cele doua matrice sunt factorii a doua eliminari facute cu ecuatiile sau necunoscutele in
 // alta ordine: elementele de pe aceeasi pozitie nu inseamna acelasi lucru, deci in locul diferentei
-// se intoarce ce este in alta ordine.
-export function diferenta(a: Rulat, b: Rulat): { nume: string; valoare: number } | { nume: string; altaOrdine: AltaOrdine } | null {
+// se intoarce ce este in alta ordine. `numeAici` da numele din `a` al unei iesiri din `b`, cand difera.
+export function diferenta(a: Rulat, b: Rulat, numeAici: (nume: string) => string = (n) => n): { nume: string; valoare: number } | { nume: string; altaOrdine: AltaOrdine } | null {
   if (a.rez.final !== 'gata' || b.rez.final !== 'gata') return null
   for (const nume of a.alg.iesiri) {
-    if (!b.alg.iesiri.includes(nume)) continue
+    const acolo = b.alg.iesiri.find((n) => numeAici(n) === nume)
+    if (!acolo) continue
     const u = a.rez.stare[nume]
-    const v = b.rez.stare[nume]
+    const v = b.rez.stare[acolo]
     if (!u || !v || u.tip !== v.tip || u.d.length !== v.d.length) continue
     if (u.tip === 'matrice' && v.tip === 'matrice' && (u.m !== v.m || u.n !== v.n || !aceeasiMatrice(a.alg, b.alg))) continue
     if (u.tip === 'matrice') {
-      const [x, y] = [interschimbari(a, nume), interschimbari(b, nume)]
+      const [x, y] = [interschimbari(a, nume), interschimbari(b, acolo)]
       const [linii, coloane] = [x.linii !== y.linii, x.coloane !== y.coloane]
       if (linii || coloane) return { nume, altaOrdine: linii && coloane ? 'liniiColoane' : linii ? 'linii' : 'coloane' }
     }

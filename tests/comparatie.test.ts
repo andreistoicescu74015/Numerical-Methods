@@ -3,20 +3,30 @@
 import { describe, expect, it } from 'vitest'
 import { compatibili, diferenta, nrIteratii, pragComun, rulat, ruleazaPe } from '../src/comparatie'
 import { definitiiDin, type Definitie } from '../src/intrari'
-import { algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 
-const ids = (curent: string, defs: Definitie[]) => compatibili(curent, defs).map((a) => a.id)
+const ids = (curent: string, defs: Definitie[]) => compatibili(curent, defs).map((r) => r.alg.id)
 
 describe('comparația cu alt algoritm', () => {
-  it('perechile din curs vin primele; un algoritm cu intrări lipsă sau cu altă formă nu apare', () => {
+  // ordinea rudelor este verificata in relatii.test.ts, pe o biblioteca de proba
+  it('se compară cu rudele lui și cu cei care calculează același rezultat; un algoritm cu intrări lipsă sau cu altă formă nu apare', () => {
     const G = definitiiDin(algoritm('G')!)
-    expect(ids('G', G).slice(0, 4)).toEqual(['GPP', 'LU', 'CHOL', 'QR'])
-    // Gb are nevoie si de r si q
+    expect(ids('G', G)[0]).toBe('GPP')
+    expect(ids('G', G)).toEqual(expect.arrayContaining(['GPP', 'LU', 'CHOL', 'QR']))
+    // Gb are nevoie si de r si q; cand sunt date, se compara
     expect(ids('G', G)).not.toContain('Gb')
-    expect(ids('S_G', definitiiDin(algoritm('S_G')!))[0]).toBe('S_GPP')
-    expect(ids('JACOBI', definitiiDin(algoritm('JACOBI')!)).slice(0, 3)).toEqual(['GS', 'KACZMARZ', 'S_GPP'])
+    expect(ids('G', [...G, { nume: 'r', tip: 'scalar', text: '1' }, { nume: 'q', tip: 'scalar', text: '1' }])).toContain('Gb')
+    // LTRIS rezolva si el un sistem, dar cu alte intrari
+    expect(ids('G', G)).not.toContain('LTRIS')
+    expect(ids('S_G', definitiiDin(algoritm('S_G')!))).toContain('S_GPP')
+    expect(ids('JACOBI', definitiiDin(algoritm('JACOBI')!))).toEqual(expect.arrayContaining(['GS', 'KACZMARZ', 'S_GPP']))
+    // fiecare algoritm apare o singura data, iar cel curent niciodata
+    for (const a of BIBLIOTECA) {
+      const toti = ids(a.id, definitiiDin(a))
+      expect(new Set([a.id, ...toti]).size, a.id).toBe(toti.length + 1)
+    }
     // o matrice 3 x 2 nu e patrata: G, GPP si celelalte se opresc la forma, deci nu se compara
     expect(ids('QR', definitiiDin(algoritm('QR')!))).toEqual([])
   })

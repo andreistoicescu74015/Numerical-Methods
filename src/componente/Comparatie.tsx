@@ -19,28 +19,29 @@ interface Props {
   definitii: Definitie[]
   // trece la algoritmul ales, cu aceleasi intrari
   onTreci: (id: string) => void
+  // trece la un algoritm care isi numeste altfel intrarile, cu ele date; fara ea, la acesta nu se poate trece
+  onTreciCu?: (a: { id: string; intrari: Intrari }) => void
 }
 
 const CE_DIFERA: Record<AltaOrdine, CheieText> = { linii: 'comparatieLiniile', coloane: 'comparatieColoanele', liniiColoane: 'comparatieLiniileColoanele' }
 
 // Acelasi set de intrari, rulat si cu alt algoritm din biblioteca: cum se termina, flopii,
 // iteratiile si rezultatul, unul langa altul.
-export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Props) {
+export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci, onTreciCu }: Props) {
   const { t, limba } = usePreferinte()
   const optiuni = useMemo(() => compatibili(alg.id, definitii), [alg.id, definitii])
   const [ales, setAles] = useState<string | null>(null)
   const [axa, setAxa] = useState<AxaX>('iteratii')
-  const id = ales && optiuni.some((a) => a.id === ales) ? ales : optiuni[0]?.id
+  const ruda = optiuni.find((r) => r.alg.id === ales) ?? optiuni[0]
   const curent: Rulat = useMemo(() => rulat(alg, rez), [alg, rez])
   const alt = useMemo(() => {
-    const a = optiuni.find((x) => x.id === id)
-    if (!a) return null
+    if (!ruda) return null
     try {
-      return ruleazaPe(a, intrari, cifre)
+      return ruleazaPe(ruda.alg, ruda.intrari(intrari)!, cifre)
     } catch {
       return null
     }
-  }, [id, optiuni, intrari, cifre])
+  }, [ruda, intrari, cifre])
 
   if (optiuni.length === 0) return <p className="ajutor">{t('comparatieNimic')}</p>
 
@@ -67,7 +68,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
   const iterative = curent.iteratii > 0 || (alt?.iteratii ?? 0) > 0
   // o metoda directa nu are iteratii de numarat
   const areIteratii = (r: Rulat) => r.iteratii > 0 || r.alg.fel === 'iterativ'
-  const dif = alt ? diferenta(curent, alt) : null
+  const dif = alt ? diferenta(curent, alt, ruda.numeAici) : null
   // ambele rulari au o conditie de oprire evaluata de cel putin doua ori: curbele lor, suprapuse
   const curbe = !!alt && curent.puncte.length >= 2 && alt.puncte.length >= 2
 
@@ -76,10 +77,10 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
       <p className="ajutor">{t('comparatieAjutor')}</p>
       <label className="alegere-comparatie">
         {t('comparatieCu')}
-        <select value={id} onChange={(e) => setAles(e.target.value)}>
-          {optiuni.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.titlu[limba]}
+        <select value={ruda.alg.id} onChange={(e) => setAles(e.target.value)}>
+          {optiuni.map((r) => (
+            <option key={r.alg.id} value={r.alg.id}>
+              {r.alg.titlu[limba]}
             </option>
           ))}
         </select>
@@ -150,9 +151,11 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
             </div>
           )}
           {dif && <p className="ajutor">{'altaOrdine' in dif ? t('comparatieAltaOrdine', t(CE_DIFERA[dif.altaOrdine]), dif.nume) : t('comparatieDiferenta', dif.nume, fmtValoare(dif.valoare))}</p>}
-          <button type="button" className="mic" onClick={() => onTreci(alt.alg.id)}>
-            {t('comparatieTreci', alt.alg.nume[limba])}
-          </button>
+          {(ruda.aceleasiNume || onTreciCu) && (
+            <button type="button" className="mic" onClick={() => (ruda.aceleasiNume ? onTreci(ruda.alg.id) : onTreciCu!({ id: ruda.alg.id, intrari: ruda.intrari(intrari)! }))}>
+              {t('comparatieTreci', alt.alg.nume[limba])}
+            </button>
+          )}
         </>
       )}
     </>

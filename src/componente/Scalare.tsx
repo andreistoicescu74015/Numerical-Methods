@@ -5,6 +5,7 @@ import { GRUPURI_ALGORITMI, BIBLIOTECA, type Algoritm } from '../biblioteca'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { formeDin, numara, type CheieEroareNumarare } from '../motor/numarare'
 import { usePreferinte } from '../preferinte'
+import { relatii } from '../relatii'
 import {
   DIMENSIUNI_MARI,
   FORMULE_CURS,
@@ -111,8 +112,8 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const scalat = useMemo(() => (deschis ? (alg ? scalatBiblioteca(alg, intrari) : scalatPropriu(intrari)) : null), [deschis, alg, intrari])
   const cost = useMemo(() => (scalat ? costLaScara(program, scalat, iter, { forme: formeReale, iter: masurate }) : null), [scalat, program, iter, formeReale, masurate])
 
-  // seriile de comparat: perechile din curs ale algoritmului, pana la alegerea utilizatorului
-  const implicite = useMemo(() => (alg?.perechi ?? []).slice(0, 3), [alg])
+  // seriile de comparat: primele rude ale algoritmului, pana la alegerea utilizatorului
+  const implicite = useMemo(() => (alg ? relatii(alg.id).slice(0, 3).map((r) => r.alg.id) : []), [alg])
   const ids = useMemo(() => (alese ?? implicite).filter((x, k, toate) => x !== alg?.id && toate.indexOf(x) === k), [alese, implicite, alg])
   const serii = useMemo((): Serie[] => {
     if (!cost || areEroare(cost) || !cost.flopi) return []
