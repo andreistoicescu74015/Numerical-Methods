@@ -106,8 +106,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritmul QR cu deplasare explicita' },
           scrie: {
-            ro: 'Deplasarea Wilkinson se calculează economic cu α = (f_(n−1) − f_n)/2, β = g_(n−1)² și μ = f_n − β/(sgn(α)√(α² + β)).',
-            en: 'The Wilkinson shift is computed economically with α = (f_(n−1) − f_n)/2, β = g_(n−1)² and μ = f_n − β/(sgn(α)√(α² + β)).',
+            ro: 'Deplasarea Wilkinson "se calculeaza economic cu relatiile α = (f_(n−1) − f_n)/2, β = g_(n−1)², μ = f_n − β/(sgn(α)√(α² + β))".',
+            en: 'The Wilkinson shift "se calculeaza economic cu relatiile α = (f_(n−1) − f_n)/2, β = g_(n−1)², μ = f_n − β/(sgn(α)√(α² + β))" (is computed economically with these relations).',
           },
           corect: {
             ro: 'μ = f_n − β/(α + sgn(α)√(α² + β)). Pentru f = (1, 2, 1) și g = (1, 1) forma tipărită dă 0.105573, care nu este valoare proprie a blocului [2 1; 1 1]; corect este 0.381966.',
@@ -117,8 +117,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritmul QR cu deplasare explicita' },
           scrie: {
-            ro: 'Pentru deplasările μ = f_n și Wilkinson, în partea finală a șirului QR simetric convergența este cubică. La fel scrie cartea cursului.',
-            en: 'For the shifts μ = f_n and Wilkinson, in the final part of the symmetric QR sequence the convergence is cubic. The course book writes the same.',
+            ro: 'Pentru deplasările μ = f_n și Wilkinson, în partea finală a șirului "se obtine o convergenta cubica a sirului QR simetric catre o structura diagonala". La fel scrie cartea cursului.',
+            en: 'For the shifts μ = f_n and Wilkinson, in the final part of the sequence "se obtine o convergenta cubica a sirului QR simetric catre o structura diagonala" (the symmetric QR sequence converges cubically to a diagonal structure). The course book writes the same.',
           },
           corect: {
             ro: 'Cu μ = f_n convergența este cubică atunci când are loc; pentru [0 1; 1 0] șirul nu converge. Cu deplasarea Wilkinson este de regulă cubică, dar există matrice pentru care este numai pătratică.',
@@ -151,8 +151,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Un pas QR simetric cu deplasare implicita' },
           scrie: {
-            ro: 'Dacă vectorul g are toate elementele nenule, atunci deplasarea μ nu este valoare proprie a lui T. La fel scrie cartea cursului.',
-            en: 'If the vector g has all its entries nonzero, then the shift μ is not an eigenvalue of T. The course book writes the same.',
+            ro: '"Daca vectorul g are toate elementele nenule, atunci deplasarea μ nu este valoare proprie a lui T". La fel scrie cartea cursului.',
+            en: '"Daca vectorul g are toate elementele nenule, atunci deplasarea μ nu este valoare proprie a lui T" (if all the entries of the vector g are nonzero, then the shift μ is not an eigenvalue of T). The course book writes the same.',
           },
           corect: {
             ro: 'Deplasarea poate fi valoare proprie a lui T și când g nu are zerouri: pentru f = (−2, 0, 2, −1) și g = (1, 1, 2) deplasarea Wilkinson este −2, valoare proprie a lui T. Pasul se face și atunci, iar g_(n−1) devine 0.',

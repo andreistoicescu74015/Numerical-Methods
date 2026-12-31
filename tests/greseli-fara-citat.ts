@@ -60,10 +60,6 @@ export const FARA_CITAT: string[] = [
   'noțiunea solutie_rara | Cursul IV, "Aplicatie CMMP - 5" | Minimul lui ‖x‖_α cu Ax = b este o problemă de cele mai mici',
   'noțiunea solutie_rara | Cursul IV, "Compressed sensing cont." | Minimul normei 1 cu restricția Ax = b se numește lasso.',
   'noțiunea problema_combinata | Seminarul 3, Problema 3.12 | f(x) se scrie ca o singură sumă după i = 1 : m, care adună ș',
-  // src/notiuni/algoritm_qr_simetric.ts
-  'noțiunea deplasare_wilkinson | Cursul V, "Algoritmul QR cu deplasare explicita" | Deplasarea Wilkinson se calculează economic cu α = (f_(n−1) ',
-  'noțiunea deplasare_wilkinson | Cursul V, "Algoritmul QR cu deplasare explicita" | Pentru deplasările μ = f_n și Wilkinson, în partea finală a ',
-  'noțiunea pas_qr_simetric | Cursul V, "Un pas QR simetric cu deplasare implicita" | Dacă vectorul g are toate elementele nenule, atunci deplasar',
   // src/notiuni/pseudocod.ts
   'noțiunea complexitate | Cursul I, "Complexitatea algoritmilor" | Un algoritm de tip NP are complexitate nepolinomială.',
   'noțiunea complexitate | Cursul I, "Complexitatea algoritmilor" | Căutarea unui număr într-o listă neordonată este un exemplu ',
