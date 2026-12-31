@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { compatibili, diferenta, nrIteratii, pragComun, rulat, ruleazaPe } from '../src/comparatie'
 import { definitiiDin, type Definitie } from '../src/intrari'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
-import type { Problema } from '../src/biblioteca/fisa'
+import type { Legatura, Problema } from '../src/biblioteca/fisa'
 import { evaluari } from '../src/motor/analiza'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -64,11 +64,32 @@ describe('comparația cu alt algoritm', () => {
       }
     }
     expect(cu({})).toEqual({ simetrica: true, nesimetrica: true })
-    // x al altei probleme, si al uneia care strange mai multe intrebari
+    // x al altei probleme
     expect(cu({ problema: 'transformare' })).toEqual({ simetrica: false, nesimetrica: false })
-    expect(cu({ problema: 'cmmp' })).toEqual({ simetrica: false, nesimetrica: false })
     // un rezolvitor care citeste numai jumatate din matrice ar rezolva alt sistem pe una nesimetrica
     expect(cu({ intrari: algoritm('S_GPP')!.intrari.map((i) => (i.nume === 'A' ? { ...i, natura: 'spd', naturi: undefined } : i)) })).toEqual({ simetrica: true, nesimetrica: false })
+  })
+
+  it('la o problemă cu mai multe întrebări, doar relația scrisă spune că doi algoritmi răspund la aceeași: atunci se oferă și se spune diferența', () => {
+    // un algoritm cu problema, intrarile si iesirile lui SQR, dar care poate minimiza altceva
+    const SQR = algoritm('SQR')!
+    const cu = (...legaturi: Legatura[]) => {
+      const nou: Algoritm = { ...SQR, id: 'NOU', fisa: { ...SQR.fisa!, legaturi } }
+      BIBLIOTECA.push(nou)
+      try {
+        return compatibili('SQR', definitiiDin(SQR)).some((r) => r.alg === nou)
+      } finally {
+        BIBLIOTECA.pop()
+      }
+    }
+    expect(SQR.fisa!.problema).toBe('cmmp')
+    expect(cu()).toBe(false)
+    expect(cu({ cu: 'SQR', fel: 'metoda', schimbare: { ro: 'text', en: 'text' } })).toBe(true)
+    const rulare = ruleazaPe(SQR, SQR.fisa!.exemple[0].valori as Intrari, 0)
+    expect(diferenta(rulare, rulare)).toEqual({ nume: 'x', valoare: 0 })
+    // o problema cu o singura intrebare: substitutia pe banda da acelasi x ca cea intreaga
+    const banda = { U: [[2, 1, 0], [0, 4, 1], [0, 0, 5]], b: [3, 5, 5], q: 1 }
+    expect(diferenta(ruleazaPe(algoritm('UTRISb')!, banda, 0), ruleazaPe(algoritm('UTRIS')!, banda, 0))).toEqual({ nume: 'x', valoare: 0 })
   })
 
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
@@ -126,10 +147,13 @@ describe('comparația cu alt algoritm', () => {
     // y si -y sunt acelasi vector propriu, iar MPI poate ajunge la alta valoare proprie decat MP
     const gresita = algoritm('MP')!.fisa!.exemple.find((e) => e.id === 'pornire-gresita')!.valori as Intrari
     expect(dif('MP', 'MPI', gresita)).toEqual([null, null])
-    // solutia unui sistem este una singura, oricare ar fi metoda
-    const [solutia] = dif('JACOBI', 'S_GPP', { A: [[4, 1], [1, 3]], b: [5, 4], x: [0, 0], tol: 1e-12, maxiter: 100 })
+    // cu A nesingulara, solutia unui sistem este una singura, oricare ar fi metoda
+    const cuA = (A: number[][], b: number[]) => ({ A, b, x: [0, 0], tol: 1e-12, maxiter: 100 })
+    const [solutia] = dif('JACOBI', 'S_GPP', cuA([[4, 1], [1, 3]], [5, 4]))
     expect(solutia).toMatchObject({ nume: 'x' })
     expect((solutia as { valoare: number }).valoare).toBeLessThan(1e-10)
+    // cu A singulara sunt o infinitate: GS ajunge la (2, 0), Kaczmarz la (1, 1)
+    expect(dif('GS', 'KACZMARZ', cuA([[1, 1], [1, 1]], [2, 2]))).toEqual([null, null])
   })
 
   it('matricele rezultat cu liniile în altă ordine nu se compară: pivotarea a făcut alte interschimbări', () => {

@@ -6,10 +6,11 @@ import { BIBLIOTECA, algoritm, type Algoritm } from './biblioteca'
 import type { Problema } from './biblioteca/fisa'
 import { urma, type Intrari, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
+import { verifica } from './motor/verificare'
 import { definitiiPe, dupaNume, relatii, type Relatie } from './relatii'
 
-// Problemele cu un singur raspuns pentru intrarile date: doi algoritmi care le rezolva dau acelasi x, aceeasi inversa,
-// oricare le-ar fi metoda.
+// Problemele cu o singura intrebare: doi algoritmi care le rezolva dau acelasi x, aceeasi inversa, oricare le-ar fi
+// metoda. Un sistem are un singur raspuns numai cand A este nesingulara: vezi `Rulat.maiMulteSolutii`.
 const UN_RASPUNS: Problema[] = ['sistemTriunghiular', 'sistem', 'inversa', 'determinant', 'rang']
 // Problemele care strang mai multe intrebari, fiecare cu raspunsul ei: y = Ax si y = y + Ax, norma 1 si norma Frobenius,
 // cele mai mici patrate cu si fara un termen in plus. Ca doi algoritmi raspund la aceeasi o spune relatia scrisa intre ei.
@@ -70,6 +71,9 @@ export interface Rulat {
   iteratii: number
   // evaluarile conditiei de oprire, pentru curbele suprapuse ale celor doua rulari
   puncte: Evaluare[]
+  // sistemul rezolvat are o matrice singulara, cum spune randul erorii din verificare: doua metode pot ajunge la doua
+  // solutii diferite, amandoua bune
+  maiMulteSolutii?: boolean
 }
 
 export const rulat = (alg: Algoritm, rez: Rezultat): Rulat => ({ alg, rez, iteratii: nrIteratii(rez), puncte: evaluari(rez.pasi) })
@@ -77,7 +81,8 @@ export const rulat = (alg: Algoritm, rez: Rezultat): Rulat => ({ alg, rez, itera
 // Ruleaza algoritmul `a` pe intrarile lui luate din `intrari`, cu aceeasi precizie.
 export function ruleazaPe(a: Algoritm, intrari: Intrari, cifre: number): Rulat {
   const ale = Object.fromEntries(a.intrari.map((i) => [i.nume, intrari[i.nume]]))
-  return rulat(a, urma(parseaza(a.sursa), ale, { cifre: cifre || undefined }))
+  const rez = urma(parseaza(a.sursa), ale, { cifre: cifre || undefined })
+  return { ...rulat(a, rez), maiMulteSolutii: rez.final === 'gata' && verifica(a, ale, rez.stare, rez.scalari).some((r) => r.solutii) }
 }
 
 // Pragul comun al celor doua rulari: partea dreapta a conditiei, cand este aceeasi la fiecare
@@ -117,7 +122,7 @@ export type AltaOrdine = 'linii' | 'coloane' | 'liniiColoane'
 // alta ordine: elementele de pe aceeasi pozitie nu inseamna acelasi lucru, deci in locul diferentei
 // se intoarce ce este in alta ordine. `numeAici` da numele din `a` al unei iesiri din `b`, cand difera.
 export function diferenta(a: Rulat, b: Rulat, numeAici: (nume: string) => string = (n) => n): { nume: string; valoare: number } | { nume: string; altaOrdine: AltaOrdine } | null {
-  if (a.rez.final !== 'gata' || b.rez.final !== 'gata' || !acelasiRezultat(a.alg, b.alg, true)) return null
+  if (a.rez.final !== 'gata' || b.rez.final !== 'gata' || !acelasiRezultat(a.alg, b.alg, true) || a.maiMulteSolutii || b.maiMulteSolutii) return null
   for (const nume of a.alg.iesiri) {
     const acolo = b.alg.iesiri.find((n) => numeAici(n) === nume)
     if (!acolo) continue
