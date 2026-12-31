@@ -32,8 +32,6 @@ export const DESPRE = {
   fataDe: { ro: 'Față de', en: 'Compared with' },
   // la un algoritm care pornește de la celălalt sau îl cuprinde
   sprijinit: { ro: 'Se sprijină pe', en: 'Builds on' },
-  // peste ce scriu celelalte fișe despre algoritmul de aici
-  ceSeCastiga: { ro: 'câștigul și prețul', en: 'the gain and the price' },
   // după apelul unei funcții care nu face întocmai ce face algoritmul
   cuDeosebire: { ro: ', cu o deosebire', en: ', with a difference' },
   maiMult: { ro: 'mai mult', en: 'more' },

@@ -94,12 +94,10 @@ describe('blocul "De reținut"', () => {
     expect(fata).toEqual([{ ruda: alg('G'), fel: 'metoda', castig: G.castig!.ro, intreg: false }])
     // doar cele de azi: o fișă nouă poate vorbi și ea despre GPP
     const deAzi = ['LU', 'QR', 'Gb', 'GPPb']
-    expect(altele.map((x) => [x.fel, x.rude.map((y) => y.alg.id).filter((id) => deAzi.includes(id))]).filter(([, ids]) => ids.length)).toEqual([
+    expect(altele.map((x) => [x.fel, x.rude.map((y) => y.id).filter((id) => deAzi.includes(id))]).filter(([, ids]) => ids.length)).toEqual([
       ['Prin altă metodă', ['LU', 'QR', 'Gb']],
       ['Pentru o matrice cu structură', ['GPPb']],
     ])
-    // la celelalte, câștigul este cel din fișa lor, care vorbește despre ele
-    expect(deRetinut(alg('G'), 'en').altele[0].rude[0]).toEqual({ alg: alg('GPP'), castig: G.castig!.en })
     // o relație fără câștig scris spune ce este altfel
     expect(deRetinut(cu('GPP', { legaturi: [{ ...G, castig: undefined }] }), 'en').fata[0].castig).toBe(G.schimbare.en)
   })

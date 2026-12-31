@@ -17,8 +17,9 @@ export interface DeRetinut {
   // Rudele despre care vorbește fișa, cu ce se câștigă față de ele. `intreg`: prima propoziție a textului ascunde ce se
   // pierde sau nu spune ce se câștigă, deci textul nu se scurtează.
   fata: { ruda: Algoritm; fel: FelLegatura; castig: string; intreg: boolean }[]
-  // cele ale căror fișe vorbesc despre algoritmul de aici, după fel, cu ce scriu ele că se câștigă
-  altele: { fel: string; rude: { alg: Algoritm; castig?: string }[] }[]
+  // Cele ale căror fișe vorbesc despre algoritmul de aici, după fel, doar cu numele: textul lor este scris pentru pagina
+  // celuilalt, unde "aici" înseamnă alt algoritm.
+  altele: { fel: string; rude: Algoritm[] }[]
   biblioteci: Echivalent[]
 }
 
@@ -73,8 +74,8 @@ function mergePe(a: Algoritm, limba: Limba): string[] {
 
 export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {
   const f = a.fisa
-  const altele = new Map<string, DeRetinut['altele'][number]['rude']>()
-  for (const r of relatii(a.id)) if (r.inversa && r.fel) altele.set(FELURI[r.fel][limba], [...(altele.get(FELURI[r.fel][limba]) ?? []), { alg: r.alg, castig: r.castig?.[limba] }])
+  const altele = new Map<string, Algoritm[]>()
+  for (const r of relatii(a.id)) if (r.inversa && r.fel) altele.set(FELURI[r.fel][limba], [...(altele.get(FELURI[r.fel][limba]) ?? []), r.alg])
   return {
     calculeaza: f ? cuPunct(f.rezumat[limba]) : null,
     mergePe: f ? mergePe(a, limba) : [],

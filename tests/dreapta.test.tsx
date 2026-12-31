@@ -5,7 +5,8 @@ import { join } from 'node:path'
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { relatii } from '../src/relatii'
 import { loculAratat } from '../src/toate-greselile'
 import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, scrieIn, seVede, type Fila } from './pagina'
 import { cumSeVede } from './scris'
@@ -299,16 +300,28 @@ describe('fila Despre', () => {
     expect(texte(gazda, '[data-rand="rude"] .mai-mult')).toEqual(['mai mult'])
   })
 
-  it('un text care nu ține doar cu prima propoziție se vede întreg, iar ce scriu celelalte fișe se deschide la cerere', async () => {
+  it('un text care nu ține doar cu prima propoziție se vede întreg', async () => {
     const gazda = await la('/?algoritm=LU')
     const { legaturi } = algoritm('LU')!.fisa!
     expect(texte(gazda, '[data-rand="rude"] p').slice(0, 2)).toEqual([`Față de G: ${legaturi[0].castig!.ro.split('. ')[0]}. mai mult`, `Față de GPP: ${legaturi[1].castig!.ro}`])
-    const peCHOL = algoritm('CHOL')!.fisa!.legaturi.find((l) => l.cu === 'LU')!
-    expect(texte(gazda, '[data-rand="rude"] details > *').slice(0, 1)).toEqual(['câștigul și prețul'])
-    expect(texte(gazda, '[data-rand="rude"] details > *')).toContain(`CHOL: ${peCHOL.castig!.ro}`)
     // SQR nu se compară cu QR, ci îl cuprinde
     await alege(gazda, 'SQR')
     expect(texte(gazda, '[data-rand="rude"] p')[0]).toMatch(/^Se sprijină pe QR: /)
+  })
+
+  it('o rudă care își scrie ea relația apare doar cu numele: textul ei este scris pentru pagina ei', async () => {
+    // fiecare algoritm despre care vorbește altă fișă; în pagină, primul text al fiecărei relații inverse
+    const tinte = BIBLIOTECA.filter((a) => relatii(a.id).some((r) => r.inversa))
+    expect(tinte.map((a) => a.id)).toEqual(expect.arrayContaining(['G', 'S_G', 'GPP']))
+    const gazda = await monteaza()
+    for (const { id } of tinte) {
+      await alege(gazda, id)
+      const rand = despre(gazda).querySelector('[data-rand="rude"]')!.textContent!
+      for (const { alg, castig } of relatii(id).filter((r) => r.inversa)) {
+        expect(rand, id).toContain(alg.nume.ro)
+        for (const propozitie of castig?.ro.split('. ') ?? []) expect(rand, `${id}, din fișa lui ${alg.id}`).not.toContain(propozitie)
+      }
+    }
   })
 
   it('o rudă se deschide din bloc, ca din meniu: cu "păstrează", pe matricea scrisă', async () => {

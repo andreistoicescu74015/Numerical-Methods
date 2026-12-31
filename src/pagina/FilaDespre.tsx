@@ -148,7 +148,6 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
   const s = useTexte(DESPRE)
   const r = useMemo(() => deRetinut(alg, limba), [alg, limba])
 
-  const castiguri = r.altele.flatMap((x) => x.rude).filter((x) => x.castig)
   const legatura = (a: Algoritm) => (
     <button type="button" className="legatura" title={a.titlu[limba]} onClick={() => onAlege(a.id)}>
       {a.nume[limba]}
@@ -193,25 +192,15 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
               {r.altele.map(({ fel, rude }) => (
                 <p key={fel}>
                   {fel}:{' '}
-                  {rude.map(({ alg }, k) => (
-                    <span key={alg.id}>
+                  {rude.map((ruda, k) => (
+                    <span key={ruda.id}>
                       {k > 0 && ', '}
-                      {legatura(alg)}
+                      {legatura(ruda)}
                     </span>
                   ))}
                   .
                 </p>
               ))}
-              {castiguri.length > 0 && (
-                <details>
-                  <summary>{s('ceSeCastiga')}</summary>
-                  {castiguri.map(({ alg, castig }) => (
-                    <p key={alg.id}>
-                      {alg.nume[limba]}: {castig}
-                    </p>
-                  ))}
-                </details>
-              )}
             </>,
           )}
         {r.biblioteci.length > 0 &&
