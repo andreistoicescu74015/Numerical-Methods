@@ -1,59 +1,53 @@
 import { BANDA_PIVOT_NUL } from '../../contraexemple'
+import type { Sursa } from '../../surse'
 import { dif } from '../comun'
+import { factoriEliminare, invariantEliminare, matriceMk } from '../factori'
+import type { Fisa, Zerouri } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { banda, NOTA_COST_BANDA } from './_comun'
+import { banda } from './_comun'
 import G from './G'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'carte', loc: 'Algoritmul 2.14' }
+
+// elementele din afara benzii
+const zero: Zerouri['zero'] = (i, j, s) => i - j > s.r || j - i > s.q
+
+const fisa: Fisa = {
   id: 'Gb',
   capitol: 'sisteme',
   grup: 'eliminare',
   ordine: 20,
   fel: 'direct',
-  notiuni: ['banda', 'eliminare', 'lider', 'flop'],
+  problema: 'triangularizare',
   titlu: { ro: 'Gb, eliminare gaussiană pentru matrice bandă', en: 'Gb, Gaussian elimination for banded matrices' },
   nume: { ro: 'Gb', en: 'Gb' },
+  rezumat: { ro: 'A = LU pe o matrice bandă, cu calcule doar în bandă', en: 'A = LU for a banded matrix, computing only inside the band' },
   descriere: {
-    ro: 'Algoritmul G adaptat la o matrice bandă, cu r diagonale nenule sub diagonala principală și q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează doar r multiplicatori, iar fiecare linie de sub pivot se actualizează doar pe q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
-    en: 'Algorithm G adapted to a banded matrix, with r nonzero diagonals below the main diagonal and q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k only r multipliers are computed, and each row below the pivot is updated on q columns only. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
+    ro: 'Algoritmul G adaptat la o matrice bandă, cu cel mult r diagonale nenule sub diagonala principală și cel mult q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar fiecare linie de sub pivot se actualizează pe cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
+    en: 'Algorithm G adapted to a banded matrix, with at most r nonzero diagonals below the main diagonal and at most q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and each row below the pivot is updated on at most q columns. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
   },
-  origine: 'carte',
-  curs: {
-    ro: 'Algoritmul 2.14 (Gb) din cartea cursului, secțiunea 2.9 "Sisteme bandă", rând cu rând; definiția matricei bandă este cea din capitolul 1 al cărții (lățimea inferioară și cea superioară), iar slide-urile din cursul I definesc matricele tridiagonale și Hessenberg. Formula de cost nu este în carte, care o lasă cititorului; aici este numărată pe pseudocod. Exemplul este o matrice tridiagonală aleasă pentru vizualizator.',
-    en: 'Algorithm 2.14 (Gb) in the book of the course, section 2.9 "Sisteme bandă", line by line; the definition of a banded matrix is the one in chapter 1 of the book (lower and upper bandwidth), and the slides of course I define tridiagonal and Hessenberg matrices. The cost formula is not in the book, which leaves it to the reader; here it is counted on the pseudocode. The example is a tridiagonal matrix chosen for the visualizer.',
-  },
-  cost: {
-    ro: 'Σ r_k(2q_k + 1) flopi, cu r_k = min(r, n − k) și q_k = min(q, n − k); ≈ n(2rq + r) când r și q sunt mult mai mici decât n, deci ≈ 3n pentru o matrice tridiagonală',
-    en: 'Σ r_k(2q_k + 1) flops, with r_k = min(r, n − k) and q_k = min(q, n − k); ≈ n(2rq + r) when r and q are much smaller than n, so ≈ 3n for a tridiagonal matrix',
-  },
-  estimare: (x) => banda(x.forme.A[0], x.scalari.r, x.scalari.q),
-  forma: 'M_{n-1} \\cdots M_1 A = U, \\qquad a_{ij} = 0 \\;\\text{pentru}\\; i - j > r \\;\\text{sau}\\; j - i > q',
-  etape: [
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { doc: 'carte', loc: 'Teorema 2.9', ce: 'teorie', pentru: { ro: 'Păstrarea benzii', en: 'Keeping the band' } },
+    { doc: 'carte', loc: 'secțiunea 1.6', ce: 'teorie', pentru: { ro: 'Definițiile', en: 'Definitions' } },
+  ],
+  fataDeSursa: [
     {
-      linii: [3, 4],
-      tex: '\\mu_{ik} = a_{ik} / a_{kk}, \\quad i = k+1 : \\min(k+r,\\, n)',
-      text: { ro: 'doar primele r elemente de sub pivot sunt nenule, deci sunt r multiplicatori', en: 'only the first r entries below the pivot are nonzero, so there are r multipliers' },
+      linii: [1, 1],
+      text: {
+        ro: 'Linie adăugată: declarația. În carte, antetul algoritmului numește doar ce se calculează, U și matricele M_k; că multiplicatorii se scriu peste A se vede din linia lor.',
+        en: 'Added line: the declaration. In the book, the header of the algorithm names only what is computed, U and the matrices M_k; that the multipliers are written over A is seen from their line.',
+      },
     },
     {
-      linii: [5, 7],
-      tex: 'A(i,\\; k+1\\!:\\!q_1) \\leftarrow A(i,\\; k+1\\!:\\!q_1) - \\mu_{ik}\\, A(k,\\; k+1\\!:\\!q_1), \\quad i = k+1 : \\min(k+r,\\, n),\\ q_1 = \\min(k+q,\\, n)',
-      text: { ro: 'se modifică doar blocul de r x q de sub și din dreapta pivotului; restul matricei nu se atinge', en: 'only the r x q block below and to the right of the pivot changes; the rest of the matrix is not touched' },
+      text: {
+        ro: 'Costul este numărat pe liniile de aici. În carte, formula lui este lăsată cititorului, cu observația că numărul de operații este ≪ 2n³/3 dacă r ≪ n sau q ≪ n.',
+        en: 'The cost is counted on the lines here. In the book, its formula is left to the reader, with the remark that the number of operations is ≪ 2n³/3 if r ≪ n or q ≪ n.',
+      },
     },
   ],
-  practic: {
-    ro: 'Cartea arată (teorema 2.9) că eliminarea fără pivotare păstrează structura: U este bandă cu q diagonale deasupra diagonalei principale, iar multiplicatorii stau doar pe primele r poziții de sub ea. Zerourile din afara benzii, marcate în grilă, nu se citesc și nu se scriu niciodată. Pentru o matrice tridiagonală costul scade de la ≈ 2n³/3 la ≈ 3n flopi; descrierea arată și cât numără algoritmul G pe aceeași matrice. Ca la G, un pivot nul sau mic este o problemă; cu pivotare, banda de deasupra diagonalei se lărgește (vezi GPPb). Cartea cursului (pagina 41) notează că o matrice tridiagonală se poate memora în trei vectori, câte unul pentru fiecare diagonală.',
-    en: 'The book shows (theorem 2.9) that elimination without pivoting keeps the structure: U is banded with q diagonals above the main one, and the multipliers sit only in the first r positions below it. The zeros outside the band, marked in the grid, are never read or written. For a tridiagonal matrix the cost drops from ≈ 2n³/3 to ≈ 3n flops; the description also shows how many algorithm G counts on the same matrix. As with G, a zero or small pivot is a problem; with pivoting, the band above the diagonal widens (see GPPb). The book of the course (page 41) notes that a tridiagonal matrix can be stored in three vectors, one per diagonal.',
-  },
-  iesiri: ['A'],
-  numpy: [
-    '# NumPy nu are LU fara pivotare: se verifica A = LU cu L, U luate din rezultat',
-    'L = np.tril({A}, -1) + np.eye(len(A))',
-    'U = np.triu({A})',
-    dif('L @ U', 'A'),
-  ],
-  varianta: { baza: 'G' },
-  zerouri: { tablou: 'A', zero: (i, j, s) => i - j > s.r || j - i > s.q },
+
   sursa: `μ peste A
 pentru k = 1 : n-1
     pentru i = k+1 : min(k+r, n)
@@ -61,34 +55,138 @@ pentru k = 1 : n-1
     pentru i = k+1 : min(k+r, n)
         pentru j = k+1 : min(k+q, n)
             a_ij ← a_ij - μ_ik a_kj`,
+  variabile: {
+    A: {
+      ro: 'U pe diagonală și pe cele q diagonale de deasupra ei; multiplicatorii, pe cele r diagonale de sub ea; în afara benzii, zerourile de la intrare',
+      en: 'U on the diagonal and on the q diagonals above it; the multipliers, on the r diagonals below it; outside the band, the zeros of the input',
+    },
+  },
+
   intrari: [
     {
       nume: 'A',
       tip: 'matrice',
-      exemplu: [[2, 1, 0, 0, 0], [4, 3, 1, 0, 0], [0, 3, 4, 1, 0], [0, 0, 2, 3, 1], [0, 0, 0, 1, 2]],
-      descriere: { ro: 'n × n, bandă cu lățimile r și q, cu submatricele lider principale nesingulare', en: 'n × n, banded with widths r and q, with nonsingular leading principal submatrices' },
-      natura: 'bandaLider',
+      descriere: { ro: 'n × n', en: 'n × n' },
+      ipoteze: [
+        { natura: 'banda', sursa: ALGORITM },
+        { natura: 'lider', sursa: ALGORITM },
+      ],
       aleator: 'bandaLider',
       latimi: ['r', 'q'],
     },
-    { nume: 'r', tip: 'scalar', exemplu: 1, descriere: { ro: 'câte diagonale nenule sunt sub diagonala principală', en: 'how many nonzero diagonals lie below the main diagonal' }, natura: 'latime', cu: 'A' },
-    { nume: 'q', tip: 'scalar', exemplu: 1, descriere: { ro: 'câte diagonale nenule sunt deasupra ei', en: 'how many nonzero diagonals lie above it' }, natura: 'latime', cu: 'A' },
-  ],
-  matriceRezultat: 'eliminare',
-  invariant: 'eliminare',
-  vederi: 'eliminare',
-  perechi: ['G', 'GPP'],
-  perecheCost: { cu: 'G', nota: NOTA_COST_BANDA },
-  contraexemple: [
     {
+      nume: 'r',
+      tip: 'scalar',
+      descriere: { ro: 'lățimea inferioară a benzii: câte diagonale de sub cea principală pot avea elemente nenule', en: 'the lower width of the band: how many diagonals below the main one can hold nonzero entries' },
+      ipoteze: [{ natura: 'latime' }],
+      cu: 'A',
+    },
+    {
+      nume: 'q',
+      tip: 'scalar',
+      descriere: { ro: 'lățimea superioară a benzii: câte diagonale de deasupra celei principale pot avea elemente nenule', en: 'the upper width of the band: how many diagonals above the main one can hold nonzero entries' },
+      ipoteze: [{ natura: 'latime' }],
+      cu: 'A',
+    },
+  ],
+  exemple: [
+    {
+      id: 'tridiagonala',
+      titlu: { ro: 'tridiagonală, cu multiplicatori întregi', en: 'tridiagonal, with integer multipliers' },
+      explicatie: {
+        ro: 'Fiecare pas are un singur multiplicator, pe rând 2, 3, 2 și 1, și schimbă un singur element, cel de pe diagonala liniei următoare. U iese cu 2, 1, 1, 1, 1 pe diagonală și 1 deasupra ei: 12 flopi, față de 70 la G pe aceeași matrice.',
+        en: 'Each step has a single multiplier, in turn 2, 3, 2 and 1, and changes a single entry, the diagonal one of the next row. U comes out with 2, 1, 1, 1, 1 on the diagonal and 1 above it: 12 flops, against 70 for G on the same matrix.',
+      },
+      valori: { A: [[2, 1, 0, 0, 0], [4, 3, 1, 0, 0], [0, 3, 4, 1, 0], [0, 0, 2, 3, 1], [0, 0, 0, 1, 2]], r: 1, q: 1 },
+      final: 'gata',
+    },
+    {
+      id: 'pivot-nul',
       titlu: { ro: 'pivot nul', en: 'zero pivot' },
       explicatie: {
-        ro: 'a_11 = 0: fără pivotare, eliminarea nu poate împărți la primul pivot (cartea, teorema 2.9, cere A[k] nesingulare). GPPb pe aceeași matrice merge, cu banda lărgită.',
-        en: 'a_11 = 0: without pivoting, elimination cannot divide by the first pivot (the book, theorem 2.9, needs nonsingular A[k]). GPPb on the same matrix works, with a wider band.',
+        ro: 'a_11 = 0, deci algoritmul se oprește la împărțirea la primul pivot, deși matricea este nesingulară. GPPb pe aceeași matrice merge până la capăt, cu banda de deasupra diagonalei lărgită.',
+        en: 'a_11 = 0, so the algorithm stops at the division by the first pivot, although the matrix is nonsingular. GPPb on the same matrix runs to the end, with a wider band above the diagonal.',
       },
       valori: { A: BANDA_PIVOT_NUL, r: 1, q: 1 },
       final: 'eroare',
     },
+    {
+      id: 'r-prea-mic',
+      titlu: { ro: 'r mai mic decât lățimea matricei', en: 'r smaller than the width of the matrix' },
+      explicatie: {
+        ro: 'Matricea are două diagonale nenule sub cea principală, dar r este 1. Elementul a_31 = 2 nu este citit, deci rămâne neanulat pe poziția (3, 1), iar matricea obținută nu este superior triunghiulară. Rularea se termină fără niciun semnal; cu r = 2, A = LU.',
+        en: 'The matrix has two nonzero diagonals below the main one, but r is 1. The entry a_31 = 2 is never read, so it stays, not annihilated, in position (3, 1), and the matrix obtained is not upper triangular. The run ends without any signal; with r = 2, A = LU.',
+      },
+      valori: { A: [[2, 1, 0, 0], [4, 3, 1, 0], [2, 3, 4, 1], [0, 0, 2, 3]], r: 1, q: 1 },
+      final: 'altRezultat',
+    },
+  ],
+  iesiri: ['A'],
+
+  cost: {
+    ro: 'Σ r_k(2q_k + 1) flopi, cu r_k = min(r, n − k) și q_k = min(q, n − k); ≈ n(2rq + r) când r și q sunt mult mai mici decât n, deci ≈ 3n pentru o matrice tridiagonală',
+    en: 'Σ r_k(2q_k + 1) flops, with r_k = min(r, n − k) and q_k = min(q, n − k); ≈ n(2rq + r) when r and q are much smaller than n, so ≈ 3n for a tridiagonal matrix',
+  },
+  estimare: (x) => banda(x.forme.A[0], x.scalari.r, x.scalari.q),
+
+  forma: 'M_{n-1} \\cdots M_1 A = U, \\qquad a_{ij} = 0 \\;\\text{pentru}\\; i - j > r \\;\\text{sau}\\; j - i > q',
+  etape: [
+    {
+      linii: [3, 4],
+      tex: '\\mu_{ik} = a_{ik} / a_{kk}, \\quad i = k+1 : \\min(k+r,\\, n)',
+      text: { ro: 'doar primele r elemente de sub pivot pot fi nenule, deci sunt cel mult r multiplicatori', en: 'only the first r entries below the pivot can be nonzero, so there are at most r multipliers' },
+      notiuni: ['pivot'],
+    },
+    {
+      linii: [5, 7],
+      tex: 'A(i,\\; k+1\\!:\\!q_1) \\leftarrow A(i,\\; k+1\\!:\\!q_1) - \\mu_{ik}\\, A(k,\\; k+1\\!:\\!q_1), \\quad i = k+1 : \\min(k+r,\\, n),\\ q_1 = \\min(k+q,\\, n)',
+      text: {
+        ro: 'actualizarea, A ← M_k A, schimbă doar blocul de cel mult r × q de sub și din dreapta pivotului; elementele din afara benzii nu se citesc și nu se scriu',
+        en: 'the update, A ← M_k A, changes only the block of at most r × q below and to the right of the pivot; the entries outside the band are neither read nor written',
+      },
+      notiuni: ['eliminare'],
+      matrice: matriceMk('A', zero),
+    },
+  ],
+  notiuni: ['banda', 'lider', 'flop', 'memorie', 'stabilitate', 'stabilitate_inversa'],
+
+  legaturi: [
+    {
+      cu: 'G',
+      fel: 'structura',
+      schimbare: {
+        ro: 'Buclele se opresc la marginea benzii, la linia min(k + r, n) și la coloana min(k + q, n), iar la actualizare matricea se parcurge pe linii, nu pe coloane.',
+        en: 'The loops stop at the edge of the band, at row min(k + r, n) and at column min(k + q, n), and the update goes through the matrix by rows, not by columns.',
+      },
+      castig: {
+        ro: 'G tratează zerourile din afara benzii ca pe orice element. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2rq + r) flopi, ≈ 3n la o matrice tridiagonală; este mult sub 2n³/3 și când doar una dintre lățimi este mult mai mică decât n.',
+        en: 'G treats the zeros outside the band like any entry. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2rq + r) flops, ≈ 3n for a tridiagonal matrix; it is far below 2n³/3 also when only one of the widths is much smaller than n.',
+      },
+    },
+    {
+      cu: 'GPP',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Pivotul este mereu a_kk, fără căutare și fără interschimbări de linii, iar calculele se fac doar în bandă.',
+        en: 'The pivot is always a_kk, with no search and no row swaps, and only the band is computed.',
+      },
+      castig: {
+        ro: 'Banda se păstrează: L are cel mult r diagonale nenule sub cea principală, iar U cel mult q deasupra ei. Fără pivotare însă, algoritmul se oprește la un pivot nul, iar un pivot mic față de elementele de sub el dă multiplicatori mari, care măresc erorile de rotunjire.',
+        en: 'The band is kept: L has at most r nonzero diagonals below the main one, and U at most q above it. Without pivoting, however, the algorithm stops at a zero pivot, and a pivot that is small against the entries below it gives large multipliers, which increase the rounding errors.',
+      },
+    },
+  ],
+
+  zerouri: { tablou: 'A', zero },
+  vederi: factoriEliminare('A', undefined, zero),
+  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' }),
+  matriceRezultat: 'eliminare',
+
+  numpy: [
+    '# NumPy nu are LU fara pivotare: se verifica A = LU cu L, U luate din rezultat',
+    'L = np.tril({A}, -1) + np.eye(len(A))',
+    'U = np.triu({A})',
+    dif('L @ U', 'A'),
   ],
   // pe o matrice banda, elementele din afara benzii sunt zero, deci verificarile sunt cele ale algoritmului plin
   verifica: G.verifica,
@@ -96,7 +194,8 @@ pentru k = 1 : n-1
     // pe o banda de latimi fixe costul creste liniar cu n
     cost: { intrari: (n, r) => ({ A: gen.banda(n, 2, 1, r), r: 2, q: 1 }), ordin: 1, exact: true },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('bandaLider', [5, 5], r, [1, 2]), r: 1, q: 2 }), pasi: 4 },
+    stricat: ['a_ij - μ_ik a_kj', 'a_ij + μ_ik a_kj'],
   },
 }
 
-export default alg
+export default fisa
