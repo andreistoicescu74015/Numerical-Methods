@@ -1,0 +1,113 @@
+{
+ "sursa": "python/mn/alg/ROTG.py",
+ "cazuri": [
+  {
+   "algoritm": "ROTG",
+   "descriere": "z = 1/c, cu r pozitiv",
+   "intrari": {
+    "x": [
+     3.0,
+     4.0
+    ]
+   },
+   "iesiri": {
+    "x": [
+     5.0,
+     1.6666666666666667
+    ],
+    "c": 0.6,
+    "s": 0.8
+   }
+  },
+  {
+   "algoritm": "ROTG",
+   "descriere": "z = s",
+   "intrari": {
+    "x": [
+     -2.5,
+     0.7
+    ]
+   },
+   "iesiri": {
+    "x": [
+     -2.596150997149434,
+     -0.2696299255199709
+    ],
+    "c": 0.9629640197141818,
+    "s": -0.2696299255199709
+   }
+  },
+  {
+   "algoritm": "ROTG",
+   "descriere": "semne opuse, r negativ",
+   "intrari": {
+    "x": [
+     0.3,
+     -1.1
+    ]
+   },
+   "iesiri": {
+    "x": [
+     -1.140175425099138,
+     -3.80058475033046
+    ],
+    "c": -0.26311740579210874,
+    "s": 0.9647638212377322
+   }
+  },
+  {
+   "algoritm": "ROTG",
+   "descriere": "egale in modul, cu semne opuse",
+   "intrari": {
+    "x": [
+     1.0,
+     -1.0
+    ]
+   },
+   "iesiri": {
+    "x": [
+     -1.4142135623730951,
+     -1.4142135623730951
+    ],
+    "c": -0.7071067811865475,
+    "s": 0.7071067811865475
+   }
+  },
+  {
+   "algoritm": "ROTG",
+   "descriere": "c = 0",
+   "intrari": {
+    "x": [
+     0.0,
+     2.0
+    ]
+   },
+   "iesiri": {
+    "x": [
+     2.0,
+     1.0
+    ],
+    "c": 0.0,
+    "s": 1.0
+   }
+  },
+  {
+   "algoritm": "ROTG",
+   "descriere": "vectorul nul",
+   "intrari": {
+    "x": [
+     0.0,
+     0.0
+    ]
+   },
+   "iesiri": {
+    "x": [
+     0.0,
+     0.0
+    ],
+    "c": 1.0,
+    "s": 0.0
+   }
+  }
+ ]
+}
