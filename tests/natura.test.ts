@@ -3,7 +3,7 @@
 // intrari aleatoare este bateria din src/teste.ts, cu formele din inregistrarea fiecarui algoritm.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
-import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from '../src/intrari'
+import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, incalcaIn, intrariDinDefinitii, textAbatere, textDinValoare, valoareDinText, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, incalca, natura as naturaDupaId, oricare, rang, type Natura, type Valoare } from '../src/natura'
@@ -152,6 +152,40 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
     // un text gol sau cu greseli isi pastreaza forma numarata ingaduitor
     expect(forma({ nume: 'x', tip: 'vector', text: '1 a 3' })).toEqual([3, 1])
     expect(forma({ nume: 'A', tip: 'matrice', text: '' })).toEqual([3, 3])
+  })
+})
+
+describe('textul unei intrări', () => {
+  const A = (text: string) => valoareDinText('matrice', 'A', text)
+  // pe rânduri, cu ";" ca la MATLAB, în paranteze ca la MATLAB, în liste ca la NumPy și cum o tipărește NumPy
+  it.each(['1 2\n3 4', '1 2; 3 4', '1 2;\n3 4;', '[1 2; 3 4]', '[1, 2; 3, 4];', '[1,2;3,4]', '[1 2\n 3 4]', '[[1, 2], [3, 4]]', '[[1,2],[3,4]]', '[[1., 2.],\n [3., 4.]]', '[[1 2]\n [3 4]]'])('%j este matricea 2 × 2 cu liniile 1 2 și 3 4', (text) => {
+    expect(A(text)).toEqual([[1, 2], [3, 4]])
+    // dimensiunile din butoane se numără pe același text
+    expect(forma({ nume: 'A', tip: 'matrice', text })).toEqual([2, 2])
+  })
+
+  it('o linie de altă lungime și un text care nu este număr rămân greșeli, în orice formă', () => {
+    for (const text of ['1 2\n3', '1 2; 3', '[1 2; 3]', '[[1, 2], [3]]', '[1 2; 3 4 5]']) expect(() => A(text), text).toThrow('A: liniile au lungimi diferite')
+    expect(() => A('[1 a; 3 4]')).toThrow('A: "a" nu este număr')
+    expect(() => A('1 [2; 3 4')).toThrow('A: "[2" nu este număr')
+    expect(() => A('1 2; 3 4]')).toThrow('A: "4]" nu este număr')
+    for (const text of ['', '[]', ';']) expect(() => A(text), text).toThrow('A: matricea este goală')
+  })
+
+  it('virgula zecimală se citește ca înainte, iar între paranteze doar când spațiile despart numerele', () => {
+    expect(A('0,5 1,5\n2 3')).toEqual([[0.5, 1.5], [2, 3]])
+    expect(A('0,5 1,5; 2 3')).toEqual([[0.5, 1.5], [2, 3]])
+    expect(A('[0,5 1,5; 2,5 3]')).toEqual([[0.5, 1.5], [2.5, 3]])
+    expect(A('0,5')).toEqual([[0.5]])
+    expect(A('[-1.5e-3, 2]')).toEqual([[-0.0015, 2]])
+  })
+
+  it('un vector se citește din aceleași forme, pe linie sau pe coloană', () => {
+    for (const text of ['1 2 3', '1; 2; 3', '1\n2\n3', '[1, 2, 3]', '[1; 2; 3]', '[1,2,3]', '[[1], [2], [3]]']) {
+      expect(valoareDinText('vector', 'b', text), text).toEqual([1, 2, 3])
+      expect(forma({ nume: 'b', tip: 'vector', text }), text).toEqual([3, 1])
+    }
+    expect(valoareDinText('vector', 'b', '0,5;1,5')).toEqual([0.5, 1.5])
   })
 })
 
@@ -461,6 +495,19 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     const L = (text: string) => abatere([{ nume: 'L', tip: 'matrice', text }], 0, algoritm('LTRIS')!.intrari)
     expect(L('1 0\n4 0')).toEqual({ cheie: 'naturaDiagonala', args: [2] })
     expect(L('1 2\n0 3')).toEqual({ cheie: 'naturaInferior', args: [1, 2, 2] })
+  })
+
+  it('o singură natură a unei intrări se judecă cu lățimile și cu valorile de care depinde ea', () => {
+    const gb = algoritm('Gb')!
+    const defs = definitiiDin(gb).map((d) => (d.nume === 'q' ? { ...d, text: '0' } : d))
+    const cereA = gb.intrari.find((i) => i.nume === 'A')!
+    // exemplul are q = 1: cu q = 0 cade banda, nu submatricele lider
+    expect(incalcaIn('banda', cereA.exemplu, cereA, defs)?.cheie).toBe('naturaBanda')
+    expect(incalcaIn('lider', cereA.exemplu, cereA, defs)).toBeNull()
+    const kacz = algoritm('KACZMARZ')!
+    const cereB = kacz.intrari.find((i) => i.nume === 'b')!
+    const cuA = definitiiDin(kacz).map((d) => (d.nume === 'A' ? { ...d, text: '1 1; 1 1' } : d))
+    expect([incalcaIn('compatibil', [1, 3], cereB, cuA)?.cheie, incalcaIn('nenul', [1, 3], cereB, cuA)]).toEqual(['naturaCompatibil', null])
   })
 
   it('metoda puterii și cea inversă nu pornesc pe o matrice care nu e pătrată', () => {

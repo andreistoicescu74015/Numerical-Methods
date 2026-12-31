@@ -1,4 +1,4 @@
-// Intrarile se editeaza ca text: o linie pe rand, numerele despartite prin spatii sau virgule.
+// Intrarile se editeaza ca text: o linie pe rand sau cu ";" intre linii, numerele despartite prin spatii sau virgule.
 // O definitie are nume, tip si textul cu valorile; biblioteca da definitiile de pornire.
 import type { Algoritm, Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
@@ -56,11 +56,18 @@ function numere(linie: string, nume: string): number[] {
   })
 }
 
+// Liniile unui text. O matrice lipită din MATLAB, [1 2; 3 4], sau din NumPy, [[1, 2], [3, 4]], are aceleași linii ca
+// una scrisă pe rânduri: între ele stă ";" sau "], [", iar parantezele de la capete se scot. În paranteze, o linie fără
+// spații are numerele despărțite prin virgule, deci [1,2;3,4] este tot 2 × 2; fără paranteze, "1,2" este 1.2.
+function liniile(text: string): string[] {
+  const inParanteze = /^\s*\[/.test(text)
+  const deschis = inParanteze ? text.replace(/\]\s*,?\s*\[/g, '\n').replace(/^[\s[]+|[\s\];]+$/g, '') : text
+  const linii = deschis.split(/[\n;]/).flatMap((l) => l.trim() || [])
+  return inParanteze ? linii.map((l) => (/\s/.test(l) ? l : l.replaceAll(',', ', '))) : linii
+}
+
 export function valoareDinText(tip: TipIntrare, nume: string, text: string): number | number[] | number[][] {
-  const linii = text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter((l) => l !== '')
+  const linii = liniile(text)
   if (tip === 'scalar') {
     const v = numere(linii.join(' '), nume)
     if (v.length !== 1) throw new EroareIntrare(mesaj('unSingurNumar', nume))
@@ -80,10 +87,7 @@ export function valoareDinText(tip: TipIntrare, nume: string, text: string): num
 // Dimensiunile textului curent, numarate ingaduitor, ca sa mearga si pe un text cu greseli;
 // 3 x 3 si 3 cand e gol.
 export function forma(d: Definitie): [number, number] {
-  const linii = d.text
-    .split('\n')
-    .map((l) => l.trim())
-    .filter(Boolean)
+  const linii = liniile(d.text)
   const bucati = (l: string) => virgulaZecimala(l).split(/[\s,;]+/).filter(Boolean).length
   if (d.tip === 'scalar') return [1, 1]
   if (d.tip === 'vector') return [linii.reduce((s, l) => s + bucati(l), 0) || 3, 1]
@@ -115,7 +119,7 @@ const numeCu = (c: Intrare | undefined): string[] => (c?.cu === undefined ? [] :
 
 // De ce valoarea `v` nu are natura `natura` ceruta de intrarea `c`, cu valorile intrarilor de care
 // depinde si latimile benzii luate din definitii.
-function incalcaIn(natura: Natura, v: Valoare, c: Intrare, definitii: Definitie[]): Abatere | null {
+export function incalcaIn(natura: Natura, v: Valoare, c: Intrare, definitii: Definitie[]): Abatere | null {
   const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(definitii, n)))
   return incalca(natura, v, cu, latimiPentru(c, definitii), siCu)
 }
