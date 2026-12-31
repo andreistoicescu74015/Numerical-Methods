@@ -6,6 +6,7 @@ import { fmtCelula } from '../src/componente/Grila'
 import { scrieFractie } from '../src/fractie'
 import { latimiColoane, latimiTablou, marginiLa, marginiOpriri, type Margini, type NumeMargine } from '../src/margini'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
+import type { Expr, Instr, Interval, Program } from '../src/motor/ast'
 import { parseaza } from '../src/motor/parser'
 import { matriceDin, vectorDin } from '../src/motor/valori'
 import { opriri, stareInitiala, type Nivel } from '../src/niveluri'
@@ -102,6 +103,25 @@ describe('numele indicilor la o oprire', () => {
   })
 })
 
+// Algoritmii pe care s-au numărat pașii din primul test de mai jos. Lista nu crește: unul nou se verifică prin
+// proprietatea testului de după el, care nu depinde de câți sunt.
+const NUMARATI = ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'UTRISb', 'G', 'Gb', 'GPP', 'GPPb', 'LU', 'CHOL', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'RFG', 'QR', 'SQR', 'MP', 'MPI']
+
+// Elementele de matrice scrise pe fiecare linie a pseudocodului, cu numele fiecărui indice; null: indicele nu este
+// un nume (k + 1).
+function elementeScrise(program: Program): Map<number, (string | null)[][]> {
+  const rez = new Map<number, (string | null)[][]>()
+  const numele = (x: Expr | Interval | null) => (x?.tip === 'var' ? x.nume : x?.tip === 'elem' ? x.sursa : null)
+  const mergi = (l: Instr[]): void =>
+    l.forEach((s) => {
+      for (const t of s.tip === 'atrib' ? [s.tinta] : s.tip === 'schimb' ? [s.a, s.b] : []) if (t.tip === 'elem' && t.idx.length === 2) rez.set(s.linie, [...(rez.get(s.linie) ?? []), t.idx.map(numele)])
+      if (s.tip === 'daca') mergi([...s.atunci, ...(s.altfel ?? [])])
+      else if ('corp' in s) mergi(s.corp)
+    })
+  mergi(program.instr)
+  return rez
+}
+
 describe('numele indicilor pe toată biblioteca', () => {
   it('fiecare pas care lucrează cu elemente de matrice are cel puțin un nume, pe o linie sau o coloană atinsă', () => {
     let pasi = 0
@@ -117,12 +137,30 @@ describe('numele indicilor pe toată biblioteca', () => {
         const linie = a.sursa.split('\n')[p.linie - 1] ?? ''
         const peElemente = (p.fel === 'atrib' || p.fel === 'schimb') && /_[a-zμ]{2}|_\{|[A-Z]\(/.test(linie) && p.celule.some((c) => c.j !== undefined)
         if (!peElemente) continue
-        pasi++
+        if (NUMARATI.includes(a.id)) pasi++
         expect([...m.keys()].some((t) => rez.stare[t].tip === 'matrice'), `${a.id}: ${linie.trim()}`).toBe(true)
       }
     }
-    // numărați pe exemplele celor 21 de algoritmi
+    // un pas pierdut la unul dintre ei se vede în număr
+    expect(NUMARATI.filter((id) => !algoritm(id))).toEqual([])
     expect(pasi).toBe(623)
+  })
+
+  it('la orice algoritm, numele indicilor unui element scris stau pe linia și pe coloana lui', () => {
+    for (const a of BIBLIOTECA) {
+      const { program, rez } = dinBiblioteca(a.id)
+      const scrise = elementeScrise(program)
+      for (const p of rez.pasi) {
+        for (const c of p.celule.filter((x) => x.rol === 'scris' && x.j !== undefined)) {
+          // elementele liniei care pot fi celula aceasta: pe o linie pot fi mai multe instrucțiuni, iar la ↔ sunt două
+          const ale = (scrise.get(p.linie) ?? []).filter((idx) => idx.every((nume, k) => nume === null || p.scalari[nume] === [c.i, c.j][k]))
+          if (!ale.length) continue
+          const m = marginiLa(program, p).get(c.nume)
+          const pus = (nume: string | null, l: NumeMargine[] | undefined, loc: number) => nume === null || !!l?.some((x) => x.nume === nume && x.de === loc && x.pana === loc)
+          expect(ale.some(([i, j]) => pus(i, m?.linii, c.i) && pus(j, m?.coloane, c.j!)), `${a.id}, linia ${p.linie}: ${c.nume}(${c.i}, ${c.j}), ${JSON.stringify(ale)}`).toBe(true)
+        }
+      }
+    }
   })
 
   it('un nume stă în același șir la toate opririle, două nume nu se ating în același șir, iar locul nu se schimbă', () => {
