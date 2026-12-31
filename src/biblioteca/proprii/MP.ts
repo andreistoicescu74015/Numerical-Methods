@@ -21,12 +21,12 @@ const fisa: Fisa = {
   nume: { ro: 'MP', en: 'MP' },
   rezumat: { ro: 'un vector propriu al valorii proprii dominante', en: 'an eigenvector of the dominant eigenvalue' },
   descriere: {
-    ro: 'Găsește un vector propriu al valorii proprii dominante: cea nenulă, cu modulul strict mai mare decât al oricărei valori proprii diferite de ea. Vectorul y se înmulțește repetat cu A și se normează, y ← Ay / ‖Ay‖. Dacă pornirea are o componentă pe direcția vectorilor proprii ai acestei valori, direcția lui y se apropie de a unuia dintre ei; când vectorii proprii ai lui A formează o bază, cu atât mai repede cu cât celelalte valori proprii au modulul mai mic față de al celei dominante. Iterația se oprește când doi vectori consecutivi au practic aceeași direcție: e = |1 − |zᵀy|| nu mai trece de tol.',
-    en: 'Finds an eigenvector of the dominant eigenvalue: the nonzero one whose absolute value is strictly larger than that of every eigenvalue different from it. The vector y is repeatedly multiplied by A and normalized, y ← Ay / ‖Ay‖. If the start has a component along the eigenvectors of this value, the direction of y approaches that of one of them; when the eigenvectors of A form a basis, the faster the smaller the other eigenvalues are in absolute value compared with the dominant one. The iteration stops when two consecutive vectors have practically the same direction: e = |1 − |zᵀy|| no longer exceeds tol.',
+    ro: 'Găsește un vector propriu al valorii proprii dominante: cea nenulă, cu modulul strict mai mare decât al oricărei valori proprii diferite de ea. Vectorul y se înmulțește repetat cu A și se normează, y ← Ay / ‖Ay‖. Dacă pornirea, scrisă ca sumă de vectori proprii ai lui A, are o parte nenulă în subspațiul propriu al valorii dominante, direcția lui y se apropie de a acestei părți, cu atât mai repede cu cât celelalte valori proprii au modulul mai mic față de al celei dominante. Iterația se oprește când doi vectori consecutivi au practic aceeași direcție: e = |1 − |zᵀy|| nu mai trece de tol.',
+    en: 'Finds an eigenvector of the dominant eigenvalue: the nonzero one whose absolute value is strictly larger than that of every eigenvalue different from it. The vector y is repeatedly multiplied by A and normalized, y ← Ay / ‖Ay‖. If the start, written as a sum of eigenvectors of A, has a nonzero part in the eigenspace of the dominant value, the direction of y approaches that of this part; the smaller the other eigenvalues are in absolute value compared with the dominant one, the faster this happens. The iteration stops when two consecutive vectors have practically the same direction: e = |1 − |zᵀy|| no longer exceeds tol.',
   },
   precizie: {
-    ro: 'Testul e ≤ tol spune că doi vectori consecutivi au aproape aceeași direcție, nu că y este aproape de un vector propriu. Când următoarea valoare proprie are modulul foarte aproape de al celei dominante sau când acesteia, dacă se repetă, îi lipsesc vectori proprii, rularea se poate încheia departe de orice vector propriu: pentru A = [1 0; 0 0.999], y = (1, 1) și tol = 10⁻⁶ se oprește după o iterație, la aproape 45° de (1, 0).',
-    en: 'The test e ≤ tol says that two consecutive vectors have almost the same direction, not that y is close to an eigenvector. When the next eigenvalue is very close to the dominant one in absolute value, or when the dominant one repeats and lacks eigenvectors, the run can end far from every eigenvector: for A = [1 0; 0 0.999], y = (1, 1) and tol = 10⁻⁶ it stops after one iteration, almost 45° away from (1, 0).',
+    ro: 'Testul e ≤ tol spune că doi vectori consecutivi au aproape aceeași direcție, nu că y este aproape de un vector propriu. Când o altă valoare proprie este foarte aproape de cea dominantă sau când acesteia din urmă, dacă se repetă, îi lipsesc vectori proprii, rularea se poate încheia departe de orice vector propriu: pentru A = [1 0; 0 0.999], y = (1, 1) și tol = 10⁻⁶ se oprește după o iterație, la aproape 45° de (1, 0).',
+    en: 'The test e ≤ tol says that two consecutive vectors have almost the same direction, not that y is close to an eigenvector. When another eigenvalue is very close to the dominant one, or when the dominant one repeats and lacks eigenvectors, the run can end far from every eigenvector: for A = [1 0; 0 0.999], y = (1, 1) and tol = 10⁻⁶ it stops after one iteration, almost 45° away from (1, 0).',
   },
   echivalent: [
     {
@@ -57,24 +57,24 @@ const fisa: Fisa = {
     {
       linii: [1, 1],
       text: {
-        ro: 'În curs, y se alege din Cⁿ, deși A este reală și oprirea folosește zᵀy; corect este din Rⁿ. Pentru vectori complecși, cosinusul unghiului dintre z și y cere zᴴy, cu elementele lui z conjugate.',
-        en: 'In the course, y is chosen in Cⁿ, although A is real and the stop uses zᵀy; the correct choice is in Rⁿ. For complex vectors, the cosine of the angle between z and y needs zᴴy, with the entries of z conjugated.',
+        ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ"; corect este y ∈ Rⁿ, pentru că A este reală, iar oprirea folosește zᵀy. Pentru vectori complecși, cosinusul unghiului dintre z și y cere zᴴy, cu elementele lui z conjugate.',
+        en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random); the correct choice is y ∈ Rⁿ, because A is real and the stop uses zᵀy. For complex vectors, the cosine of the angle between z and y needs zᴴy, with the entries of z conjugated.',
       },
       greseala: CURS,
     },
     {
       linii: [2, 2],
       text: {
-        ro: 'În curs scrie "tol > 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
-        en: 'The course writes "tol > 1"; the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+        ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
+        en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1); the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
       },
       greseala: CURS,
     },
     {
       linii: [2, 2],
       text: {
-        ro: 'În cartea cursului, toleranța metodei puterii este tot "tol > 1"; corect este tol < 1, cum scrie ea la metoda puterii inverse.',
-        en: 'In the course book, the tolerance of the power method is again "tol > 1"; the correct condition is tol < 1, as it writes at the inverse power method.',
+        ro: 'În cartea cursului, la metoda puterii, scrie "un nivel de toleranță tol ∈ R, tol > 1"; corect este tol < 1, cum scrie ea la metoda puterii inverse.',
+        en: 'In the course book, at the power method, it says "un nivel de toleranță tol ∈ R, tol > 1" (a tolerance level tol ∈ R, tol > 1); the correct condition is tol < 1, as the book writes at the inverse power method.',
       },
       greseala: { doc: 'carte', loc: 'Algoritmul 4.1' },
     },
@@ -87,15 +87,21 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În curs, coloana metodei puterii din tabelul șirului yᵀAy este decalată cu o iterație: la k = 1 stă 3.148148148148148, valoarea de la k = 2, iar la k = 22, cea de la k = 23. La k = 1 valoarea corectă este 3.2.',
-        en: 'In the course, the column of the power method in the table of the sequence yᵀAy is shifted by one iteration: at k = 1 stands 3.148148148148148, the value of k = 2, and at k = 22, that of k = 23. At k = 1 the correct value is 3.2.',
+        ro: 'În curs, ipotezele cer și ca vectorii proprii ai lui A să formeze o bază. Aici nu este cerută: ea dă, împreună cu celelalte două, viteza liniară, dar șirul tinde la un vector propriu al valorii dominante și fără ea. Când acestei valori îi lipsesc vectori proprii, ca la A = [2 1; 0 2], unghiul rămas scade în general doar ca 1/k.',
+        en: 'In the course, the hypotheses also ask that the eigenvectors of A form a basis. It is not required here: together with the other two it gives the linear speed, but the sequence tends to an eigenvector of the dominant value without it too. When eigenvectors are missing for this value, as for A = [2 1; 0 2], the remaining angle decreases in general only like 1/k.',
+      },
+    },
+    {
+      text: {
+        ro: 'În curs, în tabelul șirului yᵀAy, la metoda puterii scrie "3.148148148148148" la k = 1 și "3.000000035181492" la k = 22. Ele sunt valorile de la k = 2 și de la k = 23: coloana este decalată cu o iterație, iar la k = 1 corect este 3.2.',
+        en: 'In the course, in the table of the sequence yᵀAy, at the power method it says "3.148148148148148" at k = 1 and "3.000000035181492" at k = 22. They are the values of k = 2 and of k = 23: the column is shifted by one iteration, and at k = 1 the correct value is 3.2.',
       },
       greseala: EXEMPLE,
     },
     {
       text: {
-        ro: 'În tabelul din cartea cursului, valoarea lui e la iterația 8 a metodei puterii este 0.0000014882055; corect este 0.0000014282055.',
-        en: 'In the table of the course book, the value of e at iteration 8 of the power method is 0.0000014882055; the correct one is 0.0000014282055.',
+        ro: 'În tabelul din cartea cursului, la metoda puterii, pentru e la k = 8 scrie "0.0000014882055"; corect este 0.0000014282055.',
+        en: 'In the table of the course book, at the power method, for e at k = 8 it says "0.0000014882055"; the correct value is 0.0000014282055.',
       },
       greseala: { doc: 'carte', loc: 'Tabelul 4.1' },
     },
@@ -111,7 +117,7 @@ cât timp e > tol
   variabile: {
     y: { ro: 'aproximarea curentă a vectorului propriu, de normă 1; la sfârșit, rezultatul', en: 'the current approximation of the eigenvector, of norm 1; at the end, the result' },
     z: { ro: 'aproximarea următoare: Ay, apoi același vector adus la norma 1', en: 'the next approximation: Ay, then the same vector scaled to norm 1' },
-    e: { ro: 'cât s-a schimbat direcția la ultima iterație: 1 minus modulul cosinusului dintre z și y, deci 0 când direcția a rămas aceeași', en: 'how much the direction changed in the last iteration: 1 minus the absolute value of the cosine between z and y, so 0 when the direction stayed the same' },
+    e: { ro: 'cât s-a schimbat direcția la ultima iterație: 1 minus modulul cosinusului unghiului dintre z și y, deci 0 când direcția a rămas aceeași', en: 'how much the direction changed in the last iteration: 1 minus the absolute value of the cosine of the angle between z and y, so 0 when the direction stayed the same' },
     i: { ro: 'câte iterații s-au făcut', en: 'how many iterations were done' },
   },
 
@@ -120,12 +126,7 @@ cât timp e > tol
       nume: 'A',
       tip: 'matrice',
       descriere: { ro: 'n × n', en: 'n × n' },
-      ipoteze: [
-        { natura: 'cuValoareDominanta', sursa: CURS },
-        // Ipoteza demonstratiei din curs, nu si a convergentei: cand vectorii proprii nu formeaza o baza, sirul tinde
-        // tot la un vector propriu al valorii dominante. Daca ei ii lipsesc vectori proprii, unghiul scade doar ca 1/k.
-        { text: { ro: 'cu vectorii proprii care formează o bază', en: 'with eigenvectors that form a basis' }, suficienta: true, sursa: CURS },
-      ],
+      ipoteze: [{ natura: 'cuValoareDominanta', sursa: CURS }],
       aleator: 'asemenea',
     },
     {
@@ -144,8 +145,8 @@ cât timp e > tol
       id: 'companion',
       titlu: { ro: 'matrice companion de ordinul 4', en: 'companion matrix of order 4' },
       explicatie: {
-        ro: 'Valorile proprii sunt 3, −1 ± i și 1, cu modulele 3, √2, √2 și 1, deci |λ₂/λ₁| = √2/3 ≈ 0.47. Pornind din e₁, metoda ajunge sub toleranța 10⁻¹⁵ după 23 de iterații, iar yᵀAy trece prin 2, 3.2, 3.148, 2.892 și se apropie de 3.',
-        en: 'The eigenvalues are 3, −1 ± i and 1, with the absolute values 3, √2, √2 and 1, so |λ₂/λ₁| = √2/3 ≈ 0.47. Starting from e₁, the method gets below the tolerance 10⁻¹⁵ after 23 iterations, and yᵀAy goes through 2, 3.2, 3.148, 2.892 and approaches 3.',
+        ro: 'Valorile proprii sunt 3, −1 ± i și 1, cu modulele 3, √2, √2 și 1, deci unghiul rămas până la vectorul propriu al lui 3 se înmulțește la o iterație, în medie, cu √2/3 ≈ 0.47. Pornind din e₁, metoda ajunge sub toleranța 10⁻¹⁵ după 23 de iterații, iar yᵀAy trece prin 2, 3.2, 3.148, 2.892 și se apropie de 3.',
+        en: 'The eigenvalues are 3, −1 ± i and 1, with the absolute values 3, √2, √2 and 1, so the angle left to the eigenvector of 3 is multiplied at an iteration, on average, by √2/3 ≈ 0.47. Starting from e₁, the method gets below the tolerance 10⁻¹⁵ after 23 iterations, and yᵀAy goes through 2, 3.2, 3.148, 2.892 and approaches 3.',
       },
       valori: { A: [[2, 3, 2, -6], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], y: [1, 0, 0, 0], tol: 1e-15, maxiter: 50 },
       sursa: EXEMPLE,
@@ -156,7 +157,7 @@ cât timp e > tol
       titlu: { ro: 'doi pe doi: y se rotește spre (1, 1)', en: 'two by two: y turns towards (1, 1)' },
       explicatie: {
         ro: 'Valorile proprii sunt 3 și 1, cu vectorii proprii (1, 1) și (1, −1). La fiecare iterație y se rotește spre (1, 1), iar tangenta unghiului rămas scade de trei ori, cât raportul 3/1: 1, 1/3, 1/9 și așa mai departe. După 7 iterații e ajunge sub 10⁻⁶.',
-        en: 'The eigenvalues are 3 and 1, with the eigenvectors (1, 1) and (1, −1). At every iteration y turns towards (1, 1), and the tangent of the remaining angle shrinks three times, as the ratio 3/1: 1, 1/3, 1/9 and so on. After 7 iterations e gets below 10⁻⁶.',
+        en: 'The eigenvalues are 3 and 1, with the eigenvectors (1, 1) and (1, −1). At every iteration y turns towards (1, 1), and the tangent of the remaining angle becomes three times smaller, by the ratio 3/1: 1, 1/3, 1/9 and so on. After 7 iterations e gets below 10⁻⁶.',
       },
       valori: { A: [[2, 1], [1, 2]], y: [1, 0], tol: 1e-6, maxiter: 50 },
       final: 'gata',
@@ -226,7 +227,7 @@ cât timp e > tol
       notiuni: ['produs_scalar', 'criteriu_oprire'],
     },
   ],
-  notiuni: ['valoare_proprie', 'convergenta_liniara'],
+  notiuni: ['valoare_proprie', 'valoare_dominanta', 'cat_rayleigh', 'convergenta_liniara'],
 
   // relatia cu MPI este scrisa in fisa lui
   legaturi: [],
@@ -242,12 +243,12 @@ cât timp e > tol
         ? { ro: 'y este vectorul de pornire, adus la norma 1.', en: 'y is the starting vector, scaled to norm 1.' }
         : k === 1
           ? {
-              ro: 'După prima iterație, y are norma 1 și direcția vectorului de pornire înmulțit cu A: împărțirea la normă nu schimbă direcția.',
-              en: 'After the first iteration, y has norm 1 and the direction of the starting vector multiplied by A: the division by the norm does not change the direction.',
+              ro: 'În calcul exact, după prima iterație, y are norma 1 și direcția vectorului de pornire înmulțit cu A: împărțirea la normă nu schimbă direcția. Cu rotunjiri, abaterea se măsoară la fiecare iterație în parte, față de A înmulțit cu vectorul calculat dinaintea ei.',
+              en: 'In exact arithmetic, after the first iteration, y has norm 1 and the direction of the starting vector multiplied by A: the division by the norm does not change the direction. With rounding, the deviation is measured at each iteration separately, against A times the vector computed before it.',
             }
           : {
-              ro: `După iterația ${k}, y are norma 1 și direcția vectorului de pornire înmulțit cu puterea ${k} a lui A: împărțirile la normă nu schimbă direcția.`,
-              en: `After iteration ${k}, y has norm 1 and the direction of the starting vector multiplied by the power ${k} of A: the divisions by the norm do not change the direction.`,
+              ro: `În calcul exact, după iterația ${k}, y are norma 1 și direcția vectorului de pornire înmulțit cu puterea ${k} a lui A: împărțirile la normă nu schimbă direcția. Cu rotunjiri, abaterea se măsoară la fiecare iterație în parte, față de A înmulțit cu vectorul calculat dinaintea ei.`,
+              en: `In exact arithmetic, after iteration ${k}, y has norm 1 and the direction of the starting vector multiplied by the power ${k} of A: the divisions by the norm do not change the direction. With rounding, the deviation is measured at each iteration separately, against A times the vector computed before it.`,
             },
     seMentine: {
       text: {
@@ -313,8 +314,8 @@ cât timp e > tol
         : [
             {
               text: {
-                ro: '|λ| față de cea mai mare valoare proprie în modul, aflată separat cu metoda puterii și iterația inversă cu deplasare Rayleigh: abaterea relativă; când y se apropie de un vector propriu al ei, scade odată cu tol (ca tol pentru A simetrică, ca √tol pentru celelalte matrice cu o bază de vectori proprii)',
-                en: '|λ| against the largest eigenvalue in absolute value, found separately with the power method and inverse iteration with the Rayleigh shift: the relative gap; when y approaches an eigenvector of it, the gap shrinks with tol (like tol for a symmetric A, like √tol for the other matrices with a basis of eigenvectors)',
+                ro: '|λ| față de cea mai mare valoare proprie în modul, aflată separat cu metoda puterii și metoda puterii inverse cu deplasare Rayleigh: abaterea relativă; când y se apropie de un vector propriu al ei, scade odată cu tol (ca tol pentru A simetrică, cel mult ca √tol pentru celelalte matrice cu o bază de vectori proprii)',
+                en: '|λ| against the largest eigenvalue in absolute value, found separately with the power method and the inverse power method with the Rayleigh shift: the relative gap; when y approaches an eigenvector of it, the gap shrinks with tol (like tol for a symmetric A, at most like √tol for the other matrices with a basis of eigenvectors)',
               },
               fel: 'eroare' as const,
               valoare: Math.abs(Math.abs(lambda) - Math.abs(dominanta)) / Math.abs(dominanta),
