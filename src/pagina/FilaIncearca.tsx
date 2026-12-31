@@ -42,10 +42,7 @@ export function FilaIncearca({ problema, parcurs, vedere, d }: Props) {
       )}
       {dinBiblioteca?.conditionare && rulare?.rez.final === 'gata' && (
         <Panou clasa="conditionare" titlu={t('conditionare')} {...vedere.panou('conditionare')}>
-          <Conditionare alg={dinBiblioteca} intrari={rulare.intrari} onExemplu={(e) => {
-              vedere.lucreazaIn('incearca', true)
-              problema.incarca({ [dinBiblioteca.conditionare!.matrice]: e.A, b: e.b })
-            }} deschis={seVede('conditionare')} />
+          <Conditionare alg={dinBiblioteca} intrari={rulare.intrari} onExemplu={(e) => problema.incarca({ [dinBiblioteca.conditionare!.matrice]: e.A, b: e.b })} deschis={seVede('conditionare')} />
         </Panou>
       )}
       {dinBiblioteca && rulare && areCostPeN(dinBiblioteca) && (

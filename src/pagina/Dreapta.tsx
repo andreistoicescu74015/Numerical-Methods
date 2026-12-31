@@ -16,7 +16,7 @@ interface Props {
   fila: Fila
   onFila: (f: Fila) => void
   // un clic în conținutul filei din față
-  onLucru: (f: Fila) => void
+  onLucru: () => void
   continut: Record<Fila, ReactNode>
 }
 
@@ -68,9 +68,8 @@ export function Dreapta({ fila, onFila, onLucru, continut }: Props) {
           className="fila"
           hidden={f !== fila}
           tabIndex={0}
-          // Despre se citește înaintea rulării: ce se deschide în ea nu o ține în față la primul pas
           onClick={(e) => {
-            if (f !== 'despre') onLucru(f)
+            onLucru()
             // un clic pe text dă focusul filei întregi, iar prima săgeată i-ar desena conturul
             e.currentTarget.blur()
           }}

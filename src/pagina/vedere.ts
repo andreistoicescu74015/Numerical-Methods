@@ -100,19 +100,22 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
   // La ultimul pas vine în față verificarea, oricare ar fi fila aleasă, și rămâne până când studentul alege alta
   // sau pleacă de acolo. O adresă care numește fila se deschide la ea.
   const [cuVerificarea, setCuVerificarea] = useState(inceput.fila === null)
-  // noțiunea din adresă stă în Despre: fila rămâne în față, la orice pas s-ar deschide pagina, până la primul pas făcut
-  const [cuNotiunea, setCuNotiunea] = useState(inceput.notiune !== null)
+  // Fila ținută în față până la primul pas făcut, și peste o rulare nouă: cea în care lucrează studentul, sau Despre când
+  // adresa cere o noțiune. Nu este o alegere a lui, deci nu trece în adresă.
+  const [tinuta, setTinuta] = useState<Fila | null>(inceput.notiune === null ? null : 'despre')
   // la un exercițiu, fiecare rulare este o verificare: starea cerințelor stă în Despre
   const verificat = ex ? rulare : null
-  const [loc, setLoc] = useState({ id, k, verificat })
-  if (loc.id !== id || loc.k !== k || loc.verificat !== verificat) {
-    setLoc({ id, k, verificat })
-    setCuNotiunea(false)
-    if (loc.id !== id || loc.verificat !== verificat) setAleasa(null)
+  const [loc, setLoc] = useState({ id, k, verificat, rulare })
+  if (loc.id !== id || loc.k !== k || loc.verificat !== verificat || loc.rulare !== rulare) {
+    setLoc({ id, k, verificat, rulare })
+    const alta = loc.id !== id || loc.verificat !== verificat
+    if (alta) setAleasa(null)
+    // la o rulare nouă pasul se schimbă fără ca studentul să fi făcut unul
+    if (alta || loc.rulare === rulare) setTinuta(null)
   }
   // Ce alege pagina: Despre la pasul de pornire, verificarea la ultimul, Pas între ele.
-  const aPaginii: Fila = k === 0 || cuNotiunea ? 'despre' : deVerificat ? 'incearca' : 'pas'
-  const fila = deVerificat && cuVerificarea && !cuNotiunea ? 'incearca' : (aleasa ?? aPaginii)
+  const aPaginii: Fila = k === 0 ? 'despre' : deVerificat ? 'incearca' : 'pas'
+  const fila = tinuta ?? (deVerificat && cuVerificarea ? 'incearca' : (aleasa ?? aPaginii))
   // intrările pornesc desfăcute pe ecranele late; pe cele înguste rămân la rezumat
   const [intrariDeschise, setIntrariDeschise] = useState(() => !window.matchMedia || window.matchMedia('(min-width: 90em)').matches)
   // `cerere` se schimbă la fiecare apăsare, ca aceeași noțiune să fie adusă din nou în față
@@ -168,12 +171,12 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
     // Fila pe care ar arăta-o și pagina îi dă înapoi alegerea; cea care este deja în față nu schimbă nimic.
     alegeFila: (f: Fila) => {
       if (f === fila) return
+      setTinuta(null)
       setAleasa(f === aPaginii ? null : f)
       if (deVerificat) setCuVerificarea(false)
     },
-    // Studentul lucrează în fila `f`: rămâne în față și la o rulare nouă, chiar dacă o adusese pagina. Fila pe care o alesese
-    // el rămâne alegerea lui, în afară de când rulează altceva din `f` (`deTot`).
-    lucreazaIn: (f: Fila, deTot = false) => setAleasa((a) => (deTot ? f : (a ?? f))),
+    // studentul lucrează în fila din față: ce rulează din ea se vede tot acolo
+    tineFila: () => setTinuta(fila),
     // Un panou din fila `f` se vede: este deschis, iar fila este în față. Ce costă la fiecare pas se calculează
     // și se desenează doar atunci.
     seVede: (f: Fila, p: NumePanou) => fila === f && panouri[p],
@@ -182,7 +185,7 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
     arataVerificarea: () => {
       comutaPanoul('verificare', true)
       setCuVerificarea(true)
-      setCuNotiunea(false)
+      setTinuta(null)
     },
     notiuneAleasa,
     deschideNotiunea: (id: string) => {

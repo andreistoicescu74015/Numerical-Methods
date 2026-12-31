@@ -172,6 +172,9 @@ describe('filele', () => {
     await apasa(gazda, cumSeVede('matricea Hilbert H₃ (h_ij = 1/(i + j − 1)): κ∞ ≈ 748'))
     expect([pozitie(gazda)?.pas, filaInFata(gazda)]).toEqual([1, 'incearca'])
     expect(seVede(panou(gazda, 'conditionare').querySelector('table')!)).toBe(true)
+    // la primul pas se citește ce face el
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
     // un algoritm deschis din fila aceasta se deschide ca oricare altul
     await apasa(gazda, 'Treci la S_G, cu aceleași intrări')
     expect([algoritmAles(gazda), filaInFata(gazda)]).toEqual(['S_G', 'despre'])
@@ -181,7 +184,33 @@ describe('filele', () => {
     expect(filaInFata(gazda)).toBe('pas')
   })
 
-  it('un clic în verificarea adusă de pagină nu ia locul filei alese; un exemplu rulat de acolo, da', async () => {
+  it('un clic în verificare o ține în față peste o rulare nouă, dar numai până la primul pas', async () => {
+    const gazda = await la('/?algoritm=S_GPP')
+    await faraIntrebari(gazda)
+    const clic = async () => {
+      await comanda(gazda, 'laSfarsit')
+      await act(async () => panou(gazda, 'verificare').querySelector<HTMLElement>('td')!.click())
+      expect(filaInFata(gazda)).toBe('incearca')
+    }
+    await clic()
+    await comanda(gazda, 'pasInapoi')
+    expect(filaInFata(gazda)).toBe('pas')
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('despre')
+    await clic()
+    await apasa(gazda, 'Rulează')
+    expect([pozitie(gazda)?.pas, filaInFata(gazda)]).toEqual([1, 'incearca'])
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
+    // nicio filă nu a fost aleasă după nume, deci adresa nu are niciuna
+    expect(adresa().get('fila')).toBeNull()
+    // alta, aleasă după nume, vine în față și peste cea ținută
+    await clic()
+    await alegeFila(gazda, 'cod')
+    expect(filaInFata(gazda)).toBe('cod')
+  })
+
+  it('un clic în verificarea adusă de pagină, sau un exemplu rulat de acolo, nu ia locul filei alese', async () => {
     const gazda = await la('/?algoritm=S_GPP')
     await faraIntrebari(gazda)
     await alegeFila(gazda, 'cod')
@@ -196,7 +225,9 @@ describe('filele', () => {
       p.dispatchEvent(new Event('toggle'))
     })
     await act(async () => p.querySelector<HTMLButtonElement>('.exemple-carte button')!.click())
-    expect([pozitie(gazda)?.pas, filaInFata(gazda)]).toEqual([1, 'incearca'])
+    expect([pozitie(gazda)?.pas, filaInFata(gazda), adresa().get('fila')]).toEqual([1, 'incearca', 'cod'])
+    await comanda(gazda, 'pasInainte')
+    expect([filaInFata(gazda), adresa().get('fila')]).toEqual(['cod', 'cod'])
   })
 
   it('ce s-a ales într-un panou rămâne și după ce fila lui a fost ascunsă, iar un experiment nu rulează cât nu se vede', async () => {
