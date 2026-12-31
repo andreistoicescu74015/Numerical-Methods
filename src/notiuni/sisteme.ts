@@ -66,8 +66,8 @@ const grup: GrupNotiuni = {
       grup: 'sisteme',
       titlu: { ro: 'Substituția înainte și înapoi', en: 'Forward and back substitution' },
       text: {
-        ro: 'Un sistem triunghiular se rezolvă cu o necunoscută pe rând. Pentru L inferior triunghiulară prima ecuație dă x_1 = b_1 / l_11, a doua îl folosește pe x_1 și dă x_2, și așa mai departe (LTRIS). Pentru U superior triunghiulară se pornește de la ultima ecuație, x_n = b_n / u_nn, și se urcă (UTRIS). Fiecare costă n² flopi, iar soluția se poate scrie peste b.',
-        en: 'A triangular system is solved one unknown at a time. For lower triangular L the first equation gives x_1 = b_1 / l_11, the second uses x_1 and gives x_2, and so on (LTRIS). For upper triangular U one starts from the last equation, x_n = b_n / u_nn, and goes up (UTRIS). Each costs n² flops, and the solution can overwrite b.',
+        ro: 'Un sistem triunghiular fără zerouri pe diagonală se rezolvă cu o necunoscută pe rând. Pentru L inferior triunghiulară prima ecuație dă x_1 = b_1 / l_11, a doua îl folosește pe x_1 și dă x_2, și așa mai departe (LTRIS). Pentru U superior triunghiulară se pornește de la ultima ecuație, x_n = b_n / u_nn, și se urcă (UTRIS). Fiecare costă n² flopi, iar soluția se poate scrie peste b.',
+        en: 'A triangular system with no zeros on the diagonal is solved one unknown at a time. For lower triangular L the first equation gives x_1 = b_1 / l_11, the second uses x_1 and gives x_2, and so on (LTRIS). For upper triangular U one starts from the last equation, x_n = b_n / u_nn, and goes up (UTRIS). Each costs n² flops, and the solution can overwrite b.',
       },
       formula: 'x_i = \\Bigl(b_i - \\sum_{j=1}^{i-1} l_{ij} x_j\\Bigr) / l_{ii}',
       sursa: [
