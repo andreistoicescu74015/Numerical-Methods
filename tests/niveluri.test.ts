@@ -1,12 +1,13 @@
-// Treptele parcursului: cum se împarte urma în iterații, tacte și elemente și cum se trece de la o treaptă
-// la alta. Împărțirea se verifică pe toată biblioteca, pe exemplul fiecărui algoritm și pe contraexemplele
-// lui, deci și pe rulările oprite sau încheiate cu o eroare.
+// Treptele parcursului: cum se împarte urma în iterații, tacte și elemente, cum se trece de la o treaptă
+// la alta și ce spune o oprire întreagă. Împărțirea se verifică pe toată biblioteca, pe exemplul fiecărui
+// algoritm și pe contraexemplele lui, deci și pe rulările oprite sau încheiate cu o eroare.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Instr, Program } from '../src/motor/ast'
-import { urma, type Intrari } from '../src/motor/interpretor'
+import { stareLa, urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { nivelDePornire, opriri, oprireaLa, schimbaNivelul, type Nivel, type Oprire } from '../src/niveluri'
+import { citeste, linii, matriceDin, vectorDin, type Tablou } from '../src/motor/valori'
+import { nivelDePornire, opriri, oprireaLa, pasMare, schimbaNivelul, stareInitiala, type Nivel, type Oprire } from '../src/niveluri'
 
 const exemplul = (alg: Algoritm): Intrari => Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu]))
 
@@ -26,6 +27,8 @@ const deLucru = (l: Oprire[]) => l.filter((o) => o.fel === 'lucru')
 // pașii numărați de la 1, ca în pagină: "5-10"
 const pasii = (l: Oprire[]) => l.map((o) => `${o.de + 1}-${o.pana + 1}`)
 const unde = (o: Oprire) => o.bucle.map((b) => `${b.variabila ?? 'trecerea'} = ${b.valoare}`).join(', ')
+const inainteDe = (rez: Rezultat, o: Oprire): Record<string, Tablou> => (o.de > 0 ? stareLa(rez, o.de - 1) : stareInitiala(rez))
+const aceeasiForma = (a: Tablou | undefined, b: Tablou) => a?.tip === b.tip && a.n === b.n && a.d.length === b.d.length
 
 describe('împărțirea urmei', () => {
   // iterații, tacte, elemente, fără pasul final
@@ -250,5 +253,127 @@ describe('trecerea de la un nivel la altul', () => {
     expect(nivelDePornire(algoritm('MP')!)).toBe('iteratie')
     expect(nivelDePornire(algoritm('GPP')!)).toBe('tact')
     expect(nivelDePornire(null)).toBe('tact')
+  })
+})
+
+describe('ce s-a întâmplat într-o oprire', () => {
+  const scrise = (p: ReturnType<typeof pasMare>) => p.scrieri.map((w) => `${w.nume}(${w.i}${w.j === undefined ? '' : `, ${w.j}`}): ${w.vechi} -> ${w.nou}`)
+
+  for (const alg of BIBLIOTECA) {
+    it(`${alg.id}: scrierile unei opriri duc starea dinaintea ei în cea de după, iar flopii se adună`, () => {
+      const { rez, o } = dinBiblioteca(alg.id)
+      for (const lista of Object.values(o)) {
+        expect(lista.reduce((s, x) => s + pasMare(rez, x).flopi, 0)).toBe(rez.flopi)
+        for (const x of lista.slice(1)) {
+          const p = pasMare(rez, x)
+          const inainte = inainteDe(rez, x)
+          const dupa = stareLa(rez, x.pana)
+          const chei = p.scrieri.map((w) => `${w.nume}:${w.i}:${w.j}`)
+          expect(new Set(chei).size).toBe(chei.length)
+          for (const w of p.scrieri) {
+            const loc = `pașii ${x.de + 1}-${x.pana + 1}, ${w.nume}(${w.i}, ${w.j})`
+            expect(citeste(dupa[w.nume], w.i, w.j), loc).toBe(w.nou)
+            if (aceeasiForma(inainte[w.nume], dupa[w.nume])) expect(citeste(inainte[w.nume], w.i, w.j), loc).toBe(w.vechi)
+            expect(p.celule.find((c) => c.nume === w.nume && c.i === w.i && c.j === w.j)?.rol, loc).toBe('scris')
+          }
+          // nicio celulă schimbată nu lipsește
+          for (const [nume, t] of Object.entries(dupa)) {
+            if (!aceeasiForma(inainte[nume], t)) continue
+            for (const w of p.scrieri) if (w.nume === nume) inainte[nume].d[(w.i - 1) * (t.tip === 'matrice' ? t.n : 1) + (w.j ?? 1) - 1] = w.nou
+            expect(inainte[nume], `pașii ${x.de + 1}-${x.pana + 1}, ${nume}`).toEqual(t)
+          }
+        }
+      }
+    })
+  }
+
+  it('GPP, tactul 4: submatricea scrisă o dată, cu flopii lui, nu cu cei de la început', () => {
+    const { rez, o } = dinBiblioteca('GPP')
+    const p = pasMare(rez, o.tact[4])
+    expect(p.flopi).toBe(8)
+    expect(rez.pasi[o.tact[4].pana].flopi).toBe(10)
+    expect(scrise(p)).toEqual(['A(2, 2): 2 -> 2', 'A(3, 2): 1 -> 1', 'A(2, 3): 0 -> -0.5', 'A(3, 3): 1 -> 0.995'])
+    expect(p.scalari.k).toBe(1)
+    // cei doi multiplicatori și linia pivotului sunt doar citite
+    expect(p.celule.filter((c) => c.rol !== 'scris').map((c) => [c.i, c.j]).sort()).toEqual([[1, 2], [1, 3], [2, 1], [3, 1]])
+    expect(p.felPas).toBeUndefined()
+  })
+
+  it('GPP, tactul 2: o interschimbare scrie cele două linii; când pivotul este deja pe loc, linia rămâne cum era', () => {
+    const { rez, o } = dinBiblioteca('GPP')
+    expect(scrise(pasMare(rez, o.tact[2]))).toEqual([
+      'A(1, 1): 0.01 -> 2',
+      'A(3, 1): 2 -> 0.01',
+      'A(1, 2): 1 -> 0',
+      'A(3, 2): 0 -> 1',
+      'A(1, 3): 1 -> 1',
+      'A(3, 3): 1 -> 1',
+    ])
+    expect(scrise(pasMare(rez, o.tact[6]))).toEqual(['A(2, 2): 2 -> 2', 'A(2, 3): -0.5 -> -0.5'])
+  })
+
+  it('o celulă scrisă și apoi citită rămâne scrisă, iar de două ori scrisă apare o dată, cu prima valoare veche', () => {
+    const { rez, o } = ruleaza('pentru i = 1 : 1\n    x_1 ← 2 x_1\n    x_1 ← x_1 + 1\n    s ← x_1', { x: [5] })
+    const p = pasMare(rez, o.iteratie[1])
+    expect(p.celule).toMatchObject([{ nume: 'x', i: 1, rol: 'scris' }])
+    expect(scrise(p)).toEqual(['x(1): 5 -> 11'])
+  })
+
+  it('felul pasului apare doar când în oprire lucrează unul singur: anteturile și condițiile nu lucrează', () => {
+    const { rez, o } = dinBiblioteca('GPP')
+    // tactul 7: antetul lui i și împărțirea
+    expect(pasMare(rez, o.tact[7]).felPas).toBe('atrib')
+    expect(pasMare(rez, o.element[5]).felPas).toBeUndefined()
+    expect(pasMare(rez, o.tact[2]).felPas).toBeUndefined()
+  })
+
+  it('un tablou refăcut întreg are toate celulele scrise, cu valorile dinaintea opririi; unul creat acum nu are o valoare veche', () => {
+    const sursa = 'pentru i = 1 : 2\n    fie z[2]\n    z_i ← i'
+    const { rez, o } = ruleaza(sursa, { x: [1, 2] })
+    // la prima trecere z apare: din el s-a scris doar z_1, după creare
+    expect(scrise(pasMare(rez, o.iteratie[1]))).toEqual(['z(1): 0 -> 1'])
+    expect(pasMare(rez, o.iteratie[1]).celule.filter((c) => c.rol === 'scris')).toHaveLength(2)
+    expect(scrise(pasMare(rez, o.iteratie[2]))).toEqual(['z(1): 1 -> 0', 'z(2): 0 -> 2'])
+  })
+
+  it('un tablou refăcut cu altă formă ia locul celui vechi, cu tot cu celulele lui', () => {
+    const { rez, o } = ruleaza('pentru i = 1 : 1\n    fie z[3]\n    z_3 ← 7\n    fie z[2]\n    z_1 ← 4', { x: [1, 2] })
+    const p = pasMare(rez, o.iteratie[1])
+    expect(scrise(p)).toEqual(['z(1): 0 -> 4'])
+    expect(p.celule.map((c) => c.i)).toEqual([1, 2])
+  })
+
+  it('la început nu s-a întâmplat nimic', () => {
+    const { rez, o } = dinBiblioteca('GPP')
+    expect(pasMare(rez, o.tact[0])).toEqual({ oprire: o.tact[0], celule: [], scrieri: [], flopi: 0, scalari: {} })
+  })
+})
+
+describe('starea dinaintea primului pas', () => {
+  for (const alg of BIBLIOTECA) {
+    it(`${alg.id}: tablourile sunt chiar cele de intrare`, () => {
+      const intrari = exemplul(alg)
+      const { rez } = dinBiblioteca(alg.id)
+      const date = Object.entries(intrari).flatMap(([nume, v]) => (typeof v === 'number' ? [] : [[nume, Array.isArray(v[0]) ? matriceDin(v as number[][]) : vectorDin(v as number[])]]))
+      expect(stareInitiala(rez)).toEqual(Object.fromEntries(date))
+    })
+  }
+
+  it('LTRIS creează x la primul pas, iar MP schimbă deja y: niciunul nu se vede la început', () => {
+    const ltris = dinBiblioteca('LTRIS').rez
+    expect(stareLa(ltris, 0).x).toBeDefined()
+    expect(stareInitiala(ltris).x).toBeUndefined()
+    const MP = algoritm('MP')!
+    const mp = ruleaza(MP.sursa, { ...exemplul(MP), y: [3, 0, 4, 0] }).rez
+    expect(stareLa(mp, 0).y.d).toEqual([0.6, 0, 0.8, 0])
+    expect(stareInitiala(mp).y.d).toEqual([3, 0, 4, 0])
+  })
+
+  it('un tablou de intrare înlocuit la primul pas se vede cum a fost scris, iar urma rămâne neschimbată', () => {
+    const { rez } = ruleaza('A ← A(1:1, 1:2)\nA ← 2 A', { A: [[1, 2], [3, 4]] })
+    const A = stareInitiala(rez).A
+    expect(A.tip === 'matrice' && linii(A)).toEqual([[1, 2], [3, 4]])
+    A.d[0] = 99
+    expect(stareInitiala(rez).A.d[0]).toBe(1)
   })
 })

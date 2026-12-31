@@ -4,7 +4,8 @@
 // pas al urmei.
 import type { Algoritm } from './biblioteca/tipuri'
 import type { Instr, Program } from './motor/ast'
-import type { Rezultat } from './motor/interpretor'
+import { PRIORITATE, stareLa, type Celula, type FelPas, type Rezultat, type Scriere } from './motor/interpretor'
+import { cloneaza, scrie, type Tablou } from './motor/valori'
 
 export type Nivel = 'iteratie' | 'tact' | 'element'
 
@@ -173,3 +174,65 @@ export function schimbaNivelul(o: Opriri, k: number, din: Nivel, inNivel: Nivel)
 
 // Nivelul cu care pornește un algoritm; pseudocodul propriu (null) pornește ca o metodă directă.
 export const nivelDePornire = (alg: Pick<Algoritm, 'fel'> | null): Nivel => (alg?.fel === 'iterativ' ? 'iteratie' : 'tact')
+
+// Ce s-a întâmplat într-o oprire, în forma pe care o citesc grilele și cardul.
+export interface PasMare {
+  oprire: Oprire
+  // celulele atinse, fiecare cu rolul cel mai important: o celulă scrisă rămâne 'scris'
+  celule: Celula[]
+  // Fiecare celulă scrisă, o dată: valoarea dinaintea opririi și cea de după. Un tablou creat în oprire
+  // nu are o valoare dinainte: elementele lui sunt aici doar când se scriu după creare.
+  scrieri: Scriere[]
+  // flopii opririi, nu cei adunați de la început
+  flopi: number
+  // scalarii de la sfârșitul opririi; la 'inceput' niciunul
+  scalari: Record<string, number>
+  // felul pasului care lucrează (nu un antet sau o condiție), când oprirea are unul singur
+  felPas?: FelPas
+}
+
+const FARA_LUCRU: FelPas[] = ['antet', 'gol', 'conditie', 'final']
+
+export function pasMare(rez: Rezultat, o: Oprire): PasMare {
+  if (o.fel === 'inceput') return { oprire: o, celule: [], scrieri: [], flopi: 0, scalari: {} }
+  const celule = new Map<string, Celula>()
+  const scrieri = new Map<string, Scriere>()
+  const cheie = (c: { nume: string; i: number; j?: number }) => `${c.nume}:${c.i}:${c.j ?? ''}`
+  const noteaza = (w: Scriere) => scrieri.set(cheie(w), { ...w, vechi: (scrieri.get(cheie(w)) ?? w).vechi })
+  const pasi = rez.pasi.slice(o.de, o.pana + 1)
+  for (const p of pasi) {
+    // un tablou înlocuit întreg cu altul de aceeași formă are toate celulele scrise; unul creat acum sau cu
+    // altă formă ia locul a tot ce s-a notat despre cel vechi
+    for (const [nume, { nou, vechi }] of Object.entries(p.noi ?? {})) {
+      if (vechi && vechi.tip === nou.tip && vechi.n === nou.n && vechi.d.length === nou.d.length) {
+        nou.d.forEach((x, k) => noteaza({ nume, ...(nou.tip === 'matrice' ? { i: Math.floor(k / nou.n) + 1, j: (k % nou.n) + 1 } : { i: k + 1 }), vechi: vechi.d[k], nou: x }))
+        continue
+      }
+      for (const harta of [celule, scrieri]) for (const [c, x] of harta) if (x.nume === nume) harta.delete(c)
+    }
+    for (const c of p.celule) if (PRIORITATE[c.rol] >= PRIORITATE[celule.get(cheie(c))?.rol ?? 'citit']) celule.set(cheie(c), c)
+    for (const w of p.scrieri) noteaza(w)
+  }
+  const lucreaza = pasi.filter((p) => !FARA_LUCRU.includes(p.fel))
+  const { flopi, scalari } = rez.pasi[o.pana]
+  return {
+    oprire: o,
+    celule: [...celule.values()],
+    scrieri: [...scrieri.values()],
+    flopi: flopi - (rez.pasi[o.de - 1]?.flopi ?? 0),
+    scalari,
+    ...(lucreaza.length === 1 ? { felPas: lucreaza[0].fel } : {}),
+  }
+}
+
+// Tablourile dinaintea primului pas, refăcute din valorile vechi ale pasului 0: urma nu le are.
+export function stareInitiala(rez: Rezultat): Record<string, Tablou> {
+  const stare = stareLa(rez, 0)
+  const { scrieri, noi } = rez.pasi[0]
+  for (const w of scrieri) scrie(stare[w.nume], w.vechi, w.i, w.j)
+  for (const [nume, { vechi }] of Object.entries(noi ?? {})) {
+    if (vechi) stare[nume] = cloneaza(vechi)
+    else delete stare[nume]
+  }
+  return stare
+}
