@@ -20,6 +20,7 @@ export interface DeRetinut {
   // celuilalt, unde "aici" înseamnă alt algoritm.
   altele: { fel: string; rude: Algoritm[] }[]
   biblioteci: Echivalent[]
+  alegere: string | null
 }
 
 // Relațiile al căror text se poate scurta la prima propoziție: ea spune câștigul, iar ce urmează este un amănunt sau stă
@@ -83,5 +84,6 @@ export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {
     fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, fel: l.fel, castig: (l.castig ?? l.schimbare)[limba], scurt: SCURTATE.includes(`${a.id}/${l.cu}`) })),
     altele: [...altele].map(([fel, rude]) => ({ fel, rude })),
     biblioteci: f?.echivalent ?? [],
+    alegere: f?.alegere?.[limba] ?? null,
   }
 }

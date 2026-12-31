@@ -332,6 +332,10 @@ export interface Fisa {
   // Comportarea numerica proprie algoritmului: cand se opreste mai devreme, cand pierde cifre. Cel mult doua
   // propozitii, fiecare adevarata singura. Ce tine de mai multi algoritmi este intr-o notiune.
   precizie?: Text
+  // Cand il alegi in locul altui algoritm care face acelasi lucru: situatia (ce are matricea, ce se cere), apoi
+  // motivul. Cel mult doua propozitii, prima incepe cu "Când". Lipsa: niciun alt algoritm nu face acelasi lucru
+  // prin alta metoda.
+  alegere?: Text
   // functiile de biblioteca ce calculeaza acelasi lucru; lipsa: nu se stie niciuna
   echivalent?: Echivalent[]
 

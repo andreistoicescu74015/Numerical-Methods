@@ -181,7 +181,7 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
       ))}
     </code>
   )
-  const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'rude' | 'biblioteci', continut: ReactNode) => (
+  const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'rude' | 'biblioteci' | 'alegere', continut: ReactNode) => (
     <div className="rand-retinut" data-rand={eticheta}>
       <dt>{s(eticheta)}</dt>
       <dd>{continut}</dd>
@@ -241,6 +241,7 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
               ),
             ),
           )}
+        {r.alegere && rand('alegere', <p><Scris text={r.alegere} /></p>)}
       </dl>
     </div>
   )

@@ -11,6 +11,7 @@ export const DESPRE = {
   cost: { ro: 'Cost', en: 'Cost' },
   rude: { ro: 'Rude', en: 'Relatives' },
   biblioteci: { ro: 'În biblioteci', en: 'In libraries' },
+  alegere: { ro: 'Când îl alegi', en: 'When to choose it' },
   // cum se încheie un exemplu care nu respectă o cerință
   faraSemnal: { ro: 'se termină fără niciun semnal', en: 'finishes with no signal' },
   // {0}: linia, {1}: mesajul

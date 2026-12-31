@@ -321,7 +321,7 @@ describe('fila Despre', () => {
     const gazda = await la('/?algoritm=GPP')
     const f = algoritm('GPP')!.fisa!
     expect(texte(gazda, 'h2, h3')).toEqual([cumSeVede(f.titlu.ro), 'De reținut', 'Ce calculează', 'Cât de precis', 'Ce obții', 'Sursa'])
-    expect(texte(gazda, '.de-retinut dt')).toEqual(['Calculează', 'Merge pe', 'Cost', 'Rude', 'În biblioteci'])
+    expect(texte(gazda, '.de-retinut dt').slice(0, 5)).toEqual(['Calculează', 'Merge pe', 'Cost', 'Rude', 'În biblioteci'])
     expect(texte(gazda, '.descriere')).toEqual([cumSeVede(f.descriere.ro)])
     // întreagă: prima propoziție singură poate spune altceva decât amândouă
     expect(texte(gazda, '.precizia')).toEqual([cumSeVede(f.precizie!.ro)])
@@ -338,6 +338,25 @@ describe('fila Despre', () => {
     expect(texte(gazda, '[data-rand="calculeaza"] dd')).toEqual([cumSeVede(`${f.rezumat.en}.`)])
     expect(texte(gazda, '[data-rand="mergePe"] dd')[0]).toContain('stops at line 9 (division by zero)')
     expect(texte(gazda, 'h2, h3')).toEqual([cumSeVede(f.titlu.en), 'To remember', 'What it computes', 'Accuracy', 'What you get', 'Source'])
+  })
+
+  it('"Când îl alegi" este ultimul rând al blocului, în limba aleasă, și lipsește la o fișă fără el', async () => {
+    const f = algoritm('GPP')!.fisa!
+    const alegere = f.alegere
+    const randuri = (gazda: HTMLElement) => [...despre(gazda).querySelectorAll('.rand-retinut')].map((r) => [r.querySelector('dt')!.textContent, r.querySelector('dd')!.textContent])
+    try {
+      delete f.alegere
+      const fara = await la('/?algoritm=GPP')
+      expect(randuri(fara).map(([eticheta]) => eticheta)).not.toContain('Când îl alegi')
+      f.alegere = { ro: 'Când a_kk poate ieși 0.', en: 'When a_kk can come out 0.' }
+      const gazda = await la('/?algoritm=GPP')
+      expect(randuri(gazda).at(-1)).toEqual(['Când îl alegi', 'Când akk poate ieși 0.'])
+      await apasa(gazda, 'EN')
+      expect(randuri(gazda).at(-1)).toEqual(['When to choose it', 'When akk can come out 0.'])
+    } finally {
+      if (alegere) f.alegere = alegere
+      else delete f.alegere
+    }
   })
 
   it('un text lung își arată prima propoziție; restul se deschide la cerere', async () => {

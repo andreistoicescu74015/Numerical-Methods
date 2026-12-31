@@ -21,6 +21,12 @@ describe('blocul "De reținut"', () => {
     }
   })
 
+  it('"Când îl alegi" este câmpul fișei, în limba cerută, și lipsește fără el', () => {
+    const alegere = { ro: 'Când A este nesingulară.', en: 'When A is nonsingular.' }
+    expect([deRetinut(cu('GPP', { alegere }), 'ro').alegere, deRetinut(cu('GPP', { alegere }), 'en').alegere]).toEqual([alegere.ro, alegere.en])
+    expect(deRetinut(cu('GPP', { alegere: undefined }), 'ro').alegere).toBeNull()
+  })
+
   it('"Merge pe" spune fiecare cerință și ce se întâmplă pe exemplele fișei care nu o respectă', () => {
     expect(deRetinut(alg('GPP'), 'ro').mergePe).toEqual([
       'A, n × n, nesingulară; altfel, de exemplu, se termină fără niciun semnal sau se oprește la linia 9 (împărțire la zero).',
