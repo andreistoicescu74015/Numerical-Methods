@@ -22,10 +22,12 @@ function parteDominanta(A: number[][]): (y: number[]) => number {
   return (y) => norma(M.map((l) => l.reduce((s, x, i) => s + x * y[i], 0))) / norma(y)
 }
 
-// De ce nu are y componenta cerută. Fără o valoare proprie dominantă sigură nu se poate spune nimic despre ea.
+// De ce nu are y componenta cerută. Când A sigur nu are o valoare proprie dominantă, nu este nimic de spus; când este la
+// limită, ca aproape orice matrice cu zecimale la care ea se repetă, judecata exactă nu se poate face, dar măsura da.
 function verifica(A: number[][], y: number[]): Abatere | null {
-  if (faraValoareDominanta(A)) return null
-  if (faraComponentaDominanta(A, y)) return abatere('naturaPornire')
+  const fara = faraValoareDominanta(A)
+  if (fara && !fara.laLimita) return null
+  if (!fara && faraComponentaDominanta(A, y)) return abatere('naturaPornire')
   return parteDominanta(A)(y) <= 1e-6 ? laLimita('naturaAproapePornire') : null
 }
 

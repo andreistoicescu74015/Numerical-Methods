@@ -153,6 +153,24 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
     for (const l of ['ro', 'en'] as const) expect(textAbatere(l, incalca('pornire', [1, 2000000], D)!, 'y')).toMatch(/este nulă sau foarte mică|is zero or very small/)
   })
 
+  it('când valoarea dominantă a lui A este la limită, o pornire fără componentă rămâne semnalată', () => {
+    const rnd = generator(97)
+    let laLimita = 0
+    for (let k = 0; k < 300; k++) {
+      const n = 3 + (k % 4)
+      // 0.6 de două ori: păstrate rotunjit, cele două valori se despart, deci A este aproape mereu la limită
+      const { A, T } = cuVectoriProprii([6, 6, ...Array.from({ length: n - 2 }, () => Math.floor(rnd() * 7) - 3)], rnd)
+      const Z = A.map((l) => l.map((x) => x / 10))
+      if (incalca('cuValoareDominanta', Z)?.laLimita) laLimita++
+      const rest = Array.from({ length: n - 2 }, () => 1 + Math.floor(rnd() * 3))
+      expect(incalca('pornire', peVector(T, [0, 0, ...rest]), Z), JSON.stringify(Z)).not.toBeNull()
+      expect(incalca('pornire', peVector(T, [1, -2, ...rest]), Z), JSON.stringify(Z)).toBeNull()
+    }
+    expect(laLimita).toBeGreaterThan(200)
+    // fără o valoare proprie dominantă, sigur, nu este nimic de spus
+    expect(incalca('pornire', [0, 0, 1], [[0, -0.7, 0], [0.7, 0, 0], [0, 0, 0.1]])).toBeNull()
+  })
+
   it('natura pornire pe A = T D T⁻¹ cu T întreagă: y = T c este semnalat exact când c₁ = 0', () => {
     const rnd = generator(17)
     const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
