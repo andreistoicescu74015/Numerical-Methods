@@ -206,6 +206,13 @@ describe('filele', () => {
     expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
   })
 
+  it('codul se vede de la primul clic pe fila lui și nu se generează cât ea este ascunsă', async () => {
+    const gazda = await monteaza()
+    expect(panou(gazda, 'python').querySelector('pre')).toBeNull()
+    await alegeFila(gazda, 'cod')
+    expect(seVede(panou(gazda, 'python').querySelector('pre')!)).toBe(true)
+  })
+
   it('o noțiune cerută în adresă se vede la orice pas s-ar deschide pagina, fără să treacă drept alegerea studentului', { timeout: 60_000 }, async () => {
     for (const a of ['/?notiune=pivot', '/?algoritm=GPP&pas=9&notiune=pivot', '/?algoritm=GPP&pas=9999&notiune=pivot']) {
       const gazda = await la(a)
