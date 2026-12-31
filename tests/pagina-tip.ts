@@ -30,6 +30,8 @@ const NUME: Record<string, Record<Limba, RegExp>> = {
   hessenbergInf: { ro: /inferior Hessenberg/iu, en: /lower Hessenberg/iu },
   inferior: { ro: /inferior triunghiular\p{L}*/iu, en: /lower triangular/iu },
   superior: { ro: /superior triunghiular\p{L}*/iu, en: /upper triangular/iu },
+  // înaintea benzii: "diagonala nenulă" este o condiție, "cel mult o diagonală nenulă" vorbește despre o bandă
+  diagonalaNenula: { ro: /(?<!\p{L})diagonala (?:principală )?nenulă|elemente\p{L}* (?:de pe diagonală|diagonale) nenule/iu, en: /\ba nonzero (?:main )?diagonal\b|nonzero diagonal entries/iu },
   banda: { ro: /(?<!\p{L})band(?:ă|a|e|ei)(?!\p{L})|diagonal\p{L}* nenul\p{L}*/iu, en: /\bband(?:ed)?\b|nonzero diagonal\p{L}*/iu },
   // "diagonală" este și linia elementelor (i, i): natura este numită doar ca însușire a unei matrice
   diagonala: { ro: /(?<!\p{L})(?:matric\p{L}*|una|unei|uneia|este|sunt|[A-Z]) diagonal(?:ă|e|ei)(?!\p{L})/u, en: /\bdiagonal (?:matrix|matrices|one|ones|factor)\b|\b(?:is|are|[A-Z]) diagonal\b/u },

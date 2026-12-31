@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Afirmatie, Fapt, TipMatrice } from '../src/tipuri/_forma'
 import tridiagonala from '../src/tipuri/tridiagonala'
-import { formulaCade, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, numereSpuse, valoare } from './pagina-tip'
+import { formulaCade, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, naturiNumite, numereSpuse, valoare } from './pagina-tip'
 
 const T = (x: object = {}): TipMatrice => ({ ...tridiagonala, ...x })
 const motiv = { ro: 'Motiv.', en: 'Reason.' }
@@ -36,6 +36,15 @@ describe('textul față de ce se încearcă', () => {
     expect(produs('Dacă T și S sunt tridiagonale și comută, produsul este tridiagonal.', 'If T and S are tridiagonal and commute, the product is tridiagonal.')).toContain('la literă')
     const nu = afirma('produs', 'Produsul a două tridiagonale nu este niciodată tridiagonal.', 'The product of two tridiagonal ones is never tridiagonal.', { nuAre: { natura: 'tridiagonala' } })
     expect(greseliOperatie(nu).join()).toMatch(/"în general".*niciodată/s)
+  })
+
+  it('"diagonala nenulă" este o condiție care se spune, "o diagonală nenulă" ține de o bandă', () => {
+    const naturi = (ro: string, en: string) => [naturiNumite(ro)('ro'), naturiNumite(en)('en')]
+    expect(naturi('T are diagonala nenulă.', 'T has a nonzero diagonal.')).toEqual([['diagonalaNenula'], ['diagonalaNenula']])
+    expect(naturi('T are toate elementele de pe diagonală nenule.', 'T has only nonzero diagonal entries.')).toEqual([['diagonalaNenula'], ['diagonalaNenula']])
+    expect(naturi('T are cel mult o diagonală nenulă deasupra celei principale.', 'T has at most one nonzero diagonal above the main one.')).toEqual([['banda'], ['banda']])
+    const nespusa = afirma('transpusa', 'Transpusa unei tridiagonale are aceeași diagonală.', 'The transpose of a tridiagonal one has the same diagonal.', { daca: ['diagonalaNenula'], are: [{ natura: 'tridiagonala' }] })
+    expect(greseliNaturi(T(), nespusa).join()).toMatch(/ro: textul nu numește "diagonalaNenula".*en: textul nu numește "diagonalaNenula"/s)
   })
 })
 
