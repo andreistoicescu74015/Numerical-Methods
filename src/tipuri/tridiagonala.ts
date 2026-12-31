@@ -60,7 +60,7 @@ const tip: TipMatrice = {
     en: 'In a system with a tridiagonal matrix, equation i ties the unknown x_i only to its neighbours, x_(i−1) and x_(i+1). This happens, for example, when a function u is sought whose values at the ends of an interval and whose second derivative are known: −u\'\' = f, with f given. The interval is split into n + 1 equal parts of length h, and the unknown x_i approximates the value of u at the i-th point between the ends. The second derivative is replaced there by (x_(i−1) − 2x_i + x_(i+1))/h². Multiplied by h², equation i becomes −x_(i−1) + 2x_i − x_(i+1) = h² f_i, where f_i is the value of f at the same point: the matrix has 2 on the diagonal and −1 next to it, and x_0 and x_(n+1), the known values at the ends, go to the right-hand side. Tridiagonal matrices also arise when computing eigenvalues: for every symmetric matrix A one finds, with reflectors, in a finite number of operations, an orthogonal matrix Q for which QᵀAQ is tridiagonal, symmetric and has the same eigenvalues as A. For a tridiagonal matrix, the memory and the cost of a system grow in proportion to n, not to n² and n³ as for a full one.',
   },
   sursa: [{ doc: 'slide', curs: 'V', titlu: 'Reducerea la forma tridiagonala', pentru: { ro: 'Forma tridiagonală a unei matrice simetrice', en: 'The tridiagonal form of a symmetric matrix' } }],
-  notiuni: ['tridiagonala_simetrica', 'reducere_tridiagonala', 'ireductibila', 'hessenberg', 'bidiagonala', 'matrice_structurata'],
+  notiuni: ['tridiagonala_simetrica', 'reducere_tridiagonala', 'ireductibila', 'hessenberg', 'bidiagonala', 'matrice_structurata', 'rezolvitori'],
 
   afirmatii: [
     {

@@ -87,6 +87,8 @@ describe('paginile tipurilor de matrice', () => {
         verificabila(a.cu.natura)
         expect(a.cu.doar ? ['produs'] : ['suma', 'produs'], unde).toContain(a.operatie)
       }
+      // ce fac funcțiile MATLAB, SciPy și NumPy cu fiecare tip este spus acolo, nu pe pagină
+      expect(t.notiuni, id).toContain('rezolvitori')
       for (const n of t.notiuni) {
         expect(notiune(n), `${id}: noțiunea "${n}"`).toBeDefined()
         expect(definitii(t), `${id}: "${n}" este deja definiția`).not.toContain(n)
