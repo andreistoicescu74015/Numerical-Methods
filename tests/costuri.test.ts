@@ -86,8 +86,10 @@ describe('costul în funcție de n', () => {
     for (const [id, cu] of Object.entries(PERECHI)) expect(perecheCost(algoritm(id)!)?.alg.id, id).toBe(cu)
     // despre G vorbesc fisele celorlalti, iar GPP si LU numara aceiasi flopi ca el
     for (const id of ['G', 'GPP', 'LU']) expect(perecheCost(algoritm(id)!), id).toBeNull()
-    // orice serie a bibliotecii este intreaga: panoul nu o arata cu puncte lipsa
-    for (const a of BIBLIOTECA.filter((x) => perecheCost(x))) for (const x of costuriPeN(a, exemplu(a.id))) expect(x.pereche, `${a.id}, n = ${x.n}`).toBeGreaterThan(0)
+    // orice serie a bibliotecii este intreaga: panoul nu o arata cu puncte lipsa; perechea nu face niciun flop doar
+    // unde nici algoritmul nu are ce calcula (la n = 2 orice matrice este deja Hessenberg)
+    for (const a of BIBLIOTECA.filter((x) => perecheCost(x)))
+      for (const x of costuriPeN(a, exemplu(a.id))) expect(x.pereche, `${a.id}, n = ${x.n}`).toBeGreaterThanOrEqual(Math.min(x.flopi, 1))
     for (const id of Object.keys(PERECHI)) {
       const p = costuriPeN(algoritm(id)!, exemplu(id))
       expect(p.map((x) => x.n), id).toEqual(DIMENSIUNI)

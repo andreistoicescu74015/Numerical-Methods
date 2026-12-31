@@ -321,6 +321,19 @@ describe('panoul "Cost în funcție de n"', () => {
   }
   const randuri = (gazda: HTMLElement) => [...gazda.querySelectorAll('tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent))
 
+  it('unde niciunul dintre cei doi nu face vreun flop, raportul este "-"', () => {
+    // la n = 2 nici baza, nici varianta nu au vreun pas de făcut, ca la reducerea la forma Hessenberg
+    const [baza, castig] = [cu({ ...algoritm('CHOL')!, id: 'PLIN', sursa: 'pentru k = 1 : n-2\n    pentru i = 1 : n\n        a_ik ← 2 a_ik' }), T]
+    const rara = cu({ ...baza, id: 'RAR', sursa: 'pentru k = 1 : n-2\n    a_kk ← 2 a_kk', estimare: (x) => x.forme.A[0] - 2 }, legatura('PLIN', 'metoda', { castig }))
+    const r = randuri(panou(rara, leaga([baza, rara])))
+    expect(r.slice(0, 3)).toEqual([
+      ['2', '0', '0', '-', '0', '-'],
+      ['3', '1', '1', '1', '3', '0.3333'],
+      ['4', '2', '2', '1', '8', '0.25'],
+    ])
+    expect(r).toHaveLength(DIMENSIUNI.length)
+  })
+
   it('axa și textele încep de la primul n care are un punct', () => {
     // la n = 2 linia n - 2 nu există, deci rularea se încheie cu o eroare
     const deLa3 = cu({ ...algoritm('CHOL')!, id: 'DE_LA_3', sursa: 'pentru k = 1 : n\n    a_kk ← a_{n-2,1} a_kk' })

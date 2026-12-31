@@ -28,6 +28,9 @@ export function despartite(ys: number[]): number[] {
   return rez
 }
 
+// raportul a doi flopi; cand al doilea este 0 (la n = 2 nu este nimic de redus la forma Hessenberg), nu exista
+const raport = (a: number, b: number): string => (b === 0 ? '-' : fmtNumar(a / b))
+
 // Flopii numarati pentru n de la 2 la 8 (puncte, seria) langa formula de cost din curs (linie
 // intrerupta, referinta) si, cand algoritmul are o ruda cu alt cost, flopii ei la acelasi n (a doua
 // serie), cu legenda, etichete la capat, indiciu la trecerea cu mouse-ul si tabel cu raportul.
@@ -165,9 +168,9 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
                 <td>{p.n}</td>
                 <td>{p.flopi}</td>
                 <td>{fmtNumar(p.formula)}</td>
-                <td>{fmtNumar(p.flopi / p.formula)}</td>
+                <td>{raport(p.flopi, p.formula)}</td>
                 {cuPereche && <td>{p.pereche}</td>}
-                {cuPereche && <td>{fmtNumar(p.flopi / p.pereche!)}</td>}
+                {cuPereche && <td>{raport(p.flopi, p.pereche!)}</td>}
               </tr>
             ))}
           </tbody>
