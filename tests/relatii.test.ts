@@ -5,12 +5,14 @@
 // oricâte fișe sunt încă în forma veche.
 import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { dinFisa } from '../src/biblioteca/deduse'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { compatibili, diferenta, ruleazaPe } from '../src/comparatie'
 import { Comparatie } from '../src/componente/Comparatie'
+import { CostPeN } from '../src/componente/CostPeN'
 import { DIMENSIUNI, costuriPeN, perecheCost } from '../src/costuri'
 import type { Intrari } from '../src/motor/interpretor'
 import { natura } from '../src/natura'
@@ -306,6 +308,29 @@ pentru i = n : -1 : 1
     expect(fel('metoda')?.alg.id).toBe('G')
     expect(fel('continua')).toBeNull()
     expect(perecheCost(algoritm('JACOBI')!, deProba('JACOBI'))).toBeNull()
+  })
+})
+
+describe('panoul "Cost în funcție de n"', () => {
+  afterEach(() => void vi.mocked(relatii).mockRestore())
+  const panou = (alg: Algoritm, rude = leaga([])) => {
+    vi.mocked(relatii).mockImplementation(rude)
+    const gazda = document.createElement('div')
+    gazda.innerHTML = renderToStaticMarkup(createElement(Preferinte, { children: createElement(CostPeN, { alg, intrari: {}, deschis: true }) }))
+    return gazda
+  }
+  const randuri = (gazda: HTMLElement) => [...gazda.querySelectorAll('tbody tr')].map((tr) => [...tr.children].map((td) => td.textContent))
+
+  it('axa și textele încep de la primul n care are un punct', () => {
+    // la n = 2 linia n - 2 nu există, deci rularea se încheie cu o eroare
+    const deLa3 = cu({ ...algoritm('CHOL')!, id: 'DE_LA_3', sursa: 'pentru k = 1 : n\n    a_kk ← a_{n-2,1} a_kk' })
+    const gazda = panou(deLa3)
+    expect(randuri(gazda).map((r) => r[0])).toEqual(['3', '4', '5', '6', '7', '8'])
+    expect(gazda.querySelector('p')!.textContent).toMatch(/ Aici punctele încep de la n = 3: pe intrări mai mici algoritmul nu are o rulare încheiată\.$/)
+    expect(gazda.querySelector('.grafic svg')!.getAttribute('aria-label')).toContain('pentru n de la 3 la 8')
+    // primul punct este pe marginea din stânga a graficului
+    expect(gazda.querySelector('.grafic polyline.serie')!.getAttribute('points')).toMatch(/^58,/)
+    expect(panou(cu(algoritm('CHOL')!)).textContent).not.toContain('Aici punctele încep')
   })
 })
 

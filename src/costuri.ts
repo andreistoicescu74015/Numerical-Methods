@@ -1,8 +1,10 @@
 // Costul unui algoritm din biblioteca in functie de n: ruleaza pe intrari aleatoare cu natura
-// ceruta, pentru n de la 2 la 8, iar flopii numarati se pun langa formula de cost din curs.
+// ceruta, pentru n de la 2 la 8, iar flopii numarati se pun langa formula de cost din curs. Un algoritm care
+// cere un n mai mare incepe de la el.
 import { aleatoare, intrariDinDefinitii, type Definitie } from './intrari'
 import { marimiDin, type Algoritm } from './biblioteca'
 import { urma, type Intrari } from './motor/interpretor'
+import { dimensiuniForme, formeDin } from './motor/numarare'
 import { parseaza } from './motor/parser'
 import { rndDeterminist } from './natura'
 import { relatii, type Relatie } from './relatii'
@@ -72,6 +74,9 @@ export function costuriPeN(a: Algoritm, curente: Intrari, pereche: Relatie | nul
   const rez: PunctCost[] = []
   for (const n of DIMENSIUNI) {
     const intrari = intrariPentru(a, n, curente)
+    // sub ordinul cerut de algoritm (3 la un pas DVS), naturile lui genereaza tot intrari de ordinul acela: punctul
+    // ar fi al altui n
+    if (dimensiuniForme(formeDin(intrari)).n !== n) continue
     const r = urma(program, intrari)
     if (r.final !== 'gata') continue
     rez.push({ n, flopi: r.flopi, formula: a.estimare(marimiDin(intrari)), ...(pereche ? punctPereche(pereche, intrari, n, curente) : {}) })

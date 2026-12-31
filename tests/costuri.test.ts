@@ -1,11 +1,15 @@
 // Costul in functie de n: punctele exista pentru fiecare algoritm direct din biblioteca, formulele
 // exacte cad pe puncte, iar cele cu termenul dominant se apropie de ele cand n creste.
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { DIMENSIUNI, areCostPeN, costuriPeN, perecheCost } from '../src/costuri'
+import { intrariDinDefinitii } from '../src/intrari'
 import type { Instr } from '../src/motor/ast'
-import { formeDin, numara } from '../src/motor/numarare'
+import { dimensiuniForme, formeDin, numara } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
+import { natura } from '../src/natura'
+import { formeDeTest, toateAleatoare } from '../src/teste'
+import { generator } from './ajutor'
 
 const exemplu = (id: string) => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 // pseudocodul are o bucla "cat timp", la orice adancime
@@ -17,12 +21,16 @@ const felul = (a: Algoritm): Algoritm['fel'] => {
   const apel = numara(program, formeDin(Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))), 0).apelIterativ
   return apel || areCatTimp(program.instr) ? 'iterativ' : 'direct'
 }
+// cel mai mic n dintre formele pe care isi declara algoritmul testele
+const nDeTest = (a: Algoritm): number => Math.min(...formeDeTest(a).map((f, k) => dimensiuniForme(formeDin(intrariDinDefinitii(toateAleatoare(a, f, generator(k + 1))))).n))
 
 describe('costul în funcție de n', () => {
-  it('fiecare algoritm direct are un punct pentru fiecare n, cu flopi care cresc', () => {
+  it('fiecare algoritm direct are un punct pentru fiecare n pe care îl acceptă, cu flopi care cresc', () => {
     for (const a of BIBLIOTECA.filter(areCostPeN)) {
       const p = costuriPeN(a, exemplu(a.id))
-      expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI)
+      // de la primul punct nu mai lipseste niciun n, iar algoritmul accepta formele pe care este testat
+      expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI.filter((n) => n >= p[0].n))
+      expect(p[0].n, a.id).toBeLessThanOrEqual(Math.max(DIMENSIUNI[0], nDeTest(a)))
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }
     // fara panou raman algoritmii iterativi si cei cu cost constant
@@ -36,6 +44,24 @@ describe('costul în funcție de n', () => {
     const cuApel = (id: string, sursa: string) => felul({ ...algoritm(id)!, sursa })
     expect(cuApel('JACOBI', '[y, k] ← JACOBI(A, b, x, tol, maxiter)')).toBe('iterativ')
     expect(cuApel('S_GPP', 'x ← S_GPP(A, b)')).toBe('direct')
+  })
+
+  it('punctele încep de la cel mai mic n acceptat: intrările generate cu alt ordin nu dau un punct', () => {
+    // prima intrare este o matrice la CHOL si un vector la RFG
+    for (const [id, nume] of [['CHOL', 'spd'], ['RFG', 'nenul']]) {
+      const [prima, ...altele] = algoritm(id)!.intrari
+      const alg = { ...algoritm(id)!, intrari: [{ ...prima, natura: nume, aleator: undefined }, ...altele] }
+      expect(costuriPeN(alg, exemplu(id), null).map((x) => x.n), id).toEqual(DIMENSIUNI)
+      // aceeasi natura, dar care nu are nimic sub ordinul 3
+      const n = natura(nume) as unknown as { genereaza: (g: { forma: number[] }, rnd: () => number) => number[] }
+      const { genereaza } = n
+      const deLa3 = vi.spyOn(n, 'genereaza').mockImplementation((g, rnd) => genereaza({ ...g, forma: g.forma.map((d) => Math.max(d, 3)) }, rnd))
+      try {
+        expect(costuriPeN(alg, exemplu(id), null).map((x) => x.n), id).toEqual([3, 4, 5, 6, 7, 8])
+      } finally {
+        deLa3.mockRestore()
+      }
+    }
   })
 
   it('un cost care nu depinde de n nu are un grafic în funcție de n și nici o a doua serie', () => {

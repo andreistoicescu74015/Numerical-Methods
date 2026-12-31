@@ -4,6 +4,8 @@ import { DIMENSIUNI, costuriPeN, perecheCost } from '../costuri'
 import { formateaza } from '../i18n'
 import type { Intrari } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
+import { useTexte } from '../texte/_comun'
+import { COST_PE_N } from '../texte/scalare'
 import { fmtNumar, gradatii, useLatime } from './Convergenta'
 
 interface Props {
@@ -31,6 +33,7 @@ export function despartite(ys: number[]): number[] {
 // serie), cu legenda, etichete la capat, indiciu la trecerea cu mouse-ul si tabel cu raportul.
 export function CostPeN({ alg, intrari, deschis }: Props) {
   const { t, limba } = usePreferinte()
+  const text = useTexte(COST_PE_N)
   const [peste, setPeste] = useState<number | null>(null)
   const [ref, L] = useLatime()
   const pereche = useMemo(() => (deschis ? perecheCost(alg) : null), [deschis, alg])
@@ -40,7 +43,8 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
   const cuPereche = !!pereche && puncte.every((p) => p.pereche !== undefined)
   const aceleasi = cuPereche && puncte.every((p) => p.aceleasi)
   const numePereche = pereche ? pereche.alg.nume[limba] : ''
-  const n0 = DIMENSIUNI[0]
+  // primul n care are un punct
+  const n0 = puncte[0].n
   const n1 = DIMENSIUNI.at(-1)!
   const maxim = Math.max(...puncte.flatMap((p) => [p.flopi, p.formula, cuPereche ? p.pereche! : 0]))
   const gradY = gradatii(0, maxim, 4)
@@ -55,7 +59,10 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
 
   return (
     <>
-      <p className="ajutor">{t(alg.liniaInPlus ? 'costNAjutorM' : 'costNAjutor')}</p>
+      <p className="ajutor">
+        {t(alg.liniaInPlus ? 'costNAjutorM' : 'costNAjutor')}
+        {n0 > DIMENSIUNI[0] && ` ${text('deLa', n0)}`}
+      </p>
       <ul className="legenda-cost">
         <li>
           <svg className="mostra" viewBox="0 0 18 10" aria-hidden="true">
