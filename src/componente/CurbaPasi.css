@@ -1,0 +1,163 @@
+/* Curba unei mărimi de-a lungul rulării: aceleași semne ca graficul convergenței (index.css, `.convergenta`). */
+.curba-pasi {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.curba-pasi .grafic {
+  position: relative;
+}
+
+.curba-pasi .grafic svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.curba-pasi .rigla {
+  stroke: var(--rigla);
+  stroke-width: 1;
+}
+
+.curba-pasi .rigla:is(.oprire, .tinta) {
+  stroke: var(--contur-control);
+}
+
+.curba-pasi .gradatie {
+  fill: var(--text-sters);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+
+.curba-pasi .eticheta {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+/* mai multe curbe: fiecare cu culoarea ei și cu numărul ei la capăt; peste șase, restul sunt gri */
+.curba-pasi {
+  --curba: var(--serie);
+}
+
+.curba-pasi .s-2 {
+  --curba: var(--serie-2);
+}
+
+.curba-pasi .s-3 {
+  --curba: var(--serie-3);
+}
+
+.curba-pasi .s-4 {
+  --curba: var(--serie-4);
+}
+
+.curba-pasi .s-5 {
+  --curba: var(--serie-5);
+}
+
+.curba-pasi .s-6 {
+  --curba: var(--serie-6);
+}
+
+.curba-pasi .s-rest {
+  --curba: var(--text-slab);
+}
+
+.curba-pasi .serie {
+  fill: none;
+  stroke: var(--curba);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.curba-pasi .punct {
+  fill: var(--curba);
+  stroke: var(--panou);
+  stroke-width: 2;
+}
+
+/* pragul este o linie de referință, întreruptă, în culoarea textului; când fiecare curbă îl are pe al ei, în a ei */
+.curba-pasi .prag {
+  fill: none;
+  stroke: var(--text-sters);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.curba-pasi .prag[class*=' s-'] {
+  stroke: var(--curba);
+}
+
+.curba-pasi .lovire {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.curba-pasi .indiciu {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 12px));
+  display: flex;
+  flex-direction: column;
+  padding: 0.2rem 0.5rem;
+  background: var(--panou);
+  border: 1px solid var(--contur-control);
+  border-radius: 4px;
+  font-size: 0.78rem;
+  color: var(--text-sters);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.curba-pasi .indiciu strong {
+  font-size: 0.9rem;
+  color: var(--text);
+}
+
+.legenda-curbe {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.legenda-curbe .mostra {
+  width: 1.4rem;
+  height: 0.65rem;
+  vertical-align: middle;
+}
+
+.curba-pasi details {
+  font-size: 0.82rem;
+}
+
+.curba-pasi summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--titlu);
+}
+
+/* într-o coloană îngustă tabelul se derulează singur, nu toată coloana */
+.curba-pasi table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  margin: 0.3rem 0;
+}
+
+.curba-pasi :is(td, th) {
+  padding: 0.15rem 0.9rem 0.15rem 0;
+  text-align: left;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.curba-pasi th {
+  color: var(--text-sters);
+}
