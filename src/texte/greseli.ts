@@ -20,6 +20,11 @@ export const TEXTE_GRESELI = {
   // {0}: locul din care s-a deschis pagina, cum îl spune cine o deschide: "GPP, tactul 4"
   inapoi: { ro: 'înapoi la {0}', en: 'back to {0}' },
 
+  // sub numele cărții: o greșeală pe care cartea o are la fel cu un curs sau cu seminarul este scrisă o dată, acolo
+  carteaSiAltundeva: {
+    ro: 'Unele greșeli ale cărții stau la cursul sau la seminarul care scrie la fel.',
+    en: 'Some mistakes of the book stand at the course or the seminar that writes the same.',
+  },
   cate: { ro: '{0|greșeală|greșeli}', en: '{0|mistake|mistakes}' },
   scrie: { ro: 'Scrie', en: 'Written' },
   lipseste: { ro: 'Lipsește', en: 'Missing' },
@@ -31,6 +36,7 @@ export const TEXTE_GRESELI = {
   // titlurile din engleză încep adesea cu "The", de aceea acolo stau între ghilimele
   notiunea: { ro: 'noțiunea {0}', en: 'the notion "{0}"' },
   faraPagina: { ro: 'algoritmul {0}: pagina nu este încă în aplicație', en: 'algorithm {0}: its page is not in the app yet' },
-  // o intrare care nu ține de niciun algoritm și de nicio noțiune, la ea și în cuprins
+  // o intrare care nu ține de niciun algoritm și de nicio noțiune: la ea, apoi rândul lor din cuprins
+  doarAici: { ro: 'apare doar pe această pagină', en: 'appears only on this page' },
   nicaieri: { ro: 'nicăieri în aplicație', en: 'nowhere in the app' },
 } satisfies Record<string, Text>

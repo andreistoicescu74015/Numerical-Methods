@@ -249,6 +249,7 @@ const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, 
         <h3 tabIndex={-1}>{titlu[limba]}</h3>
         <span>{t('cate', greseli.length)}</span>
       </div>
+      {sursa === 'carte' && <p className="nota">{t('carteaSiAltundeva')}</p>}
       <ul>
         {greseli.map(({ loc, scrie, corect, la }, k) => (
           <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === intoarsa ? 'intoarsa' : undefined} tabIndex={-1}>
@@ -282,7 +283,7 @@ const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, 
 function Unde({ la, onClick }: { la: GresealaAratata['la']; onClick: (e: HTMLElement) => void }) {
   const t = useTexte(TEXTE_GRESELI)
   const nume = useNume()
-  if (!la) return <p className="loc">{t('nicaieri')}</p>
+  if (!la) return <p className="loc">{t('doarAici')}</p>
   if (la.fel === 'algoritm' && !algoritm(la.id)) return <p className="loc">{t('faraPagina', la.id)}</p>
   return (
     <button type="button" className="loc" onClick={(e) => onClick(e.currentTarget)}>

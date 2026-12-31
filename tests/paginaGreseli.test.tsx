@@ -109,7 +109,7 @@ describe('ce arată pagina, pe toate greșelile', () => {
           cumSeVede(g.loc[l]),
           t(l, 'corect'),
           cumSeVede(g.corect[l]),
-          g.la ? `${t(l, 'seVede')} ${numele(g.la, l)}\u00a0›` : t(l, 'nicaieri'),
+          g.la ? `${t(l, 'seVede')} ${numele(g.la, l)}\u00a0›` : t(l, 'doarAici'),
         ]),
       )
     }
@@ -138,10 +138,16 @@ describe('ce arată pagina, pe toate greșelile', () => {
     }
   })
 
+  it('sub numele cărții scrie că unele greșeli ale ei stau la alte surse, ceea ce spun chiar textele lor', async () => {
+    const { lista } = await monteaza('ro')
+    expect([...lista.querySelectorAll('.nota')].map((x) => [x.closest('section')!.id, x.textContent])).toEqual([['greseli-carte', TEXTE_GRESELI.carteaSiAltundeva.ro]])
+    expect(SURSE.filter((s) => s.sursa !== 'carte').flatMap((s) => s.greseli.filter((g) => /la fel scrie cartea cursului/i.test(g.scrie.ro))).length).toBeGreaterThan(0)
+  })
+
   it('niciun text nu vorbește despre evaluare, nu numește o pagină sau un slide', async () => {
     for (const l of LIMBI) {
       const { lista } = await monteaza(l)
-      for (const e of document.querySelectorAll('.greseli-sus > *, nav button, h2, h3, .introducere, .cap span, li > *')) {
+      for (const e of document.querySelectorAll('.greseli-sus > *, nav button, h2, h3, .introducere, .nota, .cap span, li > *')) {
         // "nota 11 din capitolul 4" este o notă a cărții
         const text = lista.querySelector('#greseli-carte')!.contains(e) && l === 'ro' ? citit(e).replace(/(?<!\p{L})nota(?!\p{L})/giu, '') : citit(e)
         expect(despreEvaluare(text), text).toBe(false)
@@ -337,6 +343,6 @@ describe('drumurile din pagină', () => {
     const una: GresealaSursei = { sursa: 'seminar', titlu: { ro: 'Seminarul', en: 'The seminar' }, greseli: [null, { fel: 'algoritm', id: 'NUEXISTA' } as const].map((la) => ({ loc: text, scrie: text, corect: text, la })) }
     const { lista } = await monteaza('ro', { surse: [una] })
     expect(lista.querySelectorAll('li button').length).toBe(0)
-    expect([...lista.querySelectorAll('li > :last-child')].map((x) => x.textContent)).toEqual(['nicăieri în aplicație', 'algoritmul NUEXISTA: pagina nu este încă în aplicație'])
+    expect([...lista.querySelectorAll('li > :last-child')].map((x) => x.textContent)).toEqual(['apare doar pe această pagină', 'algoritmul NUEXISTA: pagina nu este încă în aplicație'])
   })
 })

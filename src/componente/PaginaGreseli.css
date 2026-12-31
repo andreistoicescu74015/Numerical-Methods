@@ -199,6 +199,12 @@
   color: var(--text-sters);
 }
 
+.greseli-lista .nota {
+  padding: 0.5rem 0 0.1rem;
+  font-size: 0.775rem;
+  color: var(--text-sters);
+}
+
 .greseli-lista li {
   position: relative;
   display: grid;
@@ -343,6 +349,11 @@
 
   .greseli-lista p {
     padding-right: 2.25rem;
+  }
+
+  .greseli-lista .nota {
+    padding: 0.5rem 0 0.1rem;
+    font-size: 0.8125rem;
   }
 
   .greseli-lista .loc {
