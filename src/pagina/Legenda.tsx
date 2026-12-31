@@ -9,7 +9,7 @@ const EXPLICATII: Record<(typeof ROLURI)[number], CheieText> = { pivot: 'legenda
 interface Props {
   // pe grile sunt hașurate zerourile știute dinainte
   zerouri: boolean
-  // o matrice din formulă are elemente care nu au încă valoare
+  // o grilă are celule goale: elemente care nu au încă valoare
   goale: boolean
 }
 

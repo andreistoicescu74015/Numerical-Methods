@@ -84,7 +84,7 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
         </p>
       )}
       <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} animat={animat} compact={celule > CELULE_COMPACT} />
-      <Legenda zerouri={!!d?.zerouri} goale={vedere.cuVederi && dinFormula.some((v) => !!v.necalculate?.size)} />
+      <Legenda zerouri={!!d?.zerouri} goale={(!!d?.sistem && !d.stare[d.sistem.x]) || (vedere.cuVederi && dinFormula.some((v) => !!v.necalculate?.size))} />
     </section>
   )
 }

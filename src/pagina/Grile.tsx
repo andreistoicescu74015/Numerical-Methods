@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { Formula } from '../componente/Formula'
 import { Grila } from '../componente/Grila'
 import { Scris } from '../componente/Scris'
-import { latimiTablou } from '../margini'
+import { latimiTablou, type Margini } from '../margini'
 import { PRIORITATE } from '../motor/interpretor'
-import type { Tablou, Vector } from '../motor/valori'
+import { vectorDin, type Tablou, type Vector } from '../motor/valori'
 import { usePreferinte } from '../preferinte'
 import type { Vedere as MatriceDinFormula } from '../vederi'
 import type { Derivate } from './deriva'
@@ -37,7 +37,11 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
   // celulele pasului curent și pivotul pasului k, în ordinea în care un rol îl acoperă pe altul în grilă: pivotul
   // rămâne pivot și când pasul îl citește, dar nu și când se scrie în celula lui (interschimbarea)
   const celule = [...(pas?.celule ?? []), ...(pas?.pivot ?? [])].sort((a, b) => PRIORITATE[a.rol] - PRIORITATE[b.rol])
-  const grila = (nume: string, tablou: Tablou): ReactNode => (
+  // Necunoscuta pe care o rulare oprită nu a mai creat-o nu are margini; locul numelor de deasupra este la fel la toate
+  // tablourile, ca primele lor linii să fie la aceeași înălțime.
+  const deasupra = Math.max(0, ...[...(d?.margini.values() ?? [])].map((m) => m.loc.coloane))
+  const margini = (nume: string): Margini => d?.margini.get(nume) ?? { linii: [], coloane: [], loc: { linii: [], coloane: deasupra } }
+  const grila = (nume: string, tablou: Tablou, necalculate?: ReadonlySet<string>): ReactNode => (
     <Grila
       key={nume}
       nume={nume}
@@ -48,6 +52,8 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
       householder={d?.householder.get(nume)}
       zerouri={d?.zerouri?.get(nume)}
       latimi={d?.latimi.get(nume)}
+      margini={margini(nume)}
+      necalculate={necalculate}
       ecuatie={inSistem(nume) ? d?.ecuatie?.linie : undefined}
       pasIdx={k}
       fel={pas?.fel}
@@ -56,22 +62,8 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
       animat={animat}
     />
   )
-  // necunoscuta nu există încă (S_G o creează cu x ← b): locul ei în ecuație, gol
-  const fantoma = (nume: string, n: number) => (
-    <figure key={nume} className="grila fantoma" aria-label={t('ecuatieFantoma', nume)}>
-      <figcaption>
-        {nume} <span>{n}</span>
-      </figcaption>
-      <div className="celule" style={{ gridTemplateColumns: 'var(--indice) var(--cel-min)' }}>
-        {Array.from({ length: n }, (_, i) => (
-          <div key={i} className="rand">
-            <div className="indice">{i + 1}</div>
-            <div className="celula" />
-          </div>
-        ))}
-      </div>
-    </figure>
-  )
+  // necunoscuta nu există încă (S_G o creează cu x ← b): locul ei în ecuație, cu toate celulele goale
+  const goala = (nume: string, n: number) => grila(nume, vectorDin(Array<number>(n).fill(0)), new Set(Array.from({ length: n }, (_, i) => `${i + 1}:1`)))
   const tablouri = d?.tablouri ?? []
   const grilele = (care: (nume: string) => boolean) => tablouri.filter(([nume]) => care(nume)).map(([nume, tablou]) => grila(nume, tablou))
 
@@ -91,7 +83,7 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
               <span className="op" aria-hidden="true">
                 ·
               </span>
-              {d.stare[sistem.x] ? grila(sistem.x, d.stare[sistem.x]) : fantoma(sistem.x, (d.stare[sistem.b] as Vector).n)}
+              {d.stare[sistem.x] ? grila(sistem.x, d.stare[sistem.x]) : goala(sistem.x, (d.stare[sistem.b] as Vector).n)}
               <span className="op" aria-hidden="true">
                 =
               </span>

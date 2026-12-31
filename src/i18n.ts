@@ -90,7 +90,6 @@ export const TEXTE = {
   faza: { ro: 'faza {0} din {1}', en: 'phase {0} of {1}' },
   ecuatiaCuValori: { ro: 'cu {0} curent:', en: 'with the current {0}:' },
   ecuatieGrup: { ro: 'sistemul {0}, grilele așezate ca ecuație', en: 'the system {0}, the grids laid out as an equation' },
-  ecuatieFantoma: { ro: '{0} nu există încă', en: '{0} does not exist yet' },
   costEstimat: {
     ro: 'Pentru aceste intrări formula dă ≈ {0}, iar rularea numără {1}; formula lasă deoparte termenii cu puteri mai mici ale lui n, deci cele două se apropie abia când matricea crește.',
     en: 'For these inputs the formula gives ≈ {0}, and this run counts {1}; the formula leaves out the terms with lower powers of n, so the two get close only as the matrix grows.',
@@ -168,7 +167,7 @@ export const TEXTE = {
     en: 'Read-only grids computed from the state at the current step: the factors the algorithm writes over A (L, U, R, the Householder vectors) or the matrices it uses without forming them (Q, μI − A, D⁻¹N). The pseudocode stays the one of the course.',
   },
   vedereGol: { ro: 'încă necalculat', en: 'not computed yet' },
-  legendaGol: { ro: 'element al unei matrice din formulă care nu are încă valoare (celulă goală, contur întrerupt); un 0 scris este chiar zero', en: 'an entry of a matrix of the formula that has no value yet (empty cell, dashed outline); a written 0 is really zero' },
+  legendaGol: { ro: 'element al unei matrice din formulă sau al necunoscutei sistemului care nu are încă valoare (celulă goală, contur întrerupt); un 0 scris este chiar zero', en: 'an entry of a matrix of the formula or of the unknown of the system that has no value yet (empty cell, dashed outline); a written 0 is really zero' },
   tabel: { ro: 'tabel', en: 'table' },
   flopiAntet: { ro: 'flopi', en: 'flops' },
   urmatoareaScriere: { ro: 'următoarea scriere (Shift+săgeată dreapta)', en: 'next write (Shift+right arrow)' },

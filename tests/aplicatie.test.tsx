@@ -695,6 +695,29 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.comenzi button[aria-label="un pas înainte (săgeată dreapta)"]')).not.toBeNull()
   })
 
+  it('numele indicilor stau pe marginile grilelor algoritmului, la linia și coloana lor, și urmează pașii; matricele din formulă nu le au', async () => {
+    // GPP: a_33 ← a_33 - μ_31 a_13
+    window.history.pushState({}, '', '/?algoritm=GPP&pas=24')
+    const gazda = await monteaza()
+    await faraIntrebari(gazda)
+    const A = () => gazda.querySelector<HTMLElement>('.grile:not(.vederi-grile) .celule[aria-label^="A,"]')!
+    const nume = (axa: string) => [...A().querySelectorAll<HTMLElement>(`.margine.${axa}`)].map((x) => `${x.dataset.nume} ${axa === 'linii' ? x.style.gridRow : x.style.gridColumn}`)
+    // linia 1 a grilei este cea a numerelor coloanelor
+    expect([nume('linii'), nume('coloane')]).toEqual([['k 2 / 3', 'i 4 / 5'], ['k 2 / 3', 'j 4 / 5']])
+    expect(A().querySelectorAll('[role="rowheader"]')[2].getAttribute('aria-label')).toBe('3: i')
+    // antetul lui k = 2 nu atinge nicio celulă, dar locul numelor rămâne
+    const loc = A().style.paddingTop
+    await comanda(gazda, 'pasInainte')
+    expect([nume('linii'), nume('coloane'), A().style.paddingTop]).toEqual([[], [], loc])
+    expect(gazda.querySelectorAll('.vederi-grile .grila').length).toBeGreaterThan(0)
+    expect(gazda.querySelector('.vederi-grile .cu-margini')).toBeNull()
+    // în ecuație, locul de deasupra este același la toate trei, și la necunoscuta care nu există încă
+    await alege(gazda, 'S_G')
+    const sus = [...gazda.querySelectorAll<HTMLElement>('.ecuatie .celule')].map((g) => g.style.paddingTop)
+    expect(sus).toHaveLength(3)
+    expect(new Set(sus)).toEqual(new Set([loc]))
+  })
+
   it('eticheta unei noțiuni deschide panoul și o marchează', async () => {
     const gazda = await monteaza()
     expect(panou(gazda, 'notiuni').open).toBe(false)
@@ -1158,11 +1181,15 @@ describe('aplicația montată', () => {
     expect([...gazda.querySelectorAll('.ecuatie .grila figcaption')].map((f) => f.firstChild?.textContent?.trim())).toEqual(['B', 'z', 'y'])
     // S_G: x nu exista pana la x ← b, deci locul lui este gol; la sfarsit grila e acolo
     await alege(gazda, 'S_G')
-    expect(gazda.querySelector('.ecuatie .grila.fantoma')).not.toBeNull()
-    expect(gazda.querySelectorAll('.ecuatie .grila')).toHaveLength(3)
+    const goale = () => [...gazda.querySelectorAll('.ecuatie .grila')].map((g) => g.querySelectorAll('.celula.goala').length)
+    expect(goale()).toEqual([0, 2, 0])
+    const x = gazda.querySelectorAll('.ecuatie .grila')[1]
+    expect([x.querySelector('figcaption')!.textContent, x.querySelector('[role="cell"]')!.getAttribute('aria-label')]).toEqual(['x 2', 'x(1): încă necalculat'])
+    // legenda o spune și cu matricele din formulă ascunse, care au și ele celule goale
+    await act(async () => gazda.querySelector<HTMLInputElement>('.comutatoare .bifa input')!.click())
+    expect([...gazda.querySelectorAll('.legenda li')].map((l) => l.textContent)).toContain('încă necalculat')
     await comanda(gazda, 'laSfarsit')
-    expect(gazda.querySelector('.ecuatie .grila.fantoma')).toBeNull()
-    expect(gazda.querySelectorAll('.ecuatie .grila')).toHaveLength(3)
+    expect(goale()).toEqual([0, 0, 0])
   })
 
   it('SQR: titlul fazei deasupra grilelor și vederea geometrică pentru două necunoscute', async () => {
