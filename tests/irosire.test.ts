@@ -1,6 +1,8 @@
-// Munca irosită: flopii cu un operand exact zero, numărați de interpretor lângă ceilalți.
+// Munca irosită: flopii cu un operand exact zero, numărați de interpretor lângă ceilalți, restul
+// folositor și harta flopilor pe celule.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, intrariBaza } from '../src/biblioteca'
+import { hartaFlopilor, irosire, restulUtil, vecine, type HartaFlopi } from '../src/irosire'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { banda, generator, ori, ruleaza, superioara, transpusa, vector, type M } from './ajutor'
@@ -143,6 +145,113 @@ describe('flopii folositori ai algoritmului pentru matrice oarecare sunt cei ai 
       expect(utili(gpp)).toBe(utili(ruleaza('GPPb', { A: P, r: 2, q: 1 })))
       const U = superioara(banda(n, 0, 2, rnd), false)
       expect(utili(ruleaza('UTRIS', { U, b }))).toBe(utili(ruleaza('UTRISb', { U, b, q: 2 })))
+    }
+  })
+})
+
+describe('irosire', () => {
+  it('spune totalul și pașii la care s-a lucrat cu un zero', () => {
+    // [1 1 0; 1 2 1; 0 1 2]: la k = 1, linia 3 și coloana 3 au zerouri
+    const rez = ruleaza('G', { A: [[1, 1, 0], [1, 2, 1], [0, 1, 2]] })
+    const r = irosire(rez)
+    // a_31 / a_11 = 0 / 1, apoi 0 · 1 și 1 - 0 la a_32, 1 · 0 și 1 - 0 la a_23, 0 · 0 și 2 - 0 la a_33
+    expect(r).toMatchObject({ flopi: 13, irositi: 7 })
+    const pasi = r.pasi.map((k) => rez.pasi[k])
+    expect(pasi.map((p) => p.celule.filter((c) => c.rol === 'scris').map((c) => `${c.i}${c.j}`).join())).toEqual(['31', '32', '23', '33'])
+  })
+})
+
+describe('restulUtil', () => {
+  const G = parseaza(algoritm('G')!.sursa)
+
+  it('nu ia drept structură un zero dat de o potrivire între valori', () => {
+    // după pasul 1, a_23 = 1 - 1 · 1 = 0, deși matricea este plină
+    const A = [[1, 1, 1], [1, 2, 1], [1, 3, 5]]
+    expect(utili(ruleaza('G', { A }))).toBe(11)
+    expect(restulUtil(G, { A })).toBe(13)
+  })
+
+  it('pe o matrice cu structură dă costul variantei', () => {
+    const A = [[2, 1, 0, 0], [1, 2, 1, 0], [0, 1, 2, 1], [0, 0, 1, 2]]
+    expect(restulUtil(G, { A })).toBe(9)
+    expect(restulUtil(parseaza(algoritm('CHOL')!.sursa), { A })).toBe(9)
+  })
+
+  it('la o egalitate de pivoți caută valori care aleg aceeași linie', () => {
+    // Coloana 1 are trei elemente egale: GPP o ia pe prima linie, care are un zero, iar o valoare
+    // vecină poate lua oricare linie, cu alt număr de flopi folositori. a_32 = 1 - 1 · 1 = 0 este un
+    // zero din întâmplare, deci nici numărul de pe valorile date nu este cel căutat.
+    const A = [[1, 1, 0], [1, 3, 1], [1, 1, 5]]
+    const program = parseaza(algoritm('GPP')!.sursa)
+    const cu = (intrari: Intrari) => utili(urma(program, intrari))
+    expect([cu({ A }), cu(vecine({ A }, 1))]).toEqual([6, 12])
+    // la k = 1, două împărțiri și doi flopi la a_22 și a_32; la k = 2, o împărțire și doi flopi la a_33
+    expect(restulUtil(program, { A })).toBe(9)
+  })
+
+  it('când nicio rulare vecină nu face aceiași pași, numără pe valorile date', () => {
+    // elementele lui p sunt indici: o valoare vecină nu mai este întreagă
+    expect(restulUtil(parseaza('y ← x_{p_1} * x_2'), { x: [0, 3], p: [1, 2] })).toBe(0)
+  })
+
+  it('valorile vecine păstrează zerourile, simetria și scalarii', () => {
+    const v = vecine({ A: [[4, 1, 0], [1, 3, 2], [0, 2, 5]], b: [0, 7], q: 1, tol: 1e-6 }, 3) as { A: M; b: number[]; q: number; tol: number }
+    expect(v.A).toEqual(transpusa(v.A))
+    expect(v.A[0][2]).toBe(0)
+    expect(v.A[0][0]).not.toBe(4)
+    expect(v.A[0][0]).toBeCloseTo(4, 1)
+    expect(v.b[0]).toBe(0)
+    expect(v.b[1]).not.toBe(7)
+    expect([v.q, v.tol]).toEqual([1, 1e-6])
+  })
+})
+
+describe('hartaFlopilor', () => {
+  const harta = (sursa: string, intrari: Intrari) => {
+    const rez = urma(parseaza(sursa), intrari)
+    expect(rez.final, rez.eroare).toBe('gata')
+    return hartaFlopilor(rez)
+  }
+  const total = (h: HartaFlopi) => [...h.tablouri.values()].flat().reduce((s, x) => s + x, h.peScalari)
+
+  it('la G, fiecare celulă are împărțirea ei și câte doi flopi la fiecare pas de dinainte', () => {
+    const h = hartaFlopilor(ruleaza('G', { A: [[1, 2, 1], [2, 1, 2], [1, 1, 2]] }))
+    expect(h.tablouri.get('A')).toEqual([0, 0, 0, 1, 2, 2, 1, 3, 4])
+    expect(h.peScalari).toBe(0)
+  })
+
+  it('o operație între tablouri costă la fel fiecare element, iar norma nu cade pe niciunul', () => {
+    const A = [[1, 2, 3], [4, 5, 6]]
+    // z_i: un produs scalar de lungime 3 și o scădere
+    expect(harta('z ← A x - b', { A, x: [1, 1, 1], b: [1, 1] }).tablouri.get('z')).toEqual([6, 6])
+    const normat = harta('y ← y / ‖y‖', { y: [1, 2, 2] })
+    expect([normat.tablouri.get('y'), normat.peScalari]).toEqual([[1, 1, 1], 5])
+    // linia u^T A este intermediară: 3 elemente a câte 3 flopi; produsul exterior și scăderea sunt ale lui A
+    const reflexie = harta('A ← A - u * (u^T A)', { A, u: [1, 1] })
+    expect([reflexie.tablouri.get('A'), reflexie.peScalari]).toEqual([[2, 2, 2, 2, 2, 2], 9])
+    const scalar = harta('s ← ‖y‖', { y: [1, 2, 2] })
+    expect([scalar.tablouri.get('y'), scalar.peScalari]).toEqual([[0, 0, 0], 5])
+  })
+
+  it('flopii unui algoritm apelat nu cad pe celulele apelantului', () => {
+    const { U, b } = exemplu('UTRISb')
+    // nici cei cinci ai argumentului b + b, care nu ajunge în niciun tablou de aici
+    const h = harta('x ← UTRIS(U, b + b)\nx_1 ← 2 x_1', { U, b })
+    expect(h.tablouri.get('x')).toEqual([1, 0, 0, 0, 0])
+    expect(h.peScalari).toBe(5 + ruleaza('UTRIS', { U, b }).flopi)
+  })
+
+  it('un tablou înlocuit cu unul mai mic nu pierde flopii celulelor care au dispărut', () => {
+    const h = harta('fie z[3]\nz ← 2 * x\nfie z[1]\nz ← 2 * y', { x: [1, 2, 3], y: [4] })
+    expect([h.tablouri.get('z'), h.peScalari]).toEqual([[2], 2])
+  })
+
+  it('pe toată biblioteca, celulele și restul adună exact flopii rulării, în numere întregi', () => {
+    for (const alg of BIBLIOTECA) {
+      const rez = ruleaza(alg.id, exemplu(alg.id))
+      const h = hartaFlopilor(rez)
+      expect(total(h), alg.id).toBe(rez.flopi)
+      for (const v of [h.peScalari, ...[...h.tablouri.values()].flat()]) expect(Number.isInteger(v) && v >= 0, alg.id).toBe(true)
     }
   })
 })
