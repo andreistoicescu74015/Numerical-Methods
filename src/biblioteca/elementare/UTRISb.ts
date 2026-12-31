@@ -65,7 +65,7 @@ pentru i = n : -1 : 1
     {
       nume: 'U',
       tip: 'matrice',
-      descriere: { ro: 'n × n', en: 'n × n' },
+      descriere: { ro: 'n × n, cu lățimea superioară q', en: 'n × n, with upper width q' },
       ipoteze: [{ natura: 'superior', sursa: FORMULA }, { natura: 'diagonalaNenula', sursa: { doc: 'carte', loc: 'secțiunea 1.9' } }, { natura: 'banda', sursa: FORMULA }],
       aleator: 'superiorBanda',
       latimi: [0, 'q'],

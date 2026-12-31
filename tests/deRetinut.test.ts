@@ -63,7 +63,7 @@ describe('blocul "De reținut"', () => {
     const { exemple } = alg('UTRISb').fisa!
     const fara = (...scoase: string[]) => deRetinut(cu('UTRISb', { exemple: exemple.filter((e) => !scoase.includes(e.id)) as Fisa['exemple'] }), 'ro').mergePe
     const gresit = 'dă fără semnal un rezultat greșit.'
-    expect(fara()).toEqual([`U, n × n, superior triunghiulară; altfel, de exemplu, ${gresit}`, 'U, cu diagonala nenulă; altfel, de exemplu, se oprește la linia 5 (împărțire la zero).', `U, bandă; altfel, de exemplu, ${gresit}`])
+    expect(fara()).toEqual([`U, n × n, cu lățimea superioară q, superior triunghiulară; altfel, de exemplu, ${gresit}`, 'U, cu diagonala nenulă; altfel, de exemplu, se oprește la linia 5 (împărțire la zero).', `U, bandă; altfel, de exemplu, ${gresit}`])
     expect(fara('element-in-afara-benzii')[2]).toBe(`U, bandă; altfel, de exemplu, ${gresit}`)
     // elementul din afara benzii se înmulțește aici cu x_3 = 0, deci rezultatul iese bun: banda spune doar de exemplul ei
     const faraUrmare = exemple.map((e) => (e.id === 'element-in-afara-benzii' ? { ...e, valori: { U: [[2, 1, 5], [0, 3, 1], [0, 0, 4]], b: [3, 3, 0], q: 1 } } : e)) as Fisa['exemple']
