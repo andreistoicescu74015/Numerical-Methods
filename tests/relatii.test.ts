@@ -34,8 +34,8 @@ const definitii = (v: Intrari) =>
 
 const T = { ro: 'text', en: 'text' }
 const legatura = (cu: string, fel: Legatura['fel'], alte: Partial<Legatura> = {}): Legatura => ({ cu, fel, schimbare: T, ...alte })
-// algoritmul cu relațiile scrise ca într-o fișă
-const cu = (a: Algoritm, ...legaturi: Legatura[]): Algoritm => ({ ...a, perechi: undefined, perecheCost: undefined, fisa: { ...FISA, id: a.id, legaturi } })
+// algoritmul cu relațiile scrise ca într-o fișă, la problema lui
+const cu = (a: Algoritm, ...legaturi: Legatura[]): Algoritm => ({ ...a, perechi: undefined, perecheCost: undefined, fisa: { ...FISA, id: a.id, problema: a.fisa!.problema, legaturi } })
 
 // Fiecare relație a bibliotecii, scrisă o singură dată, de varianta care vorbește despre bază.
 const SCRISE: Record<string, Legatura[]> = {
@@ -279,10 +279,10 @@ describe('panoul de comparație, când numele intrărilor diferă', () => {
   it('nu promite trecerea "cu aceleași intrări" cât timp pagina nu poate duce intrările cu alt nume', async () => {
     const onTreci = vi.fn()
     expect((await panou(CHOL_T, { T: TRID }, { onTreci })).querySelector('button')).toBeNull()
-    // cu aceleași nume, trecerea rămâne cea de până acum
-    const buton = (await panou(algoritm('MP')!, exemplu(algoritm('MP')!), { onTreci })).querySelector('button')!
-    await act(async () => buton.click())
-    expect(onTreci.mock.calls).toEqual([['MPI']])
+    // cu aceleași nume, trecerea rămâne cea de până acum, spre algoritmul ales în listă
+    const gazda = await panou(algoritm('S_G')!, exemplu(algoritm('S_G')!), { onTreci })
+    await act(async () => gazda.querySelector('button')!.click())
+    expect(onTreci.mock.calls).toEqual([[gazda.querySelector('select')!.value]])
   })
 })
 

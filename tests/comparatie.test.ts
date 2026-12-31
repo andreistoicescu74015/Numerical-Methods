@@ -3,11 +3,13 @@
 import { describe, expect, it } from 'vitest'
 import { compatibili, diferenta, nrIteratii, pragComun, rulat, ruleazaPe } from '../src/comparatie'
 import { definitiiDin, type Definitie } from '../src/intrari'
-import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
+import type { Problema } from '../src/biblioteca/fisa'
 import { evaluari } from '../src/motor/analiza'
-import { urma } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { estePatrata } from '../src/natura'
+import { definitiiPe } from '../src/relatii'
 
 const ids = (curent: string, defs: Definitie[]) => compatibili(curent, defs).map((r) => r.alg.id)
 
@@ -17,9 +19,11 @@ describe('comparația cu alt algoritm', () => {
     const G = definitiiDin(algoritm('G')!)
     expect(ids('G', G)[0]).toBe('GPP')
     expect(ids('G', G)).toEqual(expect.arrayContaining(['GPP', 'LU', 'CHOL', 'QR']))
-    // Gb are nevoie si de r si q; cand sunt date, se compara
+    // Gb are nevoie si de r si q; cand sunt date si A are zerouri in afara benzii, se compara: exemplul lui G este plin
+    const cuBanda = (r: string) => ids('G', [...G, { nume: 'r', tip: 'scalar', text: r }, { nume: 'q', tip: 'scalar', text: r }])
     expect(ids('G', G)).not.toContain('Gb')
-    expect(ids('G', [...G, { nume: 'r', tip: 'scalar', text: '1' }, { nume: 'q', tip: 'scalar', text: '1' }])).toContain('Gb')
+    expect(cuBanda('2')).toContain('Gb')
+    expect(cuBanda('1')).not.toContain('Gb')
     // LTRIS rezolva si el un sistem, dar cu alte intrari
     expect(ids('G', G)).not.toContain('LTRIS')
     expect(ids('S_G', definitiiDin(algoritm('S_G')!))).toContain('S_GPP')
@@ -33,6 +37,38 @@ describe('comparația cu alt algoritm', () => {
     const peInalta = ids('QR', definitiiDin(algoritm('QR')!))
     for (const id of ['G', 'GPP']) expect(peInalta).not.toContain(id)
     expect(peInalta.filter((id) => algoritm(id)!.intrari.some((i) => (i.naturi ?? [i.natura]).some(estePatrata)))).toEqual([])
+  })
+
+  it('se oferă doar algoritmi al căror rezultat înseamnă același lucru: numele comun al unei intrări și al unei ieșiri nu ajunge', () => {
+    // vectorul de pornire al unei metode iterative este un x bun pentru ROTG, care intoarce tot un x: (r, z), nu o solutie
+    for (const id of ['JACOBI', 'GS', 'KACZMARZ']) expect(ids(id, definitiiDin(algoritm(id)!)), id).not.toContain('ROTG')
+    // pe fiecare exemplu al bibliotecii: cine nu are o relatie scrisa cu algoritmul de aici raspunde la aceeasi problema sau
+    // tine in matricea rezultat acelasi lucru
+    for (const a of BIBLIOTECA)
+      for (const e of a.fisa!.exemple)
+        for (const r of compatibili(a.id, definitiiPe(a, e.valori as Intrari))) {
+          if (r.fel && r.fel !== 'continua') continue
+          expect(r.alg.fisa!.problema === a.fisa!.problema || (!!a.matriceRezultat && r.alg.matriceRezultat === a.matriceRezultat), `${a.id}, ${e.id}: ${r.alg.id}`).toBe(true)
+        }
+  })
+
+  it('un algoritm nou cu aceleași nume este oferit după problema lui și numai pe intrările cerute de el', () => {
+    const cu = ({ problema = 'sistem', ...nou }: Partial<Algoritm> & { problema?: Problema }) => {
+      const baza = algoritm('S_GPP')!
+      BIBLIOTECA.push({ ...baza, id: 'NOU', ...nou, fisa: { ...baza.fisa!, problema, legaturi: [] } })
+      try {
+        const pe = (A: string) => ids('JACOBI', [{ nume: 'A', tip: 'matrice', text: A }, ...definitiiDin(algoritm('JACOBI')!).slice(1)]).includes('NOU')
+        return { simetrica: pe('4 1\n1 3'), nesimetrica: pe('4 1\n2 3') }
+      } finally {
+        BIBLIOTECA.pop()
+      }
+    }
+    expect(cu({})).toEqual({ simetrica: true, nesimetrica: true })
+    // x al altei probleme, si al uneia care strange mai multe intrebari
+    expect(cu({ problema: 'transformare' })).toEqual({ simetrica: false, nesimetrica: false })
+    expect(cu({ problema: 'cmmp' })).toEqual({ simetrica: false, nesimetrica: false })
+    // un rezolvitor care citeste numai jumatate din matrice ar rezolva alt sistem pe una nesimetrica
+    expect(cu({ intrari: algoritm('S_GPP')!.intrari.map((i) => (i.nume === 'A' ? { ...i, natura: 'spd', naturi: undefined } : i)) })).toEqual({ simetrica: true, nesimetrica: false })
   })
 
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
@@ -77,6 +113,23 @@ describe('comparația cu alt algoritm', () => {
     // L de la Cholesky si U cu multiplicatori de la G sunt scrise amandoua peste A, dar nu sunt acelasi lucru: fara diferenta
     expect(diferenta(ruleazaPe(algoritm('CHOL')!, { A: [[4, 2], [2, 3]] }, 0), ruleazaPe(algoritm('G')!, { A: [[4, 2], [2, 3]] }, 0))).toBeNull()
     expect(diferenta(ruleazaPe(algoritm('QR')!, { A: [[4, 2], [2, 3]] }, 0), ruleazaPe(algoritm('G')!, { A: [[4, 2], [2, 3]] }, 0))).toBeNull()
+  })
+
+  it('două rezultate cu același nume care nu înseamnă același lucru nu se scad, nici când relația este scrisă', () => {
+    const dif = (a: string, b: string, intrari: Intrari, ale = intrari) => {
+      const [x, y] = [ruleazaPe(algoritm(a)!, intrari, 0), ruleazaPe(algoritm(b)!, ale, 0)]
+      expect([x.rez.final, y.rez.final]).toEqual(['gata', 'gata'])
+      return [diferenta(x, y), diferenta(y, x)]
+    }
+    // ROTG lasa peste x pe r si pe z, RFG pe -σ si pe u_2: (5, 5/3) si (-5, 0.8), amandoua corecte
+    expect(dif('ROTG', 'RFG', { x: [3, 4] }, { x: [3, 4], k: 1 })).toEqual([null, null])
+    // y si -y sunt acelasi vector propriu, iar MPI poate ajunge la alta valoare proprie decat MP
+    const gresita = algoritm('MP')!.fisa!.exemple.find((e) => e.id === 'pornire-gresita')!.valori as Intrari
+    expect(dif('MP', 'MPI', gresita)).toEqual([null, null])
+    // solutia unui sistem este una singura, oricare ar fi metoda
+    const [solutia] = dif('JACOBI', 'S_GPP', { A: [[4, 1], [1, 3]], b: [5, 4], x: [0, 0], tol: 1e-12, maxiter: 100 })
+    expect(solutia).toMatchObject({ nume: 'x' })
+    expect((solutia as { valoare: number }).valoare).toBeLessThan(1e-10)
   })
 
   it('matricele rezultat cu liniile în altă ordine nu se compară: pivotarea a făcut alte interschimbări', () => {

@@ -3,23 +3,47 @@
 import { abatere, intrariDinDefinitii, type Definitie } from './intrari'
 import { evaluari, type Evaluare } from './motor/analiza'
 import { BIBLIOTECA, algoritm, type Algoritm } from './biblioteca'
+import type { Problema } from './biblioteca/fisa'
 import { urma, type Intrari, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
 import { definitiiPe, dupaNume, relatii, type Relatie } from './relatii'
 
+// Problemele cu un singur raspuns pentru intrarile date: doi algoritmi care le rezolva dau acelasi x, aceeasi inversa,
+// oricare le-ar fi metoda.
+const UN_RASPUNS: Problema[] = ['sistemTriunghiular', 'sistem', 'inversa', 'determinant', 'rang']
+// Problemele care strang mai multe intrebari, fiecare cu raspunsul ei: y = Ax si y = y + Ax, norma 1 si norma Frobenius,
+// cele mai mici patrate cu si fara un termen in plus. Ca doi algoritmi raspund la aceeasi o spune relatia scrisa intre ei.
+const MAI_MULTE_INTREBARI: Problema[] = ['produs', 'norma', 'cmmp']
+
+// Algoritmii a caror matrice rezultat tine acelasi lucru (U peste A, cu multiplicatorii sub
+// diagonala) au aceeasi eticheta in campul `matriceRezultat`: doar intre ei diferenta dintre
+// matrice are sens. L de la Cholesky, R de la QR sau factorii Crout, scrisi tot peste A, nu se
+// compara cu U.
+const aceeasiMatrice = (a: Algoritm, b: Algoritm): boolean => !!a.matriceRezultat && a.matriceRezultat === b.matriceRezultat
+
+// Rezultatele cu acelasi nume ale celor doi inseamna acelasi lucru. La celelalte probleme rezultatul tine factorii sau
+// transformarea in forma in care ii memoreaza fiecare algoritm (r si z la ROTG, −σ si u la RFG), sau nu este unic (un
+// vector propriu), deci numai eticheta poate spune ca este acelasi.
+function acelasiRezultat(a: Algoritm, b: Algoritm, inruditi: boolean): boolean {
+  const p = a.fisa?.problema
+  return aceeasiMatrice(a, b) || (!!p && p === b.fisa?.problema && (UN_RASPUNS.includes(p) || (inruditi && MAI_MULTE_INTREBARI.includes(p))))
+}
+
 // Algoritmii care pot rula pe definitiile date, fiecare cu felul in care isi ia intrarile din ele: intai
 // rudele algoritmului curent, in ordinea din src/relatii.ts, si cand isi numesc altfel intrarile, apoi
-// restul bibliotecii, cand intrarile lor sunt aici cu aceleasi nume.
+// restul bibliotecii, cand intrarile lor sunt aici cu aceleasi nume si rezultatul inseamna acelasi lucru.
 export function compatibili(curent: string, definitii: Definitie[], rude: Relatie[] = relatii(curent)): Relatie[] {
   const v = intrariDinDefinitii(definitii)
   const al = algoritm(curent)
-  // Doi algoritmi se compara cand calculeaza macar un rezultat cu acelasi nume. O relatie scrisa spune ca
-  // rezolva aceeasi problema, deci ajunge si fara el; nu si 'continua', care porneste de la iesirile celuilalt.
-  const comun = (r: Relatie) => !al || (r.fel && r.fel !== 'continua') || r.alg.iesiri.some((n) => al.iesiri.includes(r.numeAici(n)))
+  // O relatie scrisa spune ca rezolva aceeasi problema, deci ajunge; nu si 'continua', care porneste de la iesirile
+  // celuilalt. Fara ea, doi algoritmi se compara cand calculeaza macar un rezultat cu acelasi nume si cu acelasi inteles.
+  const scrisa = (r: Relatie) => !!r.fel && r.fel !== 'continua'
+  const comun = (r: Relatie) => !al || scrisa(r) || (r.alg.iesiri.some((n) => al.iesiri.includes(r.numeAici(n))) && acelasiRezultat(al, r.alg, false))
   // O varianta pentru o structura sau un caz particular rezolva problema de aici doar pe intrari care au
-  // structura; pe altele ar da un rezultat fara inteles.
+  // structura; pe altele ar da un rezultat fara inteles. La fel un algoritm adus doar de nume: Cholesky ar citi numai
+  // jumatate dintr-o matrice nesimetrica si ar rezolva alt sistem.
   const peStructura = (r: Relatie) => {
-    if (!r.inversa || (r.fel !== 'structura' && r.fel !== 'caz')) return true
+    if (scrisa(r) && (!r.inversa || (r.fel !== 'structura' && r.fel !== 'caz'))) return true
     const ale = definitiiPe(r.alg, r.intrari(v)!)
     return ale.every((_, k) => {
       const a = abatere(ale, k, r.alg.intrari)
@@ -29,7 +53,7 @@ export function compatibili(curent: string, definitii: Definitie[], rude: Relati
   }
   const inrudite = rude.filter((r) => comun(r) && r.intrari(v) && peStructura(r))
   const restul = BIBLIOTECA.filter((a) => a.id !== curent && !inrudite.some((r) => r.alg === a)).map(dupaNume)
-  return [...inrudite, ...restul.filter((r) => comun(r) && r.intrari(v))]
+  return [...inrudite, ...restul.filter((r) => comun(r) && r.intrari(v) && peStructura(r))]
 }
 
 // De cate ori s-a executat corpul primei bucle "cat timp" (cea de afara, cand una este in alta): evaluarile conditiei
@@ -64,12 +88,6 @@ export function pragComun(a: Rulat, b: Rulat): number | undefined {
   return prag !== undefined && toate.every((p) => p.dreapta === prag) ? prag : undefined
 }
 
-// Algoritmii a caror matrice rezultat tine acelasi lucru (U peste A, cu multiplicatorii sub
-// diagonala) au aceeasi eticheta in campul `matriceRezultat`: doar intre ei diferenta dintre
-// matrice are sens. L de la Cholesky, R de la QR sau factorii Crout, scrisi tot peste A, nu se
-// compara cu U.
-const aceeasiMatrice = (a: Algoritm, b: Algoritm): boolean => !!a.matriceRezultat && a.matriceRezultat === b.matriceRezultat
-
 // Interschimbarile de linii si de coloane pe care rularea le-a facut in matricea `nume`, in ordinea
 // lor, citite din pasii ei: doua elemente din aceeasi coloana schimba linii, doua din aceeasi linie
 // schimba coloane. O bucla schimba aceleasi doua linii element cu element, deci repetarile se strang;
@@ -99,15 +117,15 @@ export type AltaOrdine = 'linii' | 'coloane' | 'liniiColoane'
 // alta ordine: elementele de pe aceeasi pozitie nu inseamna acelasi lucru, deci in locul diferentei
 // se intoarce ce este in alta ordine. `numeAici` da numele din `a` al unei iesiri din `b`, cand difera.
 export function diferenta(a: Rulat, b: Rulat, numeAici: (nume: string) => string = (n) => n): { nume: string; valoare: number } | { nume: string; altaOrdine: AltaOrdine } | null {
-  if (a.rez.final !== 'gata' || b.rez.final !== 'gata') return null
+  if (a.rez.final !== 'gata' || b.rez.final !== 'gata' || !acelasiRezultat(a.alg, b.alg, true)) return null
   for (const nume of a.alg.iesiri) {
     const acolo = b.alg.iesiri.find((n) => numeAici(n) === nume)
     if (!acolo) continue
     const u = a.rez.stare[nume]
     const v = b.rez.stare[acolo]
     if (!u || !v || u.tip !== v.tip || u.d.length !== v.d.length) continue
-    if (u.tip === 'matrice' && v.tip === 'matrice' && (u.m !== v.m || u.n !== v.n || !aceeasiMatrice(a.alg, b.alg))) continue
-    if (u.tip === 'matrice') {
+    if (u.tip === 'matrice' && v.tip === 'matrice' && (u.m !== v.m || u.n !== v.n)) continue
+    if (u.tip === 'matrice' && aceeasiMatrice(a.alg, b.alg)) {
       const [x, y] = [interschimbari(a, nume), interschimbari(b, acolo)]
       const [linii, coloane] = [x.linii !== y.linii, x.coloane !== y.coloane]
       if (linii || coloane) return { nume, altaOrdine: linii && coloane ? 'liniiColoane' : linii ? 'linii' : 'coloane' }
