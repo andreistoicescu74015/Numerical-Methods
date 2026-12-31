@@ -228,7 +228,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
         { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman' },
       ],
-      cere: ['produs_exterior', 'cholesky', 'substitutie', 'reflector', 'rotatie'],
+      cere: ['produs_exterior', 'cholesky', 'substitutie', 'reflector', 'rotatie', 'unitate_plus_rang1'],
     },
     {
       id: 'complement_schur',
