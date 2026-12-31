@@ -8,15 +8,15 @@ import { bucatiFormula } from '../src/componente/Formula'
 import { FARA_LOC, type Greseala } from '../src/greseli'
 import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
 import { EXEMPLUL, randSursa } from '../src/notiuni/_sursa'
-import { textSursa, type Sursa } from '../src/surse'
+import { textSursa, type LocNotiune } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
 // Titlul scris aici si cel scos din PDF difera prin exponenti, semne si spatii.
 const norma = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
-const titluDinCurs = (s: Sursa) => s.doc !== 'slide' || (TITLURI as Record<string, string[]>)[s.curs].map(norma).includes(norma(s.titlu))
+const titluDinCurs = (s: LocNotiune) => s.doc !== 'slide' || (TITLURI as Record<string, string[]>)[s.curs].map(norma).includes(norma(s.titlu))
 // un cuvant din `loc` fara forma engleza ar ramane in romana in interfata engleza
-const ramasInRomana = (s: Sursa) => (textSursa(s).en.match(/[ăâîșț]\p{L}*|\p{L}*(?:ul|ele|iile)(?!\p{L})/giu) ?? [])
+const ramasInRomana = (s: LocNotiune) => (textSursa(s).en.match(/[ăâîșț]\p{L}*|\p{L}*(?:ul|ele|iile)(?!\p{L})/giu) ?? [])
 
 // greselile de la notiuni si cele fara loc, cu id-ul notiunii; forma lor o verifica tests/greseli.test.ts
 const GRESELI: [string, Greseala][] = [...NOTIUNI.flatMap((n) => (n.greseli ?? []).map((g): [string, Greseala] => [n.id, g])), ...FARA_LOC.map((g): [string, Greseala] => ['fără loc', g])]
@@ -83,7 +83,7 @@ describe('noțiunile', () => {
   })
 
   it('titlul fiecărui slide numit este al unui slide din cursul lui, iar locul are forma engleză', () => {
-    for (const [id, s] of [...NOTIUNI.flatMap((n) => n.sursa.map((x): [string, Sursa] => [n.id, x])), ...GRESELI.map(([id, g]): [string, Sursa] => [id, g.loc])]) {
+    for (const [id, s] of [...NOTIUNI.flatMap((n) => n.sursa.map((x): [string, LocNotiune] => [n.id, x])), ...GRESELI.map(([id, g]): [string, LocNotiune] => [id, g.loc])]) {
       expect(titluDinCurs(s), `${id}: ${JSON.stringify(s)}`).toBe(true)
       expect(ramasInRomana(s), `${id}: ${textSursa(s).en}`).toEqual([])
     }

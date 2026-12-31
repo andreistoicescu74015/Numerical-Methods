@@ -1,7 +1,7 @@
 // Tipurile notiunilor. Numele incepe cu "_", deci fisierul nu este un grup de notiuni.
 import type { Greseala } from '../greseli'
 import type { Limba } from '../motor/mesaje'
-import type { LocSursa } from '../surse'
+import type { LocNotiune } from '../surse'
 
 type Text = Record<Limba, string>
 
@@ -16,10 +16,11 @@ export interface Notiune {
   // Demonstratia intreaga, pe pasi, aratata pliata: primul pas spune ce se demonstreaza si cu ce ipoteze. Un
   // motiv de cateva randuri sta in `text`.
   demonstratie?: { text: Text; formula?: string }[]
-  // De unde este: locurile din curs, din carte si din seminar, aratate o singura data, sub notiune
+  // De unde este: locurile din curs, din carte si din seminar, iar pentru ce nu este in ele, din documentatia unei
+  // biblioteci sau dintr-un articol, aratate o singura data, sub notiune
   // (src/notiuni/_sursa.ts); textul si exemplul nu le numesc. Un rezultat sau un exemplu care vine din alt loc
   // decat restul textului il numeste in `pentru`. Lista goala: o notiune despre aplicatie, nu despre materie.
-  sursa: LocSursa[]
+  sursa: LocNotiune[]
   // Greselile surselor despre ce spune notiunea. Textul spune doar ce este corect; aici se vede, la cerere,
   // ce scrie sursa. O greseala atinsa de mai multe notiuni sta la una singura.
   greseli?: Greseala[]

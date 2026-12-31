@@ -1,6 +1,6 @@
 // Randul "Sursa" al unei notiuni. Numele incepe cu "_", deci fisierul nu este un grup de notiuni.
 import type { Limba } from '../motor/mesaje'
-import { textSursa, type LocSursa, type Sursa } from '../surse'
+import { textSursa, type LocNotiune, type Sursa } from '../surse'
 
 type Text = Record<Limba, string>
 
@@ -19,7 +19,7 @@ const LISTA: Record<Limba, { cursuri: string; si: string }> = { ro: { cursuri: '
 
 // Fiecare loc o singura data, cursurile stranse: "Cursurile I și II; Seminarul 1, secțiunea 1.1.2." Un loc cu
 // `pentru` vine dupa ele, cu numele lui: "Stabilitatea: cartea cursului, secțiunea 3.8."
-export function randSursa(locuri: LocSursa[]): Text {
+export function randSursa(locuri: LocNotiune[]): Text {
   const inLimba = (l: Limba): string => {
     const faraNume = locuri.filter((s) => !s.pentru)
     const cursuri = [...new Set(faraNume.flatMap((s) => (s.doc === 'slide' ? [s.curs] : [])))].sort()

@@ -13,11 +13,23 @@ export type Sursa =
   | { doc: 'carte'; loc: string }
   | { doc: 'seminar' | 'laborator'; nr: number; loc: string }
 
-// Un loc din lista unei fise sau a unei notiuni.
-export type LocSursa = Sursa & {
+// Un loc din afara materialelor cursului. Il poate numi doar o notiune: pseudocodul unei fise si greselile adunate in
+// aplicatie sunt ale materialelor.
+export type SursaExterna =
+  // O pagina din documentatia unei biblioteci. `versiune`: cea a documentatiei citite, pentru ca o functie se schimba de
+  // la o versiune la alta. Ce este doar masurat nu are un loc: o spune textul, cu versiunile.
+  | { doc: 'documentatie'; biblioteca: string; versiune: string; titlu: string }
+  // `titlu`: in limba articolului, la fel in amandoua limbile
+  | { doc: 'articol'; autori: string[]; titlu: string; an: number }
+
+interface Pentru {
   // ce s-a luat de acolo, in doua-trei cuvinte, cand nu este tot textul: "Stabilitatea"
   pentru?: Text
 }
+// Un loc din lista unei fise.
+export type LocSursa = Sursa & Pentru
+// Un loc din lista unei notiuni.
+export type LocNotiune = (Sursa | SursaExterna) & Pentru
 
 // cuvintele din `loc`, in engleza; majuscula de la inceput se pastreaza
 const CUVINTE: Record<string, string> = {
@@ -82,9 +94,14 @@ const inEngleza = (loc: string): string =>
 // Notatia (P 2.29, A.2) nu este un cuvant.
 export const cuvinteFaraEngleza = (loc: string): string[] => (loc.match(/\p{L}{3,}/gu) ?? []).filter((c) => !CUVINTE[c.toLowerCase()])
 
+// "Leite, Saldanha și Tomei"
+const insirate = (nume: string[], si: string): string => (nume.length > 1 ? `${nume.slice(0, -1).join(', ')} ${si} ${nume.at(-1)}` : nume[0])
+
 // Singurul loc din cod in care o sursa devine text.
-export function textSursa(s: Sursa): Text {
+export function textSursa(s: Sursa | SursaExterna): Text {
   if (s.doc === 'slide') return { ro: `Cursul ${s.curs}`, en: `Course ${s.curs}` }
   if (s.doc === 'carte') return { ro: `cartea cursului, ${s.loc}`, en: `the course book, ${inEngleza(s.loc)}` }
+  if (s.doc === 'documentatie') return { ro: `documentația ${s.biblioteca} ${s.versiune}, "${s.titlu}"`, en: `the ${s.biblioteca} ${s.versiune} documentation, "${s.titlu}"` }
+  if (s.doc === 'articol') return { ro: `${insirate(s.autori, 'și')}, "${s.titlu}", ${s.an}`, en: `${insirate(s.autori, 'and')}, "${s.titlu}", ${s.an}` }
   return s.doc === 'seminar' ? { ro: `Seminarul ${s.nr}, ${s.loc}`, en: `Seminar ${s.nr}, ${inEngleza(s.loc)}` } : { ro: `Laboratorul ${s.nr}, ${s.loc}`, en: `Laboratory ${s.nr}, ${inEngleza(s.loc)}` }
 }
