@@ -80,7 +80,8 @@ export function valoareDinText(tip: TipIntrare, nume: string, text: string): num
   }
   const m = linii.map((l) => numere(l, nume))
   if (m.length === 0) throw new EroareIntrare(mesaj('matriceGoala', nume))
-  if (m.some((l) => l.length !== m[0].length)) throw new EroareIntrare(mesaj('liniiLungimi', nume))
+  const alta = m.findIndex((l) => l.length !== m[0].length)
+  if (alta > 0) throw new EroareIntrare(mesaj('liniiLungimi', nume, alta + 1, m[alta].length, m[0].length))
   return m
 }
 

@@ -166,6 +166,7 @@ describe('textul unei intrări', () => {
 
   it('o linie de altă lungime și un text care nu este număr rămân greșeli, în orice formă', () => {
     for (const text of ['1 2\n3', '1 2; 3', '[1 2; 3]', '[[1, 2], [3]]', '[1 2; 3 4 5]']) expect(() => A(text), text).toThrow('A: liniile au lungimi diferite')
+    expect(() => A('[1 2; 3 4; 5]')).toThrow('A: liniile au lungimi diferite: linia 3 are lungimea 1, iar linia 1 are lungimea 2')
     expect(() => A('[1 a; 3 4]')).toThrow('A: "a" nu este număr')
     expect(() => A('1 [2; 3 4')).toThrow('A: "[2" nu este număr')
     expect(() => A('1 2; 3 4]')).toThrow('A: "4]" nu este număr')
