@@ -1,0 +1,169 @@
+// Ce calculează pagina dintr-o rulare și un pas al ei: lățimile coloanelor, celulele terminate, crestăturile
+// de pe urmă, ecuația sistemului, costul. Valorile așteptate sunt socotite de mână pe urme scurte.
+import { describe, expect, it } from 'vitest'
+import { algoritm } from '../src/biblioteca'
+import type { StareProblema } from '../src/pagina/problema'
+import { anotareLinie, costBaza, costEstimat, deriva, etapele, latimiColoane, type Pozitii } from '../src/pagina/deriva'
+import { problema, propriu, rulata } from './rulare'
+
+const la = (p: StareProblema, k?: number) => {
+  const r = rulata(p)
+  return deriva(r, algoritm(p.id) ?? null, k ?? r.rez.pasi.length - 1)
+}
+const obiect = (m: Pozitii) => Object.fromEntries([...m].map(([n, s]) => [n, [...s].sort()]))
+
+describe('lățimea coloanelor', () => {
+  it('este cea a celui mai lung text din fiecare coloană, pe toată urma, nu doar la un pas', () => {
+    // a_11 = 1, apoi 0.3333, apoi 1 din nou; coloana 2 nu se scrie
+    const r = rulata(propriu('a_11 ← a_11 / 3\na_11 ← 1\na_21 ← -a_21 / 3', { A: [[1, 10], [2, 5]] }))
+    expect(latimiColoane(r.rez).get('A')).toEqual(['-0.6667'.length, '10'.length])
+  })
+
+  it('numără și un tablou creat pe parcurs; un vector are o singură coloană', () => {
+    const r = rulata(propriu('x ← b\ny ← b / 8', { b: [1, 200] }))
+    expect(latimiColoane(r.rez)).toEqual(new Map([['b', [3]], ['x', [3]], ['y', ['0.125'.length]]]))
+  })
+})
+
+describe('celulele terminate', () => {
+  it('o celulă este "gata" abia după pasul ultimei ei scrieri', () => {
+    const p = propriu('b_1 ← 5\nb_2 ← 6\nb_1 ← 7', { b: [1, 2] })
+    expect(obiect(la(p, 1).gata)).toEqual({})
+    expect(obiect(la(p, 2).gata)).toEqual({ b: ['2:1'] })
+    expect(obiect(la(p, 3).gata)).toEqual({ b: ['1:1', '2:1'] })
+  })
+
+  it('la G, U este "gata", cu prima linie, care doar se citește, iar multiplicatorii sunt păstrați', () => {
+    const d = la(problema('G'))
+    expect(obiect(d.gata)).toEqual({ A: ['1:1', '1:2', '1:3', '2:2', '2:3', '3:3'] })
+    expect(obiect(d.pastrate)).toEqual({ A: ['2:1', '3:1', '3:2'] })
+    expect(d.householder.size).toBe(0)
+    expect(obiect(la(problema('G'), 0).gata)).toEqual({})
+  })
+
+  it('un tablou doar citit rămâne neatins: la LTRIS se termină doar x', () => {
+    expect([...la(problema('LTRIS')).gata.keys()]).toEqual(['x'])
+  })
+
+  it('la QR, componentele vectorilor Householder se deosebesc de multiplicatori', () => {
+    const d = la(problema('QR'))
+    expect(obiect(d.householder).A).toEqual(['2:1', '3:1', '3:2'])
+    expect(d.pastrate.get('A')).toEqual(d.householder.get('A'))
+  })
+
+  it('într-o rulare oprită nicio celulă nu este "gata"', () => {
+    const d = la(problema('CHOL', { A: [[1, 2], [2, 1]] }))
+    expect(d.pas?.final).toBe('stop')
+    expect(d.gata.size).toBe(0)
+  })
+})
+
+describe('crestăturile de pe urmă', () => {
+  it('una mare la fiecare pas al buclei exterioare, una mică la fiecare scriere, una la oprire', () => {
+    // pasii: antet i = 1, scriere, antet i = 2, scriere, final
+    const p = 'pentru i = 1 : 2\n    b_i ← 1 / b_i'
+    expect(la(propriu(p, { b: [1, 2] })).marcaje).toEqual([
+      { k: 0, fel: 'mare' },
+      { k: 1, fel: 'mic' },
+      { k: 2, fel: 'mare' },
+      { k: 3, fel: 'mic' },
+    ])
+    // împărțirea la zero oprește rularea la al patrulea pas
+    expect(la(propriu(p, { b: [1, 0] })).marcaje.at(-1)).toEqual({ k: 3, fel: 'capat' })
+  })
+
+  it('la o metodă iterativă cele mari sunt evaluările condiției, iar pe o urmă lungă rămân doar ele', () => {
+    const p = problema('MP')
+    const d = la(p)
+    const mari = d.marcaje.filter((m) => m.fel === 'mare')
+    expect(mari.map((m) => m.k)).toEqual(d.iteratii.map((i) => i.pas))
+    expect(rulata(p).rez.pasi.length).toBeLessThan(220)
+    expect(d.marcaje.some((m) => m.fel === 'mic')).toBe(true)
+    const lunga = propriu('pentru i = 1 : 3\n    pentru j = 1 : 50\n        s ← i + j')
+    expect(rulata(lunga).rez.pasi.length).toBeGreaterThan(220)
+    expect(la(lunga).marcaje.map((m) => m.fel)).toEqual(['mare', 'mare', 'mare'])
+  })
+})
+
+describe('sistemul din scenă', () => {
+  it('la LTRIS, linia i a pseudocodului dă ecuația marcată, scrisă cu numerele ei', () => {
+    const p = problema('LTRIS', { L: [[2, 0], [1, 3]], b: [2, 7] })
+    // pasul 1, x ← b, nu lucrează pe o ecuație
+    expect(la(p, 0)).toMatchObject({ sistem: { A: 'L', x: 'x', b: 'b' }, ecuatie: null })
+    expect(la(p, 1).ecuatie).toMatchObject({ linie: 1, curenta: { tex: '2\\,x_{1} = 2' } })
+    // pasul final nu are linie de cod
+    expect(la(p).ecuatie).toBeNull()
+  })
+
+  it('sistemul există doar cât matricea și termenul liber sunt între tablouri; necunoscuta poate lipsi', () => {
+    // S_G creează x după ce triangularizează
+    const s = la(problema('S_G'), 0)
+    expect(s.sistem?.x).toBe('x')
+    expect(s.stare.x).toBeUndefined()
+    // MPI: matricea B a sistemului apare la "fie B[n,n]"
+    expect(la(problema('MPI'), 0).sistem).toBeNull()
+    expect(la(problema('MPI')).sistem?.A).toBe('B')
+  })
+})
+
+describe('restul paginii', () => {
+  it('tablourile vin întâi în ordinea intrărilor, apoi cele create de algoritm', () => {
+    const p = propriu('d ← b\nc ← b', { x: [1], b: [2] })
+    expect(la(p).tablouri.map(([nume]) => nume)).toEqual(['x', 'b', 'c', 'd'])
+  })
+
+  it('un pseudocod editat pierde ce ține de algoritmul din bibliotecă, dar verificarea lui rămâne', () => {
+    const editat = (id: string) => ({ ...problema(id), sursa: `${problema(id).sursa}\ns ← 0` })
+    expect(la(problema('Gb')).dinBiblioteca).toBe(true)
+    expect(la(problema('Gb')).zerouri?.get('A')?.size).toBe(12)
+    expect(la(editat('Gb'))).toMatchObject({ dinBiblioteca: false, zerouri: null })
+    expect(la(editat('Gb')).verificari.length).toBeGreaterThan(0)
+    expect(la(problema('LTRIS')).sistem).not.toBeNull()
+    expect(la(editat('LTRIS')).sistem).toBeNull()
+  })
+
+  it('aceeași rulare privită ca pseudocod propriu nu păstrează verificările algoritmului', () => {
+    const r = rulata(problema('G'))
+    const g = algoritm('G')!
+    expect(deriva(r, g, 0).verificari).toHaveLength(1)
+    expect(deriva(r, null, 0)).toMatchObject({ verificari: [], dinBiblioteca: false, moment: null })
+    expect(deriva(r, g, 0).verificari).toHaveLength(1)
+  })
+
+  it('o metodă iterativă oprită la maxiter are verificare, un algoritm oprit de o eroare nu', () => {
+    const j = la({ ...problema('JACOBI'), definitii: problema('JACOBI').definitii.map((d) => (d.nume === 'maxiter' ? { ...d, text: '1' } : d)) })
+    expect(j.pas?.final).toBe('stop')
+    expect(j.verificari.length).toBeGreaterThan(0)
+    const g = la(problema('G', { A: [[0, 1], [1, 0]] }))
+    expect(g.pas?.final).toBe('eroare')
+    expect(g.verificari).toEqual([])
+  })
+
+  it('momentul spune câți pași ai buclei principale s-au încheiat', () => {
+    expect(la(problema('GPP'), 0).moment?.completi).toBe(0)
+    expect(la(problema('GPP')).moment).toMatchObject({ completi: 2, final: true })
+  })
+
+  it('valorile de lângă linia curentă sunt cele cu care se calculează, deci scalarul scris are valoarea veche', () => {
+    const p = propriu('s ← 1\npentru i = 1 : 2\n    s ← s + i')
+    expect(anotareLinie(la(p, 0))).toBe('')
+    expect(anotareLinie(la(p, 2))).toBe('s = 1, i = 1')
+    expect(anotareLinie(la(p, 4))).toBe('s = 2, i = 2')
+  })
+
+  it('etapele sunt cele din bibliotecă, iar la un pseudocod editat liniile cu operații între tablouri', () => {
+    const p = problema('G')
+    expect(etapele(rulata(p), algoritm('G')!, 'ro').map((e) => [e.de, e.la])).toEqual([[3, 4], [5, 7]])
+    const editat = rulata({ ...p, sursa: 'b ← A x', definitii: propriu('', { A: [[1, 2], [3, 4]], x: [1, 1] }).definitii })
+    expect(etapele(editat, algoritm('G')!, 'ro')).toMatchObject([{ de: 1, la: 1, text: 'produs matrice-vector' }])
+  })
+
+  it('costul: formula pe intrările rulate și flopii algoritmului de bază pe aceeași matrice', () => {
+    const g = rulata(problema('G'))
+    // 2n³/3, n = 3
+    expect(costEstimat(g, algoritm('G')!, 0)).toBeCloseTo(18, 12)
+    expect(costBaza(g, algoritm('G')!, 'ro')).toBeNull()
+    expect(costBaza(rulata(problema('Gb')), algoritm('Gb')!, 'ro')).toEqual({ titlu: 'G (eliminare gaussiană)', flopi: 70 })
+    expect(costEstimat(rulata(problema('G', { A: [[0, 1], [1, 0]] })), algoritm('G')!, 0)).toBeNull()
+  })
+})

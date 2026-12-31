@@ -5,8 +5,8 @@ import { Comparatie } from './componente/Comparatie'
 import { Conditionare } from './componente/Conditionare'
 import { CostPeN } from './componente/CostPeN'
 import { Scalare } from './componente/Scalare'
-import { Comenzi, type Marcaj } from './componente/Comenzi'
-import { Convergenta, relatie, type Punct } from './componente/Convergenta'
+import { Comenzi } from './componente/Comenzi'
+import { Convergenta, relatie } from './componente/Convergenta'
 import { Editor } from './componente/Editor'
 import { Formula } from './componente/Formula'
 import { Geometrie, areGeometrie, type FelGeometrie } from './componente/Geometrie'
@@ -14,7 +14,7 @@ import { Invariant, invariantOk } from './componente/Invariant'
 import { Grila, TEXT_ROL, fmtCelula } from './componente/Grila'
 import { Intrari } from './componente/Intrari'
 import { Notiuni } from './componente/Notiuni'
-import { OperatiiAlgoritm, OperatiiPas, etapaCurenta, type Etapa } from './componente/Operatii'
+import { OperatiiAlgoritm, OperatiiPas, etapaCurenta } from './componente/Operatii'
 import { Panou } from './componente/Panou'
 import { Raspuns } from './componente/Raspuns'
 import { RanduriVerificare, Verificare, randOk } from './componente/Verificare'
@@ -25,22 +25,17 @@ import { invariant } from './invarianti'
 import { vederi } from './vederi'
 import { areCostPeN } from './costuri'
 import type { ExempluCarte } from './conditionare'
-import { ecuatia, linieEcuatie } from './ecuatie'
 import { asteptat } from './exercitiu'
 import { nrFlopi, nrPasi, text, type CheieText } from './i18n'
-import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from './intrari'
-import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
-import { EroareSintaxa, type Program } from './motor/ast'
-import { CATALOG, algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from './biblioteca'
-import { PRIORITATE, stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
+import { definitiiDin, textDinValoare, type Definitie } from './intrari'
+import { CATALOG, algoritm } from './biblioteca'
+import { PRIORITATE, type Intrari as IntrariMotor, type Pas } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
-import { parseaza } from './motor/parser'
-import { inEngleza } from './motor/traducere'
-import { verifica } from './motor/verificare'
-import type { Matrice, Tablou, Vector } from './motor/valori'
+import type { Tablou, Vector } from './motor/valori'
 import { estePatrata } from './natura'
 import { notiune } from './notiuni'
-import { OPERATII } from './operatii'
+import { anotareLinie, costBaza, costEstimat, cuScriere, deriva, etapele } from './pagina/deriva'
+import { eSursa, executa, sursaIn, type RulareCurenta } from './pagina/problema'
 import { PALETA } from './paleta'
 import { Preferinte, usePreferinte } from './preferinte'
 
@@ -50,11 +45,6 @@ const CHEIE_PROPRIU = 'mn.propriu'
 const CHEIE_INTREBARI = 'mn.intrebari'
 const CHEIE_PASTREAZA = 'mn.pastreaza'
 const CHEIE_VEDERI = 'mn.vederi'
-
-// pseudocodul algoritmului din biblioteca, cu cuvintele cheie in limba interfetei
-const sursaIn = (a: Algoritm, limba: Limba) => (limba === 'en' ? inEngleza(a.sursa, a.fisa?.traduceri) : a.sursa)
-// textul este pseudocodul algoritmului, in oricare dintre limbi
-const eSursa = (a: Algoritm, text: string) => text === a.sursa || text === inEngleza(a.sursa, a.fisa?.traduceri)
 
 // ?cifre=3 porneste cu aritmetica pe 3 cifre semnificative, ?cifre=0 cu dubla precizie; se primesc
 // doar preciziile din meniu, ca meniul sa arate aritmetica folosita
@@ -66,8 +56,6 @@ function cifreDinAdresa(): number | null {
 const CELULE_ANIMATE = 150
 // peste atatea celule, grilele trec in formatul compact
 const CELULE_COMPACT = 36
-// peste atatia pasi, cursorul pe urma pastreaza doar crestaturile mari
-const PASI_CU_SCRIERI = 220
 // La redare, un pas cu rezultat ascuns are doua faze: intrebarea, cat aceasta parte din intervalul
 // unui pas, apoi rezultatul, cat un interval intreg.
 const PARTE_INTREBARE = 0.6
@@ -123,7 +111,6 @@ function pasInitial(): number {
 
 // cat dureaza un pas la redare, fata de intervalul de baza: anteturile de bucla trec repede
 const RITM: Partial<Record<Pas['fel'], number>> = { antet: 0.35, gol: 0.7, conditie: 0.7, fie: 0.7, mesaj: 0.7 }
-const cuScriere = (p: Pas) => p.fel === 'atrib' || p.fel === 'schimb' || p.fel === 'fie' || p.fel === 'apel' || p.fel === 'final'
 
 interface Eroare {
   linie: number | null
@@ -132,16 +119,6 @@ interface Eroare {
 
 // preciziile din meniu, in cifre semnificative; 0 este dubla precizie
 const PRECIZII = [0, 2, 3, 4, 5, 6, 8]
-
-interface Rulare {
-  rez: Rezultat
-  intrari: IntrariMotor
-  program: Program
-  sursa: string
-  definitii: Definitie[]
-  // cifrele semnificative ale aritmeticii; 0 pentru dubla precizie
-  cifre: number
-}
 
 const aceleasi = (a: Definitie[], b: Definitie[]) => a.length === b.length && a.every((d, k) => d.nume === b[k].nume && d.tip === b[k].tip && d.text === b[k].text)
 
@@ -192,7 +169,7 @@ function Continut() {
   const ex = adaptareDin(id)
   const [sursa, setSursa] = useState(() => (alg ? sursaIn(alg, limba) : ex ? sursaIn(algoritm(ex.pornire)!, limba) : incarcaPropriu(limba).sursa))
   const [definitii, setDefinitii] = useState<Definitie[]>(() => (alg ? definitiiDin(alg) : ex ? definitiiAdaptare(ex) : incarcaPropriu(limba).definitii))
-  const [rulare, setRulare] = useState<Rulare | null>(null)
+  const [rulare, setRulare] = useState<RulareCurenta | null>(null)
   const [eroare, setEroare] = useState<Eroare | null>(null)
   const [k, setK] = useState(0)
   // rezultatul pasului curent e inca ascuns sub "?"
@@ -227,8 +204,8 @@ function Continut() {
   // matricele din formula (L, U, Q, R...), calculate din starea curenta si aratate sub grile
   const [cuVederi, setCuVederi] = useState(() => localStorage.getItem(CHEIE_VEDERI) !== '0')
   // algoritmul si limba curente, pentru ruleaza(), care nu se reface la fiecare randare
-  const algCurent = useRef(alg)
-  algCurent.current = alg
+  const idCurent = useRef(id)
+  idCurent.current = id
   const limbaCurenta = useRef(limba)
   limbaCurenta.current = limba
   // modul exercitiu: raspunsurile date in rularea curenta si verdictul pasului la care s-a raspuns
@@ -243,40 +220,28 @@ function Continut() {
     // pasul din adresa se foloseste o singura data, la prima rulare, chiar daca ea nu reuseste
     const cerut = pasCerut.current
     pasCerut.current = 0
-    // un algoritm din biblioteca nu ruleaza pe intrari de forma gresita: ar rezolva alta problema
-    const a = algCurent.current
-    const b = a && eSursa(a, textSursa) ? blocaj(defs, a.intrari) : null
-    if (b) {
-      const l = limbaCurenta.current
+    const r = executa({ id: idCurent.current, sursa: textSursa, definitii: defs, cifre: cifreAlese.current }, limbaCurenta.current)
+    if (r.fel === 'eroare') {
       setRulare(null)
       setK(0)
       setAscuns(false)
-      setEroare({ linie: null, mesaj: text(l, 'nuRuleaza', textAbatere(l, b.abatere, b.nume)) })
+      setEroare({ linie: r.linie, mesaj: r.mesaj })
       return
     }
-    try {
-      const program = parseaza(textSursa)
-      const intrari = intrariDinDefinitii(defs)
-      const rez = urma(program, intrari, { culori: true, cifre: cifreAlese.current || undefined })
-      setRulare({ rez, intrari, program, sursa: textSursa, definitii: defs, cifre: cifreAlese.current })
-      setEroare(null)
-      if (!pastreazaScor) {
-        setScor({ corecte: 0, total: 0 })
-        setVerdict(null)
-        raspunse.current.clear()
-      }
-      const nou = Math.min(pasDorit ?? cerut, rez.pasi.length - 1)
-      setK(nou)
-      // o rulare noua porneste cu intrebarea primului pas; un pas cerut anume se arata intreg
-      if (pasDorit === undefined) setAscuns(nou === 0 && cuIntrebari.current && !!rez.pasi[0].intrebare)
-      // la schimbarea limbii textul din editor poate fi altul decat cel rulat: semnul ramane doar unde are ce ascunde
-      else setAscuns((a) => a && !!rez.pasi[nou].intrebare)
-    } catch (e) {
-      setRulare(null)
-      setK(0)
-      setAscuns(false)
-      setEroare({ linie: e instanceof EroareSintaxa ? e.linie : null, mesaj: e instanceof Error ? e.message : String(e) })
+    const { pasi } = r.rulare.rez
+    setRulare(r.rulare)
+    setEroare(null)
+    if (!pastreazaScor) {
+      setScor({ corecte: 0, total: 0 })
+      setVerdict(null)
+      raspunse.current.clear()
     }
+    const nou = Math.min(pasDorit ?? cerut, pasi.length - 1)
+    setK(nou)
+    // o rulare noua porneste cu intrebarea primului pas; un pas cerut anume se arata intreg
+    if (pasDorit === undefined) setAscuns(nou === 0 && cuIntrebari.current && !!pasi[0].intrebare)
+    // la schimbarea limbii textul din editor poate fi altul decat cel rulat: semnul ramane doar unde are ce ascunde
+    else setAscuns((a) => a && !!pasi[nou].intrebare)
   }, [])
 
   // la alt algoritm se ruleaza de la inceput; la alta limba se ruleaza din nou, pastrand pasul
@@ -401,10 +366,10 @@ function Continut() {
 
   const rez = rulare?.rez ?? null
   // textul din editor sau intrarile s-au schimbat de la ultima rulare: grilele arata valorile vechi
-  const invechit = !!rulare && (rulare.sursa !== sursa || !aceleasi(rulare.definitii, definitii))
+  const invechit = !!rulare && (rulare.din.sursa !== sursa || !aceleasi(rulare.din.definitii, definitii))
   const total = rez?.pasi.length ?? 0
-  const pas = rez?.pasi[k]
-  const stare = useMemo(() => (rez ? stareLa(rez, k) : {}), [rez, k])
+  const d = useMemo(() => (rulare ? deriva(rulare, alg, k) : null), [rulare, alg, k])
+  const pas = d?.pas
 
   // Merge la pasul `nou`. Cu `intreaba`, rezultatul lui ramane ascuns pana la urmatorul pas inainte.
   const mergi = useCallback(
@@ -491,39 +456,6 @@ function Continut() {
     setRedare(r)
   }
 
-  // intrarile intai, in ordinea definita, apoi tablourile create de algoritm
-  const tablouri = useMemo(() => {
-    const ordine = (n: string) => {
-      const i = definitii.findIndex((d) => d.nume === n)
-      return i < 0 ? 100 : i
-    }
-    return Object.keys(stare)
-      .sort((a, b) => ordine(a) - ordine(b) || a.localeCompare(b))
-      .map((n) => [n, stare[n]] as const)
-  }, [stare, definitii])
-
-  // cel mai lung text din fiecare coloana a fiecarui tablou, pe toata urma: latimea coloanelor
-  // se stabileste o data si nu sare de la un pas la altul
-  const latimi = useMemo(() => {
-    const m = new Map<string, number[]>()
-    const noteaza = (nume: string, j: number, s: string) => {
-      const l = m.get(nume) ?? []
-      l[j - 1] = Math.max(l[j - 1] ?? 0, s.length)
-      m.set(nume, l)
-    }
-    const tablou = (nume: string, t: Tablou) => {
-      const n = t.tip === 'vector' ? 1 : t.n
-      t.d.forEach((v, idx) => noteaza(nume, (idx % n) + 1, fmtCelula(v)))
-    }
-    if (!rez) return m
-    for (const [nume, t] of Object.entries(stareLa(rez, 0))) tablou(nume, t)
-    for (const p of rez.pasi) {
-      for (const w of p.scrieri) noteaza(w.nume, w.j ?? 1, fmtCelula(w.nou))
-      for (const [nume, x] of Object.entries(p.noi ?? {})) tablou(nume, x.nou)
-    }
-    return m
-  }, [rez])
-
   // latimea coloanelor unei grile din formula: cel mai lung text din fiecare coloana la pasul curent
   // (valorile ei se recalculeaza la fiecare pas, deci nu au o urma din care sa se ia latimea)
   const latimiVedere = (t: Tablou): number[] => {
@@ -533,130 +465,21 @@ function Continut() {
     return l
   }
 
-  // ultimul pas care scrie fiecare celula: inainte de el celula e „scris”, dupa el „gata” sau „mult”
-  const ultimaScriere = useMemo(() => {
-    const m = new Map<string, { idx: number; mult: boolean; litera?: string }>()
-    rez?.pasi.forEach((p, idx) => {
-      for (const c of p.celule) if (c.rol === 'scris') m.set(`${c.nume}:${c.i}:${c.j ?? 1}`, { idx, mult: !!c.mult, litera: c.litera })
-    })
-    return m
-  }, [rez])
-
-  // O celula citita, dar niciodata scrisa, intr-un tablou pe care programul il modifica pe loc:
-  // valoarea ei de intrare ramane in rezultat (prima linie a lui U la G, b_1 la S_G), deci e
-  // "gata" dupa prima citire. Tablourile doar citite (L la LTRIS, A la Jacobi) raman neatinse.
-  const primaCitire = useMemo(() => {
-    const m = new Map<string, number>()
-    if (!rez) return m
-    const modificate = new Set<string>()
-    const inlocuite = new Set<string>()
-    for (const p of rez.pasi) {
-      for (const c of p.celule) if (c.rol === 'scris') modificate.add(c.nume)
-      for (const [nume, n] of Object.entries(p.noi ?? {})) if (n.vechi) inlocuite.add(nume)
-    }
-    rez.pasi.forEach((p, idx) => {
-      for (const c of p.celule) {
-        const cheie = `${c.nume}:${c.i}:${c.j ?? 1}`
-        if (c.rol !== 'scris' && modificate.has(c.nume) && !inlocuite.has(c.nume) && !ultimaScriere.has(cheie) && !m.has(cheie)) m.set(cheie, idx)
-      }
-    })
-    return m
-  }, [rez, ultimaScriere])
-
-  const finale = useMemo(() => {
-    const gata = new Map<string, Set<string>>()
-    const mult = new Map<string, Set<string>>()
-    // dintre valorile pastrate, cele scrise cu litera u: componentele vectorilor Householder
-    const householder = new Map<string, Set<string>>()
-    const adauga = (tinta: Map<string, Set<string>>, cheie: string) => {
-      const [nume, i, j] = cheie.split(':')
-      if (!tinta.has(nume)) tinta.set(nume, new Set())
-      tinta.get(nume)!.add(`${i}:${j}`)
-    }
-    // "gata" se citeste din ce lipseste mai departe din urma: nicio alta scriere. La o rulare oprita
-    // (stop sau eroare) urma e taiata, deci lipsa nu spune nimic si nicio celula nu e "gata".
-    const intreaga = rez?.final === 'gata'
-    for (const [cheie, u] of ultimaScriere) {
-      if (u.idx >= k) continue
-      if (u.mult) adauga(mult, cheie)
-      else if (intreaga) adauga(gata, cheie)
-      if (u.mult && u.litera === 'u') adauga(householder, cheie)
-    }
-    if (intreaga) for (const [cheie, idx] of primaCitire) if (idx < k) adauga(gata, cheie)
-    return { gata, mult, householder }
-  }, [rez, ultimaScriere, primaCitire, k])
-
-  // o metoda iterativa oprita de maxiter are si ea o stare de verificat: reziduul de la oprire
-  const verificari = useMemo(
-    () =>
-      alg && rulare && (rulare.rez.final === 'gata' || (rulare.rez.final === 'stop' && alg.fel === 'iterativ'))
-        ? verifica(alg, rulare.intrari, rulare.rez.stare, rulare.rez.scalari, rulare.cifre || undefined)
-        : [],
-    [alg, rulare],
-  )
-
-  // etapele scrise de mana raman valabile doar cat timp pseudocodul e cel din biblioteca
-  const dinBiblioteca = !!alg && !!rulare && eSursa(alg, rulare.sursa)
+  const dinBiblioteca = !!d?.dinBiblioteca
+  const tablouri = d?.tablouri ?? []
+  const verificari = d?.verificari ?? []
+  const zerouri = d?.zerouri ?? null
+  const iteratii = d?.iteratii ?? []
   // matricele din formula algoritmului din biblioteca, la pasul curent
   // (cat rezultatul pasului e ascuns, cele de dinaintea lui: altfel ar arata raspunsul)
   const pasVederi = ascuns ? Math.max(k - 1, 0) : k
   const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, pasVederi) : []), [rulare, dinBiblioteca, alg, pasVederi])
   // una dintre matricele aratate are elemente inca necalculate: legenda spune ce este o celula goala
   const cuGoale = cuVederi && listaVederi.some((v) => !!v.necalculate?.size)
-  const etape: Etapa[] = useMemo(() => {
-    if (!rulare) return []
-    if (alg && eSursa(alg, rulare.sursa)) return alg.etape.map((e) => ({ de: e.linii[0], la: e.linii[1], tex: e.tex, text: e.text[limba] }))
-    return operatiiPeLinii(rulare.program, rulare.rez.pasi).map((l) => ({ de: l.linie, la: l.linie, tex: l.tex, text: l.feluri.map((f) => OPERATII[f].nume[limba]).join(', ') }))
-  }, [alg, rulare, limba])
-
-  // evaluarile conditiei primei bucle "cat timp": marimea testata la fiecare iteratie
-  const iteratii: Punct[] = useMemo(() => evaluari(rez?.pasi ?? []), [rez])
+  const etape = useMemo(() => (rulare ? etapele(rulare, alg, limba) : []), [alg, rulare, limba])
   const vazute = iteratii.filter((p) => p.pas <= k).length
 
-  // crestaturile de pe urma: iteratiile sau pasii k ai buclei exterioare, scrierile, oprirea
-  const marcaje: Marcaj[] = useMemo(() => {
-    if (!rez) return []
-    const m: Marcaj[] = []
-    const antete = rez.pasi.filter((p) => p.fel === 'antet')
-    const exterioara = antete.length ? Math.min(...antete.map((p) => p.linie)) : -1
-    const cuIteratii = iteratii.length > 0
-    const scurt = rez.pasi.length > PASI_CU_SCRIERI
-    rez.pasi.forEach((p, idx) => {
-      if (cuIteratii ? !!p.iteratie : p.fel === 'antet' && p.linie === exterioara) m.push({ k: idx, fel: 'mare' })
-      else if (!scurt && cuScriere(p) && p.fel !== 'final') m.push({ k: idx, fel: 'mic' })
-    })
-    if (rez.final !== 'gata') m.push({ k: rez.pasi.length - 1, fel: 'capat' })
-    return m
-  }, [rez, iteratii])
-
-  const variabile = useMemo(() => (rulare ? variabilePeLinie(rulare.program) : new Map<number, string[]>()), [rulare])
-  // langa linia curenta stau valorile cu care se calculeaza: scalarul scris apare cu valoarea veche
-  const inainteDePas = (nume: string): number | undefined => (pas?.scalarScris?.nume === nume ? pas.scalarScris.vechi : pas?.scalari[nume])
-  // in ordinea din card (a primei atribuiri: bucla exterioara intai), nu a aparitiei pe linie
-  const ordineScalari = pas ? Object.keys(pas.scalari) : []
-  const anotare =
-    pas && pas.linie > 0
-      ? (variabile.get(pas.linie) ?? [])
-          .map((v) => [v, inainteDePas(v)] as const)
-          .filter((x): x is readonly [string, number] => x[1] !== undefined)
-          .sort((a, b) => ordineScalari.indexOf(a[0]) - ordineScalari.indexOf(b[0]))
-          .map(([v, val]) => `${v} = ${fmtCelula(val)}`)
-          .join(', ')
-      : ''
-
-  // sistemul A x = b al algoritmului din biblioteca: grilele lui stau asezate ca ecuatie, iar
-  // linia la care lucreaza pasul (variabila de linie a pseudocodului) este incadrata si scrisa in card
-  const sistem = alg?.ecuatie && dinBiblioteca ? alg.ecuatie : null
-  const matriceEc = sistem ? stare[sistem.A] : undefined
-  const xEc = sistem ? stare[sistem.x] : undefined
-  const bEc = sistem ? stare[sistem.b] : undefined
-  const cuEcuatie = !!sistem && matriceEc?.tip === 'matrice' && bEc?.tip === 'vector'
-  // pasul final nu are linie de cod, deci nici ecuatie marcata, ca editorul si lista etapelor
-  const linieEc = cuEcuatie && matriceEc && bEc ? (() => {
-    const l = linieEcuatie(alg!, pas, variabile.get(pas?.linie ?? 0) ?? [])
-    return l !== null && l <= matriceEc.m && l <= bEc.n ? l : null
-  })() : null
-  const ecuatieCurenta = cuEcuatie && linieEc !== null ? ecuatia(matriceEc as Matrice, bEc as Vector, xEc?.tip === 'vector' ? xEc : null, sistem!.x, linieEc, sistem!.triunghi) : null
+  const sistem = d?.sistem ?? null
   const inSistem = (nume: string) => !!sistem && (nume === sistem.A || nume === sistem.x || nume === sistem.b)
   const esteIntrare = (nume: string) => definitii.some((d) => d.nume.trim() === nume)
   // faza algoritmului (SQR pune QR, d = Qᵀb si substitutia unul dupa altul)
@@ -669,7 +492,7 @@ function Continut() {
         .map(([nume, v]) => `${nume} = ${ascuns && pas.scalarScris?.nume === nume ? '?' : fmtCelula(v)}`)
     : []
   // linia de pseudocod a pasului, citata in card
-  const textLinie = pas && pas.linie > 0 && rulare ? (rulare.sursa.split('\n')[pas.linie - 1] ?? '').trim() : ''
+  const textLinie = pas && pas.linie > 0 && rulare ? (rulare.din.sursa.split('\n')[pas.linie - 1] ?? '').trim() : ''
   // prima propozitie spune locul din curs; restul, ce difera aici fata de slide, se deschide la cerere
   const [locCurs, ...restCurs] = alg ? alg.curs[limba].split(/(?<=\.) (?=\p{Lu})/u) : []
   const paleta = PALETA[tema]
@@ -679,23 +502,9 @@ function Continut() {
   const durata = Math.min(0.35, 0.6 / viteza)
   const linieEroare = eroare?.linie ?? (rez?.final === 'eroare' && k === total - 1 && pas ? pas.linie : null)
   // formula de cost a algoritmului, evaluata pentru intrarile rulate, langa flopii numarati
-  const estimat = alg && dinBiblioteca && rulare && rulare.rez.final !== 'eroare' ? alg.estimare(marimiDin(rulare.intrari, Math.max(iteratii.length - 1, 0))) : null
+  const estimat = alg && dinBiblioteca && rulare ? costEstimat(rulare, alg, iteratii.length) : null
   // flopii algoritmului pentru matrice oarecare din care e adaptat acesta, pe aceleasi intrari
-  const plin = useMemo(() => {
-    if (!alg?.varianta || !dinBiblioteca || !rulare || rulare.rez.final !== 'gata') return null
-    const p = algoritm(alg.varianta.baza)!
-    try {
-      const r = urma(parseaza(p.sursa), intrariBaza(alg.varianta, p, rulare.intrari), { cifre: rulare.cifre || undefined })
-      // "G (eliminare gaussiană)": numele scurt, apoi restul titlului in paranteza
-      const scurt = p.nume[limba]
-      const rest = p.titlu[limba].startsWith(`${scurt}, `) ? p.titlu[limba].slice(scurt.length + 2) : ''
-      return r.final === 'gata' ? { titlu: rest ? `${scurt} (${rest})` : scurt, flopi: r.flopi } : null
-    } catch {
-      return null
-    }
-  }, [alg, dinBiblioteca, rulare, limba])
-  // pozitiile fiecarui tablou care sunt zero stiut dinainte, pentru o matrice banda
-  const zerouri = useMemo(() => (alg && dinBiblioteca && rulare ? zerouriStiute(alg, rulare.intrari) : null), [alg, dinBiblioteca, rulare])
+  const plin = useMemo(() => (alg && dinBiblioteca && rulare ? costBaza(rulare, alg, limba) : null), [alg, dinBiblioteca, rulare, limba])
   // ce trebuie sa raspunda studentul la pasul curent, cat timp rezultatul e ascuns
   const dorit = ascuns && pas ? asteptat(pas) : null
   const n = rulare?.rez.scalari.n
@@ -730,12 +539,12 @@ function Continut() {
       nume={nume}
       tablou={tablou}
       celule={celulePas}
-      gata={finale.gata.get(nume)}
-      mult={finale.mult.get(nume)}
-      householder={finale.householder.get(nume)}
+      gata={d?.gata.get(nume)}
+      mult={d?.pastrate.get(nume)}
+      householder={d?.householder.get(nume)}
       zerouri={zerouri?.get(nume)}
-      latimi={latimi.get(nume)}
-      ecuatie={inSistem(nume) && linieEc !== null ? linieEc : undefined}
+      latimi={d?.latimi.get(nume)}
+      ecuatie={inSistem(nume) ? d?.ecuatie?.linie : undefined}
       pasIdx={k}
       fel={pas?.fel}
       intrebare={ascuns}
@@ -842,7 +651,7 @@ function Continut() {
           onRun={() => ruleaza(sursa, definitii)}
           linie={pas?.linie ?? null}
           eroare={linieEroare}
-          anotare={anotare || null}
+          anotare={(d && anotareLinie(d)) || null}
           tema={tema}
         />
         {eroare && (
@@ -937,7 +746,7 @@ function Continut() {
                   <strong>{t('pasul', k + 1, total)}</strong>
                   {pas.linie > 0 && <span> · {t('linia', pas.linie)}</span>}
                   <span> · {nrFlopi(limba, pas.flopi)}</span>
-                  {rulare && rulare.cifre > 0 && <span> · {t('cuCifre', rulare.cifre)}</span>}
+                  {rulare && rulare.din.cifre > 0 && <span> · {t('cuCifre', rulare.din.cifre)}</span>}
                 </>
               )}
             </p>
@@ -972,13 +781,13 @@ function Continut() {
               </button>
             </p>
           )}
-          {ecuatieCurenta && linieEc !== null && (
+          {d?.ecuatie && (
             <p className="ecuatie-card">
-              <span className="nr">{t('ecuatia', linieEc)}</span>
-              <Formula tex={ecuatieCurenta.tex} inline />
-              {!ascuns && ecuatieCurenta.verificare && (
-                <span className={`cu-valori${ecuatieCurenta.satisfacuta ? ' satisfacuta' : ''}`}>
-                  {t('ecuatiaCuValori', sistem!.x)} <Formula tex={ecuatieCurenta.verificare} inline />
+              <span className="nr">{t('ecuatia', d.ecuatie.linie)}</span>
+              <Formula tex={d.ecuatie.curenta.tex} inline />
+              {!ascuns && d.ecuatie.curenta.verificare && (
+                <span className={`cu-valori${d.ecuatie.curenta.satisfacuta ? ' satisfacuta' : ''}`}>
+                  {t('ecuatiaCuValori', sistem!.x)} <Formula tex={d.ecuatie.curenta.verificare} inline />
                 </span>
               )}
             </p>
@@ -1040,24 +849,24 @@ function Continut() {
           </p>
         )}
         <div className={`grile${compact ? ' compact' : ''}`}>
-          {cuEcuatie ? (
+          {d && sistem ? (
             <>
               {tablouri.filter(([nume]) => !inSistem(nume) && esteIntrare(nume)).map(grila)}
-              <div className="ecuatie" role="group" aria-label={t('ecuatieGrup', `${sistem!.A} ${sistem!.x} = ${sistem!.b}`)}>
-                {sistem!.tex && (
+              <div className="ecuatie" role="group" aria-label={t('ecuatieGrup', `${sistem.A} ${sistem.x} = ${sistem.b}`)}>
+                {sistem.tex && (
                   <div className="titlu-ecuatie">
-                    <Formula tex={sistem!.tex} inline />
+                    <Formula tex={sistem.tex} inline />
                   </div>
                 )}
-                {grila([sistem!.A, matriceEc as Tablou])}
+                {grila([sistem.A, d.stare[sistem.A]])}
                 <span className="op" aria-hidden="true">
                   ·
                 </span>
-                {xEc ? grila([sistem!.x, xEc]) : fantoma(sistem!.x, (bEc as Vector).n)}
+                {d.stare[sistem.x] ? grila([sistem.x, d.stare[sistem.x]]) : fantoma(sistem.x, (d.stare[sistem.b] as Vector).n)}
                 <span className="op" aria-hidden="true">
                   =
                 </span>
-                {grila([sistem!.b, bEc as Tablou])}
+                {grila([sistem.b, d.stare[sistem.b]])}
               </div>
               {tablouri.filter(([nume]) => !inSistem(nume) && !esteIntrare(nume)).map(grila)}
             </>
@@ -1125,7 +934,7 @@ function Continut() {
         ascuns={ascuns}
         redare={redare}
         viteza={viteza}
-        marcaje={marcaje}
+        marcaje={d?.marcaje ?? []}
         onK={(x) => mergi(x, x === 0)}
         onInainte={inainte}
         onInapoi={inapoi}
@@ -1139,7 +948,7 @@ function Continut() {
           <Panou clasa="adaptare" titlu={t('adaptare')} deschis={deschise.adaptare} onToggle={deschide('adaptare')}>
             <ExercitiuAdaptare
               ex={ex}
-              sursaRulata={rulare?.sursa ?? null}
+              sursaRulata={rulare?.din.sursa ?? null}
               intrariRulate={rulare?.intrari}
               onSolutie={(s) => {
                 setSursa(s)
@@ -1211,11 +1020,11 @@ function Continut() {
           <Panou
             clasa="invariant"
             titlu={t('invariant')}
-            rezumat={inv ? `${nrPasi(limba, inv.complete, true)} · ${invariantOk(inv, rulare!.cifre) ? t('verificareOk') : t('verificareRau')}` : undefined}
+            rezumat={inv ? `${nrPasi(limba, inv.complete, true)} · ${invariantOk(inv, rulare!.din.cifre) ? t('verificareOk') : t('verificareRau')}` : undefined}
             deschis={deschise.invariant}
             onToggle={deschide('invariant')}
           >
-            <Invariant inv={inv} cifre={rulare!.cifre} onPas={(x) => mergi(x)} />
+            <Invariant inv={inv} cifre={rulare!.din.cifre} onPas={(x) => mergi(x)} />
           </Panou>
         )}
         {iteratii.length >= 2 && (
@@ -1236,7 +1045,7 @@ function Continut() {
         )}
         {cuVerificare && (
           <Panou clasa="verificare" titlu={t('verificare')} rezumat={rezumatVerificare} deschis={deschise.verificare} onToggle={deschide('verificare')}>
-            <Verificare randuri={verificari} stare={stareVerificare} cifre={rulare?.cifre ?? 0} onFinal={() => mergi(total - 1)} />
+            <Verificare randuri={verificari} stare={stareVerificare} cifre={rulare?.din.cifre ?? 0} onFinal={() => mergi(total - 1)} />
           </Panou>
         )}
         {alg && dinBiblioteca && rulare && rulare.rez.final === 'gata' && alg.conditionare && (
@@ -1256,7 +1065,7 @@ function Continut() {
         )}
         {alg && dinBiblioteca && rulare && (
           <Panou clasa="comparatie" titlu={t('comparatie')} deschis={deschise.comparatie} onToggle={deschide('comparatie')}>
-            <Comparatie alg={alg} rez={rulare.rez} intrari={rulare.intrari} cifre={rulare.cifre} definitii={rulare.definitii} onTreci={(nou) => alege(nou, true)} />
+            <Comparatie alg={alg} rez={rulare.rez} intrari={rulare.intrari} cifre={rulare.din.cifre} definitii={rulare.din.definitii} onTreci={(nou) => alege(nou, true)} />
           </Panou>
         )}
         <Panou clasa="python" titlu={t('codPython')} rezumat={`${numeFisier}.py`} deschis={deschise.python} onToggle={deschide('python')}>
