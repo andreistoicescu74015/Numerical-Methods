@@ -75,7 +75,17 @@ const capitol: FisierCapitol = {
         ro: 'Complementul Schur este partea care rămâne de factorizat după un pas de eliminare făcut pe blocuri, de aceea deschide secțiunea. Dacă A = LLᵀ primește o linie și o coloană, iar matricea bordată este tot pozitiv definită, factorul ei Cholesky se obține din L cu o singură substituție. O matrice I + uvᵀ este descrisă de doi vectori, deci operațiile cu ea se fac fără a o forma; I + wwᵀ este în plus pozitiv definită, iar pe factorul ei Cholesky se sprijină actualizarea de rang 1, care dă factorul lui A + aaᵀ din L cu un număr de operații de ordinul n², în loc de n³. Reflectorii și rotațiile, numiți la actualizarea de rang 1, sunt matrice ortogonale explicate în capitolul următor.',
         en: 'The Schur complement is the part that remains to be factorized after an elimination step done on blocks, which is why it opens the section. If A = LLᵀ receives a row and a column, and the bordered matrix is still positive definite, its Cholesky factor is obtained from L with a single substitution. A matrix I + uvᵀ is described by two vectors, so the operations with it are done without forming it; I + wwᵀ is also positive definite, and on its Cholesky factor rests the rank-1 update, which gives the factor of A + aaᵀ from L with a number of operations of order n², instead of n³. Reflectors and rotations, named in the notion on the rank-1 update, are orthogonal matrices explained in the next chapter.',
       },
-      notiuni: ['complement_schur', 'bordare', 'unitate_plus_rang1', 'actualizare_rang1', 'rezolvitori'],
+      notiuni: ['complement_schur', 'bordare', 'unitate_plus_rang1', 'actualizare_rang1'],
+      algoritmi: [],
+    },
+    {
+      id: 'biblioteci',
+      titlu: { ro: 'Ce aleg bibliotecile', en: 'What the libraries choose' },
+      text: {
+        ro: 'Câteva dintre metodele directe de până aici sunt deja scrise în MATLAB, SciPy și NumPy, sub o singură comandă pentru orice sistem cu matrice pătrată. MATLAB și SciPy recunosc unele tipuri de matrice și aleg algoritmul după ele, iar NumPy folosește mereu același algoritm. Secțiunea vine după factorizări, pentru că spune care dintre ele este folosită la fiecare tip și ce se cheamă când tipul nu este recunoscut.',
+        en: 'Some of the direct methods seen so far are already written in MATLAB, SciPy and NumPy, under a single command for any system with a square matrix. MATLAB and SciPy recognize some types of matrices and choose the algorithm by them, while NumPy always uses the same algorithm. The section comes after the factorizations, because it says which of them is used for each type and what to call when the type is not recognized.',
+      },
+      notiuni: ['rezolvitori'],
       algoritmi: [],
     },
     {
