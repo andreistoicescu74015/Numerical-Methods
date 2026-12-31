@@ -179,8 +179,8 @@ const grup: GrupNotiuni = {
       grup: 'iterative',
       titlu: { ro: 'Criteriul de oprire', en: 'The stopping criterion' },
       text: {
-        ro: 'O metodă iterativă nu știe singură când a ajuns destul de aproape de soluție, deci are nevoie de un test. Pentru Ax = b se cere ca norma reziduului ‖Ax − b‖ să fie mică (cu semnul schimbat, b − Ax, norma este aceeași); aici ea se raportează la ‖b‖, ca toleranța să nu depindă de mărimea datelor. Reziduul r nu este eroarea: dacă x este soluția și x̂ aproximarea ei, x − x̂ = A⁻¹r și ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, deci cât de aproape este x̂ de soluție depinde și de condiționarea lui A. La metoda puterii se măsoară cât s-a mai schimbat direcția vectorului. Toleranța se alege între 0 și 1; un prag sub precizia calculatorului (circa 10⁻¹⁶ pentru numerele din Python) nu poate fi atins în general, din cauza rotunjirilor. Un număr maxim de iterații oprește bucla când metoda nu converge. Panoul "Convergență" arată mărimea testată la fiecare iterație, față de toleranță.',
-        en: 'An iterative method does not know by itself when it is close enough to the solution, so it needs a test. For Ax = b, the norm of the residual ‖Ax − b‖ is asked to be small (with the opposite sign, b − Ax, the norm is the same); here it is divided by ‖b‖, so that the tolerance does not depend on the size of the data. The residual r is not the error: if x is the solution and x̂ its approximation, x − x̂ = A⁻¹r and ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, so how close x̂ is to the solution also depends on the conditioning of A. For the power method one measures how much the direction of the vector still changed. The tolerance is chosen between 0 and 1; a threshold below the precision of the computer (about 10⁻¹⁶ for Python numbers) cannot be reached in general, because of rounding. A maximum number of iterations stops the loop when the method does not converge. The "Convergence" panel shows the tested quantity at every iteration, against the tolerance.',
+        ro: 'O metodă iterativă nu știe singură când a ajuns destul de aproape de soluție, deci are nevoie de un test. Pentru Ax = b se cere ca norma reziduului ‖Ax − b‖ să fie mică (cu semnul schimbat, b − Ax, norma este aceeași); ea se raportează la ‖b‖, ca toleranța să nu depindă de mărimea datelor. Reziduul nu este eroarea: dacă x este soluția, x̂ aproximarea ei și r = b − Ax̂, atunci x − x̂ = A⁻¹r și ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, deci cât de aproape este x̂ de soluție depinde și de condiționarea lui A. La metoda puterii și la metoda puterii inverse se măsoară cât s-a mai schimbat direcția vectorului: e = |1 − |zᵀy||, unde y și z sunt doi vectori consecutivi, de normă 1. Numărul |zᵀy| este cosinusul unghiului dintre direcțiile lor, deci e este 0 când direcția a rămas aceeași, oricare ar fi semnul. Toleranța se alege între 0 și 1; un prag sub precizia calculatorului (circa 10⁻¹⁶ pentru numerele din Python) nu poate fi atins în general, din cauza rotunjirilor. Un număr maxim de iterații oprește bucla când metoda nu converge. Panoul "Convergență" arată mărimea testată la fiecare iterație, față de toleranță.',
+        en: 'An iterative method does not know by itself when it is close enough to the solution, so it needs a test. For Ax = b, the norm of the residual ‖Ax − b‖ is asked to be small (with the opposite sign, b − Ax, the norm is the same); it is divided by ‖b‖, so that the tolerance does not depend on the size of the data. The residual is not the error: if x is the solution, x̂ its approximation and r = b − Ax̂, then x − x̂ = A⁻¹r and ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, so how close x̂ is to the solution also depends on the conditioning of A. For the power method and the inverse power method one measures how much the direction of the vector still changed: e = |1 − |zᵀy||, where y and z are two consecutive vectors, of norm 1. The number |zᵀy| is the cosine of the angle between their directions, so e is 0 when the direction stayed the same, whatever the sign. The tolerance is chosen between 0 and 1; a threshold below the precision of the computer (about 10⁻¹⁶ for Python numbers) cannot be reached in general, because of rounding. A maximum number of iterations stops the loop when the method does not converge. The "Convergence" panel shows the tested quantity at every iteration, against the tolerance.',
       },
       formula: '\\frac{\\|A x^{(k)} - b\\|}{\\|b\\|} \\le \\mathit{tol}',
       sursa: [
@@ -188,8 +188,11 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu' },
         { doc: 'carte', loc: 'secțiunea 2.7', pentru: { ro: 'Eroarea și reziduul', en: 'The error and the residual' } },
         { doc: 'slide', curs: 'V', titlu: 'Metoda puterii', pentru: { ro: 'Oprirea metodei puterii', en: 'Stopping the power method' } },
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse', pentru: { ro: 'Oprirea metodei puterii', en: 'Stopping the power method' } },
+        { doc: 'laborator', nr: 5, loc: 'Algoritmul 5.8', pentru: { ro: 'Oprirea metodei puterii', en: 'Stopping the power method' } },
+        { doc: 'carte', loc: 'secțiunea 4.3.1', pentru: { ro: 'Oprirea metodei puterii', en: 'Stopping the power method' } },
       ],
-      cere: ['metode_iterative', 'norma', 'conditionare', 'precizia_masinii'],
+      cere: ['metode_iterative', 'norma', 'conditionare', 'precizia_masinii', 'produs_scalar'],
     },
     {
       id: 'convergenta_liniara',
@@ -256,8 +259,30 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii', pentru: { ro: 'Factorul metodei puterii', en: 'The factor of the power method' } },
       ],
       cere: ['eroare_iteratie', 'criteriu_oprire', 'kaczmarz', 'metoda_puterii', 'independenta_liniara', 'jacobi', 'gauss_seidel'],
+    },
+    {
+      id: 'convergenta_patratica',
+      grup: 'iterative',
+      titlu: { ro: 'Convergența pătratică și cubică', en: 'Quadratic and cubic convergence' },
+      text: {
+        ro: 'O metodă iterativă care converge are convergență pătratică dacă, de la un pas încolo, eroarea este cel mult o constantă înmulțită cu pătratul erorii pasului precedent: ‖e⁽ᵏ⁺¹⁾‖ ≤ τ ‖e⁽ᵏ⁾‖². Când eroarea a devenit mică, numărul de cifre corecte se dublează aproximativ la fiecare pas; la convergența liniară el crește cu aproximativ aceeași cantitate la fiecare pas. Cu τ = 1 și eroarea inițială cel mult ε < 1, după k pași eroarea este cel mult ε la puterea 2ᵏ. Convergența cubică are cubul în locul pătratului, iar numărul de cifre corecte se triplează. Metoda puterii inverse cu deplasare Rayleigh converge pătratic la vectorul propriu al unei valori proprii simple, adică una care nu se repetă. În algoritmul QR cu deplasarea h_nn, ultimul element de sub diagonală, h_(n,n−1), tinde la 0 tot pătratic, când h_nn se apropie de o asemenea valoare. La matricele simetrice convergența amândurora devine cubică. Proprietatea este locală: se vede abia când aproximarea este deja bună.',
+        en: 'An iterative method that converges has quadratic convergence when, from some step on, the error is at most a constant times the square of the error of the previous step: ‖e⁽ᵏ⁺¹⁾‖ ≤ τ ‖e⁽ᵏ⁾‖². Once the error has become small, the number of correct digits roughly doubles at every step; with linear convergence it grows by roughly the same amount at every step. With τ = 1 and the initial error at most ε < 1, after k steps the error is at most ε to the power 2ᵏ. Cubic convergence has the cube in place of the square, and the number of correct digits triples. The inverse power method with Rayleigh shift converges quadratically to the eigenvector of a simple eigenvalue, that is one that does not repeat. In the QR algorithm with the shift h_nn, the last entry below the diagonal, h_(n,n−1), also tends to 0 quadratically, when h_nn approaches such a value. For symmetric matrices the convergence of both becomes cubic. The property is local: it shows only when the approximation is already good.',
+      },
+      formula: '\\|e^{(k+1)}\\| \\le \\tau\\, \\|e^{(k)}\\|^2, \\qquad \\|e^{(0)}\\| \\le \\varepsilon, \\;\\; \\tau = 1 \\;\\Longrightarrow\\; \\|e^{(k)}\\| \\le \\varepsilon^{2^k}',
+      exemplu: {
+        ro: 'Un pas al algoritmului QR cu deplasarea μ factorizează H − μI = QR și înlocuiește H cu RQ + μI. Pentru H = [α γ; ε β] și μ = β, elementul ε este înlocuit cu unul de modul ε²|γ| / ((α − β)² + ε²), adică, pentru α ≠ β și ε mic, de ordinul pătratului lui ε. Pentru [2 1; 0.1 1] rezultă 0.0099. Dacă matricea este simetrică, γ = ε și elementul nou este de ordinul cubului: pentru [2 0.1; 0.1 1] rezultă 0.00099.',
+        en: 'A step of the QR algorithm with the shift μ factorizes H − μI = QR and replaces H by RQ + μI. For H = [α γ; ε β] and μ = β, the entry ε is replaced by one of absolute value ε²|γ| / ((α − β)² + ε²), that is, for α ≠ β and a small ε, of the order of the square of ε. For [2 1; 0.1 1] the result is 0.0099. If the matrix is symmetric, γ = ε and the new entry is of the order of the cube: for [2 0.1; 0.1 1] the result is 0.00099.',
+      },
+      sursa: [
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse' },
+        { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
+        { doc: 'slide', curs: 'V', titlu: 'Algoritmul QR cu deplasare explicita' },
+        { doc: 'seminar', nr: 4, loc: 'Problema 4.20', pentru: EXEMPLUL },
+      ],
+      cere: ['convergenta_liniara', 'qr'],
     },
     {
       id: 'prag_moale',
