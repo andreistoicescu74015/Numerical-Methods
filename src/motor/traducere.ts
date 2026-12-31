@@ -26,6 +26,8 @@ const TEXTE: Record<string, string> = {
   "'nu a convers în maxiter iterații'": "'no convergence in maxiter iterations'",
   "'nu a convers în maxiter treceri'": "'no convergence in maxiter sweeps'",
   "'A nu este pozitiv definită'": "'A is not positive definite'",
+  "'μI − A singulară: μ e valoare proprie'": "'μI − A is singular: μ is an eigenvalue'",
+  '% B z = y ca în S_GPP: GPP pe B și z, apoi UTRIS': '% B z = y as in S_GPP: GPP on B and z, then UTRIS',
   '% în plus față de slide': '% added here, not on the slide',
   '% nu este pe slide': '% not on the slide',
   '% pe slide: "t = a_kk = 0"': '% on the slide: "t = a_kk = 0"',

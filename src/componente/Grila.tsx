@@ -32,6 +32,8 @@ interface Props {
   householder?: Set<string>
   // pozitiile care sunt zero stiut dinainte (in afara benzii); algoritmul nu le atinge
   zerouri?: Set<string>
+  // elementele unei matrice din formula care nu au inca valoare: se arata goale, nu ca 0
+  goale?: Set<string>
   // cate caractere are cel mai lung text din fiecare coloana, pe toata urma: latimea coloanei
   // nu se schimba de la un pas la altul
   latimi?: number[]
@@ -47,7 +49,7 @@ interface Props {
   animat: boolean
 }
 
-export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, latimi, ecuatie, pasIdx, fel, intrebare, durata, animat }: Props) {
+export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, goale, latimi, ecuatie, pasIdx, fel, intrebare, durata, animat }: Props) {
   const { tema, t } = usePreferinte()
   const paleta = PALETA[tema]
   const roluri = new Map<string, Rol>()
@@ -82,6 +84,11 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
     for (let j = 1; j <= n; j++) {
       const v = tablou.d[(i - 1) * n + (j - 1)]
       const cheie = `${i}:${j}`
+      if (goale?.has(cheie)) {
+        const eticheta = `${nume}(${i}${n > 1 ? `,${j}` : ''}): ${t('vedereGol')}`
+        rand.push(<div key={cheie} className="celula goala" role="cell" aria-label={eticheta} title={eticheta} />)
+        continue
+      }
       const rol: RolGrila = roluri.get(cheie) ?? (mult?.has(cheie) ? 'mult' : gata?.has(cheie) ? 'gata' : 'neatins')
       const ascuns = intrebare && rol === 'scris'
       // un zero ratat de rotunjiri (1e-16 langa valori de ordinul 1) se arata ca ≈0; valoarea exacta ramane in titlu

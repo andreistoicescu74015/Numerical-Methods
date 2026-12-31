@@ -119,7 +119,9 @@ the one from the image.
   Jacobi is offered next to them) and shows side by
   side how each run finishes, the counted flops, the iterations, the result (a result matrix of at
   most 5 x 5 in full) and the largest difference between the two result vectors (between the
-  result matrices only when both hold U with the multipliers: G, GPP, Gb, GPPb). When both runs
+  result matrices only when both hold U with the multipliers: G, GPP, Gb, GPPb; when pivoting made
+  different swaps in the two runs, the panel says that the rows or the columns are in a different
+  order instead of giving a number). When both runs
   have a stopping condition, their curves are drawn on the same axes, as the slide "Exemple
   numerice MP/MPI" draws the power method next to the inverse power method: the quantity of the
   condition at every iteration, on a logarithmic scale when the values span several orders of
@@ -194,7 +196,8 @@ the one from the image.
   and the previous write to an array (skipping loop headers), start and end, playback with
   adjustable speed in which loop headers pass faster than writes, and a scrub bar over the trace
   with notches at the writes, at the start of every iteration and, in red, at a stop. The arrow
-  keys, Shift+arrows, Home, End and space do the same when the editor does not have focus;
+  keys, Shift+arrows, Home, End and space do the same when the editor does not have focus; in
+  presentation mode (the P key) so do PageDown and PageUp, the keys a presentation remote sends.
   "Keys" in the header lists them.
 - The step card quotes the current line with the values of its variables, then shows the
   formula. It has two modes, "Walkthrough" and "Exercise" (the E key). Exercise is on by default:
@@ -206,7 +209,8 @@ the one from the image.
   condition). "Check" accepts answers within 0.5%, shows the result and keeps the count of
   correct answers for the current run.
 - The step formula writes vectors as columns and matrices in full, so `r ← A x - b` shows the
-  three arrays and the operations between them. Under it, each operation between arrays is
+  three arrays and the operations between them. A sum over an empty range (j = 3 to 2) carries
+  "nothing to add" under it. Under the formula, each operation between arrays is
   named, with the shapes of its operands, its flops and its elementwise definition.
 - "Matrix operations" lists what the program does between matrices and vectors. For a library
   algorithm these are its stages in matrix form (`A ← M_k A`, `U x = b`); for your own program
@@ -239,16 +243,20 @@ the one from the image.
   current numbers.
 - For SQR a title above the grids names the phase of the current line, QᵀA = R, d = Qᵀb or
   R′x = d′, with what it does.
-- Cells: red with a double outline for the divisor (the pivot in elimination), orange with a
+- Cells: red with a double outline for the divisor (the pivot in elimination), which stays red
+  until step k of its loop ends, also when a step reads it, and turns orange only on a swap; orange with a
   thick outline for what is written, blue with a dashed outline for what is read, green with a
   marked corner for what is final (also an entry the algorithm uses but never writes in an array it
-  changes, such as the first row of U in G), purple with the letter μ for multipliers. The outlines carry the role without colour;
+  changes, such as the first row of U in G; in a run that stops before the end no cell is marked
+  so, because it is not known what would still have changed), purple with the letter μ for multipliers. The outlines carry the role without colour;
   the fills stay distinct under simulated protanopia and deuteranopia. On a swap the two values
   move towards each other. The width of a column is computed from the whole trace, so it does
   not change from step to step; above 36 cells the grids switch to a compact format. Above 150
   cells the animations stop and the steps remain; with "reduce motion" set in the system, cells
   change colour without moving. The legend under the grids names the roles on one row; "what
   they mean" opens the full explanations.
+- In the matrices of the formula (L, U, R), an entry that has no value yet is an empty cell with a
+  dashed outline, named in the legend while one is on the page; a written 0 is a zero.
 - The "Check" panel in the drawer stays collapsed, with "at the last step" as its summary, and
   opens by itself when the algorithm finishes; the step card lists the residuals then as well,
   with a link to the panel.

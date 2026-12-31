@@ -32,7 +32,7 @@ import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare,
 import { evaluari, operatiiPeLinii, variabilePeLinie } from './motor/analiza'
 import { EroareSintaxa, type Program } from './motor/ast'
 import { CATALOG, algoritm, intrariBaza, marimiDin, zerouriStiute, type Algoritm } from './biblioteca'
-import { stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
+import { PRIORITATE, stareLa, urma, type Intrari as IntrariMotor, type Pas, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
 import { inEngleza } from './motor/traducere'
@@ -461,14 +461,17 @@ function Continut() {
       const tinta = e.target as HTMLElement
       // pe un meniu, stanga si dreapta merg prin pasi (sus si jos raman ale meniului); in rest, campurile isi pastreaza tastele
       const meniu = tinta.tagName === 'SELECT' && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')
-      if (!meniu && tinta.closest('.editor, textarea, input, select')) return
+      // telecomanda trimite PageDown si PageUp: in modul prezentare fac un pas, ca sagetile, si cand focusul
+      // a ramas pe un meniu sau pe cursorul urmei; in afara lui deruleaza pagina
+      const telecomanda = prezentare && (e.key === 'PageDown' || e.key === 'PageUp')
+      if (!meniu && tinta.closest(telecomanda ? '.editor, textarea, input:not([type="range"])' : '.editor, textarea, input, select')) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
       // spatiul pe un buton sau pe un titlu de panou il apasa, nu porneste redarea
       if (e.key === ' ' && tinta.closest('button, summary, a, label')) return
-      if (e.key === 'ArrowRight') {
+      if (e.key === 'ArrowRight' || (telecomanda && e.key === 'PageDown')) {
         if (e.shiftKey) laScriere(1)
         else inainte()
-      } else if (e.key === 'ArrowLeft') {
+      } else if (e.key === 'ArrowLeft' || (telecomanda && e.key === 'PageUp')) {
         if (e.shiftKey) laScriere(-1)
         else inapoi()
       } else if (e.key === 'Home') mergi(0, true)
@@ -481,7 +484,7 @@ function Continut() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [total, laScriere, inainte, inapoi, mergi])
+  }, [total, laScriere, inainte, inapoi, mergi, prezentare])
 
   const porneste = (r: boolean) => {
     if (r && k >= total - 1) mergi(0, true)
@@ -570,14 +573,18 @@ function Continut() {
       if (!tinta.has(nume)) tinta.set(nume, new Set())
       tinta.get(nume)!.add(`${i}:${j}`)
     }
+    // "gata" se citeste din ce lipseste mai departe din urma: nicio alta scriere. La o rulare oprita
+    // (stop sau eroare) urma e taiata, deci lipsa nu spune nimic si nicio celula nu e "gata".
+    const intreaga = rez?.final === 'gata'
     for (const [cheie, u] of ultimaScriere) {
       if (u.idx >= k) continue
-      adauga(u.mult ? mult : gata, cheie)
+      if (u.mult) adauga(mult, cheie)
+      else if (intreaga) adauga(gata, cheie)
       if (u.mult && u.litera === 'u') adauga(householder, cheie)
     }
-    for (const [cheie, idx] of primaCitire) if (idx < k) adauga(gata, cheie)
+    if (intreaga) for (const [cheie, idx] of primaCitire) if (idx < k) adauga(gata, cheie)
     return { gata, mult, householder }
-  }, [ultimaScriere, primaCitire, k])
+  }, [rez, ultimaScriere, primaCitire, k])
 
   // o metoda iterativa oprita de maxiter are si ea o stare de verificat: reziduul de la oprire
   const verificari = useMemo(
@@ -591,7 +598,11 @@ function Continut() {
   // etapele scrise de mana raman valabile doar cat timp pseudocodul e cel din biblioteca
   const dinBiblioteca = !!alg && !!rulare && eSursa(alg, rulare.sursa)
   // matricele din formula algoritmului din biblioteca, la pasul curent
-  const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, k) : []), [rulare, dinBiblioteca, alg, k])
+  // (cat rezultatul pasului e ascuns, cele de dinaintea lui: altfel ar arata raspunsul)
+  const pasVederi = ascuns ? Math.max(k - 1, 0) : k
+  const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, pasVederi) : []), [rulare, dinBiblioteca, alg, pasVederi])
+  // una dintre matricele aratate are elemente inca necalculate: legenda spune ce este o celula goala
+  const cuGoale = cuVederi && listaVederi.some((v) => !!v.goale?.size)
   const etape: Etapa[] = useMemo(() => {
     if (!rulare) return []
     if (alg && eSursa(alg, rulare.sursa)) return alg.etape.map((e) => ({ de: e.linii[0], la: e.linii[1], tex: e.tex, text: e.text[limba] }))
@@ -710,12 +721,15 @@ function Continut() {
   const rezumatIntrari = [...definitii.map(rezumatDefinitie), cifre > 0 ? t('cifreScurt', cifre) : t('dublaScurt')].join(' · ')
   const numeFisier = alg ? alg.id : 'program'
 
+  // celulele pasului curent si pivotul pasului k, in ordinea in care un rol il acopera pe altul in grila:
+  // pivotul ramane pivot si cand pasul il citeste, dar nu si cand se scrie in celula lui (interschimbarea)
+  const celulePas = [...(pas?.celule ?? []), ...(pas?.pivot ?? [])].sort((a, b) => PRIORITATE[a.rol] - PRIORITATE[b.rol])
   const grila = ([nume, tablou]: readonly [string, Tablou]) => (
     <Grila
       key={nume}
       nume={nume}
       tablou={tablou}
-      celule={pas?.celule ?? []}
+      celule={celulePas}
       gata={finale.gata.get(nume)}
       mult={finale.mult.get(nume)}
       householder={finale.householder.get(nume)}
@@ -1061,7 +1075,7 @@ function Continut() {
               <div className={`grile vederi-grile${compact ? ' compact' : ''}`}>
                 {listaVederi.map((v) => (
                   <div key={v.nume} className="vedere">
-                    <Grila nume={v.nume} tablou={v.tablou} celule={[]} latimi={latimiVedere(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
+                    <Grila nume={v.nume} tablou={v.tablou} celule={[]} goale={v.goale} latimi={latimiVedere(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
                     <p className="explicatie">{v.text[limba]}</p>
                   </div>
                 ))}
@@ -1083,6 +1097,12 @@ function Continut() {
                 {t('zeroStiut')}
               </li>
             )}
+            {cuGoale && (
+              <li>
+                <span className="celula goala" aria-hidden="true" />
+                {t('vedereGol')}
+              </li>
+            )}
           </ul>
           <details className="legenda-explicatii">
             <summary>{t('ceInseamna')}</summary>
@@ -1091,6 +1111,7 @@ function Continut() {
                 <li key={rol}>{t(EXPLICATII[rol])}</li>
               ))}
               {zerouri && <li>{t('legendaZero')}</li>}
+              {cuGoale && <li>{t('legendaGol')}</li>}
             </ul>
           </details>
         </div>

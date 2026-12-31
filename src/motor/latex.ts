@@ -210,7 +210,11 @@ export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
       info.simbolice.add(e.var)
       const corp = copil(e.corp, 2, info, 'simbolic')
       info.simbolice.delete(e.var)
-      return `\\sum_{${numeLatex(e.var)}=${indice(e.de, info)}}^{${indice(e.la, info)}} ${corp}`
+      const suma = `\\sum_{${numeLatex(e.var)}=${indice(e.de, info)}}^{${indice(e.la, info)}} ${corp}`
+      // o suma goala are limitele inversate (j = 3 pana la 2) si o spune sub ea; cu limite scrise cu
+      // litere (o suma in alta suma), termenii stiuti sunt doar cei de la ultima valoare a literei
+      const goala = info.termeni(e)?.length === 0 && !contine(e.de, info.simbolice) && !contine(e.la, info.simbolice)
+      return goala ? `\\underbrace{${suma}}_{\\text{${mesaj('sumaGoala')}}}` : suma
     }
     case 'extrem': {
       const op = `\\operatorname{${e.fel}}`

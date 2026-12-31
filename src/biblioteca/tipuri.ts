@@ -44,7 +44,7 @@ export function intrariBaza(varianta: Varianta, baza: Algoritm, intrari: Intrari
 
 // Pozitiile "i:j" (de la 1) care sunt zero stiut dinainte, pentru fiecare tablou din `zerouri` care
 // este o matrice intre intrari; null cand nu este niciunul.
-export function zerouriStiute(alg: Algoritm, intrari: Intrari): Map<string, Set<string>> | null {
+export function zerouriStiute(alg: Pick<Algoritm, 'zerouri'>, intrari: Intrari): Map<string, Set<string>> | null {
   const scalari = marimiDin(intrari).scalari
   const rez = new Map<string, Set<string>>()
   for (const z of [alg.zerouri ?? []].flat()) {

@@ -24,6 +24,20 @@ describe('pseudocodul din bibliotecă, în engleză', () => {
     })
   }
 
+  it('fiecare comentariu și fiecare mesaj din bibliotecă are o formă engleză; o formulă, fără cuvinte, rămâne cum e', () => {
+    const texte = (sursa: string) => sursa.split('\n').flatMap((linie) => linie.match(/%.*|'[^']*'/g) ?? [])
+    const netraduse = BIBLIOTECA.flatMap((a) => {
+      const en = texte(inEngleza(a.sursa))
+      return texte(a.sursa).filter((t, k) => /[a-zăâîșț]{2,}/.test(t) && t === en[k]).map((t) => `${a.id}: ${t}`)
+    })
+    expect(netraduse).toEqual([])
+    // y este deja vector propriu, deci μI − A este singulara: mesajul opririi, in engleza
+    const mpi = BIBLIOTECA.find((a) => a.id === 'MPI')!
+    const oprit = urma(parseaza(inEngleza(mpi.sursa)), { ...exemplu(mpi), A: [[2, 0], [0, 3]], y: [1, 0] })
+    expect(oprit.final).toBe('stop')
+    expect(oprit.pasi.at(-1)!.mesaj).toBe('μI − A is singular: μ is an eigenvalue')
+  })
+
   it('mesajul de oprire și comentariile se traduc; numele din șiruri și comentarii necunoscute rămân', () => {
     expect(inEngleza("dacă α ≤ 0 atunci stop 'A nu este pozitiv definită'")).toBe("if α ≤ 0 then stop 'A is not positive definite'")
     expect(inEngleza('β ← 0    % nu este pe slide')).toBe('β ← 0    % not on the slide')

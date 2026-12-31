@@ -28,6 +28,9 @@ import {
 
 export type Rol = 'scris' | 'citit' | 'pivot'
 
+// cand o celula are mai multe roluri, se vede cel cu numarul mai mare
+export const PRIORITATE: Record<Rol, number> = { citit: 0, pivot: 1, scris: 2 }
+
 export interface Celula {
   nume: string
   i: number
@@ -105,6 +108,9 @@ export interface Pas {
   iteratie?: Iteratie
   // rezultatul conditiei, la un pas de tip 'conditie'
   adevarat?: boolean
+  // pivotul pasului k al buclei in curs: impartitorul lui a_ik / a_kk sau elementul ales de argmax,
+  // de la pasul care il citeste asa pana cand bucla trece mai departe
+  pivot?: Celula[]
   // algoritmul din biblioteca apelat la acest pas, cu intrarile lui, cati pasi a facut si cati flopi
   apel?: { id: string; intrari: Intrari; pasi: number; flopi: number }
   mesaj?: string
@@ -187,6 +193,8 @@ export function dimensiuni(intrari: Intrari): Record<string, number> {
 
 const formaDin = (v: Valoare): Forma =>
   v.tip === 'scalar' ? { tip: 'scalar', m: 1, n: 1 } : v.tip === 'matrice' ? { tip: 'matrice', m: v.m, n: v.n } : v.tip === 'rand' ? { tip: 'rand', m: 1, n: v.n } : { tip: 'vector', m: v.n, n: 1 }
+
+const aceeasiCelula = (c: Celula, d: { nume: string; i: number; j?: number }): boolean => c.nume === d.nume && c.i === d.i && c.j === d.j
 
 const textForma = (f: Forma): string => (f.tip === 'scalar' ? '1' : `${f.m} x ${f.n}`)
 
@@ -278,6 +286,10 @@ class Interpretor implements InfoLatex {
   private noi: Record<string, { nou: Tablou; vechi?: Tablou }> = {}
   private operatii: Operatie[] = []
   private scalarScris?: { nume: string; vechi?: number }
+  // variabilele buclelor "pentru" in curs
+  private bucle: string[] = []
+  // pivotul curent si buclele de care tin indicii lui
+  private pivot?: { celule: Celula[]; bucle: Set<string> }
   private nrPasi = 0
   // scalarii care tin date (venite din tablouri, din alte date sau cu zecimale), nu indici,
   // contoare sau dimensiuni; aritmetica fara date nu se numara ca flopi
@@ -335,6 +347,7 @@ class Interpretor implements InfoLatex {
       }
       if (!(e instanceof Iesire)) throw e
       // pasul final al unei rulari duse pana la capat, pe linia iesirii
+      this.pivot = undefined
       yield this.pas('final', this.linie, [], { mesaj: mesaj('gata'), final: 'gata' })
       return
     }
@@ -354,12 +367,11 @@ class Interpretor implements InfoLatex {
   }
 
   pas(fel: FelPas, linie: number, celule: Celula[], extra: Partial<Pas> = {}): Pas {
-    const prioritate: Record<Rol, number> = { citit: 0, pivot: 1, scris: 2 }
     const m = new Map<string, Celula>()
     for (const c of celule) {
       const k = `${c.nume}:${c.i}:${c.j ?? ''}`
       const v = m.get(k)
-      if (!v || prioritate[c.rol] > prioritate[v.rol]) m.set(k, c)
+      if (!v || PRIORITATE[c.rol] > PRIORITATE[v.rol]) m.set(k, c)
     }
     const cuCadru = this.instantanee === 'toate' || this.nrPasi % CADRU === 0
     this.nrPasi++
@@ -375,6 +387,7 @@ class Interpretor implements InfoLatex {
     if (Object.keys(this.noi).length) p.noi = this.noi
     if (this.operatii.length) p.operatii = this.operatii
     if (this.scalarScris) p.scalarScris = this.scalarScris
+    if (this.pivot) p.pivot = this.pivot.celule
     if (cuCadru) p.stare = this.instantaneu()
     this.scrieri = []
     this.noi = {}
@@ -388,6 +401,19 @@ class Interpretor implements InfoLatex {
   uita(): void {
     this.operatii = []
     this.scalarScris = undefined
+  }
+
+  // Impartitorul a_kk, sau elementul ales de argmax, este pivotul intregului pas k, nu doar al liniei
+  // care il citeste: ramane pivot pana cand trece mai departe o bucla de care tin indicii lui. Fara o
+  // astfel de bucla (x_n ← b_n / u_nn inaintea buclei) este pivot doar la pasul lui, prin rolul celulei.
+  private tinePivot(e: Expr, celule: Celula[]): void {
+    const bucle = new Set(this.bucle.filter((v) => contine(e, new Set([v]))))
+    if (celule.length > 0 && bucle.size > 0) this.pivot = { celule: celule.map((c) => ({ ...c, rol: 'pivot' })), bucle }
+  }
+
+  // bucla variabilei `v` trece la alt pas sau s-a incheiat
+  private trece(v: string): void {
+    if (this.pivot?.bucle.has(v)) this.pivot = undefined
   }
 
   private faraCulori<T>(f: () => T): T {
@@ -451,8 +477,17 @@ class Interpretor implements InfoLatex {
         if (s.a.tip !== 'elem' || s.b.tip !== 'elem' || !a.tablou || !b.tablou) throw this.eroare(mesaj('schimbElemente'))
         const va = citeste(a.tablou, a.i, a.j)
         const vb = citeste(b.tablou, b.i, b.j)
+        const pivot = this.pivot
         this.scrieCelula(a.nume, a.tablou, vb, a.i, a.j)
         this.scrieCelula(b.nume, b.tablou, va, b.i, b.j)
+        // pivotul ales de argmax merge cu valoarea lui pe linia k
+        if (pivot) {
+          const muta = (c: Celula): Celula => {
+            const la = aceeasiCelula(c, a) ? b : aceeasiCelula(c, b) ? a : c
+            return { ...c, nume: la.nume, i: la.i, j: la.j }
+          }
+          this.pivot = { ...pivot, celule: pivot.celule.map(muta) }
+        }
         const f = `${this.tintaLatex(s.a)} \\leftrightarrow ${this.tintaLatex(s.b)}: \\; ${fmt(va)} \\leftrightarrow ${fmt(vb)}`
         yield this.pas('schimb', s.linie, [{ nume: a.nume, i: a.i, j: a.j, rol: 'scris' }, { nume: b.nume, i: b.i, j: b.j, rol: 'scris' }], { formula: f })
         return
@@ -468,13 +503,17 @@ class Interpretor implements InfoLatex {
           yield this.pas('gol', s.linie, [], { formula: interval, mesaj: mesaj('nicioIteratie') })
           return
         }
+        this.bucle.push(s.var)
         for (let k = de; pas > 0 ? k <= la : k >= la; k += pas) {
+          this.trece(s.var)
           this.env.set(s.var, scalar(k))
           this.date.delete(s.var)
           yield this.pas('antet', s.linie, [], { formula: `${numeLatex(s.var)} \\leftarrow ${k} \\qquad (${interval})` })
           yield* this.bloc(s.corp)
           this.linie = s.linie
         }
+        this.trece(s.var)
+        this.bucle.pop()
         return
       }
       case 'daca': {
@@ -594,11 +633,15 @@ class Interpretor implements InfoLatex {
     }
     const de = this.indice(s.bucla.de)
     const la = this.indice(s.bucla.la)
+    this.bucle.push(s.bucla.var)
     for (let k = de; k <= la; k++) {
+      this.trece(s.bucla.var)
       this.env.set(s.bucla.var, scalar(k))
       this.date.delete(s.bucla.var)
       yield* this.atribUnu(s)
     }
+    this.trece(s.bucla.var)
+    this.bucle.pop()
   }
 
   private *atribUnu(s: Extract<Instr, { tip: 'atrib' }>): Generator<Pas, void, undefined> {
@@ -716,12 +759,16 @@ class Interpretor implements InfoLatex {
   private scrieCelula(nume: string, t: Tablou, nou: number, i: number, j?: number): void {
     this.scrieri.push({ nume, i, j, vechi: citeste(t, i, j), nou })
     scrie(t, nou, i, j)
+    // cu alta valoare in ea, celula nu mai este pivotul ales
+    if (this.pivot?.celule.some((c) => aceeasiCelula(c, { nume, i, j }))) this.pivot = undefined
   }
 
   private punTablou(nume: string, nou: Tablou): void {
     const vechi = this.env.get(nume)
     this.env.set(nume, nou)
     this.noi[nume] = { nou: cloneaza(nou), vechi: esteTablou(vechi) ? vechi : undefined }
+    // in tabloul nou, la locul pivotului sta altceva
+    if (this.pivot?.celule.some((c) => c.nume === nume)) this.pivot = undefined
   }
 
   private punScalar(nume: string, v: Scalar): void {
@@ -877,7 +924,11 @@ class Interpretor implements InfoLatex {
         const a = this.ev(e.a)
         const inainte = this.citite.length
         const b = this.ev(e.b)
-        if (e.op === '/' && e.b.tip === 'elem') for (let k = inainte; k < this.citite.length; k++) this.citite[k].rol = 'pivot'
+        if (e.op === '/' && e.b.tip === 'elem') {
+          for (let k = inainte; k < this.citite.length; k++) this.citite[k].rol = 'pivot'
+          // ultima celula citita este impartitorul; cele de dinaintea ei tin de indicii lui
+          this.tinePivot(e.b, this.citite.slice(inainte).slice(-1))
+        }
         const flopi = this.flopi
         // a - Σ pe un interval gol este a - 0: nicio operatie de facut
         const numara = this.numaraFlopi
@@ -976,7 +1027,10 @@ class Interpretor implements InfoLatex {
         this.termeniSume.set(e, termeni)
         if (bun === undefined) throw this.eroare(mesaj('intervalGol', e.fel))
         // elementul gasit de argmax este pivotul ales; se vede rosu in grila
-        if (e.fel === 'argmax' || e.fel === 'argmin') for (let k = alese[0]; k < alese[1]; k++) this.citite[k].rol = 'pivot'
+        if (e.fel === 'argmax' || e.fel === 'argmin') {
+          for (let k = alese[0]; k < alese[1]; k++) this.citite[k].rol = 'pivot'
+          this.tinePivot(e, this.citite.slice(...alese))
+        }
         return scalar(e.fel === 'argmax' || e.fel === 'argmin' ? unde : bun)
       }
       case 'cmp': {

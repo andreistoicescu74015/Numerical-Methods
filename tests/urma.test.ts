@@ -53,6 +53,47 @@ describe('felul pașilor și rolurile', () => {
     expect(scrieri[2].celule.find((c) => c.rol === 'scris')?.mult).toBeUndefined()
   })
 
+  it('pivotul pasului k rămâne pivot până când bucla lui k trece mai departe, și merge cu valoarea lui la interschimbare', () => {
+    // celula pivotului la fiecare pas, ca "A11", si linia de pseudocod a pasului
+    const drum = (id: string, intrari = intrariExemplu(algoritm(id)!)) =>
+      urma(parseaza(algoritm(id)!.sursa), intrari).pasi.map((p) => `${p.linie}:${(p.pivot ?? []).map((c) => `${c.nume}${c.i}${c.j ?? ''}`).join()}`)
+    // pe exemplul de pe slide argmax alege a_31 (linia 4), interschimbarea il aduce in a_11 (linia 7),
+    // iar impartirile si scaderile pasului 1 (liniile 8-12) il au pe tot parcursul ca pivot
+    const gpp = drum('GPP')
+    const pas2 = gpp.indexOf('3:', 3)
+    expect(gpp.slice(0, 6)).toEqual(['2:', '3:', '4:A31', '5:A31', '6:A31', '7:A11'])
+    expect(new Set(gpp.slice(5, pas2).map((x) => x.split(':')[1]))).toEqual(new Set(['A11']))
+    expect(gpp.slice(pas2 + 1, -1).every((x) => x.endsWith(':A22'))).toBe(true)
+    expect(gpp.at(-1)).toBe('0:')
+    // Cholesky: l_kk de la prima impartire pana la sfarsitul pasului k; pasul al treilea nu imparte
+    expect(drum('CHOL').filter((x) => x.startsWith('2:'))).toEqual(['2:', '2:', '2:'])
+    expect(drum('CHOL').filter((x) => x.startsWith('6:'))).toEqual(['6:', '6:A11', '6:', '6:'])
+    // la substitutie si la Jacobi impartirea este ultima din pasul i: antetul urmator nu mai are pivot
+    for (const id of ['LTRIS', 'UTRIS', 'JACOBI', 'GS']) for (const x of drum(id)) if (!x.endsWith(':')) expect(algoritm(id)!.sursa.split('\n')[Number(x.split(':')[0]) - 1], id).toContain('/')
+    // un impartitor ai carui indici nu tin de o bucla este pivot doar la pasul lui, prin rolul celulei
+    const fara = urma(parseaza('y ← 6 / x_1\nz ← y + 1'), { x: [3, 4] })
+    expect(fara.pasi[0].celule).toEqual([{ nume: 'x', i: 1, j: undefined, rol: 'pivot' }])
+    expect(fara.pasi.every((p) => p.pivot === undefined)).toBe(true)
+    // la o impartire la zero, pasul opririi arata impartitorul
+    const oprit = urma(parseaza(algoritm('S_G')!.sursa), { A: [[1, 2], [2, 4]], b: [3, 6] })
+    expect(oprit.final).toBe('eroare')
+    expect(oprit.pasi.at(-1)!.pivot).toEqual([{ nume: 'A', i: 2, j: 2, rol: 'pivot' }])
+    // o iesire din mijlocul buclei incheie programul: nu mai este niciun pivot
+    const iesit = urma(parseaza('pentru k = 1 : n\n    s ← 1 / a_kk\n    dacă k = 1 atunci ieși'), { A: [[2, 0], [0, 4]] })
+    expect(iesit.final).toBe('gata')
+    expect(iesit.pasi.map((p) => !!p.pivot)).toEqual([false, true, true, false])
+    // o celula rescrisa nu mai tine elementul ales; un impartitor cu indicele buclei de pe linia lui
+    // (i = 1 : 2) nu mai este pivot dupa ea
+    const pivoti = (sursa: string) => urma(parseaza(sursa), { A: [[2, 4], [8, 5]], x: [3, 9] }).pasi.map((p) => p.pivot?.map((c) => `${c.nume}${c.i}${c.j ?? ''}`).join() ?? '')
+    expect(pivoti('pentru k = 1 : 1\n    i_k ← argmax_{i=k:2} |x_i|\n    x_{i_k} ← 0\n    s ← 0')).toEqual(['', 'x2', '', '', ''])
+    expect(pivoti('pentru k = 1 : 1\n    x_i ← x_i / a_ki, i = 1 : 2\n    s ← 0')).toEqual(['', 'A11', 'A12', '', ''])
+    // un tablou inlocuit intreg, de un apel sau de "fie", are altceva la locul pivotului
+    expect(pivoti('pentru k = 1 : 1\n    i_k ← argmax_{i=k:2} |a_ik|\n    [A, p] ← GPP(A)\n    s ← k')).toEqual(['', 'A21', '', '', ''])
+    expect(pivoti('pentru k = 1 : 1\n    s ← 1 / a_kk\n    fie A[2,2]\n    s ← k')).toEqual(['', 'A11', '', '', ''])
+    // inlocuirea altui tablou nu il atinge
+    expect(pivoti('pentru k = 1 : 1\n    s ← 1 / a_kk\n    fie y[2]\n    s ← k')).toEqual(['', 'A11', 'A11', 'A11', ''])
+  })
+
   it('GPP: interschimbarea are felul ei și două scrieri cu valorile vechi', () => {
     const alg = algoritm('GPP')!
     const rez = urma(parseaza(alg.sursa), intrariExemplu(alg))

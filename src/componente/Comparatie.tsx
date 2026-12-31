@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import type { Algoritm } from '../biblioteca'
-import { compatibili, diferenta, pragComun, rulat, ruleazaPe, type Rulat } from '../comparatie'
+import { compatibili, diferenta, pragComun, rulat, ruleazaPe, type AltaOrdine, type Rulat } from '../comparatie'
 import type { Definitie } from '../intrari'
 import type { Intrari, Rezultat } from '../motor/interpretor'
-import { nrFlopi } from '../i18n'
+import { nrFlopi, type CheieText } from '../i18n'
 import { usePreferinte } from '../preferinte'
 import { fmtNumar } from './Convergenta'
 import { CurbeComparate, type AxaX } from './CurbeComparate'
@@ -20,6 +20,8 @@ interface Props {
   // trece la algoritmul ales, cu aceleasi intrari
   onTreci: (id: string) => void
 }
+
+const CE_DIFERA: Record<AltaOrdine, CheieText> = { linii: 'comparatieLiniile', coloane: 'comparatieColoanele', liniiColoane: 'comparatieLiniileColoanele' }
 
 // Acelasi set de intrari, rulat si cu alt algoritm din biblioteca: cum se termina, flopii,
 // iteratiile si rezultatul, unul langa altul.
@@ -147,7 +149,7 @@ export function Comparatie({ alg, rez, intrari, cifre, definitii, onTreci }: Pro
               })}
             </div>
           )}
-          {dif && <p className="ajutor">{t('comparatieDiferenta', dif.nume, fmtValoare(dif.valoare))}</p>}
+          {dif && <p className="ajutor">{'altaOrdine' in dif ? t('comparatieAltaOrdine', t(CE_DIFERA[dif.altaOrdine]), dif.nume) : t('comparatieDiferenta', dif.nume, fmtValoare(dif.valoare))}</p>}
           <button type="button" className="mic" onClick={() => onTreci(alt.alg.id)}>
             {t('comparatieTreci', alt.alg.nume[limba])}
           </button>

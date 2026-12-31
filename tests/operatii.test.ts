@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { operatiiPeLinii } from '../src/motor/analiza'
 import { algoritm, type Algoritm } from '../src/biblioteca'
 import { dimensiuni, urma, type Intrari } from '../src/motor/interpretor'
+import { setLimba } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
 
 function intrariExemplu(alg: Algoritm) {
@@ -212,6 +213,26 @@ describe('roluri și indici în formulă', () => {
     const linii = rez.pasi.filter((p) => p.linie === 5).slice(0, 2)
     expect(linii[0].formula).toContain('\\sum_{j=1}^{0} a_{1j}\\,x_{j}')
     expect(linii[1].formula).toContain('\\sum_{j=3}^{2} a_{2j}\\,x_{j}')
+  })
+
+  it('o sumă goală o spune, sub ea, în limba mesajelor; una cu termeni sau cu limite scrise cu litere, nu', () => {
+    const goala = (suma: string) => `\\underbrace{${suma}}_{\\text{nimic de adunat}}`
+    const jacobi = algoritm('JACOBI')!
+    const linii = urma(parseaza(jacobi.sursa), intrariExemplu(jacobi)).pasi.filter((p) => p.linie === 6).slice(0, 2)
+    // la i = 1 prima suma este goala, la i = 2 = n a doua; cealalta are un termen
+    expect(linii[0].formula).toContain(`b_{1} - ${goala('\\sum_{j=1}^{0} a_{1j}\\,x_{j}')} - \\sum_{j=2}^{2} a_{1j}\\,x_{j}\\right)`)
+    expect(linii[1].formula).toContain(`b_{2} - \\sum_{j=1}^{1} a_{2j}\\,x_{j} - ${goala('\\sum_{j=3}^{2} a_{2j}\\,x_{j}')}\\right)`)
+    expect(linii[1].intrebare).toContain(goala('\\sum_{j=3}^{2} a_{2j}\\,x_{j}'))
+    // suma din interior este goala doar la ultima valoare a lui i, iar limita ei se scrie cu i
+    const dubla = urma(parseaza('s ← Σ_{i=1}^{2} (x_i Σ_{j=i+1}^{2} x_j)'), { x: [3, 5] }).pasi[0]
+    expect(dubla.formula).toContain('= 15')
+    expect(dubla.formula).not.toContain('underbrace')
+    setLimba('en')
+    try {
+      expect(urma(parseaza('s ← 7 - Σ_{j=1}^{0} x_j'), { x: [3, 5] }).pasi[0].formula).toBe('s \\leftarrow 7 - \\underbrace{\\sum_{j=1}^{0} x_{j}}_{\\text{nothing to add}} = 7 - 0 = 7')
+    } finally {
+      setLimba('ro')
+    }
   })
 
   it('m și n sunt dimensiunile primei matrice, și pentru una pătrată', () => {

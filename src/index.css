@@ -1017,6 +1017,12 @@ button.mic {
   padding: 2px 3px;
 }
 
+/* textul de sub o suma goala face bucata ei mai adanca decat celelalte: bucatile se aliniaza dupa
+   linia de scris, altfel "= 4 - 0" ar sta mai jos decat "a - Σ" */
+.formula:has(.munder) {
+  align-items: baseline;
+}
+
 /* spatiul e padding, nu margine: .katex-display taie ce iese din el, iar chenarul pivotului
    iese cu cativa pixeli deasupra si dedesubtul literei */
 .formula .katex-display {
@@ -1408,8 +1414,10 @@ button.mic {
   margin-top: 1.7rem;
 }
 
-/* necunoscuta care nu exista inca: locul ei, cu celule goale */
-.grila.fantoma .celula {
+/* necunoscuta care nu exista inca: locul ei, cu celule goale; la fel elementul inca necalculat al
+   unei matrice din formula */
+.grila.fantoma .celula,
+.celula.goala {
   border: 1px dashed var(--contur-control);
   background: transparent;
 }

@@ -55,6 +55,62 @@ describe('comparația cu alt algoritm', () => {
     expect(diferenta(ruleazaPe(algoritm('CHOL')!, { A: [[4, 2], [2, 3]] }, 0), ruleazaPe(algoritm('G')!, { A: [[4, 2], [2, 3]] }, 0))).toBeNull()
     expect(diferenta(ruleazaPe(algoritm('QR')!, { A: [[4, 2], [2, 3]] }, 0), ruleazaPe(algoritm('G')!, { A: [[4, 2], [2, 3]] }, 0))).toBeNull()
   })
+
+  it('matricele rezultat cu liniile în altă ordine nu se compară: pivotarea a făcut alte interschimbări', () => {
+    // exemplul de pe slide: GPP aduce linia 3 sus, deci U si multiplicatorii ei sunt ai altei eliminari decat la G
+    const A = [[0.01, 1, 1], [1, 2, 0], [2, 0, 1]]
+    const gpp = ruleazaPe(algoritm('GPP')!, { A }, 0)
+    const g = ruleazaPe(algoritm('G')!, { A }, 0)
+    expect(gpp.rez.stare.p.d).toEqual([3, 2])
+    expect(diferenta(gpp, g)).toEqual({ nume: 'A', altaOrdine: 'linii' })
+    expect(diferenta(g, gpp)).toEqual({ nume: 'A', altaOrdine: 'linii' })
+    // pe o matrice banda, GPPb si Gb la fel; GPPb si GPP fac aceleasi interschimbari, deci se compara
+    const T = [[1, 3, 0], [2, 1, 1], [0, 1, 4]]
+    const banda = { A: T, r: 1, q: 1 }
+    const gppb = ruleazaPe(algoritm('GPPb')!, banda, 0)
+    expect(gppb.rez.stare.p.d).toEqual([2, 2])
+    expect(diferenta(gppb, ruleazaPe(algoritm('Gb')!, banda, 0))).toEqual({ nume: 'A', altaOrdine: 'linii' })
+    expect(diferenta(gppb, ruleazaPe(algoritm('GPP')!, { A: T }, 0))).toEqual({ nume: 'A', valoare: 0 })
+    // cu r = 1 pe o matrice plina, GPPb cauta pivotul doar pana la linia 2: alte interschimbari decat GPP
+    expect(diferenta(ruleazaPe(algoritm('GPPb')!, { A, r: 1, q: 1 }, 0), gpp)).toEqual({ nume: 'A', altaOrdine: 'linii' })
+  })
+
+  it('interschimbările se citesc din ce a făcut rularea, nu dintr-un vector cu un anumit nume, și numără și coloanele', () => {
+    // eliminarea cu pivotare completa, cu rezultatul lui GPP: liniile in p, coloanele in q
+    const GPC = {
+      ...algoritm('GPP')!,
+      id: 'GPC',
+      sursa: `μ peste A
+fie p[n-1], q[n-1]
+pentru k = 1 : n-1
+    i_k ← k; j_k ← k
+    pentru j = k : n
+        pentru i = k : n
+            dacă |a_ij| > |a_{i_k, j_k}| atunci
+                i_k ← i; j_k ← j
+    p_k ← i_k
+    q_k ← j_k
+    pentru j = k : n
+        a_kj ↔ a_{i_k, j}
+    pentru i = 1 : n
+        a_ik ↔ a_{i, j_k}
+    pentru i = k+1 : n
+        a_ik ← μ_ik = a_ik / a_kk
+    pentru j = k+1 : n
+        pentru i = k+1 : n
+            a_ij ← a_ij - μ_ik a_kj`,
+    }
+    const fataDe = (id: string, A: number[][]) => diferenta(ruleazaPe(algoritm(id)!, { A }, 0), ruleazaPe(GPC, { A }, 0))
+    // 9 este in coloana 2: doar coloanele se schimba (p = 1, ca la G), apoi 9 in linia 2: si liniile
+    expect(fataDe('G', [[1, 9], [2, 1]])).toEqual({ nume: 'A', altaOrdine: 'coloane' })
+    expect(fataDe('G', [[1, 2], [2, 9]])).toEqual({ nume: 'A', altaOrdine: 'liniiColoane' })
+    // pivotul in prima coloana: aceeasi interschimbare ca la GPP, deci diferenta are inteles; fara niciuna, si fata de G
+    expect(fataDe('GPP', [[1, 2], [9, 3]])).toEqual({ nume: 'A', valoare: 0 })
+    expect(fataDe('G', [[9, 2], [1, 3]])).toEqual({ nume: 'A', valoare: 0 })
+    // un p care tine toata permutarea (n elemente) nu inseamna ca s-a schimbat ceva
+    const cuPermutare = { ...algoritm('G')!, id: 'GPERM', sursa: `fie p[n]\npentru i = 1 : n\n    p_i ← i\n${algoritm('G')!.sursa.split('\n').slice(1).join('\n').replace('μ_ik = ', '')}`.replace('μ_ik a_kj', 'a_ik a_kj') }
+    expect(diferenta(ruleazaPe(cuPermutare, { A: [[2, 1], [1, 3]] }, 0), ruleazaPe(algoritm('G')!, { A: [[2, 1], [1, 3]] }, 0))).toEqual({ nume: 'A', valoare: 0 })
+  })
 })
 
 describe('curbele de convergență ale celor două rulări', () => {

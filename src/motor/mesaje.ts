@@ -59,6 +59,7 @@ const CATALOG = {
   schimbElemente: { ro: 'interschimbarea se face între două elemente de tablou', en: 'a swap needs two array elements' },
   pasZero: { ro: 'pasul buclei nu poate fi 0', en: 'the loop step cannot be 0' },
   nicioIteratie: { ro: 'nicio iterație: intervalul e gol', en: 'no iteration: the range is empty' },
+  sumaGoala: { ro: 'nimic de adunat', en: 'nothing to add' },
   conditieComparatie: { ro: 'condiția trebuie să fie o comparație', en: 'the condition must be a comparison' },
   adevarat: { ro: 'adevărat', en: 'true' },
   fals: { ro: 'fals', en: 'false' },
