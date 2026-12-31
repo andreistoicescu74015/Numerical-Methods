@@ -3,6 +3,7 @@ import type { Limba } from '../motor/mesaje'
 import { PRAG, pragCifre, type Verificare as Rand } from '../motor/verificare'
 import { usePreferinte } from '../preferinte'
 import { EXPLICATII_FEL, FELURI, VERIFICARE } from '../texte/verificare'
+import { Scris } from './Scris'
 import './Verificare.css'
 
 export function fmtValoare(x: number): string {
@@ -45,7 +46,9 @@ export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?:
           return (
             <tr key={k} className={r.fel !== 'reziduu' ? `rand-${r.fel}` : ok ? 'ok' : 'rau'}>
               <td>{FELURI[r.fel][limba]}</td>
-              <td colSpan={faraValoare ? 3 : undefined}>{r.text[limba]}</td>
+              <td colSpan={faraValoare ? 3 : undefined}>
+                <Scris text={r.text[limba]} />
+              </td>
               {!faraValoare && (
                 <>
                   <td className="numar">{r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
@@ -89,11 +92,15 @@ export function Verificare({ randuri, stare, cifre, onFinal }: Props) {
           {feluri.flatMap((f) =>
             EXPLICATII_FEL[f].map((alineat, k) => (
               <p key={`${f}${k}`} className="ajutor">
-                {alineat[limba]}
+                <Scris text={alineat[limba]} />
               </p>
             )),
           )}
-          {cifre > 0 && <p className="ajutor">{t('verificareCifre', cifre, fmtValoare(pragCifre(cifre)))}</p>}
+          {cifre > 0 && (
+            <p className="ajutor">
+              <Scris text={t('verificareCifre', cifre, fmtValoare(pragCifre(cifre)))} />
+            </p>
+          )}
         </>
       )}
     </>

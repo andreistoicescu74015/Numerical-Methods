@@ -12,6 +12,7 @@ import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica, type Verificare as Rand } from '../src/motor/verificare'
 import { Preferinte } from '../src/preferinte'
 import { EXPLICATII_FEL, FELURI, VERIFICARE } from '../src/texte/verificare'
+import { cumSeVede } from './scris'
 import { TIPARE, greseliText, intreaga, propozitii } from './tipare'
 
 async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
@@ -146,11 +147,21 @@ describe('felul unui rând', () => {
   it('panoul explică o dată fiecare fel care apare, în limba aleasă', async () => {
     const panou = (r: Rand[]) => <Verificare randuri={r} stare="gata" cifre={0} onFinal={() => {}} />
     const explicate = (g: HTMLElement) => [...g.querySelectorAll('p')].map((p) => p.textContent)
-    expect(explicate(await deseneaza(panou(TOATE)))).toEqual([...EXPLICATII_FEL.reziduu, ...EXPLICATII_FEL.eroare, ...EXPLICATII_FEL.valoare].map((t) => t.ro))
+    expect(explicate(await deseneaza(panou(TOATE)))).toEqual([...EXPLICATII_FEL.reziduu, ...EXPLICATII_FEL.eroare, ...EXPLICATII_FEL.valoare].map((t) => cumSeVede(t.ro)))
     localStorage.setItem('mn.limba', 'en')
     const g = await deseneaza(panou([TOATE[2]]))
-    expect(explicate(g)).toEqual(EXPLICATII_FEL.reziduu.map((t) => t.en))
+    expect(explicate(g)).toEqual(EXPLICATII_FEL.reziduu.map((t) => cumSeVede(t.en)))
     expect(linii(g)[0].slice(1)).toEqual(['residual', 'row', '0.001', 'ok, ≤ 0.001'])
+  })
+
+  it('indicii și exponenții din rânduri, din explicații și din pragul cu t cifre se așază jos și sus', async () => {
+    localStorage.clear()
+    const r = randuri(...exemplul('S_GPP', 'reziduu-nul'))
+    const g = await deseneaza(<Verificare randuri={r} stare="gata" cifre={3} onFinal={() => {}} />)
+    const cu = (sel: string) => [...g.querySelectorAll(sel)].map((x) => [...x.querySelectorAll('sub, sup')].map((y) => `${y.tagName} ${y.textContent}`))
+    // ‖b - Ax‖∞ / ‖b‖∞
+    expect(cu('tr')[0]).toEqual(['SUB ∞', 'SUB ∞'])
+    expect(cu('p').flat()).toEqual(expect.arrayContaining(['SUP −9', 'SUP −16', 'SUP 2 − 3', 'SUP 1 − 3']))
   })
 })
 
