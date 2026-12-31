@@ -47,6 +47,7 @@ function panou(inv: ReturnType<typeof invariant>): string {
   vi.stubGlobal('localStorage', { getItem: () => null })
   return renderToStaticMarkup(createElement(Preferinte, { children: createElement(Invariant, { inv, cifre: 0, onPas: () => {} }) }))
 }
+const inHtml = (text: string): string => text.replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 // un invariant scris aici, la fiecare granita a unei rulari duse la capat
 function laGranite(inv: Fisa['invariant'], sursa: string, intrari: Intrari) {
   const program = parseaza(sursa)
@@ -236,7 +237,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       const rez = urma(program, c.intrari)
       const inv = invariant(alg, program, rez, c.intrari, granite(program, rez, alg.fisa?.bucla)[0].pas)!
       expect(inv.complete, c.id).toBe(0)
-      expect(panou(inv), c.id).toContain(`<p>${inv.text.ro}</p>`)
+      expect(panou(inv), c.id).toContain(`<p>${inHtml(inv.text.ro)}</p>`)
     }
     const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
     expect(inceput.complete).toBe(0)
@@ -276,7 +277,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
         }
         const html = panou(inv)
         expect(html, c.id).toContain('<summary>De ce se menține după încă un pas, în calcul exact</summary>')
-        expect(html, c.id).toContain(text.ro.replaceAll('<', '&lt;').replaceAll('>', '&gt;'))
+        expect(html, c.id).toContain(inHtml(text.ro))
         expect(panou({ ...inv, seMentine: undefined }), c.id).not.toContain('De ce se menține')
       }
     }
@@ -302,6 +303,9 @@ describe('ce rămâne adevărat după fiecare pas', () => {
         expect(x.abatere, id).toBeLessThan(1e-12)
         expect(`${x.text.ro} ${x.text.en}`).not.toMatch(TIPARE.plural)
       }
+      // inaintea primului pas enuntul cere zerourile pe care abaterea le numara
+      expect([toate[0].text.ro.endsWith('deci A trebuie să aibă zerouri în afara ei (i − j > r sau j − i > q).'), toate[0].text.en.endsWith('so A must have zeros outside it (i − j > r or j − i > q).')], id).toEqual([true, true])
+      expect(laGranite(cu(id), sursa, { A, r, q })[0].text.ro, id).toBe('Niciun pas nu s-a încheiat: matricea curentă este chiar A.')
       // latimile date ca numere verifica acelasi lucru
       expect(laGranite(cu(id, [r, q]), sursa, { A, r, q }).map((x) => x.abatere)).toEqual(toate.map((x) => x.abatere))
       // pe o matrice plina nu este adevarat, si se vede de la inceput; fara latimi, acolo nu il contrazice nimic

@@ -154,6 +154,11 @@ export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero'], 
 // atinge doar liniile pana la k + r, iar linia adusa la pivot le poate lungi pana la coloana k + q + r; linia k nu se
 // mai schimba dupa el, deci U are latimea superioara q + r.
 const conditiaBenzii = (A: string, [r, q]: Latimi): Text => ({ ro: `Dacă ${A} are zerouri în afara benzii (i − j > ${r} sau j − i > ${q})`, en: `If ${A} has zeros outside the band (i − j > ${r} or j − i > ${q})` })
+// inaintea primului pas: abaterea numara de pe acum ce are A in afara benzii, deci enuntul spune de ce conteaza
+const pornireBanda = (A: string, [r, q]: Latimi): Text => ({
+  ro: `Buclele trec doar prin bandă, deci ${A} trebuie să aibă zerouri în afara ei (i − j > ${r} sau j − i > ${q}).`,
+  en: `The loops go only through the band, so ${A} must have zeros outside it (i − j > ${r} or j − i > ${q}).`,
+})
 const enuntBanda = ([r, q]: Latimi, pivotare: boolean, c: number): Text =>
   pivotare
     ? {
@@ -211,7 +216,7 @@ export function invariantEliminare(A: string, sursa: Sursa, p?: string, banda?: 
     },
     tex: (m) => `${A}_{${m.completi + 1}} = ${sirFactori(factor, m.completi)}${A}`,
     text: ({ completi: c }): Text => {
-      if (c === 0) return neschimbata(A)
+      if (c === 0) return siApoi(neschimbata(A), banda && pornireBanda(A, banda))
       const coloane = { ro: cate(c, 'prima coloană', 'primele {0} coloane'), en: cate(c, 'the first column', 'the first {0} columns') }
       const enunt = p === undefined
         ? {
