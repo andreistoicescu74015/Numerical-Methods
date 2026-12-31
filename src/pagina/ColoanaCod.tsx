@@ -1,6 +1,7 @@
 import { algoritm } from '../biblioteca'
 import { Editor } from '../componente/Editor'
 import { Intrari } from '../componente/Intrari'
+import { Scris } from '../componente/Scris'
 import type { Definitie } from '../intrari'
 import { usePreferinte } from '../preferinte'
 import { PRECIZII } from '../stare-pagina'
@@ -81,9 +82,11 @@ export function ColoanaCod({ problema, vedere, d }: Props) {
                 {alg.contraexemple.map((c) => (
                   <li key={c.titlu.ro}>
                     <button type="button" className="mic" onClick={() => problema.incarca(c.valori, c.cifre)}>
-                      {c.titlu[limba]}
+                      <Scris text={c.titlu[limba]} />
                     </button>
-                    <p>{c.explicatie[limba]}</p>
+                    <p>
+                      <Scris text={c.explicatie[limba]} />
+                    </p>
                   </li>
                 ))}
               </ul>

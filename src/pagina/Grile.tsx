@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Formula } from '../componente/Formula'
 import { Grila, fmtCelula } from '../componente/Grila'
+import { Scris } from '../componente/Scris'
 import { PRIORITATE } from '../motor/interpretor'
 import type { Tablou, Vector } from '../motor/valori'
 import { usePreferinte } from '../preferinte'
@@ -121,7 +122,9 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
               {dinFormula.map((v) => (
                 <div key={v.nume} className="vedere">
                   <Grila nume={v.nume} tablou={v.tablou} celule={[]} necalculate={v.necalculate} latimi={latimi(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
-                  <p className="explicatie">{v.text[limba]}</p>
+                  <p className="explicatie">
+                    <Scris text={v.text[limba]} />
+                  </p>
                 </div>
               ))}
             </div>

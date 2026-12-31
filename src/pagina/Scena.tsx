@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { flushSync } from 'react-dom'
 import { Formula } from '../componente/Formula'
+import { Scris } from '../componente/Scris'
 import { usePreferinte } from '../preferinte'
 import { vederi } from '../vederi'
 import { CardPas } from './CardPas'
@@ -77,7 +78,9 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
         <p className="faza">
           <span className="nr">{t('faza', faza + 1, faze.length)}</span>
           <Formula tex={faze[faza].tex} inline />
-          <span className="text">{faze[faza].text[limba]}</span>
+          <span className="text">
+            <Scris text={faze[faza].text[limba]} />
+          </span>
         </p>
       )}
       <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} animat={animat} compact={celule > CELULE_COMPACT} />

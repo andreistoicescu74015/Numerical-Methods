@@ -7,6 +7,7 @@ import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { relatii } from '../src/relatii'
+import { bucati } from '../src/scriere'
 import { loculAratat } from '../src/toate-greselile'
 import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, scrieIn, seVede, type Fila } from './pagina'
 import { cumSeVede } from './scris'
@@ -288,29 +289,29 @@ describe('fila Despre', () => {
   it('are numele algoritmului, blocul de reținut, ce calculează, cât de precis, ce obții și sursa, în ordinea aceasta', async () => {
     const gazda = await la('/?algoritm=GPP')
     const f = algoritm('GPP')!.fisa!
-    expect(texte(gazda, 'h2, h3')).toEqual([f.titlu.ro, 'De reținut', 'Ce calculează', 'Cât de precis', 'Ce obții', 'Sursa'])
+    expect(texte(gazda, 'h2, h3')).toEqual([cumSeVede(f.titlu.ro), 'De reținut', 'Ce calculează', 'Cât de precis', 'Ce obții', 'Sursa'])
     expect(texte(gazda, '.de-retinut dt')).toEqual(['Calculează', 'Merge pe', 'Cost', 'Rude', 'În biblioteci'])
-    expect(texte(gazda, '.descriere')).toEqual([f.descriere.ro])
+    expect(texte(gazda, '.descriere')).toEqual([cumSeVede(f.descriere.ro)])
     // întreagă: prima propoziție singură poate spune altceva decât amândouă
-    expect(texte(gazda, '.precizia')).toEqual([f.precizie!.ro])
-    expect(texte(gazda, '.iesiri > div')).toEqual([`A${f.variabile.A.ro}`, `p${f.variabile.p.ro}`])
+    expect(texte(gazda, '.precizia')).toEqual([cumSeVede(f.precizie!.ro)])
+    expect(texte(gazda, '.iesiri > div')).toEqual([`A${cumSeVede(f.variabile.A.ro)}`, `p${cumSeVede(f.variabile.p.ro)}`])
     // exemplul cu care pornește, explicat, și ce diferă față de sursă, pe liniile lui
-    expect(texte(gazda, '.exemplu-initial')).toEqual([`Exemplul inițial: ${f.exemple[0].titlu.ro}${f.exemple[0].explicatie.ro}`])
+    expect(texte(gazda, '.exemplu-initial')).toEqual([`Exemplul inițial: ${cumSeVede(f.exemple[0].titlu.ro)}${cumSeVede(f.exemple[0].explicatie.ro)}`])
     expect(texte(gazda, '.sursa > p')[0]).toMatch(/^Pseudocodul: Cursul III\. .* Exemplul: Cursul III\.$/)
     expect(texte(gazda, '.sursa summary')).toEqual([`Ce diferă aici (${f.fataDeSursa.length})`])
     // o greșeală a sursei: locul ei, ce scrie acolo, apoi ce este corect
     const { greseala } = f.fataDeSursa[1]
-    expect(texte(gazda, '.sursa li')).toEqual([`liniile 1-2: ${f.fataDeSursa[0].text!.ro}`, `${loculAratat(greseala!.loc).ro}: ${greseala!.scrie.ro}Corect: ${greseala!.corect.ro}`])
+    expect(texte(gazda, '.sursa li')).toEqual([`liniile 1-2: ${f.fataDeSursa[0].text!.ro}`, `${loculAratat(greseala!.loc).ro}: ${greseala!.scrie.ro}Corect: ${greseala!.corect.ro}`].map(cumSeVede))
     // blocul trece și el în engleză, cu mesajele motorului cu tot
     await apasa(gazda, 'EN')
-    expect(texte(gazda, '[data-rand="calculeaza"] dd')).toEqual([`${f.rezumat.en}.`])
+    expect(texte(gazda, '[data-rand="calculeaza"] dd')).toEqual([cumSeVede(`${f.rezumat.en}.`)])
     expect(texte(gazda, '[data-rand="mergePe"] dd')[0]).toContain('stops at line 9 (division by zero)')
-    expect(texte(gazda, 'h2, h3')).toEqual([f.titlu.en, 'To remember', 'What it computes', 'Accuracy', 'What you get', 'Source'])
+    expect(texte(gazda, 'h2, h3')).toEqual([cumSeVede(f.titlu.en), 'To remember', 'What it computes', 'Accuracy', 'What you get', 'Source'])
   })
 
   it('un text lung își arată prima propoziție; restul se deschide la cerere', async () => {
     const gazda = await la('/?algoritm=GPP')
-    const castig = algoritm('GPP')!.fisa!.legaturi[0].castig!.ro
+    const castig = cumSeVede(algoritm('GPP')!.fisa!.legaturi[0].castig!.ro)
     const rand = despre(gazda).querySelector('[data-rand="rude"] p')!
     const buton = rand.querySelector('.mai-mult')!
     expect(rand.textContent).toBe(`Față de G: ${castig.split('. ')[0]}. mai mult`)
@@ -325,10 +326,28 @@ describe('fila Despre', () => {
     expect(texte(gazda, '[data-rand="rude"] .mai-mult')).toEqual(['mai mult'])
   })
 
+  it('niciun indice nu rămâne scris cu "_" sau "^" în textele algoritmului, ale contraexemplelor, ale fazei și ale matricelor din formulă', { timeout: 60000 }, async () => {
+    const gazda = await monteaza()
+    // textele citite la fiecare algoritm; codul, câmpurile și noțiunile, care au testul lor, nu sunt între ele
+    const PARTI = '.panou.despre, .contraexemple, .faza .text, .vedere .explicatie'
+    const vazute = new Set<string>()
+    for (const { id } of BIBLIOTECA) {
+      await alege(gazda, id)
+      for (const parte of gazda.querySelectorAll(PARTI)) {
+        const brute: string[] = []
+        const noduri = document.createTreeWalker(parte, NodeFilter.SHOW_TEXT)
+        while (noduri.nextNode()) if (!noduri.currentNode.parentElement!.closest('code')) brute.push(noduri.currentNode.textContent!)
+        if (parte.querySelector('sub, sup')) vazute.add(PARTI.split(', ').find((s) => parte.matches(s))!)
+        expect(brute.filter((x) => bucati(x).some((b) => b.fel !== 'text')), id).toEqual([])
+      }
+    }
+    expect([...vazute].sort()).toEqual(PARTI.split(', ').sort())
+  })
+
   it('un text care nu ține doar cu prima propoziție se vede întreg', async () => {
     const gazda = await la('/?algoritm=LU')
     const { legaturi } = algoritm('LU')!.fisa!
-    expect(texte(gazda, '[data-rand="rude"] p').slice(0, 2)).toEqual([`Față de G: ${legaturi[0].castig!.ro.split('. ')[0]}. mai mult`, `Față de GPP: ${legaturi[1].castig!.ro}`])
+    expect(texte(gazda, '[data-rand="rude"] p').slice(0, 2)).toEqual([`Față de G: ${legaturi[0].castig!.ro.split('. ')[0]}. mai mult`, `Față de GPP: ${legaturi[1].castig!.ro}`].map(cumSeVede))
     // SQR nu se compară cu QR, ci îl cuprinde
     await alege(gazda, 'SQR')
     expect(texte(gazda, '[data-rand="rude"] p')[0]).toMatch(/^Se sprijină pe QR: /)
@@ -344,7 +363,7 @@ describe('fila Despre', () => {
       const rand = despre(gazda).querySelector('[data-rand="rude"]')!.textContent!
       for (const { alg, castig } of relatii(id).filter((r) => r.inversa)) {
         expect(rand, id).toContain(alg.nume.ro)
-        for (const propozitie of castig?.ro.split('. ') ?? []) expect(rand, `${id}, din fișa lui ${alg.id}`).not.toContain(propozitie)
+        for (const propozitie of cumSeVede(castig?.ro ?? '').split('. ').filter(Boolean)) expect(rand, `${id}, din fișa lui ${alg.id}`).not.toContain(propozitie)
       }
     }
   })

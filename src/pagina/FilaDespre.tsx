@@ -4,6 +4,7 @@ import { randuriSursa } from '../biblioteca/deduse'
 import { ExercitiuAdaptare } from '../componente/ExercitiuAdaptare'
 import { Notiuni } from '../componente/Notiuni'
 import { Panou } from '../componente/Panou'
+import { Scris } from '../componente/Scris'
 import { nrFlopi } from '../i18n'
 import { notiune } from '../notiuni'
 import { usePreferinte } from '../preferinte'
@@ -74,15 +75,25 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
 
   return (
     <>
-      <h2>{alg.titlu[limba]}</h2>
+      <h2>
+        <Scris text={alg.titlu[limba]} />
+      </h2>
       <BlocDeRetinut alg={alg} onAlege={(id) => problema.alege(id, vedere.pastreaza)} />
       <h3>{s('ceCalculeaza')}</h3>
-      <p className="descriere">{alg.descriere[limba]}</p>
-      {acum && <p className="cost-acum">{acum}</p>}
+      <p className="descriere">
+        <Scris text={alg.descriere[limba]} />
+      </p>
+      {acum && (
+        <p className="cost-acum">
+          <Scris text={acum} />
+        </p>
+      )}
       {f?.precizie && (
         <>
           <h3>{s('precizie')}</h3>
-          <p className="precizia">{f.precizie[limba]}</p>
+          <p className="precizia">
+            <Scris text={f.precizie[limba]} />
+          </p>
         </>
       )}
       {f && (
@@ -92,15 +103,19 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
             {f.iesiri.map((nume) => (
               <div key={nume}>
                 <dt>{nume}</dt>
-                <dd>{f.variabile[nume][limba]}</dd>
+                <dd>
+                  <Scris text={f.variabile[nume][limba]} />
+                </dd>
               </div>
             ))}
           </dl>
           <details className="exemplu-initial">
             <summary>
-              {s('exemplulInitial')}: {f.exemple[0].titlu[limba]}
+              {s('exemplulInitial')}: <Scris text={f.exemple[0].titlu[limba]} />
             </summary>
-            <p>{f.exemple[0].explicatie[limba]}</p>
+            <p>
+              <Scris text={f.exemple[0].explicatie[limba]} />
+            </p>
           </details>
         </>
       )}
@@ -109,14 +124,16 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
           <span>{t('notiuniNecesare')}</span>
           {alg.notiuni.map((x) => (
             <button key={x} type="button" className="chip" onClick={() => vedere.deschideNotiunea(x)}>
-              {notiune(x)?.titlu[limba] ?? x}
+              <Scris text={notiune(x)?.titlu[limba] ?? x} />
             </button>
           ))}
         </p>
       )}
       <div className="sursa">
         <h3>{s('sursa')}</h3>
-        <p>{f ? randuriSursa(f).map((r) => r[limba]).join(' ') : alg.curs[limba]}</p>
+        <p>
+          <Scris text={f ? randuriSursa(f).map((r) => r[limba]).join(' ') : alg.curs[limba]} />
+        </p>
         {f && f.fataDeSursa.length > 0 && (
           <details>
             <summary>{s('ceDifera', f.fataDeSursa.length)}</summary>
@@ -124,13 +141,13 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
               {f.fataDeSursa.map((x, k) => (
                 <li key={k}>
                   {x.linii && <span className="linii">{linii(x.linii)}: </span>}
-                  {x.text?.[limba]}
+                  {x.text && <Scris text={x.text[limba]} />}
                   {x.greseala && (
                     <>
                       {x.text && <br />}
-                      {loculAratat(x.greseala.loc)[limba]}: {x.greseala.scrie[limba]}
+                      <Scris text={loculAratat(x.greseala.loc)[limba]} />: <Scris text={x.greseala.scrie[limba]} />
                       <br />
-                      {s('corect')}: {x.greseala.corect[limba]}
+                      {s('corect')}: <Scris text={x.greseala.corect[limba]} />
                     </>
                   )}
                 </li>
@@ -174,9 +191,9 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
     <div className="de-retinut">
       <h3>{s('deRetinut')}</h3>
       <dl>
-        {r.calculeaza && rand('calculeaza', <p>{r.calculeaza}</p>)}
-        {r.mergePe.length > 0 && rand('mergePe', r.mergePe.map((x) => <p key={x}>{x}</p>))}
-        {rand('cost', <p>{r.cost}</p>)}
+        {r.calculeaza && rand('calculeaza', <p><Scris text={r.calculeaza} /></p>)}
+        {r.mergePe.length > 0 && rand('mergePe', r.mergePe.map((x) => <p key={x}><Scris text={x} /></p>))}
+        {rand('cost', <p><Scris text={r.cost} /></p>)}
         {r.fata.length + r.altele.length > 0 &&
           rand(
             'rude',
@@ -213,7 +230,9 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
                     {apelul(apel)}
                     {s('cuNota')}
                   </summary>
-                  <p>{diferenta[limba]}</p>
+                  <p>
+                    <Scris text={diferenta[limba]} />
+                  </p>
                 </details>
               ) : (
                 <p key={apel}>
@@ -235,7 +254,7 @@ function Propozitii({ text, scurt, despre, children }: { text: string; scurt: bo
   return (
     <p>
       {children}
-      {deschis ? text : prima}
+      <Scris text={deschis ? text : prima} />
       {restul.length > 0 && (
         <>
           {' '}
