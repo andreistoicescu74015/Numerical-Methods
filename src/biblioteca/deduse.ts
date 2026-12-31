@@ -117,6 +117,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
       naturi: naturiCerute.length > 1 ? naturiCerute : undefined,
       garantie: f.fel !== 'iterativ' || !suficiente.includes('dominanta') ? undefined : suficiente.includes('spd') ? 'dominantaSauSpd' : 'dominanta',
       aleator: i.aleator,
+      vineDin: i.vineDin,
       cu: i.cu,
       latimi: i.latimi,
       dimensiune: i.dimensiune,

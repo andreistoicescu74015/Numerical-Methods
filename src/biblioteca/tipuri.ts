@@ -74,6 +74,9 @@ export interface Intrare {
   // ce genereaza "aleator" cand e nevoie de mai mult decat cere natura (o conditie suficienta de
   // convergenta): id-ul unei naturi sau al unui fel doar de generat din src/naturi
   aleator?: Aleator
+  // Algoritmul a carui iesire este intrarea, numele iesirii si intrarile lui in afara de prima: "aleator" il ruleaza.
+  // Intrarile care numesc acelasi algoritm vin din aceeasi rulare.
+  vineDin?: { algoritm: string; iesire: string; cu?: Record<string, number> }
   // intrarea de care depinde natura: matricea sistemului pentru un termen liber, vectorul pentru un
   // indice; o lista, in ordinea in care le asteapta natura, cand depinde de mai multe
   cu?: string | string[]

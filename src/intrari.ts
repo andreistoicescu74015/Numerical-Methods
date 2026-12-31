@@ -1,8 +1,10 @@
 // Intrarile se editeaza ca text: o linie pe rand sau cu ";" intre linii, numerele despartite prin spatii sau virgule.
 // O definitie are nume, tip si textul cu valorile; biblioteca da definitiile de pornire.
-import type { Algoritm, Intrare } from './biblioteca'
-import type { Intrari } from './motor/interpretor'
+import { algoritm, type Algoritm, type Intrare } from './biblioteca'
+import { urma, type Intrari, type Rezultat } from './motor/interpretor'
 import { mesaj, type Limba } from './motor/mesaje'
+import { parseaza } from './motor/parser'
+import { linii as liniileMatricei } from './motor/valori'
 import { TEXTE, formateaza, type CheieText } from './i18n'
 import { TEXTE_ABATERI, esteDeForma, esteMatrice, esteVector, genereaza, incalca, matriceIteratie, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
 
@@ -149,11 +151,19 @@ function dimensiuneData(fel: NonNullable<Intrare['dimensiune']>[1], altul: Valoa
 // intrarea `c` depinde de intrarea numita `nume`: o foloseste ca matrice a sistemului, vector indexat sau latime de banda
 const depinde = (c: Intrare, nume: string): boolean => numeCu(c).includes(nume) || !!c.latimi?.includes(nume) || c.dimensiune?.[0] === nume
 
+// Textul unei iesiri a rularii. Un vector gol (β al lui QR pe o matrice 1 × 1) nu se poate scrie ca intrare, deci devine 0.
+function textIesire({ stare, scalari }: Rezultat, nume: string): string {
+  const t = stare[nume]
+  return textDinValoare(!t ? scalari[nume] : t.tip === 'matrice' ? liniileMatricei(t) : [...t.d]) || '0'
+}
+
 // Valori noi pentru intrarea k, cu dimensiunile ei si cu natura ceruta de algoritm, sau cu tipul
 // ales din meniu. `schimbare` da alt tip sau alte dimensiuni pentru intrarea k. Intrarile a caror
 // natura sau dimensiune depinde de ea (termenul liber al unui sistem compatibil, un vector cu
 // lungimea data de matrice, o matrice banda dupa o latime noua) si nu mai e respectata se
-// genereaza si ele din nou.
+// genereaza si ele din nou. Intrarile care sunt iesirile altui algoritm vin dintr-o rulare a lui, toate odata: valoarea
+// generata, cu forma si natura primei dintre ele, este prima intrare a acelui algoritm. Un tip ales din meniu pentru ea o
+// scoate din regula, pentru ca iesirea nu ar avea tipul.
 export function aleatoare(
   definitii: Definitie[],
   k: number,
@@ -166,9 +176,28 @@ export function aleatoare(
     const { structura: _, ...fara } = rez[k]
     rez[k] = schimbare.structura === null ? fara : { ...fara, structura: schimbare.structura }
   }
+  // Rularea care da intrarea `idx`: algoritmul si toate intrarile care vin de la el. null cand intrarea nu vine de la altul,
+  // cand prima dintre ele are un tip ales din meniu si cand nu mai este aici, pentru ca si-a schimbat numele sau felul.
+  const rularea = (idx: number) => {
+    const din = (d: Definitie) => cerinta(d, cerute)?.vineDin
+    const alg = algoritm(din(rez[idx])?.algoritm ?? '')
+    if (!alg) return null
+    const toate = rez.flatMap((d, i) => (din(d)?.algoritm === alg.id ? [{ i, ...din(d)! }] : []))
+    const prima = rez[toate[0].i]
+    return prima.structura || prima.tip !== alg.intrari[0].tip ? null : { alg, toate }
+  }
   const noua = (idx: number) => {
     const d = rez[idx]
     const c = cerinta(d, cerute)
+    const alta = rularea(idx)
+    if (alta) {
+      const { alg, toate } = alta
+      const { i: prima, cu } = toate[0]
+      const valoarea = genereaza({ tip: rez[prima].tip, natura: cerinta(rez[prima], cerute)!.natura, forma: (prima === k && schimbare.forma) || forma(rez[prima]) }, rnd)
+      const r = urma(parseaza(alg.sursa), { ...cu, [alg.intrari[0].nume]: valoarea })
+      for (const { i, iesire } of toate) rez[i] = { ...rez[i], text: textIesire(r, iesire) }
+      return
+    }
     // o intrare cu dimensiunea legata de alta o primeste de la ea; cu 'ordin', si liniile, si coloanele
     const data = c?.dimensiune ? dimensiuneData(c.dimensiune[1], valoare(dupaNume(rez, c.dimensiune[0]))) : null
     const dorita: [number, number] | null = data === null ? null : [data, c?.dimensiune?.[1] === 'ordin' ? data : forma(d)[1]]

@@ -73,6 +73,9 @@ export interface Intrare {
   // ce genereaza "aleator", cand nu ajunge generatorul primei ipoteze cerute: id-ul unei naturi care le
   // are pe toate (tridiagonala si pozitiv definita) sau care da mai mult (o conditie de convergenta)
   aleator?: string
+  // Intrarea este o iesire a altui algoritm: u si β ale lui RF sunt date de RFG. "aleator" il ruleaza pe o valoare a primei
+  // lui intrari si ii ia iesirea `iesire`, odata cu celelalte intrari care vin de la el; `cu` da restul intrarilor lui.
+  vineDin?: IntrareAzi['vineDin']
   // intrarile de care depinde o ipoteza, latimile benzii, dimensiunea luata de la alta intrare, ca in `Algoritm`
   cu?: IntrareAzi['cu']
   latimi?: IntrareAzi['latimi']

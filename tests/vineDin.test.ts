@@ -1,0 +1,68 @@
+// O intrare care este iesirea altui algoritm (`vineDin`): butonul "aleator" ruleaza algoritmul acela si ii ia iesirile,
+// toate din aceeasi rulare, ca perechea (u, β) sau (A, β) sa se potriveasca.
+import { describe, expect, it } from 'vitest'
+import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
+import { aleatoare, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
+import { generator } from './ajutor'
+
+const text = { ro: '', en: '' }
+const dinQR = (nume: string, tip: Intrare['tip'], rest: Partial<Intrare> = {}): Intrare => ({ nume, tip, exemplu: 0, descriere: text, vineDin: { algoritm: 'QR', iesire: nume }, ...rest })
+const QR = [dinQR('A', 'matrice'), dinQR('β', 'vector'), { nume: 'b', tip: 'vector', exemplu: 0, descriere: text, dimensiune: ['A', 'linii'] } satisfies Intrare]
+const DEFS: Definitie[] = [
+  { nume: 'A', tip: 'matrice', text: '1 0\n0 1\n0 0' },
+  { nume: 'β', tip: 'vector', text: '0 0' },
+  { nume: 'b', tip: 'vector', text: '1 2 3' },
+]
+// ‖u_k‖² = 2β_k: fiecare β_k este al coloanei k, deci amandoua sunt din aceeasi rulare
+const potrivite = (defs: Definitie[]) => {
+  const { A, β } = intrariDinDefinitii(defs) as { A: number[][]; β: number[] }
+  return β.every((b, k) => b === 0 || Math.abs(A.slice(k + 1).reduce((s, l) => s + l[k] ** 2, b * b) - 2 * b) < 1e-12)
+}
+
+describe('intrările date de alt algoritm', () => {
+  it('numesc un algoritm și o ieșire a lui, iar pe lângă prima intrare, care se generează, le dau pe toate celelalte', () => {
+    for (const a of BIBLIOTECA)
+      for (const { nume, vineDin } of a.intrari) {
+        if (!vineDin) continue
+        const alg = algoritm(vineDin.algoritm)
+        expect(alg?.iesiri, `${a.id}.${nume}`).toContain(vineDin.iesire)
+        expect(Object.keys(vineDin.cu ?? {}).sort(), `${a.id}.${nume}`).toEqual(alg!.intrari.slice(1).map((i) => i.nume).sort())
+      }
+  })
+
+  it('"aleator" pe oricare dintre ele le schimbă pe toate, dintr-o singură rulare, și lasă restul', () => {
+    for (const k of [0, 1]) {
+      const noi = aleatoare(DEFS, k, QR, generator(3 + k))
+      expect([noi[0].text, noi[1].text].every((t, i) => t !== DEFS[i].text), noi[0].text).toBe(true)
+      expect([forma(noi[0]), forma(noi[1]), noi[2].text]).toEqual([[3, 2], [2, 1], '1 2 3'])
+      // vectorii Householder sunt impartiti la o norma, deci nu mai sunt intregi
+      expect((intrariDinDefinitii(noi).A as number[][]).flat().every(Number.isInteger)).toBe(false)
+      expect(potrivite(noi)).toBe(true)
+    }
+  })
+
+  it('o formă nouă a primei schimbă și lungimea celorlalte, și intrările care își iau dimensiunea din ea', () => {
+    for (const [ceruta, lungime] of [[[5, 3], 3], [[4, 4], 3], [[3, 4], 2]] as [[number, number], number][]) {
+      const noi = aleatoare(DEFS, 0, QR, generator(8), { forma: ceruta })
+      expect([forma(noi[0]), forma(noi[1])[0], forma(noi[2])[0]]).toEqual([ceruta, lungime, ceruta[0]])
+      expect(potrivite(noi)).toBe(true)
+    }
+    // pe o matrice 1 × 1 QR nu face niciun reflector: β este gol, iar ca intrare este 0
+    expect(aleatoare(DEFS, 0, QR, generator(9), { forma: [1, 1] })[1].text).toBe('0')
+  })
+
+  it('natura primei intrări este a valorii care se dă algoritmului, iar un tip ales din meniu nu mai trece prin el', () => {
+    const cuNatura = [dinQR('A', 'matrice', { natura: 'coloaneIndependente' }), ...QR.slice(1)]
+    expect(forma(aleatoare(DEFS, 0, cuNatura, generator(4), { forma: [3, 3] })[0])).toEqual([4, 3])
+    const aleasa = aleatoare(DEFS, 0, QR, generator(5), { structura: 'diagonala' })
+    expect((intrariDinDefinitii(aleasa).A as number[][]).every((l, i) => l.every((x, j) => i === j || x === 0))).toBe(true)
+    expect(aleatoare(aleasa, 1, QR, generator(6))[0].text).toBe(aleasa[0].text)
+  })
+
+  it('când prima intrare și-a schimbat numele, celelalte se generează ca oricare alta', () => {
+    const redenumita = [{ ...DEFS[0], nume: 'F' }, ...DEFS.slice(1)]
+    const noi = aleatoare(redenumita, 1, QR, generator(7))
+    expect([noi[0].text, forma(noi[1])[0]]).toEqual([DEFS[0].text, 2])
+    expect((intrariDinDefinitii(noi).β as number[]).every(Number.isInteger)).toBe(true)
+  })
+})
