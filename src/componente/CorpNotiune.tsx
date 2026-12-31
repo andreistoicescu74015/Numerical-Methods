@@ -7,7 +7,7 @@ import './CorpNotiune.css'
 
 const SURSA = { ro: 'Sursa', en: 'Source' }
 const DEMONSTRATIA = { ro: 'Demonstrația', en: 'The proof' }
-const GRESELI = { ro: 'Greșeli ale surselor', en: 'Mistakes of the sources' }
+const GRESELI = { ro: 'Greșeli din materiale', en: 'Mistakes in the course materials' }
 const CORECT = { ro: 'Corect', en: 'Correct' }
 
 // Tot ce spune o notiune, fara titlu: textul, tabelul, formula, exemplul, demonstratia, sursa si greselile surselor. Titlul il
