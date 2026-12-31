@@ -60,17 +60,20 @@ describe('ecuația i a sistemului', () => {
 
   it('fiecare algoritm cu sistem are matricea, necunoscuta și termenul liber în starea finală a exemplului, iar variabila de linie este o variabilă de buclă', () => {
     const cu = BIBLIOTECA.filter((a) => a.ecuatie)
-    expect(cu.map((a) => a.id)).toEqual(['LTRIS', 'UTRIS', 'UTRISb', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'MPI'])
+    // un algoritm nou poate avea sau nu campul; cei care il au azi nu il pierd
+    expect(cu.map((a) => a.id)).toEqual(expect.arrayContaining(['LTRIS', 'UTRIS', 'UTRISb', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'MPI']))
     for (const a of cu) {
       const program = parseaza(a.sursa)
       const rez = urma(program, exemplu(a.id))
-      const e = a.ecuatie!
-      expect(rez.stare[e.A]?.tip, a.id).toBe('matrice')
-      expect(rez.stare[e.x]?.tip, a.id).toBe('vector')
-      expect(rez.stare[e.b]?.tip, a.id).toBe('vector')
-      if (!e.linie) continue
-      expect([...variabilePeLinie(program).values()].some((v) => v.includes(e.linie!)), a.id).toBe(true)
-      expect(rez.pasi.some((p) => linieEcuatie(a, p, variabilePeLinie(program).get(p.linie) ?? []) !== null), a.id).toBe(true)
+      // o fisa poate avea doua sisteme, unul dupa altul
+      for (const e of [a.fisa?.ecuatie ?? a.ecuatie!].flat()) {
+        expect(rez.stare[e.A]?.tip, a.id).toBe('matrice')
+        expect(rez.stare[e.x]?.tip, a.id).toBe('vector')
+        expect(rez.stare[e.b]?.tip, a.id).toBe('vector')
+        if (!e.linie) continue
+        expect([...variabilePeLinie(program).values()].some((v) => v.includes(e.linie!)), a.id).toBe(true)
+        expect(rez.pasi.some((p) => linieEcuatie({ ...a, ecuatie: e }, p, variabilePeLinie(program).get(p.linie) ?? []) !== null), a.id).toBe(true)
+      }
     }
     // MPI: doar asezarea (μI − A) z = y pe copia B; z este pe rand copia lui y, membrul drept
     // transformat si solutia, deci ecuatia l nu se poate scrie cu numerele curente
@@ -103,7 +106,21 @@ describe('ecuația i a sistemului', () => {
     expect(ecuatia(U, d, vectorDin([1, 1]), 'x', 1, 'superior').verificare).toBe('2 \\cdot 1 + 1 \\cdot 1 = 3')
   })
 
-  it('fazele SQR acoperă toate liniile pseudocodului, în ordine', () => {
+  it('fazele unui algoritm sunt în ordine, iar fiecare linie care calculează este în una singură', () => {
+    const cu = BIBLIOTECA.filter((a) => a.faze)
+    expect(cu.length).toBeGreaterThan(0)
+    for (const a of cu) {
+      const faze = a.faze!.map((f) => f.linii)
+      faze.forEach(([de, la], k) => expect(de > (faze[k - 1]?.[1] ?? 0) && de <= la && la <= a.sursa.split('\n').length, `${a.id}: faza ${k + 1}`).toBe(true))
+      const { pasi } = urma(parseaza(a.sursa), exemplu(a.id))
+      pasi.forEach((p, k) => {
+        const calculeaza = p.linie > 0 && ['atrib', 'schimb', 'apel'].includes(p.fel) && (p.flopi > (pasi[k - 1]?.flopi ?? 0) || p.scrieri.length > 0 || !!p.noi)
+        if (calculeaza) expect(faze.some(([de, la]) => p.linie >= de && p.linie <= la), `${a.id}: linia ${p.linie}`).toBe(true)
+      })
+    }
+  })
+
+  it('fazele SQR acoperă toate liniile pseudocodului', () => {
     const sqr = algoritm('SQR')!
     expect(sqr.faze!.map((f) => f.linii)).toEqual([
       [1, 14],
@@ -112,6 +129,5 @@ describe('ecuația i a sistemului', () => {
     ])
     expect(sqr.sursa.split('\n')).toHaveLength(24)
     expect(sqr.faze!.map((f) => f.tex)).toEqual(['Q^T A = R', 'd = Q^T b', "R' x = d'"])
-    expect(BIBLIOTECA.filter((a) => a.faze).map((a) => a.id)).toEqual(['SQR'])
   })
 })
