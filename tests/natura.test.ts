@@ -103,6 +103,13 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
     // A = diag(3, 1): vectorul propriu dominant este e₁, iar y = (0, 1) nu are componentă pe el
     expect(incalca('pornire', [0, 1], [[3, 0], [0, 1]])).toEqual({ cheie: 'naturaPornire', args: [] })
     expect(incalca('pornire', [1, 1], [[3, 0], [0, 1]])).toBeNull()
+    // o valoare dominantă care se repetă: contează tot subspațiul ei propriu, nu un singur vector din el
+    const D = [[3, 0, 0], [0, 3, 0], [0, 0, 1]]
+    expect(incalca('pornire', [0, 0, 1], D)).toEqual({ cheie: 'naturaPornire', args: [] })
+    for (const y of [[1, 0, 1], [0, 1, 1]]) expect(incalca('pornire', y, D)).toBeNull()
+    // noțiunea arătată este cea care definește cuvântul, iar mesajul nu numește un curs
+    expect(naturaDupaId('cuValoareDominanta')!.notiune).toBe('valoare_dominanta')
+    for (const l of ['ro', 'en'] as const) expect([naturaDupaId('pornire')!.enunt![l], textAbatere(l, { cheie: 'naturaPornire', args: [] }, 'y')].join(' ')).not.toMatch(/curs|course|vectorul propriu dominant|dominant eigenvector/)
     // fără valoare proprie dominantă (rotație) nu se poate spune: nicio notă
     expect(incalca('pornire', [0, 1], [[0, -1], [1, 0]])).toBeNull()
   })

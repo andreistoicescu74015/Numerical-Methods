@@ -23,10 +23,12 @@ const natura: DefNatura = {
   meniu: { ordine: 30, titlu: { ro: 'simetrică pozitiv definită', en: 'symmetric positive definite' } },
   enunt: { ro: 'simetrică și pozitiv definită', en: 'symmetric and positive definite' },
   notiune: 'pozitiv_definita',
-  // Ax = 0 ar da xᵀAx = 0, deci x = 0; orice submatrice principală, și un element diagonal, este pozitiv definită
+  // Ax = 0 ar da xᵀAx = 0, deci x = 0; orice submatrice principală, și un element diagonal, este pozitiv definită;
+  // toate valorile proprii sunt pozitive, deci oricare alta decât cea mai mare are modulul mai mic
   implica: [
     { id: 'semidefinita' },
     { id: 'nesingulara' },
+    { id: 'cuValoareDominanta' },
     { id: 'diagonalaNenula', sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } },
     { id: 'lider', sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } },
   ],

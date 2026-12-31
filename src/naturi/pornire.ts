@@ -1,5 +1,5 @@
-// Vectorul de pornire al metodei puterii: nenul, cu o componenta pe vectorul propriu dominant al
-// matricei `cu`.
+// Vectorul de pornire al metodei puterii: nenul, cu o componenta nenula in subspatiul propriu al valorii
+// proprii dominante a matricei `cu`.
 import { abatere, esteMatrice, nenul, pana, vectorNul, type DefNatura } from './_comun'
 
 // Directia vectorului propriu dominant al lui Aᵀ (cel "la stanga" al lui A), prin iteratiile
@@ -45,14 +45,17 @@ const NULA = 1e-6
 const natura: DefNatura = {
   id: 'pornire',
   tip: 'vector',
-  aleator: { ro: 'aleator: un vector nenul cu o componentă pe vectorul propriu dominant al lui A', en: 'random: a nonzero vector with a component along the dominant eigenvector of A' },
-  enunt: { ro: 'nenul, cu o componentă pe vectorul propriu dominant', en: 'nonzero, with a component along the dominant eigenvector' },
+  aleator: {
+    ro: 'aleator: un vector nenul, cu o componentă nenulă în subspațiul propriu al valorii proprii dominante a lui A',
+    en: 'random: a nonzero vector, with a nonzero part in the eigenspace of the dominant eigenvalue of A',
+  },
+  enunt: { ro: 'nenul, cu o componentă nenulă în subspațiul propriu al valorii proprii dominante', en: 'nonzero, with a nonzero part in the eigenspace of the dominant eigenvalue' },
   notiune: 'metoda_puterii',
   implica: [{ id: 'nenul' }],
   abateri: {
     naturaPornire: {
-      ro: '{0} nu are componentă pe vectorul propriu dominant al lui A (în cursul V, γ₁ = 0): iterația nu se apropie de el.',
-      en: '{0} has no component along the dominant eigenvector of A (in course V, γ₁ = 0): the iteration does not approach it.',
+      ro: '{0} nu are nicio componentă în subspațiul propriu al valorii proprii dominante a lui A. În calcul exact, nici A{0}, A²{0} și următoarele nu au, deci direcția lor nu tinde spre cea a unui vector propriu al acestei valori.',
+      en: '{0} has no part in the eigenspace of the dominant eigenvalue of A. In exact arithmetic neither do A{0}, A²{0} and the next ones, so their direction does not tend to that of an eigenvector of this value.',
     },
   },
   incalca(v, { cu: [A] }) {

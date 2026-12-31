@@ -53,6 +53,8 @@ describe('implicațiile dintre naturi', () => {
     expect(d.get('simetrica')).toEqual({ prin: [], sursa: undefined })
     expect(d.get('banda')).toEqual({ prin: ['bidiagonalaInf', 'tridiagonala', 'hessenberg'], sursa: undefined })
     expect(textSursa(implicate('spd').get('lider')!.sursa!).ro).toBe('Cursul II')
+    // toate valorile proprii ale unei matrice pozitiv definite sunt pozitive, deci cea mai mare este dominantă
+    expect(implicate('spd').get('cuValoareDominanta')).toEqual({ prin: [] })
     expect(textSursa(implicate('dominanta').get('nesingulara')!.sursa!).ro).toBe('cartea cursului, Problema 4.38')
     // o matrice diagonală este și triunghiulară, în amândouă felurile
     expect([d.get('inferior'), d.get('superior')]).toEqual([{ prin: ['bidiagonalaInf'] }, { prin: ['bidiagonalaSup'] }])

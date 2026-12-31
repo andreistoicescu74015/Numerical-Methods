@@ -37,7 +37,7 @@ const natura: DefNatura = {
   patrata: true,
   aleator: { ro: 'aleator: asemenea cu o matrice diagonală care are o valoare proprie dominantă', en: 'random: similar to a diagonal matrix that has a dominant eigenvalue' },
   enunt: { ro: 'cu o valoare proprie dominantă', en: 'with a dominant eigenvalue' },
-  notiune: 'valoare_proprie',
+  notiune: 'valoare_dominanta',
   abateri: {
     naturaValoareDominanta: {
       ro: '{0} nu are o valoare proprie dominantă: cel puțin două valori proprii diferite au, exact sau aproape, cel mai mare modul.',
