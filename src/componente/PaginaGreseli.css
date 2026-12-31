@@ -1,5 +1,5 @@
 /* Pagina greșelilor surselor: rândul de sus, cuprinsul la stânga, lista la dreapta. Ocupă tot locul care i se dă, iar
-   lista și grupa deschisă a cuprinsului se derulează în interiorul lor. Măsurile sunt cele de la 1280 px; cele de la
+   lista și cuprinsul se derulează în interiorul lor. Măsurile sunt cele de la 1280 px; cele de la
    1440 px stau în @media de mai jos. */
 .pagina-greseli {
   --cuprins: 16.5rem;
@@ -8,8 +8,8 @@
   --rand-scurt: 1.28125rem;
   --lista: 59.125rem;
   --eticheta: 3.875rem;
-  --col-text: 35.625fr;
-  --col-loc: 19.625fr;
+  --col-text: 36.75fr;
+  --col-loc: 18.5fr;
   --rand: 1.225rem;
   display: grid;
   grid-template-columns: var(--cuprins) minmax(0, 1fr);
@@ -68,43 +68,24 @@
 
 /* ---------- cuprinsul ---------- */
 
+/* locul barei de derulare este păstrat, ca numerele să nu se mute când se deschide o grupă care nu încape */
 .greseli-cuprins {
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  padding: 0.875rem 0.5rem 0.875rem 0.625rem;
+  padding: 0.875rem 0 0.875rem 0.625rem;
   overflow-y: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--contur-control) transparent;
   border-right: 1px solid var(--contur);
   background: var(--fundal);
   font-size: 0.775rem;
-}
-
-.greseli-cuprins section {
-  flex: none;
-}
-
-/* se strâng doar rândurile grupei deschise, și nu sub câteva, oricât de scundă ar fi fereastra */
-.greseli-cuprins .grupa-deschisa {
-  display: flex;
-  flex-direction: column;
-  flex: 0 1 auto;
-  min-height: 9rem;
-}
-
-.greseli-cuprins ul {
-  min-height: 0;
-  overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: var(--contur-control) transparent;
 }
 
 .greseli-cuprins button {
   display: flex;
   justify-content: space-between;
   gap: 0.5rem;
-  flex: none;
   width: 100%;
-  padding: calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.5rem calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.375rem;
+  padding: calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.3125rem calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.375rem;
   border: none;
   border-radius: 0.25rem;
   background: none;
@@ -117,8 +98,10 @@
   padding-left: 0.375rem;
 }
 
+/* un rând adus la vedere îl aduce și pe cel vecin; deasupra celui dintâi este numele sursei */
 .greseli-cuprins li button {
-  padding: calc((var(--rand-scurt) - var(--rand-lung)) / 2) 0.5rem;
+  padding: calc((var(--rand-scurt) - var(--rand-lung)) / 2) 0.3125rem calc((var(--rand-scurt) - var(--rand-lung)) / 2) 0.5rem;
+  scroll-margin-block: var(--rand-grupa);
 }
 
 .greseli-cuprins button > :last-child {
@@ -385,14 +368,11 @@
   }
 
   .greseli-cuprins {
-    flex-flow: row wrap;
+    display: flex;
+    flex-wrap: wrap;
     padding-block: 0.4rem;
     border-right: none;
     border-bottom: 1px solid var(--contur);
-  }
-
-  .greseli-cuprins .grupa-deschisa {
-    min-height: 0;
   }
 
   .greseli-cuprins ul {

@@ -177,15 +177,16 @@ describe('stările paginii', () => {
     expect(p.sus()).toBe(`Cursul III, greșeala ${gs.prima + 1} din ${III.greseli.length}`)
   })
 
-  it('rândul marcat în cuprins este adus la vedere când grupa deschisă nu încape', async () => {
-    const aduse: string[] = []
+  it('cuprinsul care nu încape aduce la vedere grupa deschisă, apoi rândul marcat', async () => {
+    const aduse: Element[] = []
     HTMLElement.prototype.scrollIntoView = function () {
-      aduse.push(this.textContent!)
+      aduse.push(this)
     }
     try {
       const p = await monteaza('ro')
       await p.deruleaza(p.intrarea('carte-79').offsetTop)
-      expect(aduse.at(-1)).toBe(p.marcat()[0].join(''))
+      const rand = document.querySelector('nav li [aria-current]')!
+      expect(aduse.slice(-2)).toEqual([rand.closest('section'), rand])
     } finally {
       Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
     }
