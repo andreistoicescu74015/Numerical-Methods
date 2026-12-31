@@ -12,13 +12,13 @@ const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p)
 // proprietatea pe care trebuie sa o aiba fiecare tip, ca cheie a randului de proprietati
 const ARE: Record<Exclude<Structura, 'oarecare'>, string[]> = {
   simetrica: ['propSimetrica'],
-  spd: ['propSimetrica', 'propSpd'],
+  spd: ['propSimetrica', 'propSpd', 'propValoareDominanta'],
   // BBᵀ, cu B de n - 1 coloane
-  semidefinita: ['propSimetrica', 'propSingulara'],
+  semidefinita: ['propSimetrica', 'propSingulara', 'propSemidefinita'],
   diagonala: ['propDiagonala', 'propNesingulara'],
   inferior: ['propNesingulara'],
   superior: ['propNesingulara'],
-  triunghiularaUnitate: ['propNesingulara', 'propLider'],
+  triunghiularaUnitate: ['propTriunghiularaUnitate', 'propNesingulara', 'propLider'],
   bidiagonalaInf: ['propBidiagonalaInf', 'propNesingulara'],
   bidiagonalaSup: ['propBidiagonalaSup', 'propNesingulara'],
   // diagonala dominanta, ca eliminarea fara pivotare sa mearga
@@ -28,11 +28,11 @@ const ARE: Record<Exclude<Structura, 'oarecare'>, string[]> = {
   hessenbergInf: ['propHessenbergInf', 'propDominanta', 'propLider'],
   dominanta: ['propDominanta', 'propNesingulara', 'propLider'],
   ortogonala: ['propOrtogonala', 'propNesingulara'],
-  permutare: ['propOrtogonala', 'propNesingulara'],
-  unitatePlusRang1: ['propNesingulara'],
+  permutare: ['propPermutare', 'propOrtogonala', 'propNesingulara'],
+  unitatePlusRang1: ['propUnitatePlusRang1', 'propNesingulara'],
   nesingulara: ['propNesingulara'],
   lider: ['propLider'],
-  cuValoareDominanta: [],
+  cuValoareDominanta: ['propValoareDominanta'],
   singulara: [],
 }
 
@@ -69,9 +69,9 @@ describe('tipurile de matrice din meniu', () => {
 
   it('rândul de proprietăți pe matrice cunoscute din curs', () => {
     // exemplul de la G: submatricele lider nesingulare, fara simetrie
-    expect(chei([[1, 2, 1], [2, 1, 2], [1, 1, 2]])).toEqual(['propNesingulara', 'propLider'])
+    expect(chei([[1, 2, 1], [2, 1, 2], [1, 1, 2]])).toEqual(['propNesingulara', 'propLider', 'propValoareDominanta'])
     // exemplul de la Cholesky din biblioteca: simetrica pozitiv definita
-    expect(chei([[4, 2, 2], [2, 5, 3], [2, 3, 6]])).toEqual(['propSimetrica', 'propNesingulara', 'propLider', 'propSpd'])
+    expect(chei([[4, 2, 2], [2, 5, 3], [2, 3, 6]])).toEqual(['propSimetrica', 'propNesingulara', 'propLider', 'propSpd', 'propValoareDominanta'])
     // simetrica, dar nu pozitiv definita: α = 1 - 4 < 0 la pasul 2
     expect(proprietati([[1, 2], [2, 1]]).find((p) => p.cheie === 'propNuSpd')?.args).toEqual([2])
     // pivotul 0 la pasul 1, desi matricea e nesingulara
@@ -79,21 +79,21 @@ describe('tipurile de matrice din meniu', () => {
     // banda: o subdiagonala si doua supradiagonale
     expect(proprietati([[1, 1, 1, 0], [1, 1, 1, 1], [0, 1, 1, 1], [0, 0, 1, 1]])[0]).toEqual({ cheie: 'propBanda', args: [1, 2] })
     // orice 2 x 2 e tridiagonala; exemplul Jacobi din curs nu primeste eticheta asta
-    expect(chei([[2, 1], [5, 7]])).toEqual(['propDominanta', 'propNesingulara', 'propLider'])
+    expect(chei([[2, 1], [5, 7]])).toEqual(['propDominanta', 'propNesingulara', 'propLider', 'propValoareDominanta'])
     // dreptunghiulara: coloane independente sau rangul
     expect(chei([[2, 3], [-1, 1], [2, -1]])).toEqual(['propColoane'])
     expect(proprietati([[1, 2], [2, 4], [3, 6]])).toEqual([{ cheie: 'propRang', args: [1] }])
   })
 
-  it('la limită, rândul de proprietăți nu scrie un rang și nici că matricea ar fi singulară sau nedefinită', () => {
+  it('la limită, rândul de proprietăți spune că matricea este singulară sau foarte aproape, nu că este singulară', () => {
     const hilbert = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
     // nesingulară: determinantul valorilor păstrate este -2⁻⁵⁴
-    expect(chei([[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]])).toEqual(['propHessenbergInf', 'propLiderNu'])
-    expect(chei([[1, 0], [0, 1e-10]])).toEqual(['propDiagonala', 'propSimetrica', 'propDominanta', 'propLider'])
-    for (const n of [9, 10, 12]) expect(chei(hilbert(n))).toEqual(['propSimetrica', expect.stringMatching(/^propLider/)])
+    expect(chei([[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]])).toEqual(['propHessenbergInf', 'propAproapeSingulara', 'propAproapeLider', 'propValoareDominanta'])
+    expect(chei([[1, 0], [0, 1e-10]])).toEqual(['propDiagonala', 'propSimetrica', 'propUnitatePlusRang1', 'propDominanta', 'propAproapeSingulara', 'propLider', 'propAproapeNedefinita', 'propValoareDominanta'])
+    for (const n of [9, 10, 12]) expect(chei(hilbert(n))).toEqual(['propSimetrica', 'propAproapeSingulara', n === 9 ? 'propLider' : 'propAproapeLider', 'propAproapeNedefinita', 'propValoareDominanta'])
     // sub 1, pragul se ia tot după cel mai mare element
-    expect(chei([[2e-10, 1e-10], [1e-10, 3e-10]])).toEqual(['propSimetrica', 'propDominanta', 'propNesingulara', 'propLider', 'propSpd'])
-    expect(chei([[3, 1], [1, 1 / 3], [1, 1 / 3]])).toEqual([])
+    expect(chei([[2e-10, 1e-10], [1e-10, 3e-10]])).toEqual(['propSimetrica', 'propDominanta', 'propNesingulara', 'propLider', 'propSpd', 'propValoareDominanta'])
+    expect(proprietati([[3, 1], [1, 1 / 3], [1, 1 / 3]])).toEqual([{ cheie: 'propAproapeRang', args: [1] }])
     // singulară chiar și exact: rangul se spune
     expect(proprietati([[0.5, 1], [1, 2]]).find((p) => p.cheie === 'propSingulara')?.args).toEqual([1])
   })

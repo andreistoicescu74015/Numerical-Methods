@@ -193,7 +193,7 @@ export const cerePatrata = (a: Aleator | undefined): boolean => !!natura(a)?.pat
 
 // Ce proprietati din curs are o matrice, pentru randul de sub ea: forma (diagonala, triunghiulara,
 // tridiagonala, Hessenberg, banda), simetria, ortogonalitatea, dominanta diagonala, rangul,
-// submatricele lider, pozitiv definirea si, pentru o metoda iterativa, raza spectrala a matricei de iteratie.
+// submatricele lider, pozitiv definirea, valoarea proprie dominanta si, pentru o metoda iterativa, raza spectrala a matricei de iteratie.
 export interface Proprietate {
   cheie: CheieText
   args: (string | number)[]
@@ -203,10 +203,8 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   const p = (cheie: CheieText, ...args: (string | number)[]): Proprietate => ({ cheie, args })
   const m = A.length
   const n = A[0].length
-  // La limită nu se spune nimic: rangul scris, "singulară" și "nu e pozitiv definită" ar putea fi false. Abaterea
-  // naturii cerute, arătată sub intrare, spune atunci ce se știe.
   const { r, sigur } = judecaRang(A)
-  if (m !== n) return m > n && r === n ? [p('propColoane')] : sigur ? [p('propRang', r)] : []
+  if (m !== n) return [m > n && r === n ? p('propColoane') : p(sigur ? 'propRang' : 'propAproapeRang', r)]
   const rez: Proprietate[] = []
   const [jos, sus] = latimiBanda(A)
   if (n > 1) {
@@ -222,20 +220,26 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
     else if (n > 2 && sus === 1 && jos === n - 1) rez.push(p('propHessenbergInf'))
     else if (n > 2 && (jos < n - 1 || sus < n - 1)) rez.push(p('propBanda', jos, sus))
   }
+  if (n > 1 && are('triunghiularaUnitate', A)) rez.push(p('propTriunghiularaUnitate'))
   const simetrica = A.every((l, i) => l.every((x, j) => x === A[j][i]))
   if (simetrica && n > 1) rez.push(p('propSimetrica'))
   const QtQ = A[0].map((_, i) => A[0].map((_, j) => A.reduce((s, l) => s + l[i] * l[j], 0)))
   if (QtQ.every((l, i) => l.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) <= 1e-9))) rez.push(p('propOrtogonala'))
+  if (n > 1 && are('permutare', A)) rez.push(p('propPermutare'))
+  if (n > 1 && are('unitatePlusRang1', A)) rez.push(p('propUnitatePlusRang1'))
   if (esteDominanta(A)) rez.push(p('propDominanta'))
-  if (sigur) rez.push(r === n ? p('propNesingulara') : p('propSingulara', r))
+  rez.push(r === n ? p('propNesingulara') : sigur ? p('propSingulara', r) : p('propAproapeSingulara'))
   if (n > 1) {
     const a = liderSingular(A)
-    rez.push(a ? p('propLiderNu', ...a.args) : p('propLider'))
+    rez.push(a ? p(a.laLimita ? 'propAproapeLider' : 'propLiderNu', ...a.args) : p('propLider'))
   }
   if (simetrica) {
     const a = incalca('spd', A)
-    if (!a?.laLimita) rez.push(a ? p('propNuSpd', ...a.args) : p('propSpd'))
+    rez.push(a ? p(a.laLimita ? 'propAproapeNedefinita' : 'propNuSpd', ...a.args) : p('propSpd'))
+    // una pozitiv definită este și semidefinită
+    if (a && !a.laLimita && are('semidefinita', A)) rez.push(p('propSemidefinita'))
   }
+  if (n > 1 && are('cuValoareDominanta', A)) rez.push(p('propValoareDominanta'))
   if (iteratie && A.every((l, i) => l[i] !== 0)) {
     const rho = Number(razaSpectrala(matriceIteratie(A, iteratie)).toPrecision(3))
     rez.push(p(iteratie === 'jacobi' ? 'propRhoJacobi' : 'propRhoGS', rho))
