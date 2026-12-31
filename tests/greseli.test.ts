@@ -97,5 +97,14 @@ describe('forma unei greșeli', () => {
   it('este scrisă o singură dată, chiar dacă o ating mai mulți algoritmi sau mai multe noțiuni', () => {
     const chei = SCRISE.map(([, g]) => JSON.stringify([g.loc, g.scrie.ro]))
     expect(chei.filter((c, k) => chei.indexOf(c) !== k)).toEqual([])
+    // scrisa de doi autori, cu alte cuvinte in jur: acelasi loc, iar tot ce citeaza una este si in citatele celeilalte
+    const lipite = (g: Greseala) => citate(g.scrie.ro).map((c) => c.replace(/\s+/g, ''))
+    const cuprinsa = (a: Greseala, b: Greseala) => lipite(a).length > 0 && lipite(a).every((x) => lipite(b).some((y) => y.includes(x)))
+    const perechi = SCRISE.flatMap(([unde, g], k) =>
+      SCRISE.slice(k + 1)
+        .filter(([, h]) => JSON.stringify(g.loc) === JSON.stringify(h.loc) && (cuprinsa(g, h) || cuprinsa(h, g)))
+        .map(([altul]) => `${unde} și ${altul}: ${g.scrie.ro}`),
+    )
+    expect(perechi).toEqual([])
   })
 })

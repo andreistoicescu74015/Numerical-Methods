@@ -306,19 +306,6 @@ const grup: GrupNotiuni = {
         ro: 'Pentru B = [2 1; 0 4] și d = (4, 8): x_2 = 8/4 = 2 și x_1 = (4 − 1 · 2)/2 = 1.',
         en: 'For B = [2 1; 0 4] and d = (4, 8): x_2 = 8/4 = 2 and x_1 = (4 − 1 · 2)/2 = 1.',
       },
-      greseli: [
-        {
-          loc: { doc: 'seminar', nr: 2, loc: 'Problema 2.8' },
-          scrie: {
-            ro: 'La pasul k al factorizării Cholesky a unei matrice tridiagonale: "l_(k+1,k) = t_(k+1,k)/l_kk, l_ik = 0, i = k + 1 : n".',
-            en: 'At step k of the Cholesky factorization of a tridiagonal matrix: "l_(k+1,k) = t_(k+1,k)/l_kk, l_ik = 0, i = k + 1 : n".',
-          },
-          corect: {
-            ro: 'l_ik = 0 pentru i = k + 2 : n. Elementul l_(k+1,k), de pe subdiagonală, este nenul când t_(k+1,k) ≠ 0, deci L este inferior bidiagonală, nu diagonală.',
-            en: 'l_ik = 0 for i = k + 2 : n. The entry l_(k+1,k), on the subdiagonal, is nonzero when t_(k+1,k) ≠ 0, so L is lower bidiagonal, not diagonal.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - reducerea la forma bidiagonala' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.1' },
