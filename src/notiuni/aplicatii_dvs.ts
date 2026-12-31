@@ -1,0 +1,356 @@
+import { EXEMPLUL } from './_sursa'
+import type { GrupNotiuni } from './_tipuri'
+
+const grup: GrupNotiuni = {
+  id: 'aplicatii_dvs',
+  ordine: 78,
+  titlu: { ro: 'Aplicații ale DVS', en: 'Applications of the SVD' },
+  notiuni: [
+    {
+      id: 'aproximare_rang_k',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Aproximarea de rang mic', en: 'Low rank approximation' },
+      text: {
+        ro: 'Fie r rangul lui A și k < r. Trunchierea sumei DVS după primii k termeni dă matricea A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, de rang k. Teorema de aproximare spune că nicio matrice de rang k nu este mai aproape de A decât A_k, nici în norma spectrală, nici în norma Frobenius: în norma spectrală eroarea este prima valoare singulară lăsată deoparte, ‖A − A_k‖₂ = σ_(k+1), iar în norma Frobenius este √(σ_(k+1)² + ... + σ_r²). Altfel spus, σ_(k+1) este distanța, în norma spectrală, de la A la mulțimea matricelor de rang k. În norma Frobenius, A_k este singura matrice de rang k cu această eroare dacă σ_k > σ_(k+1); în norma spectrală mai sunt și altele. Din factorii descompunerii, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. Dacă valorile singulare scad repede, un k mic dă o aproximare bună, care se memorează prin k(m + n + 1) numere în loc de mn: este o compresie cu pierderi, care economisește memorie cât timp k(m + n + 1) < mn. Teorema se numește de obicei Eckart-Young, deși Schmidt a demonstrat-o cu aproximativ 30 de ani mai devreme.',
+        en: 'Let r be the rank of A and k < r. Truncating the SVD sum after the first k terms gives the matrix A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, of rank k. The approximation theorem says that no matrix of rank k is closer to A than A_k, neither in the spectral norm nor in the Frobenius norm: in the spectral norm the error is the first singular value left out, ‖A − A_k‖₂ = σ_(k+1), and in the Frobenius norm it is √(σ_(k+1)² + ... + σ_r²). In other words, σ_(k+1) is the distance, in the spectral norm, from A to the set of matrices of rank k. In the Frobenius norm, A_k is the only matrix of rank k with this error if σ_k > σ_(k+1); in the spectral norm there are others too. From the factors of the decomposition, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. If the singular values decrease quickly, a small k gives a good approximation, which is stored as k(m + n + 1) numbers instead of mn: it is a lossy compression, which saves memory as long as k(m + n + 1) < mn. The theorem is usually called Eckart-Young, although Schmidt proved it about 30 years earlier.',
+      },
+      formula: 'A_k = \\sum_{j=1}^{k} \\sigma_j\\, u_j v_j^T, \\quad k < r, \\qquad \\min_{\\mathrm{rang}\\,X = k} \\|A - X\\|_2 = \\|A - A_k\\|_2 = \\sigma_{k+1}, \\qquad \\min_{\\mathrm{rang}\\,X = k} \\|A - X\\|_F = \\|A - A_k\\|_F = \\sqrt{\\sum_{j=k+1}^{r} \\sigma_j^2}',
+      exemplu: {
+        ro: 'Matricea A = [1.6 0.36 0.48; −1.2 0.48 0.64] are valorile singulare 2 și 1, cu u_1 = (0.8, −0.6) și v_1 = (1, 0, 0). Atunci A_1 = 2u_1v_1ᵀ = [1.6 0 0; −1.2 0 0], iar A − A_1 = [0 0.36 0.48; 0 0.48 0.64] are norma spectrală 1 = σ_2. O imagine de 359 × 371 de pixeli, aproximată cu k = 20, cere 20 · (359 + 371 + 1) = 14620 de numere în loc de 133189, adică 11% din memorie.',
+        en: 'The matrix A = [1.6 0.36 0.48; −1.2 0.48 0.64] has the singular values 2 and 1, with u_1 = (0.8, −0.6) and v_1 = (1, 0, 0). Then A_1 = 2u_1v_1ᵀ = [1.6 0 0; −1.2 0 0], and A − A_1 = [0 0.36 0.48; 0 0.48 0.64] has the spectral norm 1 = σ_2. An image of 359 × 371 pixels, approximated with k = 20, takes 20 · (359 + 371 + 1) = 14620 numbers instead of 133189, that is 11% of the memory.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Istoric - DVS' },
+          scrie: {
+            ro: 'Eckhart-Young.',
+            en: 'Eckhart-Young.',
+          },
+          corect: {
+            ro: 'Eckart-Young, după Carl Eckart și Gale Young.',
+            en: 'Eckart-Young, after Carl Eckart and Gale Young.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
+          scrie: {
+            ro: 'B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20).',
+            en: 'B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20).',
+          },
+          corect: {
+            ro: 'Ultimul factor se transpune: B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20)ᵀ. Altfel S(1 : 20, 1 : 20) are 20 de coloane, iar V(:, 1 : 20) are 371 de linii, deci produsul nu este definit.',
+            en: 'The last factor is transposed: B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20)ᵀ. Otherwise S(1 : 20, 1 : 20) has 20 columns and V(:, 1 : 20) has 371 rows, so the product is not defined.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
+          scrie: {
+            ro: 'Imaginea aproximată cu k = 20 folosește doar 10% din memorie.',
+            en: 'The image approximated with k = 20 uses only 10% of the memory.',
+          },
+          corect: {
+            ro: 'Folosește 11%: 14620/133189 ≈ 0.1098.',
+            en: 'It uses 11%: 14620/133189 ≈ 0.1098.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
+          scrie: {
+            ro: 'Imaginea refăcută cu 200 de componente din 359 este dată ca exemplu de compresie, cu 50% din informație.',
+            en: 'The image rebuilt from 200 of the 359 components is given as an example of compression, with 50% of the information.',
+          },
+          corect: {
+            ro: '200 din 359 înseamnă 56% dintre componente, iar memorarea lor cere mai mult loc decât imaginea: 200 · (359 + 371 + 1) = 146200 > 133189. Se economisește memorie doar pentru k ≤ 182.',
+            en: '200 of 359 means 56% of the components, and storing them takes more room than the image: 200 · (359 + 371 + 1) = 146200 > 133189. Memory is saved only for k ≤ 182.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresie Lena' },
+          scrie: {
+            ro: 'Pentru o imagine de 600 × 600 de pixeli, 30 de componente înseamnă 20% din date.',
+            en: 'For an image of 600 × 600 pixels, 30 components mean 20% of the data.',
+          },
+          corect: {
+            ro: 'Înseamnă 10%: 30 · (600 + 600 + 1) = 36030 din 360000 de numere.',
+            en: 'They mean 10%: 30 · (600 + 600 + 1) = 36030 out of 360000 numbers.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Teorema 5.15' },
+          scrie: {
+            ro: 'A_k este singura matrice de rang k care atinge minimul în norma Frobenius.',
+            en: 'A_k is the only matrix of rank k that reaches the minimum in the Frobenius norm.',
+          },
+          corect: {
+            ro: 'Este singura exact când σ_k > σ_(k+1). Pentru A = I_2 și k = 1, și diag(1, 0), și diag(0, 1) au eroarea 1.',
+            en: 'It is the only one exactly when σ_k > σ_(k+1). For A = I_2 and k = 1, both diag(1, 0) and diag(0, 1) have the error 1.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Teorema 5.15' },
+          scrie: {
+            ro: 'Descompunerea valorilor singulare este scrisă Σ = UAVᴴ.',
+            en: 'The singular value decomposition is written Σ = UAVᴴ.',
+          },
+          corect: {
+            ro: 'Este Σ = UᴴAV, adică A = UΣVᴴ; altfel A_k nu s-ar scrie cu coloanele lui U și V.',
+            en: 'It is Σ = UᴴAV, that is A = UΣVᴴ; otherwise A_k could not be written with the columns of U and V.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - rangul numeric' },
+        { doc: 'slide', curs: 'VI', titlu: 'Istoric - DVS', pentru: { ro: 'Numele teoremei', en: 'The name of the theorem' } },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia semnalelor' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - codul Matlab pt. compresie tigru' },
+        { doc: 'slide', curs: 'I', titlu: 'Aplicatia DVS 1 - descompunerea valorilor singulare' },
+        { doc: 'carte', loc: 'Teorema 5.14' },
+        { doc: 'carte', loc: 'Teorema 5.15' },
+        { doc: 'laborator', nr: 6, loc: 'relația (6.11)' },
+        { doc: 'slide', curs: 'VI', titlu: 'DVS', pentru: EXEMPLUL },
+      ],
+      cere: ['suma_rang1_dvs', 'norme_dvs', 'rang', 'dvs'],
+    },
+    {
+      id: 'procent_informatie',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Procentul cumulat al valorilor singulare', en: 'The cumulative share of the singular values' },
+      text: {
+        ro: 'Pentru a alege câți termeni se păstrează într-o aproximare de rang mic, se desenează două curbe: valorile singulare, pe scară logaritmică, și raportul dintre suma primelor p valori singulare și suma tuturor, numit procent de informație. Se poate fixa un prag, de exemplu 90%, și se ia cel mai mic p pentru care raportul îl atinge. Raportul este o regulă practică, nu o măsură a erorii: eroarea aproximării A_p, de rang p, în norma Frobenius depinde de pătratele valorilor singulare, ‖A − A_p‖_F² / ‖A‖_F² = (σ_(p+1)² + ... + σ_r²) / (σ_1² + ... + σ_r²). Raportul calculat cu pătratele valorilor singulare este cel puțin cât cel calculat cu valorile singulare, deci același prag se atinge cu cel mult tot atâția termeni. Curba se folosește la compresia imaginilor și la alegerea numărului de componente în analiza componentelor principale (PCA). Acolo, dacă X este matricea datelor, raportul scris cu valorile proprii λ_i = σ_i² ale matricei XᵀX este cel cu pătrate.',
+        en: 'To choose how many terms are kept in a low rank approximation, two curves are drawn: the singular values, on a logarithmic scale, and the ratio of the sum of the first p singular values to the sum of all of them, called the percentage of information. A threshold can be fixed, for example 90%, and the smallest p for which the ratio reaches it is taken. The ratio is a rule of thumb, not a measure of the error: the error of the approximation A_p, of rank p, in the Frobenius norm depends on the squares of the singular values, ‖A − A_p‖_F² / ‖A‖_F² = (σ_(p+1)² + ... + σ_r²) / (σ_1² + ... + σ_r²). The ratio computed with the squares of the singular values is at least as large as the one computed with the singular values, so the same threshold is reached with at most as many terms. The curve is used for image compression and for choosing the number of components in principal component analysis (PCA). There, if X is the data matrix, the ratio written with the eigenvalues λ_i = σ_i² of the matrix XᵀX is the one with squares.',
+      },
+      formula: '\\frac{\\sigma_1 + \\cdots + \\sigma_p}{\\sigma_1 + \\cdots + \\sigma_r}, \\qquad \\frac{\\|A - A_p\\|_F^2}{\\|A\\|_F^2} = \\frac{\\sigma_{p+1}^2 + \\cdots + \\sigma_r^2}{\\sigma_1^2 + \\cdots + \\sigma_r^2}',
+      exemplu: {
+        ro: 'Pentru valorile singulare 2, 1 și 0.4: primul termen are 2/3.4 = 59% din suma valorilor singulare și 4/5.16 = 78% din suma pătratelor; primii doi termeni au 88%, respectiv 97%. Cu pragul 90%, primul raport cere toți cei 3 termeni, iar cel cu pătrate doar 2.',
+        en: 'For the singular values 2, 1 and 0.4: the first term holds 2/3.4 = 59% of the sum of the singular values and 4/5.16 = 78% of the sum of the squares; the first two terms hold 88% and 97%. With the threshold 90%, the first ratio needs all the 3 terms, and the one with squares only 2.',
+      },
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresie tigru' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - codul Matlab pt. compresie tigru' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
+      ],
+      cere: ['aproximare_rang_k', 'norme_dvs', 'suma_rang1_dvs', 'componente_principale'],
+    },
+    {
+      id: 'rang_numeric',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Rangul numeric', en: 'The numerical rank' },
+      text: {
+        ro: 'În calculul cu rotunjire valorile singulare calculate ies, aproape întotdeauna, toate nenule, deci rangul obișnuit nu mai spune nimic: o perturbație oricât de mică poate face dintr-o matrice de rang r una de rang maxim. Rangul numeric pentru o toleranță ε, notat r̃ = rang(A, ε), este cel mai mic rang al unei matrice aflate la distanță cel mult ε de A, în norma spectrală. Din teorema de aproximare, el se citește direct din valorile singulare: este numărul celor strict mai mari decât ε, adică σ_r̃ > ε ≥ σ_(r̃+1). Toleranța se alege după date: dacă matricea vine din măsurători cu un nivel cunoscut al erorilor, ε nu are sens sub acel nivel; dacă matricea se consideră exactă, se ia ε ≈ ε_M ‖A‖, cu ε_M precizia mașinii. Un salt mare între două valori singulare consecutive arată limpede rangul numeric; dacă valorile scad treptat, rezultatul depinde mult de ε.',
+        en: 'In computation with rounding the computed singular values come out, almost always, all nonzero, so the ordinary rank says nothing any more: a perturbation however small can turn a matrix of rank r into one of full rank. The numerical rank for a tolerance ε, written r̃ = rang(A, ε), is the smallest rank of a matrix at distance at most ε from A, in the spectral norm. By the approximation theorem, it is read directly from the singular values: it is the number of those strictly larger than ε, that is σ_r̃ > ε ≥ σ_(r̃+1). The tolerance is chosen by the data: if the matrix comes from measurements with a known level of errors, ε makes no sense below that level; if the matrix is taken as exact, ε ≈ ε_M ‖A‖ is used, with ε_M the machine precision. A large gap between two consecutive singular values shows the numerical rank clearly; if the values decrease gradually, the result depends strongly on ε.',
+      },
+      formula: '\\tilde{r} = \\mathrm{rang}(A, \\epsilon) = \\min_{\\|A - X\\|_2 \\le \\epsilon} \\mathrm{rang}\\,X, \\qquad \\sigma_1 \\ge \\cdots \\ge \\sigma_{\\tilde{r}} > \\epsilon \\ge \\sigma_{\\tilde{r}+1} \\ge \\cdots \\ge \\sigma_{\\min(m, n)}',
+      exemplu: {
+        ro: 'O matrice A de tip 100 × 30 are valorile singulare 10, 7, 2, 0.5, 0.01, ..., 0.0001. Pentru ε = 0.1 rangul numeric este 4, deși toate cele 30 de valori singulare sunt nenule; pentru ε = 0.5 este 3, pentru că valoarea 0.5 nu este strict mai mare decât toleranța. Dacă A descrie un model y = Ax cu ‖x‖ ≤ 1, măsurat cu un zgomot de normă 0.1, ea se poate înlocui cu aproximarea ei de rang 4: termenii lăsați deoparte schimbă y cu un vector de normă cel mult 0.01.',
+        en: 'A matrix A of type 100 × 30 has the singular values 10, 7, 2, 0.5, 0.01, ..., 0.0001. For ε = 0.1 the numerical rank is 4, although all the 30 singular values are nonzero; for ε = 0.5 it is 3, because the value 0.5 is not strictly larger than the tolerance. If A describes a model y = Ax with ‖x‖ ≤ 1, measured with a noise of norm 0.1, it can be replaced by its approximation of rank 4: the terms left out change y by a vector of norm at most 0.01.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.1.2' },
+          scrie: {
+            ro: 'În calculul cu rotunjire, valorile proprii calculate σ̂_i vor fi toate nenule.',
+            en: 'In computation with rounding, the computed eigenvalues σ̂_i will all be nonzero.',
+          },
+          corect: {
+            ro: 'Este vorba de valorile singulare calculate σ̂_i.',
+            en: 'This is about the computed singular values σ̂_i.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - rangul numeric' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia IV - simplificare model/ comutativitate matrici' },
+        { doc: 'slide', curs: 'I', titlu: 'Aplicatia DVS 2 - descompunerea valorilor singulare' },
+        { doc: 'carte', loc: 'Definiția 5.6' },
+        { doc: 'carte', loc: 'Corolarul 5.3' },
+        { doc: 'carte', loc: 'Algoritmul 5.6' },
+        { doc: 'seminar', nr: 5, loc: 'secțiunea 5.1' },
+        { doc: 'seminar', nr: 5, loc: 'Problema 5.6' },
+        { doc: 'laborator', nr: 6, loc: 'secțiunea 6.1.2' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia IV - simplificare model/ comutativitate matrici', pentru: EXEMPLUL },
+      ],
+      cere: ['rang', 'dvs', 'aproximare_rang_k', 'perturbatii_singulare', 'rotunjire', 'precizia_masinii'],
+    },
+    {
+      id: 'cmmp_dvs',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Problema generală a celor mai mici pătrate prin DVS', en: 'The general least squares problem through the SVD' },
+      text: {
+        ro: 'Pentru o matrice A de orice formă și de orice rang r, DVS dă direct pseudosoluția normală a sistemului Ax = b, adică vectorul de normă minimă dintre cei care fac reziduul ‖b − Ax‖ minim: x* = A⁺b = (u_1ᵀb/σ_1) v_1 + ... + (u_rᵀb/σ_r) v_r. Motivul: în coordonatele d = Uᵀb și y = Vᵀx normele nu se schimbă, iar problema se desparte pe componente. Reziduul minim are norma ‖d″‖, unde d″ sunt componentele lui b pe direcțiile u_(r+1), ..., u_m. În calcul, r este rangul numeric: un termen cu σ_j foarte mic ar înmulți erorile din b cu 1/σ_j. Costul este cel al algoritmului DVS cu acumularea lui U și V; pentru sistemele de rang maxim, triangularizarea ortogonală costă mult mai puțin.',
+        en: 'For a matrix A of any shape and any rank r, the SVD gives directly the normal pseudosolution of the system Ax = b, that is the vector of minimal norm among those that make the residual ‖b − Ax‖ minimal: x* = A⁺b = (u_1ᵀb/σ_1) v_1 + ... + (u_rᵀb/σ_r) v_r. The reason: in the coordinates d = Uᵀb and y = Vᵀx the norms do not change, and the problem splits by components. The minimal residual has the norm ‖d″‖, where d″ holds the components of b along the directions u_(r+1), ..., u_m. In computation, r is the numerical rank: a term with a very small σ_j would multiply the errors of b by 1/σ_j. The cost is that of the SVD algorithm with the accumulation of U and V; for systems of full rank, orthogonal triangularization costs much less.',
+      },
+      formula: "x^* = A^+ b = \\sum_{j=1}^{r} \\frac{u_j^T b}{\\sigma_j}\\, v_j, \\qquad \\|b - A x^*\\| = \\|d''\\|, \\quad d = U^T b = \\begin{bmatrix} d' \\\\ d'' \\end{bmatrix}",
+      exemplu: {
+        ro: 'Pentru A = [1 1; 1 1] și b = (2, 0): σ_1 = 2, u_1 = v_1 = (1, 1)/√2 și u_1ᵀb = √2, deci x* = (√2/2) v_1 = (1/2, 1/2). Reziduul minim este b − Ax* = (1, −1), de normă √2 = |u_2ᵀb|, cu u_2 = (1, −1)/√2.',
+        en: 'For A = [1 1; 1 1] and b = (2, 0): σ_1 = 2, u_1 = v_1 = (1, 1)/√2 and u_1ᵀb = √2, hence x* = (√2/2) v_1 = (1/2, 1/2). The minimal residual is b − Ax* = (1, −1), of norm √2 = |u_2ᵀb|, with u_2 = (1, −1)/√2.',
+      },
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: fie A = UΣVᵀ de tip m × n și de rang r și b din Rᵐ. Dintre vectorii x care fac ‖b − Ax‖ minimă, unul singur are norma minimă, iar el este x* = (u_1ᵀb/σ_1) v_1 + ... + (u_rᵀb/σ_r) v_r.',
+            en: 'To prove: let A = UΣVᵀ be of type m × n and of rank r, and b in Rᵐ. Among the vectors x that make ‖b − Ax‖ minimal, exactly one has the minimal norm, and it is x* = (u_1ᵀb/σ_1) v_1 + ... + (u_rᵀb/σ_r) v_r.',
+          },
+        },
+        {
+          text: {
+            ro: 'Fie d = Uᵀb și y = Vᵀx. Matricele U și V sunt ortogonale, deci păstrează normele: ‖y‖ = ‖x‖, iar reziduul are aceeași normă în coordonatele noi.',
+            en: 'Let d = Uᵀb and y = Vᵀx. The matrices U and V are orthogonal, so they keep the norms: ‖y‖ = ‖x‖, and the residual has the same norm in the new coordinates.',
+          },
+          formula: '\\|b - Ax\\| = \\|U^T (b - U \\Sigma V^T x)\\| = \\|d - \\Sigma y\\|',
+        },
+        {
+          text: {
+            ro: 'Se despart primele r componente de celelalte: d = (d′, d″) și y = (y′, y″). În Σ este nenul numai blocul Σ_1 = diag(σ_1, ..., σ_r).',
+            en: 'The first r components are separated from the others: d = (d′, d″) and y = (y′, y″). In Σ only the block Σ_1 = diag(σ_1, ..., σ_r) is nonzero.',
+          },
+          formula: "\\|b - Ax\\|^2 = \\|d' - \\Sigma_1 y'\\|^2 + \\|d''\\|^2",
+        },
+        {
+          text: {
+            ro: 'Al doilea termen nu depinde de x, iar primul se anulează numai pentru y′ = Σ_1⁻¹d′. Reziduul minim are deci norma ‖d″‖, iar y″ rămâne oarecare: de aici vin toate soluțiile problemei.',
+            en: 'The second term does not depend on x, and the first vanishes only for y′ = Σ_1⁻¹d′. So the minimal residual has the norm ‖d″‖, and y″ stays arbitrary: this is where all the solutions of the problem come from.',
+          },
+          formula: "\\min_x \\|b - Ax\\| = \\|d''\\|",
+        },
+        {
+          text: {
+            ro: 'Dintre ele, cea de normă minimă are y″ = 0, pentru că ‖x‖² = ‖y′‖² + ‖y″‖². Înapoi în coordonatele inițiale, x* = Vy este suma din formula noțiunii; ea este unică și egală cu A⁺b.',
+            en: 'Among them, the one of minimal norm has y″ = 0, because ‖x‖² = ‖y′‖² + ‖y″‖². Back in the initial coordinates, x* = Vy is the sum in the formula of the notion; it is unique and equal to A⁺b.',
+          },
+          formula: "x^* = V \\begin{bmatrix} \\Sigma_1^{-1} d' \\\\ 0 \\end{bmatrix} = \\sum_{j=1}^{r} \\frac{u_j^T b}{\\sigma_j}\\, v_j",
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - problema generala CMMP' },
+        { doc: 'carte', loc: 'Propoziția 5.7' },
+        { doc: 'carte', loc: 'Algoritmul 5.7' },
+        { doc: 'seminar', nr: 5, loc: 'secțiunea 5.1' },
+        { doc: 'laborator', nr: 6, loc: 'Teorema 6.3' },
+      ],
+      cere: ['cmmp_general', 'pseudoinversa_dvs', 'vectori_singulari', 'rang_numeric', 'solutie_normala', 'cmmp', 'dvs'],
+    },
+    {
+      id: 'cmmp_regularizat',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Cele mai mici pătrate cu penalizarea normei soluției', en: 'Least squares with a penalty on the norm of the solution' },
+      text: {
+        ro: 'Problema cere minimul funcției ‖b − Ax‖² + α‖x‖², cu α > 0 dat: pe lângă reziduu se penalizează și mărimea soluției. Pentru orice matrice A și orice α > 0 minimul este unic. Cu DVS, x_α = V_1(Σ_1² + αI)⁻¹Σ_1U_1ᵀb, unde U_1 și V_1 sunt primele r = rang A coloane ale lui U și V, iar Σ_1 = diag(σ_1, ..., σ_r): în suma care dă pseudosoluția normală, fiecare factor 1/σ_i se înlocuiește cu σ_i/(σ_i² + α). Pentru valorile singulare mari față de √α factorul rămâne aproape 1/σ_i; pentru cele mici devine aproape σ_i/α, deci termenii care ar amplifica erorile sunt micșorați, nu tăiați ca la rangul numeric. Când α scade spre 0, x_α tinde la pseudosoluția normală A⁺b. Aceeași soluție satisface (AᵀA + αI)x = Aᵀb, sistemul normal cu α adăugat pe diagonală; pentru α = 1 este problema combinată. Procedeul se numește regularizare.',
+        en: 'The problem asks for the minimum of the function ‖b − Ax‖² + α‖x‖², with a given α > 0: besides the residual, the size of the solution is penalized too. For every matrix A and every α > 0 the minimum is unique. With the SVD, x_α = V_1(Σ_1² + αI)⁻¹Σ_1U_1ᵀb, where U_1 and V_1 are the first r = rang A columns of U and V, and Σ_1 = diag(σ_1, ..., σ_r): in the sum that gives the normal pseudosolution, every factor 1/σ_i is replaced by σ_i/(σ_i² + α). For the singular values that are large compared with √α the factor stays close to 1/σ_i; for the small ones it becomes close to σ_i/α, so the terms that would amplify the errors are made smaller, not cut off as with the numerical rank. When α decreases toward 0, x_α tends to the normal pseudosolution A⁺b. The same solution satisfies (AᵀA + αI)x = Aᵀb, the normal equations with α added on the diagonal; for α = 1 it is the combined problem. The procedure is called regularization.',
+      },
+      formula: 'x_\\alpha = \\arg\\min_x \\bigl( \\|b - Ax\\|^2 + \\alpha \\|x\\|^2 \\bigr) = \\sum_{i=1}^{r} \\frac{\\sigma_i}{\\sigma_i^2 + \\alpha}\\, (u_i^T b)\\, v_i, \\qquad \\lim_{\\alpha \\to 0} x_\\alpha = A^+ b',
+      exemplu: {
+        ro: 'Pentru A = [1; 1] și b = (2, 4): σ_1 = √2 și x_α = 6/(2 + α). Pentru α = 1, x = 2, soluția problemei combinate; pentru α = 0.1, x ≈ 2.857; când α tinde la 0, x tinde la 3 = A⁺b, media celor două valori.',
+        en: 'For A = [1; 1] and b = (2, 4): σ_1 = √2 and x_α = 6/(2 + α). For α = 1, x = 2, the solution of the combined problem; for α = 0.1, x ≈ 2.857; as α tends to 0, x tends to 3 = A⁺b, the mean of the two values.',
+      },
+      sursa: [
+        { doc: 'seminar', nr: 5, loc: 'Problema 5.13' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.12', pentru: { ro: 'Cazul α = 1', en: 'The case α = 1' } },
+      ],
+      cere: ['cmmp_dvs', 'pseudoinversa_dvs', 'problema_combinata', 'rang_numeric', 'gramian'],
+    },
+    {
+      id: 'cmmp_totala',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Cele mai mici pătrate totale (CMMPT)', en: 'Total least squares' },
+      text: {
+        ro: 'În problema obișnuită a celor mai mici pătrate se presupune că doar b are erori: se caută cea mai mică perturbație r pentru care sistemul Ax = b + r are soluție. Problema celor mai mici pătrate totală (CMMPT) admite erori și în A, matrice de tip m × n cu m > n: se caută E și r pentru care (A + E)x = b + r are soluție, iar matricea [E r], formată din E și din coloana r, are norma Frobenius minimă. Matricea [A b] + [E r] are atunci în nucleu vectorul (x, −1), deci rangul ei este cel mult n; de aceea se ia DVS a lui [A b] și se renunță la ultimul termen. Perturbația este [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, de normă σ_(n+1), iar soluția x = −v′/ν, unde v′ sunt primele n componente ale lui v_(n+1), iar ν ultima. Dacă σ_n(A) > σ_(n+1)([A b]), soluția există și este unică; altfel minimul poate să nu fie atins. O problemă înrudită este potrivirea unei drepte αξ + βη + γ = 0 la m puncte (ξ_i, η_i) când ambele coordonate au erori. Cu M, matricea care are liniile (ξ_i, η_i, 1), și cu z = (α, β, γ), se minimizează ‖Mz‖ cu condiția ‖z‖ = 1; minimul, σ_3(M), se atinge pentru al treilea vector singular la dreapta al lui M. Se minimizează astfel suma pătratelor valorilor αξ_i + βη_i + γ; pentru suma pătratelor distanțelor de la puncte la dreaptă, normarea este α² + β² = 1. Altă variantă a problemei obișnuite are restricții: ‖b − Ax‖ se minimizează numai pe vectorii x cu Cx = d sau cu ‖Cx − d‖ ≤ δ, unde C, d și δ > 0 sunt date; și aici soluția se poate calcula cu ajutorul DVS.',
+        en: 'In the ordinary least squares problem only b is assumed to carry errors: one looks for the smallest perturbation r for which the system Ax = b + r has a solution. The total least squares problem (abbreviated CMMPT, after its Romanian name) admits errors in A too, a matrix of type m × n with m > n: one looks for E and r for which (A + E)x = b + r has a solution and the matrix [E r], made of E and of the column r, has minimal Frobenius norm. The matrix [A b] + [E r] then has the vector (x, −1) in its null space, so its rank is at most n; this is why the SVD of [A b] is taken and its last term is dropped. The perturbation is [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, of norm σ_(n+1), and the solution is x = −v′/ν, where v′ holds the first n components of v_(n+1) and ν is the last one. If σ_n(A) > σ_(n+1)([A b]), the solution exists and is unique; otherwise the minimum may not be reached. A related problem is the fitting of a line αξ + βη + γ = 0 to m points (ξ_i, η_i) when both coordinates carry errors. With M, the matrix whose rows are (ξ_i, η_i, 1), and with z = (α, β, γ), ‖Mz‖ is minimized under the condition ‖z‖ = 1; the minimum, σ_3(M), is reached at the third right singular vector of M. What is minimized this way is the sum of the squares of the values αξ_i + βη_i + γ; for the sum of the squared distances from the points to the line, the normalization is α² + β² = 1. Another variant of the ordinary problem has constraints: ‖b − Ax‖ is minimized only over the vectors x with Cx = d or with ‖Cx − d‖ ≤ δ, where C, d and δ > 0 are given; here too the solution can be computed with the help of the SVD.',
+      },
+      formula: "\\min_{E,\\, r} \\bigl\\| [\\, E \\;\\; r \\,] \\bigr\\|_F = \\sigma_{n+1}([\\, A \\;\\; b \\,]), \\quad v_{n+1} = \\begin{bmatrix} v' \\\\ \\nu \\end{bmatrix}, \\quad x = -\\frac{1}{\\nu}\\, v' \\qquad \\bigl(\\sigma_n(A) > \\sigma_{n+1}([\\, A \\;\\; b \\,])\\bigr), \\qquad \\min_{\\|z\\| = 1} \\|Mz\\| = \\sigma_3(M)",
+      exemplu: {
+        ro: 'Pentru A = [1; 2] și b = (2, 1), matricea [A b] = [1 2; 2 1] are valorile singulare 3 și 1, iar v_2 = (1, −1)/√2, deci x = 1. Perturbația este [E r] = [0.5 −0.5; −0.5 0.5], cu norma Frobenius 1 = σ_2: sistemul devine 1.5x = 1.5, de două ori. Cele mai mici pătrate obișnuite dau x = 4/5. Pentru A = [1; 0] și b = (0, 2) condiția nu este îndeplinită, σ_1(A) = σ_2([A b]) = 1: v_2 = (1, 0) are ultima componentă 0, iar perturbația de normă 1 dă sistemul 0 · x = 2, fără soluție. Pentru punctele (0, 0), (1, 1) și (2, 2): M = [0 0 1; 1 1 1; 2 2 1] are σ_3 = 0 și v_3 = (1, −1, 0)/√2, adică dreapta ξ − η = 0, pe care stau toate cele trei puncte.',
+        en: 'For A = [1; 2] and b = (2, 1), the matrix [A b] = [1 2; 2 1] has the singular values 3 and 1, and v_2 = (1, −1)/√2, hence x = 1. The perturbation is [E r] = [0.5 −0.5; −0.5 0.5], with the Frobenius norm 1 = σ_2: the system becomes 1.5x = 1.5, twice. Ordinary least squares gives x = 4/5. For A = [1; 0] and b = (0, 2) the condition does not hold, σ_1(A) = σ_2([A b]) = 1: v_2 = (1, 0) has the last component 0, and the perturbation of norm 1 gives the system 0 · x = 2, without a solution. For the points (0, 0), (1, 1) and (2, 2): M = [0 0 1; 1 1 1; 2 2 1] has σ_3 = 0 and v_3 = (1, −1, 0)/√2, that is the line ξ − η = 0, on which all the three points lie.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 5.6.3' },
+          scrie: {
+            ro: 'Pentru A din Cᵐˣⁿ, vectorul b este din Cⁿ.',
+            en: 'For A in Cᵐˣⁿ, the vector b is in Cⁿ.',
+          },
+          corect: {
+            ro: 'b este din Cᵐ, ca Ax.',
+            en: 'b is in Cᵐ, like Ax.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.134)' },
+          scrie: {
+            ro: 'În varianta cu ponderi, unde C = diag(c_i) înmulțește liniile perturbației, multiplicatorii sunt λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²).',
+            en: 'In the variant with weights, where C = diag(c_i) multiplies the rows of the perturbation, the multipliers are λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²).',
+          },
+          corect: {
+            ro: 'Lipsește factorul C²: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Fără el, legătura (A + E)x = b + r nu este satisfăcută când C ≠ I.',
+            en: 'The factor C² is missing: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Without it, the constraint (A + E)x = b + r is not satisfied when C ≠ I.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.136)' },
+          scrie: {
+            ro: 'Valoarea minimă pentru x fixat are factorul 1/4 și ponderile c_i⁻²: (1/4) Σ c_i⁻²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²).',
+            en: 'The minimal value for a fixed x has the factor 1/4 and the weights c_i⁻²: (1/4) Σ c_i⁻²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²).',
+          },
+          corect: {
+            ro: 'Nu are factorul 1/4, iar ponderile sunt c_i²: Σ c_i²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²). Pentru A = [1; 2], b = (2, 1), x = 1 și ponderi 1, ea este 1 = σ_2², iar cu 1/4 ar ieși sub minim.',
+            en: 'It does not have the factor 1/4, and the weights are c_i²: Σ c_i²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²). For A = [1; 2], b = (2, 1), x = 1 and weights 1, it is 1 = σ_2², while with 1/4 it would be below the minimum.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.149)' },
+          scrie: {
+            ro: 'F* = −U_2Σ_2[V_21; V_22]ᴴ.',
+            en: 'F* = −U_2Σ_2[V_21; V_22]ᴴ.',
+          },
+          corect: {
+            ro: 'F* = −U_2Σ_2[V_12; V_22]ᴴ: lui Σ_2 îi corespund ultimele coloane ale lui V, adică blocurile V_12 și V_22.',
+            en: 'F* = −U_2Σ_2[V_12; V_22]ᴴ: the last columns of V correspond to Σ_2, that is the blocks V_12 and V_22.',
+          },
+        },
+        {
+          loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.2.2' },
+          scrie: {
+            ro: 'Dreapta obținută cu CMMPT minimizează suma pătratelor distanțelor de la puncte la dreaptă.',
+            en: 'The line obtained with CMMPT minimizes the sum of the squared distances from the points to the line.',
+          },
+          corect: {
+            ro: 'Cu normarea α² + β² + γ² = 1 se minimizează suma pătratelor valorilor αξ_i + βη_i + γ. Distanțele cer α² + β² = 1: pentru (10, 0), (11, 2), (12, 1), (13, 3) dreapta obținută are suma 1.164, iar cea mai mică posibilă este 1.',
+            en: 'With the normalization α² + β² + γ² = 1, what is minimized is the sum of the squares of the values αξ_i + βη_i + γ. The distances need α² + β² = 1: for (10, 0), (11, 2), (12, 1), (13, 3) the line obtained has the sum 1.164, while the smallest possible is 1.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - alte probleme CMMP' },
+        { doc: 'carte', loc: 'secțiunea 5.6.3' },
+        { doc: 'carte', loc: 'Teorema 5.16' },
+        { doc: 'carte', loc: 'Algoritmul 5.8' },
+        { doc: 'laborator', nr: 6, loc: 'secțiunea 6.2.2', pentru: { ro: 'Potrivirea unei drepte la puncte', en: 'Fitting a line to points' } },
+      ],
+      cere: ['cmmp', 'regresie', 'aproximare_rang_k', 'geometrie_dvs', 'vectori_singulari', 'norme_dvs'],
+    },
+    {
+      id: 'completare_matrice',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Completarea de matrice', en: 'Matrix completion' },
+      text: {
+        ro: 'Se dă o matrice A din care se cunosc doar elementele de pe pozițiile unei mulțimi S; se caută o matrice X care are aceleași valori pe pozițiile din S și rangul cât mai mic. Fără presupunerea de rang mic, elementele lipsă ar putea fi oricare; cu ea, se pot recupera doar în anumite condiții: pentru [1 ?; ? 1] și rangul 1, orice pereche de numere cu produsul 1 este bună. O cale de rezolvare înlocuiește rangul cu norma nucleară, ceea ce dă o problemă convexă. A doua fixează rangul r, scrie X = UVᵀ, cu U și V de câte r coloane, și rezolvă pe rând câte o problemă de cele mai mici pătrate în U și în V, în care se penalizează și normele lor; valorile cunoscute sunt atunci doar aproximate. A treia, tot iterativă și cu rangul r fixat, pornește cu 0 pe pozițiile lipsă; la fiecare pas se calculează DVS a lui X, se formează aproximarea ei de rang r, Y_r = U_rΣ_rV_rᵀ, și se copiază din Y_r în X doar elementele de pe pozițiile lipsă, a căror mulțime este S̄. Iterația se oprește când ‖P_S(X) − P_S(Y_r)‖_F < ε, unde P_S păstrează elementele de pe pozițiile din S și pune 0 în rest. Această normă nu crește de la un pas la altul, dar poate rămâne peste ε, de exemplu când r este prea mic pentru valorile cunoscute.',
+        en: 'A matrix A is given of which only the entries in the positions of a set S are known; one looks for a matrix X that has the same values in the positions of S and a rank as small as possible. Without the low rank assumption, the missing entries could be anything; with it, they can be recovered only under certain conditions: for [1 ?; ? 1] and rank 1, any pair of numbers with product 1 will do. One way of solving the problem replaces the rank with the nuclear norm, which gives a convex problem. The second fixes the rank r, writes X = UVᵀ, with U and V of r columns each, and solves in turn a least squares problem in U and in V, in which their norms are penalized too; the known values are then only approximated. The third, also iterative and with the rank r fixed, starts with 0 in the missing positions; at every step the SVD of X is computed, its rank r approximation Y_r = U_rΣ_rV_rᵀ is formed, and only the entries in the missing positions, whose set is S̄, are copied from Y_r into X. The iteration stops when ‖P_S(X) − P_S(Y_r)‖_F < ε, where P_S keeps the entries in the positions of S and puts 0 elsewhere. This norm does not increase from one step to the next, but it can stay above ε, for example when r is too small for the known values.',
+      },
+      formula: 'X_{ij} = A_{ij} \\;\\; ((i, j) \\in S), \\qquad [U, \\Sigma, V] = \\mathrm{svd}(X), \\quad Y_r = U_r \\Sigma_r V_r^T, \\quad P_{\\bar{S}}(X) \\leftarrow P_{\\bar{S}}(Y_r)',
+      exemplu: {
+        ro: 'Pentru A = [2 1; 1 ?] și r = 1: pornind cu 0 în locul elementului lipsă, după 1, 2, 3 și 10 pași el este 0.354, 0.450, 0.483 și 0.49999; valoarea pentru care matricea are rangul 1 este 0.5. Viteza depinde de matrice: pentru [1 2; 2 ?], cu valoarea căutată 4, după 10 pași elementul este abia 2.87.',
+        en: 'For A = [2 1; 1 ?] and r = 1: starting with 0 in place of the missing entry, after 1, 2, 3 and 10 steps it is 0.354, 0.450, 0.483 and 0.49999; the value for which the matrix has rank 1 is 0.5. The speed depends on the matrix: for [1 2; 2 ?], where the value sought is 4, after 10 steps the entry is only 2.87.',
+      },
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia II: matrix completion' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia II: matrix completion cu aplicare in recuperarea' },
+        { doc: 'slide', curs: 'I', titlu: 'Aplicatia DVS 3: matrix completion' },
+        { doc: 'slide', curs: 'IV', titlu: 'Matrix completion' },
+        { doc: 'slide', curs: 'IV', titlu: 'Matrix completion cont.' },
+      ],
+      cere: ['aproximare_rang_k', 'norma_nucleara', 'rang', 'dvs', 'metode_iterative', 'criteriu_oprire', 'cmmp'],
+    },
+  ],
+}
+
+export default grup
