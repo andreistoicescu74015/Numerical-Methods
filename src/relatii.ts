@@ -1,8 +1,8 @@
 // Relațiile unui algoritm cu ceilalți, citite dintr-un singur loc. O relație se scrie o singură dată, în
 // fișa care vorbește despre celălalt algoritm (`legaturi` din src/biblioteca/fisa.ts); aici se vede din
 // amândouă părțile. De aici își iau algoritmii înrudiți panoul "Comparație", a doua serie din "Cost în
-// funcție de n" și seriile de pornire din "Complexitate la scară".
-import { BIBLIOTECA, type Algoritm, type Text } from './biblioteca'
+// funcție de n" și seriile de pornire din "Complexitate la scară", și tot de aici se află baza unei variante.
+import { BIBLIOTECA, algoritm, intrariBaza, type Algoritm, type Text } from './biblioteca'
 import type { FelLegatura, Legatura } from './biblioteca/fisa'
 import { blocaj, textDinValoare, type Definitie } from './intrari'
 import type { Intrari } from './motor/interpretor'
@@ -83,3 +83,13 @@ export function leaga(biblioteca: Algoritm[]): (id: string) => Relatie[] {
 }
 
 export const relatii = leaga(BIBLIOTECA)
+
+// Baza unei variante: algoritmul pentru matrice oarecare din care este adaptată, cu intrările lui luate din `v`,
+// intrările variantei (null când din ele nu se pot obține). Este prima relație 'structura' scrisă de `a`; o formă
+// veche își numește baza în `varianta`. null: `a` nu este varianta altui algoritm.
+export function baza(a: Algoritm, v: Intrari, rude: Relatie[] = relatii(a.id)): { alg: Algoritm; intrari: Intrari | null } | null {
+  const r = rude.find((x) => x.fel === 'structura' && !x.inversa)
+  if (r) return { alg: r.alg, intrari: r.intrari(v) }
+  const b = a.varianta && algoritm(a.varianta.baza)
+  return b ? { alg: b, intrari: intrariBaza(a.varianta!, b, v) } : null
+}

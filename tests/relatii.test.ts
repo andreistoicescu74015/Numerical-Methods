@@ -15,7 +15,7 @@ import { DIMENSIUNI, costuriPeN, perecheCost } from '../src/costuri'
 import type { Intrari } from '../src/motor/interpretor'
 import { natura } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
-import { leaga, relatii } from '../src/relatii'
+import { baza, leaga, relatii } from '../src/relatii'
 
 // panoul își citește rudele din bibliotecă: un test i le dă pe cele de probă
 vi.mock('../src/relatii', async (original) => {
@@ -151,6 +151,41 @@ describe('relațiile unui algoritm', () => {
     const [spreCHOL, spreDUBLU] = [leaga([CHOL, DUBLU])('DUBLU')[0], leaga([CHOL, DUBLU])('CHOL')[0]]
     expect(spreCHOL.intrari({ A: [[1, 0], [0, 1]] })).toEqual({ A: [[2, 0], [0, 2]] })
     expect(spreDUBLU.intrari({ A: [[1, 0], [0, 1]] })).toBeNull()
+  })
+})
+
+describe('baza unei variante', () => {
+  const bazaDeProba = (a: Algoritm, v: Intrari, rude = cuVariante) => baza(a, v, rude(a.id))
+
+  it('este algoritmul din relația "structura" scrisă de variantă, cu intrările numite cum le cere el', () => {
+    expect(bazaDeProba(CHOL_T, { T: TRID })).toEqual({ alg: CHOL, intrari: { A: TRID } })
+    // la A = I + uvᵀ matricea bazei nu este o intrare a variantei
+    expect(bazaDeProba(S_UV, { u: [1, 2], v: [3, 4], b: [5, 6] })).toEqual({ alg: S_GPP, intrari: { A: [[4, 4], [6, 9]], b: [5, 6] } })
+    // din intrări care nu au forma cerută baza se știe, intrările ei nu
+    expect(bazaDeProba(CHOL_T, { T: [1, 2] })).toEqual({ alg: CHOL, intrari: null })
+  })
+
+  it('este prima dintre relațiile "structura", oriunde ar fi ea între celelalte', () => {
+    const X = cu({ ...algoritm('CHOL')!, id: 'CHOL_X' }, legatura('S_GPP', 'metoda'), legatura('CHOL', 'structura'), legatura('CHOL_T', 'structura'))
+    expect(bazaDeProba(X, { A: TRID }, leaga([CHOL, CHOL_T, S_GPP, X]))!.alg).toBe(CHOL)
+  })
+
+  it('lipsește la un algoritm care nu este o variantă, și când altul este varianta lui', () => {
+    expect(idurile(cuVariante('CHOL'))).toEqual(['CHOL_T'])
+    expect(bazaDeProba(CHOL, { A: TRID })).toBeNull()
+    expect(baza(algoritm('QR')!, exemplu(algoritm('QR')!))).toBeNull()
+  })
+
+  it('o formă veche o spune prin "varianta", cu numele care diferă', () => {
+    const veche: Algoritm = { ...algoritm('Gb')!, fisa: undefined, varianta: { baza: 'G', numeInBaza: { H: 'A' } } }
+    expect(baza(veche, { H: TRID, r: 1, q: 1 }, [])).toEqual({ alg: algoritm('G'), intrari: { A: TRID } })
+  })
+
+  it('variantele pe bandă ale bibliotecii au baza lor, în oricare dintre cele două forme', () => {
+    for (const [id, cu] of [['UTRISb', 'UTRIS'], ['Gb', 'G'], ['GPPb', 'GPP']]) {
+      const v = exemplu(algoritm(id)!)
+      expect(baza(algoritm(id)!, v), id).toEqual({ alg: algoritm(cu), intrari: Object.fromEntries(algoritm(cu)!.intrari.map((i) => [i.nume, v[i.nume]])) })
+    }
   })
 })
 
