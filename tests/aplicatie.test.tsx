@@ -1,9 +1,11 @@
 // @vitest-environment jsdom
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
-import { beforeEach, describe, expect, it } from 'vitest'
-import { CATALOG, algoritm } from '../src/biblioteca'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { BIBLIOTECA, CATALOG, algoritm } from '../src/biblioteca'
+import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { NOTIUNI } from '../src/notiuni'
+import * as relatii from '../src/relatii'
 import { alege, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
 
 // celulele grilelor algoritmului, fara matricele din formula (L, U, Q...) de sub ele
@@ -882,6 +884,36 @@ describe('aplicația montată', () => {
     expect(algoritmAles(gazda)).toBe('GPP')
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value).toBe('0 1 2\n1 1 1\n2 1 3')
     expect(gazda.querySelector('.oprire')).toBeNull()
+  })
+
+  it('comparația cu un algoritm care își numește altfel intrările are și ea butonul, care îl deschide cu ele calculate', async () => {
+    // Citit de la coadă la cap, sistemul U x = b este unul inferior triunghiular, L y = c, cu y = (x_3, x_2, x_1).
+    // Relația o dă testul, ca el să nu țină de ce scriu fișele.
+    const invers = <T,>(v: T[]) => [...v].reverse()
+    const legatura: Legatura = {
+      cu: 'LTRIS',
+      fel: 'oglinda',
+      schimbare: { ro: 'de la ultima linie la prima', en: 'from the last row to the first' },
+      intrari: ({ U, b }) => ({ L: invers((U as number[][]).map(invers)), b: invers(b as number[]) }),
+    }
+    const cuRelatia = relatii.leaga(BIBLIOTECA.map((a) => (a.id === 'UTRIS' ? { ...a, fisa: { ...a.fisa, legaturi: [legatura] } as Fisa } : a)))
+    const spion = vi.spyOn(relatii, 'relatii').mockImplementation(cuRelatia)
+    try {
+      const gazda = await monteaza()
+      await alege(gazda, 'UTRIS')
+      const alte = panou(gazda, 'comparatie').querySelector<HTMLSelectElement>('select')!
+      expect(alte.value).toBe('LTRIS')
+      await apasa(gazda, 'Treci la LTRIS, cu aceleași intrări')
+      expect(algoritmAles(gazda)).toBe('LTRIS')
+      const valori = [...gazda.querySelectorAll<HTMLTextAreaElement>('.intrare textarea')].map((x) => x.value)
+      expect(valori).toEqual(['4 0 0\n2 3 0\n-1 1 2', '8 11 3'])
+      // U = [2 1 -1; 0 3 2; 0 0 4], b = (3, 11, 8): x_3 = 2, x_2 = 7/3, x_1 = 4/3
+      await comanda(gazda, 'laSfarsit')
+      const x = [...gazda.querySelectorAll('.grila')].find((g) => g.querySelector('figcaption')?.textContent?.startsWith('x'))!
+      expect([...x.querySelectorAll('.celula')].map((c) => c.textContent)).toEqual(['2', '2.333', '1.333'])
+    } finally {
+      spion.mockRestore()
+    }
   })
 
   it('precizia din adresă: doar valorile din meniu, iar dubla precizie aleasă la S_G rămâne în adresă', async () => {

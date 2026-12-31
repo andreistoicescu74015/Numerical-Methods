@@ -179,7 +179,7 @@ export function Dreapta({ problema, parcurs, vedere, d }: Props) {
       )}
       {dinBiblioteca && rulare && (
         <Panou clasa="comparatie" titlu={t('comparatie')} {...stare('comparatie')}>
-          <Comparatie alg={dinBiblioteca} rez={rulare.rez} intrari={rulare.intrari} cifre={rulare.din.cifre} definitii={rulare.din.definitii} onTreci={(nou) => problema.alege(nou, true)} />
+          <Comparatie alg={dinBiblioteca} rez={rulare.rez} intrari={rulare.intrari} cifre={rulare.din.cifre} definitii={rulare.din.definitii} onTreci={(nou) => problema.alege(nou, true)} onTreciCu={problema.deschideApel} />
         </Panou>
       )}
       <Panou clasa="python" titlu={t('codPython')} rezumat={`${numeFisier}.py`} {...stare('python')}>
