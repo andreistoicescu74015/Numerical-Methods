@@ -410,6 +410,28 @@ x_3 ← 5`)
     expect(rez.pasi.map((_, k) => la(k, 'y')[0])).toEqual(['', '', '', '', '', '1:1', '', '', '', '', '2:1', '', ''])
   })
 
+  it('factorul de creștere: fără pivotare un pivot mic îl face oricât de mare, cu pivotare parțială ajunge cel mult la 2ⁿ⁻¹, iar multiplicatorii nu intră în el', () => {
+    const curba = (id: string, A: M, nume = 'A') => {
+      const program = parseaza(algoritm(id)!.sursa.replace(/(?<!\p{L})[Aa](?!\p{L})/gu, (c) => (nume === 'A' ? c : c === 'A' ? nume : nume.toLowerCase())))
+      const rez = urma(program, { [nume]: A })
+      expect(rez.final).toBe('gata')
+      const x = f.factorCrestere(nume, undefined, id === 'GPP' ? 'partiala' : undefined)
+      return rez.pasi.map((_, k) => x.valoare(moment({}, program, rez, { [nume]: A }, k)) as number)
+    }
+    // multiplicatorul este 10⁴, iar elementul nou 1 − 10⁴
+    const mic = [[1e-4, 1], [1, 1]]
+    expect([curba('G', mic)[0], curba('G', mic).at(-1)]).toEqual([1, 9999])
+    expect(Math.max(...curba('GPP', mic))).toBe(1)
+    // matricea pe care ultima coloana se dubleaza la fiecare pas
+    const margine = [[1, 0, 0, 1], [-1, 1, 0, 1], [-1, -1, 1, 1], [-1, -1, -1, 1]]
+    expect(Math.max(...curba('GPP', margine))).toBe(8)
+    expect(curba('GPP', margine, 'H')).toEqual(curba('GPP', margine))
+    // fata de cel mai mare element al lui A, nu fata de 1; fara niciun element nenul nu are sens
+    expect(Math.max(...curba('GPP', margine.map((l) => l.map((x) => 5 * x))))).toBe(8)
+    expect(f.factorCrestere('A').valoare(moment({}, parseaza('x ← a_11'), urma(parseaza('x ← a_11'), { A: [[0]] }), { A: [[0]] }, 0))).toBeNull()
+    expect([f.factorCrestere('H').nume, f.factorCrestere('A').text.ro.endsWith('fără pivotare γ poate fi oricât de mare.'), f.factorCrestere('A', undefined, 'partiala').text.en.endsWith('with partial pivoting γ is at most 2ⁿ⁻¹.')]).toEqual(['\\max_{i,j} |h^{(k)}_{ij}| \\,/\\, \\max_{i,j} |h_{ij}|', true, true])
+  })
+
   // Matricea unei etape (M_k, P_k, U_k) este cea cu care se inmulteste, nu doar una cu numere: la fiecare trecere
   // printr-o bucla de pe primul nivel, un tablou schimbat de etapele cu matrice iese din cel dinainte inmultit cu
   // matricele lor, in ordinea in care se trece prin etape. Fisa nu spune de care parte se inmulteste, deci se incearca

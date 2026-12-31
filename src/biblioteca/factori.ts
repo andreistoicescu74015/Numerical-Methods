@@ -5,7 +5,7 @@ import { identitate, inferior, produs, reflector, rezolva } from '../motor/numer
 import { linii, matriceDin, vectorDin, type Matrice, type Tablou, type Vector } from '../motor/valori'
 import { matriceIteratie } from '../natura'
 import type { Sursa } from '../surse'
-import type { Grila, Intrare, Invariant, Moment, Text, Vedere, Zerouri } from './fisa'
+import type { Grila, Intrare, Invariant, Marime, Moment, Text, Vedere, Zerouri } from './fisa'
 
 export const matrice = (s: Record<string, Tablou | number>, nume: string): Matrice => {
   const t = s[nume]
@@ -265,6 +265,30 @@ export const matriceMk = (A: string, zero?: Zerouri['zero']): Vedere => ({
     return grila(S.n, S.n, (i, j) => (i === j ? 1 : j === k && mult.has(`${i}:${k}`) ? -la(S, i, k) : 0)).tablou
   }),
 })
+
+// Factorul de crestere al unei eliminari scrise peste A: cel mai mare element al matricei curente, in modul, fata de
+// cel din A. Multiplicatorii pastrati sub diagonala nu sunt ai ei. `pivotare`: spune in text marginea lui γ.
+export function factorCrestere(A: string, sursa?: Sursa, pivotare?: 'partiala'): Marime {
+  const a = A.toLowerCase()
+  const maxModul = (d: number[]): number => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
+  const margine: Text = pivotare
+    ? { ro: 'cu pivotare parțială γ este cel mult 2ⁿ⁻¹', en: 'with partial pivoting γ is at most 2ⁿ⁻¹' }
+    : { ro: 'fără pivotare γ poate fi oricât de mare', en: 'without pivoting γ can be arbitrarily large' }
+  return {
+    nume: `\\max_{i,j} |${a}^{(k)}_{ij}| \\,/\\, \\max_{i,j} |${a}_{ij}|`,
+    text: {
+      ro: `de câte ori a ajuns cel mai mare element în modul mai mare decât la început; maximul curbei este factorul de creștere γ. Marginea erorilor de rotunjire ale eliminării este proporțională cu γ, iar ${margine.ro}.`,
+      en: `how many times larger the largest entry in absolute value has become than at the start; the maximum of the curve is the growth factor γ. The bound on the rounding errors of the elimination is proportional to γ, and ${margine.en}.`,
+    },
+    sursa,
+    valoare: cuTablouri([A], (m) => {
+      const S = matrice(m.stare, A)
+      const mult = m.pastrate(A)
+      const start = maxModul(matrice(m.intrari, A).d)
+      return start === 0 ? null : maxModul(S.d.filter((_, k) => !mult.has(`${Math.floor(k / S.n) + 1}:${(k % S.n) + 1}`))) / start
+    }),
+  }
+}
 
 // ---------------------------------------------------------------- Crout
 
