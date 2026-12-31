@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
 import { CATALOG } from '../src/biblioteca'
 import { text, type CheieText } from '../src/i18n'
+import { NOTIUNI } from '../src/notiuni'
 
 // jsdom nu masoara text; CodeMirror cere aceste doua metode pe Range la fiecare cadru.
 const dreptunghi = { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, toJSON: () => ({}) } as DOMRect
@@ -548,6 +549,28 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector<HTMLDetailsElement>('details.notiuni')?.open).toBe(true)
     expect(gazda.querySelector('#notiune-pivot')?.classList.contains('aleasa')).toBe(true)
     expect(gazda.querySelector('#notiune-pivot h4')?.textContent).toBe('Pivotul și pivotarea parțială')
+  })
+
+  it('panoul de noțiuni închis nu ține nicio noțiune în pagină; titlul lui, o etichetă sau ?notiune le aduc', async () => {
+    const articole = (gazda: HTMLElement) => gazda.querySelectorAll('details.notiuni article').length
+    const gazda = await monteaza()
+    expect(articole(gazda)).toBe(0)
+    const comuta = async (deschis: boolean) => {
+      const panou = gazda.querySelector<HTMLDetailsElement>('details.notiuni')!
+      await act(async () => {
+        panou.open = deschis
+        panou.dispatchEvent(new Event('toggle'))
+      })
+    }
+    await comuta(true)
+    expect(articole(gazda)).toBe(NOTIUNI.length)
+    await comuta(false)
+    expect(articole(gazda)).toBe(0)
+    await apasa(gazda, 'Pivotul și pivotarea parțială')
+    expect(gazda.querySelector('details.notiuni #notiune-pivot')).not.toBeNull()
+
+    window.history.replaceState(null, '', '/?notiune=pivot')
+    expect((await monteaza()).querySelector('details.notiuni #notiune-pivot')).not.toBeNull()
   })
 
   it('o matrice mare oprește animațiile, dar pașii rămân', async () => {

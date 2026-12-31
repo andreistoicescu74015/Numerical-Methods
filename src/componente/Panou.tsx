@@ -12,7 +12,8 @@ interface Props {
 }
 
 // Un rand pliabil din sertar: titlul, rezumatul si continutul. Continutul ramane in pagina si
-// cand panoul e inchis, ca graficele sa fie gata la deschidere.
+// cand panoul e inchis, ca graficele sa fie gata la deschidere. Face exceptie panoul "Notiuni":
+// App ii da continutul doar cat e deschis, pentru ca formulele lui s-ar randa la fiecare pas.
 export function Panou({ clasa, titlu, rezumat, deschis, onToggle, children }: Props) {
   return (
     <details id={`panou-${clasa}`} className={`panou ${clasa}`} open={deschis} onToggle={(e) => onToggle((e.currentTarget as HTMLDetailsElement).open)}>

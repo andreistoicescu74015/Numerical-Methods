@@ -1252,7 +1252,7 @@ function Continut() {
           />
         </Panou>
         <Panou clasa="notiuni" titlu={t('notiuni')} deschis={deschise.notiuni} onToggle={deschide('notiuni')}>
-          <Notiuni tinta={notiuneAleasa?.id ?? null} cerere={notiuneAleasa?.cerere ?? 0} />
+          {deschise.notiuni && <Notiuni tinta={notiuneAleasa?.id ?? null} cerere={notiuneAleasa?.cerere ?? 0} />}
         </Panou>
       </aside>
     </div>
