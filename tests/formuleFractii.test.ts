@@ -123,6 +123,14 @@ describe('formulele cu fracții', () => {
     expect(ecuatia(A, b, vectorDin([0.25, -1 / 6]), 'x', 1, undefined, latexFractie).verificare).toBe('\\tfrac{1}{3} \\cdot \\tfrac{1}{4} - \\tfrac{1}{2} \\cdot (-\\tfrac{1}{6}) = \\tfrac{1}{6}')
     expect(ecuatia(A, b, vectorDin([1, 0]), 'x', 1, undefined, latexFractie).verificare).toBe('\\tfrac{1}{3} \\cdot 1 - \\tfrac{1}{2} \\cdot 0 = \\tfrac{1}{3} \\ne \\tfrac{1}{6}')
   })
+
+  it('ecuația care nu este satisfăcută spune ≠ când cele două părți sunt scrise diferit, și ≈ când sunt scrise la fel', () => {
+    const [A, x] = [matriceDin([[1 / 3]]), vectorDin([1])]
+    // cu patru cifre amândouă ar fi 0.3333, dar aici se citesc 1/3 și 0.3333
+    expect(ecuatia(A, vectorDin([0.33333]), x, 'x', 1).verificare).toBe('0.3333 \\cdot 1 \\approx 0.3333')
+    expect(ecuatia(A, vectorDin([0.33333]), x, 'x', 1, undefined, latexFractie).verificare).toBe('\\tfrac{1}{3} \\cdot 1 = \\tfrac{1}{3} \\ne 0.3333')
+    expect(ecuatia(matriceDin([[0.123456]]), vectorDin([0.123457]), x, 'x', 1, undefined, latexFractie).verificare).toBe('0.1235 \\cdot 1 \\approx 0.1235')
+  })
 })
 
 describe('pe exemplele fiecărui algoritm', () => {
