@@ -89,6 +89,9 @@ export const prag = (A: number[][]): number => 1e-9 * Math.max(...A.flat().map(M
 // Elementele sunt numere întregi păstrate exact, deci matricea scrisă și cea păstrată sunt aceeași și răspunsul
 // exact este categoric. La 0.1 sau 1/3 nu sunt: [0.1 0.7; 0.3 2.1] este singulară doar așa cum e scrisă.
 export const intregi = (A: number[][]): boolean => A.every((l) => l.every(Number.isSafeInteger))
+// Câteva rotunjiri, față de mărimea unui număr: cu atât se poate deosebi de cel scris o zecimală păstrată în dublă
+// precizie sau ieșită dintr-un calcul scurt.
+export const ROTUNJIRI = 2 ** -50
 export const matrice = (m: number, n: number, f: (i: number, j: number) => number): number[][] => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)))
 export const ori = (A: number[][], B: number[][]): number[][] => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
 

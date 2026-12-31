@@ -6,7 +6,7 @@
 import type { Text } from './biblioteca/tipuri'
 import type { CheieText } from './i18n'
 import type { Sursa } from './surse'
-import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, judecaRang, latimiBanda, liderSingular, matrice, oarecare, ori, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
+import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, intregi, judecaRang, latimiBanda, liderSingular, matrice, oarecare, ori, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
 
 export { esteMatrice, esteVector, rang }
 export type { Abatere, DefNatura, Tip, Valoare }
@@ -239,7 +239,8 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
     // una pozitiv definită este și semidefinită
     if (a && !a.laLimita && are('semidefinita', A)) rez.push(p('propSemidefinita'))
   }
-  if (n > 1 && are('cuValoareDominanta', A)) rez.push(p('propValoareDominanta'))
+  // la zecimale, peste ordinul 12, judecata ar opri pagina o jumătate de secundă sau mai mult, deci rândul tace
+  if (n > 1 && (n <= 12 || intregi(A)) && are('cuValoareDominanta', A)) rez.push(p('propValoareDominanta'))
   if (iteratie && A.every((l, i) => l[i] !== 0)) {
     const rho = Number(razaSpectrala(matriceIteratie(A, iteratie)).toPrecision(3))
     rez.push(p(iteratie === 'jacobi' ? 'propRhoJacobi' : 'propRhoGS', rho))

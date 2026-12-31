@@ -10,7 +10,7 @@ import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, incalca, natura as na
 import { latimiBanda } from '../src/naturi/_comun'
 import { notiune } from '../src/notiuni'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
-import { cuVectoriProprii, det, generator, peVector } from './ajutor'
+import { cuVectoriProprii, det, generator, ori, peVector } from './ajutor'
 import { TIPARE, greseliText } from './tipare'
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
@@ -570,6 +570,84 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
         expect(scris.length, `${natura}: ${scris}`).toBeGreaterThan(10)
         expect(scris, natura).not.toMatch(/[{}]/)
       }
+  })
+})
+
+describe('valoarea proprie dominantă', () => {
+  const vd = (A: number[][]) => {
+    const a = incalca('cuValoareDominanta', A)
+    return a ? (a.laLimita ? 'la limită' : a.cheie) : 'da'
+  }
+
+  it('o matrice triunghiulară unitate are valoarea dominantă 1 la orice ordin, iar un bloc Jordan o are pe a lui', () => {
+    const rnd = generator(3)
+    for (let n = 1; n <= 8; n++) {
+      for (let k = 0; k < 30; k++) for (const A of [genereaza({ tip: 'matrice', natura: 'triunghiularaUnitate', forma: [n, n] }, rnd), oricare('triunghiularaUnitate', [n, n], rnd)] as number[][][]) expect(vd(A), JSON.stringify(A)).toBe('da')
+      for (const x of [1, 2, 3, 5, -0.3]) expect(vd(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? x : j === i + 1 ? 1 : 0)))), `${x}, ordinul ${n}`).toBe('da')
+    }
+    expect(vd([[1, 1e11], [0, 1]])).toBe('da')
+  })
+
+  it('o pereche complexă conjugată nu trece drept valoare dominantă, oricât de mic îi este unghiul', () => {
+    for (let a = 1; a <= 120; a++) expect(vd([[a, -1], [1, a]]), `${a} ± i`).toBe('naturaValoareDominanta')
+    for (const [a, b] of [[3, 0.05], [1, 1e-3], [1, 1e-5], [1, 1e-7], [100, 0.0001]]) expect(vd([[a, -b], [b, a]]), `${a} ± ${b}i`).toBe('naturaValoareDominanta')
+    // valorile proprii 100 ± i și 3, cu metoda puterii care nu converge
+    expect(vd([[100, -1, 0], [1, 100, 0], [0, 0, 3]])).toBe('naturaValoareDominanta')
+    // 12345678 ± i
+    expect(vd([[12345678, 1], [-1, 12345678]])).toBe('naturaValoareDominanta')
+  })
+
+  it('modulele foarte apropiate și cele foarte mari sau foarte mici se deosebesc', () => {
+    for (const A of [[[5001, 0], [0, -5000]], [[10000, 0], [0, -9999]], [[2e160, 0], [0, 1e160]], [[2e160, 1e160], [1e159, 1e160]], [[1e-170, 1e-171], [0, 2e-170]]]) expect(vd(A), JSON.stringify(A)).toBe('da')
+    expect(vd([[0, -1e-170], [1e-170, 0]])).toBe('naturaValoareDominanta')
+    // x² - 2x - 10¹⁴: suma valorilor proprii este 2, iar produsul -10¹⁴, deci ele sunt 1 ± √(10¹⁴ + 1)
+    expect(vd([[0, 100000000000000], [1, 2]])).toBe('da')
+    expect(vd([[0, 100000000000000], [1, 0]])).toBe('naturaValoareDominanta')
+  })
+
+  it('pe matrice întregi cu valorile proprii știute, răspunsul este cel din definiție, la orice ordin până la 8', () => {
+    const rnd = generator(47)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    for (let k = 0; k < 600; k++) {
+      const n = 2 + (k % 7)
+      // A = T D T⁻¹ cu D bloc diagonală: numere, blocuri Jordan de ordin 2 și, pe primele două linii, uneori a ± bi
+      const D = Array.from({ length: n }, () => Array(n).fill(0) as number[])
+      for (let i = 0; i < n; i++) D[i][i] = intre(-4, 4)
+      for (let i = 0; i < n - 1; i++) if (D[i][i] === D[i + 1][i + 1]) D[i][i + 1] = intre(0, 1)
+      let module = D.map((l, i) => l[i]).map((x) => [x, Math.abs(x)])
+      if (rnd() < 0.4) {
+        const [a, b] = [intre(-3, 3), intre(1, 3)]
+        D[0] = [a, -b, ...Array(n - 2).fill(0)]
+        D[1] = [b, a, ...Array(n - 2).fill(0)]
+        module = [[NaN, Math.hypot(a, b)], [NaN, Math.hypot(a, b)], ...module.slice(2)]
+      }
+      const { T, invers } = cuVectoriProprii(Array(n).fill(0), rnd)
+      const A = ori(ori(T, D), invers)
+      const ro = Math.max(...module.map(([, m]) => m))
+      const varf = new Set(module.filter(([, m]) => m === ro).map(([x], i) => (Number.isNaN(x) ? `complexă ${i}` : x)))
+      expect(vd(A), JSON.stringify(A)).toBe(ro === 0 ? 'naturaToateNule' : varf.size === 1 ? 'da' : 'naturaValoareDominanta')
+      // cu elementele împărțite la 10 și păstrate rotunjit, răspunsul rămâne acesta sau este la limită
+      if (k % 10 === 0) expect([vd(A), 'la limită'], JSON.stringify(A)).toContain(vd(A.map((l) => l.map((x) => x / 10))))
+    }
+  })
+
+  it('la limită: două valori proprii pe care rotunjirile le pot uni, despărți sau face egale în modul', () => {
+    // [1.1 0.1; -0.1 0.9] are valoarea dublă 1, dar elementele păstrate dau două valori apropiate
+    const limita = [[[1.1, 0.1], [-0.1, 0.9]], [[1, -1e-9], [1e-9, 1]].map((l, i) => l.map((x, j) => (i === j ? x + 0.1 : x)))]
+    // A = T diag(d) T⁻¹ / 10: 0.6 de două ori, apoi 0.6 și -0.6
+    const rnd = generator(6)
+    for (const d of [[6, 6, 1, 2], [6, -6, 1, 2]]) limita.push(cuVectoriProprii(d, rnd).A.map((l) => l.map((x) => x / 10)))
+    for (const A of limita) {
+      expect(incalca('cuValoareDominanta', A), JSON.stringify(A)).toEqual({ cheie: 'naturaAproapeValoareDominanta', args: [], laLimita: true })
+      expect(are('cuValoareDominanta', A)).toBe(false)
+    }
+    // egalitatea care vine din structura matricei rămâne sigură: urma este 0, oricum s-ar rotunji 0.6 și 0.8
+    for (const A of [[[0.6, 0.8], [0.8, -0.6]], [[0, 0, 0.1], [0.1, 0, 0], [0, 0.1, 0]]]) expect(vd(A)).toBe('naturaValoareDominanta')
+    // valorile ±2.83 au modulele diferite cu 10⁻¹⁰, de mii de ori peste rotunjiri
+    for (const A of [[[0.3, 0.1], [0.2, 0.7]], [[0.1, 0], [0, 0.1]], [[-2, 2], [2, 2.0000000001]]]) expect(vd(A), JSON.stringify(A)).toBe('da')
+    expect(vd([[-2, 2], [2, 2.000000000000001]])).toBe('la limită')
+    // 5 · 10⁻⁹ ± 2i: o pereche aproape de axa imaginară este departe de cea reală
+    expect(vd([[4.0000000001, 5], [-4, -3.99999999]])).toBe('naturaValoareDominanta')
   })
 })
 

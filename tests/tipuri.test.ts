@@ -98,6 +98,11 @@ describe('tipurile de matrice din meniu', () => {
     expect(proprietati([[0.5, 1], [1, 2]]).find((p) => p.cheie === 'propSingulara')?.args).toEqual([1])
   })
 
+  it('la zecimale, peste ordinul 12, rândul nu mai judecă valoarea proprie dominantă, ca pagina să nu se oprească', () => {
+    const A = (n: number, f: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 9 * n * (i + 1) : (i + 2 * j) % 7) * f))
+    for (const [n, f, spune] of [[12, 0.1, true], [20, 1, true], [20, 0.1, false]] as const) expect(chei(A(n, f)).includes('propValoareDominanta'), `${n}, ${f}`).toBe(spune)
+  })
+
   it('raza spectrală a matricei de iterație, pe exemplele din curs pentru Jacobi și Gauss-Seidel', () => {
     // Jacobi, A = [2 1; 5 7]: D⁻¹N = [0 -1/2; -5/7 0], ρ = √(5/14)
     const j = proprietati([[2, 1], [5, 7]], 'jacobi').find((p) => p.cheie === 'propRhoJacobi')!

@@ -1,34 +1,21 @@
 // Matrice cu o valoare proprie dominantă: una nenulă, cu modulul strict mai mare decât al oricărei alte
 // valori proprii (cursul V). Poate fi multiplă, ca la matricea unitate: metoda puterii ajunge atunci la un
 // vector propriu al ei.
-import { abatere, matrice, oarecare, ori, pana, type Abatere, type DefNatura } from './_comun'
+import { ROTUNJIRI, abatere, intregi, laLimita, latimiBanda, matrice, oarecare, pana, type Abatere, type DefNatura } from './_comun'
+import { spectru } from './_spectru'
 import { asemenea } from './asemenea'
 
-const norma = (M: number[][]): number => Math.hypot(...M.flat())
-const urma = (M: number[][]): number => M.reduce((s, l, i) => s + l[i], 0)
-
-// Urma lui Aᵏ este Σ λᵢᵏ, iar la un k mare rămân în ea doar valorile proprii de modul maxim. Numerele
-// t_j = tr(Aᵏ⁺ʲ), j = 0 : n, sunt atunci în progresie geometrică, t_j = λʲt₀ cu t₀ ≠ 0, exact când toate
-// acelea sunt egale cu λ (un sistem Vandermonde). Cu k = 2¹⁴, o valoare proprie cu modulul mai mic cu cel puțin 0.05%
-// dispare din urme. Un k mai mare sau un prag mai strâns ar lăsa rotunjirile să despartă o valoare
-// dominantă multiplă căreia îi lipsesc vectori proprii.
-function verifica(A: number[][]): Abatere | null {
-  const n = A.length
-  let M = A
-  for (let s = 0; s <= 14; s++) {
-    const nm = norma(M)
-    // o putere a unei matrice nilpotente este 0, până la rotunjirile produsului
-    if (nm <= (s ? 1e-14 : 0)) return abatere('naturaToateNule')
-    M = M.map((l) => l.map((x) => x / nm))
-    if (s < 14) M = ori(M, M)
-  }
-  const t = [urma(M)]
-  for (let j = 1; j <= n; j++) {
-    M = ori(M, A)
-    t.push(urma(M))
-  }
-  const lambda = t[1] / t[0]
-  return t.every((x, j) => Math.abs(x - lambda ** j * t[0]) <= 1e-3 * Math.abs(lambda ** j * t[0])) ? null : abatere('naturaValoareDominanta')
+export function verifica(A: number[][]): Abatere | null {
+  let cate = 'una'
+  if (latimiBanda(A).includes(0)) {
+    // valorile proprii ale unei matrice triunghiulare sunt pe diagonală: contează cea mai mare și cea mai mică
+    const [sus, jos] = [1, -1].map((s) => Math.max(0, ...A.map((l, i) => s * l[i])))
+    if (sus === jos) cate = sus ? 'maiMulte' : 'nule'
+    else if (!intregi(A) && Math.abs(sus - jos) <= ROTUNJIRI * Math.max(sus, jos)) cate = 'nesigur'
+  } else cate = spectru(A)
+  if (cate === 'una') return null
+  if (cate === 'nesigur') return laLimita('naturaAproapeValoareDominanta')
+  return abatere(cate === 'nule' ? 'naturaToateNule' : 'naturaValoareDominanta')
 }
 
 const natura: DefNatura = {
@@ -40,8 +27,12 @@ const natura: DefNatura = {
   notiune: 'valoare_dominanta',
   abateri: {
     naturaValoareDominanta: {
-      ro: '{0} nu are o valoare proprie dominantă: cel puțin două valori proprii diferite au, exact sau aproape, cel mai mare modul.',
-      en: '{0} has no dominant eigenvalue: at least two different eigenvalues have, exactly or nearly, the largest absolute value.',
+      ro: '{0} nu are o valoare proprie dominantă: cel puțin două valori proprii diferite au cel mai mare modul.',
+      en: '{0} has no dominant eigenvalue: at least two different eigenvalues have the largest absolute value.',
+    },
+    naturaAproapeValoareDominanta: {
+      ro: '{0} nu are o valoare proprie dominantă sau este foarte aproape de o matrice care nu are: primele două valori proprii în ordinea modulelor, sau doar modulele lor, sunt atât de apropiate încât diferența ar putea fi dată numai de rotunjiri. În dublă precizie nu se poate spune care dintre cele două este cazul.',
+      en: '{0} has no dominant eigenvalue or is very close to a matrix that has none: the first two eigenvalues by absolute value, or only their absolute values, are so close that rounding errors alone could account for the difference. In double precision one cannot tell which is the case.',
     },
     naturaToateNule: { ro: '{0} nu are o valoare proprie dominantă: toate valorile ei proprii sunt 0.', en: '{0} has no dominant eigenvalue: all its eigenvalues are 0.' },
   },

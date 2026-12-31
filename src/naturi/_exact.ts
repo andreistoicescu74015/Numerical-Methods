@@ -3,7 +3,7 @@
 // ele, cu BigInt, este exactă. Înmulțirea cu un număr pozitiv nu schimbă rangul, semnul unui minor sau al lui xᵀAx.
 
 // A · 2ᵖ, cu cel mai mic p ≥ 0 care dă elemente întregi
-function caIntregi(A: number[][]): bigint[][] {
+export function caIntregi(A: number[][]): bigint[][] {
   const desfacute = A.map((l) =>
     l.map((x) => {
       let [m, e] = [x, 0]
@@ -51,7 +51,10 @@ export function minorLider(A: number[][], pana: number, siNegativ = false): numb
   return 0
 }
 
-const cmmdc = (a: bigint, b: bigint): bigint => (b === 0n ? (a < 0n ? -a : a) : cmmdc(b, a % b))
+export function cmmdc(a: bigint, b: bigint): bigint {
+  while (b !== 0n) [a, b] = [b, a % b]
+  return a < 0n ? -a : a
+}
 
 // Un x cu xᵀAx < 0, din numere întregi fără factor comun, sau null dacă nu există: atunci A simetrică este pozitiv
 // semidefinită. Se elimină simetric, cu pivoți pozitivi de pe diagonală, pe [A | I]: linia j ajunge [xᵀA | xᵀ], cu
