@@ -25,16 +25,6 @@ export const FARA_CITAT: string[] = [
   // src/notiuni/spatii.ts
   'noțiunea independenta_liniara | Cursul II, "Spatiul vectorial Rⁿ" | Vectorii u_1, ..., u_p sunt liniar independenți dacă nu exis',
   'noțiunea imagine_nucleu | Cursul II, "Matrice in R^(m×n)" | Ker A = {x ∈ Rˣ : Ax = 0}.',
-  // src/notiuni/sisteme.ts
-  'noțiunea pivot | Cursul III, "Rezolvarea sistemelor liniare - exemplu 2" | Soluția exactă are x_2 = 0.999990...',
-  'noțiunea conditionare | Cursul III, "Conditionarea sistemelor liniare" | ‖Δx‖/‖x‖ ≤ κ(A)(‖ΔA‖/‖A‖ + ‖Δb‖/‖b‖), fără nicio condiție as',
-  'noțiunea conditionare | Cursul III, "Conditionarea sistemelor liniare" | În norma euclidiană, κ(A) = 1 dacă și numai dacă A este orto',
-  'noțiunea conditionare | Cartea cursului, secțiunea 2.7 | κ_2(A) = 1 dacă și numai dacă A este ortogonală.',
-  'noțiunea conditionare | Cartea cursului, secțiunea 2.7 | În marginea erorii după reziduu, ‖A⁻¹r‖/‖A⁻¹b‖ ≤ ‖A⁻¹‖ ‖r‖/‖',
-  'noțiunea determinant | Cartea cursului, Exemplul 2.1 | Pentru T superior triunghiulară, cu 1 pe diagonală și −1 dea',
-  'noțiunea lema_banach | Cursul II, "Tema - Banach inversion lemma" | Dacă ‖A⁻¹E‖ < 1, atunci ‖(A + E)⁻¹‖ este cel mult ‖A⁻¹‖ / (1',
-  'noțiunea sherman_morrison | Cursul IV, "Cmmp recursiv - filtru Kalman" | Formula Sherman-Morisson.',
-  'noțiunea sherman_morrison | Cursul IV, "Cmmp recursiv - filtru Kalman cont." | Din AᵀAz = u rezultă z = (AᵀA)⁻¹Aᵀu.',
   // src/notiuni/factorizari.ts
   'noțiunea factorizare | Cursul III, "Factorizari LU rezultate din eliminarea gaussiana" | L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
   'noțiunea bordare | Cursul III, "Cholesky pentru matrici cu structura - I" | Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 ș',
