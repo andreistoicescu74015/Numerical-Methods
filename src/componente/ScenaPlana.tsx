@@ -102,6 +102,15 @@ function capete({ a, b }: { a: Punct; b: number }, cerc: { centru: Punct; raza: 
   return [puncte[0], celalalt]
 }
 
+// Doua ecuatii cu aceeasi dreapta: coeficientii si termenii liberi sunt proportionali. O ecuatie cu amandoi
+// coeficientii 0 nu este o dreapta.
+function aceeasiDreapta(d: Dreapta, e: Dreapta): boolean {
+  if (!Math.hypot(...d.a) || !Math.hypot(...e.a)) return false
+  const prop = (x: number, y: number, z: number, w: number) => Math.abs(x * w - y * z) <= 1e-9 * (Math.abs(x * w) + Math.abs(y * z))
+  return prop(d.a[0], d.a[1], e.a[0], e.a[1]) && prop(d.a[0], d.b, e.a[0], e.b) && prop(d.a[1], d.b, e.a[1], e.b)
+}
+type Dreapta = Extract<Forma, { fel: 'dreapta' }>
+
 // Unde este un rol pe desen, cand il are un singur punct sau varf de vector: coordonatele care se scriu langa
 // textul lui. Urma pasilor dinainte si constructiile nu au.
 function locul(forme: Forma[], rol: RolForma): Punct | null {
@@ -146,6 +155,15 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
     return p ? `${text[limba]} (${fmt(p[0])}, ${fmt(p[1])})` : text[limba]
   }
 
+  // Numele dreptelor suprapuse stau in aceeasi eticheta, "ec. 1, 2", la prima dintre ele; scrise fiecare la dreapta
+  // ei, ar cadea una peste alta. Un nume care nu este numarul unei ecuatii ramane singur.
+  const numite = forme.flatMap((f) => (f.fel === 'dreapta' && f.nume ? [f] : []))
+  const eticheta = (f: Dreapta): string | null => {
+    if (!/^\d+$/.test(f.nume!)) return f.nume!
+    const cuEa = numite.filter((d) => /^\d+$/.test(d.nume!) && aceeasiDreapta(d, f))
+    return cuEa[0] === f ? t('ecuatia', cuEa.map((d) => d.nume).join(', ')) : null
+  }
+
   const deseneaza = (f: Forma, i: number) => {
     if (f.fel === 'cerc') return <circle key={i} className={clasa(f)} cx={X(f.centru[0])} cy={Y(f.centru[1])} r={f.raza * scara} />
     if (f.fel === 'linie')
@@ -186,7 +204,8 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
     const [a, b] = sol && distanta(s[1], sol) < distanta(s[0], sol) ? [s[1], s[0]] : s
     const [ax, ay, bx, by] = [X(a[0]), Y(a[1]), X(b[0]), Y(b[1])]
     const linie = <line key={i} className={clasa(f)} x1={ax} y1={ay} x2={bx} y2={by} />
-    if (!f.nume) return linie
+    const nume = f.nume ? eticheta(f) : null
+    if (!nume) return linie
     const lung = Math.hypot(bx - ax, by - ay) || 1
     const ex = bx - ((bx - ax) / lung) * 22
     const ey = by - ((by - ay) / lung) * 22
@@ -194,7 +213,7 @@ export function ScenaPlana({ scena, forme, cuTitlu }: Props) {
       <g key={i}>
         {linie}
         <text className="gradatie" x={Math.min(Math.max(ex, 18), L - 34)} y={Math.min(Math.max(ey - 6, 26), H - 8)}>
-          {/^\d+$/.test(f.nume) ? t('ecuatia', f.nume) : f.nume}
+          {nume}
         </text>
       </g>
     )

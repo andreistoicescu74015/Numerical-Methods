@@ -2,7 +2,7 @@
 import type { Text } from '../biblioteca/tipuri'
 
 export const TEXTE_SCENE = {
-  // eticheta unei drepte; {0}: numărul ecuației
+  // eticheta unei drepte; {0}: numărul ecuației, sau numerele celor care au aceeași dreaptă
   ecuatia: { ro: 'ec. {0}', en: 'eq. {0}' },
   // ({0}, {1}): coordonatele aproximării
   afara: {
