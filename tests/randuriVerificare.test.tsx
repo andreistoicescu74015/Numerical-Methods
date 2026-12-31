@@ -88,7 +88,12 @@ describe('eroarea față de soluția exactă', () => {
     expect(g[1].valoare).toBeLessThanOrEqual(kappa(A) * g[0].valoare)
     expect(h[1].valoare).toBeLessThanOrEqual(kappa(B) * h[0].valoare)
     expect(hpp[1].valoare).toBeLessThanOrEqual(kappa(B) * 1e-16)
-    // propozițiile nu scot vina algoritmului
+    // Propozițiile nu scot vina algoritmului. Cu t cifre pragul este doar de zece ori peste ordinul rotunjirilor, deci
+    // "mult peste" nu s-ar putea întâmpla acolo.
+    expect(g[0].prag! / 10 ** (1 - 3)).toBeCloseTo(10, 12)
+    expect(g[0].valoare).toBeGreaterThan(10 ** (1 - 3))
+    expect(EXPLICATII_FEL.eroare[1].ro).toContain('sub prag, dar peste acest ordin, eroarea poate veni')
+    expect(EXPLICATII_FEL.eroare[1].en).toContain('under the threshold but above that order, the error can')
     expect(EXPLICATII_FEL.eroare[1].ro).toMatch(/eroarea poate veni și din algoritm, de exemplu din eliminarea fără pivotare/)
     expect(EXPLICATII_FEL.eroare[1].en).toMatch(/the error can also come from the algorithm, for example from elimination without pivoting/)
   })
