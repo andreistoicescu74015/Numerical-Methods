@@ -79,7 +79,7 @@ export function ColoanaCod({ problema, vedere, d }: Props) {
               <ul>
                 {alg.contraexemple.map((c) => (
                   <li key={c.titlu.ro}>
-                    <button type="button" className="mic" onClick={() => problema.incarca(c.valori)}>
+                    <button type="button" className="mic" onClick={() => problema.incarca(c.valori, c.cifre)}>
                       {c.titlu[limba]}
                     </button>
                     <p>{c.explicatie[limba]}</p>

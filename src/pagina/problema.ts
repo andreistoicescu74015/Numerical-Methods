@@ -154,10 +154,10 @@ export function useProblema({
       const potrivite = pastreaza && algoritm(nou)?.intrari.every((i) => definitii.some((d) => d.nume.trim() === i.nume && d.tip === i.tip))
       pune(potrivite ? { ...p, definitii, cifre: problema.cifre } : p)
     },
-    // Valorile date (un contraexemplu, un exemplu din carte), în dublă precizie; o intrare care lipsește
-    // rămâne cea din exemplul algoritmului.
-    incarca: (valori: Intrari) => {
-      if (alg) pune({ ...problema, definitii: alg.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(valori[i.nume] ?? i.exemplu) })), cifre: 0 })
+    // Valorile date (un contraexemplu, un exemplu din carte), cu cifrele cerute de el sau în dublă precizie; o
+    // intrare care lipsește rămâne cea din exemplul algoritmului.
+    incarca: (valori: Intrari, cifre = 0) => {
+      if (alg) pune({ ...problema, definitii: alg.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(valori[i.nume] ?? i.exemplu) })), cifre })
     },
     refaExemplul: () => {
       if (alg) pune({ ...problema, definitii: definitiiDin(alg), cifre: alg.cifre ?? 0 })

@@ -301,8 +301,8 @@ export const TEXTE = {
   comparatieCurbeLiniar: { ro: 'Scară liniară.', en: 'Linear scale.' },
   comparatieCurbeDescriere: { ro: 'curbele de convergență: {0} cu {1|iterație|iterații}, {2} cu {3|iterație|iterații}', en: 'the convergence curves: {0} with {1|iteration|iterations}, {2} with {3|iteration|iterations}' },
   contraexempleAjutor: {
-    ro: 'Intrări care încalcă o ipoteză a algoritmului sau ating un caz limită; butonul le încarcă în dublă precizie și rulează.',
-    en: 'Inputs that break a hypothesis of the algorithm or reach an edge case; the button loads them in double precision and runs.',
+    ro: 'Intrări care încalcă o ipoteză a algoritmului sau ating un caz limită; butonul le încarcă, cu precizia pe care se vede cazul, și rulează.',
+    en: 'Inputs that break a hypothesis of the algorithm or reach an edge case; the button loads them, with the precision on which the case shows, and runs.',
   },
   // meniul de tip si dimensiunile de langa o matrice
   tipMatrice: { ro: 'tip', en: 'type' },

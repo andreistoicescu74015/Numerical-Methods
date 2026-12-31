@@ -12,6 +12,8 @@ export interface Contraexemplu {
   explicatie: Text
   // valorile tuturor intrarilor algoritmului
   valori: Record<string, number | number[] | number[][]>
+  // cifrele semnificative ale aritmeticii pe care se vede; lipsa: dubla precizie
+  cifre?: number
   final: 'gata' | 'stop' | 'eroare'
 }
 

@@ -120,7 +120,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     notiuni: [...new Set([...f.notiuni, ...f.etape.flatMap((e) => e.notiuni ?? [])])],
     intrari,
     cifre: pornire.cifre,
-    contraexemple: altele.map((e) => ({ titlu: e.titlu, explicatie: e.explicatie, valori: e.valori, final: e.final === 'altRezultat' ? 'gata' : e.final })),
+    contraexemple: altele.map((e) => ({ titlu: e.titlu, explicatie: e.explicatie, valori: e.valori, cifre: e.cifre, final: e.final === 'altRezultat' ? 'gata' : e.final })),
     varianta: baza && { baza: baza.cu, numeInBaza: baza.intrari as Record<string, string> | undefined, schimbare: baza.schimbare, castig: baza.castig },
     direct: metodaDirecta(f, naturi, altul),
     // interfata stie un singur sistem

@@ -13,6 +13,7 @@ import { inEngleza } from '../src/motor/traducere'
 import { PRAG, verifica } from '../src/motor/verificare'
 import { NATURI, natura } from '../src/natura'
 import { notiune } from '../src/notiuni'
+import { PRECIZII } from '../src/stare-pagina'
 import { cuvinteFaraEngleza, textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
@@ -61,6 +62,8 @@ describe('fișele algoritmilor', () => {
       expect(new Set(f.exemple.map((e) => e.id)).size).toBe(f.exemple.length)
       for (const e of f.exemple) {
         expect(Object.keys(e.valori).sort(), e.id).toEqual(f.intrari.map((i) => i.nume).sort())
+        // pagina ruleaza exemplul cu aceleasi cifre, alese din meniul ei
+        expect(PRECIZII, `${e.id}: ${e.cifre} cifre`).toContain(e.cifre ?? 0)
         const { rez } = ruleaza(f.sursa, e.valori, e.cifre)
         expect(rez.final === 'gata' && cade(a, e.valori, rez, e.cifre) ? 'altRezultat' : rez.final, e.id).toBe(e.final)
       }

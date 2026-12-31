@@ -23,9 +23,7 @@ describe('contraexemplele din curs', () => {
       expect(algoritm(id), id).toBe(alg)
       for (const c of alg.contraexemple ?? []) {
         expect(Object.keys(c.valori).sort(), `${id}: ${c.titlu.ro}`).toEqual(alg.intrari.map((i) => i.nume).sort())
-        // o fisa poate cere si cifrele aritmeticii pentru un exemplu al ei
-        const cifre = alg.fisa?.exemple.find((e) => e.valori === c.valori)?.cifre
-        expect(ruleaza(id, c.valori, cifre).final, `${id}: ${c.titlu.ro}`).toBe(c.final)
+        expect(ruleaza(id, c.valori, c.cifre).final, `${id}: ${c.titlu.ro}`).toBe(c.final)
       }
     }
   })
