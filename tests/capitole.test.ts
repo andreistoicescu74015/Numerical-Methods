@@ -45,6 +45,7 @@ describe('capitolele', () => {
   it('fiecare fișier din src/capitole este un capitol, în ordinea cursurilor, cu titlul din catalogul algoritmilor', () => {
     const cursuri = Object.keys(FISIERE).map((cale) => cale.slice('../src/capitole/'.length, -'.ts'.length))
     expect(CAPITOLELE.map((c) => c.curs)).toEqual(CURSURI.filter((c) => cursuri.includes(c)))
+    expect(cursuri.length).toBeGreaterThan(0)
     expect(CAPITOLELE.length).toBe(cursuri.length)
     for (const c of CAPITOLELE) {
       const catalog = CAPITOLE.find((x) => x.curs === c.curs)
