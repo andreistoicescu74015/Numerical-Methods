@@ -49,7 +49,7 @@ const SCRISE: Record<string, Legatura[]> = {
   S_GPP: [legatura('S_G', 'metoda')],
   JACOBI: [legatura('S_GPP', 'metoda')],
   GS: [legatura('JACOBI', 'metoda'), legatura('S_GPP', 'metoda')],
-  KACZMARZ: [legatura('JACOBI', 'metoda'), legatura('GS', 'metoda'), legatura('S_GPP', 'metoda')],
+  KACZMARZ: [legatura('GS', 'metoda'), legatura('JACOBI', 'metoda'), legatura('S_GPP', 'metoda')],
   MPI: [legatura('MP', 'metoda')],
 }
 const IDS = ['UTRIS', 'UTRISb', 'G', 'Gb', 'GPP', 'GPPb', 'LU', 'CHOL', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'QR', 'MP', 'MPI']
@@ -117,6 +117,22 @@ describe('relațiile unui algoritm', () => {
     expect(idurile(leaga([PROBA.find((a) => a.id === 'G')!, H, PROBA.find((a) => a.id === 'Gb')!, PROBA.find((a) => a.id === 'LU')!])('G'))).toEqual(['LU', 'G_H', 'Gb'])
   })
 
+  it('prima este cea mai apropiată rudă: aceeași problemă, rezolvată în același fel, oricine ar fi scris relația', () => {
+    // GS vorbește despre JACOBI, iar JACOBI doar despre S_GPP, metoda directă
+    expect(idurile(deProba('JACOBI'))).toEqual(['GS', 'KACZMARZ', 'S_GPP'])
+    expect(idurile(deProba('S_GPP'))).toEqual(['S_G', 'JACOBI', 'GS', 'KACZMARZ'])
+    // o relație 'continua' nu este între algoritmi pentru aceeași problemă
+    const X = cu({ ...algoritm('CHOL')!, id: 'X' }, legatura('CHOL', 'continua'), legatura('S_GPP', 'metoda'))
+    expect(idurile(leaga([CHOL, S_GPP, X])('X'))).toEqual(['S_GPP', 'CHOL'])
+  })
+
+  it('comparația fiecărui algoritm se deschide cu aceeași rudă, oricâte fișe sunt încă în forma veche', () => {
+    const PRIMA = { UTRIS: 'UTRISb', UTRISb: 'UTRIS', G: 'GPP', Gb: 'G', GPP: 'G', GPPb: 'GPP', LU: 'G', CHOL: 'G', S_G: 'S_GPP', S_GPP: 'S_G', JACOBI: 'GS', GS: 'JACOBI', KACZMARZ: 'GS', QR: 'G', MP: 'MPI', MPI: 'MP' }
+    const prima = (rude: typeof relatii) => Object.fromEntries(IDS.map((id) => [id, rude(id)[0].alg.id]))
+    expect(prima(deProba)).toEqual(PRIMA)
+    expect(prima(relatii)).toEqual(PRIMA)
+  })
+
   it('perechile scrise de mână în forma veche rămân cum sunt, pe partea care le scrie', () => {
     for (const a of BIBLIOTECA) if (!a.fisa) expect(idurile(relatii(a.id).filter((r) => !r.inversa)), a.id).toEqual(a.perechi ?? [])
   })
@@ -170,6 +186,10 @@ describe('baza unei variante', () => {
   it('este prima dintre relațiile "structura", oriunde ar fi ea între celelalte', () => {
     const X = cu({ ...algoritm('CHOL')!, id: 'CHOL_X' }, legatura('S_GPP', 'metoda'), legatura('CHOL', 'structura'), legatura('CHOL_T', 'structura'))
     expect(bazaDeProba(X, { A: TRID }, leaga([CHOL, CHOL_T, S_GPP, X]))!.alg).toBe(CHOL)
+    // și când rudele îl au întâi pe celălalt, pentru că baza este iterativă, iar varianta nu
+    const ITER = { ...CHOL, fel: 'iterativ' as const }
+    expect(idurile(leaga([ITER, CHOL_T, S_GPP, X])('CHOL_X'))).toEqual(['S_GPP', 'CHOL_T', 'CHOL'])
+    expect(bazaDeProba(X, { A: TRID }, leaga([ITER, CHOL_T, S_GPP, X]))!.alg).toBe(ITER)
   })
 
   it('lipsește la un algoritm care nu este o variantă, și când altul este varianta lui', () => {

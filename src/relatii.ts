@@ -61,11 +61,13 @@ export const dupaNume = (alg: Algoritm): Relatie => relatie(alg, {}, false)
 // perechii de cost.
 const scrise = (a: Algoritm): (Partial<Legatura> & { cu: string })[] => a.fisa?.legaturi ?? (a.perechi ?? []).map((cu) => ({ cu, castig: a.perecheCost?.cu === cu ? a.perecheCost.nota : undefined }))
 
-// Relațiile oricărui algoritm dintr-o bibliotecă: întâi cele scrise de el, în ordinea lui, apoi cele scrise
-// de ceilalți. Dintre acestea vin întâi algoritmii care primesc intrările de aici cum sunt, apoi cei care
-// le numesc altfel, la urmă cei care mai cer ceva (varianta pentru o matrice bandă, lățimile ei). Forma
-// veche își scrie perechile pe amândouă părțile, deci se întoarce doar spre o fișă, care scrie numai relațiile
-// despre care vorbește ea.
+// Relațiile oricărui algoritm dintr-o bibliotecă, de la cea mai apropiată rudă, cu care se deschide comparația.
+// Întâi vin algoritmii care rezolvă aceeași problemă în același fel, direct sau iterativ, oricare dintre fișe ar fi
+// scris relația: Jacobi se compară cu Gauss-Seidel înaintea eliminării. În fiecare parte, întâi cele scrise de
+// algoritm, în ordinea lui, apoi cele scrise de ceilalți. Dintre acestea vin întâi algoritmii care primesc
+// intrările de aici cum sunt, apoi cei care le numesc altfel, la urmă cei care mai cer ceva (varianta pentru o
+// matrice bandă, lățimile ei). Forma veche își scrie perechile pe amândouă părțile, deci se întoarce doar spre o
+// fișă, care scrie numai relațiile despre care vorbește ea.
 export function leaga(biblioteca: Algoritm[]): (id: string) => Relatie[] {
   const dupaId = new Map(biblioteca.map((a) => [a.id, a]))
   return (id) => {
@@ -78,7 +80,10 @@ export function leaga(biblioteca: Algoritm[]): (id: string) => Relatie[] {
     })
     const exemplu = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))
     const loc = (r: Relatie) => (r.intrari(exemplu) === null ? 2 : r.aceleasiNume ? 0 : 1)
-    return [...ale, ...inapoi.sort((x, y) => loc(x) - loc(y))]
+    const toate = [...ale, ...inapoi.sort((x, y) => loc(x) - loc(y))]
+    // toate felurile de relații sunt între algoritmi pentru aceeași problemă, în afară de 'continua'
+    const apropiata = (r: Relatie) => r.fel !== 'continua' && r.alg.fel === a.fel
+    return [...toate.filter(apropiata), ...toate.filter((r) => !apropiata(r))]
   }
 }
 
@@ -88,7 +93,9 @@ export const relatii = leaga(BIBLIOTECA)
 // intrările variantei (null când din ele nu se pot obține). Este prima relație 'structura' scrisă de `a`; o formă
 // veche își numește baza în `varianta`. null: `a` nu este varianta altui algoritm.
 export function baza(a: Algoritm, v: Intrari, rude: Relatie[] = relatii(a.id)): { alg: Algoritm; intrari: Intrari | null } | null {
-  const r = rude.find((x) => x.fel === 'structura' && !x.inversa)
+  // `rude` au altă ordine decât relațiile scrise în fișă
+  const scrisa = a.fisa?.legaturi.find((l) => l.fel === 'structura')
+  const r = scrisa && rude.find((x) => x.fel === 'structura' && x.alg.id === scrisa.cu)
   if (r) return { alg: r.alg, intrari: r.intrari(v) }
   const b = a.varianta && algoritm(a.varianta.baza)
   return b ? { alg: b, intrari: intrariBaza(a.varianta!, b, v) } : null
