@@ -64,7 +64,8 @@ const scrise = (a: Algoritm): (Partial<Legatura> & { cu: string })[] => a.fisa?.
 // Relațiile oricărui algoritm dintr-o bibliotecă: întâi cele scrise de el, în ordinea lui, apoi cele scrise
 // de ceilalți. Dintre acestea vin întâi algoritmii care primesc intrările de aici cum sunt, apoi cei care
 // le numesc altfel, la urmă cei care mai cer ceva (varianta pentru o matrice bandă, lățimile ei). Forma
-// veche își scrie perechile pe amândouă părțile, deci nu se întoarce.
+// veche își scrie perechile pe amândouă părțile, deci se întoarce doar spre o fișă, care scrie numai relațiile
+// despre care vorbește ea.
 export function leaga(biblioteca: Algoritm[]): (id: string) => Relatie[] {
   const dupaId = new Map(biblioteca.map((a) => [a.id, a]))
   return (id) => {
@@ -72,7 +73,7 @@ export function leaga(biblioteca: Algoritm[]): (id: string) => Relatie[] {
     if (!a) return []
     const ale = scrise(a).map((s) => relatie(dupaId.get(s.cu)!, s, false))
     const inapoi = biblioteca.flatMap((b) => {
-      const l = ale.some((r) => r.alg === b) ? undefined : b.fisa?.legaturi.find((x) => x.cu === id)
+      const l = ale.some((r) => r.alg === b) || !(a.fisa || b.fisa) ? undefined : scrise(b).find((x) => x.cu === id)
       return l ? [relatie(b, l, true)] : []
     })
     const exemplu = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))

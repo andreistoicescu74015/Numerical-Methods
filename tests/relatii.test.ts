@@ -119,6 +119,15 @@ describe('relațiile unui algoritm', () => {
     for (const a of BIBLIOTECA) if (!a.fisa) expect(idurile(relatii(a.id).filter((r) => !r.inversa)), a.id).toEqual(a.perechi ?? [])
   })
 
+  it('o pereche scrisă de o formă veche se vede și din fișa celuilalt, care nu o scrie: GPP are pe LU și pe QR', () => {
+    const VECHI = ['G', 'Gb', 'LU', 'QR'].map((id): Algoritm => ({ ...algoritm(id)!, fisa: undefined, perechi: ['GPP'], perecheCost: undefined }))
+    const lista = leaga([PROBA.find((a) => a.id === 'GPP')!, ...VECHI])
+    // G este scris în fișa lui GPP; ceilalți vin din perechile lor, la urmă cine mai cere lățimile benzii
+    expect(lista('GPP').map((r) => [r.alg.id, r.inversa])).toEqual([['G', false], ['LU', true], ['QR', true], ['Gb', true]])
+    // între două forme vechi nu se întoarce nimic: fiecare și-a scris perechile
+    expect(idurile(lista('LU'))).toEqual(['GPP'])
+  })
+
   it('intrările celuilalt se iau după corespondența de nume, din amândouă părțile', () => {
     const [spreBaza] = cuVariante('CHOL_T')
     expect(spreBaza.intrari({ T: TRID })).toEqual({ A: TRID })
