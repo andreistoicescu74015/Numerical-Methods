@@ -278,7 +278,7 @@ describe('ce arată o pagină fără să fie scris', () => {
     expect(verificaTip(pagina('nesingulara'), [[1, 2], [2, 4]])[0].elemente).toEqual([])
     expect(verificaTip(pagina('simetrica'), [[1, 2, 3], [2, 4, 5]])[0]).toMatchObject({ abatere: { cheie: 'naturaPatrata' }, elemente: [] })
     // la limită, amândouă naturile paginii spun că nu se poate hotărî
-    expect(verificaTip(pagina('nesingulara', 'singulara'), [[1, 0], [0, 1e-10]]).map((x) => x.abatere?.laLimita)).toEqual([true, true])
+    expect(verificaTip(pagina('nesingulara', 'singulara'), [[1, 1], [1, 1 + 1e-10]]).map((x) => x.abatere?.laLimita)).toEqual([true, true])
     // câte un răspuns pentru fiecare natură a paginii
     expect(verificaTip(pagina('hessenberg', 'hessenbergInf'), [[1, 1, 1], [1, 1, 1], [0, 1, 1]]).map((x) => x.elemente)).toEqual([[], [[1, 3]]])
   })
