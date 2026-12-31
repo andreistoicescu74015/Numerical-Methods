@@ -536,7 +536,7 @@ const grup: GrupNotiuni = {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu MP' },
           scrie: {
             ro: 'Pentru matricea [α 1 1; 0 1 β; 0 1 1], "Daca β ≤ 0 atunci |1 − √β| = |1 + √β| = √(1 − β). Deci obtinem o valoare proprie dominanta daca α > √(1 − β)" și "Daca β > 0 atunci obtinem o valoare proprie dominanta cand α ≠ 1 + √β".',
-            en: 'For the matrix [α 1 1; 0 1 β; 0 1 1], "Daca β ≤ 0 atunci |1 − √β| = |1 + √β| = √(1 − β). Deci obtinem o valoare proprie dominanta daca α > √(1 − β)" (if β ≤ 0 then the two are equal, so there is a dominant eigenvalue if α > √(1 − β)) and "Daca β > 0 atunci obtinem o valoare proprie dominanta cand α ≠ 1 + √β" (if β > 0 then there is a dominant eigenvalue when α ≠ 1 + √β).',
+            en: 'For the matrix [α 1 1; 0 1 β; 0 1 1], "Daca β ≤ 0 atunci |1 − √β| = |1 + √β| = √(1 − β). Deci obtinem o valoare proprie dominanta daca α > √(1 − β)" (if β ≤ 0 then 1 − √β and 1 + √β both have absolute value √(1 − β), so there is a dominant eigenvalue if α > √(1 − β)) and "Daca β > 0 atunci obtinem o valoare proprie dominanta cand α ≠ 1 + √β" (if β > 0 then there is a dominant eigenvalue when α ≠ 1 + √β).',
           },
           corect: {
             ro: 'Pentru β < 0 condiția este |α| > √(1 − β). Pentru β ≥ 0 nu există o valoare dominantă numai când α = −(1 + √β); α = 1 + √β este o valoare dominantă care se repetă. Pentru α = −3 și β = 4 valorile proprii sunt −3, 3 și −1, fără una dominantă; pentru α = −2 și β = −1 sunt −2 și 1 ± i, iar −2 este dominantă.',

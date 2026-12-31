@@ -47,8 +47,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'secțiunea 4.1' },
           scrie: {
-            ro: '"cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)".',
-            en: '"cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)" (if one of the two elements of the pair (λ, x) is known, the other is easy to compute, see solved problem 4.1).',
+            ro: '"Dacă unul dintre cele două elemente este cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)", pentru perechea (λ, x).',
+            en: '"Dacă unul dintre cele două elemente este cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)" (if one of the two elements is known, the other is easy to compute, see solved problem 4.1), for the pair (λ, x).',
           },
           corect: {
             ro: 'Calculul este în problema rezolvată 4.5; problema 4.1 este despre determinantul și urma matricelor asemenea.',
