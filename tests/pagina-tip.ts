@@ -254,7 +254,7 @@ export function greseliMotiv(t: TipMatrice, s: Spus): string[] {
 
 // ---------------------------------------------------------------- operația și factorii
 
-const OPERATIA: Record<OperatieTip, Record<Limba, RegExp>> = {
+export const OPERATIA: Record<OperatieTip, Record<Limba, RegExp>> = {
   transpusa: { ro: /transpus/iu, en: /transpos/iu },
   suma: { ro: /(?<!\p{L})sum(?:a|ă|ei|ele)(?!\p{L})/iu, en: /\bsums?\b/iu },
   produs: { ro: /(?<!\p{L})produs/iu, en: /\bproduct/iu },
@@ -263,7 +263,7 @@ const OPERATIA: Record<OperatieTip, Record<Limba, RegExp>> = {
   GPP: { ro: /pivotar\p{L}+ parțial\p{L}+|algoritmul GPP/iu, en: /partial pivoting|algorithm GPP/iu },
   ldlt: { ro: /LDLᵀ/u, en: /LDLᵀ/u },
   cholesky: { ro: /Cholesky/u, en: /Cholesky/u },
-  qr: { ro: /= QR|factorizar\p{L}+ QR/u, en: /= QR|QR factorization/u },
+  qr: { ro: /= QR|factorizar\p{L}+ QR/iu, en: /= QR|QR factorization/iu },
   pasQR: { ro: /pas(?:ul|ului)? (?:al algoritmului )?QR/iu, en: /QR step|step of the QR algorithm/iu },
 }
 // Cuvinte care numesc o operație fără să vorbească despre ea: "produsul RQ" la un pas QR, "suma modulelor celorlalte".

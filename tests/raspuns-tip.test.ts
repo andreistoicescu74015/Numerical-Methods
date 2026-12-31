@@ -2,13 +2,16 @@
 // ramură a regulii. Cele zece răspunsuri ale paginii tridiagonale stau în tests/tipuri-tridiagonala.test.ts.
 import { describe, expect, it } from 'vitest'
 import { STRUCTURI, are, oricare } from '../src/natura'
-import { TEXTE_TIPURI } from '../src/texte/tipuri'
+import { algoritm } from '../src/biblioteca'
+import { NOTIUNI } from '../src/notiuni'
+import { NUME_OPERATII, TEXTE_TIPURI } from '../src/texte/tipuri'
 import { desenTip, esteDeTip, felurile, randOperatie, raspunsOperatie, textConfirmare } from '../src/tipuri'
 import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type Matrice, type OperatieTip, type Rezultat } from '../src/tipuri/_forma'
 import { calculeaza, nuAre } from '../src/tipuri/_operatii'
 import { BENZI, CERE, DIN_DEFINITIE } from '../src/tipuri/_raspuns'
 import { generator } from './ajutor'
 import { LIMBI } from './nume-naturi'
+import { OPERATIA } from './pagina-tip'
 
 const text = { ro: '', en: '' }
 const afirma = (operatie: OperatieTip, rest: object) => ({ operatie, text, motiv: text, ...rest }) as Afirmatie
@@ -413,5 +416,23 @@ describe('verificarea și bifa din lista tipurilor', () => {
     const t = { confirmare: { simetrica: { ro: '{0} este simetrică: este egală cu transpusa ei.', en: '{0} is symmetric: it equals its transpose.' } } }
     expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, 'A'))).toEqual(['A este simetrică: este egală cu transpusa ei.', 'A is symmetric: it equals its transpose.'])
     expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, TEXTE_TIPURI.matricea[l]))).toEqual(['Matricea este simetrică: este egală cu transpusa ei.', 'The matrix is symmetric: it equals its transpose.'])
+  })
+})
+
+describe('numele operațiilor', () => {
+  const cuvinte = (x: string) => x.toLowerCase().replace(/ \([^)]*\)$/u, '')
+
+  it.each(Object.keys(OPERATII) as OperatieTip[])('%s are un singur nume: cel cerut unei afirmații și cel din noțiuni', (o) => {
+    for (const l of LIMBI) {
+      const { lung, scurt } = NUME_OPERATII[o]
+      expect((Object.keys(OPERATIA) as OperatieTip[]).filter((x) => OPERATIA[x][l].test(lung[l])), lung[l]).toEqual([o])
+      // o noțiune poate spune și "gaussiană"
+      const notiuni = NOTIUNI.map((n) => `${n.titlu[l]}. ${n.text[l]}`.toLowerCase().replace(/ gaussiană|gaussian /gu, ''))
+      expect(notiuni.some((x) => x.includes(cuvinte(lung[l]))), `${lung[l]} nu este în nicio noțiune`).toBe(true)
+      expect(lung[l], scurt[l]).toContain(scurt[l])
+    }
+    // în paranteză este algoritmul din bibliotecă
+    const [, id] = NUME_OPERATII[o].lung.ro.match(/\((.*)\)$/u) ?? []
+    if (id) expect([algoritm(id)?.id, NUME_OPERATII[o].scurt.ro]).toEqual([id, id])
   })
 })

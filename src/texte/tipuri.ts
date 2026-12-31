@@ -1,5 +1,21 @@
-// Textele paginii unui tip de matrice: răspunsul unei operații și condițiile scrise pe rândul ei (src/tipuri/_raspuns.ts).
+// Textele paginii unui tip de matrice: numele operațiilor, răspunsul uneia și condițiile scrise pe rândul ei
+// (src/tipuri/_raspuns.ts).
 import type { Text } from '../biblioteca/tipuri'
+import type { OperatieTip } from '../tipuri/_forma'
+
+// Numele lung stă pe rândul operației, cel scurt în rândul de legături. Afirmațiile, noțiunile și fișele spun la fel.
+export const NUME_OPERATII: Record<OperatieTip, { lung: Text; scurt: Text }> = {
+  transpusa: { lung: { ro: 'Transpusa', en: 'Transpose' }, scurt: { ro: 'Transpusa', en: 'Transpose' } },
+  suma: { lung: { ro: 'Suma', en: 'Sum' }, scurt: { ro: 'Suma', en: 'Sum' } },
+  produs: { lung: { ro: 'Produsul', en: 'Product' }, scurt: { ro: 'Produsul', en: 'Product' } },
+  inversa: { lung: { ro: 'Inversa', en: 'Inverse' }, scurt: { ro: 'Inversa', en: 'Inverse' } },
+  G: { lung: { ro: 'Eliminarea fără pivotare (G)', en: 'Elimination without pivoting (G)' }, scurt: { ro: 'G', en: 'G' } },
+  GPP: { lung: { ro: 'Eliminarea cu pivotare parțială (GPP)', en: 'Elimination with partial pivoting (GPP)' }, scurt: { ro: 'GPP', en: 'GPP' } },
+  ldlt: { lung: { ro: 'Factorizarea LDLᵀ', en: 'LDLᵀ factorization' }, scurt: { ro: 'LDLᵀ', en: 'LDLᵀ' } },
+  cholesky: { lung: { ro: 'Factorizarea Cholesky', en: 'Cholesky factorization' }, scurt: { ro: 'Cholesky', en: 'Cholesky' } },
+  qr: { lung: { ro: 'Factorizarea QR', en: 'QR factorization' }, scurt: { ro: 'QR', en: 'QR' } },
+  pasQR: { lung: { ro: 'Un pas QR', en: 'A QR step' }, scurt: { ro: 'Un pas QR', en: 'A QR step' } },
+}
 
 export const TEXTE_TIPURI = {
   // cele trei răspunsuri; cheia este cea din `RaspunsOperatie`
