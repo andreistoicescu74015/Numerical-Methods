@@ -7,6 +7,7 @@ import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/bibliotec
 import { enunt, incalcate, randuriSursa, surseFisa } from '../src/biblioteca/deduse'
 import type { Fisa, Text, Valori } from '../src/biblioteca/fisa'
 import { buclaPrincipala, granite, moment } from '../src/moment'
+import type { Program } from '../src/motor/ast'
 import { urma, type Rezultat } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { inEngleza } from '../src/motor/traducere'
@@ -37,6 +38,17 @@ const abateri = (f: Fisa, sursa: string, v: Valori) => {
       return Infinity
     }
   })
+}
+// Pasii la care se cheama vederile, desenele si marimile. Momentul unui pas se reface de la inceputul rularii, deci
+// timpul creste cu patratul numarului de pasi. Pana la 300 sunt toti; la o rulare mai lunga, primii 200, inca vreo
+// 100 din rest la distante egale, granitele dintre pasii buclei si ultimul pas de pe fiecare linie, deci si cel
+// final: o matrice a unei etape prin care se trece o singura data tot se vede.
+const pasiDeVazut = (f: Fisa, program: Program, rez: Rezultat): number[] => {
+  const toti = rez.pasi.map((_, k) => k)
+  if (toti.length <= 300) return toti
+  const alesi = new Set([...granite(program, rez, f.bucla).map((g) => g.pas), ...new Map(rez.pasi.map((p, k) => [p.linie, k])).values()])
+  const distanta = Math.ceil((toti.length - 200) / 100)
+  return toti.filter((k) => k < 200 || (k - 200) % distanta === 0 || alesi.has(k))
 }
 // toate textele aratate, in afara de partea "Sursa"
 const texte = (f: Fisa): Text[] => [
@@ -135,14 +147,14 @@ describe('fișele algoritmilor', () => {
       expect(Object.keys(f.variabile).sort()).toEqual([...nume].sort())
     })
 
-    it('vederile, matricele etapelor, desenele și mărimile dau numere la fiecare pas al fiecărui exemplu', () => {
+    it('vederile, matricele etapelor, desenele și mărimile, cu pragurile lor, dau numere pe parcursul fiecărui exemplu', () => {
       // fiecare se vede pe cel putin un exemplu; o matrice poate fi a mai multor etape, iar o vedere si matricea
       // unei etape pot avea acelasi nume
       const vazute = new Set<string>()
       const declarate = new Set([...(f.vederi ?? []).map((v) => `vederea ${v.nume}`), ...f.etape.flatMap((s) => (s.matrice ? [`etapa ${s.matrice.nume}`] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).flatMap((u) => [`mărimea ${u.nume}`, ...(u.prag ? [`pragul ${u.nume}`] : [])])])
       for (const e of f.exemple) {
         const { program, rez } = ruleaza(f.sursa, e.valori, e.cifre)
-        for (let k = 0; k < rez.pasi.length; k++) {
+        for (const k of pasiDeVazut(f, program, rez)) {
           const x = moment(f, program, rez, e.valori, k)
           const aici = f.etape.flatMap((s) => (s.matrice && inLinii(rez.pasi[k].linie, s.linii) ? [s.matrice] : []))
           for (const [fel, v] of [...(f.vederi ?? []).map((v) => ['vederea', v] as const), ...aici.map((v) => ['etapa', v] as const)]) {

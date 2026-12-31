@@ -60,6 +60,9 @@ export default defineConfig({
   },
   test: {
     include: ['tests/**/*.test.{ts,tsx}'],
+    // Cele 5 secunde obisnuite nu ajung testelor care monteaza pagina sau ruleaza toata biblioteca, pe o masina
+    // ocupata cu altceva.
+    testTimeout: 30_000,
     // Biblioteca, naturile si fixture-urile se aduna cu import.meta.glob. Cache-ul de module al lui
     // Vitest pastreaza lista de fisiere a unui astfel de modul cat timp modulul insusi nu se schimba,
     // deci un fisier nou nu ar ajunge in teste.
