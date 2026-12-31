@@ -54,7 +54,7 @@ export interface Masurat {
   final: Rezultat['final']
   eroare?: string
   flopi: number
-  // formula din `estimare`, pentru intrarile rulate si iteratiile facute
+  // formula din `estimare`, pentru intrarile rulate, iteratiile facute si scalarii de la sfarsit
   estimat: number
   // de cate ori s-a executat corpul primei bucle "cat timp"
   iteratii: number
@@ -111,7 +111,7 @@ export function masoara(alg: Algoritm, n: number): Masurat {
   const intrari = alg.teste.cost.intrari(n, generator(n))
   const rez = urma(parseaza(alg.sursa), intrari, { maxPasi: 2_000_000 })
   const iteratii = nrIteratii(rez)
-  return { n, final: rez.final, eroare: rez.eroare, flopi: rez.flopi, estimat: alg.estimare(marimiDin(intrari, iteratii)), iteratii }
+  return { n, final: rez.final, eroare: rez.eroare, flopi: rez.flopi, estimat: alg.estimare(marimiDin(intrari, iteratii, rez.scalari)), iteratii }
 }
 
 // Un rand care aduna cazuri: numara, tine minte primul caz picat si cea mai rea valoare. Cu prag pe
@@ -170,7 +170,7 @@ function peIntrariAleatoare(alg: Algoritm, samanta: number, runde: number): Rand
         const prag = v.prag ?? PRAG
         r.caz(v.valoare <= prag, `${unde}: ${v.text.ro}`, v.valoare, prag)
       }
-      const estimat = alg.estimare(marimiDin(intrari, nrIteratii(rez)))
+      const estimat = alg.estimare(marimiDin(intrari, nrIteratii(rez), rez.scalari))
       const ab = abatereRelativa(rez.flopi, estimat)
       if (exact) flopi.caz(rez.flopi === estimat, `${unde}: ${rez.flopi} ≠ ${estimat}`, ab, 0)
       else flopi.caz(true, unde, ab)

@@ -112,6 +112,21 @@ cât timp k < 3
     expect(testeaza({ ...alg, teste: { ...alg.teste, cost: { ...alg.teste.cost, ordin: 1 } } }, { parti: ['cost'] }).trece).toBe(false)
   })
 
+  it('formula poate citi scalarii de la sfârșitul rulării: un cost care depinde de date', () => {
+    // un produs A x pentru fiecare element pozitiv al lui x; pe intrarile de masurat costul sunt n
+    const sursa = `r ← 0
+pentru i = 1 : n
+    dacă x_i > 0 atunci r ← r + 1
+y ← A x
+pentru k = 2 : r
+    y ← A x`
+    const deBaza = alTestului(sursa, { ordin: 3, exact: true }, (x) => Math.max(x.finale!.r, 1) * (2 * x.forme.A[0] * x.forme.A[1] - x.forme.A[0]))
+    const { cost } = deBaza.teste
+    const alg = { ...deBaza, teste: { ...deBaza.teste, cost: { ...cost, intrari: (n: number, rnd: () => number) => ({ ...cost.intrari(n, rnd), x: Array<number>(n).fill(1) }) } } }
+    expect(masoara(alg, 12)).toMatchObject({ flopi: 12 * 276, estimat: 12 * 276 })
+    expect(picate(alg)).toEqual([])
+  })
+
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {
     const A = aleatoare(12, 24, generator(5))
     const flopi = ruleaza('QR', { A }).flopi
