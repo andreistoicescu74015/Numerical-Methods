@@ -6,6 +6,7 @@ import type { Marcaj } from '../componente/Comenzi'
 import { fmtCelula } from '../componente/Grila'
 import type { Etapa } from '../componente/Operatii'
 import { ecuatia, linieEcuatie, type Ecuatie } from '../ecuatie'
+import { latimiColoane } from '../margini'
 import { moment } from '../moment'
 import { evaluari, operatiiPeLinii, variabilePeLinie, type Evaluare } from '../motor/analiza'
 import { stareLa, urma, type Pas, type Rezultat } from '../motor/interpretor'
@@ -62,26 +63,6 @@ export interface Derivate extends DinRulare {
 
 // pasul schimbă ceva în grile
 export const cuScriere = (p: Pas) => p.fel === 'atrib' || p.fel === 'schimb' || p.fel === 'fie' || p.fel === 'apel' || p.fel === 'final'
-
-// Lățimea coloanelor se stabilește o dată, din toată urma, ca să nu sară de la un pas la altul.
-export function latimiColoane(rez: Rezultat): Map<string, number[]> {
-  const m = new Map<string, number[]>()
-  const noteaza = (nume: string, j: number, s: string) => {
-    const l = m.get(nume) ?? []
-    l[j - 1] = Math.max(l[j - 1] ?? 0, s.length)
-    m.set(nume, l)
-  }
-  const tablou = (nume: string, t: Tablou) => {
-    const n = t.tip === 'vector' ? 1 : t.n
-    t.d.forEach((v, idx) => noteaza(nume, (idx % n) + 1, fmtCelula(v)))
-  }
-  for (const [nume, t] of Object.entries(stareLa(rez, 0))) tablou(nume, t)
-  for (const p of rez.pasi) {
-    for (const w of p.scrieri) noteaza(w.nume, w.j ?? 1, fmtCelula(w.nou))
-    for (const [nume, x] of Object.entries(p.noi ?? {})) tablou(nume, x.nou)
-  }
-  return m
-}
 
 // Crestăturile de pe urmă: iterațiile sau pașii k ai buclei exterioare, scrierile, oprirea.
 export function crestaturi(rez: Rezultat, cuIteratii: boolean): Marcaj[] {

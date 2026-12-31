@@ -1,10 +1,10 @@
-// Ce calculează pagina dintr-o rulare și un pas al ei: lățimile coloanelor, celulele terminate, crestăturile
+// Ce calculează pagina dintr-o rulare și un pas al ei: celulele terminate, crestăturile
 // de pe urmă, ecuația sistemului, costul. Valorile așteptate sunt socotite de mână pe urme scurte.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import type { Legatura } from '../src/biblioteca/fisa'
 import type { StareProblema } from '../src/pagina/problema'
-import { anotareLinie, costBaza, costEstimat, deriva, etapele, latimiColoane, type Pozitii } from '../src/pagina/deriva'
+import { anotareLinie, costBaza, costEstimat, deriva, etapele, type Pozitii } from '../src/pagina/deriva'
 import { problema, propriu, rulata } from './rulare'
 
 const la = (p: StareProblema, k?: number) => {
@@ -12,19 +12,6 @@ const la = (p: StareProblema, k?: number) => {
   return deriva(r, algoritm(p.id) ?? null, k ?? r.rez.pasi.length - 1)
 }
 const obiect = (m: Pozitii) => Object.fromEntries([...m].map(([n, s]) => [n, [...s].sort()]))
-
-describe('lățimea coloanelor', () => {
-  it('este cea a celui mai lung text din fiecare coloană, pe toată urma, nu doar la un pas', () => {
-    // a_11 = 1, apoi 0.3333, apoi 1 din nou; coloana 2 nu se scrie
-    const r = rulata(propriu('a_11 ← a_11 / 3\na_11 ← 1\na_21 ← -a_21 / 3', { A: [[1, 10], [2, 5]] }))
-    expect(latimiColoane(r.rez).get('A')).toEqual(['-0.6667'.length, '10'.length])
-  })
-
-  it('numără și un tablou creat pe parcurs; un vector are o singură coloană', () => {
-    const r = rulata(propriu('x ← b\ny ← b / 8', { b: [1, 200] }))
-    expect(latimiColoane(r.rez)).toEqual(new Map([['b', [3]], ['x', [3]], ['y', ['0.125'.length]]]))
-  })
-})
 
 describe('celulele terminate', () => {
   it('o celulă este "gata" abia după pasul ultimei ei scrieri', () => {
@@ -127,6 +114,10 @@ describe('restul paginii', () => {
   it('tablourile vin întâi în ordinea intrărilor, apoi cele create de algoritm', () => {
     const p = propriu('d ← b\nc ← b', { x: [1], b: [2] })
     expect(la(p).tablouri.map(([nume]) => nume)).toEqual(['x', 'b', 'c', 'd'])
+  })
+
+  it('lățimea coloanelor ține și de starea dinaintea primului pas, când textul ei este cel mai lung', () => {
+    expect(la(propriu('y ← 0 y', { y: [0.12345, 1] })).latimi.get('y')).toEqual(['0.1235'.length])
   })
 
   it('un pseudocod editat pierde ce ține de algoritmul din bibliotecă, dar verificarea lui rămâne', () => {

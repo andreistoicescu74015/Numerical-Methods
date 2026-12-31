@@ -209,6 +209,12 @@ describe('lățimile coloanelor', () => {
     }
   })
 
+  it('socotite de mână: cel mai lung text de pe toată urma, și la un tablou creat pe parcurs', () => {
+    // a_11 = 1, apoi 0.3333, apoi 1 din nou; coloana 2 nu se scrie
+    expect(latimiColoane(ruleaza('a_11 ← a_11 / 3\na_11 ← 1\na_21 ← -a_21 / 3', { A: [[1, 10], [2, 5]] }).rez).get('A')).toEqual(['-0.6667'.length, '10'.length])
+    expect(latimiColoane(ruleaza('x ← b\ny ← b / 8', { b: [1, 200] }).rez)).toEqual(new Map([['b', [3]], ['x', [3]], ['y', ['0.125'.length]]]))
+  })
+
   it('starea dinaintea primului pas intră și ea: vectorul scris de student poate fi mai lung decât cel normat', () => {
     const { rez } = ruleaza('y ← 0 y', { y: [0.12345, 1] })
     expect(latimiColoane(rez).get('y')).toEqual(['0.1235'.length])

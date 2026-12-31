@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react'
 import { Formula } from '../componente/Formula'
-import { Grila, fmtCelula } from '../componente/Grila'
+import { Grila } from '../componente/Grila'
 import { Scris } from '../componente/Scris'
+import { latimiTablou } from '../margini'
 import { PRIORITATE } from '../motor/interpretor'
 import type { Tablou, Vector } from '../motor/valori'
 import { usePreferinte } from '../preferinte'
@@ -21,15 +22,6 @@ interface Props {
   // fără animații la grile mari, respectiv formatul compact
   animat: boolean
   compact: boolean
-}
-
-// Lățimea coloanelor unei matrice din formulă: cel mai lung text din fiecare coloană la pasul curent. Valorile
-// ei se recalculează la fiecare pas, deci nu au o urmă din care să se ia lățimea.
-function latimi(t: Tablou): number[] {
-  const n = t.tip === 'vector' ? 1 : t.n
-  const l: number[] = Array.from({ length: n }, () => 1)
-  t.d.forEach((v, idx) => (l[idx % n] = Math.max(l[idx % n], fmtCelula(v).length)))
-  return l
 }
 
 // Tablourile rulării, așezate ca ecuație când algoritmul rezolvă un sistem, iar sub ele matricele din formulă.
@@ -121,7 +113,7 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
             <div className={`grile vederi-grile${compact ? ' compact' : ''}`}>
               {dinFormula.map((v) => (
                 <div key={v.nume} className="vedere">
-                  <Grila nume={v.nume} tablou={v.tablou} celule={[]} necalculate={v.necalculate} latimi={latimi(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
+                  <Grila nume={v.nume} tablou={v.tablou} celule={[]} necalculate={v.necalculate} latimi={latimiTablou(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
                   <p className="explicatie">
                     <Scris text={v.text[limba]} />
                   </p>
