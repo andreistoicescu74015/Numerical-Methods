@@ -243,7 +243,7 @@ const grup: GrupNotiuni = {
           },
         },
         {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Teorema Courant-Fischer' },
+          loc: { doc: 'slide', curs: 'V', titlu: 'Teorema Courant-Fischer - exemplu' },
           scrie: {
             ro: 'Pentru A = [2 1; 1 2], λ_1 este maximul, după b ∈ R², al minimului lui x²bᵀAb, luat după x ∈ R² cu |x| = 1/‖b‖.',
             en: 'For A = [2 1; 1 2], λ_1 is the maximum, over b ∈ R², of the minimum of x²bᵀAb, taken over x ∈ R² with |x| = 1/‖b‖.',
