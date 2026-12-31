@@ -11,6 +11,7 @@ import GPP from './GPP'
 const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare utilizand GPP' }
 const ALGORITMUL_GPP: Sursa = { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }
 const ALGORITMUL_UTRIS: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea sistemelor triunghiulare' }
+const INVERSA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Calculul inversei unei matrice' }
 const REZIDUUL: Sursa = { doc: 'carte', loc: 'secțiunea 2.7' }
 const COST: Sursa = { doc: 'carte', loc: 'Algoritmul 2.9' }
 const EXEMPLU_G: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' }
@@ -26,8 +27,8 @@ const fisa: Fisa = {
   nume: { ro: 'S_GPP', en: 'S_GPP' },
   rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană cu pivotare parțială', en: 'x from Ax = b, by Gaussian elimination with partial pivoting' },
   descriere: {
-    ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar termenul liber transformat, peste b.',
-    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b.',
+    ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar termenul liber transformat, peste b. A⁻¹ nu se calculează: inversa obținută tot din GPP, urmată de produsul A⁻¹b, ar costa ≈ 2n³ flopi, de 2.5 ori mai mult la n = 10 și de aproape trei ori când n este mare.',
+    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b. A⁻¹ is not computed: the inverse, also obtained from GPP, followed by the product A⁻¹b would cost ≈ 2n³ flops, 2.5 times as much at n = 10 and almost three times when n is large.',
   },
   precizie: {
     ro: 'Un reziduu ‖b − Ax‖ mic nu înseamnă un x precis când A este rău condiționată: eroarea relativă poate fi de κ(A) ori reziduul relativ. În dublă precizie, pentru matricea Hilbert de ordinul 12, cu elementele 1/(i + j − 1) și κ(A) de ordinul 10¹⁶, și pentru b format din sumele liniilor ei, reziduul relativ este ≈ 3 · 10⁻¹⁶, dar eroarea relativă a lui x este de ordinul 10⁻¹: nici prima zecimală nu mai este sigură.',
@@ -55,6 +56,7 @@ const fisa: Fisa = {
     { ...ALGORITMUL_GPP, ce: 'teorie', pentru: { ro: 'Triangularizarea', en: 'The triangularization' } },
     { ...ALGORITMUL_UTRIS, ce: 'teorie', pentru: { ro: 'Substituția înapoi', en: 'Back substitution' } },
     { ...REZIDUUL, ce: 'teorie', pentru: { ro: 'Reziduul și eroarea', en: 'The residual and the error' } },
+    { ...INVERSA, ce: 'teorie', pentru: { ro: 'Costul inversei', en: 'The cost of the inverse' } },
     { ...COST, ce: 'cost' },
   ],
   fataDeSursa: [
@@ -163,7 +165,7 @@ pentru i = n : -1 : 1
       notiuni: ['substitutie'],
     },
   ],
-  notiuni: ['sistem_liniar', 'conditionare', 'stabilitate_inversa'],
+  notiuni: ['sistem_liniar', 'conditionare', 'stabilitate_inversa', 'calcul_inversa'],
 
   legaturi: [
     {
