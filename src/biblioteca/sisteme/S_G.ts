@@ -1,7 +1,7 @@
 import { matrice, sistem, vector } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
-import { factoriEliminare, invariantEliminare, matriceMk } from '../factori'
+import { factorCrestere, factoriEliminare, invariantEliminare, matriceMk } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
 import { eliminare } from './_comun'
@@ -11,6 +11,7 @@ const ALGORITMUL_G: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare
 const ALGORITMUL_UTRIS: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea sistemelor triunghiulare' }
 const SISTEM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Sisteme liniare de ecuatii' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' }
+const STABILITATE: Sursa = { doc: 'carte', loc: 'secțiunea 2.8' }
 
 const fisa: Fisa = {
   id: 'S_G',
@@ -184,6 +185,7 @@ pentru i = n : -1 : 1
 
   vederi: factoriEliminare('A'),
   invariant: invariantEliminare('A', ALGORITMUL_G),
+  urmarite: [factorCrestere('A', STABILITATE)],
   // dupa x ← b (linia 11) sistemul este U x = d, cu U in triunghiul superior al lui A
   ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i', deLaLinia: 11, triunghi: 'superior' },
   conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
