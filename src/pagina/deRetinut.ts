@@ -15,7 +15,6 @@ export interface DeRetinut {
   calculeaza: string | null
   mergePe: string[]
   cost: string
-  precizie: string | null
   // rudele despre care vorbește fișa, cu ce se câștigă față de ele
   fata: { ruda: Algoritm; castig: string }[]
   // cele ale căror fișe vorbesc despre algoritmul de aici, după fel
@@ -66,7 +65,6 @@ export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {
     calculeaza: f ? cuPunct(f.rezumat[limba]) : null,
     mergePe: f ? mergePe(a, limba) : [],
     cost: cuPunct(a.cost[limba]),
-    precizie: f?.precizie?.[limba] ?? null,
     fata: (f?.legaturi ?? []).map((l) => ({ ruda: algoritm(l.cu)!, castig: (l.castig ?? l.schimbare)[limba] })),
     altele: [...altele].map(([fel, rude]) => ({ fel, rude })),
     biblioteci: f?.echivalent ?? [],

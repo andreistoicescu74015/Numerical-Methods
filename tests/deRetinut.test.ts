@@ -12,11 +12,11 @@ const cu = (id: string, schimbare: Partial<Fisa>): Algoritm => ({ ...alg(id), fi
 beforeEach(() => setLimba('ro'))
 
 describe('blocul "De reținut"', () => {
-  it('ce calculează, costul, precizia și bibliotecile sunt câmpurile fișei, în limba cerută', () => {
+  it('ce calculează, costul și bibliotecile sunt câmpurile fișei, în limba cerută', () => {
     const f = alg('GPP').fisa!
     for (const limba of ['ro', 'en'] as const) {
       const r = deRetinut(alg('GPP'), limba)
-      expect([r.calculeaza, r.cost, r.precizie]).toEqual([`${f.rezumat[limba]}.`, `${f.cost[limba]}.`, f.precizie![limba]])
+      expect([r.calculeaza, r.cost]).toEqual([`${f.rezumat[limba]}.`, `${f.cost[limba]}.`])
       expect(r.biblioteci).toBe(f.echivalent)
     }
   })
@@ -80,9 +80,9 @@ describe('blocul "De reținut"', () => {
   })
 
   it('un rând fără câmp lipsește, iar un algoritm fără fișă rămâne cu costul', () => {
-    const gol = deRetinut(cu('RFG', { precizie: undefined, echivalent: undefined }), 'ro')
-    expect([gol.mergePe, gol.precizie, gol.fata, gol.biblioteci]).toEqual([[], null, [], []])
-    expect(deRetinut({ ...alg('RFG'), fisa: undefined }, 'ro')).toMatchObject({ calculeaza: null, mergePe: [], cost: `${alg('RFG').cost.ro}.`, precizie: null, fata: [], biblioteci: [] })
+    const gol = deRetinut(cu('RFG', { echivalent: undefined }), 'ro')
+    expect([gol.mergePe, gol.fata, gol.biblioteci]).toEqual([[], [], []])
+    expect(deRetinut({ ...alg('RFG'), fisa: undefined }, 'ro')).toMatchObject({ calculeaza: null, mergePe: [], cost: `${alg('RFG').cost.ro}.`, fata: [], biblioteci: [] })
   })
 
   it('la fiecare algoritm, fiecare cerință despre o matrice sau un vector are rândul ei', () => {

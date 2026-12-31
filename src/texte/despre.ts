@@ -9,7 +9,6 @@ export const DESPRE = {
   calculeaza: { ro: 'Calculează', en: 'Computes' },
   mergePe: { ro: 'Merge pe', en: 'Works on' },
   cost: { ro: 'Cost', en: 'Cost' },
-  precizie: { ro: 'Cât de precis', en: 'Accuracy' },
   rude: { ro: 'Rude', en: 'Relatives' },
   biblioteci: { ro: 'În biblioteci', en: 'In libraries' },
   // {0}: ce se întâmplă pe exemplele care nu respectă cerința
@@ -25,6 +24,7 @@ export const DESPRE = {
   maiPutin: { ro: 'mai puțin', en: 'less' },
   // părțile de sub bloc
   ceCalculeaza: { ro: 'Ce calculează', en: 'What it computes' },
+  precizie: { ro: 'Cât de precis', en: 'Accuracy' },
   ceObtii: { ro: 'Ce obții', en: 'What you get' },
   exemplulInitial: { ro: 'Exemplul inițial', en: 'The initial example' },
   sursa: { ro: 'Sursa', en: 'Source' },

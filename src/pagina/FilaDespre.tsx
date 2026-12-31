@@ -79,6 +79,12 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
       <h3>{s('ceCalculeaza')}</h3>
       <p className="descriere">{alg.descriere[limba]}</p>
       {acum && <p className="cost-acum">{acum}</p>}
+      {f?.precizie && (
+        <>
+          <h3>{s('precizie')}</h3>
+          <p className="precizia">{f.precizie[limba]}</p>
+        </>
+      )}
       {f && (
         <>
           <h3>{s('ceObtii')}</h3>
@@ -147,7 +153,7 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
       {a.nume[limba]}
     </button>
   )
-  const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'precizie' | 'rude' | 'biblioteci', continut: ReactNode) => (
+  const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'rude' | 'biblioteci', continut: ReactNode) => (
     <div className="rand-retinut" data-rand={eticheta}>
       <dt>{s(eticheta)}</dt>
       <dd>{continut}</dd>
@@ -160,7 +166,6 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
         {r.calculeaza && rand('calculeaza', <p>{r.calculeaza}</p>)}
         {r.mergePe.length > 0 && rand('mergePe', r.mergePe.map((x) => <p key={x}>{x}</p>))}
         {rand('cost', <p>{r.cost}</p>)}
-        {r.precizie && rand('precizie', <Propozitii text={r.precizie} despre={s('precizie')} />)}
         {r.fata.length + r.altele.length > 0 &&
           rand(
             'rude',
