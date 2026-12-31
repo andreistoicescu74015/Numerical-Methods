@@ -292,6 +292,25 @@ const tip: TipMatrice = {
       operatie: 'GPP',
       daca: ['nesingulara'],
       text: {
+        ro: 'Dacă T este tridiagonală și nesingulară, factorul U din PT = LU, cu pivotare parțială, nu este, în general, tridiagonal: a doua diagonală de deasupra celei principale se poate umple.',
+        en: 'If T is tridiagonal and nonsingular, the factor U of PT = LU, with partial pivoting, is not, in general, tridiagonal: the second diagonal above the main one can fill in.',
+      },
+      formula: 'u_{k,k+2}\\, (u_{k,k+2} - t_{k+1,k+2}) = 0 \\quad (k = 1 : n - 2)',
+      motiv: {
+        ro: 'La pasul k, linia k a blocului rămas se oprește la coloana k + 1: la pasul 1 este prima linie a lui T, iar la ceilalți iese din două linii care nu trec de ea. Linia k + 1 este încă cea a lui T și ajunge la coloana k + 2. Dacă pivotul rămâne în linia k, u_(k,k+2) este 0; dacă vine din linia k + 1, aceasta devine linia k a lui U, deci u_(k,k+2) este t_(k+1,k+2). Așadar, a doua diagonală se umple chiar la pașii care interschimbă linii, acolo unde t_(k+1,k+2) este nenul.',
+        en: 'At step k, row k of the block that remains stops at column k + 1: at step 1 it is the first row of T, and at the others it comes from two rows that do not go past it. Row k + 1 is still that of T and reaches column k + 2. If the pivot stays in row k, u_(k,k+2) is 0; if it comes from row k + 1, this row becomes row k of U, so u_(k,k+2) is t_(k+1,k+2). So the second diagonal fills in exactly at the steps that swap rows, where t_(k+1,k+2) is nonzero.',
+      },
+      nuAre: { factor: 'U', natura: 'tridiagonala' },
+      exemplu: PIVOTARE,
+      sursa: [
+        { doc: 'carte', loc: 'secțiunea 2.9' },
+        { doc: 'carte', loc: 'Problema 3.23' },
+      ],
+    },
+    {
+      operatie: 'GPP',
+      daca: ['nesingulara'],
+      text: {
         ro: 'Dacă T este tridiagonală și nesingulară, factorul L din PT = LU, cu pivotare parțială, nu mai este, în general, inferior bidiagonal.',
         en: 'If T is tridiagonal and nonsingular, the factor L of PT = LU, with partial pivoting, is in general no longer lower bidiagonal.',
       },
@@ -375,6 +394,22 @@ const tip: TipMatrice = {
       ],
       are: [{ factor: 'Q', natura: 'ortogonala' }, { factor: 'Q', natura: 'hessenberg' }, { factor: 'R', natura: 'banda', latimi: [0, 2] }],
       exemplu: { A: ROTATII.A, rezultat: { Q: ROTATII.Q, R: ROTATII.R } },
+    },
+    {
+      operatie: 'qr',
+      daca: ['nesingulara'],
+      text: {
+        ro: 'Dacă T este tridiagonală și nesingulară, factorul R din T = QR nu este, în general, tridiagonal: a doua diagonală de deasupra celei principale se poate umple.',
+        en: 'If T is tridiagonal and nonsingular, the factor R of T = QR is not, in general, tridiagonal: the second diagonal above the main one can fill in.',
+      },
+      formula: 'r_{kk}\\, r_{k,k+2} = t_{k+1,k}\\, t_{k+1,k+2} \\quad (k = 1 : n - 2)',
+      motiv: {
+        ro: 'Din T = QR și QᵀQ = I rezultă TᵀT = RᵀR. În suma elementului (k, k + 2) al lui TᵀT, coloanele k și k + 2 ale lui T se întâlnesc doar pe linia k + 1, deci rămâne t_(k+1,k) t_(k+1,k+2). Al lui RᵀR este r_kk r_(k,k+2): coloana k a lui R se termină la linia k, iar coloana k + 2 începe tot de acolo, pentru că R are cel mult două diagonale nenule deasupra celei principale. R este nesingulară odată cu T, deci r_kk este nenul, iar r_(k,k+2) este 0 numai când unul dintre cele două elemente ale lui T este 0.',
+        en: 'From T = QR and QᵀQ = I it follows that TᵀT = RᵀR. In the sum of entry (k, k + 2) of TᵀT, columns k and k + 2 of T meet only in row k + 1, so t_(k+1,k) t_(k+1,k+2) is left. That of RᵀR is r_kk r_(k,k+2): column k of R ends at row k, and column k + 2 starts from there too, because R has at most two nonzero diagonals above the main one. R is nonsingular together with T, so r_kk is nonzero, and r_(k,k+2) is 0 only when one of the two entries of T is 0.',
+      },
+      nuAre: { factor: 'R', natura: 'tridiagonala' },
+      exemplu: { A: ROTATII.A, rezultat: { R: ROTATII.R } },
+      sursa: [{ doc: 'carte', loc: 'Problema 3.23' }],
     },
     {
       operatie: 'pasQR',
