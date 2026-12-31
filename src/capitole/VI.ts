@@ -99,8 +99,8 @@ const capitol: FisierCapitol = {
       algoritmi: [],
     },
     {
-      id: 'date-si-elemente-lipsa',
-      titlu: { ro: 'Date descrise prin mai puține numere și elemente lipsă', en: 'Data described by fewer numbers and missing entries' },
+      id: 'reducere-si-completare',
+      titlu: { ro: 'Reducerea datelor și completarea unei matrice', en: 'Reducing data and completing a matrix' },
       text: {
         ro: 'Dacă o matrice X are pe linii date din care s-a scăzut media, primele r coloane ale lui UΣ din DVS a ei sunt scorurile din analiza componentelor principale: fiecare dată se descrie prin r numere, fără să se formeze XᵀX. Cu două scoruri datele se pot desena, iar un grup al lor se poate vedea separat de celelalte, de exemplu una dintre speciile unor flori măsurate. La completarea de matrice se cunosc doar unele elemente și se caută o matrice de rang mic care le are; una dintre metode repetă aproximarea de rang mic și ia din ea elementele lipsă.',
         en: 'If a matrix X has on its rows data from which the mean was subtracted, the first r columns of UΣ from its SVD are the scores of principal component analysis: every datum is described by r numbers, without forming XᵀX. With two scores the data can be drawn, and a group of them can be seen apart from the others, for example one of the species of some measured flowers. In matrix completion only some entries are known and a matrix of low rank that has them is looked for; one of the methods repeats the low rank approximation and takes the missing entries from it.',
