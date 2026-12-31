@@ -112,4 +112,15 @@ export const FARA_LOC: Greseala[] = [
       en: 'Only if i + p ≥ j − q and i − p ≤ j + q, that is |i − j| ≤ p + q; the width of C is at most p + q. For A = B = [1 1 0; 1 1 1; 0 1 1], with p = q = 1, c_13 = 1.',
     },
   },
+  {
+    loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VI - sampling din distributie normala' },
+    scrie: {
+      ro: '"1/(2πdet(K))^(n/2)".',
+      en: '"1/(2πdet(K))^(n/2)".',
+    },
+    corect: {
+      ro: 'În densitatea distribuției normale N(μ, K) factorul este 1/((2π)^(n/2)(det K)^(1/2)), iar densitatea există doar pentru K pozitiv definită: altfel K⁻¹ nu există.',
+      en: 'In the density of the normal distribution N(μ, K) the factor is 1/((2π)^(n/2)(det K)^(1/2)), and the density exists only for a positive definite K: otherwise K⁻¹ does not exist.',
+    },
+  },
 ]
