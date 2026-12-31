@@ -733,7 +733,7 @@ describe('aplicația montată', () => {
   it('meniul de tip și butoanele de dimensiune generează matricea cerută, iar rândul de proprietăți o descrie', async () => {
     const gazda = await monteaza()
     // exemplul de la G: proprietatile lui apar sub matrice
-    expect(gazda.querySelector('.intrare .proprietati')?.textContent).toContain('submatricele lider principale nesingulare')
+    expect(gazda.querySelector('.intrare .proprietati')?.textContent).toContain('submatricele lider principale de ordin cel mult 2 nesingulare')
     await scrieIn(gazda.querySelector<HTMLSelectElement>('.tip-matrice select')!, 'tridiagonala')
     const A = () => gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value.split('\n').map((l) => l.trim().split(/\s+/).map(Number))
     expect(A()).toHaveLength(3)

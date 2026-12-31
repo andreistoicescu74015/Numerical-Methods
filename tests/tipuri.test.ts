@@ -103,6 +103,22 @@ describe('tipurile de matrice din meniu', () => {
     expect(proprietati([[0.5, 1], [1, 2]]).find((p) => p.cheie === 'propSingulara')?.args).toEqual([1])
   })
 
+  it('la limită, rândul spune și că dominanța, ortogonalitatea și valoarea proprie dominantă nu se pot hotărî', () => {
+    // suma modulelor de pe linia 1 este 1 pe hârtie; în dublă precizie 0.1 + 0.2 + 0.7 iese 0.9999999999999999
+    const dominanta = chei([[1, 0.1, 0.2, 0.7], [0, 2, 0, 0], [0, 0, 3, 0], [1, 0, 0, 4]])
+    expect(dominanta).toContain('propAproapeDominanta')
+    expect(dominanta).not.toContain('propDominanta')
+    // coloanele au norma 1 + 5·10⁻¹¹
+    const ortogonala = chei([[1, -0.00001], [0.00001, 1]])
+    expect(ortogonala).toContain('propAproapeOrtogonala')
+    expect(ortogonala).not.toContain('propOrtogonala')
+    // pe hârtie, 0.1 este valoare proprie dublă, deci dominantă; 0.4 și 0.3 se păstrează rotunjite, iar două valori apropiate nu se deosebesc
+    expect(chei([[0.5, 0.4], [-0.4, -0.3]])).toContain('propAproapeValoareDominanta')
+    // un nu sigur nu se scrie deloc
+    expect(chei([[1, 2], [3, 4]]).filter((c) => /Dominanta|Ortogonala/.test(c))).toEqual(['propValoareDominanta'])
+    expect(chei([[0, 1], [1, 0]]).filter((c) => /ValoareDominanta/.test(c))).toEqual([])
+  })
+
   it('la zecimale, peste ordinul 12, rândul nu mai judecă valoarea proprie dominantă, ca pagina să nu se oprească', () => {
     const A = (n: number, f: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 9 * n * (i + 1) : (i + 2 * j) % 7) * f))
     for (const [n, f, spune] of [[12, 0.1, true], [20, 1, true], [20, 0.1, false]] as const) expect(chei(A(n, f)).includes('propValoareDominanta'), `${n}, ${f}`).toBe(spune)

@@ -223,10 +223,16 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   if (n > 1 && are('triunghiularaUnitate', A)) rez.push(p('propTriunghiularaUnitate'))
   const simetrica = A.every((l, i) => l.every((x, j) => x === A[j][i]))
   if (simetrica && n > 1) rez.push(p('propSimetrica'))
-  if (are('ortogonala', A)) rez.push(p('propOrtogonala'))
+  // la limită, rândul spune că nu se poate hotărî, ca la rang și la pozitiv definire
+  const judeca = (id: Natura, da: CheieText, aproape: CheieText) => {
+    const a = incalca(id, A)
+    if (!a) rez.push(p(da))
+    else if (a.laLimita) rez.push(p(aproape))
+  }
+  judeca('ortogonala', 'propOrtogonala', 'propAproapeOrtogonala')
   if (n > 1 && are('permutare', A)) rez.push(p('propPermutare'))
   if (n > 1 && are('unitatePlusRang1', A)) rez.push(p('propUnitatePlusRang1'))
-  if (esteDominanta(A)) rez.push(p('propDominanta'))
+  judeca('dominanta', 'propDominanta', 'propAproapeDominanta')
   rez.push(r === n ? p('propNesingulara') : sigur ? p('propSingulara', r) : p('propAproapeSingulara'))
   if (n > 1) {
     const a = liderSingular(A)
@@ -239,7 +245,7 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
     if (a && !a.laLimita && are('semidefinita', A)) rez.push(p('propSemidefinita'))
   }
   // la zecimale, peste ordinul 12, judecata ar opri pagina o jumătate de secundă sau mai mult, deci rândul tace
-  if (n > 1 && (n <= 12 || intregi(A)) && are('cuValoareDominanta', A)) rez.push(p('propValoareDominanta'))
+  if (n > 1 && (n <= 12 || intregi(A))) judeca('cuValoareDominanta', 'propValoareDominanta', 'propAproapeValoareDominanta')
   if (iteratie && A.every((l, i) => l[i] !== 0)) {
     const rho = Number(razaSpectrala(matriceIteratie(A, iteratie)).toPrecision(3))
     rez.push(p(iteratie === 'jacobi' ? 'propRhoJacobi' : 'propRhoGS', rho))
