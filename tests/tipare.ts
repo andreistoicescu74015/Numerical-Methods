@@ -10,9 +10,11 @@ const re = (s: string) => new RegExp(s, 'u')
 
 const NUMAR = '(?!(?:19|20)\\d\\d(?!\\d))(?:\\d+\\.\\d+|\\d+)(?![\\d.]* ?[×x] ?\\d)'
 
+const PAGINA = re(`${I}pp?\\. ?\\d|${I}[Pp]ag(?:\\.|ina|inile|inii|inilor) ?\\d|${I}[Pp]ages? \\d`)
+
 export const TIPARE = {
   // un numar de pagina
-  pagina: { ro: re(`${I}p\\. ?\\d|${I}pag(?:\\.|ina|inile|inii|inilor) ?\\d|${I}pages? \\d`), en: re(`${I}p\\. ?\\d|${I}pag(?:\\.|ina|inile|inii|inilor) ?\\d|${I}pages? \\d`) },
+  pagina: { ro: PAGINA, en: PAGINA },
   // cuvantul "slide"
   slide: { ro: re(`${I}[Ss]lide`), en: re(`${I}[Ss]lides?${S}`) },
   // o teorema, un algoritm, o problema a unei surse, dupa numar
@@ -30,10 +32,9 @@ export const TIPARE = {
     ro: re('(?:[Cc]ursul|[Cc]artea(?: cursului)?|[Ss]eminarul|[Ll]aboratorul) (?:nu |o |îl |îi |le )*(?:recomand|prefer|pune (?:pragul|limita)|apreciaz|măsoar|măsurat|estimeaz|alege)|(?:din|la) curs,? (?:pe care|măsurat)|[Îî]ntr-o (?:măsurătoare|comparație|aplicație) din curs|[Ee]xemplu(?:l|lui)? (?:din|cursului)'),
     en: re('(?:[Tt]he )?(?:[Cc]ourse|[Bb]ook|[Ss]eminar|[Ll]ab) (?:does not |do not |it )*(?:recommend|prefer|sets? the (?:limit|threshold)|estimate|measure|choose)|[Ii]n an? (?:measurement|comparison|application) (?:of|in|from) the course|(?:the )?(?:course )?[Ee]xample (?:of|in|from) the course|[Tt]he course example'),
   },
-  // o sursa numita intr-un comentariu "%"
-  comentariu: re(`slide|${I}carte|${I}cărții|${I}seminar|${I}laborator|${I}surs[ae]${S}|${I}curs`),
-  // un comentariu care spune ca linia este adaugata sau corectata: cere o deosebire
-  comentariuDeDeosebire: re('^%\\s*(?:în plus|corectat)'),
+  // o sursa numita intr-un comentariu "%", sau spusa ca linia este adaugata ori corectata: aceasta este treaba
+  // unei deosebiri, iar comentariul spune ce face linia
+  comentariu: re(`^%\\s*(?:în plus|corectat)|slide|${I}carte|${I}cărții|${I}seminar|${I}laborator|${I}surs[ae]${S}|${I}curs`),
   // semnele pe care proiectul nu le foloseste
   stil: /[–—„”“’‘…→]|\*\*/u,
   // un enunt cu numarul 0 sau 1 la plural
@@ -73,5 +74,7 @@ export const greseliText = (text: string, l: Limba): string[] =>
   ])
 // Ce nu are voie nici in partea "Sursa".
 export const greseliSursa = (text: string, l: Limba): string[] => propozitii(text).filter((s) => TIPARE.pagina[l].test(s) || TIPARE.slide[l].test(s))
+// Un text cu mai mult de trei cuvinte, la fel in cele doua limbi: a ramas netradus.
+export const netradus = (t: { ro: string; en: string }): boolean => t.ro === t.en && (t.ro.match(/\p{L}{2,}/gu) ?? []).length > 3
 // Cate propozitii numesc un autor: acelasi numar in cele doua limbi, altfel una spune altceva.
 export const autoriNumiti = (text: string, l: Limba): number => propozitii(text).filter((s) => numeste(s, l)).length
