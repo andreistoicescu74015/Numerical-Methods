@@ -1,11 +1,11 @@
-// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise, remediile și tabelul
+// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise, remediile, potrivirile și tabelul
 // "algoritm pe tip de matrice". Tabelul îl scrie scripts/contract.mjs; aici se verifică ce este în el, nu se cere un rând
 // pentru fiecare algoritm: unul nou este 'necalculat' până la următoarea rulare a scriptului.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { incalcate } from '../src/biblioteca/deduse'
 import type { Fisa, Ipoteza } from '../src/biblioteca/fisa'
-import { OPTIUNI, TABEL, capat, garantie, maiIeftin, principala, remedii, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type VerdictTip } from '../src/contract'
+import { OPTIUNI, TABEL, capat, garantie, maiIeftin, potriviri, principala, remedii, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type Potrivire, type VerdictTip } from '../src/contract'
 import SCRIS from '../src/contract-tabel.json'
 import { definitiiDin, type Definitie } from '../src/intrari'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -13,7 +13,7 @@ import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica } from '../src/motor/verificare'
 import { STRUCTURI, are, natura } from '../src/natura'
 import { definitiiPe } from '../src/relatii'
-import { CONTRACT, textCapat, textVerdict } from '../src/texte/contract'
+import { CONTRACT, POTRIVIRI, textCapat, textPotrivire, textVerdict } from '../src/texte/contract'
 import { greseliText } from './tipare'
 
 const al = (id: string): Algoritm => algoritm(id)!
@@ -265,11 +265,61 @@ describe('remediile', () => {
   })
 })
 
+describe('"merge pe matricea mea"', () => {
+  const M = [[1, 2, 0, 0, 0], [3, 1, 1, 0, 0], [0, 4, 1, 2, 0], [0, 0, 1, 3, 1], [0, 0, 0, 2, 1]]
+  const scrise: Definitie[] = [{ nume: 'A', tip: 'matrice', text: M.map((l) => l.join(' ')).join('\n') }, { nume: 'b', tip: 'vector', text: '3 5 7 5 3' }]
+  const dupaId = (d: Definitie[]) => Object.fromEntries([...potriviri(d)].map((p) => [p.id, p])) as Record<string, Potrivire>
+  const pe = dupaId(scrise)
+
+  it('spune despre fiecare algoritm ce iese, cu felurile despărțite', () => {
+    expect(Object.keys(pe)).toEqual(BIBLIOTECA.map((a) => a.id))
+    const fel = (...iduri: string[]) => iduri.map((id) => pe[id].fel)
+    expect(new Set(fel('matvec', 'matmul', 'G', 'GPP', 'Gb', 'GPPb', 'LU', 'S_G', 'S_GPP', 'QR'))).toEqual(new Set(['merge']))
+    expect(fel('LTRIS', 'UTRIS', 'UTRISb', 'CHOL')).toEqual(Array(4).fill('ipotezaIncalcata'))
+    // Jacobi și Gauss-Seidel diverg, Kaczmarz converge, dar prea încet pentru limita din exemplul lui
+    expect(fel('JACOBI', 'GS', 'KACZMARZ')).toEqual(Array(3).fill('nuAjunge'))
+    expect(fel('MPI', 'RFG', 'SQR')).toEqual(['faraGarantie', 'nuPorneste', 'nuPorneste'])
+  })
+
+  it('G și GPP merg, dar varianta pentru bandă face mai puțini flopi', () => {
+    for (const id of ['G', 'GPP']) expect(pe[pe[id].maiIeftin!].capat!.flopi, id).toBeLessThan(pe[id].capat!.flopi)
+    expect(pe.CHOL.maiIeftin).toBeUndefined()
+    expect(pe.Gb).toMatchObject({ intrari: { A: M, r: 1, q: 1 }, alese: ['r', 'q'] })
+  })
+
+  it('ce este scris și se potrivește rămâne, iar restul este numit', () => {
+    expect(pe.S_G).toMatchObject({ intrari: { b: [3, 5, 7, 5, 3] }, alese: [] })
+    expect(pe.JACOBI).toMatchObject({ intrari: { b: [3, 5, 7, 5, 3], x: [0, 0, 0, 0, 0] }, alese: ['x', 'tol', 'maxiter'] })
+    const scurt = dupaId([scrise[0], { nume: 'b', tip: 'vector', text: '1 2' }])
+    expect([scurt.S_G.alese, (scurt.S_G.intrari!.b as number[]).length]).toEqual([['b'], 5])
+  })
+
+  it('o ipoteză încălcată nu ascunde o reușită, iar una la limită nu dă verdict', () => {
+    const singulara = dupaId([{ nume: 'A', tip: 'matrice', text: '1 2 3; 2 4 6; 1 1 1' }])
+    expect(singulara.GPP).toMatchObject({ fel: 'faraGarantie', intrare: 'A', abatere: { cheie: 'naturaSingulara' }, capat: { final: 'gata' } })
+    expect(singulara.S_GPP).toMatchObject({ fel: 'ipotezaIncalcata', capat: { final: 'eroare' } })
+    const limita = dupaId([{ nume: 'A', tip: 'matrice', text: `3 1 0; 1 ${1 / 3} 1; 1 ${1 / 3} 2` }])
+    expect(limita.GPP).toMatchObject({ fel: 'laLimita', abatere: { laLimita: true } })
+  })
+
+  it('fără o matrice scrisă nu este nimic de spus; alte nume decât A sunt bune', () => {
+    expect([...potriviri([])]).toEqual([])
+    expect([...potriviri([{ nume: 'A', tip: 'matrice', text: 'a b' }])]).toEqual([])
+    expect(dupaId([{ nume: 'M', tip: 'matrice', text: '2 1; 1 2' }]).CHOL.fel).toBe('merge')
+  })
+
+  it('motivul spune abaterea și cum se încheie rularea', () => {
+    expect(textPotrivire('ro', pe.CHOL)).toBe('A nu este simetrică: elementul (2, 1) este 3, iar (1, 2) este 2. Rularea se oprește la linia 4: A nu este pozitiv definită.')
+    expect(textPotrivire('ro', pe.RFG)).toBe('Algoritmul nu primește o matrice.')
+    expect(textPotrivire('en', pe.G)).toBe('The run reaches the end, and the result passes the check.')
+  })
+})
+
 describe('textele', () => {
   const limbi = ['ro', 'en'] as const
 
   it('nu numesc un slide, o pagină sau o sursă, iar cele două limbi au aceleași argumente', () => {
-    for (const [cheie, t] of Object.entries(CONTRACT)) {
+    for (const [cheie, t] of Object.entries({ ...CONTRACT, ...POTRIVIRI })) {
       for (const l of limbi) expect(greseliText(t[l], l), cheie).toEqual([])
       const args = (s: string) => [...new Set(s.match(/\{\d+/g))].sort()
       expect(args(t.en), cheie).toEqual(args(t.ro))

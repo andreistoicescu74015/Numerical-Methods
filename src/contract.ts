@@ -375,3 +375,62 @@ export function remedii(alg: Algoritm, definitii: Definitie[], cifre?: number): 
     }),
   ]
 }
+
+// ---------------------------------------------------------------- "merge pe matricea mea"
+
+export interface Potrivire {
+  id: string
+  // 'merge': tot ce se cere este respectat, iar rularea dă rezultatul promis; la o metodă iterativă, și cu o condiție
+  // suficientă. 'faraGarantie': rularea îl dă, dar nu urma din ipoteze. 'laLimita': în dublă precizie nu se poate hotărî
+  // dacă o ipoteză este respectată. 'ipotezaIncalcata' și 'nuAjunge': rularea nu îl dă, cu sau fără o ipoteză încălcată.
+  // 'nuPorneste': matricea nu are forma cerută sau algoritmul nu primește o matrice.
+  fel: 'merge' | 'faraGarantie' | 'laLimita' | 'ipotezaIncalcata' | 'nuAjunge' | 'nuPorneste'
+  // ipoteza încălcată sau la limită, ori forma nepotrivită
+  intrare?: string
+  abatere?: Abatere
+  // rularea făcută: intrările ei, numele celor alese de aplicație și cum s-a încheiat
+  intrari?: Intrari
+  alese?: string[]
+  capat?: Capat
+  // varianta pentru structura matricei, care merge și ea și face mai puțini flopi
+  maiIeftin?: string
+}
+
+function potrivire(alg: Algoritm, A: number[][], date: Intrari, cifre?: number): Potrivire {
+  const { id } = alg
+  const M = principala(alg.intrari)
+  if (!M) return { id, fel: 'nuPorneste' }
+  const intrari = cuMatricea(alg, A, generator(1), 'genereaza', date)
+  const definitii = definitiiPe(alg, intrari)
+  const b = blocaj(definitii, alg.intrari)
+  if (b) return { id, fel: 'nuPorneste', intrare: b.nume, abatere: b.abatere }
+  const stari = starileIpotezelor(alg, definitii)
+  const cerute = stari.filter((s) => !s.ipoteza.suficienta)
+  const rea = cerute.find((s) => s.stare === 'incalcata') ?? cerute.find((s) => s.stare === 'laLimita')
+  const c = capat(alg, intrari, cifre)
+  const gata = c.final === 'gata'
+  const sigur = cerute.every((s) => s.stare === 'tine') && (alg.fel === 'direct' || stari.some((s) => s.ipoteza.suficienta && s.stare === 'tine'))
+  const fel = rea?.stare === 'laLimita' ? 'laLimita' : gata ? (sigur ? 'merge' : 'faraGarantie') : rea ? 'ipotezaIncalcata' : 'nuAjunge'
+  const alese = alg.intrari.flatMap((i) => (i === M || intrari[i.nume] === date[i.nume] ? [] : [i.nume]))
+  return { id, fel, ...(rea && { intrare: rea.intrare, abatere: rea.abatere }), intrari, alese, capat: c }
+}
+
+// Pentru fiecare algoritm din bibliotecă, ce iese pe prima matrice scrisă, câte unul la fiecare pas, ca pagina să
+// răspundă între rulări. Intrările cu același nume și de aceeași mărime se iau din cele scrise; lățimile benzii se citesc
+// din matrice, iar restul se aleg aici și sunt numite în `alese`. Fără o matrice scrisă nu este nimic de spus.
+export function* potriviri(definitii: Definitie[], cifre?: number): Generator<Potrivire> {
+  const valori = definitii.map((d) => [d.nume.trim(), scrisa([d], { nume: d.nume.trim(), tip: d.tip })] as const).filter(([, v]) => v !== undefined)
+  const prima = valori.find(([, v]) => esteMatrice(v))
+  if (!prima) return
+  const A = prima[1] as number[][]
+  const date = Object.fromEntries(valori.filter((x) => x !== prima)) as Intrari
+  for (const alg of BIBLIOTECA) {
+    const p = potrivire(alg, A, date, cifre)
+    const maiPutini = (a: Algoritm) => {
+      const v = potrivire(a, A, date, cifre)
+      return v.fel === 'merge' && v.capat!.flopi < p.capat!.flopi
+    }
+    const ieftina = p.fel === 'merge' ? variante(alg.id).find(maiPutini) : undefined
+    yield ieftina ? { ...p, maiIeftin: ieftina.id } : p
+  }
+}

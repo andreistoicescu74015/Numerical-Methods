@@ -1,7 +1,7 @@
-// Textele contractului intrărilor: starea unei ipoteze pe valorile scrise, ce se întâmplă fără ea, remediile și tabelul
-// "algoritm pe tip de matrice". "Garantat" se scrie doar lângă motivul lui, iar un număr de încercări se numește mereu
-// încercare.
-import type { Capat, Temei, VerdictTip } from '../contract'
+// Textele contractului intrărilor: starea unei ipoteze pe valorile scrise, ce se întâmplă fără ea, remediile, tabelul
+// "algoritm pe tip de matrice" și rândul unui algoritm din "merge pe matricea mea". "Garantat" se scrie doar lângă
+// motivul lui, iar un număr de încercări se numește mereu încercare.
+import type { Capat, Potrivire, Temei, VerdictTip } from '../contract'
 import { enunt } from '../biblioteca/deduse'
 import type { Algoritm, Text } from '../biblioteca/tipuri'
 import { formateaza } from '../i18n'
@@ -104,7 +104,26 @@ export const CONTRACT = {
     ro: 'Pe tipul acesta există ceva mai ieftin: {0} a făcut cel mult {1|flop|flopi}, iar {2} cel mult {3|flop|flopi}.',
     en: 'There is something cheaper on this type: {0} did at most {1|flop|flops}, and {2} at most {3|flop|flops}.',
   },
+
+  // rândul unui algoritm în "merge pe matricea mea"; {0}: cum se încheie rularea
+  rularea: { ro: 'Rularea {0}.', en: 'The run {0}.' },
+  nuUrma: { ro: 'Din ce se poate verifica aici nu urma că reușește.', en: 'What can be checked here did not imply that it would succeed.' },
+  faraMatrice: { ro: 'Algoritmul nu primește o matrice.', en: 'The algorithm takes no matrix.' },
+  // {0}: numele intrărilor care nu sunt scrise de student sau nu au mărimea potrivită
+  alese: { ro: 'alese de aplicație: {0}', en: 'chosen by the app: {0}' },
 } satisfies Record<string, Text>
+
+// Semnul unui algoritm în "merge pe matricea mea"; 'maiIeftin' este cel al unui algoritm care merge și are o variantă
+// mai ieftină.
+export const POTRIVIRI: Record<Potrivire['fel'] | 'maiIeftin', Text> = {
+  merge: { ro: 'merge', en: 'works' },
+  maiIeftin: { ro: 'merge, dar există ceva mai ieftin', en: 'works, but there is something cheaper' },
+  faraGarantie: { ro: 'merge, fără garanție', en: 'works, with no guarantee' },
+  laLimita: { ro: 'la limita unei ipoteze', en: 'at the limit of an assumption' },
+  nuAjunge: { ro: 'pornește, dar nu ajunge la rezultat', en: 'starts, but does not reach the result' },
+  ipotezaIncalcata: { ro: 'nu merge: o ipoteză nu este respectată', en: 'does not work: an assumption is not met' },
+  nuPorneste: { ro: 'nu pornește', en: 'does not start' },
+}
 
 type Cheie = keyof typeof CONTRACT
 const scrie = (limba: Limba, cheie: Cheie, ...args: (string | number)[]): string => formateaza(limba, CONTRACT[cheie][limba], ...args)
@@ -145,4 +164,12 @@ export function textVerdict(limba: Limba, alg: Pick<Algoritm, 'intrari'>, tip: S
       ...(prima ? [scrie(limba, 'prima', textCapat(limba, prima))] : []),
     ],
   }
+}
+
+// De ce un algoritm merge sau nu merge pe matricea scrisă.
+export function textPotrivire(limba: Limba, p: Potrivire): string {
+  const abatere = p.abatere ? textAbatere(limba, p.abatere, p.intrare!) : ''
+  if (!p.capat) return abatere || scrie(limba, 'faraMatrice')
+  const inPlus = p.fel === 'laLimita' ? scrie(limba, 'laLimitaExplicat') : p.fel === 'faraGarantie' ? scrie(limba, 'nuUrma') : ''
+  return [abatere, scrie(limba, 'rularea', textCapat(limba, p.capat)), inPlus].filter(Boolean).join(' ')
 }
