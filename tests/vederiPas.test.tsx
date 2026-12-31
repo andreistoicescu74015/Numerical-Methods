@@ -148,6 +148,12 @@ describe('vederile filei Pas', () => {
     expect((await deseneaza(<Pagina r={{ ...gpp, alg: null }} dinBiblioteca={false} />)).innerHTML).toBe('')
   })
 
+  it('o buclă fără niciun pas nu are o curbă de arătat', async () => {
+    const g = await deseneaza(<Pagina r={ruleaza({ alg: algoritm('G')!, intrari: { A: [[3]] } })} />)
+    expect(nume(g)).toEqual([INV])
+    expect(g.querySelector('.moment')?.textContent?.trim()).toBe('Bucla nu are niciun pas de făcut:')
+  })
+
   it('un pseudocod care nu mai are tablourile formulei spune că proprietatea nu se poate verifica', async () => {
     const r = ruleaza({ alg: algoritm('GPP')!, sursa: 'pentru k = 1 : 2\n    b_k ← 2 b_k', intrari: { b: [1, 2] } })
     const g = await deseneaza(<Pagina r={r} dinBiblioteca={false} />)
@@ -202,6 +208,20 @@ describe('ce se vede la sfârșitul unei opriri', () => {
         expect(deCand(g), `${id}, pasul ${k + 1}`).toMatch(limita.final ? /^La ieșirea din buclă:$/ : new RegExp(`^La începutul pasului k = ${limita.completi + 1}:$`))
       }
     }
+  })
+
+  it('pasul de după buclă, când scrie, ține de starea verificată', async () => {
+    const alg = algoritm('G')!
+    const r = ruleaza({ alg, sursa: `${alg.sursa}\nb_1 ← 2 b_1\nb_2 ← 2 b_2`, intrari: { ...alg.fisa!.exemple[0].valori, b: [1, 2] } })
+    const { pas } = granite(r.program, r.rez).at(-1)!
+    expect(r.rez.pasi[pas].scrieri).toHaveLength(1)
+    const la = async (k: number) => deCand(await deseneaza(<Pagina r={r} k={k} dinBiblioteca={false} />))
+    expect([await la(pas), await la(pas + 1)]).toEqual([null, 'La ieșirea din buclă:'])
+  })
+
+  it('formula nu se rupe după minusul unui capăt de interval', async () => {
+    const g = await deseneaza(<Pagina r={peExemplu('UTRIS')} k={7} />)
+    expect(g.querySelector('.invariant .formula annotation')!.textContent).toContain('b(n\\!-\\nobreak\\!1')
   })
 
   it('la o buclă "cât timp" se numără iterațiile, în ambele limbi', async () => {
@@ -566,7 +586,8 @@ describe('numele dreptelor din desenul în plan', () => {
     expect(await etichete(ecuatii([1, 0, 2], [0, 1, 1], [-3, 0, -6]))).toEqual(['ec. 1, 3', 'ec. 2'])
   })
 
-  it('dreptele paralele și ecuația fără coeficienți nu se adună', async () => {
+  it('dreptele paralele, cele apropiate și ecuația fără coeficienți nu se adună', async () => {
+    expect(await etichete(ecuatii([1, 2, 4], [1, 2.05, 4]))).toEqual(['ec. 1', 'ec. 2'])
     expect(await etichete(ecuatii([1, 1, 1], [2, 2, 4]))).toEqual(['ec. 1', 'ec. 2'])
     expect(await etichete(ecuatii([1, 2, 4], [0, 0, 0]))).toEqual(['ec. 1'])
   })
