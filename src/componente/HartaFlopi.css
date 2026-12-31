@@ -1,0 +1,48 @@
+/* harta flopilor: un tabel cu numărul de flopi al fiecărui element, pe un fond cu atât mai plin cu cât
+   elementul a costat mai mult */
+.harta-flopi {
+  margin: 0;
+}
+
+.harta-flopi figcaption {
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+/* o matrice lată se derulează în locul ei */
+.harta-flopi .tabel-harta {
+  overflow-x: auto;
+}
+
+.harta-flopi table {
+  margin: 0.4rem 0;
+  border-collapse: separate;
+  border-spacing: 2px;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.harta-flopi th {
+  padding: 0 0.25rem;
+  font-weight: 400;
+  font-size: 0.68rem;
+  color: var(--text-slab);
+}
+
+/* --parte: cât din culoarea seriei intră în fond, între 0 și 65%, cât lasă textul lizibil în ambele teme */
+.harta-flopi td {
+  min-width: 2rem;
+  height: 1.9rem;
+  padding: 0 0.3rem;
+  text-align: center;
+  color: var(--text);
+  background: color-mix(in srgb, var(--serie) var(--parte), var(--panou));
+  border: 1px solid var(--contur);
+  border-radius: 3px;
+}
+
+/* un element la care nu s-a lucrat */
+.harta-flopi td.zero {
+  color: var(--text-slab);
+}
