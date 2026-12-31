@@ -111,8 +111,10 @@ export interface Pas {
   // pivotul pasului k al buclei in curs: impartitorul lui a_ik / a_kk sau elementul ales de argmax,
   // de la pasul care il citeste asa pana cand bucla trece mai departe
   pivot?: Celula[]
-  // algoritmul din biblioteca apelat la acest pas, cu intrarile lui, cati pasi a facut si cati flopi
-  apel?: { id: string; intrari: Intrari; pasi: number; flopi: number }
+  // Algoritmul din biblioteca apelat la acest pas, cu intrarile lui, cati pasi a facut si cati flopi.
+  // `date` sunt scalarii care tineau date la apelant: date mai departe ca `Optiuni.date`, algoritmul
+  // deschis singur numara aceiasi flopi ca in apel.
+  apel?: { id: string; intrari: Intrari; date: Set<string>; pasi: number; flopi: number }
   mesaj?: string
   flopi: number
   // dintre flopii de pana aici, cati au avut un operand exact zero: 0 · x, x - 0, 0 / x
@@ -619,7 +621,7 @@ class Interpretor implements InfoLatex {
     })
     const tinte = s.tinte.map(numeLatex)
     const f = `${tinte.length === 1 ? tinte[0] : `[${tinte.join(', ')}]`} \\leftarrow \\mathrm{${s.nume.replace(/_/g, '\\_')}}(${s.args.map((a) => latex(a, this, 'simbolic')).join(', ')})`
-    yield this.pas('apel', s.linie, [...this.citite, ...scrise], { formula: f, apel: { id: alg.id, intrari, pasi: rez.pasi.length, flopi: rez.flopi } })
+    yield this.pas('apel', s.linie, [...this.citite, ...scrise], { formula: f, apel: { id: alg.id, intrari, date, pasi: rez.pasi.length, flopi: rez.flopi } })
   }
 
   // x ← UTRIS(U, d) cu un nume simplu se parseaza ca element: este un apel cand numele este al unui

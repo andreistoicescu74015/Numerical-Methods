@@ -1,7 +1,22 @@
-// Cazurile de margine ale interpretorului: depășirile, indicii unui bloc în formulă.
-import { describe, expect, it } from 'vitest'
+// Cazurile de margine ale interpretorului: depășirile, indicii unui bloc în formulă, felul
+// argumentelor unui apel.
+import { describe, expect, it, vi } from 'vitest'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
+
+// O rotație aplicată unei perechi de numere: niciun algoritm din bibliotecă nu face calcule între
+// scalarii lui de intrare, deci biblioteca este înlocuită aici cu el.
+const ROTS = vi.hoisted(() => ({
+  id: 'ROTS',
+  sursa: 't ← c a + s b\nb ← c b - s a\na ← t',
+  intrari: ['c', 's', 'a', 'b'].map((nume) => ({ nume, tip: 'scalar' })),
+  iesiri: ['a', 'b'],
+}))
+vi.mock('../src/biblioteca', async (original) => ({
+  ...(await original<typeof import('../src/biblioteca')>()),
+  BIBLIOTECA: [ROTS],
+  algoritm: (id: string) => (id === 'ROTS' ? ROTS : undefined),
+}))
 
 describe('o depășire oprește rularea', () => {
   const mare = 1e160
@@ -57,5 +72,22 @@ describe('indicii unui bloc apar în formulă cu valorile pasului', () => {
     const rez = urma(program, { A: [[2, 1, 1], [4, 0, 1], [6, 3, 4]] })
     expect(rez.eroare).toBe('linia 2: împărțire la zero')
     expect(rez.pasi.at(-1)!.formula).toMatch(/^A\(3\\!:\\!3,\\,2\) \\leftarrow A\(3\\!:\\!3,\\,2\) \/ a_\{22\}/)
+  })
+})
+
+describe('un apel deschis singur, cu ce ține pasul lui', () => {
+  const singur = (sursa: string, x: number[]) => {
+    const { apel } = urma(parseaza(sursa), { x }).pasi.find((p) => p.apel)!
+    const rez = urma(parseaza(ROTS.sursa), apel!.intrari, { date: apel!.date })
+    return { date: [...apel!.date], card: apel!.flopi, singur: rez.flopi }
+  }
+
+  it('numără flopii de pe card, și când datele au valori întregi', () => {
+    // x = (0, 5) dă c = 0 și s = 1: date, deși sunt întregi
+    expect(singur('r ← ‖x‖\nc ← x_1 / r\ns ← x_2 / r\n[u, v] ← ROTS(c, s, x_1, x_2)', [0, 5])).toEqual({ date: ['c', 's', 'a', 'b'], card: 6, singur: 6 })
+  })
+
+  it('nu numără nimic când argumentele sunt contoare', () => {
+    expect(singur('k ← 2\n[u, v] ← ROTS(0, 1, k, 3)', [1])).toEqual({ date: [], card: 0, singur: 0 })
   })
 })
