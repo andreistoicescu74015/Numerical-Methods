@@ -7,6 +7,7 @@ import * as biblioteca from '../src/biblioteca'
 import { BIBLIOTECA, CATALOG, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { CostPeN } from '../src/componente/CostPeN'
+import { natura } from '../src/natura'
 import { NOTIUNI } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
 import * as relatii from '../src/relatii'
@@ -750,6 +751,8 @@ describe('aplicația montată', () => {
     // tipul ales ramane: matricea noua e tot tridiagonala, iar rularea a pornit pe ea
     expect(A()[0][3]).toBe(0)
     expect(gazda.querySelectorAll('.grila')[0].querySelectorAll('.celula').length).toBe(16)
+    // butonul spune ce generează tipul ales, nu doar numele lui
+    expect([...gazda.querySelectorAll('button')].find((b) => b.textContent === 'aleator')!.title).toBe(natura('tridiagonala')!.aleator!.ro)
   })
 
   it('un contraexemplu din curs încarcă valorile lui și rulează: G se oprește la pivotul nul', async () => {

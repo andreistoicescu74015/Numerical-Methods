@@ -32,8 +32,9 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
       {definitii.map((d, k) => {
         const ceruta = cerute.find((i) => i.nume === d.nume.trim() && i.tip === d.tip)
         const fel = ceruta?.aleator ?? ceruta?.natura
-        // ce genereaza "aleator": tipul ales din meniu, altfel ce spune natura ceruta de algoritm
-        const titluAleator = d.tip === 'matrice' && d.structura ? t('aleatorTip', titluTip(d.structura)) : fel ? (natura(fel)?.aleator?.[limba] ?? t('aleatorTip', titluTip(fel))) : t('aleatorAjutor')
+        // ce genereaza "aleator": tipul ales din meniu, altfel natura ceruta de algoritm, cu textul ei
+        const generat = (d.tip === 'matrice' ? d.structura : undefined) ?? fel
+        const titluAleator = generat ? (natura(generat)?.aleator?.[limba] ?? t('aleatorTip', titluTip(generat))) : t('aleatorAjutor')
         // o dimensiune gresita opreste rularea, deci se spune prima
         const gresit = abatereDimensiune(definitii, k, cerute) ?? abatere(definitii, k, cerute)
         const nota = gresit ? null : faraGarantie(definitii, k, cerute)
