@@ -21,9 +21,11 @@ interface Props {
   cifre: number
   // panoul e deschis: codul se genereaza doar atunci
   deschis: boolean
+  limbaj: Limbaj
+  onLimbaj: (l: Limbaj) => void
 }
 
-type Limbaj = 'python' | 'matlab'
+export type Limbaj = 'python' | 'matlab'
 
 // ce se arata si se descarca: textul fisierului, numele lui si, la MATLAB, liniile apelului pe intrarile curente
 interface Fisier {
@@ -42,10 +44,9 @@ function valori(definitii: Definitie[]) {
 }
 
 // Codul programului curent, in Python sau in MATLAB, generat cand panoul e deschis.
-export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifre, deschis }: Props) {
+export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifre, deschis, limbaj, onLimbaj }: Props) {
   const { t, limba } = usePreferinte()
   const tm = useTexte(TEXTE_MATLAB)
-  const [limbaj, setLimbaj] = useState<Limbaj>('python')
   const [copiat, setCopiat] = useState<'fisier' | 'apel' | null>(null)
 
   const fisier = useMemo<Fisier>(() => {
@@ -81,10 +82,10 @@ export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifr
     <>
       <div className="mod" role="group" aria-label={tm('limbaj')}>
         <span className="segmente">
-          <button type="button" aria-pressed={limbaj === 'python'} onClick={() => setLimbaj('python')}>
+          <button type="button" aria-pressed={limbaj === 'python'} onClick={() => onLimbaj('python')}>
             Python
           </button>
-          <button type="button" aria-pressed={limbaj === 'matlab'} onClick={() => setLimbaj('matlab')}>
+          <button type="button" aria-pressed={limbaj === 'matlab'} onClick={() => onLimbaj('matlab')}>
             MATLAB
           </button>
         </span>

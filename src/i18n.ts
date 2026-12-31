@@ -426,7 +426,6 @@ export const TEXTE = {
   verificareRau: { ro: 'prea mare', en: 'too large' },
   verificareLaSfarsit: { ro: 'apare la ultimul pas (butonul sfârșit sau tasta End).', en: 'shown at the last step (the end button or the End key).' },
   verificareOprit: { ro: 'algoritmul s-a oprit înainte de sfârșit, nu e nimic de verificat', en: 'the algorithm stopped before the end, there is nothing to check' },
-  codPython: { ro: 'Cod Python', en: 'Python code' },
   codPythonAjutor: {
     ro: 'Același algoritm în stilul din laborator: import numpy as np, indici de la 0, bucle pe elemente. Fișierul se încheie cu apelul pe intrările de mai sus și tipărește rezultatele, ca să le poți compara cu ultimul pas din vizualizator; are nevoie doar de NumPy. Indicii păstrați în vectori (ca p la GPP) sunt numărați tot de la 0.',
     en: 'The same algorithm in the style of the lab: import numpy as np, indices from 0, loops over elements. The file ends with the call on the inputs above and prints the results, so that you can compare them with the last step in the visualizer; it needs only NumPy. Indices stored in vectors (such as p in GPP) are counted from 0 as well.',

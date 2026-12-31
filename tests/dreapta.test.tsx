@@ -214,6 +214,25 @@ describe('filele', () => {
     expect(seVede(panou(gazda, 'python').querySelector('pre')!)).toBe(true)
   })
 
+  it('titlul codului spune fișierul limbajului ales, iar alegerea rămâne la alt algoritm și în adresă', async () => {
+    const titlu = (gazda: HTMLElement) => panou(gazda, 'python').querySelector('summary')!.textContent
+    const cod = (gazda: HTMLElement) => panou(gazda, 'python').querySelector('pre')!.textContent
+    const gazda = await monteaza()
+    await alegeFila(gazda, 'cod')
+    expect(titlu(gazda)).toBe('CodG.py')
+    await apasa(gazda, 'MATLAB')
+    expect([titlu(gazda), adresa().get('cod')]).toEqual(['CodG.m', 'matlab'])
+    expect(cod(gazda)).toContain('function A = G(A)')
+    await alege(gazda, 'GPP')
+    expect(titlu(gazda)).toBe('CodGPP.m')
+
+    const alta = await la('/?algoritm=QR&fila=cod&cod=matlab')
+    expect(titlu(alta)).toBe('CodQR.m')
+    expect(cod(alta)).toContain('QR(A)')
+    await apasa(alta, 'Python')
+    expect([titlu(alta), adresa().get('cod')]).toEqual(['CodQR.py', null])
+  })
+
   it('o noțiune cerută în adresă se vede la orice pas s-ar deschide pagina, fără să treacă drept alegerea studentului', { timeout: 60_000 }, async () => {
     for (const a of ['/?notiune=pivot', '/?algoritm=GPP&pas=9&notiune=pivot', '/?algoritm=GPP&pas=9999&notiune=pivot']) {
       const gazda = await la(a)

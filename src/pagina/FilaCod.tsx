@@ -10,7 +10,7 @@ interface Props {
   vedere: Vedere
 }
 
-// Fila "Cod": programul din editor, tradus.
+// Fila "Cod": programul din editor, tradus în Python sau în MATLAB.
 export function FilaCod({ problema, vedere }: Props) {
   const { t } = usePreferinte()
   const { alg, sursa, definitii, cifre } = problema
@@ -18,7 +18,7 @@ export function FilaCod({ problema, vedere }: Props) {
   // lista de ieșiri, forma pătrată și liniile NumPy sunt ale pseudocodului din bibliotecă, nu ale unuia editat
   const needitat = alg && eSursa(alg, sursa) ? alg : null
   return (
-    <Panou clasa="python" titlu={t('codPython')} rezumat={`${numeFisier}.py`} {...vedere.panou('python')}>
+    <Panou clasa="python" titlu={t('filaCod')} rezumat={`${numeFisier}.${vedere.limbajCod === 'matlab' ? 'm' : 'py'}`} {...vedere.panou('python')}>
       <CodPython
         nume={numeFisier}
         sursa={sursa}
@@ -28,6 +28,8 @@ export function FilaCod({ problema, vedere }: Props) {
         numpy={needitat?.intrari.every((i) => definitii.some((x) => x.nume.trim() === i.nume && x.tip === i.tip)) ? needitat.numpy : undefined}
         cifre={cifre}
         deschis={vedere.seVede('cod', 'python')}
+        limbaj={vedere.limbajCod}
+        onLimbaj={vedere.setLimbajCod}
       />
     </Panou>
   )

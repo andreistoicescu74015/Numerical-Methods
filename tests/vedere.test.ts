@@ -13,16 +13,16 @@ beforeEach(() => localStorage.clear())
 
 describe('adresa', () => {
   it('fără parametri pornește G, de la primul pas, cu precizia algoritmului și cu întrebările pornite', () => {
-    expect(la('/')).toEqual({ id: 'G', cifre: null, pas: 0, notiune: null, fila: null, intrebari: true })
+    expect(la('/')).toEqual({ id: 'G', cifre: null, pas: 0, notiune: null, fila: null, limbajCod: 'python', intrebari: true })
   })
 
-  it('primește algoritmul, precizia, pasul, noțiunea și fila', () => {
-    expect(la('/?algoritm=S_G&cifre=0&pas=12&notiune=pivot&fila=cod')).toEqual({ id: 'S_G', cifre: 0, pas: 11, notiune: 'pivot', fila: 'cod', intrebari: true })
+  it('primește algoritmul, precizia, pasul, noțiunea, fila și limbajul codului', () => {
+    expect(la('/?algoritm=S_G&cifre=0&pas=12&notiune=pivot&fila=cod&cod=matlab')).toEqual({ id: 'S_G', cifre: 0, pas: 11, notiune: 'pivot', fila: 'cod', limbajCod: 'matlab', intrebari: true })
     expect(la('/?algoritm=adaptare%3AG-tridiagonala').id).toBe('adaptare:G-tridiagonala')
   })
 
   it('o valoare care nu există nu schimbă nimic', () => {
-    expect(la('/?algoritm=Nimic&cifre=7&pas=-3&notiune=nimic&fila=nimic')).toEqual({ id: 'G', cifre: null, pas: 0, notiune: null, fila: null, intrebari: true })
+    expect(la('/?algoritm=Nimic&cifre=7&pas=-3&notiune=nimic&fila=nimic&cod=nimic')).toEqual({ id: 'G', cifre: null, pas: 0, notiune: null, fila: null, limbajCod: 'python', intrebari: true })
     expect(la('/?pas=2.5').pas).toBe(0)
   })
 })

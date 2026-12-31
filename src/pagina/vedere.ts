@@ -2,6 +2,7 @@
 // le ține `Preferinte`.
 import { useEffect, useState } from 'react'
 import { algoritm } from '../biblioteca'
+import type { Limbaj } from '../componente/CodPython'
 import { text } from '../i18n'
 import type { Definitie } from '../intrari'
 import type { Limba } from '../motor/mesaje'
@@ -26,6 +27,7 @@ export interface Inceput {
   notiune: string | null
   // fila cerută; null: o alege pagina
   fila: Fila | null
+  limbajCod: Limbaj
   // modul exercițiu, ales data trecută
   intrebari: boolean
 }
@@ -33,7 +35,7 @@ export interface Inceput {
 // ?algoritm=GPP, ?algoritm=propriu sau ?algoritm=adaptare:<id> deschide acel program, ?pas=12 sare la acel pas,
 // ?cifre=3 pornește cu aritmetica pe 3 cifre semnificative, iar ?cifre=0 cu dublă precizie; se primesc doar
 // preciziile din meniu, ca meniul să arate aritmetica folosită. ?notiune=pivot deschide acea noțiune, iar
-// ?fila=cod aduce în față acea filă din dreapta.
+// ?fila=cod aduce în față acea filă din dreapta. ?cod=matlab arată codul în MATLAB, nu în Python.
 export function citesteInceputul(): Inceput {
   const p = new URLSearchParams(window.location.search)
   const id = p.get('algoritm')
@@ -46,6 +48,7 @@ export function citesteInceputul(): Inceput {
     pas: Number.isInteger(pas) && pas >= 1 ? pas - 1 : 0,
     notiune: ceruta && notiune(ceruta) ? ceruta : null,
     fila: dinAdresa(p).fila ?? null,
+    limbajCod: p.get('cod') === 'matlab' ? 'matlab' : 'python',
     intrebari: localStorage.getItem(CHEIE_INTREBARI) !== '0',
   }
 }
@@ -114,12 +117,14 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
   const [notiuneAleasa, setNotiuneAleasa] = useState(inceput.notiune === null ? null : { id: inceput.notiune, cerere: 1 })
   // modul prezentare: textul mai mare, pentru proiector
   const [prezentare, setPrezentare] = useState(false)
+  // limbajul în care se arată codul
+  const [limbajCod, setLimbajCod] = useState(inceput.limbajCod)
   // la schimbarea algoritmului, intrările cu aceleași nume și tipuri rămân (pentru comparații)
   const [pastreaza, setPastreaza] = useState(() => localStorage.getItem(CHEIE_PASTREAZA) === '1')
   // matricele din formulă (L, U, Q, R...), calculate din starea curentă și arătate sub grile
   const [cuVederi, setCuVederi] = useState(() => localStorage.getItem(CHEIE_VEDERI) !== '0')
 
-  // adresa ține algoritmul, limba, tema, precizia și fila aleasă, ca o reîncărcare să păstreze ce s-a ales
+  // adresa ține algoritmul, limba, tema, precizia, fila aleasă și limbajul codului, ca o reîncărcare să păstreze ce s-a ales
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
     p.set('algoritm', id)
@@ -131,10 +136,12 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
     // fila aleasă de pagină nu se scrie: la deschidere ar trece drept alegerea studentului
     if (aleasa) p.set('fila', aleasa)
     else p.delete('fila')
+    if (limbajCod === 'matlab') p.set('cod', limbajCod)
+    else p.delete('cod')
     // pasul din adresă s-a folosit la prima rulare
     p.delete('pas')
     window.history.replaceState(null, '', `?${p}`)
-  }, [id, limba, tema, cifre, aleasa])
+  }, [id, limba, tema, cifre, aleasa, limbajCod])
 
   useEffect(() => {
     if (id === PROPRIU) localStorage.setItem(CHEIE_PROPRIU, JSON.stringify({ sursa, definitii }))
@@ -180,6 +187,8 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
     },
     intrariDeschise,
     setIntrariDeschise,
+    limbajCod,
+    setLimbajCod,
     prezentare,
     setPrezentare,
     pastreaza,
