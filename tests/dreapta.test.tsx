@@ -293,8 +293,8 @@ describe('fila Despre', () => {
     await act(async () => (buton as HTMLButtonElement).click())
     expect(rand.textContent).toBe(`Față de G: ${castig} mai puțin`)
     expect(buton.getAttribute('aria-expanded')).toBe('true')
-    // deosebirea unei funcții de bibliotecă stă sub apelul ei
-    expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A), cu o deosebire'])
+    // ce mai spune fișa despre o funcție de bibliotecă stă sub apelul ei, care o anunță; fără notă, apelul e singur
+    expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A), cu o notă'])
     // și LU se compară cu G: textul lui pornește scurtat
     await alege(gazda, 'LU')
     expect(texte(gazda, '[data-rand="rude"] .mai-mult')).toEqual(['mai mult'])

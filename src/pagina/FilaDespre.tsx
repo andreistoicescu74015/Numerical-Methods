@@ -211,7 +211,7 @@ function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) 
                 <details key={apel}>
                   <summary>
                     {apelul(apel)}
-                    {s('cuDeosebire')}
+                    {s('cuNota')}
                   </summary>
                   <p>{diferenta[limba]}</p>
                 </details>
