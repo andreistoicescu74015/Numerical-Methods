@@ -440,6 +440,10 @@ x_3 ← 5`)
       // in texte, numele stau si in produse scrise legat: PA = LU, μI − A
       const legate = Object.entries(nume).flatMap(([de, la]) => [[de, la], [`P${de}`, `P${la}`], [`${de}I`, `${la}I`]])
       const inText = (t: { ro: string; en: string }) => ({ ro: inlocuieste(t.ro, legate), en: inlocuieste(t.en, legate) })
+      // elementele unei matrice, a_ij, au litera ei mica; "a" singur este un cuvant
+      const mici = Object.fromEntries(Object.entries(nume).flatMap(([de, la]) => (de === de.toLowerCase() ? [] : [[de.toLowerCase(), la.toLowerCase()]])))
+      const elementeTex = (t: string) => t.replace(/\\[a-zA-Z]+|(?<!\p{L})\p{Ll}(?=_)/gu, (c) => mici[c] ?? c)
+      const elemente = (t: { ro: string; en: string }) => ({ ro: elementeTex(t.ro), en: elementeTex(t.en) })
       const cu = (sursa: string, date: Intrari, fisa: Pick<Fisa, 'vederi' | 'invariant'>) => {
         const program = parseaza(sursa)
         const rez = urma(program, date)
@@ -453,7 +457,7 @@ x_3 ← 5`)
       expect(nou.length).toBe(vechi.length)
       vechi.forEach(({ v, i }, k) => {
         expect(nou[k].v, `pasul ${k + 1}`).toEqual(v.map((x) => ({ ...x, nume: inTex(x.nume), text: inText(x.text) })))
-        if (i) expect(nou[k].i, `pasul ${k + 1}`).toMatchObject({ complete: i.complete, final: i.final, abatere: i.abatere, tex: inTex(i.tex), text: inText(i.text) })
+        if (i) expect(nou[k].i, `pasul ${k + 1}`).toMatchObject({ complete: i.complete, final: i.final, abatere: i.abatere, tex: inTex(i.tex), text: inText(i.text), seMentine: { text: elemente(inText(i.seMentine!.text)), formula: elementeTex(inTex(i.seMentine!.formula!)) } })
       })
       // textele vederilor nu numesc o sursa si nu au semnele pe care proiectul nu le foloseste
       for (const { text } of vechi.at(-1)!.v) expect([...greseliText(text.ro, 'ro'), ...greseliText(text.en, 'en'), TIPARE.stil.test(text.ro + text.en)], text.ro).toEqual([false])

@@ -1,5 +1,6 @@
 // Ce ramane adevarat dupa fiecare pas complet: pe intrari aleatoare cu natura ceruta, invariantul
 // din curs se verifica la fiecare limita dintre pasi; o linie de pseudocod stricata il face sa pice.
+import katex from 'katex'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +8,7 @@ import { Invariant } from '../src/componente/Invariant'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { surseFisa } from '../src/biblioteca/deduse'
-import { invariantCholesky } from '../src/biblioteca/factori'
+import { invariantCholesky, invariantEliminare, invariantInapoi } from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { granite } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -15,7 +16,7 @@ import { parseaza } from '../src/motor/parser'
 import { genereaza, type Aleator } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
 import { generator } from './ajutor'
-import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
+import { TIPARE, autoriNumiti, greseliSursa, greseliText, netradus } from './tipare'
 
 const mat = (natura: Aleator | undefined, forma: [number, number], rnd: () => number, latimi?: [number, number]) => genereaza({ tip: 'matrice', natura, forma, latimi }, rnd) as number[][]
 const vec = (n: number, rnd: () => number) => genereaza({ tip: 'vector', natura: 'nenul', forma: [n, 1] }, rnd) as number[]
@@ -237,6 +238,80 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
     expect(inceput.complete).toBe(0)
     expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: în prima coloană, T este deja egală')
+    expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0')
+  })
+
+  it('fiecare ajutor spune de ce se menține enunțul, în ambele limbi, și citează instrucțiuni care sunt chiar în pseudocod', () => {
+    // ce se citeaza la fiecare; Gb, GPPb si UTRISb sunt chemate si cu latimile benzii
+    const [scade, imparte] = [(l: string) => `x_i ← x_i - ${l}_ij x_j`, (l: string) => `x_i ← x_i / ${l}_ii`]
+    const ELIMINARE = ['a_ij ← a_ij - μ_ik a_kj']
+    const REFLECTOR = ['a_ij ← a_ij - ν u_ik', 'a_kk ← -σ']
+    const CITATE: Record<string, string[]> = {
+      G: ELIMINARE, Gb: ELIMINARE, S_G: ELIMINARE, GPP: ELIMINARE, GPPb: ELIMINARE, S_GPP: ELIMINARE,
+      LU: ['a_ik ← l_ik', 'a_kj ← u_kj'], QR: REFLECTOR, SQR: REFLECTOR, LTRIS: [scade('l'), imparte('l')], UTRIS: [scade('u'), imparte('u')], UTRISb: [scade('u'), imparte('u')],
+    }
+    const banda: Record<string, Fisa['invariant']> = { Gb: invariantEliminare('A', LOC, undefined, ['r', 'q']), GPPb: invariantEliminare('A', LOC, 'p', ['r', 'q']), UTRISb: invariantInapoi('U', 'x', 'b', LOC, 'q') }
+    for (const c of cazuri(8)) {
+      const alg = algoritm(c.id)!
+      const program = parseaza(alg.sursa)
+      const rez = urma(program, c.intrari)
+      for (const a of [alg, ...(banda[c.id] ? [{ fisa: { invariant: banda[c.id] } as Fisa }] : [])]) {
+        const inv = invariant(a, program, rez, c.intrari, rez.pasi.length - 1)!
+        if (!inv.seMentine) continue
+        const { text, formula } = inv.seMentine
+        expect(() => katex.renderToString(formula!, { throwOnError: true, strict: false }), c.id).not.toThrow()
+        // o comanda fara bara ei ar fi scrisa cu litere
+        expect(formula!.replace(/\\[a-zA-Z]+/g, ''), c.id).not.toMatch(/[a-z]{3}/)
+        expect(netradus(text), c.id).toBe(false)
+        expect(`${text.ro} ${text.en}`, c.id).not.toMatch(TIPARE.stil)
+        expect(`${text.ro} ${text.en}`, c.id).not.toMatch(/undefined|NaN|\{/)
+        for (const l of ['ro', 'en'] as const) {
+          expect(greseliText(text[l], l), c.id).toEqual([])
+          for (const x of CITATE[c.id] ?? []) expect([text[l].replaceAll('−', '-').includes(x), alg.sursa.includes(x)], `${c.id}, ${l}: ${x}`).toEqual([true, true])
+          // nicio alta instructiune citata in afara celor de mai sus
+          if (CITATE[c.id]) expect(text[l].split('←').length - 1, `${c.id}, ${l}`).toBe(CITATE[c.id].length)
+        }
+        const html = panou(inv)
+        expect(html, c.id).toContain('<summary>De ce se menține după încă un pas, în calcul exact</summary>')
+        expect(html, c.id).toContain(text.ro.replaceAll('<', '&lt;').replaceAll('>', '&gt;'))
+        expect(panou({ ...inv, seMentine: undefined }), c.id).not.toContain('De ce se menține')
+      }
+    }
+    // cele sapte ajutoare
+    for (const id of ['G', 'GPP', 'LU', 'CHOL', 'QR', 'LTRIS', 'UTRIS']) {
+      const c = cazuri(8).find((x) => x.id === id)!
+      const program = parseaza(algoritm(id)!.sursa)
+      const rez = urma(program, c.intrari)
+      expect(invariant(algoritm(id)!, program, rez, c.intrari, rez.pasi.length - 1)!.seMentine, id).toBeDefined()
+    }
+  })
+
+  it('la o matrice bandă, enunțul eliminării spune și ce zerouri rămân, iar abaterea le verifică', () => {
+    const rnd = generator(9)
+    const [r, q] = [2, 1]
+    const A = mat('bandaLider', [7, 7], rnd, [r, q])
+    const cu = (id: string, latimi?: [string | number, string | number]) => invariantEliminare('A', LOC, id === 'GPPb' ? 'p' : undefined, latimi)
+    for (const id of ['Gb', 'GPPb']) {
+      const { sursa } = algoritm(id)!
+      const toate = laGranite(cu(id, ['r', 'q']), sursa, { A, r, q })
+      expect(toate.map((x) => x.complete), id).toEqual([0, 1, 2, 3, 4, 5, 6])
+      for (const x of toate) {
+        expect(x.abatere, id).toBeLessThan(1e-12)
+        expect(`${x.text.ro} ${x.text.en}`).not.toMatch(TIPARE.plural)
+      }
+      // latimile date ca numere verifica acelasi lucru
+      expect(laGranite(cu(id, [r, q]), sursa, { A, r, q }).map((x) => x.abatere)).toEqual(toate.map((x) => x.abatere))
+      // pe o matrice plina nu este adevarat, si se vede de la inceput; fara latimi, acolo nu il contrazice nimic
+      const plina = { A: mat('lider', [5, 5], rnd), r: 1, q: 1 }
+      expect(laGranite(cu(id, ['r', 'q']), sursa, plina)[0].abatere, id).toBeGreaterThan(1e-3)
+      expect(laGranite(cu(id), sursa, plina)[0].abatere, id).toBe(0)
+    }
+    const [gb, gppb] = ['Gb', 'GPPb'].map((id) => algoritm(id)!.sursa)
+    // pivotarea lungeste liniile chiar pana la k + q + r: cu o margine mai mica enuntul cade
+    expect(Math.max(...laGranite(cu('GPPb', ['r', 0]), gppb, { A, r, q }).map((x) => x.abatere))).toBeGreaterThan(1e-3)
+    expect(laGranite(cu('GPPb', ['r', 'q']), gppb, { A, r, q })[1].text.ro).toMatch(/Liniile de la r \+ 2 în jos sunt încă cele ale matricei inițiale, iar cele de deasupra lor au zerouri după coloana q \+ r \+ 1\.$/)
+    expect(laGranite(cu('GPPb', [1, 1]), gppb, { A: mat('bandaLider', [4, 4], rnd, [1, 1]), r: 1, q: 1 })[1].text.en).toMatch(/The rows from 3 down are .* after column 3\.$/)
+    expect(laGranite(cu('Gb', ['r', 'q']), gb, { A, r, q })[1].text.ro).toMatch(/Zerourile din afara benzii au rămas zerouri\.$/)
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
