@@ -1,0 +1,10 @@
+/* rândurile de verificare: felul și starea stau pe primul rând al textului, iar un număr nu se rupe */
+.verificare td,
+.verificare-scurta td {
+  vertical-align: baseline;
+}
+
+.verificare td.numar,
+.verificare-scurta td.numar {
+  white-space: nowrap;
+}

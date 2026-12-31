@@ -1,5 +1,9 @@
+import { formateaza, text } from '../i18n'
+import type { Limba } from '../motor/mesaje'
 import { PRAG, pragCifre, type Verificare as Rand } from '../motor/verificare'
 import { usePreferinte } from '../preferinte'
+import { EXPLICATII_FEL, FELURI, VERIFICARE } from '../texte/verificare'
+import './Verificare.css'
 
 export function fmtValoare(x: number): string {
   if (!Number.isFinite(x)) return String(x)
@@ -10,7 +14,17 @@ export function fmtValoare(x: number): string {
 // bucla se opreste cand e > tol nu mai e adevarat, deci egalitatea cu pragul trece
 export const randOk = (r: Rand) => r.fel !== 'reziduu' || r.valoare <= (r.prag ?? PRAG)
 
-// Tabelul cu identitatile si reziduurile lor; in sertar si, scurt, in cardul pasului la final.
+// Titlul panoului pe scurt. Cand exista un rand de eroare, un "ok" singur ar sta si langa o solutie gresita.
+export function rezumatVerificare(randuri: Rand[], limba: Limba): string {
+  const reziduu = text(limba, randuri.every(randOk) ? 'verificareOk' : 'verificareRau')
+  const erori = randuri.filter((r) => r.fel === 'eroare')
+  if (erori.length === 0) return reziduu
+  const finite = erori.map((r) => r.valoare).filter(Number.isFinite)
+  return finite.length ? formateaza(limba, VERIFICARE.rezumatEroare[limba], reziduu, fmtValoare(Math.max(...finite))) : formateaza(limba, VERIFICARE.rezumatReziduu[limba], reziduu)
+}
+
+// Tabelul randurilor, fiecare cu felul lui; in sertar si, scurt, in cardul pasului la final. Doar un reziduu se
+// judeca, deci doar el este verde sau rosu.
 export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?: string }) {
   const { t, limba } = usePreferinte()
   return (
@@ -18,11 +32,14 @@ export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?:
       <tbody>
         {randuri.map((r, k) => {
           const ok = randOk(r)
+          // o eroare fara valoare: nu exista un raspuns fata de care sa se masoare, iar textul randului o spune
+          const faraValoare = r.fel === 'eroare' && Number.isNaN(r.valoare)
           return (
-            <tr key={k} className={ok ? 'ok' : 'rau'}>
+            <tr key={k} className={r.fel !== 'reziduu' ? `rand-${r.fel}` : ok ? 'ok' : 'rau'}>
+              <td>{FELURI[r.fel][limba]}</td>
               <td>{r.text[limba]}</td>
-              <td className="numar">{r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
-              <td className="stare">{r.fel !== 'reziduu' ? '' : ok ? t('verificareOk') : t('verificareRau')}</td>
+              <td className="numar">{faraValoare ? '' : r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
+              <td className="stare">{r.fel === 'reziduu' ? t(ok ? 'verificareOk' : 'verificareRau') : r.fel === 'eroare' && !faraValoare ? VERIFICARE.faraPrag[limba] : ''}</td>
             </tr>
           )
         })}
@@ -41,7 +58,8 @@ interface Props {
 }
 
 export function Verificare({ randuri, stare, cifre, onFinal }: Props) {
-  const { t } = usePreferinte()
+  const { t, limba } = usePreferinte()
+  const feluri = (['reziduu', 'eroare', 'valoare'] as const).filter((f) => randuri.some((r) => r.fel === f))
   return (
     <>
       {stare === 'inainte' && (
@@ -55,9 +73,13 @@ export function Verificare({ randuri, stare, cifre, onFinal }: Props) {
       {stare === 'oprit' && <p className="ajutor">{t(randuri.length > 0 ? 'verificareOpritRanduri' : 'verificareOprit')}</p>}
       {(stare === 'gata' || (stare === 'oprit' && randuri.length > 0)) && (
         <>
-          <p className="ajutor">{t('verificareAjutor')}</p>
-          {cifre > 0 && <p className="ajutor">{t('verificareCifre', cifre, fmtValoare(pragCifre(cifre)))}</p>}
           <RanduriVerificare randuri={randuri} />
+          {feluri.map((f) => (
+            <p key={f} className="ajutor">
+              {EXPLICATII_FEL[f][limba]}
+            </p>
+          ))}
+          {cifre > 0 && <p className="ajutor">{t('verificareCifre', cifre, fmtValoare(pragCifre(cifre)))}</p>}
         </>
       )}
     </>
