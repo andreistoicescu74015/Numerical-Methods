@@ -203,7 +203,7 @@ class Emitator {
   private dimensiuni = new Set<string>()
   // atomi care nu pot fi negativi: pozitiile
   private nenegative = new Set<string>()
-  // un element citit aici este folosit ca indice; fals cat se scrie valoarea unei pozitii
+  // un element sau un scalar citit aici este folosit ca indice; fals cat se scrie valoarea unei pozitii
   private marcheaza = true
   folosesteSgn = false
   // ce a aflat trecerea
@@ -381,10 +381,10 @@ class Emitator {
     return false
   }
 
-  // scrie o valoare de pozitie fara ca elementele citite sa conteze drept folosite ca indici
-  private faraMarcare<T>(f: () => T): T {
+  // f, cu elementele si scalarii pe care ii citeste socotiti folositi ca indici sau nu
+  private cuMarcare<T>(marcheaza: boolean, f: () => T): T {
     const inainte = this.marcheaza
-    this.marcheaza = false
+    this.marcheaza = marcheaza
     try {
       return f()
     } finally {
@@ -421,11 +421,13 @@ class Emitator {
   }
 
   // Un scalar ca termen al unei expresii intregi: cu int() daca nu e sigur intreg. Un scalar dat
-  // la intrare care ajunge aici se face intreg o data, la inceputul functiei, de la trecerea urmatoare.
+  // la intrare folosit ca indice se face intreg o data, la inceputul functiei, de la trecerea urmatoare.
+  // In valoarea scrisa intr-un tablou nu: la prima trecere orice tablou e presupus de pozitii, deci aici
+  // ajunge si un μ real din b_i ← μ - x_i.
   private atomScalar(nume: string): Afin {
     const py = this.nume(nume)
     const sigur = this.stare.intregi.has(nume)
-    if (!sigur && this.opt.intrari.some((i) => i.nume === nume && i.tip === 'scalar') && !this.inv.atribuite.has(nume) && !this.inv.bucle.has(nume)) this.intrariIntregi.add(nume)
+    if (!sigur && this.marcheaza && this.opt.intrari.some((i) => i.nume === nume && i.tip === 'scalar') && !this.inv.atribuite.has(nume) && !this.inv.bucle.has(nume)) this.intrariIntregi.add(nume)
     const atom = sigur ? py : `int(${py})`
     if (this.pozitie(nume)) this.nenegative.add(atom)
     return { t: new Map([[atom, 1]]), c: this.pozitie(nume) ? 1 : 0 }
@@ -485,24 +487,18 @@ class Emitator {
 
   // pozitia de la 0 care corespunde valorii din pseudocod, intr-un loc unde chiar se indexeaza
   private indice(e: Expr): string {
-    const inainte = this.marcheaza
-    this.marcheaza = true
-    try {
-      return this.intreg(e, -1)
-    } finally {
-      this.marcheaza = inainte
-    }
+    return this.cuMarcare(true, () => this.intreg(e, -1))
   }
 
   // valoarea de pastrat intr-un nume care tine pozitii
   private pozitieDe(e: Expr): string {
-    return this.faraMarcare(() => this.intreg(e, -1))
+    return this.cuMarcare(false, () => this.intreg(e, -1))
   }
 
   // Capatul de sus al unei felii a:b. Cand b poate cobori sub 0 (x(1:i-2) la i = 1) felia e goala
   // in pseudocod, dar un capat negativ in NumPy numara de la sfarsit: se opreste la 0.
   private capat(la: Expr): string {
-    const a = this.afin(la)
+    const a = this.cuMarcare(true, () => this.afin(la))
     let minim = a.c
     for (const [atom, k] of a.t) {
       if (k === 0) continue
@@ -599,7 +595,7 @@ class Emitator {
       }
     }
     // capetele se scriu inainte ca variabila extremului sa fie legata
-    const interval = this.interval(e.de, e.la)
+    const interval = this.cuMarcare(true, () => this.interval(e.de, e.la))
     const gasit = this.leaga(e.var, (py) => `${e.fel === 'argmax' ? 'max' : 'min'}(${interval}, key=lambda ${py}: ${this.expr(e.corp)})`)
     this.nenegative.add(gasit)
     return { t: new Map([[gasit, 1]]), c: 1 }
