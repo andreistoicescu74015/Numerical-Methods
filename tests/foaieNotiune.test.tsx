@@ -239,10 +239,16 @@ describe('demonstrația și greșelile', () => {
       const { demonstratie, greseli } = notiune('banda')!
       expect(texte(inFata(), '.demonstratie p')).toEqual(demonstratie!.map((p) => cumSeVede(p.text[limba])))
       const intrari = [...inFata().querySelectorAll('.greseala')]
-      expect(intrari.map((g) => g.querySelector('p')!.textContent)).toEqual(greseli!.map((g) => loculAratat(g.loc)[limba]))
+      expect(intrari.map((g) => g.querySelector('p')!.textContent)).toEqual(greseli!.map((g) => cumSeVede(loculAratat(g.loc)[limba])))
       expect(intrari.map((g) => texte(g, 'dt'))).toEqual(greseli!.map(() => [FOAIE.scrie[limba], FOAIE.corect[limba]]))
       expect(intrari.map((g) => texte(g, 'dd'))).toEqual(greseli!.map((g) => [cumSeVede(g.scrie[limba]), cumSeVede(g.corect[limba])]))
     }
+  })
+
+  it('titlul unui slide are indicii și exponenții la locul lor, ca textele', async () => {
+    await deschide(['imagine_nucleu'])
+    const titlu = [...inFata().querySelectorAll('.greseala > p')].find((p) => p.textContent!.includes('Matrice in R'))!
+    expect([titlu.textContent, titlu.querySelector('sup')?.textContent]).toEqual(['Cursul II, "Matrice in Rm×n"', 'm×n'])
   })
 
   it('când sursa lasă ceva deoparte, eticheta este "Lipsește"', async () => {

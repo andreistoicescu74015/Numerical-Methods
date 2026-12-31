@@ -234,7 +234,9 @@ function Greseli({ greseli }: { greseli: NonNullable<Notiune['greseli']> }) {
       <summary>{x('greseli', greseli.length)}</summary>
       {greseli.map((g, k) => (
         <div key={k} className="greseala">
-          <p>{loculAratat(g.loc)[limba]}</p>
+          <p>
+            <Scris text={loculAratat(g.loc)[limba]} />
+          </p>
           <dl>
             {/* fără niciun fragment citat, sursa lasă ceva deoparte, iar textul spune ce */}
             <dt>{x(g.scrie.ro.includes('"') ? 'scrie' : 'lipseste')}</dt>
