@@ -84,6 +84,22 @@ describe('fișele algoritmilor', () => {
     expect([garantie('direct', 'dominanta'), garantie('direct', 'dominanta', 'spd')]).toEqual([undefined, undefined])
   })
 
+  it('condițiile suficiente ale unei metode iterative se arată în nota "În practică", cu numele intrării; cele cerute rămân la intrări', () => {
+    const [, , f] = CU_FISA.find(([id]) => id === 'GPP')!
+    const raza = { ro: 'cu raza spectrală ρ(D⁻¹N) sub 1', en: 'with the spectral radius ρ(D⁻¹N) below 1' }
+    const nota = (fel: Fisa['fel'], ...ipoteze: Ipoteza[]) => {
+      const a = dinFisa({ ...f, fel, precizie: undefined, legaturi: [], echivalent: undefined, intrari: [{ ...f.intrari[0], ipoteze: [{ natura: 'diagonalaNenula' }, ...ipoteze] }] }, natura, algoritm)
+      expect([a.intrari[0].descriere.ro, a.intrari[0].natura]).toEqual(['n × n, cu diagonala nenulă', 'diagonalaNenula'])
+      return a.practic
+    }
+    expect(nota('iterativ', { natura: 'dominanta', suficienta: true }, { natura: 'spd', suficienta: true }, { text: raza, suficienta: true })).toEqual({
+      ro: 'Condiții suficiente de convergență, fiecare de ajuns singură dacă intrările respectă ce li se cere: A strict diagonal dominantă pe linii; A simetrică și pozitiv definită; A cu raza spectrală ρ(D⁻¹N) sub 1.',
+      en: 'Sufficient conditions for convergence, each enough by itself when the inputs meet their requirements: A strictly row diagonally dominant; A symmetric and positive definite; A with the spectral radius ρ(D⁻¹N) below 1.',
+    })
+    expect(nota('iterativ', { natura: 'dominanta', suficienta: true })).toEqual({ ro: 'Condiție suficientă de convergență, dacă intrările respectă ce li se cere: A strict diagonal dominantă pe linii.', en: 'A sufficient condition for convergence, when the inputs meet their requirements: A strictly row diagonally dominant.' })
+    expect([nota('iterativ').ro, nota('direct', { natura: 'dominanta', suficienta: true }).ro]).toEqual(['', ''])
+  })
+
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {
     expect(TITLURI.IV.map(norma)).toContain(norma('Rezolvarea de sisteme liniare: m ≠ n'))
   })

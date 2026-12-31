@@ -87,12 +87,24 @@ function metodaDirecta(f: Fisa, naturi: Naturi, altul: Altul): Algoritm['direct'
   return { nume: numeLung(a), flopi: (n) => Math.round(a.estimare({ forme: forme(n), scalari: {}, iteratii: 0 })) }
 }
 
-// Nota "În practică" a paginii, din campurile fisei: precizia, ce se castiga fata de rude, functiile de
-// biblioteca. Goala, cand fisa nu are nimic din ele.
-function practic(f: Fisa, altul: Altul): Text {
+// Conditiile suficiente ca o metoda iterativa sa convearga, intr-o propozitie. Pagina arata intrarile doar cu
+// ipotezele cerute, pe care conditiile acestea se sprijina. La un algoritm direct, o conditie suficienta spune altceva, deci nu intra aici.
+function convergenta(f: Fisa, naturi: Naturi): Text[] {
+  const conditii = f.fel !== 'iterativ' ? [] : f.intrari.flatMap((i) => (i.ipoteze ?? []).filter((h) => h.suficienta).map((h) => ({ nume: i.nume, ...enunt(h, naturi) })))
+  if (!conditii.length) return []
+  const lista = (l: keyof Text) => conditii.map((c) => `${c.nume} ${c[l]}`).join('; ')
+  return conditii.length === 1
+    ? [{ ro: `Condiție suficientă de convergență, dacă intrările respectă ce li se cere: ${lista('ro')}.`, en: `A sufficient condition for convergence, when the inputs meet their requirements: ${lista('en')}.` }]
+    : [{ ro: `Condiții suficiente de convergență, fiecare de ajuns singură dacă intrările respectă ce li se cere: ${lista('ro')}.`, en: `Sufficient conditions for convergence, each enough by itself when the inputs meet their requirements: ${lista('en')}.` }]
+}
+
+// Nota "În practică" a paginii, din campurile fisei: precizia, cand converge, ce se castiga fata de rude, functiile
+// de biblioteca. Goala, cand fisa nu are nimic din ele.
+function practic(f: Fisa, naturi: Naturi, altul: Altul): Text {
   const numeLui = (id: string): Text => altul(id)?.nume ?? { ro: id, en: id }
   return lipite(
     ...(f.precizie ? [f.precizie] : []),
+    ...convergenta(f, naturi),
     ...f.legaturi.map((l) => {
       const [nume, t] = [numeLui(l.cu), l.castig ?? l.schimbare]
       return { ro: `Față de ${nume.ro}: ${t.ro}`, en: `Compared with ${nume.en}: ${t.en}` }
@@ -131,7 +143,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     ...f,
     fisa: f,
     origine: origine(f),
-    practic: practic(f, altul),
+    practic: practic(f, naturi, altul),
     // pagina nu arata explicatia exemplului de pornire in alta parte
     curs: lipite(...randuriSursa(f), pornire.explicatie, ...f.fataDeSursa.map((d) => d.text)),
     // nici matricea unei etape: textul etapei spune care este
