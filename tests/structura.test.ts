@@ -1,15 +1,20 @@
 // Structura unei rulări: ce zerouri strică și ce zerouri face fiecare operație. Umplerea benzii la pivotare și
 // triunghiul de sub diagonală sunt cele din curs; un zero dat de o potrivire a numerelor nu este structură.
-import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { afterEach, describe, expect, it } from 'vitest'
 import { algoritm, BIBLIOTECA } from '../src/biblioteca'
 import { generator } from '../src/biblioteca/generatoare'
 import { intrariDinDefinitii } from '../src/intrari'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
+import { setLimba } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
 import { opriri, type Nivel } from '../src/niveluri'
-import { film, SEMNE, type TablouStructura } from '../src/structura'
+import { film, SEMNE, stratStructura, type TablouStructura } from '../src/structura'
 import { formeDeTest, toateAleatoare } from '../src/teste'
+import { TEXTE_STRUCTURA } from '../src/texte/structura'
 import { banda, matrice } from './ajutor'
+import { greseliText, TIPARE } from './tipare'
 
 // filmul unui algoritm (id) sau al unui pseudocod, cu opririle lui
 function cuFilm(sursa: string, intrari: Intrari, cifre?: number) {
@@ -274,5 +279,46 @@ describe('valorile păstrate în locul zerourilor', () => {
     const cu = cuFilm('[R, β] ← QR(A)', { A: [[2, 3], [-1, 1], [2, -1]] })
     expect(pastrate(cu, 'R')).toEqual({ linii: ['× ×', '0 ×', '0 0'], pastrate: ['2:1', '3:1', '3:2'] })
     expect(pastrate(cu, 'β')).toEqual({ linii: ['×', '×'], pastrate: [] })
+  })
+})
+
+describe('stratul grilei', () => {
+  afterEach(() => setLimba('ro'))
+  const s: TablouStructura = { m: 2, n: 3, semne: ['nenul', 'zero', 'umplut', 'nou', 'nou', 'nenul'], adaos: [null, null, null, null, 'pastrat', 'intamplator'] }
+  const celule = [1, 2].flatMap((i) => [1, 2, 3].map((j) => [i, j] as const))
+
+  it('scrie în celulă semnul cursului și îi dă clasa lui', () => {
+    const strat = stratStructura(s)
+    expect(celule.map(([i, j]) => strat.text(i, j)).join(' ')).toBe('× 0 + ∅ ∅ ×')
+    expect(celule.map(([i, j]) => strat.clasa(i, j))).toEqual(['semn-nenul', 'semn-zero', 'semn-umplut', 'semn-nou', 'semn-nou', 'semn-nenul'])
+    // semnele care tocmai s-au schimbat au stilul lor
+    const css = readFileSync(join(__dirname, '..', 'src', 'structura.css'), 'utf8')
+    expect([...css.matchAll(/\.semn-(\w+)/g)].map((m) => m[1]).sort()).toEqual(['nou', 'umplut'])
+  })
+
+  it('nota spune semnul și ce nu se vede din el, în limba aplicației', () => {
+    const note = () => celule.map(([i, j]) => stratStructura(s).nota(i, j))
+    expect(note()).toEqual([
+      'nenul',
+      'zero',
+      'zero stricat acum: a devenit nenul',
+      'zero făcut acum',
+      'zero făcut acum; locul lui ține o valoare păstrată pentru mai târziu',
+      'nenul; valoarea de aici este 0, dar nu din cauza structurii',
+    ])
+    setLimba('en')
+    expect(note().slice(3)).toEqual([
+      'zero made now',
+      'zero made now; its place holds a value kept for later',
+      'nonzero; the value here is 0, but not because of the structure',
+    ])
+  })
+
+  it('textele respectă regulile textelor', () => {
+    for (const [cheie, t] of Object.entries(TEXTE_STRUCTURA))
+      for (const l of ['ro', 'en'] as const) {
+        expect(greseliText(t[l], l), cheie).toEqual([])
+        expect(t[l], cheie).not.toMatch(TIPARE.stil)
+      }
   })
 })

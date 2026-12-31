@@ -1,0 +1,7 @@
+/* Semnele care s-au schimbat acum, mai mari și îngroșate, ca să se vadă dintr-o privire lângă × și 0 dinainte.
+   Fondul și conturul celulei rămân ale rolului. */
+.celula.semn-umplut,
+.celula.semn-nou {
+  font-size: 1.35em;
+  font-weight: 700;
+}

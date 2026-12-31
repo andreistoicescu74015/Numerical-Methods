@@ -8,8 +8,11 @@ import { vecine } from './irosire'
 import { ultimaLinie } from './moment'
 import type { Instr, Program } from './motor/ast'
 import { stareLa, urma, type Celula, type Intrari, type Pas, type Rezultat } from './motor/interpretor'
+import { getLimba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
 import { stareInitiala, type Oprire } from './niveluri'
+import { TEXTE_STRUCTURA } from './texte/structura'
+import './structura.css'
 
 // 'umplut': era zero și a devenit nenul; 'nou': era nenul și a devenit zero
 export type Semn = 'nenul' | 'zero' | 'umplut' | 'nou'
@@ -187,6 +190,21 @@ export function film({ program, intrari, rez }: { program: Program; intrari: Int
         }),
         adaos: acum.celule.map(({ nenul, scris }, i) => (scris && !nenul ? 'pastrat' : nenul && valori[i] === 0 ? 'intamplator' : null)),
       }
+    },
+  }
+}
+
+// Ce pune pe grila tabloului: semnul în locul numărului, o clasă pentru semn și nota lui, în limba aleasă.
+// Conturul și fondul rămân ale rolului.
+export function stratStructura(s: TablouStructura): Record<'text' | 'clasa' | 'nota', (i: number, j: number) => string> {
+  const loc = (i: number, j: number) => (i - 1) * s.n + j - 1
+  const text = (c: keyof typeof TEXTE_STRUCTURA) => TEXTE_STRUCTURA[c][getLimba()]
+  return {
+    text: (i, j) => SEMNE[s.semne[loc(i, j)]],
+    clasa: (i, j) => `semn-${s.semne[loc(i, j)]}`,
+    nota: (i, j) => {
+      const adaos = s.adaos[loc(i, j)]
+      return `${text(s.semne[loc(i, j)])}${adaos ? `; ${text(adaos)}` : ''}`
     },
   }
 }
