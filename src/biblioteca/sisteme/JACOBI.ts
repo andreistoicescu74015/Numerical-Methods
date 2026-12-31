@@ -4,7 +4,7 @@ import type { Sursa } from '../../surse'
 import { fataDeSolve, MAXITER } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
+import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, NUMAI_ATUNCI, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
 const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu' }
@@ -54,7 +54,10 @@ const fisa: Fisa = {
       },
     },
     {
-      text: { ro: 'În curs, numele metodei apare o dată ca "Jocabi"; corect este Jacobi.', en: 'In the course, the name of the method appears once as "Jocabi"; the correct name is Jacobi.' },
+      text: {
+        ro: 'În curs scrie "In metoda Jocabi se considera urmatoarea descompunere a lui A"; numele corect este Jacobi.',
+        en: 'The course writes "In metoda Jocabi se considera urmatoarea descompunere a lui A" (in the Jocabi method the following splitting of A is considered); the correct name is Jacobi.',
+      },
       greseala: METODA,
     },
   ],
@@ -82,7 +85,10 @@ cât timp e > tol
         { natura: 'diagonalaNenula', sursa: METODA },
         { natura: 'dominanta', suficienta: true, sursa: METODA },
         {
-          text: { ro: 'cu raza spectrală ρ(D⁻¹N) sub 1, unde D este diagonala lui A, iar N = D − A', en: 'with the spectral radius ρ(D⁻¹N) below 1, where D is the diagonal of A and N = D − A' },
+          text: {
+            ro: `cu raza spectrală ρ(D⁻¹N) sub 1, unde D este diagonala lui A, iar N = D − A; ${NUMAI_ATUNCI.ro}`,
+            en: `with the spectral radius ρ(D⁻¹N) below 1, where D is the diagonal of A and N = D − A; ${NUMAI_ATUNCI.en}`,
+          },
           suficienta: true,
           sursa: METODA,
         },
@@ -99,8 +105,8 @@ cât timp e > tol
       id: 'dominanta',
       titlu: { ro: 'strict diagonal dominantă: converge', en: 'strictly diagonally dominant: converges' },
       explicatie: {
-        ro: 'A = [2 1; 5 7] este strict diagonal dominantă, deci metoda converge din orice pornire. Cu b = (11, 13) și x pornit din (1, 1), x trece prin (5, 8/7) și (69/14, −12/7), iar după 12 treceri este ≈ (7.098, −3.213), lângă soluția (64/9, −29/9) ≈ (7.111, −3.222). Reziduul relativ nu scade la fiecare trecere, ci urcă și coboară: 0.473, 1.17, 0.169, 0.419, 0.0604. Aici (D⁻¹N)² = (5/14) I, deci el se înmulțește cu 5/14 la fiecare două treceri.',
-        en: 'A = [2 1; 5 7] is strictly diagonally dominant, so the method converges from any start. With b = (11, 13) and x started at (1, 1), x goes through (5, 8/7) and (69/14, −12/7), and after 12 sweeps it is ≈ (7.098, −3.213), next to the solution (64/9, −29/9) ≈ (7.111, −3.222). The relative residual does not decrease at every sweep, it goes up and down: 0.473, 1.17, 0.169, 0.419, 0.0604. Here (D⁻¹N)² = (5/14) I, so it is multiplied by 5/14 every two sweeps.',
+        ro: 'A = [2 1; 5 7] este strict diagonal dominantă, deci metoda converge din orice pornire. Cu b = (11, 13) și x pornit din (1, 1), x trece prin (5, 8/7) și (69/14, −12/7), iar după 12 treceri este ≈ (7.098, −3.213), lângă soluția (64/9, −29/9) ≈ (7.111, −3.222). Reziduul relativ nu scade la fiecare trecere, ci urcă și coboară: pornește de la 0.473 și trece prin 1.17, 0.169, 0.419 și 0.0604. Aici (D⁻¹N)² = (5/14) I, deci el se înmulțește cu 5/14 la fiecare două treceri.',
+        en: 'A = [2 1; 5 7] is strictly diagonally dominant, so the method converges from any start. With b = (11, 13) and x started at (1, 1), x goes through (5, 8/7) and (69/14, −12/7), and after 12 sweeps it is ≈ (7.098, −3.213), next to the solution (64/9, −29/9) ≈ (7.111, −3.222). The relative residual does not decrease at every sweep, it goes up and down: it starts at 0.473 and goes through 1.17, 0.169, 0.419 and 0.0604. Here (D⁻¹N)² = (5/14) I, so it is multiplied by 5/14 every two sweeps.',
       },
       valori: { A: [[2, 1], [5, 7]], b: [11, 13], x: [1, 1], tol: 1e-3, maxiter: 100 },
       sursa: EXEMPLU,
@@ -130,8 +136,8 @@ cât timp e > tol
       id: 'pozitiv-definita',
       titlu: { ro: 'pozitiv definită: Jacobi diverge', en: 'positive definite: Jacobi diverges' },
       explicatie: {
-        ro: 'A este simetrică și pozitiv definită, cu valorile proprii 2.8, 0.1 și 0.1. Condiția aceasta ajunge pentru Gauss-Seidel, care converge pe aceeași matrice, dar nu și pentru Jacobi: ρ(D⁻¹N) = 1.8, peste 1. Componentele lui x trec dintr-o parte în alta a soluției și se depărtează de ea de 1.8 ori la fiecare trecere.',
-        en: 'A is symmetric and positive definite, with the eigenvalues 2.8, 0.1 and 0.1. This condition is enough for Gauss-Seidel, which converges on the same matrix, but not for Jacobi: ρ(D⁻¹N) = 1.8, above 1. The components of x jump from one side of the solution to the other and move away from it 1.8 times at every sweep.',
+        ro: 'A este simetrică și pozitiv definită, cu valorile proprii 2.8, 0.1 și 0.1. Condiția aceasta ajunge pentru Gauss-Seidel, care converge pe aceeași matrice, dar nu și pentru Jacobi: ρ(D⁻¹N) = 1.8, peste 1. Componentele lui x trec dintr-o parte în alta a soluției, iar distanța până la ea se înmulțește cu 1.8 la fiecare trecere.',
+        en: 'A is symmetric and positive definite, with the eigenvalues 2.8, 0.1 and 0.1. This condition is enough for Gauss-Seidel, which converges on the same matrix, but not for Jacobi: ρ(D⁻¹N) = 1.8, above 1. The components of x jump from one side of the solution to the other, and the distance to it is multiplied by 1.8 at every sweep.',
       },
       valori: { A: SPD_NEDOMINANTA, b: [1, 1, 1], x: [0, 0, 0], tol: 1e-6, maxiter: 40 },
       final: 'stop',
@@ -140,8 +146,8 @@ cât timp e > tol
       id: 'zero-pe-diagonala',
       titlu: { ro: 'un zero pe diagonală', en: 'a zero on the diagonal' },
       explicatie: {
-        ro: 'Ecuația 2 nu îl conține pe x_2, deci nu se poate rezolva pentru el: algoritmul se oprește la împărțirea la a_22 = 0. A este totuși nesingulară, cu soluția (1, 1). Cu cele două ecuații schimbate între ele, diagonala devine (1, 1), iar metoda ajunge la soluție în două treceri.',
-        en: 'Equation 2 does not contain x_2, so it cannot be solved for it: the algorithm stops at the division by a_22 = 0. A is nonsingular nonetheless, with the solution (1, 1). With the two equations swapped, the diagonal becomes (1, 1) and the method reaches the solution in two sweeps.',
+        ro: 'Ecuația 2 nu îl conține pe x_2, deci nu se poate rezolva pentru el: algoritmul se oprește la împărțirea la a_22 = 0. A este totuși nesingulară, cu soluția (1, 1). Cu cele două ecuații schimbate între ele, diagonala devine (1, 1), iar metoda ajunge la soluție în două treceri. Fără această schimbare D nu are inversă, deci matricea de iterație D⁻¹N nu există.',
+        en: 'Equation 2 does not contain x_2, so it cannot be solved for it: the algorithm stops at the division by a_22 = 0. A is nonsingular nonetheless, with the solution (1, 1). With the two equations swapped, the diagonal becomes (1, 1) and the method reaches the solution in two sweeps. Without this swap D has no inverse, so the iteration matrix D⁻¹N does not exist.',
       },
       valori: { A: [[2, 1], [1, 0]], b: [3, 1], x: [0, 0], tol: 1e-6, maxiter: 30 },
       final: 'eroare',

@@ -1,5 +1,5 @@
 // Ce impart fisele metodelor iterative pentru Ax = b: texte, mesajul de oprire, relatia cu metoda directa si
-// matricea de iteratie, desenul in plan.
+// matricea de iteratie, conditia ei de convergenta, desenul in plan.
 import { factoriIteratie } from '../factori'
 import type { Legatura, Scena, Text, Vedere } from '../fisa'
 import { drumulAproximarilor } from '../plan'
@@ -12,6 +12,9 @@ export const REPETARE: Text = {
   ro: 'Trecerile se repetă până când reziduul relativ ‖Ax − b‖ / ‖b‖ este cel mult tol; dacă nu ajunge acolo în maxiter treceri, algoritmul se oprește cu un mesaj.',
   en: 'The sweeps are repeated until the relative residual ‖Ax − b‖ / ‖b‖ is at most tol; if it does not get there in maxiter sweeps, the algorithm stops with a message.',
 }
+
+// Conditia pe raza spectrala nu este doar suficienta, cum spune semnul ei din fisa.
+export const NUMAI_ATUNCI: Text = { ro: 'condiția este și necesară: numai atunci metoda converge din orice pornire', en: 'the condition is also necessary: only then does the method converge from any start' }
 
 // `variabile`: numele pe care le au toate
 export const COMUNE: Record<'x' | 'r' | 'e' | 'k', Text> = {
@@ -35,8 +38,8 @@ export const REZIDUU_ADAUGAT: Text = { ro: 'Linie adăugată: reziduul aproximă
 export const MESAJ_ITERATII = { "'nu a convers în maxiter iterații'": "'no convergence in maxiter iterations'" }
 
 export const DE_LA_APROXIMARE: Text = {
-  ro: 'Pornește de la o aproximare și o îmbunătățește trecere cu trecere, în loc să triangularizeze matricea; A rămâne neschimbată.',
-  en: 'It starts from an approximation and improves it sweep after sweep, instead of triangularizing the matrix; A stays unchanged.',
+  ro: 'Pornește de la o aproximare și o recalculează trecere cu trecere, până când reziduul relativ este cel mult tol, în loc să triangularizeze matricea; A rămâne neschimbată.',
+  en: 'It starts from an approximation and recomputes it sweep after sweep, until the relative residual is at most tol, instead of triangularizing the matrix; A stays unchanged.',
 }
 // Jacobi si Gauss-Seidel fata de S_GPP: ≈ 2n² flopi iteratia si ≈ 2n² testul, langa 2n³/3
 export const FATA_DE_S_GPP: Legatura = {
@@ -44,8 +47,8 @@ export const FATA_DE_S_GPP: Legatura = {
   fel: 'metoda',
   schimbare: DE_LA_APROXIMARE,
   castig: {
-    ro: 'O trecere costă ≈ 4n² flopi cu tot cu testul de oprire, iar eliminarea ≈ 2n³/3, deci metoda este mai ieftină doar când ajunge la tol în mai puțin de n/6 treceri. Zerourile lui A rămân zerouri, iar o trecere care sare peste ele costă și mai puțin. În schimb, convergența nu este sigură pentru orice matrice nesingulară.',
-    en: 'One sweep costs ≈ 4n² flops together with the stopping test, and the elimination ≈ 2n³/3, so the method is cheaper only when it reaches tol in fewer than n/6 sweeps. The zeros of A stay zeros, and a sweep that skips them costs even less. On the other hand, convergence is not certain for every nonsingular matrix.',
+    ro: 'O trecere costă ≈ 4n² flopi cu tot cu testul de oprire, iar eliminarea ≈ 2n³/3, deci pe o matrice fără zerouri metoda este mai ieftină doar când ajunge la tol în mai puțin de n/6 treceri. Zerourile lui A rămân zerouri, iar o trecere care sare peste ele costă și mai puțin. În schimb, convergența nu este sigură pentru orice matrice nesingulară.',
+    en: 'One sweep costs ≈ 4n² flops together with the stopping test, and the elimination ≈ 2n³/3, so on a matrix without zeros the method is cheaper only when it reaches tol in fewer than n/6 sweeps. The zeros of A stay zeros, and a sweep that skips them costs even less. On the other hand, convergence is not certain for every nonsingular matrix.',
   },
 }
 

@@ -22,6 +22,8 @@ const treceri = (id: string, valori: Valori) => {
   return { rez, x: rez.pasi.flatMap((p, k) => (p.iteratie ? [[...stareLa(rez, k).x.d]] : [])), e: rez.pasi.flatMap((p) => p.iteratie?.stanga ?? []) }
 }
 const cifre = (x: number, c = 3) => Number(x.toPrecision(c))
+// distanța până la soluția `sol`, la pornire și după fiecare trecere
+const distante = (x: number[][], sol: number[]) => x.map((v) => Math.hypot(...v.map((t, i) => t - sol[i])))
 const pornire = (id: string): Valori => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 
 describe('verificarea unei metode iterative', () => {
@@ -89,6 +91,17 @@ describe('numerele din explicațiile exemplelor', () => {
     expect(x[12].map((v) => cifre(v, 4))).toEqual([7.098, -3.213])
     expect(e.slice(0, 5).map((v) => cifre(v))).toEqual([0.473, 1.17, 0.169, 0.419, 0.0604])
     for (let k = 2; k < e.length; k++) expect(e[k] / e[k - 2]).toBeCloseTo(5 / 14, 9)
+    expect([...ruleaza('S_GPP', pornire('JACOBI')).rez.stare.x.d]).toEqual([expect.closeTo(64 / 9, 12), expect.closeTo(-29 / 9, 12)])
+  })
+
+  it('Jacobi: distanța până la soluție se înmulțește cu 6 și cu 0.1 la două treceri, cu 1.8 la una', () => {
+    for (const [cheie, sol, pas, factor] of [['raza-peste-1', [1, 1], 2, 6], ['nedominanta-converge', [1, 1], 2, 0.1], ['pozitiv-definita', [1 / 2.8, 1 / 2.8, 1 / 2.8], 1, 1.8]] as const) {
+      const d = distante(treceri('JACOBI', exemplu('JACOBI', cheie)).x, [...sol])
+      for (let k = pas; k < 9; k++) expect(d[k] / d[k - pas], `${cheie}, trecerea ${k}`).toBeCloseTo(factor, 5)
+    }
+    // prima aproximare este mai departe decât pornirea, pe o matrice pe care metoda converge
+    const { x } = treceri('JACOBI', exemplu('JACOBI', 'nedominanta-converge'))
+    expect(x[1]).toEqual([11, 1.01])
   })
 
   it('Jacobi: cu ecuațiile schimbate între ele, sistemul cu un zero pe diagonală se rezolvă în două treceri', () => {
