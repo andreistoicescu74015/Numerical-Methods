@@ -119,14 +119,14 @@ const grup: GrupNotiuni = {
       },
       greseli: [
         {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Reducerea dimensiuni datelor via PCA' },
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
           scrie: {
-            ro: 'Partea de informație a primelor r componente principale este "Σ_(i=1:r) λ_i / Σ_(i=1:n) λ_i"; în Cursul VI, a primelor 2 din 4 este "(σ_1 + σ_2)/Σ_(i=1:4) σ_i".',
-            en: 'The share of information in the first r principal components is "Σ_(i=1:r) λ_i / Σ_(i=1:n) λ_i"; in Course VI, the share of the first 2 out of 4 is "(σ_1 + σ_2)/Σ_(i=1:4) σ_i".',
+            ro: '"primele 2 PCA-uri contin 98,7% din informatie ((σ_1 + σ_2)/Σ_(i=1:4) σ_i ≈ 0.987)!", pentru datele Iris, 150 de flori cu câte 4 măsurători.',
+            en: '"primele 2 PCA-uri contin 98,7% din informatie ((σ_1 + σ_2)/Σ_(i=1:4) σ_i ≈ 0.987)!" (the first 2 principal components hold 98.7% of the information), for the Iris data, 150 flowers with 4 measurements each.',
           },
           corect: {
-            ro: 'Sunt două rapoarte diferite, pentru că λ_i = σ_i²; primul dă partea păstrată din suma pătratelor datelor. Pentru datele (2, 2), (−2, −2), (1, −1) și (−1, 1) prima componentă are 80% după primul și 67% după al doilea.',
-            en: 'They are two different ratios, because λ_i = σ_i²; the first gives the part kept of the sum of the squares of the data. For the data (2, 2), (−2, −2), (1, −1) and (−1, 1) the first component has 80% by the first and 67% by the second.',
+            ro: 'Pe datele centrate, raportul (σ_1 + σ_2)/Σ_(i=1:4) σ_i este 0.854, nu 0.987. Partea păstrată din suma pătratelor datelor este raportul pătratelor, (σ_1² + σ_2²)/Σ_(i=1:4) σ_i² = 0.978, același cu raportul valorilor proprii λ_i = σ_i² din Cursul V.',
+            en: 'On the centred data, the ratio (σ_1 + σ_2)/Σ_(i=1:4) σ_i is 0.854, not 0.987. The part kept of the sum of the squares of the data is the ratio of the squares, (σ_1² + σ_2²)/Σ_(i=1:4) σ_i² = 0.978, the same as the ratio of the eigenvalues λ_i = σ_i² in Course V.',
           },
         },
         {
