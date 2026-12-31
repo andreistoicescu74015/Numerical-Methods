@@ -1,0 +1,327 @@
+// @vitest-environment jsdom
+// Foaia unei noțiuni: deschisă dintr-o etichetă sau din altă noțiune, pliată și desfăcută, în ambele limbi.
+import katex from 'katex'
+import { act, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { algoritm } from '../src/biblioteca'
+import { FoaieNotiune } from '../src/componente/FoaieNotiune'
+import { taie } from '../src/componente/Formula'
+import type { Greseala } from '../src/greseli'
+import { TEXTE, formateaza } from '../src/i18n'
+import { legaturi } from '../src/legaturi-notiuni'
+import { NOTIUNI, notiune } from '../src/notiuni'
+import { randSursa } from '../src/notiuni/_sursa'
+import { Preferinte } from '../src/preferinte'
+import { CARD } from '../src/texte/cardTact'
+import { FOAIE, INAPOI_LA, OPRIREA } from '../src/texte/foaieNotiune'
+import { loculAratat } from '../src/toate-greselile'
+import { cumSeVede } from './scris'
+
+// Formula se citește aici ca LaTeX, iar `desenate` numără de câte ori se desenează una; cum arată se vede doar în browser.
+let desenate = 0
+vi.mock('../src/componente/Formula', async (original) => ({
+  ...(await original<typeof import('../src/componente/Formula')>()),
+  Formula: ({ tex }: { tex?: string }) => {
+    desenate++
+    return tex ? <div className="formula">{tex}</div> : null
+  },
+}))
+
+type Props = Parameters<typeof FoaieNotiune>[0]
+
+// Ține noțiunile deschise, cum le va ține pagina.
+let cereri: unknown[][]
+let peDrum: (drum: string[]) => void
+let peEticheta: (text: string) => void
+function Pagina({ drum: inceput, ...rest }: Pick<Props, 'drum'> & Partial<Props>) {
+  const [drum, setDrum] = useState(inceput)
+  const [inapoiLa, setInapoiLa] = useState('înapoi la tactul 4')
+  peDrum = setDrum
+  peEticheta = setInapoiLa
+  const cere =
+    (ce: string) =>
+    (...a: unknown[]) =>
+      void cereri.push([ce, ...a])
+  return <FoaieNotiune drum={drum} onDrum={setDrum} inapoiLa={inapoiLa} onInchide={() => cere('inchide')()} onAlgoritm={cere('algoritm')} onCapitol={cere('capitol')} {...rest} />
+}
+
+let gazda: HTMLElement
+async function deschide(drum: string[], rest: Partial<Props> = {}) {
+  document.body.innerHTML = ''
+  gazda = document.createElement('div')
+  document.body.appendChild(gazda)
+  await act(async () => createRoot(gazda).render(<Preferinte><Pagina drum={drum} {...rest} /></Preferinte>))
+}
+const inEngleza = () => window.history.replaceState(null, '', '/?limba=en')
+const apasa = (e: Element) => act(async () => (e as HTMLElement).click())
+const inFata = () => gazda.querySelector<HTMLElement>('.foaie-corp:not([hidden])')!
+const cap = () => [...gazda.querySelector('.foaie-cap')!.children].map((e) => e.textContent)
+const rand = (titlu: string) => [...inFata().querySelectorAll('.foaie-rand')].find((p) => p.firstElementChild!.textContent === `${titlu}:`)
+const legatura = (text: string) => [...inFata().querySelectorAll('a')].find((a) => a.textContent === cumSeVede(text))!
+const texte = (e: Element | null | undefined, ce: string) => [...(e?.querySelectorAll(ce) ?? [])].map((x) => x.textContent)
+const titluri = (ids: string[], limba: 'ro' | 'en' = 'ro') => ids.map((id) => cumSeVede(notiune(id)!.titlu[limba]))
+
+beforeEach(() => {
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+  cereri = []
+})
+
+describe('foaia deschisă dintr-o etichetă', () => {
+  it('spune că este o noțiune, are un singur drum înapoi, la pas, și primește focusul pe titlu', async () => {
+    await deschide(['eliminare'])
+    expect(cap()).toEqual(['noțiune', 'înapoi la tactul 4×'])
+    expect(gazda.querySelector('aside')!.getAttribute('aria-label')).toBe('Eliminarea gaussiană')
+    expect(inFata().querySelector('.foaie-din')).toBeNull()
+    expect(document.activeElement).toBe(inFata().querySelector('h2'))
+    expect(document.activeElement!.textContent).toBe('Eliminarea gaussiană')
+    await apasa(gazda.querySelector('.foaie-inchide')!)
+    expect(cereri).toEqual([['inchide']])
+    // eticheta este a paginii: la alt pas are alt număr, iar foaia rămâne deschisă
+    await act(async () => peEticheta('înapoi la tactul 5'))
+    expect(cap()).toEqual(['noțiune', 'înapoi la tactul 5×'])
+  })
+
+  it('are, în ordine, titlul, locul, textul, formula, exemplul, demonstrația, legăturile, sursa și greșelile', async () => {
+    await deschide(['dvs'])
+    const parti = [...inFata().querySelectorAll('h2, .foaie-loc, .foaie-text > *, .foaie-rand, .foaie-greseli')]
+    expect(parti.map((p) => p.className || p.tagName)).toEqual(['H2', 'foaie-loc', 'P', 'formula', 'exemplu', 'practic demonstratie', 'foaie-rand', 'foaie-rand', 'foaie-rand', 'foaie-greseli'])
+    expect(texte(inFata(), '.foaie-rand > span:first-child')).toEqual(['Se sprijină pe:', 'Duce la:', 'Sursa:'])
+    expect(rand('Sursa')!.textContent).toBe(`Sursa: ${randSursa(notiune('dvs')!.sursa).ro}`)
+  })
+
+  it('un rând fără nimic de spus lipsește', async () => {
+    await deschide(['culori'])
+    expect(notiune('culori')!.sursa).toEqual([])
+    expect(rand('Sursa')).toBeUndefined()
+    for (const [titlu, lista] of [['Se sprijină pe', legaturi('culori').sprijina], ['Duce la', legaturi('culori').duceLa], ['Algoritmii care o folosesc', legaturi('culori').algoritmi]] as const) expect(!!rand(titlu), titlu).toBe(lista.length > 0)
+    expect(inFata().querySelector('details')).toBeNull()
+  })
+
+  it('duce la locul ei din capitol și la algoritmii care o folosesc', async () => {
+    await deschide(['banda'])
+    const loc = inFata().querySelector('.foaie-loc a')!
+    expect(loc.textContent).toBe('Cursul I, Matrice cu zerouri în locuri știute\u00a0›')
+    await apasa(loc)
+    expect(texte(rand('Algoritmii care o folosesc'), 'a')).toEqual(legaturi('banda').algoritmi)
+    expect(legatura('Gb').title).toBe(algoritm('Gb')!.titlu.ro)
+    await apasa(legatura('Gb'))
+    expect(cereri).toEqual([['capitol', 'I', 'zerouri'], ['algoritm', 'Gb']])
+  })
+
+  it('fără pagina capitolului, locul se citește, dar nu se apasă', async () => {
+    await deschide(['banda'], { onCapitol: undefined })
+    const loc = inFata().querySelector('.foaie-loc')!
+    expect([loc.textContent, loc.querySelector('a')]).toEqual(['Cursul I, Matrice cu zerouri în locuri știute', null])
+  })
+})
+
+describe('butonul care închide foaia', () => {
+  it('numește oprirea cu cuvântul din capul cardului ei, la fiecare nivel', () => {
+    for (const [limba, din] of [['ro', ' din '], ['en', ' of ']] as const)
+      for (const [oprirea, card] of [[OPRIREA.tact, CARD.tact], [OPRIREA.iteratie, CARD.iteratie], [OPRIREA.parte, CARD.parte], [OPRIREA.element, TEXTE.pasul]]) expect(oprirea[limba]).toBe(card[limba].split(din)[0])
+    expect(formateaza('ro', INAPOI_LA.algoritm.ro, 'GPP', formateaza('ro', OPRIREA.tact.ro, 4))).toBe('înapoi la GPP, tactul 4')
+  })
+})
+
+describe('foaia deschisă din altă noțiune', () => {
+  it('are "înapoi" și numele celei din care s-a venit; la întoarcere, aceea este cum a fost lăsată, cu focusul pe legătura apăsată', async () => {
+    await deschide(['eliminare'])
+    await apasa(rand('Duce la')!.querySelector('button')!)
+    await apasa(legatura('Matrice bandă'))
+    expect(cap()).toEqual(['‹ înapoi', 'înapoi la tactul 4×'])
+    expect(gazda.querySelector('aside')!.getAttribute('aria-label')).toBe('Matrice bandă')
+    expect(inFata().querySelector('.foaie-din')!.textContent).toBe('Eliminarea gaussiană\u00a0›')
+    expect(document.activeElement).toBe(inFata().querySelector('h2'))
+    expect(document.activeElement!.textContent).toBe('Matrice bandă')
+
+    await apasa(gazda.querySelector('.foaie-cap button')!)
+    expect(cap()).toEqual(['noțiune', 'înapoi la tactul 4×'])
+    expect(inFata().querySelector('h2')!.textContent).toBe('Eliminarea gaussiană')
+    expect(document.activeElement).toBe(legatura('Matrice bandă'))
+    expect(rand('Duce la')!.querySelector('button')!.getAttribute('aria-expanded')).toBe('true')
+  })
+
+  it('numele de deasupra titlului întoarce și el doar o noțiune, din orice adâncime', async () => {
+    await deschide(['flop', 'eliminare', 'banda'])
+    expect(inFata().querySelector('.foaie-din')!.textContent).toBe('Eliminarea gaussiană\u00a0›')
+    await apasa(inFata().querySelector('.foaie-din button')!)
+    expect(inFata().querySelector('h2')!.textContent).toBe('Eliminarea gaussiană')
+    expect(inFata().querySelector('.foaie-din')!.textContent).toBe(`${titluri(['flop'])[0]}\u00a0›`)
+    await apasa(gazda.querySelector('.foaie-inchide')!)
+    expect(cereri).toEqual([['inchide']])
+  })
+
+  it('altă noțiune cerută de pagină ia locul celei din față și primește focusul', async () => {
+    await deschide(['eliminare'])
+    await apasa(gazda.querySelector('.foaie-inchide')!)
+    ;(gazda.querySelector('.foaie-inchide') as HTMLElement).focus()
+    await act(async () => peDrum(['pivot']))
+    expect(document.activeElement!.textContent).toBe(titluri(['pivot'])[0])
+  })
+
+  it('o legătură apăsată cu Ctrl rămâne a browserului: se deschide în altă filă, la adresa ei', async () => {
+    await deschide(['eliminare'])
+    const a = legatura('Sistem liniar')
+    expect(a.getAttribute('href')).toBe('?notiune=sistem_liniar')
+    const opriri: boolean[] = []
+    const laSfarsit = (e: Event) => {
+      opriri.push(e.defaultPrevented)
+      e.preventDefault()
+    }
+    window.addEventListener('click', laSfarsit)
+    await act(async () => void a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })))
+    expect(inFata().querySelector('h2')!.textContent).toBe('Eliminarea gaussiană')
+    await apasa(a)
+    expect(inFata().querySelector('h2')!.textContent).toBe('Sistem liniar')
+    window.removeEventListener('click', laSfarsit)
+    // apăsată simplu, nu încarcă pagina din nou
+    expect(opriri).toEqual([false, true])
+  })
+})
+
+describe('foaia deschisă peste altă pagină', () => {
+  const pagina = { scurt: 'Greșelile', nume: 'Greșelile din materiale', onInapoi: () => void cereri.push(['pagina']) }
+
+  it('are în cap drumul la pagina aceea și, separat, drumul la pas', async () => {
+    await deschide(['factorizare'], { pagina, inapoiLa: 'înapoi la GPP, tactul 4' })
+    expect(cap()).toEqual(['‹ Greșelile', 'înapoi la GPP, tactul 4×'])
+    expect(inFata().querySelector('.foaie-din')!.textContent).toBe('Greșelile din materiale\u00a0›')
+    await apasa(gazda.querySelector('.foaie-cap button')!)
+    await apasa(inFata().querySelector('.foaie-din button')!)
+    await apasa(gazda.querySelector('.foaie-inchide')!)
+    expect(cereri).toEqual([['pagina'], ['pagina'], ['inchide']])
+  })
+
+  it('de la a doua noțiune, "înapoi" duce la prima, iar de acolo la pagină', async () => {
+    await deschide(['factorizare'], { pagina })
+    await apasa(legatura('Eliminarea gaussiană'))
+    expect([cap()[0], inFata().querySelector('.foaie-din')!.textContent]).toEqual(['‹ înapoi', 'Factorizarea LU\u00a0›'])
+    await apasa(gazda.querySelector('.foaie-cap button')!)
+    expect([cap()[0], cereri]).toEqual(['‹ Greșelile', []])
+  })
+})
+
+describe('demonstrația și greșelile', () => {
+  it('pornesc pliate, cu numărul de pași și de greșeli', async () => {
+    await deschide(['banda'])
+    const [dem, gre] = [...inFata().querySelectorAll('details')]
+    expect([dem.open, gre.open]).toEqual([false, false])
+    expect(dem.querySelector('summary')!.textContent).toBe('Demonstrația')
+    // numărul pașilor îl scrie stilul, după titlu
+    expect(inFata().querySelector<HTMLElement>('.foaie-text')!.style.getPropertyValue('--pasi')).toBe(`"${notiune('banda')!.demonstratie!.length} pași"`)
+    expect(gre.querySelector('summary')!.textContent).toBe(`Greșeli din materiale (${notiune('banda')!.greseli!.length})`)
+  })
+
+  it('desfăcute, au toți pașii și toate greșelile, fiecare cu locul ei, ce scrie sursa și ce este corect', async () => {
+    for (const limba of ['ro', 'en'] as const) {
+      if (limba === 'en') inEngleza()
+      await deschide(['banda'])
+      const { demonstratie, greseli } = notiune('banda')!
+      expect(texte(inFata(), '.demonstratie p')).toEqual(demonstratie!.map((p) => cumSeVede(p.text[limba])))
+      const intrari = [...inFata().querySelectorAll('.greseala')]
+      expect(intrari.map((g) => g.querySelector('p')!.textContent)).toEqual(greseli!.map((g) => loculAratat(g.loc)[limba]))
+      expect(intrari.map((g) => texte(g, 'dt'))).toEqual(greseli!.map(() => [FOAIE.scrie[limba], FOAIE.corect[limba]]))
+      expect(intrari.map((g) => texte(g, 'dd'))).toEqual(greseli!.map((g) => [cumSeVede(g.scrie[limba]), cumSeVede(g.corect[limba])]))
+    }
+  })
+
+  it('când sursa lasă ceva deoparte, eticheta este "Lipsește"', async () => {
+    const banda = notiune('banda')!
+    const aleEi = banda.greseli
+    // o omisiune adevărată, de la un algoritm: nicio noțiune nu are una
+    const omisiune = algoritm('RFG')!.fisa!.fataDeSursa.map((d) => d.greseala).find((g): g is Greseala => !!g && /lipsește/.test(g.scrie.ro))!
+    banda.greseli = [omisiune, aleEi![0]]
+    try {
+      await deschide(['banda'])
+      expect([...inFata().querySelectorAll('.greseala')].map((g) => texte(g, 'dt'))).toEqual([['Lipsește', 'Corect'], ['Scrie', 'Corect']])
+      inEngleza()
+      await deschide(['banda'])
+      expect(texte(inFata(), '.greseala dt')).toEqual(['Missing', 'Correct', 'Written', 'Correct'])
+    } finally {
+      banda.greseli = aleEi
+    }
+  })
+})
+
+describe('regulile care țin pe toate noțiunile', () => {
+  it('"Duce la" arată cel mult șase titluri; din rest, câte mai sunt, iar o apăsare le arată pe toate', async () => {
+    let taiate = 0
+    for (const n of NOTIUNI) {
+      const { duceLa } = legaturi(n.id)
+      if (duceLa.length < 5) continue
+      await deschide([n.id])
+      const toate = titluri(duceLa)
+      const buton = rand('Duce la')!.querySelector('button')
+      if (duceLa.length <= 6) {
+        expect([texte(rand('Duce la'), 'a'), buton], n.id).toEqual([toate, null])
+        continue
+      }
+      taiate++
+      expect(texte(rand('Duce la'), 'a'), n.id).toEqual(toate.slice(0, 5))
+      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual([`și încă ${toate.length - 5}`, 'false'])
+      await apasa(buton!)
+      expect(texte(rand('Duce la'), 'a'), n.id).toEqual(toate)
+      expect([buton!.textContent, buton!.getAttribute('aria-expanded')], n.id).toEqual(['mai puține', 'true'])
+      await apasa(buton!)
+      expect(texte(rand('Duce la'), 'a').length, n.id).toBe(5)
+    }
+    expect(taiate).toBeGreaterThan(0)
+  })
+
+  it('textul rămâne întreg, iar motivul este un paragraf al lui, în ambele limbi', async () => {
+    for (const limba of ['ro', 'en'] as const) {
+      if (limba === 'en') inEngleza()
+      const motiv = { ro: 'Motivul: ', en: 'The reason: ' }[limba]
+      for (const n of NOTIUNI.filter((n) => n.text[limba].includes(motiv) || n.id === 'eliminare')) {
+        await deschide([n.id])
+        const paragrafe = texte(inFata(), '.foaie-text > p:not(.exemplu)')
+        expect(paragrafe.join(' '), n.id).toBe(cumSeVede(n.text[limba]))
+        expect(paragrafe.map((p) => p!.startsWith(motiv)), n.id).toEqual(n.id === 'eliminare' ? [false] : [false, true])
+      }
+    }
+  })
+
+  it('fiecare formulă rămâne LaTeX valid, cu o cutie pentru fiecare parte a ei', async () => {
+    let parti = 0
+    for (const n of NOTIUNI) {
+      const scrise = [n.formula, ...(n.demonstratie ?? []).map((p) => p.formula)].filter((f) => f !== undefined)
+      if (!scrise.length) continue
+      await deschide([n.id])
+      const aratate = texte(inFata(), '.formula')
+      expect(aratate.length, n.id).toBe(scrise.length)
+      scrise.forEach((tex, k) => {
+        const ale = taie(tex, /\s*\\q?quad\b\s*/).bucati
+        const html = katex.renderToString(aratate[k]!, { throwOnError: true, trust: true, strict: false, displayMode: true })
+        expect(html.match(/class="enclosing parte"/g)?.length, `${n.id}: ${tex}`).toBe(ale.length)
+        // fiecare într-o cutie a ei, ca rândul să se poată rupe între ele
+        expect(html.match(/class="katex-base"/g)?.length, `${n.id}: ${tex}`).toBe(ale.length)
+        parti += ale.length
+      })
+    }
+    expect(parti).toBeGreaterThan(NOTIUNI.length)
+  })
+
+  it('se deschide la oricare noțiune, în ambele limbi', async () => {
+    for (const limba of ['ro', 'en'] as const) {
+      if (limba === 'en') inEngleza()
+      for (const n of NOTIUNI) {
+        await deschide([n.id])
+        const { curs, sectiune } = legaturi(n.id).loc
+        expect([inFata().querySelector('h2')!.textContent, inFata().querySelector('.foaie-loc')!.textContent], n.id).toEqual([titluri([n.id], limba)[0], `${{ ro: 'Cursul', en: 'Course' }[limba]} ${curs}, ${sectiune.titlu[limba]}\u00a0›`])
+        expect(texte(rand(FOAIE.sprijina[limba]), 'a'), n.id).toEqual(titluri(n.cere, limba))
+      }
+    }
+  })
+
+  it('formulele nu se desenează din nou când pagina se schimbă sub foaie', async () => {
+    await deschide(['eliminare', 'banda'])
+    const dinainte = desenate
+    expect(dinainte).toBeGreaterThan(0)
+    await act(async () => peEticheta('înapoi la tactul 5'))
+    expect(cap()[1]).toBe('înapoi la tactul 5×')
+    expect(desenate).toBe(dinainte)
+  })
+})

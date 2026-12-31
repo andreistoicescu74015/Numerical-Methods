@@ -1,0 +1,302 @@
+/* Foaia unei noțiuni. Stă în locul coloanei din dreapta și trece 12 px peste scenă; restul paginii rămâne la vedere. */
+.foaie-notiune {
+  --stanga: 0.9375rem;
+  --dreapta: 1.1875rem;
+  container-type: inline-size;
+  grid-area: sertar;
+  margin-left: -0.75rem;
+  z-index: 3;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--panou);
+  border-left: 1px solid var(--contur-control);
+  box-shadow: var(--umbra);
+}
+
+@media (min-width: 90em) {
+  .foaie-notiune {
+    --stanga: 1.125rem;
+    --dreapta: 1.375rem;
+  }
+}
+
+.foaie-cap {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  height: 2.75rem;
+  padding: 0 0.75rem 0 var(--stanga);
+  background: var(--fundal);
+  border-bottom: 1px solid var(--contur);
+  font-size: 0.79rem;
+  color: var(--text-sters);
+}
+
+.foaie-cap button {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  height: 1.75rem;
+  padding: 0 0.6rem;
+  font-size: inherit;
+}
+
+/* când cele două nume nu încap, al pasului se taie, iar semnul de închidere rămâne */
+.foaie-cap .foaie-inchide {
+  flex: 0 1 auto;
+  min-width: 0;
+  gap: 0.6rem;
+  padding: 0 0.7rem;
+  border-color: var(--titlu);
+  color: var(--titlu);
+}
+
+.foaie-spre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* O noțiune; ce nu încape se derulează sub capul foii. Bara de derulare stă în marginea din dreapta, deci textul are
+   aceeași lățime cu ea și fără ea. */
+.foaie-corp {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--contur-control) transparent;
+  padding: 0.85rem 0 0.8rem var(--stanga);
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+}
+
+.foaie-corp > * {
+  max-width: calc(100cqw - var(--stanga) - var(--dreapta));
+}
+
+.foaie-corp p,
+.foaie-corp dl,
+.foaie-corp dd {
+  margin: 0;
+}
+
+/* linia trece pe sub "_" din numele algoritmilor */
+.foaie-corp a,
+.foaie-corp .legatura {
+  color: var(--c-info);
+  font-weight: 400;
+  text-align: left;
+  text-underline-offset: 0.2em;
+}
+
+.foaie-corp h2 {
+  font-size: 0.93rem;
+  line-height: 1.375rem;
+}
+
+.foaie-corp .foaie-din {
+  margin-bottom: 0.2rem;
+}
+
+.foaie-corp .foaie-loc {
+  margin-top: 0.15rem;
+}
+
+.foaie-corp h2:focus {
+  outline: none;
+}
+
+.foaie-din,
+.foaie-loc,
+.foaie-rand,
+.foaie-greseli {
+  font-size: 0.75rem;
+  line-height: 1.03rem;
+}
+
+.foaie-text {
+  margin-top: 0.3rem;
+}
+
+.foaie-text p {
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.foaie-text > p + p,
+.foaie-text .exemplu {
+  margin-top: 0.35rem;
+}
+
+.foaie-text .exemplu::before {
+  content: var(--exemplu);
+  font-weight: 600;
+}
+
+/* Formula pornește de la marginea textului. Părțile ei (.parte) trec una sub alta când nu încap, iar una mai lată decât
+   foaia trece pe rândul următor după un semn de relație; ce nu încape nici așa se derulează în locul lui. */
+.foaie-notiune .formula {
+  min-height: 0;
+  padding: 0.25rem 0 0.1rem;
+  font-size: 0.8rem;
+}
+
+.foaie-notiune .katex-display {
+  padding: 0.1rem 2px 0.1rem 0;
+}
+
+.foaie-notiune .katex-display > .katex {
+  text-align: left;
+  white-space: normal;
+}
+
+/* KaTeX face din fiecare parte o cutie; golul de după ea este un spațiu, care dispare la capătul rândului */
+.foaie-notiune .katex-base {
+  display: inline;
+}
+
+.foaie-notiune .katex-base > .mspace {
+  display: none;
+}
+
+.foaie-notiune .katex-base::after {
+  content: ' ';
+  white-space: normal;
+  word-spacing: 1.6em;
+}
+
+.foaie-notiune .parte {
+  display: inline-block;
+  max-width: 100%;
+  margin: 0.2rem 0;
+}
+
+/* singurul loc în care o parte se poate rupe */
+.foaie-notiune .parte > .mrel + .mspace {
+  display: inline;
+  white-space: normal;
+}
+
+.foaie-notiune .parte > .mrel + .mspace::before {
+  content: '\200B';
+}
+
+.foaie-corp .foaie-rand {
+  margin-top: 0.35rem;
+}
+
+.foaie-rand > span:first-child {
+  color: var(--text-sters);
+}
+
+/* demonstrația și greșelile surselor, pliate */
+.foaie-corp details {
+  margin-top: 0.6rem;
+  border: 1px solid var(--contur);
+  border-radius: 0.5rem;
+}
+
+.foaie-corp summary {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  height: 2rem;
+  padding: 0 0.75rem 0 1.05rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+}
+
+.foaie-corp summary::-webkit-details-marker {
+  display: none;
+}
+
+.foaie-corp summary::before {
+  content: '';
+  flex: none;
+  width: 0.4rem;
+  height: 0.4rem;
+  border: solid var(--titlu);
+  border-width: 0 2px 2px 0;
+  transform: rotate(-45deg);
+}
+
+.foaie-corp details[open] > summary {
+  border-bottom: 1px solid var(--contur);
+}
+
+.foaie-corp details[open] > summary::before {
+  transform: rotate(45deg);
+}
+
+.foaie-text .demonstratie summary::after {
+  content: var(--pasi);
+  font-size: 0.75rem;
+  font-weight: 400;
+  color: var(--text-sters);
+}
+
+.foaie-text .demonstratie .formula {
+  padding: 0;
+}
+
+/* un pas: numărul lui, apoi textul și formula, pe aceeași margine */
+.foaie-text .demonstratie > div {
+  position: relative;
+  margin: 0.5rem 0.75rem 0.5rem 2.25rem;
+  counter-increment: pas;
+}
+
+.foaie-text .demonstratie > div::before {
+  content: counter(pas);
+  position: absolute;
+  left: -1.05rem;
+  font-size: 0.75rem;
+  color: var(--text-sters);
+}
+
+.greseala {
+  margin: 0 0.75rem;
+  padding: 0.6rem 0;
+}
+
+.greseala + .greseala {
+  border-top: 1px solid var(--contur);
+}
+
+.greseala > p,
+.greseala dt {
+  color: var(--text-sters);
+}
+
+.greseala dl {
+  display: grid;
+  grid-template-columns: 3.125rem minmax(0, 1fr);
+}
+
+.greseala .corect {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.greseala .corect,
+.greseala .corect + dd {
+  margin-top: 0.2rem;
+}
+
+/* pe ecranul de o coloană foaia acoperă toată fereastra */
+@media (max-width: 56.24em) {
+  .foaie-notiune {
+    position: fixed;
+    inset: 0;
+    z-index: 7;
+    margin: 0;
+    border: none;
+  }
+}
