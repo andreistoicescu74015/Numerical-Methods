@@ -1,8 +1,11 @@
 import { useMemo, useState } from 'react'
 import { intrariDinDefinitii, type Definitie } from '../intrari'
+import { emiteMatlab } from '../motor/matlab'
 import { parseaza } from '../motor/parser'
 import { emitePython } from '../motor/python'
 import { usePreferinte } from '../preferinte'
+import { useTexte } from '../texte/_comun'
+import { TEXTE_MATLAB } from '../texte/matlab'
 
 interface Props {
   nume: string
@@ -14,13 +17,22 @@ interface Props {
   patrata: boolean
   // comparatia cu NumPy a algoritmului din biblioteca, cat timp pseudocodul si intrarile sunt ale lui
   numpy?: string[]
-  // precizia aleasa in vizualizator; Python calculeaza oricum in dubla precizie
+  // precizia aleasa in vizualizator; Python si MATLAB calculeaza oricum in dubla precizie
   cifre: number
   // panoul e deschis: codul se genereaza doar atunci
   deschis: boolean
 }
 
-// valorile curente ale intrarilor, pentru apelul de la sfarsitul fisierului; nimic cat textul lor are greseli
+type Limbaj = 'python' | 'matlab'
+
+// ce se arata si se descarca: textul fisierului, numele lui si, la MATLAB, liniile apelului pe intrarile curente
+interface Fisier {
+  cod: string
+  nume: string
+  apel?: string
+}
+
+// valorile curente ale intrarilor, pentru apelul scris in fisier; nimic cat textul lor are greseli
 function valori(definitii: Definitie[]) {
   try {
     return intrariDinDefinitii(definitii)
@@ -29,31 +41,37 @@ function valori(definitii: Definitie[]) {
   }
 }
 
-// Codul Python al programului curent, generat cand panoul e deschis.
+// Codul programului curent, in Python sau in MATLAB, generat cand panoul e deschis.
 export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifre, deschis }: Props) {
   const { t, limba } = usePreferinte()
-  const [copiat, setCopiat] = useState(false)
+  const tm = useTexte(TEXTE_MATLAB)
+  const [limbaj, setLimbaj] = useState<Limbaj>('python')
+  const [copiat, setCopiat] = useState<'fisier' | 'apel' | null>(null)
 
-  const cod = useMemo(() => {
-    if (!deschis) return ''
+  const fisier = useMemo<Fisier>(() => {
+    if (!deschis) return { cod: '', nume: '' }
+    const optiuni = { nume, intrari: definitii.map((d) => ({ nume: d.nume.trim(), tip: d.tip })), iesiri, patrata, limba, exemplu: valori(definitii) }
+    const [comentariu, extensie] = limbaj === 'matlab' ? ['%', 'm'] : ['#', 'py']
     try {
-      return emitePython(parseaza(sursa), { nume, intrari: definitii.map((d) => ({ nume: d.nume.trim(), tip: d.tip })), iesiri, patrata, limba, exemplu: valori(definitii), numpy }).cod
+      if (limbaj === 'python') return { cod: emitePython(parseaza(sursa), { ...optiuni, numpy }).cod, nume: `${nume}.py` }
+      const r = emiteMatlab(sursa, optiuni)
+      return { cod: r.cod, nume: `${r.functie}.m`, apel: r.exemplu.join('\n') }
     } catch (e) {
-      return `# ${e instanceof Error ? e.message : String(e)}`
+      return { cod: `${comentariu} ${e instanceof Error ? e.message : String(e)}`, nume: `${nume}.${extensie}` }
     }
-  }, [deschis, sursa, nume, definitii, iesiri, patrata, numpy, limba])
+  }, [deschis, limbaj, sursa, nume, definitii, iesiri, patrata, numpy, limba])
 
-  const copiaza = async () => {
-    await navigator.clipboard?.writeText(cod)
-    setCopiat(true)
-    setTimeout(() => setCopiat(false), 1500)
+  const copiaza = async (ce: 'fisier' | 'apel') => {
+    await navigator.clipboard?.writeText(ce === 'apel' ? (fisier.apel ?? '') : fisier.cod)
+    setCopiat(ce)
+    setTimeout(() => setCopiat(null), 1500)
   }
 
   const descarca = () => {
-    const url = URL.createObjectURL(new Blob([cod], { type: 'text/x-python' }))
+    const url = URL.createObjectURL(new Blob([fisier.cod], { type: limbaj === 'matlab' ? 'text/x-matlab' : 'text/x-python' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `${nume}.py`
+    a.download = fisier.nume
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -61,17 +79,38 @@ export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifr
   if (!deschis) return null
   return (
     <>
-      <p className="ajutor">{t('codPythonAjutor')}</p>
-      {cifre > 0 && <p className="ajutor">{t('codPythonCifre', cifre)}</p>}
+      <div className="mod" role="group" aria-label={tm('limbaj')}>
+        <span className="segmente">
+          <button type="button" aria-pressed={limbaj === 'python'} onClick={() => setLimbaj('python')}>
+            Python
+          </button>
+          <button type="button" aria-pressed={limbaj === 'matlab'} onClick={() => setLimbaj('matlab')}>
+            MATLAB
+          </button>
+        </span>
+      </div>
+      <p className="ajutor">{limbaj === 'matlab' ? tm('ajutor', fisier.nume) : t('codPythonAjutor')}</p>
+      {cifre > 0 && <p className="ajutor">{limbaj === 'matlab' ? tm('cifre', cifre) : t('codPythonCifre', cifre)}</p>}
       <div className="actiuni">
-        <button type="button" className="mic" onClick={copiaza}>
-          {copiat ? t('copiat') : t('copiaza')}
+        <button type="button" className="mic" onClick={() => copiaza('fisier')}>
+          {copiat === 'fisier' ? t('copiat') : t('copiaza')}
         </button>
         <button type="button" className="mic" onClick={descarca}>
           {t('descarca')}
         </button>
       </div>
-      <pre>{cod}</pre>
+      <pre>{fisier.cod}</pre>
+      {fisier.apel && (
+        <>
+          <p className="ajutor">{tm('apel')}</p>
+          <div className="actiuni">
+            <button type="button" className="mic" onClick={() => copiaza('apel')}>
+              {copiat === 'apel' ? t('copiat') : tm('copiazaApelul')}
+            </button>
+          </div>
+          <pre>{fisier.apel}</pre>
+        </>
+      )}
     </>
   )
 }
