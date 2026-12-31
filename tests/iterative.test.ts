@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import type { Valori } from '../src/biblioteca/fisa'
+import { moment } from '../src/moment'
 import { stareLa, urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { verifica } from '../src/motor/verificare'
@@ -44,6 +45,38 @@ describe('matricele din formula unei metode iterative', () => {
       expect(new Set(numele(exemplu(id, 'zero-pe-diagonala'))), id).toEqual(new Set(['']))
       expect(new Set(numele(pornire(id))), id).toEqual(new Set(['B,c']))
     }
+  })
+})
+
+describe('desenul în plan al metodelor iterative', () => {
+  // aproximările desenate la sfârșitul rulării: a_1 x₁ + a_2 x₂ - b, pentru ecuația la care s-a oprit fiecare
+  const drumul = (id: string, v: Valori) => {
+    const { alg, program, rez } = ruleaza(id, v)
+    const forme = alg.fisa!.scene![0].forme(moment(alg.fisa!, program, rez, v, rez.pasi.length - 1))!
+    return forme.flatMap((f) => (f.fel === 'linie' ? f.puncte : []))
+  }
+  const abatere = (v: Valori, i: number, [x, y]: number[]) => {
+    const [[p, q], b] = [(v.A as number[][])[i], (v.b as number[])[i]]
+    return Math.abs(p * x + q * y - b) / Math.hypot(p, q)
+  }
+
+  it('Gauss-Seidel merge orizontal, apoi vertical, iar Kaczmarz perpendicular, de fiecare dată până pe dreapta ecuației', () => {
+    for (const id of ['GS', 'KACZMARZ']) {
+      const v = pornire(id)
+      const p = drumul(id, v)
+      expect(p.length, id).toBeGreaterThan(10)
+      for (let k = 1; k < p.length; k++) {
+        const i = (k - 1) % 2
+        expect(abatere(v, i, p[k]), `${id}, mișcarea ${k}`).toBeLessThan(1e-9)
+        const [dx, dy] = [p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]]
+        const [a1, a2] = (v.A as number[][])[i]
+        expect(Math.abs(id === 'GS' ? [dy, dx][i] : dx * a2 - dy * a1), `${id}, mișcarea ${k}`).toBeLessThan(1e-9)
+      }
+    }
+  })
+
+  it('Jacobi schimbă ambele componente deodată: un punct pe trecere', () => {
+    expect(drumul('JACOBI', pornire('JACOBI'))).toEqual(treceri('JACOBI', pornire('JACOBI')).x)
   })
 })
 

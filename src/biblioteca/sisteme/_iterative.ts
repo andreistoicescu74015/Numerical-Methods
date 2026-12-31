@@ -1,7 +1,8 @@
 // Ce impart fisele metodelor iterative pentru Ax = b: texte, mesajul de oprire, relatia cu metoda directa si
-// matricea de iteratie.
+// matricea de iteratie, desenul in plan.
 import { factoriIteratie } from '../factori'
-import type { Legatura, Text, Vedere } from '../fisa'
+import type { Legatura, Scena, Text, Vedere } from '../fisa'
+import { drumulAproximarilor } from '../plan'
 
 export const TOLERANTA: Text = { ro: 'toleranța pentru ‖Ax − b‖ / ‖b‖', en: 'tolerance for ‖Ax − b‖ / ‖b‖' }
 export const PORNIRE: Text = { ro: 'lungime n, aproximarea de pornire', en: 'length n, the starting approximation' }
@@ -58,3 +59,18 @@ export const iteratie = (metoda: 'jacobi' | 'gs'): Vedere[] =>
       return A?.tip === 'matrice' && A.d.some((x, k) => k % (A.n + 1) === 0 && x === 0) ? null : v.calcul(m)
     },
   }))
+
+// Desenul in plan, pentru doua necunoscute; `text` spune cum se misca x la metoda aceasta.
+export const desen = (text: Text): Scena[] => [
+  {
+    titlu: { ro: 'drumul aproximărilor printre dreptele ecuațiilor', en: 'the path of the approximations among the lines of the equations' },
+    text,
+    legenda: {
+      data: { ro: 'ecuațiile, ca drepte', en: 'the equations, as lines' },
+      curent: { ro: 'aproximarea curentă este', en: 'the current approximation is' },
+      vechi: { ro: 'drumul aproximărilor, de la pornire', en: 'the path of the approximations, from the start' },
+      rezultat: { ro: 'soluția,', en: 'the solution,' },
+    },
+    forme: drumulAproximarilor('A', 'b', 'x'),
+  },
+]

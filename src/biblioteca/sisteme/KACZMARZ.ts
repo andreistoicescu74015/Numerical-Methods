@@ -3,7 +3,7 @@ import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { COMUNE, DE_LA_APROXIMARE, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
+import { COMUNE, DE_LA_APROXIMARE, desen, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
 const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' }
 const SUBDETERMINAT: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Compressed sensing cont.' }
@@ -197,6 +197,10 @@ cât timp e > tol
     },
   ],
 
+  scene: desen({
+    ro: 'O ecuație a_i1 x₁ + a_i2 x₂ = b_i cu cel puțin un coeficient nenul este o dreaptă; când sistemul are o singură soluție, ea este punctul prin care trec toate dreptele. La Kaczmarz, fiecare pas duce x pe dreapta unei ecuații pe drumul cel mai scurt, adică perpendicular pe ea.',
+    en: 'An equation a_i1 x₁ + a_i2 x₂ = b_i with at least one nonzero coefficient is a line; when the system has a single solution, it is the point through which all the lines pass. In Kaczmarz, each step takes x onto the line of one equation along the shortest path, that is perpendicular to it.',
+  }),
   ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i' },
 
   numpy: [

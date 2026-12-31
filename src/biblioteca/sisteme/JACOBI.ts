@@ -4,7 +4,7 @@ import type { Sursa } from '../../surse'
 import { fataDeSolve, MAXITER } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { COMUNE, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
+import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
 const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu' }
@@ -187,6 +187,10 @@ cât timp e > tol
   legaturi: [FATA_DE_S_GPP],
 
   vederi: iteratie('jacobi'),
+  scene: desen({
+    ro: 'Fiecare ecuație a_i1 x₁ + a_i2 x₂ = b_i este o dreaptă; când sistemul are o singură soluție, ea este punctul în care se taie cele două. Punctele sunt aproximările x de la pornire până la pasul curent; la Jacobi, o trecere schimbă ambele componente deodată.',
+    en: 'Each equation a_i1 x₁ + a_i2 x₂ = b_i is a line; when the system has a single solution, it is the point where the two lines meet. The dots are the approximations x from the start up to the current step; in Jacobi, one sweep changes both components at once.',
+  }),
   ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i' },
 
   numpy: fataDeSolve('A', '{x}'),

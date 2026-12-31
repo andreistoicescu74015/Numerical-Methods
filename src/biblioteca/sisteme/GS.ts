@@ -4,7 +4,7 @@ import type { Sursa } from '../../surse'
 import { fataDeSolve, MAXITER } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { COMUNE, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
+import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
 const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu' }
@@ -218,6 +218,10 @@ cât timp e > tol
   ],
 
   vederi: iteratie('gs'),
+  scene: desen({
+    ro: 'Fiecare ecuație a_i1 x₁ + a_i2 x₂ = b_i este o dreaptă; când sistemul are o singură soluție, ea este punctul în care se taie cele două. La Gauss-Seidel, x₁ se schimbă înaintea lui x₂, deci drumul merge orizontal, apoi vertical: fiecare mișcare duce x pe dreapta unei ecuații.',
+    en: 'Each equation a_i1 x₁ + a_i2 x₂ = b_i is a line; when the system has a single solution, it is the point where the two lines meet. In Gauss-Seidel, x₁ changes before x₂, so the path goes horizontally, then vertically: each move takes x onto the line of one equation.',
+  }),
   ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i' },
 
   numpy: fataDeSolve('A', '{x}'),
