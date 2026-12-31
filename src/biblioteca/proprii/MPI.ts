@@ -25,8 +25,8 @@ const fisa: Fisa = {
     en: 'Finds an eigenvector of A, together with its eigenvalue, starting from y. At every iteration, the Rayleigh quotient μ = yᵀAy approximates an eigenvalue and serves as the shift: z is obtained by solving the system (μI − A) z = y, instead of multiplying y by A as in the power method. When μ approaches an eigenvalue λ, the matrix μI − A is nearly singular and z grows a lot along the eigenvector of λ; after normalization, y lines up with it, usually in a few steps. When it converges, the sequence reaches an eigenvector; which one depends on the start. The system is solved by Gaussian elimination with partial pivoting and back substitution, written out on the copy B = μI − A. The iteration stops, as in the power method, when e = |1 − |zᵀy|| no longer exceeds tol.',
   },
   precizie: {
-    ro: 'La oprirea cu e ≤ tol, până la rotunjiri, ‖Ay − μy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, cu μ = yᵀAy: reziduul este cel mult de ordinul lui tol, nu al lui √tol ca la metoda puterii. Când y este deja aproape vector propriu, μ se poate rotunji exact la valoarea proprie, iar rularea se oprește cu mesajul despre sistemul singular, deși y este bun: pentru A = [2 1; 1 2], y = (2, 1) și tol = 10⁻¹⁰ se întâmplă după 3 iterații, cu ‖Ay − μy‖₂ ≈ 2.6 · 10⁻¹³.',
-    en: 'At the stop with e ≤ tol, up to rounding, ‖Ay − μy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, with μ = yᵀAy: the residual is at most of the order of tol, not of √tol as in the power method. When y is already nearly an eigenvector, μ can round exactly to the eigenvalue, and the run stops with the message about the singular system, although y is good: for A = [2 1; 1 2], y = (2, 1) and tol = 10⁻¹⁰ this happens after 3 iterations, with ‖Ay − μy‖₂ ≈ 2.6 · 10⁻¹³.',
+    ro: 'La oprirea cu e ≤ tol, până la rotunjiri, ‖Ay − λy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, unde λ = yᵀAy se calculează din vectorul de la oprire: reziduul este cel mult de ordinul lui tol, nu al lui √tol ca la metoda puterii. Când y este deja aproape vector propriu, μ poate fi, până la rotunjiri, chiar valoarea proprie, iar rularea se poate opri cu mesajul despre sistemul singular, deși y este bun: pentru A = [2 1; 1 2], y = (2, 1) și tol = 10⁻¹⁰ se întâmplă după 3 iterații, cu ‖Ay − λy‖₂ ≈ 2.6 · 10⁻¹³.',
+    en: 'At the stop with e ≤ tol, up to rounding, ‖Ay − λy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, where λ = yᵀAy is computed from the vector at the stop: the residual is at most of the order of tol, not of √tol as in the power method. When y is already nearly an eigenvector, μ can be, up to rounding, the eigenvalue itself, and the run can stop with the message about the singular system, although y is good: for A = [2 1; 1 2], y = (2, 1) and tol = 10⁻¹⁰ this happens after 3 iterations, with ‖Ay − λy‖₂ ≈ 2.6 · 10⁻¹³.',
   },
   echivalent: [
     {
@@ -53,8 +53,8 @@ const fisa: Fisa = {
     {
       linii: [1, 1],
       text: {
-        ro: 'În curs, y se alege din Cⁿ, deși A este reală, iar deplasarea și oprirea folosesc yᵀAy și zᵀy; corect este din Rⁿ. Pentru vectori complecși sunt necesare yᴴAy și zᴴy, cu elementele primului vector conjugate.',
-        en: 'In the course, y is chosen in Cⁿ, although A is real and the shift and the stop use yᵀAy and zᵀy; the correct choice is in Rⁿ. Complex vectors need yᴴAy and zᴴy, with the entries of the first vector conjugated.',
+        ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ"; corect este y ∈ Rⁿ, pentru că A este reală, iar deplasarea și oprirea folosesc yᵀAy și zᵀy. Pentru vectori complecși sunt necesare yᴴAy și zᴴy, cu elementele primului vector conjugate.',
+        en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random); the correct choice is y ∈ Rⁿ, because A is real and the shift and the stop use yᵀAy and zᵀy. Complex vectors need yᴴAy and zᴴy, with the entries of the first vector conjugated.',
       },
       greseala: CURS,
     },
@@ -65,8 +65,8 @@ const fisa: Fisa = {
     {
       linii: [3, 3],
       text: {
-        ro: 'În curs scrie "tol > 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
-        en: 'The course writes "tol > 1"; the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+        ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
+        en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1); the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
       },
       greseala: CURS,
     },
@@ -91,8 +91,8 @@ const fisa: Fisa = {
     {
       linii: [14, 14],
       text: {
-        ro: 'Linie adăugată: un pivot 0, adică μ egal cu o valoare proprie, oprește rularea cu un mesaj, nu cu o împărțire la zero.',
-        en: 'Added line: a pivot 0, that is μ equal to an eigenvalue, stops the run with a message, not with a division by zero.',
+        ro: 'Linie adăugată: un pivot 0, adică μ egal, până la rotunjiri, cu o valoare proprie, oprește rularea cu un mesaj, nu cu o împărțire la zero.',
+        en: 'Added line: a pivot 0, that is μ equal, up to rounding, to an eigenvalue, stops the run with a message, not with a division by zero.',
       },
     },
     {
@@ -101,15 +101,21 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În curs, costul unei iterații este ≈ n³/3; numărați pe liniile de aici, flopii sunt ≈ 2n³/3. n³/3 este numărul operațiilor de tipul α · β + γ, în care o înmulțire și o adunare se numără împreună.',
-        en: 'In the course, the cost of an iteration is ≈ n³/3; counted on the lines here, the flops are ≈ 2n³/3. n³/3 is the number of operations of the type α · β + γ, in which a multiplication and an addition count together.',
+        ro: 'În curs, metoda puterii inverse păstrează ipotezele metodei puterii: o valoare proprie dominantă și vectori proprii care formează o bază. Aici nu sunt cerute: pentru A = [0 1; 1 0], fără valoare dominantă, șirul pornit din (2, 1) ajunge la un vector propriu, iar pentru A = [2 1; 0 2], fără o bază de vectori proprii, ajunge și cel pornit din (1, 1). Se cere în schimb o valoare proprie reală.',
+        en: 'In the course, the inverse power method keeps the hypotheses of the power method: a dominant eigenvalue and eigenvectors that form a basis. They are not required here: for A = [0 1; 1 0], with no dominant eigenvalue, the sequence started from (2, 1) reaches an eigenvector, and for A = [2 1; 0 2], with no basis of eigenvectors, so does the one started from (1, 1). A real eigenvalue is required instead.',
+      },
+    },
+    {
+      text: {
+        ro: 'În curs scrie "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3"; corect este ≈ 2n³/3, cât numără cursul însuși la rezolvarea unui sistem cu S_GPP și cât ies flopii numărați pe liniile de aici. n³/3 iese doar când o înmulțire și o adunare se numără împreună, ca o singură operație de tipul α · β + γ, altă unitate decât cea a cursului la S_GPP.',
+        en: 'In the course it says "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3" (complexity per iteration ≈ solving a linear system ≈ n³/3); the correct cost is ≈ 2n³/3, which is what the course itself counts for solving a system with S_GPP and what the flops counted on the lines here give. n³/3 comes out only when a multiplication and an addition count together, as a single operation of the type α · β + γ, another unit than the one of the course at S_GPP.',
       },
       greseala: CURS,
     },
     {
       text: {
-        ro: 'În tabelul din cartea cursului, valoarea lui e la iterația 2 a metodei puterii inverse este 0.2003991735561; corect este 0.0200399173556.',
-        en: 'In the table of the course book, the value of e at iteration 2 of the inverse power method is 0.2003991735561; the correct one is 0.0200399173556.',
+        ro: 'În tabelul din cartea cursului, la metoda puterii inverse, pentru e la k = 2 scrie "0.2003991735561"; corect este 0.0200399173556.',
+        en: 'In the table of the course book, at the inverse power method, for e at k = 2 it says "0.2003991735561"; the correct value is 0.0200399173556.',
       },
       greseala: { doc: 'carte', loc: 'Tabelul 4.1' },
     },
@@ -156,12 +162,12 @@ cât timp e > tol
       en: 'the next approximation: the solution of the system (μI − A) z = y, then the same vector scaled to norm 1; before the solution it holds the product Ay, then the copy of y on which the elimination works',
     },
     μ: {
-      ro: 'deplasarea: câtul Rayleigh yᵀAy al vectorului de la începutul iterației; la sfârșit, aproximarea valorii proprii găsite',
-      en: 'the shift: the Rayleigh quotient yᵀAy of the vector at the start of the iteration; at the end, the approximation of the eigenvalue found',
+      ro: 'deplasarea: câtul Rayleigh yᵀAy al vectorului de la începutul iterației; la sfârșit, o aproximare a valorii proprii găsite, cu o iterație în urma lui y',
+      en: 'the shift: the Rayleigh quotient yᵀAy of the vector at the start of the iteration; at the end, an approximation of the eigenvalue found, one iteration behind y',
     },
     B: { ro: 'matricea sistemului, μI − A; după eliminare, factorul superior triunghiular, cu multiplicatorii sub diagonală', en: 'the matrix of the system, μI − A; after the elimination, the upper triangular factor, with the multipliers below the diagonal' },
     l_k: { ro: 'linia pivotului la pasul k al eliminării', en: 'the row of the pivot at step k of the elimination' },
-    e: { ro: 'cât s-a schimbat direcția la ultima iterație: 1 minus modulul cosinusului dintre z și y, deci 0 când direcția a rămas aceeași', en: 'how much the direction changed in the last iteration: 1 minus the absolute value of the cosine between z and y, so 0 when the direction stayed the same' },
+    e: { ro: 'cât s-a schimbat direcția la ultima iterație: 1 minus modulul cosinusului unghiului dintre z și y, deci 0 când direcția a rămas aceeași', en: 'how much the direction changed in the last iteration: 1 minus the absolute value of the cosine of the angle between z and y, so 0 when the direction stayed the same' },
     i: { ro: 'câte iterații s-au făcut', en: 'how many iterations were done' },
   },
 
@@ -208,6 +214,16 @@ cât timp e > tol
       final: 'gata',
     },
     {
+      id: 'defectiva',
+      titlu: { ro: 'valoare care se repetă, fără destui vectori proprii', en: 'eigenvalue that repeats, with too few eigenvectors' },
+      explicatie: {
+        ro: 'Valoarea proprie 2 se repetă, dar toți vectorii ei proprii sunt pe o singură direcție, (1, 0), iar convergența nu mai este pătratică: unghiul rămas este 45°, 18.4°, 9.0°, 4.5°, 2.2° și de aici se înjumătățește la fiecare iterație. Rularea se termină după 9 iterații, la 0.07° de (1, 0).',
+        en: 'The eigenvalue 2 repeats, but all its eigenvectors are along a single direction, (1, 0), and the convergence is no longer quadratic: the remaining angle is 45°, 18.4°, 9.0°, 4.5°, 2.2° and from here on it halves at every iteration. The run ends after 9 iterations, at 0.07° from (1, 0).',
+      },
+      valori: { A: [[2, 1], [0, 2]], y: [1, 1], tol: 1e-6, maxiter: 50 },
+      final: 'gata',
+    },
+    {
       id: 'mu-exact-la-sfarsit',
       titlu: { ro: 'μ ajunge exact valoare proprie: y este deja bun', en: 'μ becomes exactly an eigenvalue: y is already good' },
       explicatie: {
@@ -231,8 +247,8 @@ cât timp e > tol
       id: 'la-mijloc',
       titlu: { ro: 'μ la mijloc între două valori proprii', en: 'μ halfway between two eigenvalues' },
       explicatie: {
-        ro: 'Valorile proprii 1 și 3 sunt la aceeași distanță de μ = 2. y trece din (1, 0) în (0, −1) și înapoi, μ rămâne 2 și e rămâne 1, iar bucla se oprește la maxiter: șirul nu converge din orice pornire, nici pentru o matrice simetrică. Din (2, 1), cu aceeași toleranță, ajunge în 3 iterații la vectorul propriu al lui 3.',
-        en: 'The eigenvalues 1 and 3 are at the same distance from μ = 2. y goes from (1, 0) to (0, −1) and back, μ stays 2 and e stays 1, and the loop stops at maxiter: the sequence does not converge from every start, not even for a symmetric matrix. From (2, 1), with the same tolerance, it reaches the eigenvector of 3 in 3 iterations.',
+        ro: 'Valorile proprii 1 și 3 sunt la aceeași distanță de μ = 2. y trece din (1, 0) în (0, −1) și înapoi, μ rămâne 2 și e rămâne 1, iar bucla se oprește la maxiter. Există deci porniri din care șirul nu converge, chiar și pentru o matrice simetrică. Din (2, 1), cu aceeași toleranță, ajunge în 3 iterații la vectorul propriu al lui 3.',
+        en: 'The eigenvalues 1 and 3 are at the same distance from μ = 2. y goes from (1, 0) to (0, −1) and back, μ stays 2 and e stays 1, and the loop stops at maxiter. So there are starts from which the sequence does not converge, even for a symmetric matrix. From (2, 1), with the same tolerance, it reaches the eigenvector of 3 in 3 iterations.',
       },
       valori: { A: [[2, 1], [1, 2]], y: [1, 0], tol: 1e-6, maxiter: 20 },
       final: 'stop',
@@ -270,7 +286,7 @@ cât timp e > tol
   ],
   iesiri: ['y', 'i'],
 
-  cost: { ro: '≈ 2n³/3 flopi pe iterație pentru eliminarea pe μI − A, plus ≈ 4n² pentru produsul Ay, aplicarea multiplicatorilor pe z și substituție', en: '≈ 2n³/3 flops per iteration for the elimination on μI − A, plus ≈ 4n² for the product Ay, applying the multipliers to z and the substitution' },
+  cost: { ro: '≈ 2n³/3 flopi pe iterație pentru eliminarea pe μI − A, plus ≈ 4n² pentru produsul Ay, aplicarea multiplicatorilor pe z și substituție; pe o matrice superior Hessenberg, o eliminare care sare peste zerouri ar rezolva sistemul în ≈ 2n²', en: '≈ 2n³/3 flops per iteration for the elimination on μI − A, plus ≈ 4n² for the product Ay, applying the multipliers to z and the substitution; on an upper Hessenberg matrix, an elimination that skips the zeros would solve the system in ≈ 2n²' },
   // numarat pe pseudocod: GPP n(n−1)(4n+1)/6, Ay 2n² − n, μ 2n − 1, diagonala n, z la eliminare
   // n(n − 1), UTRIS n², normarea 3n − 1, e 2n; inainte de bucla, normarea 3n − 1
   estimare: (x) => {
@@ -285,9 +301,9 @@ cât timp e > tol
       linii: [5, 6],
       tex: '\\mu = y^T A\\, y',
       text: { ro: 'câtul Rayleigh: aproximarea valorii proprii pe care o dă y', en: 'the Rayleigh quotient: the eigenvalue approximation that y gives' },
-      notiuni: ['matvec', 'produs_scalar'],
+      notiuni: ['cat_rayleigh', 'matvec'],
     },
-    { linii: [7, 10], tex: 'B = \\mu I - A', text: { ro: 'matricea sistemului, într-o copie: A rămâne neschimbată', en: 'the matrix of the system, in a copy: A stays unchanged' }, notiuni: ['identitate'] },
+    { linii: [7, 10], tex: 'B = \\mu I - A', text: { ro: 'matricea sistemului, într-o copie: A rămâne neschimbată', en: 'the matrix of the system, in a copy: A stays unchanged' }, notiuni: ['identitate', 'deplasare'] },
     {
       linii: [11, 27],
       tex: '(\\mu I - A)\\, z = y',
@@ -304,10 +320,10 @@ cât timp e > tol
         ro: 'z se normează, iar e arată cât s-a mai schimbat direcția față de y, apoi z ia locul lui y',
         en: 'z is normalized, and e shows how much the direction still changed from y, then z takes the place of y',
       },
-      notiuni: ['criteriu_oprire'],
+      notiuni: ['produs_scalar', 'criteriu_oprire'],
     },
   ],
-  notiuni: ['valoare_proprie', 'metoda_puterii', 'eliminare'],
+  notiuni: ['valoare_proprie', 'metoda_puterii_inverse', 'convergenta_patratica', 'eliminare'],
 
   legaturi: [
     {
@@ -318,8 +334,8 @@ cât timp e > tol
         en: 'Instead of multiplying y by A, every iteration solves the system (μI − A) z = y, with the shift μ = yᵀAy taken again from the current vector.',
       },
       castig: {
-        ro: 'Aproape de un vector propriu, dacă valoarea lui nu se repetă sau are atâția vectori proprii liniar independenți de câte ori se repetă, convergența este pătratică: eroarea este cel mult proporțională cu pătratul celei de la iterația dinainte. Pe matricea companion din exemplu ajung 5 iterații în loc de 23, iar valoarea proprie vine odată cu vectorul, în μ. În schimb, o iterație costă ≈ 2n³/3 flopi, nu ≈ 2n² (pe o matrice superior Hessenberg, cu o eliminare care sare peste zerouri, sistemul ar costa ≈ 2n²), iar limita depinde de pornire și nu este neapărat un vector propriu al valorii dominante. Metoda puterii rămâne potrivită pentru o matrice cu multe zerouri, dacă produsul Ay sare peste ele, și cu o valoare proprie de modul mult mai mare decât al celorlalte.',
-        en: 'Near an eigenvector, if its eigenvalue does not repeat or has as many linearly independent eigenvectors as the number of times it repeats, the convergence is quadratic: the error is at most proportional to the square of the one at the iteration before. On the companion matrix of the example 5 iterations are enough instead of 23, and the eigenvalue comes along with the vector, in μ. In exchange, an iteration costs ≈ 2n³/3 flops, not ≈ 2n² (on an upper Hessenberg matrix, with an elimination that skips the zeros, the system would cost ≈ 2n²), and the limit depends on the start and is not necessarily an eigenvector of the dominant value. The power method remains suitable for a matrix with many zeros, if the product Ay skips them, and with an eigenvalue much larger in absolute value than the others.',
+        ro: 'Pe matricea companion din exemplu ajung 5 iterații în loc de 23, iar valoarea proprie vine odată cu vectorul. Aproape de un vector propriu, convergența este pătratică: eroarea este cel mult proporțională cu pătratul celei dinainte. Excepția este o valoare proprie care se repetă și are mai puțini vectori proprii liniar independenți decât numărul de repetări: acolo convergența este, în general, doar liniară. În schimb, o iterație costă ≈ 2n³/3 flopi, nu ≈ 2n², iar vectorul propriu la care se ajunge depinde de pornire. Metoda puterii rămâne potrivită când A are multe zerouri, peste care produsul Ay sare, și o valoare proprie cu modulul mult mai mare decât al celorlalte.',
+        en: 'On the companion matrix of the example 5 iterations are enough instead of 23, and the eigenvalue comes along with the vector. Near an eigenvector the convergence is quadratic: the error is at most proportional to the square of the one before. The exception is an eigenvalue that repeats and has fewer linearly independent eigenvectors than the number of times it repeats: there the convergence is, in general, only linear. In exchange, an iteration costs ≈ 2n³/3 flops, not ≈ 2n², and which eigenvector is reached depends on the start. The power method remains suitable when A has many zeros, which the product Ay skips, and an eigenvalue much larger in absolute value than the others.',
       },
     },
   ],
@@ -337,12 +353,12 @@ cât timp e > tol
         ? { ro: 'y este vectorul de pornire, adus la norma 1.', en: 'y is the starting vector, scaled to norm 1.' }
         : k === 1
           ? {
-              ro: 'După prima iterație, y are norma 1 și direcția vectorului de pornire înmulțit cu inversa lui μ_1I − A, unde μ_1 este câtul Rayleigh al pornirii. Inversa nu se calculează: în locul ei se rezolvă sistemul.',
-              en: 'After the first iteration, y has norm 1 and the direction of the starting vector multiplied by the inverse of μ_1I − A, where μ_1 is the Rayleigh quotient of the start. The inverse is not computed: the system is solved instead.',
+              ro: 'În calcul exact, după prima iterație, y are norma 1 și direcția vectorului de pornire înmulțit cu inversa lui μ_1 I − A, unde μ_1 este câtul Rayleigh al pornirii. Inversa nu se calculează: în locul ei se rezolvă sistemul. Cu rotunjiri, abaterea se măsoară în fiecare sistem în parte.',
+              en: 'In exact arithmetic, after the first iteration, y has norm 1 and the direction of the starting vector multiplied by the inverse of μ_1 I − A, where μ_1 is the Rayleigh quotient of the start. The inverse is not computed: the system is solved instead. With rounding, the deviation is measured in each system separately.',
             }
           : {
-              ro: `După iterația ${k}, y are norma 1 și direcția vectorului de pornire înmulțit pe rând cu inversele matricelor μ_jI − A, j = 1 : ${k}, unde μ_j este câtul Rayleigh al vectorului de la începutul iterației j. Inversele nu se calculează: în locul fiecăreia se rezolvă un sistem.`,
-              en: `After iteration ${k}, y has norm 1 and the direction of the starting vector multiplied in turn by the inverses of the matrices μ_jI − A, j = 1 : ${k}, where μ_j is the Rayleigh quotient of the vector at the start of iteration j. The inverses are not computed: a system is solved in place of each.`,
+              ro: `În calcul exact, după iterația ${k}, y are norma 1 și direcția vectorului de pornire înmulțit pe rând cu inversele matricelor μ_j I − A, j = 1 : ${k}, unde μ_j este câtul Rayleigh al vectorului de la începutul iterației j. Inversele nu se calculează: în locul fiecăreia se rezolvă un sistem. Cu rotunjiri, abaterea se măsoară în fiecare sistem în parte.`,
+              en: `In exact arithmetic, after iteration ${k}, y has norm 1 and the direction of the starting vector multiplied in turn by the inverses of the matrices μ_j I − A, j = 1 : ${k}, where μ_j is the Rayleigh quotient of the vector at the start of iteration j. The inverses are not computed: a system is solved in place of each. With rounding, the deviation is measured in each system separately.`,
             },
     seMentine: {
       text: {
