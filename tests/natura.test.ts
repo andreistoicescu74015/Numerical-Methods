@@ -7,6 +7,7 @@ import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariD
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
+import { latimiBanda } from '../src/naturi/_comun'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
 import { cuVectoriProprii, generator, peVector } from './ajutor'
 
@@ -227,6 +228,29 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['ortogonala', [[2, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 2]],
     ['ortogonala', [[1.0000001, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 1.0000001]],
     ['singulara', [[1, 2], [3, 4]], undefined, 'naturaNesingulara', [2]],
+    // lățimile citite din matrice: amândouă colțurile nenule înseamnă o bandă cât matricea
+    ['banda', [[1, 0, 2], [0, 3, 0], [4, 0, 5]], undefined, 'naturaFaraBanda', [3]],
+    ['hessenbergInf', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined, 'naturaHessenbergInf', [1, 3, 3]],
+    ['semidefinita', [[2, 1], [0, 2]], undefined, 'naturaNesimetrica', [2, 1, 0, 1]],
+    // xᵀAx = x_1² + 4x_1x_2 + x_2²
+    ['semidefinita', [[1, 2], [2, 1]], undefined, 'naturaSemidefinita', ['-2, 1', -3]],
+    // diagonala nu are niciun element negativ, dar 2x_1x_2 este -2 pentru x = (1, -1)
+    ['semidefinita', [[0, 1], [1, 0]], undefined, 'naturaSemidefinita', ['1, -1', -2]],
+    ['semidefinita', [[1, 0], [0, -4]], undefined, 'naturaSemidefinita', ['0, 1', -4]],
+    ['triunghiularaUnitate', [[1, 2, 0], [0, 1, 0], [3, 0, 1]], undefined, 'naturaTriunghiulara', [3, 1, 1, 2]],
+    ['triunghiularaUnitate', [[1, 0], [5, 2]], undefined, 'naturaDiagonalaUnitate', [2, 2]],
+    ['permutare', [[0, 1], [2, 0]], undefined, 'naturaPermutareElement', [2, 1, 2]],
+    ['permutare', [[1, 1], [0, 0]], undefined, 'naturaPermutareLinie', [1, 2]],
+    ['permutare', [[1, 0], [1, 0]], undefined, 'naturaPermutareColoana', [1, 2]],
+    ['unitatePlusRang1', [[2, 0], [0, 3]], undefined, 'naturaUnitatePlusRang1', [2]],
+    ['cuValoareDominanta', [[0, 1], [1, 0]], undefined, 'naturaValoareDominanta', []],
+    ['cuValoareDominanta', [[0, -1], [1, 0]], undefined, 'naturaValoareDominanta', []],
+    // valorile proprii sunt rădăcinile de ordinul 3 ale unității: urma unei puteri este 0 sau 3
+    ['cuValoareDominanta', [[0, 0, 1], [1, 0, 0], [0, 1, 0]], undefined, 'naturaValoareDominanta', []],
+    // 2, 2 și -2: două valori proprii diferite cu cel mai mare modul
+    ['cuValoareDominanta', [[2, 0, 0], [0, 2, 0], [0, 0, -2]], undefined, 'naturaValoareDominanta', []],
+    ['cuValoareDominanta', [[1, -1], [1, -1]], undefined, 'naturaToateNule', []],
+    ['cuValoareDominanta', [[0, 0], [0, 0]], undefined, 'naturaToateNule', []],
   ]
   it.each(CAZURI)('%s: %j', (natura, v, cu, cheie, args) => {
     expect(incalca(natura, v, cu)).toEqual({ cheie, args })
@@ -277,6 +301,27 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['ortogonala', [[0.6, -0.8], [0.8, 0.6]], undefined],
     ['singulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined],
     ['oarecare', [[1, 2, 3], [4, 5, 6]], undefined],
+    // fără lățimi date: superior Hessenberg este bandă, iar o matrice 2 x 2 este tridiagonală
+    ['banda', [[1, 2, 3], [4, 5, 6], [0, 7, 8]], undefined],
+    ['banda', [[1, 2], [3, 4]], undefined],
+    ['banda', [[1, 2, 3], [0, 5, 6], [0, 0, 8]], undefined, [0, 2]],
+    ['hessenbergInf', [[1, 2, 0], [4, 5, 6], [7, 8, 9]], undefined],
+    // pozitiv semidefinite, dar nu și definite: xᵀAx = (x_1 + x_2)² și matricea nulă
+    ['semidefinita', [[1, 1], [1, 1]], undefined],
+    ['semidefinita', [[0, 0], [0, 0]], undefined],
+    ['semidefinita', [[4, 2, 2], [2, 5, 3], [2, 3, 6]], undefined],
+    ['triunghiularaUnitate', [[1, 0], [5, 1]], undefined],
+    ['triunghiularaUnitate', [[1, 7], [0, 1]], undefined],
+    ['permutare', [[0, 0, 1], [1, 0, 0], [0, 1, 0]], undefined],
+    ['unitatePlusRang1', [[1, 0], [0, 1]], undefined],
+    // u = (1, 2), v = (3, -1), cu 1 + vᵀu = 2
+    ['unitatePlusRang1', [[4, -1], [6, -1]], undefined],
+    ['cuValoareDominanta', [[2, 1], [0, 1]], undefined],
+    // valoarea dominantă poate fi multiplă, și cu vectori proprii mai puțini decât n
+    ['cuValoareDominanta', [[1, 0], [0, 1]], undefined],
+    ['cuValoareDominanta', [[0, 1], [-1, 2]], undefined],
+    // 100 și -99.9 au module diferite
+    ['cuValoareDominanta', [[100, 0], [0, -99.9]], undefined],
   ]
   it.each(BUNE)('%s are natura cerută: %j', (natura, v, cu, latimi) => {
     expect(incalca(natura, v, cu, latimi)).toBeNull()
@@ -375,6 +420,18 @@ describe('naturile din src/naturi', () => {
           expect(incalca(s, v), `${s} ${JSON.stringify(v)}`).toBeNull()
         }
     }
+  })
+
+  it('naturile care nu sunt în meniu își respectă și ele definiția, la mai multe mărimi', () => {
+    const rnd = generator(29)
+    for (const s of ['banda', 'hessenbergInf', 'semidefinita', 'triunghiularaUnitate', 'permutare', 'unitatePlusRang1', 'cuValoareDominanta'])
+      for (const n of [1, 2, 3, 4, 6])
+        for (let k = 0; k < 25; k++) {
+          const v = genereaza({ tip: 'matrice', natura: s, forma: [n, n] }, rnd)
+          expect(incalca(s, v), `${s} ${JSON.stringify(v)}`).toBeNull()
+        }
+    // cu lățimile date de intrare, banda le are chiar pe acelea
+    for (const latimi of [[0, 0], [0, 2], [2, 1], [1, 3]] as [number, number][]) expect(latimiBanda(genereaza({ tip: 'matrice', natura: 'banda', forma: [6, 6], latimi }, rnd) as number[][])).toEqual(latimi)
   })
 
   it('meniul de tip își păstrează ordinea', () => {

@@ -1,0 +1,21 @@
+// Matrice inferior Hessenberg, cu zerouri deasupra primei supradiagonale. La `genereaza`, supradiagonala
+// și colțul din stânga jos sunt nenule, ca matricea să nu fie o bandă mai îngustă, iar diagonala e
+// dominantă, ca la superior Hessenberg.
+import { cuDiagonalaDominanta, dupaTipar, inBanda, intre, matrice, oarecare, semn, type DefNatura } from './_comun'
+
+const natura: DefNatura = {
+  id: 'hessenbergInf',
+  tip: 'matrice',
+  patrata: true,
+  aleator: { ro: 'aleator: inferior Hessenberg', en: 'random: lower Hessenberg' },
+  abateri: {
+    naturaHessenbergInf: {
+      ro: '{0} nu este inferior Hessenberg: elementul ({1}, {2}) este {3}, iar deasupra primei supradiagonale trebuie să fie doar zerouri.',
+      en: '{0} is not lower Hessenberg: entry ({1}, {2}) is {3}, and above the first superdiagonal there must be only zeros.',
+    },
+  },
+  ...dupaTipar(inBanda(Infinity, 1), 'naturaHessenbergInf'),
+  genereaza: ({ forma: [m, n] }, rnd) => cuDiagonalaDominanta(matrice(m, n, (i, j) => (j - i > 1 || i === j ? 0 : j - i === 1 || i - j === n - 1 ? semn(rnd) * intre(rnd, 1, 3) : oarecare(rnd))), rnd),
+}
+
+export default natura

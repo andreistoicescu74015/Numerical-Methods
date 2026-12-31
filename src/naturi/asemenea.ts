@@ -14,7 +14,7 @@ const transpusa = (A: number[][]): number[][] => A[0].map((_, j) => A.map((l) =>
 // A = T D T⁻¹ cu T intreaga si det T = 1, deci si T⁻¹ e intreaga. A si D sunt matrice asemenea
 // (cursul V), deci au aceleasi valori proprii: cele de pe diagonala lui D, dintre care prima are
 // modulul de cel putin doua ori mai mare decat celelalte.
-function asemenea(n: number, rnd: Rnd): number[][] {
+export function asemenea(n: number, rnd: Rnd): number[][] {
   const L = matrice(n, n, (i, j) => (j < i ? intre(rnd, -1, 1) : i === j ? 1 : 0))
   const U = matrice(n, n, (i, j) => (j > i ? intre(rnd, -1, 1) : i === j ? 1 : 0))
   const T = ori(L, U)
