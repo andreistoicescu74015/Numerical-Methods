@@ -231,6 +231,17 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 2.9' },
           scrie: {
+            ro: '"matricele ELT M_k = I − m_ke_kᵀ".',
+            en: '"matricele ELT M_k = I − m_ke_kᵀ" (the ELT matrices M_k = I − m_ke_kᵀ).',
+          },
+          corect: {
+            ro: 'Matricele M_k = I − m_ke_kᵀ se numesc ITE, inferior triunghiulare elementare; așa le numește și demonstrația teoremei. ELT este prescurtarea din engleză și nu apare în altă parte a cărții.',
+            en: 'The matrices M_k = I − m_ke_kᵀ are called ITE, from the Romanian for elementary lower triangular; the proof of the theorem calls them so too. ELT is the English abbreviation and appears nowhere else in the book.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Teorema 2.9' },
+          scrie: {
             ro: 'În demonstrație, după primul pas: "matricea A, inferior triunghiulară în prima coloană, rămâne bandă de lățime inferioară r și superioară q".',
             en: 'In the proof, after the first step: "matricea A, inferior triunghiulară în prima coloană, rămâne bandă de lățime inferioară r și superioară q" (the matrix A, lower triangular in the first column, remains banded, of lower width r and upper width q).',
           },
