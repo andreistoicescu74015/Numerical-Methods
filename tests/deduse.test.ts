@@ -2,12 +2,21 @@
 // interfață dintr-o fișă și ce nu are voie să strice restul bibliotecii.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { dinFisa } from '../src/biblioteca/deduse'
+import { dinFisa, incalcate } from '../src/biblioteca/deduse'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { natura } from '../src/natura'
 
 const FISA = algoritm('GPP')!.fisa!
 const deduce = (schimbari: Partial<Fisa> = {}) => dinFisa({ ...FISA, ...schimbari }, natura, algoritm)
+
+describe('ipotezele încălcate de un exemplu', () => {
+  it('o abatere la limită nu încalcă ipoteza: exemplul aproape singular al lui GPP nu este printre cele singulare', () => {
+    const f = algoritm('GPP')!.fisa!
+    const rupe = f.exemple.filter((e) => incalcate(f, e.valori, natura).length).map((e) => e.id)
+    expect(f.exemple.map((e) => e.id)).toContain('aproape-singulara')
+    expect(rupe).toEqual(['singulara', 'coloana-nula'])
+  })
+})
 
 describe('forma de citit a unei fișe', () => {
   it('o natură scrisă greșit într-o fișă nu oprește biblioteca: descrierea intrării îi arată id-ul', () => {

@@ -1,6 +1,6 @@
 // Ce se deduce dintr-o fisa: campurile lui `Algoritm` pe care le citesc interfata si testele, partea
 // "Sursa", ipotezele incalcate de o valoare. Nu importa interpretorul.
-import type { DefNatura, Valoare } from '../naturi/_comun'
+import type { Abatere, DefNatura, Valoare } from '../naturi/_comun'
 import { textSursa, type Sursa } from '../surse'
 import type { Algoritm } from './tipuri'
 import type { Fisa, Intrare, Ipoteza, Text, Valori } from './fisa'
@@ -49,7 +49,7 @@ export function enunt(h: Ipoteza, naturi: Naturi): Text {
 }
 
 // Ipotezele cerute pe care valorile nu le respecta, cu numele intrarii. O matrice care nu este patrata,
-// cand natura o cere patrata, o incalca.
+// cand natura o cere patrata, o incalca; o abatere la limita nu incalca ipoteza.
 export function incalcate(f: Fisa, valori: Valori, naturi: Naturi): { intrare: string; ipoteza: Ipoteza }[] {
   const verifica = (i: Intrare, h: Ipoteza): boolean => {
     const d = h.natura ? naturi(h.natura) : undefined
@@ -57,7 +57,8 @@ export function incalcate(f: Fisa, valori: Valori, naturi: Naturi): { intrare: s
     const v = valori[i.nume]
     const latimi = i.latimi?.map((x) => (typeof x === 'number' ? x : (valori[x] as number))) as [number, number] | undefined
     if (d.patrata && Array.isArray(v) && Array.isArray(v[0]) && v.length !== v[0].length) return true
-    return (d.incalca as (v: Valoare, l: unknown) => unknown)(v, { cu: [i.cu ?? []].flat().map((n) => valori[n]), latimi }) !== null
+    const a = (d.incalca as (v: Valoare, l: unknown) => Abatere | null)(v, { cu: [i.cu ?? []].flat().map((n) => valori[n]), latimi })
+    return a !== null && !a.laLimita
   }
   return f.intrari.flatMap((i) => (i.ipoteze ?? []).filter((h) => !h.suficienta && verifica(i, h)).map((ipoteza) => ({ intrare: i.nume, ipoteza })))
 }
