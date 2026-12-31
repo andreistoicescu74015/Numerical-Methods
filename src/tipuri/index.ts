@@ -3,6 +3,7 @@
 // `implica`, algoritmii din fișe, răspunsul la "este matricea mea de tipul acesta?" din `incalca`. Generatorul este
 // cel al naturii (`genereaza` din src/natura.ts), iar textul unei abateri îl dă `textAbatere` din src/intrari.ts.
 import { BIBLIOTECA, type Algoritm } from '../biblioteca'
+import type { Problema } from '../biblioteca/fisa'
 import { NATURI, genereaza, implicate, incalca, natura, rndDeterminist, type Abatere } from '../natura'
 import type { Latimi, Matrice, Text, TipMatrice } from './_forma'
 
@@ -118,6 +119,10 @@ const faraIntrare = (a: Algoritm, naturi: string[], biblioteca: Algoritm[]): Alg
   return l ? [{ id: a.id, fel: 'cere', naturi: [l.natura!], prin: l.natura!, inPlus: [], baza: l.cu, castig: l.castig }] : []
 }
 
+// Ce se află direct pe o matrice triunghiulară: un sistem și inversa prin substituție, determinantul și valorile proprii
+// de pe diagonală, iar o eliminare nu are ce pregăti.
+const DIRECT_PE_TRIUNGHI: (Problema | undefined)[] = ['triangularizare', 'factorizare', 'sistem', 'inversa', 'determinant', 'valoriProprii']
+
 const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'suficient', 'adaptat']
 
 // Algoritmii care folosesc tipul: întâi cei care îl cer, apoi cei pe care îi garantează, la urmă cei adaptați la un
@@ -126,13 +131,14 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
   const nenule = (id: string) => desenTip(id, 5)?.nenul ?? []
   // `alta` cere zerouri pe care natura `id` nu le are: algoritmul este al unui tip mai îngust
   const maiIngusta = (alta: string, id: string) => nenule(alta).some((l, i) => l.some((x, j) => !x && nenule(id)[i]?.[j]))
-  // O eliminare pregătește un sistem triunghiular. Pe o matrice care este deja triunghiulară nu are ce pregăti:
-  // sistemul se rezolvă direct prin substituție, iar comparația cu eliminarea unei matrice pline ar fi falsă.
-  const pregateste = (a: Algoritm) => a.fisa?.problema === 'triangularizare' || a.fisa?.problema === 'factorizare'
   const triunghiulara = (id: string) => {
     const x = nenule(id)
     return x.length > 0 && (x.every((l, i) => l.every((e, j) => !e || i <= j)) || x.every((l, i) => l.every((e, j) => !e || i >= j)))
   }
+  // Pe o matrice triunghiulară, un algoritm adaptat la un tip mai larg (Gb, la bandă) nu are ce câștiga la o problemă
+  // care se rezolvă direct, iar comparația cu metoda pentru o matrice plină ar fi falsă. Rămân cei care cer ei înșiși o
+  // matrice triunghiulară.
+  const inutil = (a: Algoritm, id: string, cerute: string[]) => DIRECT_PE_TRIUNGHI.includes(a.fisa?.problema) && triunghiulara(id) && !cerute.some(triunghiulara)
   const rez = biblioteca.flatMap((a) => {
     const gasite = a.intrari.filter((i) => i.tip === 'matrice').flatMap(({ nume }) =>
       t.naturi.flatMap((id): AlgoritmDeTip[] => {
@@ -149,7 +155,7 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
         const rand = (fel: AlgoritmDeTip['fel'], prin: string) => [{ id: a.id, fel, intrare: nume, naturi: [id], prin, inPlus, baza: dinTip?.baza, castig: dinTip?.castig }]
         if (cerute.includes(id)) return rand('cere', id)
         if (suficiente.includes(id)) return rand('suficient', id)
-        return dinTip && !inPlus.some((x) => maiIngusta(x, id)) && !(pregateste(a) && triunghiulara(id)) ? rand('adaptat', dinTip.prin) : []
+        return dinTip && !inPlus.some((x) => maiIngusta(x, id)) && !inutil(a, id, cerute) ? rand('adaptat', dinTip.prin) : []
       }),
     )
     // același rând pentru toate naturile paginii care îl au la fel; dacă diferă, rămâne cel mai apropiat de tip

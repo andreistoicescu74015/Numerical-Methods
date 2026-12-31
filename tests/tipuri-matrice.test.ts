@@ -331,6 +331,26 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, cuVectori([{ cu: 'S_GPP', fel: 'structura', intrari: (v) => v, castig }])])).toEqual([])
   })
 
+  it('pe o matrice triunghiulară rămân doar algoritmii adaptați care cer și ei una triunghiulară', () => {
+    const structura = (id: string, problema: string, naturi: string[], cu: string) => {
+      const f = fisa(id, 'A', naturi.map((x) => ({ natura: x })), [{ cu, fel: 'structura', castig }])
+      return { ...f, fisa: { ...f.fisa, problema } } as unknown as Algoritm
+    }
+    const b = [
+      fisa('S_GPP', 'A', [{ natura: 'nesingulara' }]),
+      fisa('INV_GPP', 'A', [{ natura: 'nesingulara' }]),
+      fisa('DET_GPP', 'A', []),
+      fisa('matvec', 'A', []),
+      structura('S_GPPb', 'sistem', ['banda', 'nesingulara'], 'S_GPP'),
+      structura('DET_TRID', 'determinant', ['tridiagonala'], 'DET_GPP'),
+      structura('UINV', 'inversa', ['superior', 'diagonalaNenula'], 'INV_GPP'),
+      structura('AXb', 'produs', ['banda'], 'matvec'),
+    ]
+    expect(lista(['bidiagonalaSup'], b)).toEqual(['UINV adaptat', 'AXb adaptat'])
+    expect(lista(['bidiagonalaInf'], b)).toEqual(['AXb adaptat'])
+    expect(lista(['tridiagonala'], b)).toEqual(['DET_TRID cere', 'S_GPPb adaptat', 'AXb adaptat'])
+  })
+
   it('o condiție suficientă și un tip mai larg, din fișe', () => {
     const b = [
       fisa('G', 'A', [{ natura: 'lider' }]),
