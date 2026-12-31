@@ -3,6 +3,7 @@
 // cuprind; la un pseudocod fără etape, o instrucțiune din corpul buclei exterioare. Un element este un
 // pas al urmei.
 import type { Algoritm } from './biblioteca/tipuri'
+import { ultimaLinie } from './moment'
 import type { Instr, Program } from './motor/ast'
 import { PRIORITATE, stareLa, type Celula, type FelPas, type Rezultat, type Scriere } from './motor/interpretor'
 import { cloneaza, scrie, type Tablou } from './motor/valori'
@@ -32,7 +33,6 @@ type Etape = { linii: [number, number] }[] | null
 
 type Bucla = Extract<Instr, { tip: 'pentru' | 'cattimp' }>
 const copii = (s: Instr): Instr[] => ('corp' in s ? s.corp : s.tip === 'daca' ? [...s.atunci, ...(s.altfel ?? [])] : [])
-const ultimaLinie = (s: Instr): number => Math.max(s.linie, ...copii(s).map(ultimaLinie))
 // O buclă cu corpul pe linia ei este forma scurtă "u_ik ← a_ik, i = k : m" desfăcută în arbore: ca și
 // forma scurtă, o singură instrucțiune. Parserul nu dă o astfel de buclă.
 const esteBucla = (s: Instr): s is Bucla => 'corp' in s && ultimaLinie(s) > s.linie

@@ -18,7 +18,8 @@ const esteBucla = (s: Instr): s is Bucla => s.tip === 'pentru' || s.tip === 'cat
 // bucla principala: cea de la linia `bucla` din fisa, altfel prima de pe primul nivel
 export const buclaPrincipala = (program: Program, linie?: number): Bucla | undefined => program.instr.filter(esteBucla).find((s) => linie === undefined || s.linie === linie)
 
-function ultimaLinie(s: Instr): number {
+// ultima linie a unei instructiuni, cu tot ce cuprinde ea
+export function ultimaLinie(s: Instr): number {
   if (esteBucla(s)) return Math.max(s.linie, ...s.corp.map(ultimaLinie))
   if (s.tip === 'daca') return Math.max(s.linie, ...s.atunci.map(ultimaLinie), ...(s.altfel ?? []).map(ultimaLinie))
   return s.linie
