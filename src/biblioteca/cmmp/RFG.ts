@@ -21,13 +21,22 @@ const fisa: Fisa = {
   nume: { ro: 'RFG', en: 'RFG' },
   rezumat: { ro: 'reflectorul U_k pentru care U_k x are zerouri sub poziția k', en: 'the reflector U_k for which U_k x has zeros below position k' },
   descriere: {
-    ro: 'Construiește reflectorul Householder U_k care anulează componentele k+1, ..., m ale unui vector x: U_k x are −σ pe poziția k și zerouri sub ea, unde |σ| este norma lui x(k : m), iar primele k − 1 componente rămân neschimbate. Vectorul Householder u este scalat: u_i = x_i/σ sub poziția k și u_k = 1 + x_k/σ. Partea lui de sub poziția k se scrie peste x, în locul zerourilor, iar β = u_k se păstrează separat. Este pasul de bază al algoritmului QR, care îl face pe fiecare coloană.',
-    en: 'Builds the Householder reflector U_k that annihilates components k+1, ..., m of a vector x: U_k x has −σ in position k and zeros below it, where |σ| is the norm of x(k : m), and the first k − 1 components stay unchanged. The Householder vector u is scaled: u_i = x_i/σ below position k and u_k = 1 + x_k/σ. Its part below position k overwrites x, in place of the zeros, and β = u_k is kept separately. It is the basic step of algorithm QR, which does it on every column.',
+    ro: 'Construiește reflectorul Householder U_k care anulează componentele k+1, ..., m ale unui vector x: U_k x are −σ pe poziția k și zerouri sub ea, unde |σ| este norma lui x(k : m), iar primele k − 1 componente rămân neschimbate. Vectorul Householder u este scalat: u_i = x_i/σ sub poziția k și u_k = 1 + x_k/σ. Partea lui de sub poziția k se scrie peste x, în locul zerourilor, iar β = u_k se păstrează separat. Când k = m sau x(k : m) = 0 nu este nimic de anulat: U_k = I, x rămâne neschimbat și β = 0. Este pasul de bază al algoritmului QR, care îl face pe rând pe primele min(m − 1, n) coloane ale unei matrice m × n.',
+    en: 'Builds the Householder reflector U_k that annihilates components k+1, ..., m of a vector x: U_k x has −σ in position k and zeros below it, where |σ| is the norm of x(k : m), and the first k − 1 components stay unchanged. The Householder vector u is scaled: u_i = x_i/σ below position k and u_k = 1 + x_k/σ. Its part below position k overwrites x, in place of the zeros, and β = u_k is kept separately. When k = m or x(k : m) = 0 there is nothing to annihilate: U_k = I, x stays unchanged and β = 0. It is the basic step of algorithm QR, which does it in turn on the first min(m − 1, n) columns of an m × n matrix.',
   },
   precizie: {
-    ro: 'σ are semnul lui x_k, deci u_k = 1 + |x_k|/‖x(k : m)‖ este o adunare, cu rezultatul între 1 și 2, și nu pierde cifre prin scăderea unor numere apropiate. De aceea vectorul u calculat diferă de cel exact, în normă, cu cel mult de ordinul m ε_M, unde ε_M este precizia mașinii.',
-    en: 'σ has the sign of x_k, so u_k = 1 + |x_k|/‖x(k : m)‖ is an addition, with a result between 1 and 2, and loses no digits by subtracting close numbers. This is why the computed vector u differs from the exact one, in norm, by at most the order of m ε_M, where ε_M is the machine precision.',
+    ro: 'σ are semnul lui x_k, deci u_k = 1 + |x_k|/‖x(k : m)‖ este o adunare, cu rezultatul între 1 și 2, și nu pierde cifre prin scăderea unor numere apropiate. De aceea, cât timp pătratele componentelor nu sunt nici prea mari, nici prea mici pentru a fi reprezentate cu toate cifrele, vectorul u calculat diferă de cel exact, în normă, cu cel mult de ordinul m ε_M, unde ε_M este precizia mașinii.',
+    en: 'σ has the sign of x_k, so u_k = 1 + |x_k|/‖x(k : m)‖ is an addition, with a result between 1 and 2, and loses no digits by subtracting close numbers. This is why, as long as the squares of the components are neither too large nor too small to be represented with all their digits, the computed vector u differs from the exact one, in norm, by at most the order of m ε_M, where ε_M is the machine precision.',
   },
+  echivalent: [
+    {
+      apel: 'scipy.linalg.lapack.dlarfg(m, x[0], x[1:])',
+      diferenta: {
+        ro: 'Este pentru k = 1; pentru alt k primește doar partea x(k : m). Întoarce pe rând −σ, componentele 2, ..., m ale vectorului Householder și β. Vectorul are acolo prima componentă 1, deci cel de aici este de β ori mai mare. Când x(2 : m) = 0 întoarce β = 0 și lasă x neschimbat, chiar dacă x_1 ≠ 0.',
+        en: 'It is for k = 1; for another k it receives only the part x(k : m). It returns in turn −σ, components 2, ..., m of the Householder vector and β. Its vector has the first component 1, so the one here is β times larger. When x(2 : m) = 0 it returns β = 0 and leaves x unchanged, even if x_1 ≠ 0.',
+      },
+    },
+  ],
 
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },
@@ -45,8 +54,8 @@ const fisa: Fisa = {
     {
       linii: [2, 2],
       text: {
-        ro: 'Linie adăugată: β ← 0. În curs, RFG nu dă nicio valoare lui β când k = m sau când x(k : m) = 0, deși algoritmul RF, care aplică reflectorul, testează β ≠ 0; corect este ca β să fie atunci 0, adică U_k = I.',
-        en: 'Added line: β ← 0. In the course, RFG gives β no value when k = m or when x(k : m) = 0, although algorithm RF, which applies the reflector, tests β ≠ 0; the correct value of β is then 0, that is U_k = I.',
+        ro: 'Linie adăugată: β ← 0. În curs, din algoritmul RFG lipsește valoarea lui β pentru k = m și pentru x(k : m) = 0, deși algoritmul RF, care aplică reflectorul, testează β ≠ 0. Corect este ca β să fie atunci 0, adică U_k = I.',
+        en: 'Added line: β ← 0. In the course, the value of β for k = m and for x(k : m) = 0 is missing from algorithm RFG, although algorithm RF, which applies the reflector, tests β ≠ 0. The correct value of β is then 0, that is U_k = I.',
       },
       greseala: ALGORITM,
     },
@@ -63,6 +72,14 @@ const fisa: Fisa = {
         ro: 'Cartea cursului numără ≈ 2(m − k) flopi și un radical, pentru vectorul u nescalat. Scalarea adaugă câte o împărțire pentru fiecare componentă, de aceea aici sunt ≈ 3(m − k + 1).',
         en: 'The course book counts ≈ 2(m − k) flops and one square root, for the unscaled vector u. The scaling adds one division for every component, which is why here there are ≈ 3(m − k + 1).',
       },
+    },
+    {
+      linii: [7, 7],
+      text: {
+        ro: 'În curs scrie: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia". Corect este că precizia vine din semnul lui σ, același cu al lui x_k. Scalarea nu schimbă ordinul erorilor de rotunjire; ea face ca β = u_k, deci pe lângă vector se memorează un singur număr.',
+        en: 'The course writes: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia" (to ensure numerical stability, and because the vector u is essentially determined only as a direction, we scale it). What is correct is that the accuracy comes from the sign of σ, the same as that of x_k. The scaling does not change the order of the rounding errors; it makes β = u_k, so a single number is stored besides the vector.',
+      },
+      greseala: ALGORITM,
     },
   ],
 
@@ -164,7 +181,7 @@ dacă k < m atunci
       text: { ro: 'rezultatul transformării pe poziția k; sub ea ar fi zerouri, dar acolo se păstrează u', en: 'the result of the transformation in position k; below it there would be zeros, but u is kept there' },
     },
   ],
-  notiuni: ['ortogonala', 'reflector'],
+  notiuni: ['ortogonala', 'reflector', 'depasire'],
 
   legaturi: [],
 
