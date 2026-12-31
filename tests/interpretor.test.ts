@@ -1,4 +1,4 @@
-// Cazurile de margine ale interpretorului: depășirile.
+// Cazurile de margine ale interpretorului: depășirile, indicii unui bloc în formulă.
 import { describe, expect, it } from 'vitest'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -31,5 +31,31 @@ describe('o depășire oprește rularea', () => {
     const intrari = { w: [8.9e307], v: [9e307] }
     expect(urma(parseaza('z ← w + v'), intrari).final).toBe('gata')
     expect(urma(parseaza('z ← w + v'), intrari, { cifre: 2 }).final).toBe('eroare')
+  })
+})
+
+describe('indicii unui bloc apar în formulă cu valorile pasului', () => {
+  // coloana de multiplicatori, dintr-o dată: linia 2 este bucla de împărțiri din G scrisă pe bloc
+  const program = parseaza('pentru k = 1 : n-1\n    A(k+1:n, k) ← A(k+1:n, k) / a_kk')
+
+  it('în eticheta pe bloc, pe care o pune rescrierea unei bucle în arborele sintactic', () => {
+    const cu = structuredClone(program)
+    const bucla = cu.instr[0]
+    const eticheta = parseaza('μ(k+1:n, k) ← 0').instr[0]
+    if (bucla.tip !== 'pentru' || bucla.corp[0].tip !== 'atrib' || eticheta.tip !== 'atrib') throw new Error('alt arbore')
+    bucla.corp[0].eticheta = eticheta.tinta
+    const pasi = urma(cu, { A: [[2, 1, 1], [4, 5, 1], [6, 3, 4]] }).pasi.filter((p) => p.fel === 'atrib')
+    expect(pasi.map((p) => p.formula!.split(' / ')[0])).toEqual([
+      'A(2\\!:\\!3,\\,1) \\leftarrow \\mu(2\\!:\\!3,\\,1) = A(2\\!:\\!3,\\,1)',
+      'A(3\\!:\\!3,\\,2) \\leftarrow \\mu(3\\!:\\!3,\\,2) = A(3\\!:\\!3,\\,2)',
+    ])
+    // celulele scrise sunt multiplicatori, ca la eticheta unui element
+    expect(pasi[0].celule.filter((c) => c.mult).map((c) => [c.i, c.j, c.litera])).toEqual([[2, 1, 'μ'], [3, 1, 'μ']])
+  })
+
+  it('în ținta unui calcul oprit de o eroare, nu cu valorile de la iterația dinainte', () => {
+    const rez = urma(program, { A: [[2, 1, 1], [4, 0, 1], [6, 3, 4]] })
+    expect(rez.eroare).toBe('linia 2: împărțire la zero')
+    expect(rez.pasi.at(-1)!.formula).toMatch(/^A\(3\\!:\\!3,\\,2\) \\leftarrow A\(3\\!:\\!3,\\,2\) \/ a_\{22\}/)
   })
 })

@@ -678,7 +678,7 @@ class Interpretor implements InfoLatex {
     }
     const rezultat = valoareLatex(v, s.tinta.nume)
     // eticheta (μ_ik) nu se evalueaza, dar indicii ei trebuie stiuti ca sa apara ca μ_21
-    if (s.eticheta?.tip === 'elem') for (const x of s.eticheta.idx) this.indice(x)
+    if (s.eticheta) this.indiciTinta(s.eticheta)
     if (s.eticheta && (norm(s.eticheta.nume) === 'μ' || norm(s.eticheta.nume) === 'u')) {
       for (const c of scrise) {
         c.mult = true
@@ -712,7 +712,7 @@ class Interpretor implements InfoLatex {
   private formulaOprita(s: Extract<Instr, { tip: 'atrib' }>): string | undefined {
     try {
       // indicii tintei trebuie stiuti, ca ea sa apara ca a_21, nu ca a_ik
-      if (s.tinta.tip === 'elem') for (const x of s.tinta.idx) this.indice(x)
+      this.indiciTinta(s.tinta)
       const simbolic = latex(s.expr, this, 'simbolic')
       let f = `${this.tintaLatex(s.tinta)} \\leftarrow ${simbolic}`
       try {
@@ -734,6 +734,12 @@ class Interpretor implements InfoLatex {
     const s = latex(t, this, 'simbolic')
     this.culori = inainte
     return inainte ? colorat(s, ROL.scris) : s
+  }
+
+  // Evalueaza indicii unei tinte sau ai unei etichete, ca sa apara cu valorile lor: μ_21, μ(2:3, 1).
+  private indiciTinta(t: Tinta): void {
+    if (t.tip === 'var') return
+    for (const x of t.idx) if (x) for (const e of x.tip === 'interval' ? [x.de, x.la] : [x]) this.indice(e)
   }
 
   private rezolva(nume: string): string {
