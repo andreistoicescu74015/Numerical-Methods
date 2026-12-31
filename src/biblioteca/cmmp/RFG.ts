@@ -6,6 +6,7 @@ import { dif } from '../comun'
 import { matriceReflector } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
+import { reflexia } from '../plan'
 import { EXEMPLU_QR } from './_comun'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' }
@@ -186,6 +187,17 @@ dacă k < m atunci
   legaturi: [],
 
   vederi: [matriceReflector('x', 'β', 'k')],
+  scene: [
+    {
+      titlu: { ro: 'reflexia lui x', en: 'the reflection of x' },
+      text: {
+        ro: 'Reflectorul oglindește x față de dreapta întreruptă, perpendiculară pe vectorul Householder u (săgeata punctată). Aici u este desenat ca x + σe₁, iar algoritmul îl ține împărțit la σ: dreapta pe care stă este aceeași. Imaginea U₁x = (−σ, 0) este pe axa x₁, deci a doua ei componentă este 0. Oglinda, u și imaginea apar după ce algoritmul calculează β; pentru x = 0, β rămâne 0 și nu este nimic de oglindit.',
+        en: 'The reflector mirrors x across the dashed line, perpendicular to the Householder vector u (the dotted arrow). Here u is drawn as x + σe₁, while the algorithm keeps it divided by σ: the line it lies on is the same. The image U₁x = (−σ, 0) is on the x₁ axis, so its second component is 0. The mirror, u and the image appear after the algorithm computes β; for x = 0, β stays 0 and there is nothing to mirror.',
+      },
+      legenda: { ajutor: { ro: 'dreapta față de care oglindește reflectorul', en: 'the line the reflector mirrors across' } },
+      forme: reflexia('x', 'k', 'β'),
+    },
+  ],
 
   numpy: [
     '# U_k x are pe pozitia k norma lui x(k:m), cu semnul opus lui x_k',
