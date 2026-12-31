@@ -1,52 +1,79 @@
 import { SINGULARA } from '../../contraexemple'
 import { matrice, sistem, vector } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
+import { factoriEliminare, invariantEliminare } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { eliminare, ETAPE_GPP, SURSA_GPP } from './_comun'
+import { eliminare, SURSA_GPP } from './_comun'
+import GPP from './GPP'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare utilizand GPP' }
+const ALGORITMUL_GPP: Sursa = { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }
+const ALGORITMUL_UTRIS: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea sistemelor triunghiulare' }
+const REZIDUUL: Sursa = { doc: 'carte', loc: 'secțiunea 2.7' }
+const COST: Sursa = { doc: 'carte', loc: 'Algoritmul 2.9' }
+const EXEMPLU_G: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' }
+
+const fisa: Fisa = {
   id: 'S_GPP',
   capitol: 'sisteme',
   grup: 'rezolvare',
   ordine: 20,
   fel: 'direct',
-  notiuni: ['sistem_liniar', 'eliminare', 'pivot', 'substitutie', 'conditionare'],
+  problema: 'sistem',
   titlu: { ro: 'S_GPP, rezolvarea lui Ax = b cu GPP', en: 'S_GPP, solving Ax = b with GPP' },
   nume: { ro: 'S_GPP', en: 'S_GPP' },
+  rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană cu pivotare parțială', en: 'x from Ax = b, by Gaussian elimination with partial pivoting' },
   descriere: {
-    ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi.',
-    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution.',
+    ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu GPP, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar termenul liber transformat, peste b.',
+    en: 'Solves Ax = b in three steps: it triangularizes A with GPP, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system by back substitution. The multipliers and U overwrite A, and the transformed right-hand side overwrites b.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs III, slide-ul "Rezolvarea sistemelor liniare utilizand GPP", Algoritmul S_GPP. Slide-ul apelează GPP și UTRIS; aici pașii lor sunt scriși desfășurat, ca fiecare celulă atinsă să se vadă în urmă. În modul "pseudocod propriu" slide-ul se poate scrie și cu apeluri: [U, p] ← GPP(A), pașii pe b, apoi x ← UTRIS(U, b).',
-    en: 'Course III, slide "Rezolvarea sistemelor liniare utilizand GPP", Algorithm S_GPP. The slide calls GPP and UTRIS; here their steps are written out, so that every cell touched shows in the trace. In the "your own pseudocode" mode the slide can also be written with calls: [U, p] ← GPP(A), the steps on b, then x ← UTRIS(U, b).',
+  precizie: {
+    ro: 'Un reziduu ‖b − Ax‖ mic nu înseamnă un x precis când A este rău condiționată: eroarea relativă poate fi de κ(A) ori reziduul relativ. În dublă precizie, pentru matricea Hilbert de ordinul 12, cu elementele 1/(i + j − 1) și κ(A) de ordinul 10¹⁶, și pentru b format din sumele liniilor ei, reziduul relativ este ≈ 3 · 10⁻¹⁶, dar eroarea relativă a lui x este de ordinul 10⁻¹: nici prima zecimală nu mai este sigură.',
+    en: 'A small residual ‖b − Ax‖ does not mean an accurate x when A is ill conditioned: the relative error can be κ(A) times the relative residual. In double precision, for the Hilbert matrix of order 12, with the entries 1/(i + j − 1) and κ(A) of the order of 10¹⁶, and for b made of its row sums, the relative residual is ≈ 3 · 10⁻¹⁶, but the relative error of x is of the order of 10⁻¹: not even the first decimal is certain.',
   },
-  cost: { ro: '≈ 2n³/3 flopi pentru triangularizare, plus ≈ 2n² pentru b și substituție', en: '≈ 2n³/3 flops for the triangularization, plus ≈ 2n² for b and the substitution' },
-  estimare: (x) => eliminare('A')(x) + 2 * x.forme.A[0] ** 2,
-  forma: 'Ax = b \\;\\Longleftrightarrow\\; Ux = M_{n-1} P_{n-1} \\cdots M_1 P_1\\, b',
-  etape: [
-    ...ETAPE_GPP,
+  echivalent: [
     {
-      linii: [13, 16],
-      tex: 'b \\leftarrow M_k P_k\\, b, \\quad k = 1 : n-1',
-      text: { ro: 'aceleași interschimbări și aceiași multiplicatori se aplică termenului liber', en: 'the same swaps and the same multipliers are applied to the right-hand side' },
+      apel: 'numpy.linalg.solve(A, b)',
+      diferenta: {
+        ro: 'Folosește tot eliminarea cu pivotare parțială, dar lucrează pe copii, deci A și b rămân neschimbate. b poate fi și o matrice, cu câte un sistem pe fiecare coloană.',
+        en: 'It also uses elimination with partial pivoting, but works on copies, so A and b stay unchanged. b can also be a matrix, with one system in each column.',
+      },
+    },
+    {
+      apel: 'scipy.linalg.solve(A, b)',
+      diferenta: {
+        ro: 'Estimează și numărul de condiționare al lui A, iar când A este foarte rău condiționată dă avertismentul LinAlgWarning.',
+        en: 'It also estimates the condition number of A, and when A is very ill conditioned it gives the warning LinAlgWarning.',
+      },
+    },
+  ],
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { ...ALGORITMUL_GPP, ce: 'teorie', pentru: { ro: 'Triangularizarea', en: 'The triangularization' } },
+    { ...ALGORITMUL_UTRIS, ce: 'teorie', pentru: { ro: 'Substituția înapoi', en: 'Back substitution' } },
+    { ...REZIDUUL, ce: 'teorie', pentru: { ro: 'Reziduul și eroarea', en: 'The residual and the error' } },
+    { ...COST, ce: 'cost' },
+  ],
+  fataDeSursa: [
+    {
+      linii: [1, 12],
+      text: {
+        ro: 'În curs, triangularizarea este un singur apel, [M, U, p] = GPP(A). Aici algoritmul GPP este scris linie cu linie, cu multiplicatorii M și cu U peste A, ca fiecare celulă atinsă să se vadă pe parcurs.',
+        en: 'In the course the triangularization is a single call, [M, U, p] = GPP(A). Here algorithm GPP is written line by line, with the multipliers M and with U over A, so that every cell touched can be seen along the way.',
+      },
     },
     {
       linii: [17, 21],
-      tex: 'U x = b',
-      text: { ro: 'sistemul superior triunghiular rămas se rezolvă prin substituție înapoi (UTRIS)', en: 'the remaining upper triangular system is solved by back substitution (UTRIS)' },
+      text: {
+        ro: 'În curs, substituția este un apel, x = UTRIS(U, b); aici algoritmul UTRIS este scris linie cu linie. Forma cu apeluri se poate rula ca pseudocod propriu: [U, p] ← GPP(A), liniile 13-16 cu u_ik în loc de μ_ik, apoi x ← UTRIS(U, b).',
+        en: 'In the course the substitution is a call, x = UTRIS(U, b); here algorithm UTRIS is written line by line. The form with calls can be run as your own pseudocode: [U, p] ← GPP(A), lines 13-16 with u_ik instead of μ_ik, then x ← UTRIS(U, b).',
+      },
     },
   ],
-  practic: {
-    ro: 'Efortul principal este triangularizarea. Pentru mai multe sisteme cu aceeași matrice, ea se face o singură dată și se refac doar pașii pe b. Un reziduu ‖Ax − b‖ mic nu garantează un x precis: cartea cursului notează că testul "reziduul este mic" este valid doar dacă A este bine condiționată. numpy.linalg.solve(A, b) rezolvă sistemul tot prin eliminare cu pivotare parțială.',
-    en: 'The main effort is the triangularization. For several systems with the same matrix it is done once, and only the steps on b are redone. A small residual ‖Ax − b‖ does not guarantee an accurate x: the book of the course notes that the "small residual" test is valid only when A is well conditioned. numpy.linalg.solve(A, b) also solves the system by elimination with partial pivoting.',
-  },
-  iesiri: ['x'],
-  numpy: fataDeSolve('A', '{x}'),
-  // dupa x ← b (linia 17) sistemul este U x = d, cu U in triunghiul superior al lui A
-  ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i', deLaLinia: 17, triunghi: 'superior' },
+
   sursa: `μ, U peste A
 fie p[n-1]
 ${SURSA_GPP}
@@ -59,30 +86,114 @@ pentru i = n : -1 : 1
     pentru j = i+1 : n
         x_i ← x_i - u_ij x_j
     x_i ← x_i / u_ii`,
+  variabile: {
+    p: GPP.variabile.p,
+    i_k: GPP.variabile.i_k,
+    x: { ro: 'soluția; pornește ca o copie a termenului liber transformat și se calculează de la ultima componentă la prima', en: 'the solution; it starts as a copy of the transformed right-hand side and is computed from the last component to the first' },
+  },
+
   intrari: [
-    { nume: 'A', tip: 'matrice', exemplu: [[1, 2, 1], [2, 1, 2], [1, 1, 2]], descriere: { ro: 'n × n, nesingulară', en: 'n × n, nonsingular' }, natura: 'nesingulara' },
-    { nume: 'b', tip: 'vector', exemplu: [4, 5, 4], descriere: { ro: 'lungime n', en: 'length n' }, dimensiune: ['A', 'linii'] },
+    { nume: 'A', tip: 'matrice', descriere: { ro: 'n × n', en: 'n × n' }, ipoteze: [{ natura: 'nesingulara', sursa: ALGORITM }] },
+    { nume: 'b', tip: 'vector', descriere: { ro: 'lungime n', en: 'length n' }, dimensiune: ['A', 'linii'] },
   ],
-  invariant: 'eliminarePP',
-  vederi: 'eliminarePP',
-  conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
-  perechi: ['S_G'],
-  contraexemple: [
+  exemple: [
     {
+      id: 'sistem-3x3',
+      titlu: { ro: 'sistem 3 × 3 cu soluția (1, 1, 1)', en: '3 × 3 system with the solution (1, 1, 1)' },
+      explicatie: {
+        ro: 'La pasul 1 pivotul este 2, din linia 2: ecuațiile 1 și 2 se schimbă între ele, iar multiplicatorii sunt 0.5 și 0.5. La pasul 2 pivotul 1.5 rămâne pe loc, cu multiplicatorul 1/3. Rămâne sistemul cu U = [2 1 2; 0 1.5 0; 0 0 1] și termenul liber (5, 1.5, 1), din care iese x = (1, 1, 1).',
+        en: 'At step 1 the pivot is 2, from row 2: equations 1 and 2 are swapped, and the multipliers are 0.5 and 0.5. At step 2 the pivot 1.5 stays in place, with the multiplier 1/3. What remains is the system with U = [2 1 2; 0 1.5 0; 0 0 1] and the right-hand side (5, 1.5, 1), which gives x = (1, 1, 1).',
+      },
+      valori: { A: [[1, 2, 1], [2, 1, 2], [1, 1, 2]], b: [4, 5, 4] },
+      final: 'gata',
+    },
+    {
+      id: 'pivot-mic-3-cifre',
+      titlu: { ro: 'sistemul pe care S_G îl greșește, cu 3 cifre', en: 'the system that S_G gets wrong, with 3 digits' },
+      explicatie: {
+        ro: 'Cel mai mare element din coloana 1 este 1, din linia 2, deci cele două ecuații se schimbă între ele, iar multiplicatorul este 10⁻⁴. Cu 3 cifre, u_22 = 1 − 10⁻⁴ și termenul liber 1 − 2 · 10⁻⁴ se rotunjesc la 1, iar x iese (1, 1), aproape de soluția exactă, ≈ (1.0001, 0.9999).',
+        en: 'The largest entry of column 1 is 1, from row 2, so the two equations are swapped, and the multiplier is 10⁻⁴. With 3 digits, u_22 = 1 − 10⁻⁴ and the right-hand side 1 − 2 · 10⁻⁴ are rounded to 1, and x comes out (1, 1), close to the exact solution, ≈ (1.0001, 0.9999).',
+      },
+      valori: { A: [[0.0001, 1], [1, 1]], b: [1, 2] },
+      cifre: 3,
+      sursa: EXEMPLU_G,
+      final: 'gata',
+    },
+    {
+      id: 'hilbert-3-cifre',
+      titlu: { ro: 'rău condiționată: matricea Hilbert, cu 3 cifre', en: 'ill conditioned: the Hilbert matrix, with 3 digits' },
+      explicatie: {
+        ro: 'Elementele sunt 1/(i + j − 1), iar b este format din sumele liniilor, deci soluția exactă este (1, 1, 1). Cu 3 cifre, x iese (1.08, 0.494, 1.5), deși reziduul relativ este doar 0.003: numărul de condiționare, 748 în norma ∞, mărește erorile de rotunjire.',
+        en: 'The entries are 1/(i + j − 1), and b is made of the row sums, so the exact solution is (1, 1, 1). With 3 digits, x comes out (1.08, 0.494, 1.5), although the relative residual is only 0.003: the condition number, 748 in the ∞-norm, magnifies the rounding errors.',
+      },
+      valori: { A: [[1, 1 / 2, 1 / 3], [1 / 2, 1 / 3, 1 / 4], [1 / 3, 1 / 4, 1 / 5]], b: [11 / 6, 13 / 12, 47 / 60] },
+      cifre: 3,
+      final: 'gata',
+    },
+    {
+      id: 'singulara',
       titlu: { ro: 'matrice singulară', en: 'singular matrix' },
       explicatie: {
-        ro: 'A este singulară, deci U iese cu u_33 = 0 și substituția înapoi nu poate împărți la el. Algoritmul S_GPP cere A nesingulară.',
-        en: 'A is singular, so U comes out with u_33 = 0 and back substitution cannot divide by it. Algorithm S_GPP needs A nonsingular.',
+        ro: 'Linia 2 este dublul liniei 1, deci A este singulară: triangularizarea ajunge la capăt, dar cu u_33 = 0, iar substituția înapoi nu poate împărți la el. Sistemul nu are soluție unică: ecuația 2 este ecuația 1 înmulțită cu 2.',
+        en: 'Row 2 is twice row 1, so A is singular: the triangularization runs to the end, but with u_33 = 0, and back substitution cannot divide by it. The system has no unique solution: equation 2 is equation 1 multiplied by 2.',
       },
       valori: { A: SINGULARA, b: [1, 2, 3] },
       final: 'eroare',
     },
   ],
+  iesiri: ['x'],
+
+  cost: { ro: '≈ 2n³/3 flopi pentru triangularizare, plus ≈ 2n² pentru b și substituție', en: '≈ 2n³/3 flops for the triangularization, plus ≈ 2n² for b and the substitution' },
+  estimare: (x) => eliminare('A')(x) + 2 * x.forme.A[0] ** 2,
+
+  forma: 'Ax = b \\;\\Longleftrightarrow\\; Ux = M_{n-1} P_{n-1} \\cdots M_1 P_1\\, b',
+  etape: [
+    // liniile 3-12 sunt cele ale lui GPP, cu aceleasi numere
+    ...GPP.etape,
+    {
+      linii: [13, 16],
+      tex: 'b \\leftarrow M_k P_k\\, b, \\quad k = 1 : n-1',
+      text: { ro: 'aceleași interschimbări și aceiași multiplicatori se aplică termenului liber', en: 'the same swaps and the same multipliers are applied to the right-hand side' },
+      notiuni: ['parte_dreapta_multipla'],
+    },
+    {
+      linii: [17, 21],
+      tex: 'U x = b',
+      text: { ro: 'sistemul superior triunghiular rămas se rezolvă prin substituție înapoi (UTRIS)', en: 'the remaining upper triangular system is solved by back substitution (UTRIS)' },
+      notiuni: ['substitutie'],
+    },
+  ],
+  notiuni: ['sistem_liniar', 'conditionare', 'stabilitate_inversa'],
+
+  legaturi: [
+    {
+      cu: 'S_G',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'La fiecare pas, linia celui mai mare element în modul din coloană se aduce pe locul pivotului, iar aceleași interschimbări se fac și pe b.',
+        en: 'At every step the row of the entry with the largest absolute value in the column is brought to the place of the pivot, and the same swaps are made on b.',
+      },
+      castig: {
+        ro: 'În calcul exact rezolvă orice sistem cu A nesingulară, iar multiplicatorii rămân cel mult 1 în modul: pentru 10⁻⁴x_1 + x_2 = 1, x_1 + x_2 = 2, calculat cu 3 cifre, iese x = (1, 1), pe când S_G dă (0, 1). Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
+        en: 'In exact arithmetic it solves any system with A nonsingular, and the multipliers stay at most 1 in absolute value: for 10⁻⁴x_1 + x_2 = 1, x_1 + x_2 = 2, computed with 3 digits, x = (1, 1) comes out, while S_G gives (0, 1). The flops are the same; ≈ n²/2 comparisons are added.',
+      },
+    },
+  ],
+
+  vederi: factoriEliminare('A', 'p'),
+  invariant: invariantEliminare('A', ALGORITMUL_GPP, 'p'),
+  urmarite: GPP.urmarite,
+  // dupa x ← b (linia 17) sistemul este U x = d, cu U in triunghiul superior al lui A
+  ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i', deLaLinia: 17, triunghi: 'superior' },
+  conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
+
+  numpy: fataDeSolve('A', '{x}'),
   verifica: (d) => [sistem(matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'))],
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r), b: gen.vector(n, r) }), ordin: 3 },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('nesingulara', [5, 5], r), b: gen.nenul(5, r) }), pasi: 4 },
+    stricat: ['a_ij - μ_ik a_kj', 'a_ij + μ_ik a_kj'],
   },
 }
 
-export default alg
+export default fisa
