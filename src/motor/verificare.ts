@@ -50,7 +50,9 @@ export function vector(d: DateVerificare, nume: string, deUnde: 'intrari' | 'sta
   return v
 }
 
-export const scara = (d: number[]): number => Math.max(1, normaMax(d))
+// marimea la care se raporteaza un reziduu: cel mai mare element in modul, sau 1 cand toate sunt 0. Fara alta margine de
+// jos, ca aceeasi matrice inmultita cu 10⁻¹⁰ sa aiba acelasi reziduu.
+export const scara = (d: number[]): number => normaMax(d) || 1
 
 export function reziduu(text: Record<Limba, string>, obtinut: Matrice | Vector, asteptat: Matrice | Vector): Verificare {
   return { text, fel: 'reziduu', valoare: normaMax(diferenta(obtinut, asteptat)) / scara(asteptat.d) }

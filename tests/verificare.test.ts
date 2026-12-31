@@ -71,6 +71,23 @@ describe('verificările numerice', () => {
     expect(nevazute).toEqual([])
   })
 
+  it('un reziduu nu depinde de unitatea în care sunt scrise datele: o matrice înmulțită cu 4⁻¹⁷ are același, iar una nulă îl are 0', () => {
+    const reziduul = (id: string, A: number[][]) => {
+      const alg = algoritm(id)!
+      const rez = urma(parseaza(alg.sursa), { A })
+      expect(rez.final).toBe('gata')
+      return verifica(alg, { A }, rez.stare, rez.scalari)[0].valoare
+    }
+    // CHOL citeste doar triunghiul inferior: la o matrice nesimetrica, LLᵀ nu poate fi A
+    const N = [[2, 9], [1, 2]]
+    expect(reziduul('CHOL', N)).toBeCloseTo(8 / 9, 12)
+    // cu o putere a lui 4, radicalii ies si ei exact inmultiti
+    expect(reziduul('CHOL', N.map((l) => l.map((x) => x * 4 ** -17)))).toBe(reziduul('CHOL', N))
+    expect(reziduul('CHOL', [[2e-10, 9e-10], [1e-10, 2e-10]])).toBeGreaterThan(PRAG)
+    expect(reziduul('G', [[1e-10, 3e-10], [2e-10, 7e-10]])).toBeLessThan(1e-15)
+    expect(reziduul('QR', [[0, 0], [0, 0]])).toBe(0)
+  })
+
   it('MP raportează valoarea proprie dominantă', () => {
     const alg = BIBLIOTECA.find((a) => a.id === 'MP')!
     const rez = urma(parseaza(alg.sursa), intrariExemplu(alg))
