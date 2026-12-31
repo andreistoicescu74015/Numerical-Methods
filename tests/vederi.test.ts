@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import * as f from '../src/biblioteca/factori'
-import type { Fisa } from '../src/biblioteca/fisa'
+import type { Fisa, Vedere as FisaVedere } from '../src/biblioteca/fisa'
 import { invariant } from '../src/invarianti'
 import { granite, moment } from '../src/moment'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
@@ -396,6 +396,50 @@ pentru k = 1 : 2
       for (const { text } of vechi.at(-1)!.v) expect([...greseliText(text.ro, 'ro'), ...greseliText(text.en, 'en'), TIPARE.stil.test(text.ro + text.en)], text.ro).toEqual([false])
       const { vederi: cuVederi, invariant: cuInvariant } = scrie((x) => x)
       expect([vechi.some((x) => x.v.length > 0), vechi.some((x) => x.i)]).toEqual([!!cuVederi, !!cuInvariant])
+    })
+  })
+
+  describe('eliminarea făcută de un algoritm apelat sau pe o copie', () => {
+    const L4 = [[2, 1, 0, 0], [4, 3, 1, 0], [0, 3, 4, 1], [0, 0, 2, 3]]
+    // algoritmul care apeleaza, intrarile si vederile lui; bucla lui nu numara pasii eliminarii
+    const cazuri: [string, string, Intrari, FisaVedere[]][] = [
+      ['GPP', '[U, p] ← GPP(A)\ndet ← 1\npentru k = 1 : n\n    det ← det · u_kk', { A: [[1, 2, 1], [2, 1, 2], [1, 1, 3]] }, f.factoriEliminare('U', 'p', undefined, 'A')],
+      ['GPPb, cu multiplicatori doar în bandă', '[U, p] ← GPPb(A, r, q)\nx ← u_nn', { A: L4, r: 1, q: 1 }, f.factoriEliminare('U', 'p', undefined, 'A')],
+      ['Gb', 'U ← Gb(A, r, q)\nx ← u_nn', { A: L4, r: 1, q: 1 }, f.factoriEliminare('U', undefined, undefined, 'A')],
+      ['G peste intrare', 'A ← G(A)\nx ← a_nn', { A: [[2, 1, 1], [4, 3, 3], [8, 7, 9]] }, f.factoriEliminare('A')],
+    ]
+    it.each(cazuri)('%s: L, U și P sunt întregi de la pasul apelului, cu PA = LU și U superior triunghiulară', (_, sursa, intrari, lista) => {
+      const program = parseaza(sursa)
+      const rez = urma(program, intrari)
+      expect(rez.final).toBe('gata')
+      rez.pasi.forEach((_p, k) => {
+        const v = vederi({ fisa: { vederi: lista } as Fisa }, program, rez, intrari, k)
+        const [L, U] = [mat(v, 'L'), mat(v, 'U')]
+        const A = intrari.A as M
+        expect(abatere(ori(L, U), lista.length === 3 ? ori(mat(v, 'P'), A) : A), `pasul ${k + 1}`).toBeLessThan(TOL)
+        expect(U.flatMap((l, i) => l.slice(0, i)).every((x) => x === 0)).toBe(true)
+        expect(v.find((x) => x.nume === 'L')!.necalculate!.size).toBe(0)
+      })
+      const textL = lista.find((v) => v.nume === 'L')!.text
+      for (const l of ['ro', 'en'] as const) expect(textL[l]).toContain(lista.length === 3 ? 'PA = LU' : ' A = LU')
+    })
+
+    it('un tablou care nu există încă, sau deloc, lasă vederea fără ce arăta, în loc să arunce', () => {
+      const toate = [
+        ...f.factoriEliminare('X', 'y'), ...f.factoriEliminare('X'), f.matricePk('X', 'y'), f.matriceMk('X'), ...f.factoriCrout('X'), ...f.factoriCholesky('X'),
+        ...f.factoriQR('X', 'y'), f.matriceReflector('y', 'β', 'k'), f.matriceDeplasata('X', 'μ'), ...f.factoriIteratie('jacobi', 'X', 'y'),
+      ]
+      // GPP apelat se opreste la o coloana nula, deci U nu apare niciodata; U ← A il face abia la linia 2
+      const cade = { A: [[0, 1], [0, 2]] }
+      const program = parseaza('[U, p] ← GPP(A)')
+      const rez = urma(program, cade)
+      expect(rez.final).toBe('eroare')
+      const x = moment({}, program, rez, cade, rez.pasi.length - 1)
+      for (const v of [...toate, ...f.factoriEliminare('U', 'p')]) expect(v.calcul(x), v.nume).toBeNull()
+      const copie = parseaza('α ← a_11\nU ← A')
+      const rC = urma(copie, { A: L4 })
+      const la = (k: number) => f.factoriEliminare('U', undefined, undefined, 'A').map((v) => v.calcul(moment({}, copie, rC, { A: L4 }, k)) !== null)
+      expect([la(0), la(1)]).toEqual([[false, false], [true, true]])
     })
   })
 

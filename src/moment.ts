@@ -80,6 +80,7 @@ export function moment(fisa: Pick<Fisa, 'bucla'>, program: Program, rez: Rezulta
     final: cu ? (ultima?.final ?? false) : rez.final === 'gata' && k === rez.pasi.length - 1,
     scrise: (t) => new Set(celule(t).keys()),
     pastrate: (t) => new Set([...celule(t)].filter(([, mult]) => mult).map(([c]) => c)),
+    dinApel: (t) => pasi.filter((p) => p.noi?.[t]).at(-1)?.fel === 'apel',
     drum: (nume) => {
       const start = date[nume]
       let t: Tablou | undefined = typeof start === 'object' ? cloneaza(start) : undefined

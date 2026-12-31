@@ -33,6 +33,13 @@ export function grila(m: number, n: number, f: (i: number, j: number) => number 
   return { tablou: matriceDin(linii), necalculate }
 }
 
+// O matrice din formula se poate arata doar cat timp exista tablourile din care se calculeaza: unul facut in
+// timpul rularii (U ← A, [U, p] ← GPP(A)) lipseste pana atunci, sau de tot, cand rularea se opreste inainte.
+const cuTablouri =
+  <T>(nume: string[], calcul: (m: Moment) => T) =>
+  (m: Moment): T | null =>
+    nume.every((n) => m.stare[n]) ? calcul(m) : null
+
 // "prima coloana", "primele 3 coloane": forma cu numarul doar de la 2 in sus
 export const cate = (c: number, una: string, maiMulte: string): string => (c === 1 ? una : maiMulte.replaceAll('{0}', String(c)))
 
@@ -60,7 +67,10 @@ function fataDeCurenta(W: number[][], S: Matrice, c: number, A0: Matrice): numbe
 // Factorii eliminarii peste tabloul A, cu multiplicatorii sub diagonala: L si U, iar cu pivotare
 // partiala (vectorul p) si P, cu PA = LU. `zero`: zerourile stiute ale lui A, la o matrice banda; fara
 // pivotare sunt si ale lui L, de la inceput, iar cu pivotare o interschimbare poate aduce acolo un multiplicator.
-export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero']): Vedere[] {
+// `din`: matricea factorizata, cand tabloul are alt nume decat ea: factoriEliminare('U', 'p', undefined, 'A')
+// dupa [U, p] ← GPP(A) sau U ← A.
+export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero'], din = A): Vedere[] {
+  const tablouri = p === undefined ? [A] : [A, p]
   // liniile interschimbate dupa pasul j, in ordinea pasilor: [k, p_k]
   const schimburi = (m: Moment, dupa: number): [number, number][] =>
     p === undefined ? [] : vector(m.stare, p).d.flatMap((pk, k): [number, number][] => (k + 1 > dupa && pk > 0 && pk !== k + 1 ? [[k + 1, pk]] : []))
@@ -68,12 +78,13 @@ export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero']):
     nume: 'L',
     text:
       p === undefined
-        ? { ro: `multiplicatorii calculați până acum, cu 1 pe diagonală: ${A} = LU la final`, en: `the multipliers computed so far, with 1 on the diagonal: ${A} = LU at the end` }
-        : { ro: `multiplicatorii calculați până acum, cu 1 pe diagonală, permutați de interschimbările de după pasul lor: P${A} = LU la final`, en: `the multipliers computed so far, with 1 on the diagonal, permuted by the swaps after their step: P${A} = LU at the end` },
-    calcul: (m) => {
+        ? { ro: `multiplicatorii calculați până acum, cu 1 pe diagonală: ${din} = LU la final`, en: `the multipliers computed so far, with 1 on the diagonal: ${din} = LU at the end` }
+        : { ro: `multiplicatorii calculați până acum, cu 1 pe diagonală, permutați de interschimbările de după pasul lor: P${din} = LU la final`, en: `the multipliers computed so far, with 1 on the diagonal, permuted by the swaps after their step: P${din} = LU at the end` },
+    calcul: cuTablouri(tablouri, (m) => {
       const S = matrice(m.stare, A)
       const n = S.n
       const mult = m.pastrate(A)
+      const incheiata = m.dinApel(A)
       const scalari = Object.fromEntries(Object.entries(m.intrari).flatMap(([nume, v]) => (typeof v === 'number' ? [[nume, v]] : [])))
       const stiut = (i: number, j: number) => p === undefined && !!zero?.(i, j, scalari)
       const coloane = Array.from({ length: n }, (_, k) => {
@@ -83,33 +94,33 @@ export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero']):
           const i = r + 1
           if (i <= j) return i === j ? 1 : 0
           if (mult.has(`${i}:${j}`)) return la(S, i, j)
-          return j <= m.completi || stiut(i, j) ? 0 : null
+          return j <= m.completi || incheiata || stiut(i, j) ? 0 : null
         })
         for (const [a, b] of schimburi(m, j)) [c[a - 1], c[b - 1]] = [c[b - 1], c[a - 1]]
         return c
       })
       return grila(n, n, (i, j) => coloane[j - 1][i - 1])
-    },
+    }),
   }
   const U: Vedere = {
     nume: 'U',
-    text: { ro: `matricea curentă fără multiplicatori (${A}_(k+1)); la sfârșit este U`, en: `the current matrix without the multipliers (${A}_(k+1)); at the end it is U` },
-    calcul: (m) => {
+    text: { ro: `matricea curentă fără multiplicatori (${din}_(k+1)); la sfârșit este U`, en: `the current matrix without the multipliers (${din}_(k+1)); at the end it is U` },
+    calcul: cuTablouri(tablouri, (m) => {
       const S = matrice(m.stare, A)
       const mult = m.pastrate(A)
       return grila(S.m, S.n, (i, j) => (mult.has(`${i}:${j}`) ? 0 : la(S, i, j))).tablou
-    },
+    }),
   }
   if (p === undefined) return [L, U]
   const P: Vedere = {
     nume: 'P',
     text: { ro: 'interschimbările de până acum, ca matrice: P = P_(n−1) ⋯ P_1', en: 'the swaps made so far, as a matrix: P = P_(n−1) ⋯ P_1' },
-    calcul: (m) => {
+    calcul: cuTablouri(tablouri, (m) => {
       const n = matrice(m.stare, A).n
       const linii = Array.from({ length: n }, (_, i) => i + 1)
       for (const [a, b] of schimburi(m, 0)) [linii[a - 1], linii[b - 1]] = [linii[b - 1], linii[a - 1]]
       return grila(n, n, (i, j) => (linii[i - 1] === j ? 1 : 0)).tablou
-    },
+    }),
   }
   return [P, L, U]
 }
@@ -158,26 +169,26 @@ export function invariantEliminare(A: string, sursa: Sursa, p?: string): Invaria
 export const matricePk = (A: string, p: string): Vedere => ({
   nume: 'P_k',
   text: { ro: 'matricea unitate cu liniile k și p_k schimbate între ele', en: 'the identity matrix with rows k and p_k swapped' },
-  calcul: (m) => {
+  calcul: cuTablouri([A, p], (m) => {
     const k = m.scalari.k
     if (k === undefined || !m.scrise(p).has(`${k}:1`)) return null
     const n = matrice(m.stare, A).n
     const pk = vector(m.stare, p).d[k - 1]
     return grila(n, n, (i, j) => (j === (i === k ? pk : i === pk ? k : i) ? 1 : 0)).tablou
-  },
+  }),
 })
 
 // Matricea M_k a pasului curent, din multiplicatorii coloanei k; null pana cand sunt calculati toti.
 export const matriceMk = (A: string): Vedere => ({
   nume: 'M_k',
   text: { ro: 'matricea unitate cu multiplicatorii pasului k, cu semn schimbat, în coloana k', en: 'the identity matrix with the multipliers of step k, with the sign changed, in column k' },
-  calcul: (m) => {
+  calcul: cuTablouri([A], (m) => {
     const k = m.scalari.k
     const S = matrice(m.stare, A)
     const mult = m.pastrate(A)
     if (k === undefined || Array.from({ length: S.n - k }, (_, i) => `${k + 1 + i}:${k}`).some((c) => !mult.has(c))) return null
     return grila(S.n, S.n, (i, j) => (i === j ? 1 : j === k && i > k ? -la(S, i, k) : 0)).tablou
-  },
+  }),
 })
 
 // ---------------------------------------------------------------- Crout
@@ -194,18 +205,18 @@ export function factoriCrout(A: string): Vedere[] {
     {
       nume: 'L',
       text: { ro: `elementele calculate ale lui L (Crout): ${A} = LU`, en: `the computed entries of L (Crout): ${A} = LU` },
-      calcul: (m) => {
+      calcul: cuTablouri([A], (m) => {
         const { n, x } = elemente(m)
         return grila(n, n, (i, j) => (i < j ? 0 : x(i, j)))
-      },
+      }),
     },
     {
       nume: 'U',
       text: { ro: 'elementele calculate ale lui U, cu 1 pe diagonală', en: 'the computed entries of U, with 1 on the diagonal' },
-      calcul: (m) => {
+      calcul: cuTablouri([A], (m) => {
         const { n, x } = elemente(m)
         return grila(n, n, (i, j) => (i === j ? 1 : j < i ? 0 : x(i, j)))
-      },
+      }),
     },
   ]
 }
@@ -270,18 +281,18 @@ export function factoriCholesky(A: string, banda = Infinity): Vedere[] {
     {
       nume: 'L',
       text: { ro: `elementele calculate ale lui L: ${A} = LLᵀ`, en: `the computed entries of L: ${A} = LLᵀ` },
-      calcul: (m) => {
+      calcul: cuTablouri([A], (m) => {
         const { n, l } = L(m)
         return grila(n, n, l)
-      },
+      }),
     },
     {
       nume: 'Lᵀ',
       text: { ro: 'transpusa lui L, al doilea factor', en: 'the transpose of L, the second factor' },
-      calcul: (m) => {
+      calcul: cuTablouri([A], (m) => {
         const { n, l } = L(m)
         return grila(n, n, (i, j) => l(j, i))
-      },
+      }),
     },
   ]
 }
@@ -351,7 +362,7 @@ export function factoriQR(A: string, beta: string, t?: string): Vedere[] {
   // vectorii scrisi pana acum: unul exista de cand β_k al lui este nenul. O coloana nula de la diagonala in
   // jos lasa β_k = 0 si nu are reflector (u_k = 0, U_k = I), dar urmatorii da.
   const vectori = (m: Moment): { S: Matrice; b: Vector; cati: number } | null => {
-    if (!m.stare[beta]) return null
+    if (!m.stare[A] || !m.stare[beta]) return null
     const b = vector(m.stare, beta)
     return { S: matrice(m.stare, A), b, cati: b.d.reduce((s, x, j) => (x !== 0 ? j + 1 : s), 0) }
   }
@@ -439,12 +450,12 @@ export function invariantQR(A: string, beta: string, sursa: Sursa): Invariant {
 export const matriceReflector = (x: string, beta: string, k: string): Vedere => ({
   nume: 'U',
   text: { ro: `U_${k} = I − uuᵀ/${beta}, reflectorul ca matrice; algoritmul nu îl formează, îl aplică prin u și ${beta}`, en: `U_${k} = I − uuᵀ/${beta}, the reflector as a matrix; the algorithm never forms it, it applies it through u and ${beta}` },
-  calcul: (m) => {
+  calcul: cuTablouri([x], (m) => {
     const b = m.scalari[beta]
     const kk = m.intrari[k]
     if (!b || typeof kk !== 'number') return null
     return reflector(vectorDin(vector(m.stare, x).d.map((v, i) => (i + 1 < kk ? 0 : i + 1 === kk ? b : v))), b)
-  },
+  }),
 })
 
 // ---------------------------------------------------------------- matrice care nu se factorizeaza
@@ -453,11 +464,11 @@ export const matriceReflector = (x: string, beta: string, k: string): Vedere => 
 export const matriceDeplasata = (A: string, mu: string): Vedere => ({
   nume: `${mu}I−${A}`,
   text: { ro: `matricea sistemului de la iterația curentă, ${mu}I − ${A}, înainte de eliminare`, en: `the matrix of the system of the current iteration, ${mu}I − ${A}, before the elimination` },
-  calcul: (m) => {
+  calcul: cuTablouri([A], (m) => {
     const S = matrice(m.stare, A)
     const x = m.scalari[mu]
     return x === undefined ? null : grila(S.n, S.n, (i, j) => (i === j ? x : 0) - la(S, i, j)).tablou
-  },
+  }),
 })
 
 // Matricea de iteratie B si vectorul c ale metodei Jacobi sau Gauss-Seidel pentru sistemul A x = b, cu
@@ -468,16 +479,16 @@ export function factoriIteratie(metoda: 'jacobi' | 'gs', A: string, b: string): 
     {
       nume: 'B',
       text: { ro: `B = ${inversa}${rest}, matricea de iterație: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c`, en: `B = ${inversa}${rest}, the iteration matrix: x⁽ᵏ⁺¹⁾ = Bx⁽ᵏ⁾ + c` },
-      calcul: (m) => matriceDin(matriceIteratie(linii(matrice(m.stare, A)), metoda)),
+      calcul: cuTablouri([A], (m) => matriceDin(matriceIteratie(linii(matrice(m.stare, A)), metoda))),
     },
     {
       nume: 'c',
       text: { ro: `c = ${inversa}${b}`, en: `c = ${inversa}${b}` },
-      calcul: (m) => {
+      calcul: cuTablouri([A, b], (m) => {
         const S = matrice(m.stare, A)
         const d = vector(m.stare, b)
         return metoda === 'jacobi' ? vectorDin(d.d.map((x, i) => x / la(S, i + 1, i + 1))) : rezolva(inferior(S, true), d)
-      },
+      }),
     },
   ]
 }

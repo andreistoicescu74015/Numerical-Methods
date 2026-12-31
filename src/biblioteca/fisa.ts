@@ -141,6 +141,9 @@ export interface Moment {
   // dintre ele, cele a caror ultima scriere a fost o valoare pastrata pentru mai tarziu, cu eticheta μ
   // sau u: celulele mov din grila
   pastrate: (tablou: string) => ReadonlySet<string>
+  // tabloul este rezultatul unui apel, U ← GPP(A): algoritmul apelat s-a incheiat, deci ce nu a scris el nu mai
+  // urmeaza sa fie calculat
+  dinApel: (tablou: string) => boolean
   // valorile unui tablou, de la intrare si dupa fiecare pas care il schimba, pana acum; zerourile unei
   // declaratii nu sunt printre ele
   drum: (tablou: string) => number[][]

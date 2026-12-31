@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { variabilePeLinie } from '../src/motor/analiza'
 import { algoritm } from '../src/biblioteca'
-import { urma } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
 import { abatereV, SURSA } from './ajutor'
@@ -27,6 +27,19 @@ describe('apelurile de algoritmi din bibliotecă', () => {
     expect(() => parseaza('[x] ← 3')).toThrow(/GPP\(A\)/)
     // intr-o expresie, un nume urmat de indici ramane un element
     expect(parseaza('t ← a_ij + U(i, j)').instr[0]).toMatchObject({ tip: 'atrib' })
+  })
+
+  it('valorile păstrate de algoritmul apelat rămân păstrate în ținte: multiplicatorii lui GPP, vectorii Householder ai lui QR', () => {
+    const pastrate = (sursa: string, intrari: Intrari, nume: string) => {
+      const rez = urma(parseaza(sursa), intrari)
+      expect(rez.final).toBe('gata')
+      return rez.pasi.filter((p) => p.fel === 'apel').at(-1)!.celule.flatMap((c) => (c.nume === nume && c.mult ? [`${c.i}${c.j} ${c.litera}`] : []))
+    }
+    expect(pastrate('[U, p] ← GPP(A)', { A }, 'U')).toEqual(['21 μ', '31 μ', '32 μ'])
+    expect(pastrate('[U, p] ← GPP(A)', { A }, 'p')).toEqual([])
+    expect(pastrate('[R, β] ← QR(A)', { A: [[1, 2], [2, 1], [2, 2]] }, 'R')).toEqual(['21 u', '31 u', '32 u'])
+    // tinta este chiar intrarea: celula este si citita, si scrisa
+    expect(pastrate('A ← G(A)', { A: [[2, 1], [1, 3]] }, 'A')).toEqual(['21 μ'])
   })
 
   it('un tablou numit ca un algoritm rămâne tablou, o țintă cu indice nu primește un apel, iar expresiile-argument costă flopii lor', () => {
