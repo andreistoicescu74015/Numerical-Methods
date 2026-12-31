@@ -1,4 +1,4 @@
-import type { Rnd } from '../naturi/_comun'
+import { cuDiagonalaDominanta, type Rnd } from '../naturi/_comun'
 import { are, genereaza } from '../natura'
 import type { Conditie, Matrice, TipMatrice } from './_forma'
 import { calculeaza, determinant, nuAre, valoriProprii } from './_operatii'
@@ -17,7 +17,7 @@ const detBloc = (T: Matrice, a: number, b: number): number => (a > b ? 1 : deter
 const dinEcuatie = (n: number): Matrice => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 2 : peTrei(i, j) ? -1 : 0)))
 // pe rând, o tridiagonală strict diagonal dominantă și una simetrică și pozitiv definită, LLᵀ cu L inferior bidiagonală
 function faraPivotare(n: number, rnd: Rnd): [Matrice] {
-  if (rnd() < 0.5) return [genereaza({ tip: 'matrice', natura: 'tridiagonala', forma: [n, n] }, rnd) as Matrice]
+  if (rnd() < 0.5) return [cuDiagonalaDominanta(genereaza({ tip: 'matrice', natura: 'tridiagonala', forma: [n, n] }, rnd) as Matrice, rnd)]
   const L = genereaza({ tip: 'matrice', natura: 'bidiagonalaInf', forma: [n, n] }, rnd) as Matrice
   return [calculeaza('produs', L, calculeaza('transpusa', L)!.X!)!.X!]
 }
