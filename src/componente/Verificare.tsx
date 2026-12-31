@@ -82,11 +82,13 @@ export function Verificare({ randuri, stare, cifre, onFinal }: Props) {
       {(stare === 'gata' || (stare === 'oprit' && randuri.length > 0)) && (
         <>
           <RanduriVerificare randuri={randuri} />
-          {feluri.map((f) => (
-            <p key={f} className="ajutor">
-              {EXPLICATII_FEL[f][limba]}
-            </p>
-          ))}
+          {feluri.flatMap((f) =>
+            EXPLICATII_FEL[f].map((alineat, k) => (
+              <p key={`${f}${k}`} className="ajutor">
+                {alineat[limba]}
+              </p>
+            )),
+          )}
           {cifre > 0 && <p className="ajutor">{t('verificareCifre', cifre, fmtValoare(pragCifre(cifre)))}</p>}
         </>
       )}

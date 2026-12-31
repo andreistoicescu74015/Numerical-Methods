@@ -89,8 +89,8 @@ describe('eroarea față de soluția exactă', () => {
     expect(h[1].valoare).toBeLessThanOrEqual(kappa(B) * h[0].valoare)
     expect(hpp[1].valoare).toBeLessThanOrEqual(kappa(B) * 1e-16)
     // propozițiile nu scot vina algoritmului
-    expect(EXPLICATII_FEL.eroare.ro).toMatch(/eroarea poate veni și din algoritm, de exemplu din eliminarea fără pivotare/)
-    expect(EXPLICATII_FEL.eroare.en).toMatch(/the error can also come from the algorithm, for example from elimination without pivoting/)
+    expect(EXPLICATII_FEL.eroare[1].ro).toMatch(/eroarea poate veni și din algoritm, de exemplu din eliminarea fără pivotare/)
+    expect(EXPLICATII_FEL.eroare[1].en).toMatch(/the error can also come from the algorithm, for example from elimination without pivoting/)
   })
 
   it('o matrice singulară, pe care rotunjirile o lasă să ajungă la capăt, nu are față de ce să fie comparată', async () => {
@@ -140,28 +140,28 @@ describe('felul unui rând', () => {
   it('panoul explică o dată fiecare fel care apare, în limba aleasă', async () => {
     const panou = (r: Rand[]) => <Verificare randuri={r} stare="gata" cifre={0} onFinal={() => {}} />
     const explicate = (g: HTMLElement) => [...g.querySelectorAll('p')].map((p) => p.textContent)
-    expect(explicate(await deseneaza(panou(TOATE)))).toEqual([EXPLICATII_FEL.reziduu.ro, EXPLICATII_FEL.eroare.ro, EXPLICATII_FEL.valoare.ro])
+    expect(explicate(await deseneaza(panou(TOATE)))).toEqual([...EXPLICATII_FEL.reziduu, ...EXPLICATII_FEL.eroare, ...EXPLICATII_FEL.valoare].map((t) => t.ro))
     localStorage.setItem('mn.limba', 'en')
     const g = await deseneaza(panou([TOATE[2]]))
-    expect(explicate(g)).toEqual([EXPLICATII_FEL.reziduu.en])
+    expect(explicate(g)).toEqual(EXPLICATII_FEL.reziduu.map((t) => t.en))
     expect(linii(g)[0].slice(1)).toEqual(['residual', 'row', '0.001', 'ok, ≤ 0.001'])
   })
 })
 
 describe('textele', () => {
   it('sunt propoziții întregi, la fel de multe în cele două limbi, fără să trimită la o sursă', () => {
-    for (const [fel, t] of Object.entries(EXPLICATII_FEL)) {
+    for (const [fel, t] of Object.entries(EXPLICATII_FEL).flatMap(([f, alineate]) => alineate.map((t) => [f, t] as const))) {
       expect(propozitii(t.ro).length, fel).toBe(propozitii(t.en).length)
       for (const l of ['ro', 'en'] as const) {
         expect(propozitii(t[l]).every(intreaga), fel).toBe(true)
         expect(greseliText(t[l], l), fel).toEqual([])
       }
     }
-    for (const t of [...Object.values(FELURI), ...Object.values(EXPLICATII_FEL), ...Object.values(VERIFICARE)]) for (const s of [t.ro, t.en]) expect(s).not.toMatch(TIPARE.stil)
+    for (const t of [...Object.values(FELURI), ...Object.values(EXPLICATII_FEL).flat(), ...Object.values(VERIFICARE)]) for (const s of [t.ro, t.en]) expect(s).not.toMatch(TIPARE.stil)
   })
 
   it('pragul numit este cel folosit', () => {
     expect(PRAG).toBe(1e-9)
-    for (const s of Object.values(EXPLICATII_FEL.reziduu)) expect(s).toContain('10⁻⁹')
+    for (const s of Object.values(EXPLICATII_FEL.reziduu[0])) expect(s).toContain('10⁻⁹')
   })
 })
