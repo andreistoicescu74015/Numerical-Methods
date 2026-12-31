@@ -35,8 +35,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.lu(A)',
       diferenta: {
-        ro: 'Factorizează cu pivotare parțială și întoarce P, L și U cu A = PLU, unde 1 stă pe diagonala lui L, nu pe a lui U. P de acolo este transpusa matricei de permutare din PA = LU.',
-        en: 'It factorizes with partial pivoting and returns P, L and U with A = PLU, where the ones are on the diagonal of L, not on that of U. The P returned is the transpose of the permutation matrix in PA = LU.',
+        ro: 'Este altă factorizare: pivotează și pune 1 pe diagonala lui L, nu pe a lui U. Pivotarea este parțială, iar funcția întoarce P, L și U cu A = PLU, deci P de acolo este transpusa matricei de permutare din PA = LU.',
+        en: 'It is another factorization: it pivots and puts the ones on the diagonal of L, not on that of U. The pivoting is partial, and the function returns P, L and U with A = PLU, so the P returned is the transpose of the permutation matrix in PA = LU.',
       },
     },
   ],

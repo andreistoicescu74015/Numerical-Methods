@@ -155,6 +155,11 @@ describe('fișele algoritmilor', () => {
     }
   })
 
+  it('nota de lângă scipy.linalg.lu începe cu ce hotărăște: funcția face altă factorizare decât LU', () => {
+    const [{ diferenta }] = CU_FISA.find(([id]) => id === 'LU')![2].echivalent!
+    expect([propozitii(diferenta!.ro)[0], propozitii(diferenta!.en)[0]]).toEqual([expect.stringMatching(/^Este altă factorizare: pivotează /), expect.stringMatching(/^It is another factorization: it pivots /)])
+  })
+
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {
     expect(TITLURI.IV.map(norma)).toContain(norma('Rezolvarea de sisteme liniare: m ≠ n'))
   })
