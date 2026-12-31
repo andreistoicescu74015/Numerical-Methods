@@ -4,7 +4,7 @@ import katex from 'katex'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Invariant } from '../src/componente/Invariant'
+import { Invariant, invariantOk } from '../src/componente/Invariant'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { surseFisa } from '../src/biblioteca/deduse'
@@ -375,6 +375,26 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(pePas('G', { A })).toBeLessThan(1e-9)
     const L = [[1e-3, 0, 0, 0], [0.5, 1e-3, 0, 0], [0.5, 0.9, 1e-3, 0], [0.8, 0.8, 0.7, 1e-3]]
     expect(pePas('LTRIS', { L, b: [-0.8, 0.8, 0.6, 0.8] })).toBeLessThan(1e-9)
+  })
+
+  it('pe o rulare cu puține cifre, fiecare invariant rămâne sub pragul panoului la toate granițele', () => {
+    const rele: string[] = []
+    let verificate = 0
+    for (const a of BIBLIOTECA.filter((x) => x.fisa?.invariant ?? x.invariant)) {
+      const program = parseaza(a.sursa)
+      const pornire = { valori: Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari, cifre: a.cifre }
+      const cuCifre = [pornire, ...(a.contraexemple ?? []).map((c) => ({ valori: c.valori as Intrari, cifre: c.cifre }))].filter((e) => e.cifre)
+      for (const { valori, cifre = 3 } of cuCifre.length ? cuCifre : [pornire]) {
+        const rez = urma(program, valori, { cifre })
+        for (const g of granite(program, rez, a.fisa?.bucla)) {
+          const inv = invariant(a, program, rez, valori, g.pas)
+          verificate++
+          if (!inv || !invariantOk(inv, cifre)) rele.push(`${a.id}, ${cifre} cifre, pasul ${g.pas + 1}, după ${g.completi} pași: abaterea ${inv?.abatere}`)
+        }
+      }
+    }
+    expect(rele).toEqual([])
+    expect(verificate).toBeGreaterThan(0)
   })
 
   it('pe un pseudocod modificat care iese din tablouri, invariantul nu aruncă excepții', () => {
