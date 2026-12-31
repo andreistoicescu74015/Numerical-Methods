@@ -6,7 +6,7 @@ import { algoritm } from '../src/biblioteca'
 import { NOTIUNI } from '../src/notiuni'
 import { NUME_OPERATII, TEXTE_TIPURI } from '../src/texte/tipuri'
 import { desenTip, esteDeTip, felurile, randOperatie, raspunsOperatie, textConfirmare } from '../src/tipuri'
-import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type Matrice, type OperatieTip, type Rezultat } from '../src/tipuri/_forma'
+import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type Matrice, type OperatieTip, type Rezultat, type Text } from '../src/tipuri/_forma'
 import { calculeaza, nuAre } from '../src/tipuri/_operatii'
 import { BENZI, CERE, DIN_DEFINITIE } from '../src/tipuri/_raspuns'
 import { generator } from './ajutor'
@@ -23,9 +23,10 @@ const rez = (r: string | Rezultat): Rezultat => {
 }
 const da = (operatie: OperatieTip, r: (string | Rezultat)[], rest: object = {}) => afirma(operatie, { are: r.map(rez), ...rest })
 const nu = (operatie: OperatieTip, r: string | Rezultat, rest: object = {}) => afirma(operatie, { nuAre: rez(r), ...rest })
-// naturile paginii sau, când nu toate sunt tipul din titlu, și `tipul`
+// naturile paginii sau, când sunt mai multe, și care dintre ele sunt tipul din titlu
 type Naturi = string[] | { naturi: string[]; tipul: string[] }
-const pagina = (n: Naturi, afirmatii: Afirmatie[]) => ({ ...(Array.isArray(n) ? { naturi: n } : n), litere: { A: 'A', B: 'B' }, afirmatii, faraAfirmatie: {} })
+const NUME_FEL: Record<string, Text> = { inferior: { ro: 'inferior', en: 'lower' }, superior: { ro: 'superior', en: 'upper' }, triunghiularaUnitate: { ro: 'unitate', en: 'unit' } }
+const pagina = (n: Naturi, afirmatii: Afirmatie[]) => ({ ...(Array.isArray(n) ? { naturi: n } : n), litere: { A: 'A', B: 'B' }, feluri: NUME_FEL, afirmatii, faraAfirmatie: {} })
 const banda = (latimi: Rezultat['latimi'], factor?: Factor): Rezultat => ({ natura: 'banda', latimi, factor })
 const cu = (natura: string, litera: string, doar?: 'AB' | 'BA') => ({ cu: { natura, litera, doar } })
 const nesingulara = { daca: ['nesingulara'] }
@@ -43,8 +44,8 @@ const inCuvinte = (r: ReturnType<typeof randOperatie>) => {
 const randul = (naturi: Naturi, ...a: Afirmatie[]) => inCuvinte(randOperatie(pagina(naturi, a), a[0].operatie))
 
 const TRID = ['tridiagonala']
-// una triunghiulară unitate este deja inferioară sau superioară
-const TRIUNGHI = { naturi: ['inferior', 'superior', 'triunghiularaUnitate'], tipul: ['inferior', 'superior'] }
+const TRIUNGHI = { naturi: ['inferior', 'superior', 'triunghiularaUnitate'], tipul: ['inferior', 'superior', 'triunghiularaUnitate'] }
+const DOUA_FELURI = { naturi: ['inferior', 'superior'], tipul: ['inferior', 'superior'] }
 const DEFINITA = { naturi: ['spd', 'semidefinita'], tipul: ['spd'] }
 const NESINGULARA = { naturi: ['nesingulara', 'singulara'], tipul: ['nesingulara'] }
 const NESPUS = 'null, fără tridiagonala'
@@ -228,11 +229,32 @@ describe('pagina benzii, cu lățimile matricei', () => {
 describe('o pagină cu mai multe feluri', () => {
   const N = nesingulara
 
-  it('rezultatul poate fi de alt fel al paginii, un factor nu', () => {
-    expect(raspunsul(TRIUNGHI, da('transpusa', [{ din: 'inferior', natura: 'superior' }, { din: 'superior', natura: 'inferior' }, { din: 'triunghiularaUnitate', natura: 'triunghiularaUnitate' }]))).toBe('pastreaza')
+  it('un rezultat de alt fel al paginii trece în felul celălalt, nu se păstrează; un factor nu trece', () => {
+    const transpusa = [{ din: 'inferior', natura: 'superior' }, { din: 'superior', natura: 'inferior' }]
+    expect(randul(DOUA_FELURI, da('transpusa', transpusa))).toEqual({ ro: 'trece în felul celălalt', en: 'changes to the other kind' })
+    expect(raspunsul(TRIUNGHI, da('transpusa', [...transpusa, { din: 'triunghiularaUnitate', natura: 'triunghiularaUnitate' }]))).toBe('trece')
     // U este superior triunghiular la orice matrice
-    expect(raspunsul(TRIUNGHI, da('GPP', ['U:superior'], { din: 'inferior' }))).toBe('null, fără inferior')
-    expect(raspunsul(TRIUNGHI, da('GPP', ['U:diagonala'], { din: 'inferior' }))).toBe('pastreaza')
+    expect(raspunsul(DOUA_FELURI, da('GPP', ['U:superior'], { din: 'inferior' }))).toBe('null, fără inferior')
+    expect(raspunsul(DOUA_FELURI, da('GPP', ['U:diagonala'], { din: 'inferior' }))).toBe('pastreaza')
+    // un fel trece, celălalt rămâne
+    expect(randul(DOUA_FELURI, da('pasQR', [{ din: 'inferior', natura: 'superior' }, { din: 'superior', natura: 'superior' }])).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară')
+    expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'inferior' }), nu('pasQR', 'superior', { din: 'superior' })).ro).toBe('depinde | nu se păstrează dacă A este superior triunghiulară')
+    // cu o condiție, rândul o spune
+    expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'inferior', ...N })).ro).toBe('trece în felul celălalt | pentru A inferior triunghiulară, nesingulară')
+  })
+
+  it('un fel cuprins în celelalte are nevoie de afirmația lui când acelea se păstrează', () => {
+    const una = (fel: string) => ({ din: fel, natura: fel })
+    const suma = da('suma', [una('inferior'), una('superior')])
+    expect(raspunsul(TRIUNGHI, suma)).toBe('pastreaza, fără triunghiularaUnitate')
+    // [1 0; 1 1] + [1 0; 1 1] are 2 pe diagonală
+    expect(randul(TRIUNGHI, suma, nu('suma', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' }))).toEqual({
+      ro: 'depinde | nu se păstrează dacă fiecare dintre A și B este triunghiulară unitate',
+      en: 'depends | is not kept if each of A and B is unit triangular',
+    })
+    // când unul dintre celelalte se pierde, rândul spune deja că depinde
+    expect(raspunsul(TRIUNGHI, da('GPP', ['L:diagonala'], { din: 'superior' }), nu('GPP', 'U:inferior', { din: 'inferior' }))).toBe('depinde')
+    expect(raspunsul(DOUA_FELURI, suma)).toBe('pastreaza')
   })
 
   it('fiecare fel are răspunsul lui, iar cele diferite se spun pe rând', () => {
@@ -245,13 +267,13 @@ describe('o pagină cu mai multe feluri', () => {
     // o singură afirmație despre două feluri, cu câte un rezultat: superiorul își păstrează tipul, inferiorul nu
     expect(randul(['bidiagonalaInf', 'bidiagonalaSup'], da('GPP', [{ din: 'bidiagonalaSup', factor: 'L', natura: 'diagonala' }, { din: 'bidiagonalaInf', factor: 'U', natura: 'bidiagonalaSup' }]), nu('GPP', 'L:bidiagonalaInf', { din: 'bidiagonalaInf' })).ro).toBe('depinde | se păstrează dacă A este superior bidiagonală')
     // o afirmație despre un fel, care nu răspunde
-    expect(raspunsul(TRIUNGHI, superioara, nu('qr', 'Q:diagonala', { din: 'inferior', ...N }))).toBe('pastreaza, fără inferior')
+    expect(raspunsul(DOUA_FELURI, superioara, nu('qr', 'Q:diagonala', { din: 'inferior', ...N }))).toBe('pastreaza, fără inferior')
   })
 
   it('două afirmații, câte una despre fiecare fel, răspund pentru toată pagina, iar una singură își spune felul', () => {
     const suma = (fel: string) => da('suma', [fel], { din: fel })
-    expect(randul(TRIUNGHI, suma('inferior'), suma('superior')).ro).toBe('se păstrează')
-    expect(randul(TRIUNGHI, suma('inferior'))).toEqual({ ro: 'se păstrează | pentru A și B, fiecare inferior triunghiulară', en: 'is kept | for A and B, each lower triangular' })
+    expect(randul(DOUA_FELURI, suma('inferior'), suma('superior')).ro).toBe('se păstrează')
+    expect(randul(DOUA_FELURI, suma('inferior'))).toEqual({ ro: 'se păstrează | pentru A și B, fiecare inferior triunghiulară', en: 'is kept | for A and B, each lower triangular' })
   })
 
   it('răspunde doar pentru tipul din titlu: ce se spune despre cealaltă natură a paginii nu intră', () => {
@@ -267,7 +289,7 @@ describe('o pagină cu mai multe feluri', () => {
   })
 
   it('un rezultat cu `din` este doar al felului lui', () => {
-    expect(raspunsul(TRIUNGHI, da('suma', [{ din: 'inferior', natura: 'inferior' }, { din: 'superior', natura: 'hessenberg' }]))).toBe('pastreaza, fără superior')
+    expect(raspunsul(DOUA_FELURI, da('suma', [{ din: 'inferior', natura: 'inferior' }, { din: 'superior', natura: 'hessenberg' }]))).toBe('pastreaza, fără superior')
     expect(randul(['hessenberg', 'hessenbergInf'], nu('suma', { din: 'hessenberg', natura: 'banda' })).ro).toBe('nu se păstrează | pentru A și B, fiecare superior Hessenberg')
   })
 
@@ -305,14 +327,15 @@ describe('răspunsul unui singur fel, ales din comutator', () => {
       'depinde | se păstrează dacă A este superior triunghiulară | pentru A nesingulară',
       'nu se păstrează | pentru A nesingulară',
       'se păstrează | pentru A nesingulară',
-      'fără enunț',
+      'enunțuri doar despre: inferior, superior',
     ])
-    expect(randuri('GPP', 'en')[0]).toBe('depends | is kept if A is upper triangular | for A nonsingular')
+    expect([0, 3].map((k) => randuri('GPP', 'en')[k])).toEqual(['depends | is kept if A is upper triangular | for A nonsingular', 'statements only about: lower, upper'])
     expect([undefined, ...t.naturi].map((fel) => randOperatie(t, 'GPP', fel).afirmatii.length)).toEqual([2, 1, 1, 0])
   })
 
-  it('un fel păstrează tipul și când rezultatul este de celălalt fel din titlu; "unitate" se compară cu el însuși', () => {
-    expect(randuri('transpusa')).toEqual(['se păstrează', 'se păstrează', 'se păstrează', 'fără enunț'])
+  it('fiecare fel se compară cu el însuși', () => {
+    const trece = 'trece în felul celălalt'
+    expect(randuri('transpusa')).toEqual([trece, trece, trece, 'enunțuri doar despre: inferior, superior'])
     const suma = (...a: Afirmatie[]) => raspunsOperatie(pagina(TRIUNGHI, a), 'suma', 'triunghiularaUnitate')
     const cuUnu = { daca: ['triunghiularaUnitate'] }
     // suma a două unitate rămâne triunghiulară, dar are 2 pe diagonală

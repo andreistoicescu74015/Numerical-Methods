@@ -18,12 +18,16 @@ export const NUME_OPERATII: Record<OperatieTip, { lung: Text; scurt: Text }> = {
 }
 
 export const TEXTE_TIPURI = {
-  // cele trei răspunsuri; cheia este cea din `RaspunsOperatie`
+  // răspunsurile; cheia este cea din `RaspunsOperatie`
   pastreaza: { ro: 'se păstrează', en: 'is kept' },
+  // o inferior triunghiulară devine superior triunghiulară, sau invers
+  trece: { ro: 'trece în felul celălalt', en: 'changes to the other kind' },
   nuPastreaza: { ro: 'nu se păstrează', en: 'is not kept' },
   depinde: { ro: 'depinde', en: 'depends' },
   // o operație despre care pagina are doar o propoziție
   faraEnunt: { ro: 'fără enunț', en: 'no statement' },
+  // când niciun enunț nu este despre felul ales; {0}: felurile despre care sunt
+  doarDespre: { ro: 'enunțuri doar despre: {0}', en: 'statements only about: {0}' },
 
   // o condiție fără care operația nu se poate face, apoi una a enunțurilor
   cere: { ro: 'când se poate face: {0}', en: 'when it can be done: {0}' },
