@@ -329,14 +329,25 @@ const grup: GrupNotiuni = {
       },
       greseli: [
         {
+          loc: { doc: 'carte', loc: 'secțiunea 5.6.4' },
+          scrie: {
+            ro: '"Pentru date reale mulțimea X este un (hiper)elipsoid în Rⁿ", cu X = {x : ‖Bx − d‖ ≤ γ} și B oarecare; mai departe, "compactul Y", aceeași mulțime în alte coordonate.',
+            en: '"Pentru date reale mulțimea X este un (hiper)elipsoid în Rⁿ" (for real data the set X is a (hyper)ellipsoid in Rⁿ), with X = {x : ‖Bx − d‖ ≤ γ} and any B; further on, "compactul Y" (the compact set Y), the same set in other coordinates.',
+          },
+          corect: {
+            ro: 'Este un elipsoid doar când coloanele lui B sunt liniar independente și există x cu ‖Bx − d‖ < γ. Altfel poate fi nemărginită: pentru B = [1 0; 0 0], d = 0 și γ = 1 este fâșia |x_1| ≤ 1 din plan. Minimul căutat există și atunci, pentru că Ker A și Ker B sunt presupuse a avea în comun doar vectorul nul.',
+            en: 'It is an ellipsoid only when the columns of B are linearly independent and there are x with ‖Bx − d‖ < γ. Otherwise it can be unbounded: for B = [1 0; 0 0], d = 0 and γ = 1 it is the strip |x_1| ≤ 1 of the plane. The minimum sought exists then too, because Ker A and Ker B are assumed to have only the zero vector in common.',
+          },
+        },
+        {
           loc: { doc: 'carte', loc: 'relațiile (5.172)-(5.173)' },
           scrie: {
             ro: '"y_i = d̃_i/c_i, i = n − r_B + 1 : n", apoi "y_i = b̃_i/s_i, i = 1 : n − r_B".',
             en: '"y_i = d̃_i/c_i, i = n − r_B + 1 : n", then "y_i = b̃_i/s_i, i = 1 : n − r_B".',
           },
           corect: {
-            ro: 'Numitorii sunt schimbați între ei: restricția cere s_iy_i = d̃_i, iar reziduul c_iy_i = b̃_i, deci y_i = d̃_i/s_i, respectiv y_i = b̃_i/c_i, ca în relația (5.175).',
-            en: 'The denominators are swapped: the constraint asks for s_iy_i = d̃_i, and the residual for c_iy_i = b̃_i, so y_i = d̃_i/s_i and y_i = b̃_i/c_i, in this order, as in relation (5.175).',
+            ro: 'Restricția este ‖Bx − d‖ ≤ γ, iar UᵀAW = C și VᵀBW = S au pe diagonală c_i și s_i; y = W⁻¹x, b̃ = Uᵀb, d̃ = Vᵀd, iar r_A și r_B sunt rangurile lui A și B. Restricția cere s_iy_i = d̃_i, iar reziduul c_iy_i = b̃_i, deci numitorii sunt schimbați între ei: y_i = d̃_i/s_i, respectiv y_i = b̃_i/c_i, ca în relația (5.175). Aceleași notații țin până la relația (5.190).',
+            en: 'The constraint is ‖Bx − d‖ ≤ γ, and UᵀAW = C and VᵀBW = S have c_i and s_i on the diagonal; y = W⁻¹x, b̃ = Uᵀb, d̃ = Vᵀd, and r_A and r_B are the ranks of A and B. The constraint asks for s_iy_i = d̃_i, and the residual for c_iy_i = b̃_i, so the denominators are swapped: y_i = d̃_i/s_i and y_i = b̃_i/c_i, in this order, as in relation (5.175). The same notation holds up to relation (5.190).',
           },
         },
         {
@@ -346,8 +357,8 @@ const grup: GrupNotiuni = {
             en: 'The residual Cy* − b̃ has the components "σ_(n−r_B+1)d̃_(n−r_B+1)", ..., "σ_(r_A)d̃_(r_A)", "b̃_(r_A+1)", ..., "b̃_m".',
           },
           corect: {
-            ro: 'Din fiecare se scade b̃_i: componentele sunt σ_id̃_i − b̃_i pentru i = n − r_B + 1 : r_A și −b̃_i pentru i = r_A + 1 : m, cum cere și norma din relația (5.177).',
-            en: 'b̃_i is subtracted from each: the components are σ_id̃_i − b̃_i for i = n − r_B + 1 : r_A and −b̃_i for i = r_A + 1 : m, as the norm in relation (5.177) asks too.',
+            ro: 'Primelor le lipsește termenul −b̃_i, iar celorlalte semnul minus: din Cy* − b̃ ies σ_id̃_i − b̃_i, cu σ_i = c_i/s_i, pentru i = n − r_B + 1 : r_A, și −b̃_i pentru i = r_A + 1 : m, unde c_i = 0.',
+            en: 'The first ones lack the term −b̃_i, and the others the minus sign: Cy* − b̃ gives σ_id̃_i − b̃_i, with σ_i = c_i/s_i, for i = n − r_B + 1 : r_A, and −b̃_i for i = r_A + 1 : m, where c_i = 0.',
           },
         },
         {
@@ -379,8 +390,8 @@ const grup: GrupNotiuni = {
             en: '"(CᵀC + λSᵀS) y = Sᵀb̃ + λSᵀd̃".',
           },
           corect: {
-            ro: 'Primul termen din dreapta este Cᵀb̃: el vine din derivata lui ‖Cy − b̃‖².',
-            en: 'The first term on the right is Cᵀb̃: it comes from the derivative of ‖Cy − b̃‖².',
+            ro: 'Primul termen din dreapta este Cᵀb̃: el vine din derivata lui ‖Cy − b̃‖², unde C este forma diagonală a lui A, nu matricea unei restricții.',
+            en: 'The first term on the right is Cᵀb̃: it comes from the derivative of ‖Cy − b̃‖², where C is the diagonal form of A, not the matrix of a constraint.',
           },
         },
         {
@@ -412,19 +423,30 @@ const grup: GrupNotiuni = {
             en: '"‖y‖² = Σ_(i=r_A+1:m) |b̃_i|²/σ_i² ≤ γ²".',
           },
           corect: {
-            ro: 'Suma este după i = 1 : r_A, indicii valorilor singulare nenule, pentru că y_i = b̃_i/σ_i doar pentru ei; celelalte componente ale lui y sunt 0.',
-            en: 'The sum runs over i = 1 : r_A, the indices of the nonzero singular values, because y_i = b̃_i/σ_i only for them; the other components of y are 0.',
+            ro: 'Aici A = UΣVᵀ, y = Vᵀx și b̃ = Uᵀb. Suma este după i = 1 : r_A, indicii valorilor singulare nenule, pentru că y_i = b̃_i/σ_i doar pentru ei; celelalte componente ale lui y sunt 0.',
+            en: 'Here A = UΣVᵀ, y = Vᵀx and b̃ = Uᵀb. The sum runs over i = 1 : r_A, the indices of the nonzero singular values, because y_i = b̃_i/σ_i only for them; the other components of y are 0.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'Algoritmul 5.11' },
           scrie: {
-            ro: '"Dacă ρ ≥ γ² atunci" se ia vectorul "definit în (5.198)", adică A⁺b.',
-            en: '"Dacă ρ ≥ γ² atunci" (if ρ ≥ γ² then) the vector taken is the one "definit în (5.198)" (defined in (5.198)), that is A⁺b.',
+            ro: '"Dacă ρ ≥ γ² atunci" se ia vectorul y* "definit în (5.198)", din care iese x* = Vy* = A⁺b.',
+            en: '"Dacă ρ ≥ γ² atunci" (if ρ ≥ γ² then) the vector y* taken is the one "definit în (5.198)" (defined in (5.198)), which gives x* = Vy* = A⁺b.',
           },
           corect: {
-            ro: 'Condiția este ρ ≤ γ²: ρ este ‖A⁺b‖², iar A⁺b este soluția doar când satisface restricția. Pentru A = diag(2, 1), b = (10, 6) și γ = 5, ρ = 61 > 25, iar soluția este (4, 3), nu A⁺b = (5, 6).',
-            en: 'The condition is ρ ≤ γ²: ρ is ‖A⁺b‖², and A⁺b is the solution only when it satisfies the constraint. For A = diag(2, 1), b = (10, 6) and γ = 5, ρ = 61 > 25, and the solution is (4, 3), not A⁺b = (5, 6).',
+            ro: 'Condiția este ρ ≤ γ²: ρ este ‖A⁺b‖², iar A⁺b este soluția doar când satisface restricția. Pentru A = [2 0; 0 1; 0 0], b = (10, 6, 0) și γ = 5, ρ = 61 > 25, iar soluția este (4, 3), nu A⁺b = (5, 6).',
+            en: 'The condition is ρ ≤ γ²: ρ is ‖A⁺b‖², and A⁺b is the solution only when it satisfies the constraint. For A = [2 0; 0 1; 0 0], b = (10, 6, 0) and γ = 5, ρ = 61 > 25, and the solution is (4, 3), not A⁺b = (5, 6).',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Algoritmul 5.11' },
+          scrie: {
+            ro: 'Apelul lui este "x = CMMP_RPI(A, b, B, d, γ, tol)".',
+            en: 'Its call is "x = CMMP_RPI(A, b, B, d, γ, tol)".',
+          },
+          corect: {
+            ro: 'Acesta este apelul Algoritmului 5.10. Algoritmul 5.11 se numește CMMP_RPB, iar restricția lui, ‖x‖ ≤ γ, nu are nici B, nici d: x = CMMP_RPB(A, b, γ, tol).',
+            en: 'This is the call of Algorithm 5.10. Algorithm 5.11 is named CMMP_RPB, and its constraint, ‖x‖ ≤ γ, has neither B nor d: x = CMMP_RPB(A, b, γ, tol).',
           },
         },
       ],
