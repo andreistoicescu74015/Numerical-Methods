@@ -25,15 +25,15 @@ const fisa: Fisa = {
     en: 'For a symmetric positive definite matrix, writes A = LLᵀ with L lower triangular, with a positive diagonal. At step k it first computes the diagonal entry l_kk, by a square root, then the rest of column k. Only the lower triangle of A is read, and L overwrites it. In exact arithmetic, a number α ≤ 0 under the square root shows that A is not positive definite, and the algorithm stops.',
   },
   precizie: {
-    ro: 'În dublă precizie, α poate ieși ≤ 0 și la o matrice pozitiv definită foarte rău condiționată, iar algoritmul spune atunci, greșit, că nu este. Așa se întâmplă la matricea Hilbert de ordinul 13, cu elementele 1/(i + j − 1): la ultimul pas α ar trebui să fie pozitiv, de ordinul 10⁻¹⁵, dar iese ≈ −7 · 10⁻¹⁶.',
-    en: 'In double precision α can come out ≤ 0 also for a very ill-conditioned positive definite matrix, and the algorithm then says, wrongly, that it is not. This happens on the Hilbert matrix of order 13, with the entries 1/(i + j − 1): at the last step α should be positive, of the order of 10⁻¹⁵, but it comes out ≈ −7 · 10⁻¹⁶.',
+    ro: 'În dublă precizie, α poate ieși ≤ 0 și la o matrice pozitiv definită foarte rău condiționată, iar algoritmul spune atunci, greșit, că nu este. Așa se întâmplă la matricea Hilbert de ordinul 13, cu elementele 1/(i + j − 1): la ultimul pas α ar trebui să fie pozitiv, de ordinul 10⁻¹⁵, dar, cu suma calculată întâi și scăzută la urmă, ca aici, iese ≈ −7 · 10⁻¹⁶.',
+    en: 'In double precision α can come out ≤ 0 also for a very ill-conditioned positive definite matrix, and the algorithm then says, wrongly, that it is not. This happens on the Hilbert matrix of order 13, with the entries 1/(i + j − 1): at the last step α should be positive, of the order of 10⁻¹⁵, but, with the sum computed first and subtracted at the end, as here, it comes out ≈ −7 · 10⁻¹⁶.',
   },
   echivalent: [
     {
       apel: 'numpy.linalg.cholesky(A)',
       diferenta: {
-        ro: 'Întoarce L într-o matrice nouă, cu zerouri deasupra diagonalei; aici, deasupra diagonalei rămân elementele lui A. Citește și ea doar triunghiul inferior, iar când A nu este pozitiv definită, ridică excepția LinAlgError.',
-        en: 'It returns L in a new matrix, with zeros above the diagonal; here the entries of A stay above the diagonal. It also reads only the lower triangle, and when A is not positive definite it raises the exception LinAlgError.',
+        ro: 'Întoarce L într-o matrice nouă, cu zerouri deasupra diagonalei; aici, deasupra diagonalei rămân elementele lui A. Citește și ea doar triunghiul inferior, iar când factorizarea nu se poate încheia, ridică excepția LinAlgError. Rotunjirile ei sunt altele decât aici: în NumPy 2.4.6, pe matricele Hilbert de ordinul 13 și 14, la care algoritmul se oprește, ea ajunge la capăt.',
+        en: 'It returns L in a new matrix, with zeros above the diagonal; here the entries of A stay above the diagonal. It also reads only the lower triangle, and when the factorization cannot be completed it raises the exception LinAlgError. Its roundings differ from those made here: in NumPy 2.4.6, on the Hilbert matrices of orders 13 and 14, where the algorithm stops, it runs to the end.',
       },
     },
     {
@@ -161,7 +161,7 @@ pentru k = 1 : n
       notiuni: ['factorizare_compacta'],
     },
   ],
-  notiuni: ['cholesky', 'factorizare', 'transpusa', 'stabilitate_inversa'],
+  notiuni: ['cholesky', 'factorizare', 'transpusa', 'stabilitate_inversa', 'conditionare'],
 
   legaturi: [
     {
@@ -172,8 +172,8 @@ pentru k = 1 : n
         en: 'It uses the symmetry: it computes a single factor, L, from the lower triangle of A. The diagonal of L comes from square roots, it is not 1.',
       },
       castig: {
-        ro: '≈ n³/3 operații, de două ori mai puține decât eliminarea gaussiană: raportul flopilor numărați se apropie de 1/2 când n crește. Nu are nevoie de pivotare: suma pătratelor de pe linia i a lui L este a_ii, deci elementele lui L nu pot crește. Merge însă doar pe o matrice simetrică și pozitiv definită.',
-        en: '≈ n³/3 operations, half as many as Gaussian elimination: the ratio of the counted flops approaches 1/2 as n grows. It needs no pivoting: the sum of the squares in row i of L is a_ii, so the entries of L cannot grow. It works, however, only on a symmetric positive definite matrix.',
+        ro: '≈ n³/3 operații, de două ori mai puține decât eliminarea gaussiană: raportul flopilor numărați se apropie de 1/2 când n crește. Nu are nevoie de pivotare: suma pătratelor de pe linia i a lui L este a_ii, deci niciun element de pe ea nu depășește √a_ii în modul. Merge însă doar pe o matrice simetrică și pozitiv definită.',
+        en: '≈ n³/3 operations, half as many as Gaussian elimination: the ratio of the counted flops approaches 1/2 as n grows. It needs no pivoting: the sum of the squares in row i of L is a_ii, so no entry of that row exceeds √a_ii in absolute value. It works, however, only on a symmetric positive definite matrix.',
       },
     },
     {
@@ -184,8 +184,8 @@ pentru k = 1 : n
         en: 'The second factor is the transpose of the first, so a single one is computed. In exact arithmetic, l_kk is the square root of l_kk of LU.',
       },
       castig: {
-        ro: '≈ n³/3 flopi în loc de ≈ 2n³/3 și, dacă din A se păstrează doar triunghiul inferior, jumătate din memorie. LU merge și pe matrice care nu sunt simetrice sau pozitiv definite, cu submatricele lider principale A[1], ..., A[n−1] nesingulare.',
-        en: '≈ n³/3 flops instead of ≈ 2n³/3 and, when only the lower triangle of A is kept, half of the memory. LU also works on matrices that are not symmetric or positive definite, with nonsingular leading principal submatrices A[1], ..., A[n−1].',
+        ro: '≈ n³/3 flopi în loc de ≈ 2n³/3 și, dacă din A se păstrează doar triunghiul inferior, aproximativ jumătate din memorie. LU merge și pe matrice care nu sunt simetrice sau pozitiv definite, cu submatricele lider principale A[1], ..., A[n−1] nesingulare.',
+        en: '≈ n³/3 flops instead of ≈ 2n³/3 and, when only the lower triangle of A is kept, about half of the memory. LU also works on matrices that are not symmetric or positive definite, with nonsingular leading principal submatrices A[1], ..., A[n−1].',
       },
     },
   ],
