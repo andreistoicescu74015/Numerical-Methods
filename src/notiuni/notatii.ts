@@ -155,8 +155,8 @@ const grup: GrupNotiuni = {
       demonstratie: [
         {
           text: {
-            ro: 'De demonstrat: dacă A este nesingulară, are cel mult r diagonale nenule sub cea principală și cel mult q deasupra, iar eliminarea fără pivotare merge până la capăt, atunci în A = LU matricea L are cel mult r diagonale sub cea principală, iar U cel mult q deasupra. Cu pivotare parțială, U are cel mult q + r.',
-            en: 'To prove: if A is nonsingular, has at most r nonzero diagonals below the main one and at most q above, and elimination without pivoting runs to the end, then in A = LU the matrix L has at most r diagonals below the main one and U at most q above. With partial pivoting, U has at most q + r.',
+            ro: 'De demonstrat: dacă A este nesingulară, elementele ei nenule nu trec de a r-a diagonală de sub cea principală și de a q-a de deasupra, iar eliminarea fără pivotare merge până la capăt, atunci în A = LU elementele nenule ale lui L nu trec de a r-a diagonală de sub cea principală, iar ale lui U de a q-a de deasupra. Cu pivotare parțială, ale lui U nu trec de a (q + r)-a.',
+            en: 'To prove: if A is nonsingular, its nonzero entries do not go past the r-th diagonal below the main one and the q-th above, and elimination without pivoting runs to the end, then in A = LU the nonzero entries of L do not go past the r-th diagonal below the main one, and those of U past the q-th above. With partial pivoting, those of U do not go past the (q + r)-th.',
           },
         },
         {
