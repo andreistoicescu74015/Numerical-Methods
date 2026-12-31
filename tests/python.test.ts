@@ -17,6 +17,13 @@ const RADACINA = join(__dirname, '..')
 // testul care ruleaza fisierele generate se sare cand nu exista Python cu NumPy
 const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
 
+// ce tipareste ca JSON un cod care foloseste python/verifica_export.py si primeste `date` ca argument
+function python(cod: string, date: unknown): unknown {
+  const rez = spawnSync('python', ['-c', cod, JSON.stringify(date)], { encoding: 'utf8', cwd: join(RADACINA, 'python') })
+  expect(rez.status, rez.stderr).toBe(0)
+  return JSON.parse(rez.stdout)
+}
+
 type Valoare = number | number[] | number[][]
 
 const tipDin = (v: Valoare): 'matrice' | 'vector' | 'scalar' => (typeof v === 'number' ? 'scalar' : Array.isArray(v[0]) ? 'matrice' : 'vector')
@@ -36,7 +43,8 @@ function emite(id: string): string {
 // Programe scrise de mana, ca traducerea sa fie incercata si in afara bibliotecii: atribuiri pe
 // blocuri, argmax oarecare, pozitii pastrate in scalari si in tablouri, sume in conditii, bucle
 // cu pas, produse intre tablouri.
-const PROPRII: { nume: string; sursa: string; intrari: Intrari; iesiri?: string[] }[] = [
+// `asteptat`: rezultatele cerute, cand nu sunt cele ale interpretorului; `neunice`, ca in `Teste`.
+const PROPRII: { nume: string; sursa: string; intrari: Intrari; iesiri?: string[]; asteptat?: Record<string, unknown>; neunice?: string[] }[] = [
   {
     nume: 'rezolvare_cu_apeluri',
     sursa: SURSA_CU_APELURI,
@@ -339,6 +347,15 @@ A(1, 2:n) ← d`,
     intrari: { A: [[1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]] },
     iesiri: ['d', 't', 'q', 'A'],
   },
+  {
+    // o directie de norma 1 este unica pana la semn: cea asteptata este cealalta, la fel de corecta
+    nume: 'iesire_neunica',
+    sursa: 'v ← z / ‖z‖\nc ← ‖v‖',
+    intrari: { z: [3, 4] },
+    iesiri: ['v', 'c'],
+    asteptat: { v: [-0.6, -0.8], c: 1 },
+    neunice: ['v'],
+  },
 ]
 
 describe('codul Python emis din pseudocod', () => {
@@ -503,11 +520,8 @@ describe('codul Python emis din pseudocod', () => {
       { functie: 'QRE', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
       { functie: 'PCAR', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
     ]
-    const cod = 'import json, sys\nfrom verifica_export import prag_numpy\nprint(json.dumps([prag_numpy(c) for c in json.loads(sys.argv[1])]))'
-    const rez = spawnSync('python', ['-c', cod, JSON.stringify(cerute)], { encoding: 'utf8', cwd: join(RADACINA, 'python') })
-    expect(rez.status, rez.stderr).toBe(0)
     // fara partea de rotunjiri, pe care o are si o metoda directa
-    const [direct, ...praguri] = JSON.parse(rez.stdout) as number[]
+    const [direct, ...praguri] = python('import json, sys\nfrom verifica_export import prag_numpy\nprint(json.dumps([prag_numpy(c) for c in json.loads(sys.argv[1])]))', cerute) as number[]
     const [mpi, qre, pcar] = praguri.map((x) => x - direct)
     expect(direct).toBe(1e-8)
     // (|μ| + ‖A‖₂) √(2 tol) / (1 - tol)
@@ -519,18 +533,32 @@ describe('codul Python emis din pseudocod', () => {
     expect(pcar).toBeCloseTo(9 * ((2 + delta) * (4 + delta) - 8), 8)
   })
 
+  it.skipIf(faraPython)('o ieșire care nu este unică se compară doar ca formă, celelalte element cu element (cere Python cu NumPy)', () => {
+    const caz = { asteptat: { c: 1 }, neunice: { v: [2] }, indici: [] }
+    const obtinute = [{ v: [0.6, 0.8], c: 1 }, { v: [-0.6, -0.8], c: 1 }, { v: [1], c: 1 }, { v: [0.6, 0.8], c: 2 }]
+    const rez = python('import json, sys\nfrom verifica_export import compara\ncaz, obtinute = json.loads(sys.argv[1])\nprint(json.dumps([compara(caz, x, "") for x in obtinute]))', [caz, obtinute])
+    expect(rez).toEqual([[], [], ['v: forma (1,) in loc de (2,)'], ['c: eroare 1.00e+00']])
+  })
+
   it.skipIf(faraPython)('codul generat dă aceleași numere ca interpretorul și ca oracolul (cere Python cu NumPy)', () => {
     const dir = join(RADACINA, 'python', 'generat')
     mkdirSync(dir, { recursive: true })
     const cazuri: unknown[] = []
-    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>) => {
+    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>, neunice = algoritm(functie)?.teste.neunice ?? []) => {
       const program = parseaza(sursa)
       const r = emitePython(program, optiuni(functie, intrari, iesiri))
       writeFileSync(join(dir, `${modul}.py`), r.cod, 'utf8')
       const rez = urma(program, intrari)
       expect(rez.final, `${modul}: ${rez.eroare ?? ''}`).not.toBe('eroare')
       const asteptat: Record<string, unknown> = {}
+      // forma fiecarei iesiri care nu este unica; valorile ei nu se compara
+      const forme: Record<string, number[]> = {}
       for (const n of r.iesiri) {
+        if (neunice.includes(n)) {
+          const t = rez.stare[n]
+          forme[n] = !t ? [] : t.tip === 'matrice' ? [t.m, t.n] : [t.d.length]
+          continue
+        }
         if (asteptatDat) {
           if (n in asteptatDat) asteptat[n] = asteptatDat[n]
           continue
@@ -539,14 +567,14 @@ describe('codul Python emis din pseudocod', () => {
         asteptat[n] = t ? (t.tip === 'matrice' ? linii(t) : t.d) : rez.scalari[n]
         expect(asteptat[n], `${modul}: ${n} lipsește din starea interpretorului`).toBeDefined()
       }
-      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, stop: asteptatDat ? asteptatDat.final === 'stop' : rez.final === 'stop', cuNumpy: !!algoritm(functie)?.numpy })
+      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, neunice: forme, stop: asteptatDat ? asteptatDat.final === 'stop' : rez.final === 'stop', cuNumpy: !!algoritm(functie)?.numpy })
     }
     for (const alg of BIBLIOTECA) adauga(alg.id, alg.id, 'exemplul din bibliotecă, față de interpretor', alg.sursa, Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu])), alg.iesiri)
     ;(fixturi as unknown as { cazuri: { algoritm: string; descriere: string; intrari: Intrari; iesiri: Record<string, unknown> }[] }).cazuri.forEach((caz, k) => {
       const alg = algoritm(caz.algoritm)!
       adauga(`${alg.id}_f${k}`, alg.id, `oracol: ${caz.descriere}`, alg.sursa, caz.intrari, alg.iesiri, caz.iesiri)
     })
-    for (const p of PROPRII) adauga(p.nume, p.nume, 'program scris de mână, față de interpretor', p.sursa, p.intrari, p.iesiri)
+    for (const p of PROPRII) adauga(p.nume, p.nume, 'program scris de mână, față de interpretor', p.sursa, p.intrari, p.iesiri, p.asteptat, p.neunice)
     // valori generate de "aleator", cu natura ceruta de fiecare algoritm, la marimea exemplului si cu o linie si o coloana in plus
     for (const alg of BIBLIOTECA) {
       // o samanta pe algoritm, din id, ca valorile lui sa nu depinda de locul din biblioteca

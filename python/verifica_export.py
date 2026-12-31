@@ -40,6 +40,10 @@ def compara(caz, obtinut, unde):
         eroare = float(np.max(np.abs(valoare - asteptat))) if valoare.size else 0.0
         if not eroare <= 1e-9:
             probleme.append(f"{unde}{nume}: eroare {eroare:.2e}")
+    # o iesire care nu este unica poate avea alte valori, la fel de corecte: doar forma ei se compara
+    for nume, forma in caz["neunice"].items():
+        if np.shape(obtinut[nume]) != tuple(forma):
+            probleme.append(f"{unde}{nume}: forma {np.shape(obtinut[nume])} in loc de {tuple(forma)}")
     return probleme
 
 
