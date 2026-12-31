@@ -1,14 +1,22 @@
 // Costul in functie de n: punctele exista pentru fiecare algoritm direct din biblioteca, formulele
 // exacte cad pe puncte, iar cele cu termenul dominant se apropie de ele cand n creste.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { DIMENSIUNI, areCostPeN, costuriPeN, perecheCost } from '../src/costuri'
 import type { Instr } from '../src/motor/ast'
+import { formeDin, numara } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
 
 const exemplu = (id: string) => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 // pseudocodul are o bucla "cat timp", la orice adancime
 const areCatTimp = (instr: Instr[]): boolean => instr.some((s) => s.tip === 'cattimp' || (s.tip === 'pentru' && areCatTimp(s.corp)) || (s.tip === 'daca' && (areCatTimp(s.atunci) || areCatTimp(s.altfel ?? []))))
+// costul depinde de un numar de iteratii: ale unei bucle "cat timp" a lui sau ale unui algoritm iterativ pe care il
+// apeleaza, cum cere si tests/numarare.test.ts
+const felul = (a: Algoritm): Algoritm['fel'] => {
+  const program = parseaza(a.sursa)
+  const apel = numara(program, formeDin(Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))), 0).apelIterativ
+  return apel || areCatTimp(program.instr) ? 'iterativ' : 'direct'
+}
 
 describe('costul în funcție de n', () => {
   it('fiecare algoritm direct are un punct pentru fiecare n, cu flopi care cresc', () => {
@@ -17,11 +25,17 @@ describe('costul în funcție de n', () => {
       expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI)
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }
-    // fara panou raman algoritmii iterativi, adica exact cei al caror pseudocod are o bucla "cat timp", si cei cu cost constant
+    // fara panou raman algoritmii iterativi si cei cu cost constant
     for (const a of BIBLIOTECA) {
-      expect(a.fel, a.id).toBe(areCatTimp(parseaza(a.sursa).instr) ? 'iterativ' : 'direct')
+      expect(a.fel, a.id).toBe(felul(a))
       expect(areCostPeN(a), a.id).toBe(a.fel === 'direct' && a.teste.cost.ordin > 0)
     }
+  })
+
+  it('un algoritm este iterativ și când bucla "cât timp" este în algoritmul pe care îl apelează', () => {
+    const cuApel = (id: string, sursa: string) => felul({ ...algoritm(id)!, sursa })
+    expect(cuApel('JACOBI', '[y, k] ← JACOBI(A, b, x, tol, maxiter)')).toBe('iterativ')
+    expect(cuApel('S_GPP', 'x ← S_GPP(A, b)')).toBe('direct')
   })
 
   it('un cost care nu depinde de n nu are un grafic în funcție de n și nici o a doua serie', () => {
