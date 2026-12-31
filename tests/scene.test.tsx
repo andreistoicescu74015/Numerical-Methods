@@ -219,15 +219,23 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
     return [x / n, y / n]
   }
 
+  // Desenului de azi îi lipsesc ecuații la drepte paralele (coloane dependente), deși legenda și textul vorbesc de ele:
+  // fără o soluție în jurul căreia să se facă cadrul, el cuprinde doar originea și drumul lui x. La JACOBI și KACZMARZ
+  // din x = 0, primul pas nu are nicio dreaptă, iar KACZMARZ nu o arată pe a doua până nu ajunge la ea. La SQR, x
+  // lipsește până la sfârșit, deci și dreptele. Pașii aceștia nu se compară: cadrul este altul, deci și numerele.
+  const paralele = (A: number[][]) => A.every((l) => A.every((q) => Math.abs(l[0] * q[1] - l[1] * q[0]) < 1e-12))
+
   for (const [id, { fel, plan }] of Object.entries(FEL))
     it(id, () => {
       const a = algoritm(id)!
       const dinBiblioteca: Valori[] = [Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Valori, ...(a.contraexemple ?? []).map((e) => e.valori as Valori)]
       let desenate = 0
+      let faraEcuatii = 0
       for (const valori of [...dinBiblioteca, ...plan]) {
         const r = ruleaza(id, valori)
         const are = areGeometrie(fel, r.intrari, r.program, r.rez)
         expect(areGeometrie(SCENE[id], r.intrari, r.program, r.rez), JSON.stringify(valori)).toBe(are)
+        const A = valori.A as number[][]
         if (!are) continue
         // mulți pași nu schimbă desenul: o pereche deja comparată nu se mai compară
         const vazute = new Set<string>()
@@ -240,6 +248,14 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
             const [ev, en] = [elemente(vechi), elemente(nou)]
             const [restV, restN] = [ev, en].map((l) => l.filter((e) => !eOglinda(e)))
             expect(ev.length, unde).toBeGreaterThan(3)
+            const ecuatii = (l: Element[]) => l.filter((e) => e.clasa === 'dreapta data').length
+            const cate = ['putere', 'putereInversa', 'reflector'].includes(fel) ? 0 : A.filter((l) => l.some((x) => x !== 0)).length
+            expect(ecuatii(en), unde).toBe(cate)
+            if (ecuatii(ev) < cate) {
+              expect(paralele(A), unde).toBe(true)
+              faraEcuatii++
+              continue
+            }
             expect(restN, unde).toHaveLength(restV.length)
             restN.forEach((e, i) => expect(JSON.stringify(e), unde).toBe(JSON.stringify(restV[i])))
             const [ov, on] = [ev.filter(eOglinda), en.filter(eOglinda)]
@@ -255,7 +271,8 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
             desenate++
           }
       }
-      expect(desenate).toBeGreaterThan(5)
+      expect(desenate).toBeGreaterThan(4)
+      expect(faraEcuatii > 0).toBe(['JACOBI', 'KACZMARZ', 'SQR'].includes(id))
     })
 })
 
@@ -385,6 +402,29 @@ describe('componenta', () => {
     expect(Math.min(x, 360 - x, y, 300 - y)).toBeLessThan(10)
     expect(Math.min(x, 360 - x, y, 300 - y)).toBeGreaterThan(0)
     expect(g.querySelector('p.afara')!.textContent).toMatch(/^Aproximarea curentă, \(.*\d{9}, .*\), a ieșit din desen/)
+  })
+
+  it('fiecare ecuație se vede la fiecare pas, și când dreptele sunt paralele sau departe de origine', () => {
+    const pornire = { x: [0, 0], tol: 1e-6, maxiter: 4 }
+    const cazuri: [string, Valori, number][] = [
+      ['KACZMARZ', { A: [[1, 1], [1, 1]], b: [1, 3], ...pornire }, 2],
+      ['KACZMARZ', { A: [[1, 2], [0, 0]], b: [5, 0], ...pornire }, 1],
+      ['JACOBI', { A: [[2, 1], [4, 2]], b: [3, 5], ...pornire }, 2],
+      ['JACOBI', { A: [[2, 1], [4, 2]], b: [3, 5], ...pornire, x: [30, -20] }, 2],
+      ['SQR', { A: [[1, 0], [2, 0], [2, 0]], b: [1, 2, 3] }, 3],
+      ['SQR', { A: [[3, 1], [1, 1 / 3], [1, 1 / 3]], b: [1, 2, 3] }, 3],
+      ['SQR', { A: [[1, 1], [2, 2], [3, 3]], b: [0, 0, 0] }, 3],
+      // soluția CMMP este în origine, iar dreptele sunt la 100 de ea
+      ['SQR', { A: [[1, 0], [-1, 0], [0, 1], [0, -1]], b: [100, 100, 100, 100] }, 4],
+    ]
+    for (const [id, valori, cate] of cazuri) {
+      const r = ruleaza(id, valori)
+      for (let k = 0; k < r.rez.pasi.length; k++) {
+        const linii = [...desen(SCENE[id], r, k).querySelectorAll('svg line.dreapta')]
+        expect(linii, `${JSON.stringify(valori)}, pasul ${k + 1}`).toHaveLength(cate)
+        for (const l of linii) expect(Math.hypot(...['x', 'y'].map((a) => Number(l.getAttribute(`${a}1`)) - Number(l.getAttribute(`${a}2`)))), JSON.stringify(valori)).toBeGreaterThan(100)
+      }
+    }
   })
 
   it('o dreaptă care trece prin două colțuri ale desenului se vede toată', () => {

@@ -20,8 +20,9 @@ const distanta = (p: Punct, q: Punct) => Math.hypot(p[0] - q[0], p[1] - q[1])
 
 // Cadrul: dreptunghiul din plan care se vede. Cuprinde originea, punctele, varfurile vectorilor si cercurile, iar
 // aproximarile si intersectiile ecuatiilor doar pana la o departare de solutie (sau de pornire): o aproximare care
-// diverge ar strange altfel tot desenul intr-un punct.
-function cadru(forme: Forma[]) {
+// diverge ar strange altfel tot desenul intr-un punct. Fiecare ecuatie se vede: cand punctele acestea o lasa in afara
+// (drepte paralele, cu x in origine sau inca necalculat), cadrul cuprinde si locul ei cel mai apropiat de pornire.
+function cadru(forme: Forma[]): Cadru {
   const sigure: Punct[] = [[0, 0]]
   const drum: Punct[] = []
   let margine = 0
@@ -45,15 +46,28 @@ function cadru(forme: Forma[]) {
   const centru = tinta(forme) ?? drum[0] ?? [0, 0]
   const reper = Math.max(1, drum.length > 0 ? distanta(drum[0], centru) : 1)
   const toate = [...sigure, ...[...drum, ...intersectii].filter((p) => distanta(p, centru) <= 4 * reper)]
-  const xs = toate.map((p) => p[0])
-  const ys = toate.map((p) => p[1])
+  const c = dreptunghi(toate, margine)
+  // o ecuatie cu ambii coeficienti 0 nu este o dreapta
+  const drepte = ecuatii.filter(({ a }) => a[0] !== 0 || a[1] !== 0)
+  if (drepte.every((d) => capete(d, undefined, c))) return c
+  const apropiate = drepte.map(({ a, b }): Punct => {
+    const s = (b - a[0] * centru[0] - a[1] * centru[1]) / (a[0] ** 2 + a[1] ** 2)
+    return [centru[0] + s * a[0], centru[1] + s * a[1]]
+  })
+  return dreptunghi([...toate, ...apropiate], margine)
+}
+
+// Dreptunghiul din plan care cuprinde punctele date, cu loc in jur si cu aceeasi scara pe ambele axe.
+function dreptunghi(puncte: Punct[], margine: number) {
+  const xs = puncte.map((p) => p[0])
+  const ys = puncte.map((p) => p[1])
   const cx = (Math.min(...xs) + Math.max(...xs)) / 2
   const cy = (Math.min(...ys) + Math.max(...ys)) / 2
   const raza = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys), 1e-9) * 0.6 + margine
   const scara = Math.min(L, H) / (2 * raza)
   return { cx, cy, scara, x0: cx - L / (2 * scara), x1: cx + L / (2 * scara), y0: cy - H / (2 * scara), y1: cy + H / (2 * scara) }
 }
-type Cadru = ReturnType<typeof cadru>
+type Cadru = ReturnType<typeof dreptunghi>
 
 // punctul spre care se merge, cand este unul
 function tinta(forme: Forma[]): Punct | undefined {
