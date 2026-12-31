@@ -143,7 +143,7 @@ const grup: GrupNotiuni = {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
           scrie: {
             ro: 'Alegerea μ_k = h_nn⁽ᵏ⁾ garantează o rată excelentă de convergență, adică anularea asimptotică a elementului h_(n,n−1).',
-            en: 'The choice μ_k = h_nn⁽ᵏ⁾ guarantees an excellent rate of convergence, that is the entry h_(n,n−1) tends to 0.',
+            en: 'The choice μ_k = h_nn⁽ᵏ⁾ guarantees an excellent rate of convergence, that is the asymptotic vanishing of the entry h_(n,n−1).',
           },
           corect: {
             ro: 'Când șirul converge către o valoare proprie simplă, rata este pătratică, dar convergența nu este garantată: pentru [0 1; 1 0] deplasarea este 0, iar pasul lasă matricea aceeași, până la semne.',
