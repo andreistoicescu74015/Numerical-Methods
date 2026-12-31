@@ -86,8 +86,8 @@ const tip: TipMatrice = {
     {
       operatie: 'produs',
       text: {
-        ro: 'Produsul a două matrice tridiagonale are cel mult cinci diagonale nenule: cea principală și câte două de fiecare parte a ei.',
-        en: 'The product of two tridiagonal matrices has at most five nonzero diagonals: the main one and two on each side of it.',
+        ro: 'Produsul a două matrice tridiagonale are cel mult cinci diagonale nenule: cea principală și primele două de fiecare parte a ei.',
+        en: 'The product of two tridiagonal matrices has at most five nonzero diagonals: the main one and the first two on each side of it.',
       },
       formula: '(TS)_{ij} = \\sum_{k=1}^{n} t_{ik}\\, s_{kj}, \\qquad |i - j| \\le |i - k| + |k - j| \\le 2 \\quad (t_{ik}\\, s_{kj} \\ne 0)',
       motiv: {
@@ -223,8 +223,8 @@ const tip: TipMatrice = {
       operatie: 'GPP',
       daca: ['nesingulara'],
       text: {
-        ro: 'Dacă T este tridiagonală și nesingulară, factorul U din PT = LU, cu pivotare parțială, are cel mult două diagonale nenule deasupra celei principale.',
-        en: 'If T is tridiagonal and nonsingular, the factor U of PT = LU, with partial pivoting, has at most two nonzero diagonals above the main one.',
+        ro: 'Dacă T este tridiagonală și nesingulară, factorul U din PT = LU, cu pivotare parțială, are cel mult două diagonale nenule deasupra celei principale, cele mai apropiate de ea.',
+        en: 'If T is tridiagonal and nonsingular, the factor U of PT = LU, with partial pivoting, has at most two nonzero diagonals above the main one, the nearest to it.',
       },
       formula: 'u_{kj} = 0 \\quad (j > k + 2)',
       motiv: {
@@ -323,8 +323,8 @@ const tip: TipMatrice = {
       operatie: 'qr',
       daca: ['nesingulara'],
       text: {
-        ro: 'Dacă T este tridiagonală și nesingulară, în T = QR factorul ortogonal Q este superior Hessenberg, iar R are cel mult două diagonale nenule deasupra celei principale.',
-        en: 'If T is tridiagonal and nonsingular, in T = QR the orthogonal factor Q is upper Hessenberg, and R has at most two nonzero diagonals above the main one.',
+        ro: 'Dacă T este tridiagonală și nesingulară, în T = QR factorul ortogonal Q este superior Hessenberg, iar R are cel mult două diagonale nenule deasupra celei principale, cele mai apropiate de ea.',
+        en: 'If T is tridiagonal and nonsingular, in T = QR the orthogonal factor Q is upper Hessenberg, and R has at most two nonzero diagonals above the main one, the nearest to it.',
       },
       motiv: {
         ro: 'La pasul k este de anulat cel mult un element, (k + 1, k), deci ajung n − 1 rotații, fiecare pe două linii vecine. Rotația liniilor k și k + 1 prelungește linia k până la coloana k + 2, pentru că acolo ajunge linia k + 1: de aici R. Q este produsul rotațiilor, iar fiecare amestecă doar două coloane vecine, deci adaugă sub diagonală un singur element. Demonstrația nu depinde de felul în care se calculează Q și R.',
