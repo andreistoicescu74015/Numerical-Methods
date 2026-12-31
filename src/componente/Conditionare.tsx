@@ -4,6 +4,7 @@ import { exempleCarte, experiment, type ExempluCarte } from '../conditionare'
 import type { CheieText } from '../i18n'
 import type { Intrari } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
+import { Scris } from './Scris'
 import { fmtValoare } from './Verificare'
 
 interface Props {
@@ -31,13 +32,17 @@ export function Conditionare({ alg, intrari, onExemplu, deschis }: Props) {
   const numeMatrice = alg.conditionare?.matrice ?? 'A'
   const rand = (cheie: CheieText, v: number) => (
     <tr>
-      <td>{t(cheie, numeMatrice)}</td>
+      <td>
+        <Scris text={t(cheie, numeMatrice)} />
+      </td>
       <td className="numar">{fmtValoare(v)}</td>
     </tr>
   )
   return (
     <>
-      <p className="ajutor">{t('conditionareAjutor')}</p>
+      <p className="ajutor">
+        <Scris text={t('conditionareAjutor')} />
+      </p>
       <label className="alegere-comparatie">
         {t('conditionareEps')}
         <select value={eps} onChange={(ev) => setEps(Number(ev.target.value))}>
@@ -60,7 +65,9 @@ export function Conditionare({ alg, intrari, onExemplu, deschis }: Props) {
               {!faraX && rand('condMargine', e.margine)}
             </tbody>
           </table>
-          <p className="ajutor">{faraX ? t('condBZero') : t('condFactor', fmtValoare(e.schimbare / e.eps), fmtValoare(e.kappa))}</p>
+          <p className="ajutor">
+            <Scris text={faraX ? t('condBZero') : t('condFactor', fmtValoare(e.schimbare / e.eps), fmtValoare(e.kappa))} />
+          </p>
         </>
       ) : (
         <p className="ajutor">{t('condSingulara')}</p>
@@ -72,7 +79,7 @@ export function Conditionare({ alg, intrari, onExemplu, deschis }: Props) {
             {exemple.map((x) => (
               <li key={x.id}>
                 <button type="button" className="mic" onClick={() => onExemplu(x)}>
-                  {t(TITLU_EXEMPLU[x.id])}
+                  <Scris text={t(TITLU_EXEMPLU[x.id])} />
                 </button>
               </li>
             ))}

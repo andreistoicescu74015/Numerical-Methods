@@ -2,6 +2,7 @@ import type { Operatie } from '../motor/interpretor'
 import { OPERATII, SCRIERI, textForma } from '../operatii'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
+import { Scris } from './Scris'
 import { nrFlopi } from '../i18n'
 
 // Operatiile dintre tablouri facute la pasul curent: sub-expresia, numele operatiei,
@@ -62,7 +63,9 @@ export function OperatiiAlgoritm({ forma, etape, linie }: Props) {
               <li key={k} className={curenta ? 'curenta' : ''} aria-current={curenta ? 'step' : undefined}>
                 <span className="linii">{e.de === e.la ? t('linia', e.de) : t('liniile', e.de, e.la)}</span>
                 <Formula tex={e.tex} inline />
-                <span className="text">{e.text}</span>
+                <span className="text">
+                  <Scris text={e.text} />
+                </span>
               </li>
             )
           })}

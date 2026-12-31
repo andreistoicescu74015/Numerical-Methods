@@ -799,8 +799,8 @@ describe('aplicația montată', () => {
     // inchis, experimentul nu ruleaza
     expect(p().querySelector('table')).toBeNull()
     await comutaPanoul(gazda, 'conditionare')
-    expect(p().textContent).toContain('κ∞(A) = ‖A⁻¹‖∞ ‖A‖∞')
-    await apasa(gazda, 'matricea Hilbert H₃ (h_ij = 1/(i + j − 1)): κ∞ ≈ 748')
+    expect(p().textContent).toContain('κ∞(A) = ‖A−1‖∞ ‖A‖∞')
+    await apasa(gazda, 'matricea Hilbert H3 (hij = 1/(i + j − 1)): κ∞ ≈ 748')
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value.split('\n')[0]).toBe('1 0.5 0.3333333333333333')
     const randuri = [...p().querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     expect(Number(randuri[2][1])).toBeCloseTo(748, 0)
@@ -848,7 +848,7 @@ describe('aplicația montată', () => {
     expect(p.querySelector('.grafic')).toBeNull()
     await comutaPanoul(gazda, 'cost-n')
     expect(p.querySelectorAll('.grafic svg .punct')).toHaveLength(7)
-    expect(p.querySelector('.legenda-cost')?.textContent).toContain('formula: ≈ 2n³/3 flopi')
+    expect(p.querySelector('.legenda-cost')?.textContent).toContain('formula: ≈ 2n3/3 flopi')
     const randuri = [...p.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     // n = 3: G numara 13 flopi, iar formula da 2·27/3 = 18
     expect(randuri[1].slice(0, 3)).toEqual(['3', '13', '18'])

@@ -4,6 +4,7 @@ import { algoritm } from '../biblioteca'
 import type { Intrari } from '../motor/interpretor'
 import { inEngleza } from '../motor/traducere'
 import { usePreferinte } from '../preferinte'
+import { Scris } from './Scris'
 
 interface Props {
   ex: Adaptare
@@ -26,11 +27,15 @@ export function ExercitiuAdaptare({ ex, sursaRulata, intrariRulate, onSolutie }:
   const cuvant = (ok: boolean) => <strong>{ok ? t('adaptareDa') : t('adaptareNu')}:</strong>
   return (
     <>
-      <p>{ex.enunt[limba]}</p>
+      <p>
+        <Scris text={ex.enunt[limba]} />
+      </p>
       <p className="in-curs">
         <span>{t('inCurs')}</span> {ex.curs[limba]}
       </p>
-      <p className="ajutor">{t('adaptareTinta', ex.tintaText[limba])}</p>
+      <p className="ajutor">
+        <Scris text={t('adaptareTinta', ex.tintaText[limba])} />
+      </p>
       {!v ? (
         <p className="ajutor">{t('adaptareRuleaza')}</p>
       ) : v.eroare !== undefined ? (
@@ -51,7 +56,9 @@ export function ExercitiuAdaptare({ ex, sursaRulata, intrariRulate, onSolutie }:
       {v?.reusit && <p className="ok">{t('adaptareReusit')}</p>}
       <details>
         <summary>{t('adaptareIndiciu')}</summary>
-        <p>{ex.indiciu[limba]}</p>
+        <p>
+          <Scris text={ex.indiciu[limba]} />
+        </p>
       </details>
       <details>
         <summary>{t('adaptareSolutie')}</summary>

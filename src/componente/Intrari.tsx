@@ -3,6 +3,7 @@ import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, for
 import type { Intrare } from '../biblioteca'
 import { STRUCTURI, cerePatrata, esteMatrice, natura, proprietati, type Structura } from '../natura'
 import { usePreferinte } from '../preferinte'
+import { Scris } from './Scris'
 
 interface Props {
   definitii: Definitie[]
@@ -80,7 +81,11 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
                   ×
                 </button>
               </span>
-              {ceruta && <span className="descriere-intrare">{ceruta.descriere[limba]}</span>}
+              {ceruta && (
+                <span className="descriere-intrare">
+                  <Scris text={ceruta.descriere[limba]} />
+                </span>
+              )}
             </div>
             {redimensionabil && (
               <div className="forma-intrare">
@@ -127,17 +132,17 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
             )}
             {props.length > 0 && (
               <p className="proprietati" title={t('proprietatiAjutor')}>
-                <span className="eticheta">{t('proprietati')}</span> {props.map((p) => t(p.cheie, ...p.args)).join(' · ')}
+                <span className="eticheta">{t('proprietati')}</span> <Scris text={props.map((p) => t(p.cheie, ...p.args)).join(' · ')} />
               </p>
             )}
             {gresit && (
               <p className="avertisment" role="status">
-                {textAbatere(limba, gresit, d.nume.trim())}
+                <Scris text={textAbatere(limba, gresit, d.nume.trim())} />
               </p>
             )}
             {nota && (
               <p className="avertisment usor" role="status">
-                {t(nota.cheie, d.nume.trim(), String(Number(nota.rho.toPrecision(3))))}
+                <Scris text={t(nota.cheie, d.nume.trim(), String(Number(nota.rho.toPrecision(3))))} />
                 {t(nota.rho < 1 ? 'garantieSub' : 'garantiePeste')}
               </p>
             )}

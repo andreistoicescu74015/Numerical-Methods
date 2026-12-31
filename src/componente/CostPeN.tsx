@@ -7,6 +7,7 @@ import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { COST_PE_N } from '../texte/scalare'
 import { fmtNumar, gradatii, useLatime } from './Convergenta'
+import { Scris } from './Scris'
 
 interface Props {
   alg: Algoritm
@@ -77,7 +78,7 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
           <svg className="mostra" viewBox="0 0 18 10" aria-hidden="true">
             <line className="formula" x1="0" y1="5" x2="18" y2="5" />
           </svg>{' '}
-          {t('costNFormula', alg.cost[limba])}
+          <Scris text={t('costNFormula', alg.cost[limba])} />
         </li>
         {cuPereche && (
           <li>
@@ -144,7 +145,11 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
         )}
       </div>
       {/* ce se castiga sau ce se pierde fata de perechea comparata */}
-      {cuPereche && pereche.castig && <p className="ajutor">{formateaza(limba, pereche.castig[limba], alg.nume[limba], numePereche)}</p>}
+      {cuPereche && pereche.castig && (
+        <p className="ajutor">
+          <Scris text={formateaza(limba, pereche.castig[limba], alg.nume[limba], numePereche)} />
+        </p>
+      )}
       <details>
         <summary>{t('tabel')}</summary>
         <table>
