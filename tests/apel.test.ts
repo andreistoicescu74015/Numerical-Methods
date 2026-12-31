@@ -38,6 +38,8 @@ describe('apelurile de algoritmi din bibliotecă', () => {
     expect(pastrate('[U, p] ← GPP(A)', { A }, 'U')).toEqual(['21 μ', '31 μ', '32 μ'])
     expect(pastrate('[U, p] ← GPP(A)', { A }, 'p')).toEqual([])
     expect(pastrate('[R, β] ← QR(A)', { A: [[1, 2], [2, 1], [2, 2]] }, 'R')).toEqual(['21 u', '31 u', '32 u'])
+    // la LU, u_kj este un element al lui U: fisa lui spune ca nu pastreaza nimic
+    expect(pastrate('F ← LU(A)', { A }, 'F')).toEqual([])
     // tinta este chiar intrarea: celula este si citita, si scrisa
     expect(pastrate('A ← G(A)', { A: [[2, 1], [1, 3]] }, 'A')).toEqual(['21 μ'])
   })

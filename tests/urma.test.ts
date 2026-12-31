@@ -61,10 +61,21 @@ describe('felul pașilor și rolurile', () => {
     return Object.fromEntries([...ultime].filter(([, litera]) => litera))
   }
 
-  it('etichetele valorilor păstrate se pot da; altfel sunt μ, ν, u și v', () => {
+  it('etichetele valorilor păstrate sunt cele din fișă: la LU, u_kj este un element al lui U', () => {
+    expect(marcate(algoritm('LU')!)).toEqual({})
+    // fără fișă, ca într-un pseudocod scris de student, u rămâne o componentă a unui vector Householder
+    expect(marcate(algoritm('LU')!, {})).toEqual({ 'A:1:2': 'u', 'A:1:3': 'u', 'A:2:3': 'u' })
     expect(marcate(algoritm('GPP')!)).toEqual({ 'A:2:1': 'μ', 'A:3:1': 'μ', 'A:3:2': 'μ' })
     expect(marcate(algoritm('QR')!)).toEqual({ 'β:1:': 'u', 'β:2:': 'u', 'A:2:1': 'u', 'A:3:1': 'u', 'A:3:2': 'u' })
     expect(marcate(algoritm('G')!, { pastrate: ['M'] })).toEqual({})
+  })
+
+  it('o fișă în care u strict deasupra diagonalei este un element al lui U spune că el nu este o valoare păstrată', () => {
+    for (const alg of BIBLIOTECA) {
+      const u = Object.entries(marcate(alg)).filter(([celula, litera]) => litera === 'u' && Number(celula.split(':')[2] || 0) > Number(celula.split(':')[1]))
+      expect(u, alg.id).toEqual([])
+      for (const e of alg.fisa?.pastrate ?? []) expect(alg.sursa, alg.id).toContain(`← ${e}`)
+    }
   })
 
   it('pivotul pasului k rămâne pivot până când bucla lui k trece mai departe, și merge cu valoarea lui la interschimbare', () => {

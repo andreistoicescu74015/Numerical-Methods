@@ -107,6 +107,8 @@ pentru k = 1 : n
         a_ik ← l_ik = a_ik - Σ_{s=1}^{k-1} l_is u_sk
     pentru j = k+1 : n
         a_kj ← u_kj = (a_kj - Σ_{s=1}^{k-1} l_ks u_sj) / l_kk`,
+  // u_kj este un element al lui U, nu o componenta a unui vector Householder
+  pastrate: [],
   variabile: {
     A: { ro: 'L în triunghiul inferior, cu diagonala; deasupra ei, U fără diagonala de 1', en: 'L in the lower triangle, with the diagonal; above it, U without its diagonal of ones' },
   },
