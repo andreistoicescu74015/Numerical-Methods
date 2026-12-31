@@ -40,6 +40,21 @@ function abateri(id: string, sursa: string, intrari: Intrari) {
   return { rez, lim, peLimite, max: Math.max(...peLimite) }
 }
 
+// panoul "Ce rămâne adevărat" cu un invariant, ca HTML
+function panou(inv: ReturnType<typeof invariant>): string {
+  vi.stubGlobal('window', { location: { search: '' } })
+  vi.stubGlobal('localStorage', { getItem: () => null })
+  return renderToStaticMarkup(createElement(Preferinte, { children: createElement(Invariant, { inv, cifre: 0, onPas: () => {} }) }))
+}
+// un invariant scris aici, la fiecare granita a unei rulari duse la capat
+function laGranite(inv: Fisa['invariant'], sursa: string, intrari: Intrari) {
+  const program = parseaza(sursa)
+  const rez = urma(program, intrari)
+  expect(rez.final).toBe('gata')
+  return granite(program, rez).map((g) => invariant({ fisa: { invariant: inv } as Fisa }, program, rez, intrari, g.pas)!)
+}
+const LOC = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' } as const
+
 describe('ce rămâne adevărat după fiecare pas', () => {
   afterEach(() => vi.unstubAllGlobals())
 
@@ -171,14 +186,11 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const rez = urma(program, intrari)
     const { sursa, ...fara } = alg.fisa!.invariant!
     const inv = (i: Fisa['invariant']) => invariant({ fisa: { ...alg.fisa!, invariant: i } }, program, rez, intrari, rez.pasi.length - 1)!
-    const panou = (i: Fisa['invariant']) => renderToStaticMarkup(createElement(Preferinte, { children: createElement(Invariant, { inv: inv(i), cifre: 0, onPas: () => {} }) }))
-    vi.stubGlobal('window', { location: { search: '' } })
-    vi.stubGlobal('localStorage', { getItem: () => null })
     expect(inv({ ...fara, sursa }).curs).toEqual({ ro: 'Cursul III', en: 'Course III' })
-    expect(panou({ ...fara, sursa })).toContain('<span>În curs:</span> Cursul III')
+    expect(panou(inv({ ...fara, sursa }))).toContain('<span>În curs:</span> Cursul III')
     expect(inv(fara)).toEqual({ ...inv({ ...fara, sursa }), curs: undefined })
-    expect(panou(fara)).toContain('Verificat pe valorile din grilă')
-    expect(panou(fara)).not.toContain('În curs')
+    expect(panou(inv(fara))).toContain('Verificat pe valorile din grilă')
+    expect(panou(inv(fara))).not.toContain('În curs')
     // locurile numite de fisa raman celelalte
     const locuri = (i: Fisa['invariant']) => surseFisa({ ...alg.fisa!, invariant: i })
     expect(locuri(fara)).toHaveLength(locuri({ ...fara, sursa }).length - 1)
@@ -200,6 +212,31 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(limite('s ← 0\nk ← 0\ncât timp k < 5\n    k ← k + 1\n    s ← s + x_k\n    dacă s > 5 atunci ieși\ns ← 0')).toEqual([[3, 0, false], [3, 1, false], [3, 2, false]])
     // "ieși" de dupa bucla o lasa incheiata, ca si capatul programului
     for (const dupa of ['', '\nieși\ns ← 0']) expect(limite(`s ← 0\npentru k = 1 : 2\n    s ← s + x_k${dupa}`)).toEqual([[2, 0, false], [2, 1, false], [dupa ? 4 : 0, 2, true]])
+  })
+
+  it('pe o matrice de ordinul 1 eliminarea nu are niciun pas, iar panoul spune asta în loc să aștepte bucla', () => {
+    const gpp = algoritm('GPP')!
+    const program = parseaza(gpp.sursa)
+    const rez = urma(program, { A: [[5]] })
+    const inv = invariant(gpp, program, rez, { A: [[5]] }, rez.pasi.length - 1)!
+    expect(inv).toMatchObject({ complete: 0, final: true, abatere: 0, tex: 'A_{1} = A' })
+    expect(panou(inv)).toContain('Bucla nu are niciun pas de făcut:')
+    expect(panou(inv)).toContain('<p>Niciun pas nu s-a încheiat: matricea curentă este chiar A.</p>')
+    expect(panou({ ...inv, final: false, variabila: 'k = 1' })).toContain('La începutul pasului k = 1, după 0 pași compleți:')
+  })
+
+  it('la pasul 0 panoul arată enunțul algoritmului, chiar când o coloană este gata dinaintea buclei', () => {
+    for (const c of cazuri(6)) {
+      const alg = algoritm(c.id)!
+      const program = parseaza(alg.sursa)
+      const rez = urma(program, c.intrari)
+      const inv = invariant(alg, program, rez, c.intrari, granite(program, rez, alg.fisa?.bucla)[0].pas)!
+      expect(inv.complete, c.id).toBe(0)
+      expect(panou(inv), c.id).toContain(`<p>${inv.text.ro}</p>`)
+    }
+    const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
+    expect(inceput.complete).toBe(0)
+    expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: în prima coloană, T este deja egală')
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
