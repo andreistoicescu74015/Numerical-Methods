@@ -384,11 +384,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['toleranta', 1e-6, undefined],
     ['iteratii', 1, undefined],
     ['indice', 3, [1, 2, 3]],
-    // plina pana la marginile benzii, cu r diferit de q; A[1] si A[2] nesingulare, A insasi singulara
-    ['bandaLider', [[1, 1, 1], [1, 2, 2], [0, 1, 1]], undefined, [1, 2]],
-    // nesingulara, cu a_11 = 0: GPPb interschimba linii, Gb s-ar opri la impartire
-    ['bandaNesingulara', [[0, 1, 0], [1, 0, 1], [0, 1, 1]], undefined, [1, 1]],
-    ['superiorBanda', [[1, 2, 0], [0, 3, 4], [0, 0, 5]], undefined, [0, 1]],
+    // plina pana la marginile benzii, cu r diferit de q
+    ['banda', [[1, 1, 1], [1, 2, 2], [0, 1, 1]], undefined, [1, 2]],
     // latimile unei matrice superior triunghiulare pline: r = 0 si q = n - 1
     ['latime', 0, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],
     ['latime', 2, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],

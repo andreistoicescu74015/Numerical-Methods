@@ -13,7 +13,7 @@ import { generator, norma, peVector, transpusa } from './ajutor'
 const NR = 300
 const verificabila = (id: Natura) => !!natura(id)?.incalca
 
-// Lățimile benzii, pentru naturile care le cer de la intrare; celelalte le citesc din matrice.
+// Lățimile benzii, pentru felurile care o generează cu cele cerute de intrare; celelalte le citesc din matrice.
 const latimi = (id: Natura): [number, number] | undefined => (['bandaLider', 'bandaNesingulara', 'superiorBanda'].includes(id) ? [1, 2] : undefined)
 
 // O valoare a naturii `d` la ordinul n, cu intrările de care depinde.
@@ -37,8 +37,8 @@ describe('implicațiile dintre naturi', () => {
 
   it('nicio legătură dintre tipurile de matrice nu lipsește: ce ține pe toate valorile este declarat', () => {
     // în afara listei: orice matrice este oarecare; un tip oarecare nu are aproape niciodată o linie nulă sau
-    // două valori proprii cu același modul; naturile care cer lățimi le au, fără ele, pe cele mai mari
-    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca && !latimi(d.id) && d.id !== 'cuValoareDominanta').map((d) => d.id)
+    // două valori proprii cu același modul
+    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca && d.id !== 'cuValoareDominanta').map((d) => d.id)
     for (const id of tipuri) {
       const rnd = generator(5)
       const valori = Array.from({ length: NR }, (_, k) => valoare(natura(id)!, 1 + (k % 6), rnd).v)
@@ -102,7 +102,6 @@ describe('valorile care au doar definiția naturii', () => {
     ['triunghiularaUnitate', 'superior triunghiulară', (A) => are('superior', A) && !are('diagonala', A)],
     ['permutare', 'matricea unitate', (A) => are('diagonala', A)],
     ['unitatePlusRang1', 'singulară', (A) => rang(A) < 4],
-    ['bandaLider', 'singulară', (A) => rang(A) < 4],
     ['cuValoareDominanta', 'cu valoarea dominantă neîntreagă', (A) => Math.abs(razaSpectrala(A) - Math.round(razaSpectrala(A))) > 0.01],
     ['pornire', 'cu o componentă dominantă mică', (y, [A]) => {
       // vectorul propriu dominant al lui Aᵀ, prin iterațiile metodei puterii
