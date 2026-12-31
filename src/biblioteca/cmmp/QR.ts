@@ -12,7 +12,7 @@ const fisa: Fisa = {
   grup: 'triangularizare',
   ordine: 10,
   fel: 'direct',
-  problema: 'triangularizare',
+  problema: 'ortogonalizare',
   titlu: { ro: 'QR, triangularizare ortogonală', en: 'QR, orthogonal triangularization' },
   nume: { ro: 'QR', en: 'QR' },
   rezumat: { ro: 'QᵀA = R superior triunghiulară, cu Q ortogonală, din reflectori', en: 'QᵀA = R upper triangular, with Q orthogonal, from reflectors' },
