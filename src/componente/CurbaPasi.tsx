@@ -3,7 +3,7 @@ import type { Marime, Moment } from '../biblioteca/fisa'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { CURBA } from '../texte/vederiPas'
-import { EtichetaPrag, axaValori, cadru, fmtNumar, gradatiiX, loculValorii, useLatime } from './Convergenta'
+import { EtichetaPrag, axaValori, cadru, etichetaPragului, fmtNumar, gradatiiX, loculValorii, useLatime } from './Convergenta'
 import './CurbaPasi.css'
 import { Formula } from './Formula'
 
@@ -103,10 +103,17 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
   const culoare = (i: number) => (cate > 1 && i < 6 ? ` s-${i + 1}` : cate > 1 ? ' s-rest' : '')
   const alPragului = (i: number) => (linii.length > 1 ? culoare(i) : '')
 
-  const locuri = (ale: PunctCurba[]) => ale.flatMap((p) => p.valori.flatMap((v) => (v === null ? [] : [{ x: x(p.x), y: y(v) }])))
+  // locurile de pe grafic ale valorilor unei curbe
+  const locuri = (ale: PunctCurba[], i: number) =>
+    ale.flatMap((p) => {
+      const v = p.valori[i] ?? null
+      return v === null ? [] : [{ x: x(p.x), y: y(v) }]
+    })
+  // la mai multe praguri, valorile lor stau în legendă
+  const etichetaP = prag !== undefined && pragAcum.length > 0 ? etichetaPragului(prag, linii.length === 1 ? fmtNumar(pragAcum[0]) : undefined, pragAcum.map(y), indici.map((i) => locuri(puncte, i)), L, M) : null
   const scrise = curent ? indici.map((i) => curent.valori[i] ?? null) : []
   // o singură curbă are valoarea lângă punctul curent; la mai multe, numerele elementelor stau unul sub altul
-  const singura = cate === 1 && curent && scrise[0] !== null ? { v: scrise[0], ...loculValorii(locuri(vizibile), fmtNumar(scrise[0]), L, M) } : null
+  const singura = cate === 1 && curent && scrise[0] !== null ? { v: scrise[0], ...loculValorii(locuri(vizibile, 0), fmtNumar(scrise[0]), L, M, etichetaP?.cutie) } : null
   const capete: { i: number; y: number }[] = []
   if (cate > 1 && curent)
     for (const c of scrise.flatMap((v, i) => (v === null ? [] : [{ i, y: y(v) }])).sort((a, b) => a.y - b.y)) capete.push({ ...c, y: Math.max(c.y, (capete.at(-1)?.y ?? -Infinity) + 12) })
@@ -181,8 +188,7 @@ export function CurbaPasi({ puncte, pana, nume, text, prag, logaritmic = false, 
             </rect>
           ))}
         </svg>
-        {/* la mai multe praguri, valorile lor stau în legendă */}
-        {prag !== undefined && pragAcum.length > 0 && <EtichetaPrag nume={prag} valoare={linii.length === 1 ? fmtNumar(pragAcum[0]) : undefined} y={pragAcum.map(y)} curba={locuri(puncte)} L={L} c={M} />}
+        {etichetaP && <EtichetaPrag eticheta={etichetaP} L={L} c={M} />}
         {ales && (
           <div className="indiciu" style={{ left: `${(100 * x(ales.x)) / L}%`, top: `${(100 * Math.min(...ales.valori.map((v) => (v === null ? H - M.jos : y(v))))) / H}%` }}>
             <strong>{ales.valori.map(scrie).join(', ')}</strong>

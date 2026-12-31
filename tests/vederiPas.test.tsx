@@ -7,7 +7,7 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Forma, Marime, Moment, Scena, Text } from '../src/biblioteca/fisa'
 import type { Algoritm } from '../src/biblioteca/tipuri'
-import { Convergenta } from '../src/componente/Convergenta'
+import { Convergenta, axaValori, cadru, etichetaPragului, gradatiiX, loculValorii } from '../src/componente/Convergenta'
 import { CurbaPasi, puncteMarime, type PunctCurba } from '../src/componente/CurbaPasi'
 import { ScenaPlana } from '../src/componente/ScenaPlana'
 import { VederiPas } from '../src/componente/VederiPas'
@@ -397,10 +397,95 @@ describe('convergența', () => {
     expect(g.querySelector('.gradatie.curenta')?.textContent).toBe('6')
   })
 
+  it('un prag scris ca număr în pseudocod își arată valoarea o singură dată', async () => {
+    const eticheta = async (sursa: string) => {
+      const e = evaluari(urma(parseaza(sursa), { b: [1] }).pasi)
+      return (await deseneaza(<Convergenta puncte={e} vazute={2} onPas={() => {}} />)).querySelector('.nume-prag')!
+    }
+    for (const [sursa, valoare] of [['e ← 1\ncât timp e > 0.001\n    e ← e / 3', '0.001'], ['k ← 5\ncât timp k > 0\n    k ← k - 1', '0'], ['e ← 1\ncât timp e > 1e-6\n    e ← e / 3', '1e-6']]) {
+      const n = await eticheta(sursa)
+      expect(n.textContent, sursa).toBe(valoare)
+      expect(n.querySelector('.katex')).toBeNull()
+    }
+    // o expresie are și formula, și valoarea ei
+    const expresie = await eticheta('e ← 1\ns ← 5\ncât timp e > 0.001 * s\n    e ← e / 3')
+    expect(expresie.querySelector('annotation')?.textContent).toContain('0.001 \\cdot s')
+    expect(expresie.textContent).toMatch(/ = 0\.005$/)
+  })
+
   it('comparația cu metoda directă numără flopii până la iterația arătată', async () => {
     const r = peExemplu('JACOBI')
     const e = evaluari(r.rez.pasi)
     expect((await deseneaza(<Pagina r={r} k={e[6].pas - 1} />)).textContent).toContain(`Până la această iterație: ${e[6].flopi} de flopi`)
+  })
+})
+
+describe('locul etichetelor pe un grafic', () => {
+  // un grafic de 222 px, cât are coloana unei ferestre de 1100 px: de la 34 la 210, cu înălțimile de la 14 la 154
+  const L = 222
+  const c = cadru(L, axaValori([1, 1e-4]))
+  const linie = (...p: [number, number][]) => p.map(([x, y]) => ({ x, y }))
+  const prag = (y: number[], ...curbe: { x: number; y: number }[][]) => etichetaPragului('\\mathit{tol}', '0.001', y, curbe, L, c)
+
+  it('pragul are eticheta deasupra liniei lui; unde trece curba sau nu este loc, sub ea, apoi la dreapta', () => {
+    expect([c.sus, c.stanga, c.H - c.jos]).toEqual([14, 35.2, 154])
+    const jos = linie([35, 20], [210, 60])
+    expect(prag([119], jos)).toMatchObject({ nume: '\\mathit{tol}', valoare: '0.001', dedesubt: false, cutie: { y0: 99, y1: 117 } })
+    // curba trece prin locul de deasupra, chiar dacă niciun punct al ei nu este acolo
+    expect(prag([119], linie([35, 70], [100, 108], [210, 110]))).toMatchObject({ dedesubt: true, cutie: { y0: 121, y1: 139 } })
+    expect(prag([25], linie([35, 100], [210, 120])).dedesubt).toBe(true)
+    // când trece și pe dedesubt, sau acolo sunt gradațiile axei, stă la capătul din dreapta al liniei
+    const dreapta = { dedesubt: false, cutie: { x1: 210 } }
+    expect(prag([119], linie([35, 100], [100, 140], [210, 150]))).toMatchObject(dreapta)
+    expect(prag([150], linie([35, 135], [100, 140], [140, 40], [210, 20]))).toMatchObject(dreapta)
+    // fără niciun loc liber, rămâne la al ei
+    expect(prag([84], linie([35, 60], [60, 110], [100, 60], [140, 110], [210, 60]))).toMatchObject({ dedesubt: false, cutie: { x0: 38.2 } })
+    // la mai multe praguri stă deasupra celui mai de sus sau sub cel mai de jos
+    expect(prag([119, 90], jos).cutie.y1).toBe(88)
+    expect(prag([119, 90], linie([35, 70], [100, 88], [210, 89])).cutie.y0).toBe(121)
+  })
+
+  it('valoarea stă la dreapta punctului, cât are loc acolo', () => {
+    expect(loculValorii(linie([35, 20], [100, 60]), '0.007702', L, c)).toEqual({ x: 110, y: 60, ancora: 'start' })
+    // la capăt este la stânga punctului și nu iese din grafic
+    for (const y of [14, 60, 150])
+      for (const p of [linie([35, 20], [210, y]), linie([35, 150], [210, y]), linie([35, y], [210, y])]) {
+        const v = loculValorii(p, '0.007702', L, c)
+        expect(v.ancora).toBe('end')
+        expect(v.x).toBeLessThanOrEqual(L)
+        expect(v.y - 8).toBeGreaterThanOrEqual(0)
+        expect(v.y).toBeLessThanOrEqual(154)
+      }
+  })
+
+  it('la capăt, valoarea stă sub o curbă care coboară și nu este tăiată de niciuna', () => {
+    expect(loculValorii(linie([35, 20], [210, 100]), '9.82e-4', L, c)).toEqual({ x: 202, y: 118, ancora: 'end' })
+    // la fundul graficului nu mai are loc sub ea: urcă deasupra curbei
+    const lina = loculValorii(linie([35, 20], [210, 150]), '3.33e-16', L, c)
+    expect(lina.y).toBeLessThan(150 - 56 * (130 / 175))
+  })
+
+  it('valoarea ocolește eticheta pragului', () => {
+    // JACOBI la iterația 8, într-o fereastră de 1100 px: sub punct, unde curba lasă loc, este deja "tol = 0.001"
+    const curba = linie([35, 40], [50, 30], [65, 58], [80, 44], [95, 74], [110, 60], [125, 88], [140, 74], [155, 97])
+    const e = prag([119], curba)
+    const fara = loculValorii(curba, '0.007702', L, c)
+    expect(fara).toEqual({ x: 147, y: 115, ancora: 'end' })
+    const cu = loculValorii(curba, '0.007702', L, c, e.cutie)
+    const atinge = (v: { x: number; y: number }) => v.x - 56 < e.cutie.x1 && v.y + 8 > e.cutie.y0 && v.y - 8 < e.cutie.y1
+    expect([atinge(fara), atinge(cu)]).toEqual([true, false])
+    // și la dreapta, când pragul se mută odată cu iterațiile
+    expect(loculValorii(linie([35, 20], [60, 60]), '0.007702', L, c).ancora).toBe('start')
+    expect(loculValorii(linie([35, 20], [60, 60]), '0.007702', L, c, { x0: 38, x1: 120, y0: 50, y1: 68 }).ancora).toBe('end')
+  })
+
+  it('gradația pasului curent este mereu pe axă, fără vecina peste care ar cădea', () => {
+    const toate = Array.from({ length: 13 }, (_, k) => k)
+    expect(gradatiiX(toate, undefined, 14)).toEqual([0, 2, 4, 6, 8, 10, 12])
+    expect(gradatiiX(toate, 6, 14)).toEqual([0, 2, 4, 6, 8, 10, 12])
+    // 7 ar cădea peste 6 și peste 8, la 14 px de el; la 20 px încap
+    expect(gradatiiX(toate, 7, 14)).toEqual([0, 2, 4, 7, 10, 12])
+    expect(gradatiiX(toate, 7, 20)).toEqual([0, 2, 4, 6, 7, 8, 10, 12])
   })
 })
 

@@ -39,39 +39,80 @@ interface Loc {
   x: number
   y: number
 }
+interface Cutie {
+  x0: number
+  x1: number
+  y0: number
+  y1: number
+}
+const sePrind = (a: Cutie, b: Cutie) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1
 
-// Locul valorii scrise langa ultimul punct al unei curbe: la dreapta lui, unde curba inca nu a ajuns. La capatul
-// graficului nu mai are loc acolo si sta la stanga, in primul loc prin care nu trece curba: sub punct, deasupra lui,
-// chiar langa el sau, la urma, deasupra curbei.
-export function loculValorii(curba: Loc[], text: string, L: number, c: Cadru): Loc & { ancora: 'start' | 'end' } {
-  const { x, y } = curba.at(-1)!
-  const latime = 7 * text.length
-  if (x + 14 + latime <= L) return { x: x + 10, y, ancora: 'start' }
-  // inaltimile curbei pe latimea textului care se termina la `capat`
-  const peste = (capat: number): number[] =>
-    Array.from({ length: 11 }, (_, k) => Math.min(capat - (latime * k) / 10, x)).flatMap((v) => {
-      const i = curba.findIndex((p) => p.x >= v)
-      const [p, q] = [curba[i - 1], curba[i]]
-      return i < 0 ? [] : !p ? (q.x === v ? [q.y] : []) : [p.y + ((q.y - p.y) * (v - p.x)) / (q.x - p.x)]
-    })
-  const sus = { x: Math.min(x + 5, L - 2), y: y - 14 }
-  const locuri: Loc[] = [{ x: x - 8, y: y + 18 }, sus, { x: x - 11, y }, { x: x - 9, y: y - 8 }]
-  const liber = (l: Loc) => l.y >= 7 && l.y <= c.H - c.jos && peste(l.x).every((v) => Math.abs(v - l.y) >= 10)
-  const ales = locuri.find(liber) ?? { ...sus, y: Math.max(7, Math.min(...peste(sus.x)) - 13) }
-  return { ...ales, ancora: 'end' }
+// cat ocupa un text al graficului, cu putin peste cat masoara
+const latimea = (text: string) => 7 * text.length
+
+// Inaltimile unei curbe intre doua locuri de pe axa orizontala, din loc in loc.
+const inaltimi = (curba: Loc[], x0: number, x1: number): number[] =>
+  Array.from({ length: 13 }, (_, k) => x0 + ((x1 - x0) * k) / 12).flatMap((v) => {
+    const i = curba.findIndex((p) => p.x >= v)
+    const [p, q] = [curba[i - 1], curba[i]]
+    return i < 0 ? [] : !p ? (q.x === v ? [q.y] : []) : [p.y + ((q.y - p.y) * (v - p.x)) / (q.x - p.x)]
+  })
+
+export interface EtichetaDePrag {
+  // LaTeX; lipsa la un prag scris in pseudocod ca numar, care nu are alt nume decat valoarea lui
+  nume?: string
+  valoare?: string
+  // dedesubtul liniei, nu deasupra ei
+  dedesubt: boolean
+  cutie: Cutie
 }
 
-// Numele si valoarea unui prag, deasupra liniei lui, la stanga; sub ea, cand curba trece chiar pe acolo. La mai multe
-// praguri (`y` are locul fiecaruia), deasupra sau dedesubtul tuturor. Numele este LaTeX, deci nu poate sta in SVG.
-export function EtichetaPrag({ nume, valoare, y, curba, L, c }: { nume: string; valoare?: string; y: number[]; curba: Loc[]; L: number; c: Cadru }) {
+const NUMAR = /^-?[\d.]+(\s*\\cdot\s*10\^\{-?\d+\})?$/
+
+// Ce scrie si unde sta eticheta unui prag: "tol = 0.001", la stanga, deasupra liniei lui; cand sus nu este loc sau
+// curba trece chiar pe acolo, sub ea, apoi la dreapta. La mai multe praguri (`y` are locul fiecaruia), deasupra sau
+// dedesubtul tuturor.
+export function etichetaPragului(nume: string, valoare: string | undefined, y: number[], curbe: Loc[][], L: number, c: Cadru): EtichetaDePrag {
+  const cuNume = !NUMAR.test(nume)
+  const scris = `${cuNume ? nume.replace(/\\math[a-z]+|[{}\s]|\\[,!;]/g, '').replace(/\\[a-z]+/g, 'x') : ''}${valoare === undefined ? '' : `${cuNume ? ' = ' : ''}${valoare}`}`
   const [sus, jos] = [Math.min(...y), Math.max(...y)]
-  const dedesubt = sus < c.sus + 20 || curba.some((p) => p.x < c.stanga + 100 && p.y <= sus && p.y > sus - 22)
+  const w = latimea(scris) + 4
+  const locuri = [c.stanga + 3, L - c.dreapta - w].flatMap((x0) => [
+    ...(sus >= c.sus + 20 ? [{ dedesubt: false, cutie: { x0, x1: x0 + w, y0: sus - 20, y1: sus - 2 } }] : []),
+    ...(jos + 20 <= c.H - c.jos ? [{ dedesubt: true, cutie: { x0, x1: x0 + w, y0: jos + 2, y1: jos + 20 } }] : []),
+  ])
+  // 7 px: cat iese un punct al curbei in afara liniei ei
+  const liber = ({ cutie: { x0, x1, y0, y1 } }: (typeof locuri)[number]) => !curbe.some((l) => inaltimi(l, x0, x1).some((v) => v > y0 - 7 && v < y1 + 7))
+  return { nume: cuNume ? nume : undefined, valoare, ...(locuri.find(liber) ?? locuri[0]) }
+}
+
+// Numele este LaTeX, deci eticheta nu poate sta in SVG.
+export function EtichetaPrag({ eticheta: { nume, valoare, dedesubt, cutie }, L, c }: { eticheta: EtichetaDePrag; L: number; c: Cadru }) {
   return (
-    <span className={`nume-prag${dedesubt ? ' dedesubt' : ''}`} style={{ left: `${(100 * (c.stanga + 3)) / L}%`, top: `${(100 * (dedesubt ? jos : sus)) / c.H}%` }}>
-      <Formula tex={nume} inline />
-      {valoare !== undefined && ` = ${valoare}`}
+    <span className={`nume-prag${dedesubt ? ' dedesubt' : ''}`} style={{ left: `${(100 * cutie.x0) / L}%`, top: `${(100 * (dedesubt ? cutie.y0 : cutie.y1)) / c.H}%` }}>
+      {nume !== undefined && <Formula tex={nume} inline />}
+      {nume !== undefined && valoare !== undefined && ' = '}
+      {valoare}
     </span>
   )
+}
+
+// Locul valorii scrise langa ultimul punct al unei curbe: primul prin care nu trece curba si in care nu este deja o
+// eticheta. La dreapta punctului curba inca nu a ajuns; la capatul graficului nu mai este loc acolo, deci sub punct,
+// deasupra lui, chiar langa el sau, la urma, deasupra curbei.
+export function loculValorii(curba: Loc[], text: string, L: number, c: Cadru, ocupat?: Cutie): Loc & { ancora: 'start' | 'end' } {
+  const { x, y } = curba.at(-1)!
+  const w = latimea(text)
+  // locul de aici este capatul din dreapta al textului
+  const cutie = (l: Loc): Cutie => ({ x0: l.x - w, x1: l.x, y0: l.y - 8, y1: l.y + 8 })
+  const prins = (l: Loc) => !!ocupat && sePrind(cutie(l), ocupat)
+  if (x + 14 + w <= L && !prins({ x: x + 10 + w, y })) return { x: x + 10, y, ancora: 'start' }
+  const capat = Math.min(x + 5, L - 2)
+  const locuri: Loc[] = [{ x: x - 8, y: y + 18 }, { x: capat, y: y - 14 }, { x: x - 11, y }, { x: x - 9, y: y - 8 }, { x: x - 12, y: y - 5 }]
+  const pe = (l: Loc) => inaltimi(curba, l.x - w, Math.min(l.x, x))
+  const liber = (l: Loc) => l.y >= 9 && l.y <= c.H - c.jos && pe(l).every((v) => Math.abs(v - l.y) >= 10) && !prins(l)
+  const deasupra = { x: capat, y: Math.max(9, Math.min(...pe({ x: capat, y })) - 13) }
+  return { ...(locuri.find(liber) ?? (ocupat && prins(deasupra) ? { x: capat, y: Math.max(9, ocupat.y0 - 9) } : deasupra)), ancora: 'end' }
 }
 
 // Gradatiile axei orizontale, din `pas` in `pas`, cu cea a punctului curent mereu printre ele; o vecina peste al carei
@@ -177,7 +218,8 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
   const pragFix = puncte.every((p) => p.dreapta === puncte[0].dreapta)
   const gradX = gradatiiX(puncte.map((p) => p.iter), ultim?.iter, coloana)
   const locuri = puncte.map((p) => ({ x: x(p.iter), y: y(p.stanga) }))
-  const eticheta = ultim && loculValorii(locuri.slice(0, vazute), fmtNumar(ultim.stanga), L, M)
+  const alPragului = etichetaPragului(puncte[0].texDreapta, fmtNumar(prag), [y(prag)], [locuri], L, M)
+  const eticheta = ultim && loculValorii(locuri.slice(0, vazute), fmtNumar(ultim.stanga), L, M, alPragului.cutie)
   const ales = peste !== null && peste < vizibile.length ? vizibile[peste] : null
 
   return (
@@ -226,7 +268,7 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
             </rect>
           ))}
         </svg>
-        <EtichetaPrag nume={puncte[0].texDreapta} valoare={fmtNumar(prag)} y={[y(prag)]} curba={locuri} L={L} c={M} />
+        <EtichetaPrag eticheta={alPragului} L={L} c={M} />
         {ales && (
           <div className="indiciu" style={{ left: `${(x(ales.iter) / L) * 100}%`, top: `${(y(ales.stanga) / H) * 100}%` }}>
             <strong>{fmtNumar(ales.stanga)}</strong>
