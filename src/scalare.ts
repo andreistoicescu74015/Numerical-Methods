@@ -8,6 +8,7 @@ import type { Intrari } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { EroareNumarare, dimensiuniForme, formeDin, numara, type CheieEroareNumarare, type Forme, type Numaratoare } from './motor/numarare'
 import { parseaza } from './motor/parser'
+import { genereaza, rndDeterminist } from './natura'
 
 type Text = Record<Limba, string>
 
@@ -196,28 +197,37 @@ const numeTex = (nume: string): string => (nume.length > 1 ? `\\mathit{${nume}}`
 const dimTex = (d: string): string => (/^n\b/.test(d) && d !== 'n' ? `(${d})` : d)
 const tablouTex = (nume: string, dims: string[]): string => `${numeTex(nume)} \\in \\mathbb{R}^{${dims.map(dimTex).join(' \\times ')}}`
 
+// Lungimea unui vector care are mereu același număr de componente (perechea din care se face o rotație):
+// generatorul naturii lui dă aceeași lungime, oricâte componente i se cer. null: vectorul crește cu n.
+function lungimeFixa(i: Intrare): number | null {
+  if (i.tip !== 'vector' || i.dimensiune) return null
+  const [a, b] = [5, 6].map((n) => (genereaza({ tip: 'vector', natura: i.aleator ?? i.natura, forma: [n, 1] }, rndDeterminist(n)) as number[]).length)
+  return a === b ? a : null
+}
+
 // Regula bibliotecii, ca în „Cost în funcție de n”: fiecare matrice n × n (cu o linie în plus la
-// QR și SQR, care cer m > n), fiecare vector de n; scalarii rămân cei curenți, lățimile de bandă
-// cel mult n − 1, indicele reflectorului 1.
+// QR și SQR, care cer m > n), fiecare vector de n, în afară de cei cu lungime fixă; scalarii rămân cei
+// curenți, lățimile de bandă cel mult n − 1, indicele reflectorului 1.
 export function scalatBiblioteca(a: Algoritm, intrari: Intrari): Scalat {
   const n0 = dimensiuniForme(formeDin(intrari)).n ?? 2
   const m = !!a.liniaInPlus
   // un vector legat de liniile matricei (b la SQR) are lungimea ei, n + 1
   const peLinii = (i: Intrare): boolean => i.dimensiune?.[1] === 'linii' && a.intrari.some((x) => x.nume === i.dimensiune?.[0] && x.tip === 'matrice')
+  const fixe = new Map(a.intrari.map((i) => [i.nume, lungimeFixa(i)]))
   const forme = (n: number): Forme => {
     const rez: Forme = {}
     for (const i of a.intrari) {
       if (i.tip === 'scalar') {
         const v = typeof intrari[i.nume] === 'number' ? (intrari[i.nume] as number) : (i.exemplu as number)
         rez[i.nume] = { tip: 'scalar', v: i.natura === 'latime' ? Math.min(v, n - 1) : i.natura === 'indice' ? 1 : v }
-      } else if (i.tip === 'vector') rez[i.nume] = { tip: 'vector', n: m && peLinii(i) ? n + 1 : n }
+      } else if (i.tip === 'vector') rez[i.nume] = { tip: 'vector', n: fixe.get(i.nume) ?? (m && peLinii(i) ? n + 1 : n) }
       else rez[i.nume] = { tip: 'matrice', m: m ? n + 1 : n, n }
     }
     return rez
   }
   const simboluri = a.intrari
     .filter((i) => i.tip !== 'scalar')
-    .map((i) => tablouTex(i.nume, i.tip === 'vector' ? [m && peLinii(i) ? 'n + 1' : 'n'] : [m ? 'n + 1' : 'n', 'n']))
+    .map((i) => tablouTex(i.nume, i.tip === 'vector' ? [String(fixe.get(i.nume) ?? (m && peLinii(i) ? 'n + 1' : 'n'))] : [m ? 'n + 1' : 'n', 'n']))
     .join(',\\quad ')
   return { forme, n0, simboluri }
 }

@@ -17,11 +17,18 @@ describe('costul în funcție de n', () => {
       expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI)
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }
-    // fara panou raman algoritmii iterativi, adica exact cei al caror pseudocod are o bucla "cat timp"
+    // fara panou raman algoritmii iterativi, adica exact cei al caror pseudocod are o bucla "cat timp", si cei cu cost constant
     for (const a of BIBLIOTECA) {
       expect(a.fel, a.id).toBe(areCatTimp(parseaza(a.sursa).instr) ? 'iterativ' : 'direct')
-      expect(areCostPeN(a), a.id).toBe(a.fel === 'direct')
+      expect(areCostPeN(a), a.id).toBe(a.fel === 'direct' && a.teste.cost.ordin > 0)
     }
+  })
+
+  it('un cost care nu depinde de n nu are un grafic în funcție de n și nici o a doua serie', () => {
+    const CHOL = algoritm('CHOL')!
+    const constant = { ...CHOL, teste: { ...CHOL.teste, cost: { ...CHOL.teste.cost, ordin: 0 } } }
+    expect([areCostPeN(CHOL), areCostPeN(constant)]).toEqual([true, false])
+    expect([perecheCost(CHOL)?.alg.id, perecheCost(constant)]).toEqual(['G', null])
   })
 
   it('formulele exacte cad pe puncte: n² la substituții, 2mn la produsul matrice-vector, 2n³ la produsul de matrice', () => {

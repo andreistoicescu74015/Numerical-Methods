@@ -3,12 +3,13 @@
 // bibliotecă are un polinom care reproduce flopii numărați pe intrări aleatoare, iar pragurile
 // „mai ieftin de la n” sunt cele din curs (Strassen sub 2n³ pentru n > 18, Jacobi sub S_GPP cât
 // iter < n/6).
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { costuriPeN } from '../src/costuri'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { formeDin, numara } from '../src/motor/numarare'
+import { natura } from '../src/natura'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 
@@ -62,7 +63,43 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     }
     for (const a of BIBLIOTECA.filter((x) => x.fel === 'direct')) {
       const c = cost(a.id)
-      for (const p of costuriPeN(a, exemplu(a.id))) if (p.n >= c.flopi!.deLa) expect(evalueaza(c.flopi!.polinom, p.n), `${a.id}, n = ${p.n}`).toBeCloseTo(p.flopi, 6)
+      // gradul este ordinul declarat, și când costul nu depinde de n (ordinul 0)
+      expect(gradul(c.flopi!.polinom), a.id).toBe(a.teste.cost.ordin)
+      for (const p of costuriPeN(a, exemplu(a.id))) {
+        if (p.n < c.flopi!.deLa) continue
+        const formula = evalueaza(c.flopi!.polinom, p.n)
+        // o ramură cu condiție pe date se numără cu costul celei mai scumpe: formula este o margine superioară
+        if (c.laN0.ramuraAleasa) expect(formula, `${a.id}, n = ${p.n}`).toBeGreaterThanOrEqual(p.flopi)
+        else expect(formula, `${a.id}, n = ${p.n}`).toBeCloseTo(p.flopi, 6)
+      }
+    }
+  })
+
+  it('un cost constant este un polinom de gradul 0: determinantul blocului 2 × 2 din colț, la orice n', () => {
+    const c = costLaScara(parseaza('d ← h_11 h_22 - h_12 h_21'), scalatPropriu({ H: [[1, 2, 0], [3, 4, 5], [0, 6, 7]] })!, 0)
+    if (areEroare(c)) throw new Error(c.eroare)
+    expect(c.flopi!.polinom).toEqual(polinom([0, 3]))
+    expect(gradul(c.flopi!.polinom)).toBe(0)
+    expect(textPolinom(c.flopi!.polinom)).toBe('3')
+    // costă mai puțin decât n² la orice n
+    expect(maiIeftin(c.flopi!.polinom, polinom([2, 1]))).toEqual({ fel: 'mereu' })
+  })
+
+  it('un vector cu număr fix de componente nu crește odată cu n: norma unei perechi costă 3 flopi, nu 2n − 1', () => {
+    const norma = { ...algoritm('RFG')!, intrari: [{ nume: 'x', tip: 'vector' as const, exemplu: [3, 4], descriere: { ro: 'x', en: 'x' }, natura: 'nenul' }] }
+    const laScara = () => {
+      const s = scalatBiblioteca(norma, { x: [3, 4] })
+      const c = costLaScara(parseaza('r ← ‖x‖'), s, 0)
+      if (areEroare(c)) throw new Error(c.eroare)
+      return [textPolinom(c.flopi!.polinom), textForme(s.forme(10)), s.simboluri]
+    }
+    expect(laScara()).toEqual(['2n − 1', 'x 10', 'x \\in \\mathbb{R}^{n}'])
+    // o natură al cărei generator dă mereu două componente
+    const generator = vi.spyOn(natura('nenul')!, 'genereaza').mockReturnValue([3, 4])
+    try {
+      expect(laScara()).toEqual(['3', 'x 2', 'x \\in \\mathbb{R}^{2}'])
+    } finally {
+      generator.mockRestore()
     }
   })
 

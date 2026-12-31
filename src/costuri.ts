@@ -9,8 +9,9 @@ import { relatii, type Relatie } from './relatii'
 
 export const DIMENSIUNI = [2, 3, 4, 5, 6, 7, 8]
 
-// un algoritm iterativ are un cost care depinde de numarul de iteratii, nu doar de n
-export const areCostPeN = (a: Algoritm): boolean => a.fel === 'direct'
+// Un algoritm iterativ are un cost care depinde de numarul de iteratii, nu doar de n, iar unul cu cost
+// constant (`ordin` 0: o rotatie, trei componente ale unui vector) nu depinde de n deloc.
+export const areCostPeN = (a: Algoritm): boolean => a.fel === 'direct' && a.teste.cost.ordin > 0
 
 export interface PunctCost {
   n: number
