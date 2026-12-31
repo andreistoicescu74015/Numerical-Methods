@@ -19,6 +19,7 @@ import { cuvinteFaraEngleza, textSursa } from '../src/surse'
 import { desenTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
+import { REZERVA, locRamas } from './latimi'
 import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText, intreaga, netradus, propozitii } from './tipare'
 
 const CU_FISA: [string, Algoritm, Fisa][] = BIBLIOTECA.flatMap((a) => (a.fisa ? [[a.id, a, a.fisa] as [string, Algoritm, Fisa]] : []))
@@ -376,7 +377,15 @@ describe('fișele algoritmilor', () => {
         expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.stil)
         expect(autoriNumiti(t.en, 'en'), t.ro).toBe(autoriNumiti(t.ro, 'ro'))
       }
-      for (const x of [f.rezumat.ro, f.rezumat.en]) expect([x.length <= 70, x.endsWith('.')], x).toEqual([true, false])
+    })
+
+    it('rezumatul stă pe un singur rând al catalogului, lângă id, în amândouă limbile, și spune întâi rezultatul, nu un sistem', () => {
+      for (const l of ['ro', 'en'] as const) {
+        const text = f.rezumat[l]
+        const peste = Object.entries(locRamas(a, text)).flatMap(([fereastra, px]) => (px < REZERVA ? [`la ${fereastra} px trece cu ${(REZERVA - px).toFixed(1)} px`] : []))
+        expect(peste, `"${text}"`).toEqual([])
+        expect(text).not.toMatch(/^[A-Z]\w*x = |\.$/)
+      }
     })
 
     it('precizia are cel mult două propoziții; o funcție echivalentă este un apel cu numele întreg, iar deosebirea ei este scrisă în propoziții întregi', () => {
