@@ -397,6 +397,10 @@ describe('fișele algoritmilor', () => {
       }
     })
 
+    it('ce se câștigă față de alt algoritm rămâne adevărat și pe pagina lui: textul nu spune "aici"', () => {
+      for (const { cu, castig } of f.legaturi) for (const l of ['ro', 'en'] as const) expect(castig?.[l] ?? '', `${id} și ${cu}`).not.toMatch(/(?<!\p{L})(?:aici|here)(?!\p{L})/iu)
+    })
+
     it('noțiunile există, cel mult două la o etapă, iar una numită de o etapă nu se repetă în listă', () => {
       const etape = f.etape.flatMap((e) => e.notiuni ?? [])
       for (const n of [...f.notiuni, ...etape]) expect(notiune(n), n).toBeDefined()

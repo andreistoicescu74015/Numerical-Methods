@@ -188,8 +188,8 @@ pentru k = 1 : n
         en: 'It computes L and U straight from the equality A = LU, one column of L and one row of U at a time, without the intermediate matrices of the elimination. The ones are on the diagonal of U, not on that of L.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, ≈ 2n³/3, dar fiecare element se scrie o singură dată, cu valoarea lui finală, pe când la G se rescrie la fiecare pas care îl atinge. În calcul exact, l_kk de aici este chiar u_kk de la G, deci condiția pusă lui A este aceeași.',
-        en: 'The flops are the same, ≈ 2n³/3, but each entry is written only once, with its final value, while in G it is rewritten at every step that reaches it. In exact arithmetic l_kk here is exactly u_kk of G, so the condition put on A is the same.',
+        ro: 'Flopii sunt aceiași, ≈ 2n³/3, dar fiecare element se scrie o singură dată, cu valoarea lui finală, pe când la G se rescrie la fiecare pas care îl atinge. În calcul exact, l_kk de la LU este chiar u_kk de la G, deci condiția pusă lui A este aceeași.',
+        en: 'The flops are the same, ≈ 2n³/3, but each entry is written only once, with its final value, while in G it is rewritten at every step that reaches it. In exact arithmetic, l_kk of LU is exactly u_kk of G, so the condition put on A is the same.',
       },
     },
     {

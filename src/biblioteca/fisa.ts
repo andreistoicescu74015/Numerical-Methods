@@ -127,7 +127,8 @@ export interface Legatura {
   fel: FelLegatura
   // ce este altfel aici fata de celalalt
   schimbare: Text
-  // ce se castiga sau ce se pierde: flopi, memorie, stabilitate
+  // Ce se castiga sau ce se pierde: flopi, memorie, stabilitate. Se poate citi si pe pagina celuilalt algoritm, deci
+  // ii numeste pe amandoi, fara "aici".
   castig?: Text
   // Cum se obtin intrarile celuilalt din cele de aici: numele care difera ({ T: 'A' }), sau o functie,
   // cand matricea celuilalt nu este o intrare de aici (A = I + uvᵀ, din u si v). Lipsa: aceleasi nume.
