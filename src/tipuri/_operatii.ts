@@ -1,31 +1,27 @@
 // Operațiile din OPERATII, calculate în dublă precizie, și încercarea unei afirmații pe matrice care au doar
 // definiția tipului. O încercare poate numai să infirme: adevărul unei afirmații stă în motivul ei.
 import { generator, transpusa, unitate } from '../biblioteca/generatoare'
-import { are, natura, oricare, rang } from '../natura'
-import { latimiBanda, matrice, ori, type Rnd } from '../naturi/_comun'
-import type { Afirmatie, Calculat, Conditie, Fapt, Matrice, Matrici, OperatieTip, Rezultat, TipMatrice } from './_forma'
-
-// sub acest prag, față de cel mai mare element, o valoare este o urmă de rotunjire; același ca la naturi
-const PRAG = 1e-9
-const scara = (A: Matrice): number => Math.max(1, ...A.flat().map(Math.abs))
+import { are, incalca, natura, oricare, rang } from '../natura'
+import { latimiBanda, matrice, ori, prag, type Rnd } from '../naturi/_comun'
+import type { Afirmatie, Calculat, Conditie, Fapt, Latimi, Matrice, Matrici, OperatieTip, Rezultat, TipMatrice } from './_forma'
 
 // Rezultatul fără urmele rotunjirii: o valoare foarte aproape de un întreg devine acel întreg (deci 0 este chiar 0),
 // iar două elemente oglindite devin egale când toată matricea este simetrică în limita pragului.
 function curata(A: Matrice): Matrice {
-  const prag = PRAG * scara(A)
-  const C = A.map((l) => l.map((x) => (Math.abs(x - Math.round(x)) <= prag ? Math.round(x) + 0 : x)))
-  return C.every((l, i) => l.every((x, j) => Math.abs(x - C[j][i]) <= prag)) ? C.map((l, i) => l.map((x, j) => (j > i ? C[j][i] : x))) : C
+  const sub = prag(A)
+  const C = A.map((l) => l.map((x) => (Math.abs(x - Math.round(x)) <= sub ? Math.round(x) + 0 : x)))
+  return C.every((l, i) => l.every((x, j) => Math.abs(x - C[j][i]) <= sub)) ? C.map((l, i) => l.map((x, j) => (j > i ? C[j][i] : x))) : C
 }
 
 // PA = LU, cu P = I fără pivotare; null la primul pivot nul de dinaintea ultimului pas
 function eliminare(A: Matrice, cuPivotare: boolean): { P: Matrice; L: Matrice; U: Matrice } | null {
   const n = A.length
   const [P, L, U] = [unitate(n), matrice(n, n, () => 0), A.map((l) => [...l])]
-  const prag = PRAG * scara(A)
+  const sub = prag(A)
   for (let k = 0; k < n - 1; k++) {
     let p = k
     if (cuPivotare) for (let i = k + 1; i < n; i++) if (Math.abs(U[i][k]) > Math.abs(U[p][k])) p = i
-    if (Math.abs(U[p][k]) <= prag) return null
+    if (Math.abs(U[p][k]) <= sub) return null
     for (const M of [P, L, U]) [M[k], M[p]] = [M[p], M[k]]
     for (let i = k + 1; i < n; i++) {
       L[i][k] = U[i][k] / U[k][k]
@@ -155,10 +151,15 @@ export function inOrdine(cu: Afirmatie['cu'], A: Matrice, B?: Matrice): [Matrice
   return cu.doar === 'AB' ? [[A, B]] : cu.doar === 'BA' ? [[B, A]] : [[A, B], [B, A]]
 }
 
-// Are matricea ieșită din A și B ce spune `r`? Lățimile unei benzi pot veni din ale operanzilor.
+// Sigur nu are matricea natura: la limită, unde dubla precizie nu poate hotărî, răspunsul este fals și aici, și la `are`.
+// O condiție care neagă o natură se scrie așa, nu cu !are(...).
+export const nuAre = (id: string, A: Matrice, latimi?: Latimi): boolean => !are(id, A, { latimi }) && !incalca(id, A, undefined, latimi)!.laLimita
+
+// Are matricea ieșită din A și B ce spune `r`? Lățimile unei benzi pot veni din ale operanzilor. Un rezultat la limită
+// trece: inversa lui I + uvᵀ, calculată, este de forma I + uvᵀ doar până la rotunjiri.
 export function areRezultatul(r: Rezultat, da: Matrici, A: Matrice, B: Matrice = A): boolean {
   const M = da[r.factor ?? 'X']
-  return !!M && are(r.natura, M, { latimi: typeof r.latimi === 'function' ? r.latimi(latimiBanda(A), latimiBanda(B)) : r.latimi })
+  return !!M && !nuAre(r.natura, M, typeof r.latimi === 'function' ? r.latimi(latimiBanda(A), latimiBanda(B)) : r.latimi)
 }
 
 type Spus = Pick<Afirmatie, 'din' | 'daca' | 'valori'> & Partial<Pick<Afirmatie, 'operatie' | 'cu' | 'are'>>

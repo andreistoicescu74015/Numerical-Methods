@@ -1,6 +1,8 @@
-// Ce spune pagina tridiagonală și se poate număra pe algoritmii bibliotecii: costurile, față de flopii rulării lor.
+// Ce spune pagina tridiagonală și se poate număra pe algoritmii bibliotecii: costurile, față de flopii rulării lor. Și
+// condițiile ei pe o matrice pe care dubla precizie nu o poate judeca.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import { auIpotezele } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/tridiagonala'
 import { ruleaza } from './ajutor'
 
@@ -31,4 +33,10 @@ describe('costurile de pe pagina tridiagonală', () => {
     const pas = (n: number) => 3 * (n - 1)
     for (const n of [2, 5]) expect(pas(n)).toBe(numara('3n − 3', n))
   })
+})
+
+it('eliminarea se oprește când T[k] este singulară, nu și când este doar foarte aproape de una singulară', () => {
+  const oprire = tip.afirmatii.find((a) => a.nuMerge)!
+  const cu = (t11: number) => auIpotezele('tridiagonala', oprire, [[t11, 1, 0], [1, 0, 1], [0, 1, 1]])
+  expect([cu(0), cu(1e-10), cu(1)]).toEqual([true, false, false])
 })

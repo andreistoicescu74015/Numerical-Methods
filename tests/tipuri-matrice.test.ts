@@ -12,7 +12,7 @@ import { NOTIUNI, notiune } from '../src/notiuni'
 import { randSursa } from '../src/notiuni/_sursa'
 import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
 import { OPERATII, type Afirmatie, type Exemplu, type Factor, type Fapt, type Matrice, type OperatieTip, type Text, type TipMatrice } from '../src/tipuri/_forma'
-import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, naturiSpuse, valoriProprii } from '../src/tipuri/_operatii'
+import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, naturiSpuse, nuAre, valoriProprii } from '../src/tipuri/_operatii'
 import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { cuSpectru, det, generator, maxim } from './ajutor'
@@ -364,6 +364,20 @@ describe('operațiile și încercarea unei afirmații', () => {
     const singulara = [[1, 2], [2, 4]]
     expect([calculeaza('inversa', singulara), calculeaza('qr', singulara), calculeaza('pasQR', singulara), calculeaza('cholesky', singulara), calculeaza('G', [[0, 1], [1, 0]]), calculeaza('GPP', [[0, 1], [0, 2]])]).toEqual(Array(6).fill(null))
     expect([determinant([[0, 1], [1, 0]]), determinant([[0, 1], [0, 2]])]).toEqual([-1, 0])
+    // pragul se ia după cel mai mare element, și sub 1
+    const mica = [[2e-10, 1e-10], [1e-10, 3e-10]]
+    expect(ori(mica, calculeaza('inversa', mica)!.X!).flat().map((x) => Math.round(x * 1e6) / 1e6 + 0)).toEqual([1, 0, 0, 1])
+    expect(calculeaza('G', mica)!.U![1][1]).toBeCloseTo(2.5e-10, 20)
+  })
+
+  it('la limită nu se spune nici că o matrice are natura, nici că nu o are: o rotunjire nu infirmă nimic', () => {
+    // t_11 este nenul, dar mai mic decât pragul: T[1] nu este singulară
+    const T = [[1e-10, 1, 0], [1, 0, 1], [0, 1, 1]]
+    expect([are('lider', T), nuAre('lider', T), nuAre('lider', [[0, 1, 0], [1, 0, 1], [0, 1, 1]])]).toEqual([false, false, true])
+    // inversa este adevărată: I + uvᵀ, cu inversa I − uvᵀ/(1 + vᵀu); produsul, fals
+    const nesingulara = { daca: ['nesingulara'], are: [{ natura: 'unitatePlusRang1' }] }
+    expect(cade(['unitatePlusRang1'], afirma('inversa', nesingulara))).toBeNull()
+    expect(cade(['unitatePlusRang1'], afirma('produs', nesingulara))?.lipseste).toEqual({ natura: 'unitatePlusRang1' })
   })
 
   it('valorile proprii ale unei simetrice ies cele puse', () => {

@@ -1,7 +1,7 @@
 import type { Rnd } from '../naturi/_comun'
 import { are, genereaza } from '../natura'
 import type { Conditie, Matrice, TipMatrice } from './_forma'
-import { calculeaza, determinant, valoriProprii } from './_operatii'
+import { calculeaza, determinant, nuAre, valoriProprii } from './_operatii'
 
 const suma = (deLa: number, panaLa: number, f: (k: number) => number): number => {
   let s = 0
@@ -206,7 +206,7 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'G',
-      daca: ['nesingulara', { spus: { ro: 'T[k], cu k < n, este singulară', en: 'T[k], with k < n, is singular' }, tine: (A) => !are('lider', A) }],
+      daca: ['nesingulara', { spus: { ro: 'T[k], cu k < n, este singulară', en: 'T[k], with k < n, is singular' }, tine: (A) => nuAre('lider', A) }],
       text: {
         ro: 'Eliminarea fără pivotare se oprește și pe o matrice tridiagonală nesingulară, când o submatrice T[k], cu k < n, este singulară.',
         en: 'Elimination without pivoting stops on a nonsingular tridiagonal matrix too, when some submatrix T[k], with k < n, is singular.',
