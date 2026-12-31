@@ -429,24 +429,28 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
     en: `${A} is symmetric${cuBanda ? ` and has zeros outside the band (|i − j| > ${banda})` : ''}`,
   }
   const zerouriL: Text | undefined = cuBanda ? { ro: 'În afara benzii, L are zerouri.', en: 'Outside the band, L has zeros.' } : undefined
-  // pentru motiv: ce elemente ale coloanei k se calculeaza, si incheierea lui, despre cele de deasupra diagonalei
+  // pentru motiv: ce elemente ale coloanei k se citesc si care se calculeaza, si incheierea lui, despre cele de deasupra
+  // diagonalei
+  const citite: Text = cuBanda
+    ? { ro: `partea din bandă a coloanei k a lui ${A}, de la diagonală în jos`, en: `the part of column k of ${A} inside the band, from the diagonal down` }
+    : { ro: `coloana k a lui ${A} de la diagonală în jos`, en: `column k of ${A} from the diagonal down` }
   const calculate: Text = cuBanda ? { ro: ` din bandă, adică i ≤ ${suma('k', banda)}`, en: ` inside the band, that is i ≤ ${suma('k', banda)}` } : { ro: '', en: '' }
   const deasupra: Text = {
-    ro: `Pentru i < k, elementele din pozițiile (i, k) și (k, i) sunt egale în ${A}, când ea este simetrică, și în LLᵀ, care este simetrică întotdeauna; (k, i) este într-una din primele k − 1 coloane, unde egalitatea ținea deja, iar coloanele acelea ale lui L nu s-au schimbat. ${A} este deci egală cu LLᵀ în primele k coloane.`,
-    en: `For i < k, the entries in positions (i, k) and (k, i) are equal in ${A}, when it is symmetric, and in LLᵀ, which is always symmetric; (k, i) is in one of the first k − 1 columns, where the equality already held, and those columns of L have not changed. So ${A} equals LLᵀ in the first k columns.`,
+    ro: `Pentru i < k, elementele din pozițiile (i, k) și (k, i) sunt egale în ${A}, când ea este simetrică, și în LLᵀ, care este simetrică întotdeauna; (k, i) este într-una din primele k − 1 coloane, unde egalitatea ținea deja, iar coloanele acelea ale lui L nu s-au schimbat. ${cuBanda ? `Când este simetrică și are zerouri în afara benzii, ${A}` : A} este deci egală cu LLᵀ în primele k coloane.`,
+    en: `For i < k, the entries in positions (i, k) and (k, i) are equal in ${A}, when it is symmetric, and in LLᵀ, which is always symmetric; (k, i) is in one of the first k − 1 columns, where the equality already held, and those columns of L have not changed. So${cuBanda ? ', when it is symmetric and has zeros outside the band,' : ''} ${A} equals LLᵀ in the first k columns.`,
   }
   return {
     sursa,
     seMentine: {
       text: siApoi(siApoi(
         {
-          ro: `Pasul k folosește primele k − 1 coloane ale lui L, care sunt gata, coloana k a lui ${A} de la diagonală în jos, peste care nu s-a scris încă, și, la împărțire, pe l_kk, aflat chiar la acest pas. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k${calculate.ro}, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul cere ca sub el să nu fie o valoare negativă, iar împărțirea, ca l_kk să nu fie 0).`,
-          en: `Step k uses the first k − 1 columns of L, which are done, column k of ${A} from the diagonal down, which has not been overwritten yet, and, in the division, l_kk, found in this very step. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k${calculate.en}, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root needs a value under it that is not negative, and the division needs l_kk ≠ 0).`,
+          ro: `Pasul k folosește primele k − 1 coloane ale lui L, care sunt gata, ${citite.ro}, peste care nu s-a scris încă, și, la împărțire, pe l_kk, aflat chiar la acest pas. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k${calculate.ro}, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul cere ca sub el să nu fie o valoare negativă, iar împărțirea, ca l_kk să nu fie 0).`,
+          en: `Step k uses the first k − 1 columns of L, which are done, ${citite.en}, which has not been overwritten yet, and, in the division, l_kk, found in this very step. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k${calculate.en}, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root needs a value under it that is not negative, and the division needs l_kk ≠ 0).`,
         },
         cuBanda
           ? {
-              ro: `În afara benzii, la i > ${suma('k', banda)}, ${a}_ik = 0, iar în sumă l_ij = 0 pentru fiecare j < k, pentru că și (i, j) este în afara benzii; deci l_ik = 0, fără calcul.`,
-              en: `Outside the band, at i > ${suma('k', banda)}, ${a}_ik = 0, and in the sum l_ij = 0 for every j < k, because (i, j) is outside the band too; so l_ik = 0, with no computation.`,
+              ro: `În afara benzii, la i > ${suma('k', banda)}, ${a}_ik = 0, când ${A} are zerouri acolo, iar în sumă l_ij = 0 pentru fiecare j < k, pentru că și (i, j) este în afara benzii; deci l_ik = 0, fără calcul.`,
+              en: `Outside the band, at i > ${suma('k', banda)}, ${a}_ik = 0, when ${A} has zeros there, and in the sum l_ij = 0 for every j < k, because (i, j) is outside the band too; so l_ik = 0, with no computation.`,
             }
           : undefined,
       ), deasupra),

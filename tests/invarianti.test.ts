@@ -244,7 +244,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
     expect(inceput.complete).toBe(0)
     expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: dacă T este simetrică și are zerouri în afara benzii (|i − j| &gt; 1), în prima coloană este deja egală')
-    expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0, iar în sumă l_ij = 0 pentru fiecare j < k')
+    expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0, când T are zerouri acolo, iar în sumă l_ij = 0 pentru fiecare j < k')
   })
 
   it('fiecare ajutor spune de ce se menține enunțul, în ambele limbi, și citează instrucțiuni care sunt chiar în pseudocod', () => {
@@ -399,8 +399,17 @@ describe('ce rămâne adevărat după fiecare pas', () => {
         const scrise = new Set(rez.pasi.flatMap((p) => p.celule.filter((c) => c.rol === 'scris' && c.nume === 'A' && c.j === k && c.i > k).map((c) => c.i)))
         expect([...scrise].sort(), `r = ${r}, k = ${k}`).toEqual(Array.from({ length: n }, (_, i) => i + 1).filter((i) => i > k && i <= k + r))
       }
+      expect(ro).toContain('partea din bandă a coloanei k a lui A, de la diagonală în jos, peste care nu s-a scris încă')
+      expect(en).toContain('the part of column k of A inside the band, from the diagonal down, which has not been overwritten yet')
       expect(ro).toContain(`apoi, pentru i > k din bandă, adică i ≤ k + ${r}, cea a lui a_ik îl dă pe l_ik`)
       expect(en).toContain(`then, for i > k inside the band, that is i ≤ k + ${r}, that of a_ik gives l_ik`)
+      // pe matricea aceasta, plina, A nu este egala cu LLᵀ in afara benzii: amandoua propozitiile isi spun conditia
+      const LLt = (i: number, j: number) => L.d.slice(i * n, i * n + n).reduce((s, x, k) => s + x * L.d[j * n + k], 0)
+      expect(Math.abs(A[r + 1][0] - LLt(r + 1, 0))).toBeGreaterThan(0.5)
+      expect(ro).toContain('a_ik = 0, când A are zerouri acolo, iar în sumă')
+      expect(en).toContain('a_ik = 0, when A has zeros there, and in the sum')
+      expect(ro).toMatch(/Când este simetrică și are zerouri în afara benzii, A este deci egală cu LLᵀ în primele k coloane\.$/)
+      expect(en).toMatch(/So, when it is symmetric and has zeros outside the band, A equals LLᵀ in the first k columns\.$/)
       // (3) incheierea despre primele k coloane vine dupa toate cele trei feluri de elemente ale coloanei k
       for (const [text, bucati] of [[ro, ['pentru i > k din bandă', 'În afara benzii, la i >', 'Pentru i < k,', 'este deci egală cu LLᵀ în primele k coloane.']], [en, ['for i > k inside the band', 'Outside the band, at i >', 'For i < k,', 'equals LLᵀ in the first k columns.']]] as const) {
         const locuri = bucati.map((b) => text.indexOf(b))
