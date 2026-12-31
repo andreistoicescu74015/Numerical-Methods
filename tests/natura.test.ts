@@ -192,7 +192,6 @@ describe('intrările care depind una de alta', () => {
 describe('valorile scrise de mână care nu au natura cerută', () => {
   const CAZURI: [Natura, Valoare, Valoare | undefined, string, (string | number)[]][] = [
     ['inferior', [[1, 2], [0, 3]], undefined, 'naturaInferior', [1, 2, 2]],
-    ['inferior', [[1, 0], [4, 0]], undefined, 'naturaDiagonala', [2]],
     ['superior', [[1, 2], [5, 3]], undefined, 'naturaSuperior', [2, 1, 5]],
     ['superior', [[1, 2, 3], [0, 1, 2]], undefined, 'naturaPatrata', [2, 3]],
     ['lider', [[0, 1], [1, 0]], undefined, 'naturaLider', [1]],
@@ -354,6 +353,9 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
   const BUNE: [Natura, Valoare, Valoare | undefined, [number, number]?][] = [
     ['inferior', [[2, 0], [1, 3]], undefined],
     ['superior', [[2, 1], [0, 3]], undefined],
+    // o matrice triunghiulară poate avea zerouri și pe diagonală
+    ['inferior', [[1, 0], [4, 0]], undefined],
+    ['superior', [[0, 1], [0, 3]], undefined],
     // A[1] si A[2] nesingulare; A insasi poate fi singulara
     ['lider', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined],
     ['nesingulara', [[0, 1], [1, 0]], undefined],
@@ -444,6 +446,17 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     const cu = (naturi: string[]) => abatere([{ nume: 'A', tip: 'matrice', text: '1 0.5\n0 1e-12' }], 0, cerute(naturi))?.cheie
     for (const naturi of [['nesingulara', 'simetrica'], ['simetrica', 'nesingulara']]) expect(cu(naturi)).toBe('naturaNesimetrica')
     expect(cu(['nesingulara', 'lider'])).toBe('naturaAproapeSingulara')
+  })
+
+  it('substituțiile cer pe rând zerourile și diagonala nenulă, deci descrierea spune diagonala o singură dată', () => {
+    for (const [id, i] of [['LTRIS', 'L'], ['UTRIS', 'U'], ['UTRISb', 'U']]) {
+      const { descriere, naturi } = algoritm(id)!.intrari.find((x) => x.nume === i)!
+      expect([descriere.ro.split('cu diagonala nenulă').length, descriere.en.split('nonzero diagonal').length], `${id}: ${descriere.ro}`).toEqual([2, 2])
+      expect(naturi, id).toContain('diagonalaNenula')
+    }
+    const L = (text: string) => abatere([{ nume: 'L', tip: 'matrice', text }], 0, algoritm('LTRIS')!.intrari)
+    expect(L('1 0\n4 0')).toEqual({ cheie: 'naturaDiagonala', args: [2] })
+    expect(L('1 2\n0 3')).toEqual({ cheie: 'naturaInferior', args: [1, 2, 2] })
   })
 
   it('metoda puterii și cea inversă nu pornesc pe o matrice care nu e pătrată', () => {
@@ -550,7 +563,6 @@ describe('naturile din src/naturi', () => {
       const l = d.id === 'banda' ? { cu: [], latimi: [1, 2] as [number, number] } : undefined
       const simetrie = ['simetrica', 'spd', 'semidefinita'].includes(d.id)
       for (let k = 0; k < 60; k++) {
-        // elemente nenule peste tot, deci și pe diagonala pe care o cer cele triunghiulare
         const n = 1 + (k % 5)
         const A = Array.from({ length: n }, () => Array.from({ length: n }, () => (rnd() < 0.5 ? -1 : 1) * (1 + Math.floor(rnd() * 5))))
         const inainte = JSON.stringify(A)

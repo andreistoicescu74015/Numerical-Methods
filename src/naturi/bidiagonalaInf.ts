@@ -9,7 +9,7 @@ const natura: DefNatura = {
   patrata: true,
   meniu: { ordine: 70, titlu: { ro: 'inferior bidiagonală', en: 'lower bidiagonal' } },
   notiune: 'bidiagonala',
-  implica: [{ id: 'tridiagonala' }],
+  implica: [{ id: 'tridiagonala' }, { id: 'inferior' }],
   abateri: {
     naturaBidiagonalaInf: {
       ro: '{0} nu este inferior bidiagonală: elementul ({1}, {2}) este {3}, iar în afara diagonalei și a primei subdiagonale trebuie să fie doar zerouri.',

@@ -11,7 +11,7 @@ const natura: DefNatura = {
     en: 'upper triangular, banded with q diagonals above the main one, with a nonzero diagonal',
   },
   notiune: 'banda',
-  implica: [{ id: 'superior' }],
+  implica: [{ id: 'superior' }, { id: 'diagonalaNenula' }],
   incalca(v, { latimi }) {
     const n = v[0].length
     return afaraBenzii(v, 0, latimi?.[1] ?? n - 1) ?? diagonalaNula(v)

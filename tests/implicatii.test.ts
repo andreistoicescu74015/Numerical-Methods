@@ -54,7 +54,10 @@ describe('implicațiile dintre naturi', () => {
     expect(d.get('banda')).toEqual({ prin: ['bidiagonalaInf', 'tridiagonala', 'hessenberg'], sursa: undefined })
     expect(textSursa(implicate('spd').get('lider')!.sursa!).ro).toBe('Cursul II')
     expect(textSursa(implicate('dominanta').get('nesingulara')!.sursa!).ro).toBe('cartea cursului, Problema 4.38')
-    expect(implicate('superiorBanda').get('nesingulara')).toEqual({ prin: ['superior'], sursa: natura('superior')!.implica!.find((i) => i.id === 'nesingulara')!.sursa })
+    // o matrice diagonală este și triunghiulară, în amândouă felurile
+    expect([d.get('inferior'), d.get('superior')]).toEqual([{ prin: ['bidiagonalaInf'] }, { prin: ['bidiagonalaSup'] }])
+    // una triunghiulară poate avea un zero pe diagonală, deci poate fi singulară
+    for (const id of ['nesingulara', 'lider', 'diagonalaNenula']) expect([implicate('inferior').has(id), implicate('superior').has(id)], id).toEqual([false, false])
     // forma pătrată vine din câmpul `patrata`, nu dintr-o implicație scrisă
     expect(implicate('spd').has('patrata')).toBe(true)
     expect(implicate('liniiNenule').has('patrata')).toBe(false)
@@ -80,6 +83,8 @@ describe('valorile care au doar definiția naturii', () => {
   // ce poate avea o valoare cu natura aceasta, dar generatorul butonului "aleator" ocolește; la urmă, de
   // câte ori se vede cel puțin în 300 de valori, când nu ajunge o dată
   const inPlus: [Natura, string, (v: any, cu: Valoare[]) => boolean, number?][] = [
+    ['inferior', 'cu un zero pe diagonală', (A) => !are('diagonalaNenula', A)],
+    ['superior', 'cu un zero pe diagonală', (A) => !are('diagonalaNenula', A)],
     ['diagonala', 'singulară', (A) => rang(A) < 4],
     ['bidiagonalaInf', 'singulară', (A) => rang(A) < 4],
     ['bidiagonalaSup', 'singulară', (A) => rang(A) < 4],
