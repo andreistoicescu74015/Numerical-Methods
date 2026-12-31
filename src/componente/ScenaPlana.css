@@ -1,0 +1,173 @@
+/* Un desen în plan: culoarea vine din rolul formei, felul liniei din felul formei. Mostrele legendei au aceleași
+   clase cu formele, deci aceleași culori. */
+.scena-plana {
+  display: block;
+  width: 100%;
+  max-width: 26rem;
+  height: auto;
+  background: var(--panou);
+}
+
+.scena-plana .axa {
+  stroke: var(--contur-control);
+  stroke-width: 1;
+}
+
+.scena-plana .gradatie {
+  fill: var(--text-sters);
+  font-size: 11px;
+}
+
+.scena-plana .eticheta {
+  fill: var(--text);
+  font-size: 12px;
+}
+
+/* ---- culoarea */
+:is(.scena-plana, .legenda-scena) :is(.data, .constructie) {
+  --rol: var(--text-sters);
+}
+
+:is(.scena-plana, .legenda-scena) .curent {
+  --rol: var(--c-scris);
+}
+
+:is(.scena-plana, .legenda-scena) .vechi {
+  --rol: var(--serie);
+}
+
+:is(.scena-plana, .legenda-scena) :is(.rezultat, .solutie) {
+  --rol: var(--c-gata);
+}
+
+/* vectorii își iau culorile din grile: x se citește, imaginea lui se scrie, u se păstrează */
+:is(.scena-plana, .legenda-scena) :is(.sageata, .varf).data {
+  --rol: var(--c-citit);
+}
+
+:is(.scena-plana, .legenda-scena) :is(.sageata, .varf).rezultat {
+  --rol: var(--c-scris);
+}
+
+:is(.scena-plana, .legenda-scena) :is(.sageata, .varf).constructie {
+  --rol: var(--c-mult);
+}
+
+/* ---- formele */
+.scena-plana :is(.dreapta, .franta, .cerc, .sageata) {
+  fill: none;
+  stroke: var(--rol);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.scena-plana .dreapta.constructie,
+.scena-plana .franta.constructie {
+  stroke-dasharray: 6 4;
+}
+
+.scena-plana .dreapta.rezultat {
+  stroke-width: 2;
+}
+
+/* a doua direcție proprie: prima este a valorii cu modulul mai mare */
+.scena-plana .dreapta.rezultat ~ .dreapta.rezultat {
+  stroke-dasharray: 6 4;
+  stroke-width: 1.5;
+}
+
+.scena-plana .cerc {
+  stroke-width: 1;
+}
+
+.scena-plana .cerc.constructie {
+  stroke: var(--contur-control);
+  stroke-dasharray: 2 3;
+}
+
+.scena-plana .sageata {
+  stroke-width: 2;
+}
+
+.scena-plana .sageata.vechi {
+  stroke-opacity: 0.35;
+}
+
+.scena-plana .varf {
+  fill: var(--rol);
+  stroke: var(--rol);
+}
+
+.scena-plana :is(.sageata, .varf).constructie {
+  stroke-dasharray: 2 3;
+}
+
+.scena-plana .punct {
+  fill: var(--rol);
+}
+
+.scena-plana .punct.curent {
+  stroke: var(--panou);
+  stroke-width: 2;
+}
+
+.scena-plana .punct.afara {
+  fill: var(--panou);
+  stroke: var(--rol);
+  stroke-width: 2;
+}
+
+.scena-plana .solutie {
+  fill: none;
+  stroke: var(--rol);
+  stroke-width: 2.5;
+}
+
+/* ---- titlul, când sunt mai multe desene, și legenda */
+.titlu-scena {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.legenda-scena {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  font-size: 0.78rem;
+  color: var(--text-sters);
+}
+
+.legenda-scena .mostra {
+  display: inline-block;
+  width: 1.4rem;
+  height: 0;
+  vertical-align: middle;
+  border-top: 2px solid var(--rol);
+}
+
+.legenda-scena .mostra:is(.dreapta, .franta).constructie {
+  border-top-style: dashed;
+}
+
+.legenda-scena .mostra.sageata.vechi {
+  opacity: 0.35;
+}
+
+/* ce este la pasul curent are în legendă un disc, și când este o săgeată */
+.legenda-scena .mostra:is(.punct, .curent) {
+  width: 0.7rem;
+  height: 0.7rem;
+  border: none;
+  border-radius: 50%;
+  background: var(--rol);
+}
+
+.legenda-scena .mostra.solutie {
+  width: 0.8rem;
+  height: 0.8rem;
+  border: 2px solid var(--rol);
+  border-radius: 50%;
+}

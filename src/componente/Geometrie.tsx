@@ -1,11 +1,15 @@
 import type { CheieText } from '../i18n'
 import type { Scena } from '../biblioteca/fisa'
+import { moment } from '../moment'
 import type { Program } from '../motor/ast'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
+import { ScenaPlana } from './ScenaPlana'
 
 // Vederea geometrica pentru doua necunoscute: ecuatiile ca drepte si drumul aproximarilor
 // (Jacobi, Gauss-Seidel, Kaczmarz), vectorul metodei puterii pe cercul unitate, reflexia lui RFG.
+// Desenele unei fise sunt scene, scrise de ea si desenate de ScenaPlana; ale unei inregistrari in forma
+// veche se deseneaza aici, dupa fel.
 
 // Felul desenului, ales de inregistrarea algoritmului (campul `geometrie`): drumul aproximarilor
 // printre dreptele ecuatiilor (cu textul fiecarei metode), solutia CMMP printre dreptele care nu se
@@ -15,7 +19,7 @@ export type FelGeometrie = 'jacobi' | 'gs' | 'kaczmarz' | 'cmmp' | 'putere' | 'p
 type Punct = [number, number]
 
 interface Props {
-  fel: FelGeometrie
+  fel: FelGeometrie | Scena[]
   program: Program
   rez: Rezultat
   intrari: Intrari
@@ -95,9 +99,13 @@ function segment(a: Punct, b: number, x0: number, x1: number, y0: number, y1: nu
   return puncte.length >= 2 ? [puncte[0], puncte[puncte.length - 1]] : null
 }
 
-// Desenul se poate face doar cu doua necunoscute: depinde de fel si de dimensiunile intrarilor.
-// Scenele unei fise nu se deseneaza: componenta stie doar felurile de mai sus.
-export function areGeometrie(fel: FelGeometrie | Scena[] | undefined, intrari: Intrari, _program: Program, _rez: Rezultat): boolean {
+// Desenul se poate face doar cu doua necunoscute: depinde de fel si de dimensiunile intrarilor. O scena da null
+// cand nu se poate desena cu intrarile acestea, la fel la orice pas.
+export function areGeometrie(fel: FelGeometrie | Scena[] | undefined, intrari: Intrari, program: Program, rez: Rezultat): boolean {
+  if (Array.isArray(fel)) {
+    const m = moment({}, program, rez, intrari, 0)
+    return fel.some((s) => s.forme(m) !== null)
+  }
   const A = intrari.A
   const mat = Array.isArray(A) && Array.isArray(A[0]) ? (A as number[][]) : null
   if (fel === 'jacobi' || fel === 'gs' || fel === 'kaczmarz') return !!mat && mat[0].length === 2
@@ -110,7 +118,19 @@ export function areGeometrie(fel: FelGeometrie | Scena[] | undefined, intrari: I
 
 const fmt = (x: number) => String(Number(x.toPrecision(3)))
 
-export function Geometrie({ fel, rez, intrari, k, ascuns }: Props) {
+export function Geometrie(props: Props) {
+  const { fel, program, rez, intrari, k, ascuns } = props
+  if (!Array.isArray(fel)) return <DesenDupaFel {...props} fel={fel} />
+  // cat timp rezultatul pasului curent e ascuns, desenul este cel de dinaintea lui
+  const m = moment({}, program, rez, intrari, ascuns ? k - 1 : k)
+  const desene = fel.flatMap((scena) => {
+    const forme = scena.forme(m)
+    return forme ? [{ scena, forme }] : []
+  })
+  return desene.map(({ scena, forme }) => <ScenaPlana key={scena.titlu.ro} scena={scena} forme={forme} cuTitlu={desene.length > 1} />)
+}
+
+function DesenDupaFel({ fel, rez, intrari, k, ascuns }: Props & { fel: FelGeometrie }) {
   const { t } = usePreferinte()
   const vizibil = (pas: number) => pas < k || (pas === k && !ascuns)
   // metoda puterii si metoda puterii inverse: y pe cercul unitate, cu directiile proprii
