@@ -151,6 +151,13 @@ export interface TipMatrice {
   definitie: Text
   // Naturile paginii: triunghiulara are și `inferior`, și `superior`. O natură stă pe o singură pagină.
   naturi: string[]
+  // Cele care sunt chiar tipul din titlu: o matrice este de tipul paginii când are una dintre ele. De aici vine ce se
+  // păstrează la o operație. Pagina "Matrice nesingulară" vorbește și despre
+  // cele singulare, dar o matrice singulară nu este de tipul ei. Lipsa: toate; se cere când pagina are mai multe.
+  tipul?: string[]
+  // Când pagina are mai multe naturi, numele scurt al fiecăreia: "inferior", "superior", "unitate". Stă sub desenul ei, în
+  // comutatorul care alege un fel și deasupra unei afirmații. Felul afirmației nu se scrie: îl spun `din`, `daca` și `cu`.
+  feluri?: Record<string, Text>
   // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij. Nu
   // sunt literele unui factor dintr-o afirmație a paginii: într-o formulă, factorul le-ar lua locul.
   litere: { A: string; B: string }
@@ -164,9 +171,12 @@ export interface TipMatrice {
   sursa?: LocSursa[]
   // Alte noțiuni de citit, în afara celor care definesc naturile paginii.
   notiuni: string[]
-  // În ordinea din OPERATII. La aceeași operație, întâi ce are rezultatul, apoi ce nu are.
+  // În ordinea din OPERATII. La aceeași operație, întâi ce are rezultatul, apoi ce nu are. Din ele se calculează dacă tipul
+  // se păstrează (_raspuns.ts), deci afirmațiile unei operații spun și asta: `are` cu o natură a paginii sau cu una mai
+  // îngustă, `nuAre` cu natura paginii.
   afirmatii: Afirmatie[]
-  // Operațiile fără nicio afirmație: de ce, într-o propoziție pentru student ("Eliminarea strică simetria ...").
+  // Operațiile fără nicio afirmație: de ce, într-o propoziție pentru student ("Eliminarea strică simetria ..."). Pe rând se
+  // arată cu "fără enunț" în locul răspunsului.
   faraAfirmatie: Partial<Record<OperatieTip, Text>>
   fapte: Fapt[]
 }

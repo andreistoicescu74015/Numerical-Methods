@@ -2,7 +2,8 @@
 // rulării lui. Și ce nu vede testul comun: matricea din `rost` și o condiție pe care dubla precizie nu o poate judeca.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import type { Text } from '../src/tipuri/_forma'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type OperatieTip, type Text } from '../src/tipuri/_forma'
 import { auIpotezele } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/tridiagonala'
 import { ruleaza } from './ajutor'
@@ -13,6 +14,39 @@ type M = number[][]
 // 4 pe diagonală și 1 lângă ea
 const T = (n: number): M => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 4 : Math.abs(i - j) === 1 ? 1 : 0)))
 const fapt = (cuvinte: string) => tip.fapte.find((f) => f.text.ro.includes(cuvinte))!
+
+it.each([
+  ['ro', {
+    transpusa: 'se păstrează',
+    suma: 'se păstrează',
+    produs: 'depinde | se păstrează la TD și DT, cu D diagonală',
+    inversa: 'nu se păstrează | când se poate face: T nesingulară',
+    G: 'se păstrează | când se poate face: T cu submatricele lider nesingulare | se poate opri',
+    GPP: 'nu se păstrează | pentru T nesingulară',
+    ldlt: 'se păstrează | când se poate face: T simetrică, cu submatricele lider nesingulare',
+    cholesky: 'se păstrează | când se poate face: T simetrică și pozitiv definită',
+    qr: 'nu se păstrează | pentru T nesingulară',
+    pasQR: 'depinde | se păstrează dacă T este simetrică | pentru T nesingulară',
+  }],
+  ['en', {
+    transpusa: 'is kept',
+    suma: 'is kept',
+    produs: 'depends | is kept for TD and DT, with D diagonal',
+    inversa: 'is not kept | when it can be done: T nonsingular',
+    G: 'is kept | when it can be done: T with nonsingular leading submatrices | can stop',
+    GPP: 'is not kept | for T nonsingular',
+    ldlt: 'is kept | when it can be done: T symmetric, with nonsingular leading submatrices',
+    cholesky: 'is kept | when it can be done: T symmetric and positive definite',
+    qr: 'is not kept | for T nonsingular',
+    pasQR: 'depends | is kept if T is symmetric | for T nonsingular',
+  }],
+] as const)('se păstrează tipul? rândurile celor zece operații, %s', (l, randuri) => {
+  const rand = (o: OperatieTip) => {
+    const r = randOperatie(tip, o)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+  }
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+})
 
 describe('costurile de pe pagina tridiagonală', () => {
   // costul scris după fiecare nume, același în amândouă limbile, la ordinul n

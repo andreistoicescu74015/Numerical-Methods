@@ -1,13 +1,15 @@
 // Tipurile de matrice: paginile din src/tipuri/<id>.ts, adunate în ordine, și ce arată o pagină fără să o scrie
 // nimeni. Definiția vine din noțiunile naturilor, desenul din valorile generate, legăturile cu alte tipuri din
-// `implica`, algoritmii din fișe, răspunsul la "este matricea mea de tipul acesta?" din `incalca`. Generatorul este
-// cel al naturii (`genereaza` din src/natura.ts), iar textul unei abateri îl dă `textAbatere` din src/intrari.ts.
+// `implica`, algoritmii din fișe, răspunsul la "este matricea mea de tipul acesta?" din `incalca`, iar dacă o operație
+// păstrează tipul, din afirmațiile despre ea (_raspuns.ts). Generatorul este cel al naturii (`genereaza` din
+// src/natura.ts), iar textul unei abateri îl dă `textAbatere` din src/intrari.ts.
 import { BIBLIOTECA, type Algoritm } from '../biblioteca'
 import type { Problema } from '../biblioteca/fisa'
 import { NATURI, genereaza, implicate, incalca, natura, rndDeterminist, type Abatere } from '../natura'
 import type { Latimi, Matrice, Text, TipMatrice } from './_forma'
 
 export type { Afirmatie, Exemplu, Fapt, OperatieTip, TipMatrice } from './_forma'
+export { felurile, randOperatie, raspunsOperatie, tipul, type RandOperatie, type RaspunsOperatie } from './_raspuns'
 
 // Fiecare fișier din acest dosar exportă implicit o pagină. Cele cu numele început cu "_" nu sunt pagini.
 const fisiere = import.meta.glob<TipMatrice>(['./*.ts', '!./_*.ts', '!./index.ts'], { eager: true, import: 'default' })

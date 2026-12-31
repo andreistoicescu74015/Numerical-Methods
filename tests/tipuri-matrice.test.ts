@@ -13,7 +13,7 @@ import { randSursa } from '../src/notiuni/_sursa'
 import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
 import { OPERATII, type Afirmatie, type Exemplu, type Factor, type Fapt, type Matrice, type OperatieTip, type Text, type TipMatrice } from '../src/tipuri/_forma'
 import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, naturiSpuse, nuAre, valoriProprii } from '../src/tipuri/_operatii'
-import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
+import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, raspunsOperatie, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { cuSpectru, det, generator, maxim } from './ajutor'
 import { formulaCade, greseliFactori, greseliIncercare, greseliIpoteze, greseliLitereFactori, greseliMotiv, greseliNotatie, greseliOrdine, greseliPerechi, greseliSemn, tineDoarPeValori, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, numeleConditiei, type Spus } from './pagina-tip'
@@ -25,7 +25,7 @@ const spuse = (t: TipMatrice): [string, Spus][] => [...t.afirmatii.map((a, k): [
 const afirmatii = (t: TipMatrice): [string, Afirmatie][] => spuse(t).slice(0, t.afirmatii.length) as [string, Afirmatie][]
 // textele care sunt propoziții, și cele care nu sunt: titlurile și cuvintele unei condiții
 const propozitiile = (t: TipMatrice): Text[] => [t.definitie, t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
-const titlurile = (t: TipMatrice): Text[] => [t.titlu, ...t.fapte.flatMap((f) => f.titlu ?? []), ...spuse(t).flatMap(([, s]) => (s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.spus])))]
+const titlurile = (t: TipMatrice): Text[] => [t.titlu, ...Object.values(t.feluri ?? {}), ...t.fapte.flatMap((f) => f.titlu ?? []), ...spuse(t).flatMap(([, s]) => (s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.spus])))]
 const surseLui = (t: TipMatrice): LocSursa[] => [...(t.sursa ?? []), ...spuse(t).flatMap(([, s]) => s.sursa ?? [])]
 const aproape = (A: Matrice, B: Matrice) => A.length === B.length && A.every((l, i) => l.length === B[i].length && l.every((x, j) => Math.abs(x - B[i][j]) <= 1e-9 * Math.max(1, maxim(B))))
 
@@ -111,6 +111,31 @@ describe('paginile tipurilor de matrice', () => {
       // lângă două desene, inferior și superior, textul are cam două treimi din loc
       const desene = new Set(t.naturi.map((x) => JSON.stringify(desenTip(x, 5)!.nenul)).filter((d) => d.includes('false')))
       for (const l of LIMBI) expect([...t.definitie[l]].length, `${id}: ${t.definitie[l]}`).toBeLessThanOrEqual(desene.size > 1 ? 60 : 85)
+    })
+
+    it('o pagină cu mai multe naturi are câte un nume scurt pentru fiecare', () => {
+      const feluri = Object.entries(t.feluri ?? {})
+      expect(feluri.map(([x]) => x).sort(), `${id}: \`feluri\``).toEqual(t.naturi.length > 1 ? [...t.naturi].sort() : [])
+      for (const l of LIMBI) {
+        expect(new Set(feluri.map(([, x]) => x[l])).size, id).toBe(feluri.length)
+        // patru butoane pe un rând de 352 px
+        for (const [x, nume] of feluri) expect(nume[l], `${id}: ${x}`).toMatch(/^\p{Ll}{1,12}$/u)
+      }
+    })
+
+    it('fiecare operație despre care vorbește are un răspuns: tipul se păstrează, nu se păstrează sau depinde', () => {
+      for (const o of new Set(t.afirmatii.map((a) => a.operatie))) {
+        const r = raspunsOperatie(t, o)
+        const unde = `${id}, "${o}"`
+        expect([r.raspuns !== null, r.nespuse], `${unde}: nicio afirmație nu spune dacă tipul se păstrează: numește natura paginii în \`are\`, la fiecare factor, sau în \`nuAre\``).toEqual([true, []])
+        if (r.raspuns === 'depinde') expect(r.cazuri, `${unde}: nu se vede de ce depinde: afirmațiile au aceleași condiții`).not.toEqual([])
+        // pe rând, o condiție care nu este o natură se citește după "dacă"
+        for (const c of [r.pentru, ...r.cazuri].flatMap((x) => x.daca)) {
+          if (typeof c === 'string') continue
+          expect(c.spus.ro, unde).toMatch(/(?<!\p{L})(?:este|sunt|are|au)(?!\p{L})|[=<>≠≤≥]/u)
+          expect(c.spus.en, unde).toMatch(/\b(?:is|are|has|have)\b|[=<>≠≤≥]/)
+        }
+      }
     })
 
     it('nu lasă nicio literă, niciun algoritm și nicio operație nespuse', () => {
