@@ -2,7 +2,9 @@
 python/generat/cazuri.json si compara cu rezultatele asteptate: iesirile interpretorului
 TypeScript pe aceleasi intrari si, pentru algoritmii din biblioteca, fixture-urile oracolului.
 Fiecare fisier se ruleaza de doua ori: functia apelata cu intrarile cazului, apoi fisierul intreg
-ca script, cu exemplul scris la sfarsitul lui, care trebuie sa dea aceleasi rezultate.
+ca script, cu exemplul scris la sfarsitul lui, care trebuie sa dea aceleasi rezultate. Unde interpretorul
+se opreste, trebuie sa se opreasca si codul: la "stop" cu RuntimeError, la o impartire la 0, o depasire
+sau un radical dintr-un numar negativ cu o eroare de calcul (ArithmeticError).
 
 Un caz care difera se ruleaza inca o data cu @ si np.linalg.norm inlocuite prin sume facute de la stanga la
 dreapta, ca in interpretor: NumPy aduna in alta ordine. Daca atunci rezultatele sunt cele asteptate, diferenta
@@ -104,13 +106,16 @@ class SumePeRand(ast.NodeTransformer):
 
 def ruleaza(cod, nume, f=lambda globale: globale):
     """Ce da `f` pe variabilele unui fisier rulat intreg, ca script cand `nume` este "__main__", si felul in care s-a
-    incheiat: 'gata' sau 'stop'."""
+    incheiat: 'gata', 'stop' sau 'calcul'. Fiecare fisier isi cere singur oprirea la o depasire: aici este stinsa."""
     globale = {"__name__": nume, "produs_pe_rand": produs_pe_rand, "norma_pe_rand": norma_pe_rand}
-    try:
-        exec(compile(cod, nume, "exec"), globale)
-        return f(globale), "gata"
-    except RuntimeError:
-        return None, "stop"
+    with np.errstate(all="ignore"):
+        try:
+            exec(compile(cod, nume, "exec"), globale)
+            return f(globale), "gata"
+        except RuntimeError:
+            return None, "stop"
+        except ArithmeticError:
+            return None, "calcul"
 
 
 def ruleaza_exemplul(cod, valori=()):

@@ -63,6 +63,8 @@ const COMENTARII = {
   },
   dinPseudocod: { ro: '{0} se da ca in pseudocod, numarat de la 1', en: '{0} is given as in the pseudocode, counted from 1' },
   intreg: { ro: '{0} este un indice numarat de la 1, ca in pseudocod; in NumPy: {0} - 1', en: '{0} is an index counted from 1, as in the pseudocode; in NumPy: {0} - 1' },
+  oprire: { ro: 'o impartire la 0, o depasire sau un rezultat nedefinit opreste programul', en: 'a division by 0, an overflow or an undefined result stops the program' },
+  scalarDat: { ro: 'altfel o depasire ar da inf, fara eroare', en: 'otherwise an overflow would give inf, with no error' },
   exemplu: { ro: 'exemplul din vizualizator', en: 'the example from the visualizer' },
   comparatie: { ro: 'comparatia cu NumPy', en: 'comparison with NumPy' },
   diferenta: { ro: 'diferenta maxima fata de NumPy:', en: 'largest difference from NumPy:' },
@@ -861,6 +863,46 @@ function areElem(e: Expr): boolean {
   }
 }
 
+// Scalarul `nume` este copiat sau ajunge intr-o operatie; citit doar ca indice, capat de bucla sau intr-o comparatie, nu.
+// np.seterr priveste numai numerele NumPy, iar un scalar dat este un numar Python: c * c ar da inf fara nicio eroare.
+function intraInCalcule(s: Instr, nume: string): boolean {
+  const inExpr = (e: Expr, operand: boolean): boolean => {
+    switch (e.tip) {
+      case 'var':
+        return operand && e.nume === nume
+      case 'bin':
+        return inExpr(e.a, true) || inExpr(e.b, true)
+      case 'cmp':
+      case 'logic':
+        return inExpr(e.a, false) || inExpr(e.b, false)
+      case 'neg':
+      case 'abs':
+      case 'norma':
+      case 'transp':
+        return inExpr(e.a, operand)
+      case 'apel':
+        return e.args.some((x) => inExpr(x, operand))
+      case 'suma':
+      case 'extrem':
+        return e.var !== nume && inExpr(e.corp, operand)
+      default:
+        return false
+    }
+  }
+  switch (s.tip) {
+    case 'atrib':
+      return inExpr(s.expr, true)
+    case 'pentru':
+      return s.var !== nume && s.corp.some((x) => intraInCalcule(x, nume))
+    case 'daca':
+      return inExpr(s.cond, false) || [...s.atunci, ...(s.altfel ?? [])].some((x) => intraInCalcule(x, nume))
+    case 'cattimp':
+      return inExpr(s.cond, false) || s.corp.some((x) => intraInCalcule(x, nume))
+    default:
+      return false
+  }
+}
+
 export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   const inv = inventar(program)
   const numeIntrari = new Set(opt.intrari.map((i) => i.nume))
@@ -908,6 +950,7 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
       // un scalar dat care in Python tine o pozitie, sau care ajunge indice
       if (em.tinePozitii(i.nume)) prolog.push(...cuNota(`    ${py} = ${py} - 1`, em.comentariu('dinPseudocod', py)))
       else if (stare.intregi.has(i.nume) && !inv.atribuite.has(i.nume)) prolog.push(...cuNota(`    ${py} = int(${py})`, em.comentariu('intreg', py)))
+      else if (program.instr.some((s) => intraInCalcule(s, i.nume))) prolog.push(...cuNota(`    ${py} = np.float64(${py})`, em.comentariu('scalarDat')))
       continue
     }
     if (em.tinePozitii(i.nume)) {
@@ -961,6 +1004,8 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   // functia intoarce aceleasi iesiri la sfarsit si la fiecare "ieși", emis ca un `return` gol
   const intoarce = iesiri.length > 0 ? `return ${iesiri.map((n) => em.nume(n)).join(', ')}` : 'return'
   const corp = [...prolog, ...em.linii.map((l) => (l.trimStart() === 'return' ? l.replace('return', intoarce) : l)), ...(iesiri.length > 0 ? [`    ${intoarce}`] : [])]
-  const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...functiiApelate, ...corp, ...exemplu, ''].join('\n')
+  // Motorul se opreste la prima valoare care nu este un numar finit; NumPy, lasat asa, da inf sau nan si merge mai departe.
+  const oprire = [`# ${COMENTARII.oprire[limba]}`, 'np.seterr(divide="raise", over="raise", invalid="raise")']
+  const cod = [...antet, 'import numpy as np', '', ...oprire, '', '', ...sgn, ...functiiApelate, ...corp, ...exemplu, ''].join('\n')
   return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate, apelate }
 }

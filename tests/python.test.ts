@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { aleatoare, definitiiDin, intrariDinDefinitii } from '../src/intrari'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
-import { urma, type Intrari } from '../src/motor/interpretor'
+import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
+import { mesaj } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
 import { emitePython, type OptiuniPython } from '../src/motor/python'
 import { linii } from '../src/motor/valori'
@@ -361,11 +362,26 @@ A(1, 2:n) ← d`,
   },
 ]
 
+// Programe in care un calcul nu are ca rezultat un numar finit, iar valoarea infinita nu ajunge in rezultat.
+const OPRITE: { nume: string; sursa: string; intrari: Intrari }[] = [
+  { nume: 'depasire_la_norma', sursa: 't ← 1 / ‖x‖', intrari: { x: [1e200, 1e200] } },
+  { nume: 'depasire_la_produs', sursa: 'y ← A x\nt ← 1 / y_1', intrari: { A: [[1e200, 0], [0, 1]], x: [1e200, 1] } },
+  { nume: 'depasire_la_suma', sursa: 't ← 1 / Σ_{i=1}^{n} x_i^2', intrari: { x: [1e200, 1] } },
+  { nume: 'depasire_intre_scalari', sursa: 't ← 1 / (c c)', intrari: { c: 1e200 } },
+  { nume: 'depasire_dupa_copiere', sursa: 'd ← c\nt ← 1 / (d d)', intrari: { c: 1e200 } },
+  { nume: 'impartire_la_zero', sursa: 't ← 1 / (x_1 / x_2)', intrari: { x: [1, 0] } },
+  { nume: 'zero_pe_zero', sursa: 't ← min(1, x_1 / x_2)', intrari: { x: [0, 0] } },
+  { nume: 'radical_din_negativ', sursa: 'dacă √x_1 > 0 atunci t ← 1\naltfel t ← 0', intrari: { x: [-1] } },
+]
+
+// rularea s-a oprit la o impartire la zero, la o depasire sau la un radical dintr-un numar negativ, nu la un indice sau la o forma
+const deCalcul = (rez: Rezultat): boolean =>
+  rez.final === 'eroare' && [mesaj('impartireZero'), mesaj('rezultatInfinit'), mesaj('radicalNegativ', '')].some((m) => rez.eroareText!.includes(m))
+
 describe('codul Python emis din pseudocod', () => {
   it('G: NumPy, indici de la 0, copia de lucru și rezultatul', () => {
     const cod = emite('G')
-    expect(cod).toContain('import numpy as np')
-    expect(cod).toContain('def G(A):')
+    expect(cod).toContain('import numpy as np\n\n# o impartire la 0, o depasire sau un rezultat nedefinit opreste programul\nnp.seterr(divide="raise", over="raise", invalid="raise")\n\n\ndef G(A):')
     expect(cod).toContain('    A = np.array(A, dtype=float)')
     expect(cod).toContain('    n = A.shape[0]')
     expect(cod).toContain('    for k in range(n - 1):')
@@ -499,6 +515,13 @@ describe('codul Python emis din pseudocod', () => {
     expect(cod).toContain('np.argmax(np.abs(x[:max(r, 0)]))')
   })
 
+  it('un scalar dat care intră în calcule devine număr NumPy, ca o depășire să dea eroare; unul citit doar în comparații sau ca indice, nu', () => {
+    const antet = (sursa: string) => emitePython(parseaza(sursa), { nume: 'p', intrari: [{ nume: 'x', tip: 'vector' }, { nume: 'c', tip: 'scalar' }] }).cod
+    const NUMPY = '    c = np.float64(c)  # altfel o depasire ar da inf, fara eroare\n'
+    for (const s of ['t ← c c', 't ← x_1 - |c|', 't ← c', 't ← max(c, 1)', 't ← Σ_{i=1}^{n} c x_i', 'dacă 2 c > 1 atunci t ← 1', 'cât timp x_1 < c^2\n    x_1 ← 2 x_1', 'pentru i = 1 : n\n    dacă x_i > 0 atunci x_i ← c']) expect(antet(s), s).toContain(NUMPY)
+    for (const s of ['cât timp x_1 > c\n    x_1 ← x_1 / 2', 'dacă |x_1| ≤ c și x_1 ≠ 0 atunci t ← 1', 't ← x_c', 'pentru i = 1 : c\n    x_i ← 0', 'pentru c = 1 : n\n    x_c ← c', 't ← Σ_{c=1}^{n} c']) expect(antet(s), s).not.toContain('np.float64')
+  })
+
   it('un program fără lista de ieșiri întoarce tablourile scrise; comentariile urmează limba', () => {
     const r = emitePython(parseaza('fie y[n]\npentru i = 1 : n\n    y_i ← 2 x_i'), { nume: 'dublu', intrari: [{ nume: 'x', tip: 'vector' }], limba: 'en' })
     expect(r.iesiri).toEqual(['y'])
@@ -535,13 +558,13 @@ describe('codul Python emis din pseudocod', () => {
     const dir = join(RADACINA, 'python', 'generat')
     mkdirSync(dir, { recursive: true })
     const cazuri: unknown[] = []
-    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>, neunice = algoritm(functie)?.teste.neunice ?? [], cuNumpy = !!algoritm(functie)?.numpy) => {
+    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>, neunice = algoritm(functie)?.teste.neunice ?? [], cuNumpy = !!algoritm(functie)?.numpy, seOpreste = false) => {
       const program = parseaza(sursa)
       const r = emitePython(program, { ...optiuni(functie, intrari, iesiri), ...(cuNumpy ? {} : { numpy: undefined }) })
       writeFileSync(join(dir, `${modul}.py`), r.cod, 'utf8')
       const rez = urma(program, intrari)
-      expect(rez.final, `${modul}: ${rez.eroare ?? ''}`).not.toBe('eroare')
-      const final = asteptatDat ? (asteptatDat.final ?? 'gata') : rez.final
+      if (!seOpreste) expect(rez.final, `${modul}: ${rez.eroare ?? ''}`).not.toBe('eroare')
+      const final = asteptatDat ? (asteptatDat.final ?? 'gata') : deCalcul(rez) ? 'calcul' : rez.final
       const asteptat: Record<string, unknown> = {}
       // forma fiecarei iesiri care nu este unica; valorile ei nu se compara
       const forme: Record<string, number[]> = {}
@@ -569,11 +592,19 @@ describe('codul Python emis din pseudocod', () => {
     })
     for (const p of PROPRII) adauga(p.nume, p.nume, 'program scris de mână, față de interpretor', p.sursa, p.intrari, p.iesiri, p.asteptat, p.neunice)
     // Celelalte exemple ale fiecarei fise, in dubla precizie. Unde o ipoteza lipseste, functia din NumPy da altceva sau
-    // refuza matricea, deci comparatia cu ea ramane afara.
+    // refuza matricea, deci comparatia cu ea ramane afara. O intrare de alta forma decat cea ceruta nu este despre calcule.
     for (const alg of BIBLIOTECA)
       (alg.contraexemple ?? []).forEach((c, k) => {
-        if (urma(parseaza(alg.sursa), c.valori).final !== 'eroare') adauga(`${alg.id}_e${k}`, alg.id, `exemplu: ${c.titlu.ro}`, alg.sursa, c.valori, alg.iesiri, undefined, undefined, false)
+        const rez = urma(parseaza(alg.sursa), c.valori)
+        if (rez.final !== 'eroare' || deCalcul(rez)) adauga(`${alg.id}_e${k}`, alg.id, `exemplu: ${c.titlu.ro}`, alg.sursa, c.valori, alg.iesiri, undefined, undefined, false, true)
       })
+    // opririle motorului la o valoare care nu este un numar finit; fiecare program ar ajunge altfel la capat cu un rezultat finit
+    for (const p of OPRITE) {
+      expect(deCalcul(urma(parseaza(p.sursa), p.intrari)), p.nume).toBe(true)
+      adauga(p.nume, p.nume, 'se oprește la un calcul', p.sursa, p.intrari, undefined, undefined, undefined, false, true)
+    }
+    const rotg = algoritm('ROTG')!
+    adauga('ROTG_depasire', 'ROTG', 'norma depășește', rotg.sursa, { x: [1e200, 1e200] }, rotg.iesiri, undefined, undefined, false, true)
     // valori generate de "aleator", cu natura ceruta de fiecare algoritm, la marimea exemplului si cu o linie si o coloana in plus
     for (const alg of BIBLIOTECA) {
       // o samanta pe algoritm, din id, ca valorile lui sa nu depinda de locul din biblioteca
