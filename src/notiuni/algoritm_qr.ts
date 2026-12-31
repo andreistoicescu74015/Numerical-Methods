@@ -368,7 +368,7 @@ const grup: GrupNotiuni = {
       },
       greseli: [
         {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Evolutia elementelor subdiagonale ale matricelor H_k cu' },
+          loc: { doc: 'slide', curs: 'V', titlu: 'Evolutia elementelor subdiagonale ale matricelor H_k cu initializarea μ_1 = 0.001' },
           scrie: {
             ro: '"0.99999900000088", valoarea lui h_21 la k = 2, cu μ_1 = 0.001. La fel scrie cartea cursului.',
             en: '"0.99999900000088", the value of h_21 at k = 2, with μ_1 = 0.001. The course book writes the same.',
@@ -387,7 +387,7 @@ const grup: GrupNotiuni = {
         { doc: 'carte', loc: 'Observația 4.5' },
         { doc: 'carte', loc: 'relația (4.156)' },
         { doc: 'carte', loc: 'Algoritmul 4.10' },
-        { doc: 'slide', curs: 'V', titlu: 'Evolutia elementelor subdiagonale ale matricelor H_k cu', pentru: EXEMPLUL },
+        { doc: 'slide', curs: 'V', titlu: 'Evolutia elementelor subdiagonale ale matricelor H_k cu initializarea μ_1 = 2 (recomandata)', pentru: EXEMPLUL },
         { doc: 'carte', loc: 'Exemplul 4.4', pentru: EXEMPLUL },
       ],
       cere: ['qr_metoda_puterii', 'element_neglijabil', 'proprii_ortogonala', 'forma_schur_reala', 'pas_dublu', 'vector_deplasare'],
