@@ -423,8 +423,8 @@ const grup: GrupNotiuni = {
             en: '"aratati ca A ⪰ D daca si numai daca λ_max(D⁻¹A) ≤ 1" (show that A ⪰ D if and only if λ_max(D⁻¹A) ≤ 1).',
           },
           corect: {
-            ro: 'A ⪯ D dacă și numai dacă λ_max(D⁻¹A) ≤ 1. Pentru A = 2I și D = I, A ⪰ D, dar λ_max(D⁻¹A) = 2.',
-            en: 'A ⪯ D if and only if λ_max(D⁻¹A) ≤ 1. For A = 2I and D = I, A ⪰ D, but λ_max(D⁻¹A) = 2.',
+            ro: 'Pentru D pozitiv definită, A ⪯ D dacă și numai dacă λ_max(D⁻¹A) ≤ 1. Pentru A = 2I și D = I, A ⪰ D, dar λ_max(D⁻¹A) = 2.',
+            en: 'For D positive definite, A ⪯ D if and only if λ_max(D⁻¹A) ≤ 1. For A = 2I and D = I, A ⪰ D, but λ_max(D⁻¹A) = 2.',
           },
         },
       ],

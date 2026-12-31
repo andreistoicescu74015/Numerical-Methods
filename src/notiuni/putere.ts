@@ -309,8 +309,8 @@ const grup: GrupNotiuni = {
             en: '"x_1ᴮ = x_1, x_iᴮ = x_i − (v_1ᵀx_i)x_1 sunt vectori proprii ai matricei B" (they are eigenvectors of the matrix B). The course book writes the same, with v_1ᴴ.',
           },
           corect: {
-            ro: 'Vectorii proprii sunt x_i − (vᵀx_i)x_1: vectorul v din B = (I − x_1vᵀ)A nu are indice.',
-            en: 'The eigenvectors are x_i − (vᵀx_i)x_1: the vector v in B = (I − x_1vᵀ)A has no index.',
+            ro: 'Pentru i = 2 : n, vectorii proprii sunt x_i − (vᵀx_i)x_1: vectorul v din B = (I − x_1vᵀ)A nu are indice.',
+            en: 'For i = 2 : n, the eigenvectors are x_i − (vᵀx_i)x_1: the vector v in B = (I − x_1vᵀ)A has no index.',
           },
         },
       ],
