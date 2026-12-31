@@ -74,7 +74,7 @@ the one from the image.
   between rows; a matrix pasted as `[1 2; 3 4]` (MATLAB) or `[[1, 2], [3, 4]]` (NumPy) is read too. `m` and
   `n` are the sizes of the first matrix; with no matrix, `n` is the length of the first vector.
   A comma between two digits is a decimal comma when the row has spaces (`0,5 1,5`) or nothing else in it
-  (`0,5`); otherwise it separates the numbers (`1,2,3`, and between brackets also `[1,2; 3,4]`).
+  (`0,5`); otherwise it separates the numbers (`1,2,3`, `1.5,2.5`, and between brackets also `[1,2; 3,4]`).
 - Each input of a library algorithm has a nature, written next to it (upper triangular,
   symmetric positive definite, a right-hand side for which the system has a solution). "random"
   keeps the sizes, generates a value with that nature and runs at once: a triangular

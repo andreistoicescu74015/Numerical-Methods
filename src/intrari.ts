@@ -38,20 +38,22 @@ export function definitieNoua(existente: Definitie[], tip: TipIntrare): Definiti
   return { nume, tip, text: EXEMPLE[tip] }
 }
 
-// „0,5” si „0,5 1,5” sunt zecimale cu virgula; „1,2,3” si „1, 2, 3” sunt numere despartite prin virgula.
+// „0,5” si „0,5 1,5” sunt zecimale cu virgula; „1,2,3”, „1, 2, 3” si „1.5,2.5” sunt numere despartite prin virgula.
 export function virgulaZecimala(linie: string): string {
   const t = linie.trim()
-  if (!/\d,\d/.test(t) || /,\s|\s,/.test(t)) return t
+  if (!/\d,\d/.test(t) || /,\s|\s,/.test(t) || /^\S*(\.\d*,\d|,\d+\.\d)\S*$/.test(t)) return t
   if (/[\s;]/.test(t) || !/,.*,/.test(t)) return t.replace(/(\d),(\d)/g, '$1.$2')
   return t
 }
 
 function numere(linie: string, nume: string): number[] {
   const parti = virgulaZecimala(linie).split(/[\s,;]+/).filter(Boolean)
+  // bucata din linie care a dat `p`, dinainte ca virgula ei sa devina punct
+  const scris = (p: string) => linie.split(/\s+/).find((x) => virgulaZecimala(`0 ${x}`) === `0 ${p}`) ?? p
   return parti.map((p) => {
     const x = Number(p)
     // Infinity si 1e400 nu sunt numere cu care sa se poata calcula sau desena
-    if (!Number.isFinite(x)) throw new EroareIntrare(mesaj('nuEsteNumar', nume, p))
+    if (!Number.isFinite(x)) throw new EroareIntrare(mesaj('nuEsteNumar', nume, linie.includes(p) ? p : scris(p)))
     return x
   })
 }

@@ -205,6 +205,15 @@ describe('textul unei intrări', () => {
     expect(A('[-1.5e-3, 2]')).toEqual([[-0.0015, 2]])
   })
 
+  it('lângă un punct zecimal virgula desparte numerele, iar o greșeală se citează cum este scrisă', () => {
+    expect(A('1.5,2.5')).toEqual([[1.5, 2.5]])
+    expect(A('1.5,2\n3,4.5')).toEqual([[1.5, 2], [3, 4.5]])
+    expect(forma({ nume: 'A', tip: 'matrice', text: '1.5,2\n3,4.5' })).toEqual([2, 2])
+    // spațiile despart deja numerele, deci "1,234.5" este unul singur, scris greșit
+    expect(() => A('1,234.5 2')).toThrow('A: "1,234.5" nu este număr')
+    expect(() => A('0,5 1,a')).toThrow('A: "a" nu este număr')
+  })
+
   it('un vector se citește din aceleași forme, pe linie sau pe coloană', () => {
     for (const text of ['1 2 3', '1; 2; 3', '1\n2\n3', '[1, 2, 3]', '[1; 2; 3]', '[1,2,3]', '[[1], [2], [3]]']) {
       expect(valoareDinText('vector', 'b', text), text).toEqual([1, 2, 3])
