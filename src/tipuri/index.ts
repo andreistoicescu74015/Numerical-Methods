@@ -160,7 +160,7 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
 type Loc = [number, number]
 export interface Raspuns {
   natura: string
-  // null: da
+  // null: da; cu `laLimita`, dubla precizie nu poate hotărî, deci răspunsul nu este nici da, nici nu
   abatere: Abatere | null
   // elementele numite de abatere, de la 1: cele care se marchează pe matrice
   elemente: Loc[]
@@ -182,12 +182,9 @@ const ELEMENTE: Record<string, (args: number[]) => Loc[]> = {
   naturaHessenbergInf: unul,
   naturaPermutareElement: unul,
   naturaNesimetrica: oglindite,
-  naturaSimetrica: oglindite,
-  naturaDiagonala: pePrincipala,
   naturaDiagonalaUnitate: pePrincipala,
   naturaDominanta: pePrincipala,
   naturaTriunghiulara: ([i, j, k, l]) => [[i, j], [k, l]],
-  naturaBanda: ([, , i, j]) => [[i, j]],
   naturaFaraBanda: ([n]) => [[n, 1], [1, n]],
 }
 

@@ -257,6 +257,8 @@ describe('ce arată o pagină fără să fie scris', () => {
     // o abatere despre toată matricea nu numește niciun element, nici una care nu este pătrată
     expect(verificaTip(pagina('nesingulara'), [[1, 2], [2, 4]])[0].elemente).toEqual([])
     expect(verificaTip(pagina('simetrica'), [[1, 2, 3], [2, 4, 5]])[0]).toMatchObject({ abatere: { cheie: 'naturaPatrata' }, elemente: [] })
+    // la limită, amândouă naturile paginii spun că nu se poate hotărî
+    expect(verificaTip(pagina('nesingulara', 'singulara'), [[1, 0], [0, 1e-10]]).map((x) => x.abatere?.laLimita)).toEqual([true, true])
     // câte un răspuns pentru fiecare natură a paginii
     expect(verificaTip(pagina('hessenberg', 'hessenbergInf'), [[1, 1, 1], [1, 1, 1], [0, 1, 1]]).map((x) => x.elemente)).toEqual([[], [[1, 3]]])
   })
@@ -275,8 +277,9 @@ describe('algoritmii unui tip', () => {
     expect(lista(['dominanta'])).toEqual(expect.arrayContaining(['JACOBI suficient', 'GS suficient']))
     expect(lista(['spd'])).toEqual(expect.arrayContaining(['CHOL cere', 'GS suficient']))
     // o eliminare nu are ce pregăti pe o matrice deja triunghiulară: rămâne la tipurile care nu sunt
-    for (const id of ['diagonala', 'inferior', 'superior', 'bidiagonalaInf', 'bidiagonalaSup']) expect(lista([id]).join(), id).not.toMatch(/Gb|GPPb/)
+    for (const id of ['diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup']) expect(lista([id]).join(), id).not.toMatch(/Gb|GPPb/)
     expect(lista(['bidiagonalaSup'])).toEqual(['UTRISb adaptat'])
+    expect(lista(['inferior', 'superior', 'triunghiularaUnitate'])).toEqual(['LTRIS cere', 'UTRIS cere', 'UTRISb cere'])
     for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf', 'banda']) expect(lista([id]).join(), id).toMatch(/Gb .*GPPb/)
     // același rând pentru amândouă naturile paginii
     expect(algoritmiiTipului(pagina('hessenberg', 'hessenbergInf')).find((x) => x.id === 'Gb')?.naturi).toEqual(['hessenberg', 'hessenbergInf'])
