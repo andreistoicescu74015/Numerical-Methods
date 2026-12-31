@@ -53,6 +53,15 @@ describe('toate greșelile surselor', () => {
     expect(Object.values(TITLURI).flat().filter(despreEvaluare)).toEqual(['Algoritmii ce trebuie invatati pentru examen', 'Teme colocviu - cerinta', 'Tema - colocviu', 'Algoritmii ce trebuie invatati pentru examen: inmultire'])
   })
 
+  it('titlul unei teme nu se arată: spune ce este de făcut, nu despre ce este', () => {
+    const ascuns = (titlu: string) => loculAratat({ doc: 'slide', curs: 'II', titlu }).ro === 'Cursul II'
+    for (const titlu of ['Tema', 'TEMĂ', 'Tema - Banach inversion lemma', 'Exemplu reflector - tema']) expect(ascuns(titlu.normalize('NFC')), titlu).toBe(true)
+    expect(Object.values(TITLURI).flat().filter((x) => ascuns(x) && !despreEvaluare(x))).toEqual(['Tema - Banach inversion lemma', 'Exemplu reflector - tema', 'Tema - teorema Courant-Fischer - aplicatie', 'Tema'])
+    // cuvantul intreg, nu o parte a altuia
+    for (const titlu of ['Sisteme liniare de ecuatii', 'Teorema Courant-Fischer']) expect(ascuns(titlu), titlu).toBe(false)
+    for (const s of greseli()) for (const g of s.greseli) expect(g.loc.ro).not.toMatch(/(?<!\p{L})tem[ae](?!\p{L})/iu)
+  })
+
   it('niciun text arătat nu vorbește despre evaluare', () => {
     for (const s of greseli())
       for (const g of s.greseli)

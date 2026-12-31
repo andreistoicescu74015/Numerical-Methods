@@ -42,13 +42,17 @@ const SURSE: Record<IdSursa, Text> = {
 // deci "Notatii" nu este printre ele; semnele se scot inainte, pentru ca titlurile sunt tiparite cu si fara diacritice.
 // "grade" lipseste: in romana inseamna altceva ("rotația cu 30 de grade").
 const EVALUARE = /(?<!\p{L})(?:colocvi(?:u|ul|ului|i|ile)|examen(?:ul|ului|e|ele|elor)?|nota|colloqui(?:um|ums|a)|exams?|examinations?|grades)(?!\p{L})/iu
-export const despreEvaluare = (text: string): boolean => EVALUARE.test(text.normalize('NFD').replace(/\p{M}/gu, ''))
+const faraSemne = (text: string): string => text.normalize('NFD').replace(/\p{M}/gu, '')
+export const despreEvaluare = (text: string): boolean => EVALUARE.test(faraSemne(text))
 
-// Locul unei greseli: cursul cu titlul slide-ului, sau doar cursul, cand titlul este despre evaluare. Ghilimelele din
-// titlu devin simple, pentru ca titlul este el insusi intre ghilimele.
+// Un titlu cu "Tema" sau "Teme" numeste un lucru de facut acasa, nu un subiect.
+const TEMA = /(?<!\p{L})tem[ae](?!\p{L})/iu
+
+// Locul unei greseli: cursul cu titlul slide-ului, sau doar cursul, cand titlul este despre evaluare sau este al unei
+// teme. Ghilimelele din titlu devin simple, pentru ca titlul este el insusi intre ghilimele.
 export function loculAratat(s: Sursa): Text {
   const nume = numeSursa(s)
-  if (s.doc !== 'slide' || despreEvaluare(s.titlu)) return nume
+  if (s.doc !== 'slide' || despreEvaluare(s.titlu) || TEMA.test(faraSemne(s.titlu))) return nume
   const titlu = s.titlu.replaceAll('"', "'")
   return { ro: `${nume.ro}, "${titlu}"`, en: `${nume.en}, "${titlu}"` }
 }
