@@ -5,7 +5,7 @@
 // se cauta dupa id.
 import type { Text } from './biblioteca/tipuri'
 import type { CheieText } from './i18n'
-import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, matrice, oarecare, ori, pasNepozitiv, pivotNul, rang, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
+import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, latimiBanda, matrice, oarecare, ori, pasNepozitiv, pivotNul, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
 
 export { esteMatrice, esteVector, rang }
 export type { Abatere, DefNatura, Tip, Valoare }
@@ -91,7 +91,7 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
 }
 
 // strict diagonal dominanta pe linii: pe fiecare linie, |a_ii| mai mare decat suma modulelor celorlalte
-export const esteDominanta = (A: number[][]): boolean => A.length === A[0].length && A.every((l, i) => Math.abs(l[i]) > l.reduce((s, x, j) => s + (j === i ? 0 : Math.abs(x)), 0))
+export const esteDominanta = (A: number[][]): boolean => A.length === A[0].length && A.every((l, i) => Math.abs(l[i]) > sumaCelorlalte(l, i))
 
 // natura cere o matrice patrata
 export const estePatrata = (id: Natura | undefined): boolean => {
@@ -171,16 +171,7 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
     return [m > n && r === n ? p('propColoane') : p('propRang', r)]
   }
   const rez: Proprietate[] = []
-  // latimile de banda: cat de departe de diagonala ajunge un element nenul, sub ea si deasupra ei
-  let jos = 0
-  let sus = 0
-  A.forEach((l, i) =>
-    l.forEach((x, j) => {
-      if (x === 0) return
-      jos = Math.max(jos, i - j)
-      sus = Math.max(sus, j - i)
-    }),
-  )
+  const [jos, sus] = latimiBanda(A)
   if (n > 1) {
     if (jos === 0 && sus === 0) rez.push(p('propDiagonala'))
     else if (n > 2 && sus === 0 && jos === 1) rez.push(p('propBidiagonalaInf'))

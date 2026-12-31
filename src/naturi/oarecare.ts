@@ -4,6 +4,8 @@ import type { DefNatura } from './_comun'
 const natura: DefNatura = {
   id: 'oarecare',
   tip: 'matrice',
+  // orice matrice este una oarecare
+  incalca: () => null,
   meniu: { ordine: 10, titlu: { ro: 'oarecare', en: 'general' } },
 }
 

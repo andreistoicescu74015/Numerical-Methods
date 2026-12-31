@@ -1,11 +1,19 @@
-// Tipul din meniu: matrice diagonala, cu diagonala nenula.
-import { intre, matrice, semn, type DefNatura } from './_comun'
+// Tipul din meniu: matrice diagonală, cu d_ij = 0 pentru i ≠ j. `genereaza` dă o diagonală nenulă, ca
+// matricea să fie nesingulară.
+import { dupaTipar, inBanda, intre, matrice, semn, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'diagonala',
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 40, titlu: { ro: 'diagonală', en: 'diagonal' } },
+  abateri: {
+    naturaTiparDiagonala: {
+      ro: '{0} nu este diagonală: elementul ({1}, {2}) este {3}, iar în afara diagonalei trebuie să fie doar zerouri.',
+      en: '{0} is not diagonal: entry ({1}, {2}) is {3}, and off the diagonal there must be only zeros.',
+    },
+  },
+  ...dupaTipar(inBanda(0, 0), 'naturaTiparDiagonala'),
   genereaza: ({ forma: [m, n] }, rnd) => matrice(m, n, (i, j) => (i === j ? semn(rnd) * intre(rnd, 1, 5) : 0)),
 }
 

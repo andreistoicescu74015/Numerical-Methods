@@ -1,6 +1,6 @@
-// Matrice patrata strict diagonal dominanta pe linii: o conditie suficienta de convergenta pentru
-// Jacobi si Gauss-Seidel. Doar de generat.
-import { dominanta, type DefNatura } from './_comun'
+// Matrice pătrată strict diagonal dominantă pe linii: o condiție suficientă de convergență pentru
+// Jacobi și Gauss-Seidel.
+import { abatere, dominanta, scurt, sumaCelorlalte, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'dominanta',
@@ -11,6 +11,16 @@ const natura: DefNatura = {
     en: 'random: strictly row diagonally dominant, a sufficient condition for the iteration to converge',
   },
   meniu: { ordine: 110, titlu: { ro: 'strict diagonal dominantă', en: 'strictly diagonally dominant' } },
+  abateri: {
+    naturaDominanta: {
+      ro: '{0} nu este strict diagonal dominantă pe linii: pe linia {1}, elementul diagonal are modulul {2}, iar celelalte au suma modulelor {3}, care trebuie să fie mai mică.',
+      en: '{0} is not strictly row diagonally dominant: in row {1}, the diagonal entry has absolute value {2}, and the absolute values of the others add up to {3}, which must be smaller.',
+    },
+  },
+  incalca(v) {
+    const i = v.findIndex((l, k) => !(Math.abs(l[k]) > sumaCelorlalte(l, k)))
+    return i < 0 ? null : abatere('naturaDominanta', i + 1, scurt(Math.abs(v[i][i])), scurt(sumaCelorlalte(v[i], i)))
+  },
   genereaza: ({ forma: [m, n] }, rnd) => dominanta(m, n, rnd),
 }
 

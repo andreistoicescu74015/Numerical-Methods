@@ -30,9 +30,9 @@ export interface Generare extends Legaturi {
   forma: [number, number]
 }
 
-// O natura: fisierul src/naturi/<id>.ts o exporta implicit. Aceeasi inregistrare acopera cele trei
-// roluri: natura ceruta de un algoritm (are `incalca`), felul doar de generat (fara `incalca`) si
-// tipul de matrice din meniu (are `meniu`).
+// O natură: fișierul src/naturi/<id>.ts o exportă implicit. Aceeași înregistrare acoperă cele trei
+// roluri: natura cerută de un algoritm (are `incalca`), felul doar de generat (fără `incalca`) și
+// tipul de matrice din meniu (are `meniu` și `incalca`).
 interface Def<T extends Tip, V extends Valoare> {
   // numele fisierului; cu el o numesc campurile `natura` si `aleator` ale unei intrari si meniul de tip
   id: string
@@ -134,8 +134,26 @@ export function pasNepozitiv(A: number[][]): number {
   return 0
 }
 
+// Ce poziții pot fi nenule; celelalte sunt 0 prin definiția tipului.
+export type Tipar = (i: number, j: number) => boolean
+
 // pozitia (i, j), de la 0, este in banda de latime inferioara r si superioara q
-export const inBanda = (r: number, q: number) => (i: number, j: number): boolean => i - j <= r && j - i <= q
+export const inBanda = (r: number, q: number): Tipar => (i, j) => i - j <= r && j - i <= q
+
+// Lățimile benzii, citite din matrice: cât de departe de diagonală ajunge un element nenul, sub ea și
+// deasupra ei.
+export function latimiBanda(A: number[][]): [number, number] {
+  let jos = 0
+  let sus = 0
+  A.forEach((l, i) =>
+    l.forEach((x, j) => {
+      if (x === 0) return
+      jos = Math.max(jos, i - j)
+      sus = Math.max(sus, j - i)
+    }),
+  )
+  return [jos, sus]
+}
 
 // Textele abaterilor pe care le pot da mai multe naturi, prin verificarile de mai jos.
 export const ABATERI_COMUNE: Record<string, Text> = {
@@ -149,6 +167,7 @@ export const ABATERI_COMUNE: Record<string, Text> = {
     en: '{0} is singular or nearly so: even with pivoting, a pivot comes out 0 or practically 0 (below 10⁻⁹ relative to the largest entry of {0}). If it is singular, Ax = b has no unique solution.',
   },
   naturaNenul: { ro: '{0} nu poate fi vectorul nul: algoritmul împarte la norma lui.', en: '{0} cannot be the zero vector: the algorithm divides by its norm.' },
+  naturaNesimetrica: { ro: '{0} nu este simetrică: elementul ({1}, {2}) este {3}, iar ({2}, {1}) este {4}.', en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}.' },
   naturaBanda: {
     ro: '{0} nu este bandă de lățime inferioară {1} și superioară {2}: elementul ({3}, {4}) este {5}, dar algoritmul nu îl citește.',
     en: '{0} is not banded with lower width {1} and upper width {2}: entry ({3}, {4}) is {5}, but the algorithm does not read it.',
@@ -176,6 +195,29 @@ export function afaraBenzii(A: number[][], r: number, q: number): Abatere | null
   for (let i = 0; i < A.length; i++) for (let j = 0; j < A[i].length; j++) if ((i - j > r || j - i > q) && A[i][j] !== 0) return abatere('naturaBanda', r, q, i + 1, j + 1, A[i][j])
   return null
 }
+
+// Verificarea unei naturi care este doar un tipar de zerouri: primul element nenul din afara lui, pe
+// linii. Argumentele abaterii sunt linia și coloana lui, de la 1, apoi valoarea.
+export function dupaTipar(permis: Tipar, cheie: string) {
+  return {
+    incalca(v: number[][]): Abatere | null {
+      for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) if (!permis(i, j) && v[i][j] !== 0) return abatere(cheie, i + 1, j + 1, v[i][j])
+      return null
+    },
+  }
+}
+
+// prima pereche de elemente care strică simetria: cel de sub diagonală, apoi oglinda lui
+export function asimetrie(A: number[][], cheie: string): Abatere | null {
+  for (let i = 0; i < A.length; i++) for (let j = 0; j < i; j++) if (A[i][j] !== A[j][i]) return abatere(cheie, i + 1, j + 1, A[i][j], A[j][i])
+  return null
+}
+
+// suma modulelor elementelor de pe linia i, fără cel diagonal
+export const sumaCelorlalte = (l: number[], i: number): number => l.reduce((s, x, j) => s + (j === i ? 0 : Math.abs(x)), 0)
+
+// un număr calculat, scurtat pentru textul unei abateri
+export const scurt = (x: number, cifre = 6): number => Number(x.toPrecision(cifre))
 
 export const intre = (rnd: Rnd, a: number, b: number): number => a + Math.floor(rnd() * (b - a + 1))
 export const semn = (rnd: Rnd): number => (rnd() < 0.5 ? -1 : 1)

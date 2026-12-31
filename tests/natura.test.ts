@@ -213,6 +213,20 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['iteratii', 2.5, undefined, 'naturaIteratii', []],
     ['indice', 4, [1, 2, 3], 'naturaIndice', [3]],
     ['indice', 0, [1, 2, 3], 'naturaIndice', [3]],
+    // tipurile date de un tipar de zerouri: primul element nenul din afara lui, cu linia și coloana
+    ['diagonala', [[1, 0], [4, 2]], undefined, 'naturaTiparDiagonala', [2, 1, 4]],
+    ['bidiagonalaInf', [[1, 0, 0], [2, 3, 0], [5, 4, 6]], undefined, 'naturaBidiagonalaInf', [3, 1, 5]],
+    ['bidiagonalaInf', [[1, 7], [2, 3]], undefined, 'naturaBidiagonalaInf', [1, 2, 7]],
+    ['bidiagonalaSup', [[1, 2, 8], [0, 3, 4], [0, 0, 6]], undefined, 'naturaBidiagonalaSup', [1, 3, 8]],
+    ['tridiagonala', [[1, 2, 0], [3, 4, 5], [9, 6, 7]], undefined, 'naturaTridiagonala', [3, 1, 9]],
+    ['hessenberg', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined, 'naturaHessenberg', [3, 1, 7]],
+    ['simetrica', [[2, 1], [5, 7]], undefined, 'naturaNesimetrica', [2, 1, 5, 1]],
+    // pe linia 2, 3 nu este mai mare decat 1 + 2
+    ['dominanta', [[4, 1, 2], [1, 3, 2], [0, 0, 1]], undefined, 'naturaDominanta', [2, 3, 3]],
+    ['ortogonala', [[1, 1], [0, 1]], undefined, 'naturaColoaneOblice', [1, 2, 1]],
+    ['ortogonala', [[2, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 2]],
+    ['ortogonala', [[1.0000001, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 1.0000001]],
+    ['singulara', [[1, 2], [3, 4]], undefined, 'naturaNesingulara', [2]],
   ]
   it.each(CAZURI)('%s: %j', (natura, v, cu, cheie, args) => {
     expect(incalca(natura, v, cu)).toEqual({ cheie, args })
@@ -251,6 +265,18 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // latimile unei matrice superior triunghiulare pline: r = 0 si q = n - 1
     ['latime', 0, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],
     ['latime', 2, [[1, 2, 3], [0, 4, 5], [0, 0, 6]]],
+    // definiția unui tipar cere doar zerouri: un 0 pe o diagonală a lui nu îl strică
+    ['diagonala', [[1, 0], [0, 0]], undefined],
+    ['bidiagonalaInf', [[0, 0, 0], [2, 3, 0], [0, 0, 6]], undefined],
+    ['bidiagonalaSup', [[1, 2, 0], [0, 0, 4], [0, 0, 6]], undefined],
+    ['tridiagonala', [[0, 2, 0], [0, 4, 5], [0, 6, 0]], undefined],
+    ['hessenberg', [[1, 2, 3], [4, 5, 6], [0, 8, 9]], undefined],
+    ['simetrica', [[1, 2], [2, -5]], undefined],
+    ['dominanta', [[2, 1], [5, 7]], undefined],
+    // rotația cu cos = 0.6 și sin = 0.8
+    ['ortogonala', [[0.6, -0.8], [0.8, 0.6]], undefined],
+    ['singulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined],
+    ['oarecare', [[1, 2, 3], [4, 5, 6]], undefined],
   ]
   it.each(BUNE)('%s are natura cerută: %j', (natura, v, cu, latimi) => {
     expect(incalca(natura, v, cu, latimi)).toBeNull()
@@ -336,6 +362,18 @@ describe('naturile din src/naturi', () => {
       for (const text of Object.values(d.abateri ?? {})) expect([text.ro, text.en].every(Boolean), d.id).toBe(true)
       // o abatere de forma este una dintre abaterile naturii
       for (const cheie of d.deForma ?? []) expect(Object.keys(d.abateri ?? {}), d.id).toContain(cheie)
+    }
+  })
+
+  it('fiecare tip din meniu se poate verifica, iar valorile generate cu el au definiția lui', () => {
+    const rnd = generator(23)
+    for (const s of STRUCTURI) {
+      expect(naturaDupaId(s)!.incalca, s).toBeTypeOf('function')
+      for (const n of [1, 2, 3, 6])
+        for (let k = 0; k < 25; k++) {
+          const v = genereaza({ tip: 'matrice', natura: s, forma: [n, n] }, rnd)
+          expect(incalca(s, v), `${s} ${JSON.stringify(v)}`).toBeNull()
+        }
     }
   })
 

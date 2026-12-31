@@ -1,5 +1,5 @@
 // Matrice simetrica si pozitiv definita.
-import { abatere, intre, matrice, pasNepozitiv, type DefNatura } from './_comun'
+import { abatere, asimetrie, intre, matrice, pasNepozitiv, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'spd',
@@ -21,8 +21,8 @@ const natura: DefNatura = {
     },
   },
   incalca(v) {
-    const n = v[0].length
-    for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) if (v[i][j] !== v[j][i]) return abatere('naturaSimetrica', i + 1, j + 1, v[i][j], v[j][i])
+    const stramba = asimetrie(v, 'naturaSimetrica')
+    if (stramba) return stramba
     const k = pasNepozitiv(v)
     return k ? abatere('naturaPozitivDefinita', k) : null
   },
