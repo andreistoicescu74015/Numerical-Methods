@@ -3,7 +3,7 @@ import { Conditionare } from '../componente/Conditionare'
 import { CostPeN } from '../componente/CostPeN'
 import { Panou } from '../componente/Panou'
 import { Scalare } from '../componente/Scalare'
-import { Verificare, randOk } from '../componente/Verificare'
+import { Verificare, rezumatVerificare } from '../componente/Verificare'
 import { areCostPeN } from '../costuri'
 import { usePreferinte } from '../preferinte'
 import type { Derivate } from './deriva'
@@ -20,7 +20,7 @@ interface Props {
 
 // Fila "Încearcă": ce se poate verifica, compara și măsura pe rularea curentă.
 export function FilaIncearca({ problema, parcurs, vedere, d }: Props) {
-  const { t } = usePreferinte()
+  const { t, limba } = usePreferinte()
   const { id, alg, rulare } = problema
   const { total, trimite } = parcurs
   // algoritmul din bibliotecă, când pseudocodul rulat este al lui: doar atunci au sens panourile lui
@@ -31,12 +31,12 @@ export function FilaIncearca({ problema, parcurs, vedere, d }: Props) {
 
   // verificarea: înainte de ultimul pas, la ultimul pas, sau după o oprire
   const stareVerificare = rulare?.rez.final !== 'gata' ? 'oprit' : d?.pas?.final === 'gata' ? 'gata' : 'inainte'
-  const rezumatVerificare = stareVerificare === 'inainte' ? t('verificareRezumatLaFinal') : stareVerificare === 'oprit' ? (verificari.length ? '' : t('verificareRezumatOprit')) : verificari.every(randOk) ? t('verificareOk') : t('verificareRau')
+  const rezumat = stareVerificare === 'inainte' ? t('verificareRezumatLaFinal') : stareVerificare === 'oprit' ? (verificari.length ? '' : t('verificareRezumatOprit')) : rezumatVerificare(verificari, limba)
 
   return (
     <>
       {alg && (
-        <Panou clasa="verificare" titlu={t('verificare')} rezumat={rezumatVerificare} {...vedere.panou('verificare')}>
+        <Panou clasa="verificare" titlu={t('verificare')} rezumat={rezumat} {...vedere.panou('verificare')}>
           <Verificare randuri={verificari} stare={stareVerificare} cifre={rulare?.din.cifre ?? 0} onFinal={() => trimite({ fel: 'mergi', k: total - 1 })} />
         </Panou>
       )}

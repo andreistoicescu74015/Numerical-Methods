@@ -418,10 +418,6 @@ export const TEXTE = {
     en: '% Write your pseudocode here.\n% Example: the residual of Ax = b, its size, the trace of A and the solution with S_GPP\nr ← b - A x\ne ← ‖r‖ / ‖b‖\ns ← 0\nfor i = 1 : n\n    s ← s + a_ii\ny ← S_GPP(A, b)',
   },
   verificare: { ro: 'Verificare', en: 'Check' },
-  verificareAjutor: {
-    ro: 'Identitățile pe care le promite algoritmul, recalculate independent de urmă; eroarea e raportată la mărimea datelor. Un reziduu mic spune că identitatea e satisfăcută până la rotunjiri; pentru Ax = b, eroarea relativă a lui x poate fi de κ(A) ori mai mare decât reziduul relativ ‖b − Ax‖ / ‖b‖ (cartea cursului, pagina 99, dedus din teorema de condiționare).',
-    en: 'The identities the algorithm promises, recomputed independently of the trace; the error is relative to the size of the data. A small residual says the identity holds up to rounding; for Ax = b, the relative error in x can be κ(A) times the relative residual ‖b − Ax‖ / ‖b‖ (the book of the course, page 99, derived from the conditioning theorem).',
-  },
   verificareCifre: {
     ro: 'Rularea a rotunjit fiecare operație la {0} cifre. Pragul unui reziduu este aici cel puțin 10^(2 − {0}) = {1}, de zece ori precizia mașinii pentru {0} cifre (de ordinul 10^(1 − {0}), după curs), nu 1e-9; un reziduu peste pragul lui arată că erorile de rotunjire s-au adunat peste el.',
     en: 'The run rounded every operation to {0} digits. The threshold of a residual is here at least 10^(2 − {0}) = {1}, ten times the machine precision for {0} digits (of order 10^(1 − {0}), after the course), not 1e-9; a residual above its threshold shows that rounding errors have built up beyond it.',

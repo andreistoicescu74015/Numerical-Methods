@@ -145,6 +145,17 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.mesaj.gata')?.textContent).toBe('algoritmul s-a terminat')
   })
 
+  it('titlul verificării spune și eroarea: un reziduu sub prag nu este singur lângă un x greșit', async () => {
+    window.history.pushState({}, '', '/?algoritm=S_GPP')
+    const gazda = await monteaza()
+    // soluția exactă este (0, 0.1); 1 + 10⁻¹⁵ se păstrează ca 1 + 1.11·10⁻¹⁵, deci x_2 iese aproape 0.09
+    await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '1 1\n1 1.000000000000001')
+    await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.vector textarea')!, '0.1 0.1000000000000001')
+    await apasa(gazda, 'Rulează')
+    await comanda(gazda, 'laSfarsit')
+    expect(panou(gazda, 'verificare').querySelector('summary .rezumat')?.textContent).toMatch(/^reziduu ok, eroare 0\.\d+$/)
+  })
+
   it('panoul de verificare se deschide singur la ultimul pas, nu și la un algoritm ales de pe ultimul pas al altui program', async () => {
     const gazda = await monteaza()
     expect(panou(gazda, 'verificare').open).toBe(false)
