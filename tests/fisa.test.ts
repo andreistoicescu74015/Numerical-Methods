@@ -427,7 +427,7 @@ describe('fișele algoritmilor', () => {
     it('prima propoziție despre ce se câștigă spune și prețul; la o variantă pentru o matrice cu structură, câți flopi rămân', () => {
       for (const { cu, fel, castig } of f.legaturi)
         for (const [l, pret, flopi] of [['ro', /(?<!\p{L})(?:în schimb|însă)(?!\p{L})/iu, 'flopi'], ['en', /\b(?:in exchange|on the other hand|however,|though)(?!\w)|, however/i, 'flops']] as const) {
-          if (!castig || `${id}/${cu}` === 'UTRISb/UTRIS') continue
+          if (!castig) continue
           const [prima, ...restul] = peBloc(castig[l])
           // ce matrice se cere nu este un preț: blocul "De reținut" o spune la "Merge pe"
           expect(restul.filter((s) => pret.test(s) && !/^(?:Merge însă doar|It works, however, only)/.test(s)), `${id} și ${cu}`).toEqual([])

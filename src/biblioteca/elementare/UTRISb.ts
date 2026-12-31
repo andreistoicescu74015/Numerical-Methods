@@ -156,8 +156,8 @@ pentru i = n : -1 : 1
         en: 'The loop over j stops at min(i + q, n), not at n: the entries of row i after column i + q are 0 and are no longer read.',
       },
       castig: {
-        ro: 'Pentru q mult mai mic decât n, costul scade de la n² la ≈ n(2q + 1) flopi; pentru q = 1 este 3n − 2. Când r și q sunt mult mai mici decât n, un sistem Ax = b cu A nesingulară, bandă de lățimi r și q, pe care Gb merge până la capăt, se rezolvă mult mai ieftin decât cu S_GPP: Gb, apoi aceiași multiplicatori aplicați lui b, apoi UTRISb fac împreună cel mult n(2rq + 3r + 2q + 1) flopi, față de ≈ 2n³/3. Gb nu pivotează însă, deci un pivot mic față de elementele de sub el poate da un x greșit pe un sistem pe care S_GPP îl rezolvă bine.',
-        en: 'For q much smaller than n, the cost drops from n² to ≈ n(2q + 1) flops; for q = 1 it is 3n − 2. When r and q are much smaller than n, a system Ax = b with A nonsingular, banded with widths r and q, on which Gb runs to the end, is solved much more cheaply than with S_GPP: Gb, then the same multipliers applied to b, then UTRISb take together at most n(2rq + 3r + 2q + 1) flops, against ≈ 2n³/3. Gb does not pivot, though, so a pivot that is small against the entries below it can give a wrong x on a system that S_GPP solves well.',
+        ro: 'Pentru q mult mai mic decât n, costul scade de la n² la ≈ n(2q + 1) flopi. Pentru q = 1, când U este superior bidiagonală, este 3n − 2.',
+        en: 'For q much smaller than n, the cost drops from n² to ≈ n(2q + 1) flops. For q = 1, when U is upper bidiagonal, it is 3n − 2.',
       },
     },
   ],

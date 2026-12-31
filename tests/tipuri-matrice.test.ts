@@ -374,7 +374,11 @@ describe('algoritmii unui tip', () => {
     expect(feluri(['JACOBI', 'GS'], 'dominanta')).toEqual(['suficient', 'suficient'])
     expect(feluri(['CHOL', 'GS'], 'spd')).toEqual(['cere', 'suficient'])
     // o eliminare nu are ce pregăti pe o matrice deja triunghiulară: rămâne la tipurile care nu sunt
-    for (const id of ['diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup']) expect(feluri(['Gb', 'GPPb'], id), id).toEqual([undefined, undefined])
+    for (const id of ['diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup']) {
+      expect(feluri(['Gb', 'GPPb'], id), id).toEqual([undefined, undefined])
+      // nici câștigul arătat acolo nu vorbește despre ele
+      for (const { id: a, castig } of algoritmiiTipului(pagina(id))) expect(`${castig?.ro} ${castig?.en}`, `${id}: ${a}`).not.toMatch(/\bG(?:PP)?b\b/)
+    }
     for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf']) expect(feluri(['Gb', 'GPPb'], id), id).toEqual(['adaptat', 'adaptat'])
     expect(feluri(['Gb', 'GPPb'], 'banda')).toEqual(['cere', 'cere'])
     // același rând pentru amândouă naturile paginii
