@@ -91,7 +91,7 @@ describe('blocul "De reținut"', () => {
   })
 
   it('la metoda puterii, pornirea fără componentă dominantă nu trece drept bună: se termină, dar la alt vector propriu', () => {
-    expect(deRetinut(alg('MP'), 'ro').mergePe.at(-1)).toMatch(/; altfel, de exemplu, se termină fără niciun semnal\.$/)
+    expect(deRetinut(alg('MP'), 'ro').mergePe.at(-1)).toMatch(/; altfel, de exemplu, dă fără semnal un rezultat greșit\.$/)
   })
 
   it('rudele: întâi cele din fișă, cu ce se câștigă, apoi cele ale căror fișe vorbesc despre el, după fel', () => {

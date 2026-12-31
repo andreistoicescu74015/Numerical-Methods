@@ -141,8 +141,6 @@ describe('verificările numerice', () => {
     // (1, 1), y este pe directia (r, 1), iar λ = yᵀAy / yᵀy = 5 + (100r - 1) / (r² + 1) = 5.35
     const r = (101 * 5 ** 6 - 100 * 4 ** 6) / 4 ** 6
     const cazuri: [Intrari, number][] = [
-      // pornire fara componenta pe vectorul propriu dominant: λ = -2, iar valoarea dominanta este -5
-      [{ A: [[-2, 3], [0, -5]], y: [1, 0], tol: 1e-6, maxiter: 50 }, 0.6],
       [{ A: [[5, 100], [0, 4]], y: [1, 1], tol: 1e-6, maxiter: 50 }, (100 * r - 1) / (r * r + 1) / 5],
       // cu tol = 0, MP se opreste cand e se rotunjeste la 0: unghiul, deci si reziduul, mai este de ordinul 10⁻⁸
       [{ A: [[3, 0], [0, 1]], y: [1, 1], tol: 0, maxiter: 100 }, 0],
@@ -158,6 +156,46 @@ describe('verificările numerice', () => {
       // √(2 tol), pana la rotunjirea lui e
       expect(v.find((x) => x.text.ro.startsWith('‖Ay - λy‖'))!.prag).toBeCloseTo(Math.sqrt(2 * (intrari.tol as number)), 7)
     }
+  })
+
+  it('MP: pornit fără componentă pe vectorul propriu dominant, se oprește la vectorul altei valori, iar rândul despre λ₁ o spune', () => {
+    const alg = algoritm('MP')!
+    const randurile = (intrari: Intrari) => {
+      const rez = urma(parseaza(alg.sursa), intrari)
+      expect(rez.final).toBe('gata')
+      return verifica(alg, intrari, rez.stare, rez.scalari)
+    }
+    const peste = (v: ReturnType<typeof randurile>) => v.filter((x) => x.fel === 'reziduu' && x.valoare > x.prag!).map((x) => x.text.ro.slice(0, 11))
+    // λ = -2, iar valoarea dominantă este -5: y este vector propriu exact, deci pragul rămâne cel mai mic, 10⁻⁹
+    const v = randurile({ A: [[-2, 3], [0, -5]], y: [1, 0], tol: 1e-6, maxiter: 50 })
+    expect(peste(v)).toEqual(['||λ| - |λ₁|'])
+    expect([v.at(-1)!.valoare, v.at(-1)!.prag]).toEqual([expect.closeTo(3 / Math.sqrt(38), 12), PRAG])
+    // opririle departe de vectorul dominant, dar spre el, nu trec de prag: valori apropiate, o valoare fără destui vectori proprii
+    for (const id of ['raport-aproape-1', 'dominanta-defectiva', 'in-plan', 'companion']) expect(peste(randurile(alg.fisa!.exemple.find((e) => e.id === id)!.valori)), id).toEqual([])
+    // fără o valoare dominantă nu este cu ce să se compare
+    expect(verifica(alg, { A: [[0, 1], [1, 0]], y: [1, 0], tol: 1, maxiter: 5 }, { y: { tip: 'vector', n: 2, d: [1, 0] } }, { e: 1 }).map((x) => x.fel)).toEqual(['valoare', 'reziduu', 'reziduu'])
+  })
+
+  it('MP: pragul rândului despre λ₁ este cât poate fi de departe de λ cea mai apropiată valoare proprie, pentru orice y de normă 1', () => {
+    const alg = algoritm('MP')!
+    const rnd = generator(71)
+    let aproape = 0
+    for (let k = 0; k < 1500; k++) {
+      const n = 2 + (k % 5)
+      const valori = [7, ...Array.from({ length: n - 1 }, () => Math.floor(rnd() * 13) - 6)]
+      const { A, T } = cuVectoriProprii(valori, rnd)
+      // un vector oarecare sau unul lângă un vector propriu, la o distanță între 1 și 10⁻⁶
+      const j = Math.floor(rnd() * n)
+      const y = Array.from({ length: n }, (_, i) => (k % 3 ? T[i][j] : 0) + (k % 3 ? 10 ** (-6 * rnd()) : 1) * (2 * rnd() - 1))
+      const lungime = Math.hypot(...y)
+      const v = verifica(alg, { A, y, tol: 0.5, maxiter: 5 }, { y: { tip: 'vector', n, d: y.map((x) => x / lungime) } }, { e: 0 })
+      const [lambda, rand] = [v[0].valoare, v.at(-1)!]
+      const distanta = Math.min(...valori.map((x) => Math.abs(x - lambda))) / Math.hypot(...A.flat())
+      expect(distanta, JSON.stringify({ A, y })).toBeLessThanOrEqual(rand.prag!)
+      if (distanta > rand.prag! / 10) aproape++
+    }
+    // marginea nu este degeaba: distanța ajunge de multe ori la mai mult de o zecime din ea
+    expect(aproape).toBeGreaterThan(100)
   })
 
   it('MPI: o rulare corectă pe intrări grele are reziduul lui y sub prag, care este 4 tol / (1 - tol), dar cel puțin 10⁻⁹', () => {
