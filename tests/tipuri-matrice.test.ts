@@ -283,11 +283,18 @@ describe('algoritmii unui tip', () => {
       fisa('G', 'A', [{ natura: 'lider' }]),
       fisa('G_HESS', 'H', [{ natura: 'hessenberg' }, { natura: 'lider' }], [{ cu: 'G', fel: 'structura', intrari: { H: 'A' }, castig }]),
       fisa('JACOBI', 'A', [{ natura: 'diagonalaNenula' }, { natura: 'dominanta', suficienta: true }]),
-      // o legătură de alt fel nu este o adaptare la o structură
+      // o altă metodă nu este o adaptare la o structură
       fisa('ALTUL', 'H', [{ natura: 'hessenberg' }], [{ cu: 'G', fel: 'metoda', castig }]),
     ]
     expect(algoritmiiTipului(pagina('tridiagonala'), b)).toEqual([{ id: 'G_HESS', fel: 'adaptat', intrare: 'H', natura: 'tridiagonala', prin: 'hessenberg', inPlus: ['lider'], baza: 'G', castig }])
     expect(lista(['dominanta'], b)).toEqual(['JACOBI suficient'])
+    // față de altă metodă, câștigul se scrie la tipul pe care îl cere el și nu îl cere cealaltă
+    expect(algoritmiiTipului(pagina('hessenberg'), b)[1]).toMatchObject({ id: 'ALTUL', fel: 'cere', baza: 'G', castig })
+    const cholDinG = fisa('CHOL', 'A', [{ natura: 'spd' }], [{ cu: 'G', fel: 'metoda', castig }])
+    expect(algoritmiiTipului(pagina('spd'), [b[0], cholDinG])).toEqual([{ id: 'CHOL', fel: 'cere', intrare: 'A', natura: 'spd', prin: 'spd', inPlus: [], baza: 'G', castig }])
+    // celelalte legături (altă ordine a buclelor, oglinda, un caz) nu vorbesc despre tip
+    const uut = fisa('UUT', 'A', [{ natura: 'spd' }], [{ cu: 'G', fel: 'oglinda', castig }])
+    expect(algoritmiiTipului(pagina('spd'), [b[0], uut])).toEqual([{ id: 'UUT', fel: 'cere', intrare: 'A', natura: 'spd', prin: 'spd', inPlus: [] }])
     expect(lista(['lider'], b)).toEqual(['G cere', 'G_HESS cere'])
   })
 })

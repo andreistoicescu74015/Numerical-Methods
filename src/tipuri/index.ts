@@ -90,7 +90,8 @@ export interface AlgoritmDeTip {
   prin: string
   // ce mai cere de la aceeași intrare și tipul nu dă
   inPlus: string[]
-  // algoritmul din care este adaptat la această structură și ce se câștigă
+  // algoritmul care nu cere tipul și ce se câștigă față de el: cel din care este adaptat sau, pentru unul care cere
+  // chiar tipul, și o altă metodă (Cholesky față de eliminare)
   baza?: string
   castig?: Text
 }
@@ -105,20 +106,21 @@ function ipoteze(a: Algoritm, intrare: string): { cerute: string[]; suficiente: 
   return { cerute: desface(i?.naturi ?? (i?.natura ? [i.natura] : [])), suficiente: !i?.garantie ? [] : i.garantie === 'dominanta' ? ['dominanta'] : ['dominanta', 'spd'] }
 }
 
-interface Adaptare {
+interface Comparatie {
+  fel: 'structura' | 'metoda'
   baza: string
   // numele care diferă, de aici în bază
   nume: Record<string, string>
   castig?: Text
 }
-// Algoritmii din care este adaptat la o structură. Când o funcție construiește matricea bazei din alte intrări
-// (I + uvᵀ, din u și v), nicio intrare de aici nu are tipul, deci legătura nu spune nimic despre el.
-const adaptari = (a: Algoritm): Adaptare[] =>
-  a.fisa
-    ? a.fisa.legaturi.flatMap((l) => (l.fel === 'structura' && typeof l.intrari !== 'function' ? [{ baza: l.cu, nume: l.intrari ?? {}, castig: l.castig }] : []))
-    : a.varianta
-      ? [{ baza: a.varianta.baza, nume: a.varianta.numeInBaza ?? {}, castig: a.varianta.castig }]
-      : []
+// Algoritmii cu care se compară: întâi cei din care este adaptat la o structură, apoi celelalte metode. Când o funcție
+// construiește matricea bazei din alte intrări (I + uvᵀ, din u și v), nicio intrare de aici nu are tipul, deci
+// legătura nu spune nimic despre el.
+function comparatii(a: Algoritm): Comparatie[] {
+  if (!a.fisa) return a.varianta ? [{ fel: 'structura', baza: a.varianta.baza, nume: a.varianta.numeInBaza ?? {}, castig: a.varianta.castig }] : []
+  const { legaturi } = a.fisa
+  return (['structura', 'metoda'] as const).flatMap((fel) => legaturi.flatMap((l) => (l.fel === fel && typeof l.intrari !== 'function' ? [{ fel, baza: l.cu, nume: l.intrari ?? {}, castig: l.castig }] : [])))
+}
 
 const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'suficient', 'adaptat']
 
@@ -134,17 +136,17 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
         const { cerute, suficiente } = ipoteze(a, nume)
         const are = deLa(id)
         const inPlus = cerute.filter((x) => !are.includes(x) && x !== 'patrata')
-        // Structura la care este adaptat este ce cere în plus față de bază, de la aceeași intrare; câștigul ține de
-        // tip doar când tipul o are.
-        const [structura] = adaptari(a).flatMap(({ baza, nume: altele, castig }) => {
+        // Câștigul vine din ce cere în plus față de bază, de la aceeași intrare, deci ține de tip doar când tipul îl
+        // are. La altă metodă trebuie să fie chiar tipul: altfel câștigul poate veni din altă parte.
+        const [dinTip] = comparatii(a).flatMap(({ fel, baza, nume: altele, castig }) => {
           const b = biblioteca.find((x) => x.id === baza)
-          const prin = b && cerute.find((x) => are.includes(x) && !ipoteze(b, altele[nume] ?? nume).cerute.includes(x))
+          const prin = b && cerute.find((x) => (fel === 'structura' ? are.includes(x) : x === id) && !ipoteze(b, altele[nume] ?? nume).cerute.includes(x))
           return prin ? [{ prin, baza, castig }] : []
         })
-        const rand = (fel: AlgoritmDeTip['fel'], prin: string) => [{ id: a.id, fel, intrare: nume, natura: id, prin, inPlus, baza: structura?.baza, castig: structura?.castig }]
+        const rand = (fel: AlgoritmDeTip['fel'], prin: string) => [{ id: a.id, fel, intrare: nume, natura: id, prin, inPlus, baza: dinTip?.baza, castig: dinTip?.castig }]
         if (cerute.includes(id)) return rand('cere', id)
         if (suficiente.includes(id)) return rand('suficient', id)
-        return structura && !inPlus.some((x) => maiIngusta(x, id)) ? rand('adaptat', structura.prin) : []
+        return dinTip && !inPlus.some((x) => maiIngusta(x, id)) ? rand('adaptat', dinTip.prin) : []
       }),
     )
     return gasite.sort((x, y) => FELURI.indexOf(x.fel) - FELURI.indexOf(y.fel)).slice(0, 1)
