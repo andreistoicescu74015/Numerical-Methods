@@ -3,13 +3,14 @@ import { inferior, produs, superior } from '../../motor/numeric'
 import { matrice, reziduu } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
-import { factoriEliminare, invariantEliminare, matriceMk } from '../factori'
+import { factorCrestere, factoriEliminare, invariantEliminare, matriceMk } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
 import { eliminare } from './_comun'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana - exemplu' }
+const STABILITATE: Sursa = { doc: 'carte', loc: 'secțiunea 2.8' }
 
 const fisa: Fisa = {
   id: 'G',
@@ -34,7 +35,7 @@ const fisa: Fisa = {
     { ...ALGORITM, ce: 'pseudocod' },
     { ...ALGORITM, ce: 'teorie', pentru: { ro: 'Terminarea și nesingularitatea lui U', en: 'Completion and the nonsingularity of U' } },
     { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana', ce: 'teorie', pentru: { ro: 'A = LU', en: 'A = LU' } },
-    { doc: 'carte', loc: 'secțiunea 2.8', ce: 'teorie', pentru: { ro: 'Stabilitatea', en: 'Stability' } },
+    { ...STABILITATE, ce: 'teorie', pentru: { ro: 'Stabilitatea', en: 'Stability' } },
     { ...ALGORITM, ce: 'cost' },
   ],
   fataDeSursa: [
@@ -111,6 +112,7 @@ pentru k = 1 : n-1
 
   vederi: factoriEliminare('A'),
   invariant: invariantEliminare('A', ALGORITM),
+  urmarite: [factorCrestere('A', STABILITATE)],
   matriceRezultat: 'eliminare',
 
   numpy: [

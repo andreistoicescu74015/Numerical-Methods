@@ -4,7 +4,7 @@ import { citeste, matriceDin, scrie } from '../../motor/valori'
 import { liniiDin, matrice, reziduu, vector } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
-import { factoriEliminare, invariantEliminare, matriceMk, matricePk } from '../factori'
+import { factorCrestere, factoriEliminare, invariantEliminare, matriceMk, matricePk } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
 import { eliminare, SURSA_GPP } from './_comun'
@@ -13,8 +13,6 @@ const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - El
 const TEOREMA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Eliminare gaussiana cu pivotare partiala' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Eliminarea Gaussiana cu Pivotare Partiala - exemplu' }
 const STABILITATE: Sursa = { doc: 'carte', loc: 'secțiunea 2.8' }
-
-const maxModul = (d: number[]): number => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
 
 const fisa: Fisa = {
   id: 'GPP',
@@ -188,25 +186,7 @@ ${SURSA_GPP}`,
 
   vederi: factoriEliminare('A', 'p'),
   invariant: invariantEliminare('A', ALGORITM, 'p'),
-  urmarite: [
-    {
-      nume: '\\max_{i,j} |a^{(k)}_{ij}| \\,/\\, \\max_{i,j} |a_{ij}|',
-      text: {
-        ro: 'de câte ori a ajuns cel mai mare element în modul mai mare decât la început; maximul curbei este factorul de creștere γ. Marginea erorilor de rotunjire ale eliminării este proporțională cu γ, iar cu pivotare parțială γ este cel mult 2ⁿ⁻¹.',
-        en: 'how many times larger the largest entry in absolute value has become than at the start; the maximum of the curve is the growth factor γ. The bound on the rounding errors of the elimination is proportional to γ, and with partial pivoting γ is at most 2ⁿ⁻¹.',
-      },
-      sursa: STABILITATE,
-      valoare: (m) => {
-        const A = m.stare.A
-        const A0 = m.intrari.A
-        if (typeof A0 !== 'object' || A.tip !== 'matrice') return null
-        const mult = m.pastrate('A')
-        const curenta = A.d.filter((_, k) => !mult.has(`${Math.floor(k / A.n) + 1}:${(k % A.n) + 1}`))
-        const start = maxModul(A0.d)
-        return start === 0 ? null : maxModul(curenta) / start
-      },
-    },
-  ],
+  urmarite: [factorCrestere('A', STABILITATE, 'partiala')],
   matriceRezultat: 'eliminare',
 
   numpy: [
