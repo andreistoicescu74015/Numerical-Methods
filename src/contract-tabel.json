@@ -1,6 +1,6 @@
 {
   "optiuni": {"samanta":7,"ordin":4,"rulate":{"direct":400,"iterativ":100}},
-  "suma": "d6e9444f",
+  "suma": "ae5a711c",
   "celule": {
     "matvec": {
       "oarecare": {"rulate":400,"laCapat":400,"trec":400,"flopi":32},
@@ -266,6 +266,30 @@
       "cuValoareDominanta": {"rulate":400,"laCapat":0,"trec":0,"prima":{"valori":{"A":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]]},"final":"stop","linie":4}},
       "singulara": {"rulate":400,"laCapat":0,"trec":0,"prima":{"valori":{"A":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},"final":"stop","linie":4}}
     },
+    "CHOL_TRID": {
+      "oarecare": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]]},"final":"eroare","linie":2}},
+      "simetrica": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[-5,-1,0,-3],[5,0,-3,-4],[2,-3,-4,-1]]},"final":"eroare","linie":2}},
+      "spd": {"rulate":400,"laCapat":362,"trec":0,"prima":{"valori":{"T":[[13,-2,8,3],[-2,2,-3,2],[8,-3,10,-1],[3,2,-1,7]]},"final":"altRezultat"}},
+      "semidefinita": {"rulate":400,"laCapat":129,"trec":1,"prima":{"valori":{"T":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},"final":"eroare","linie":3},"flopi":9},
+      "diagonala": {"rulate":400,"laCapat":23,"trec":23,"prima":{"valori":{"T":[[-5,0,0,0],[0,-5,0,0],[0,0,5,0],[0,0,0,2]]},"final":"eroare","linie":2},"flopi":9},
+      "inferior": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,0,0,0],[-5,5,0,0],[2,0,-1,0],[0,-3,1,3]]},"final":"eroare","linie":2}},
+      "superior": {"rulate":400,"laCapat":25,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,0,-1,0],[0,0,-3,1],[0,0,0,3]]},"final":"eroare","linie":2}},
+      "triunghiularaUnitate": {"rulate":400,"laCapat":204,"trec":0,"prima":{"valori":{"T":[[1,-5,5,2],[0,1,0,-1],[0,0,1,0],[0,0,0,1]]},"final":"altRezultat"}},
+      "bidiagonalaInf": {"rulate":400,"laCapat":2,"trec":0,"prima":{"valori":{"T":[[-5,0,0,0],[-5,5,0,0],[0,2,0,0],[0,0,-1,0]]},"final":"eroare","linie":2}},
+      "bidiagonalaSup": {"rulate":400,"laCapat":15,"trec":0,"prima":{"valori":{"T":[[-5,-5,0,0],[0,5,2,0],[0,0,0,-1],[0,0,0,0]]},"final":"eroare","linie":2}},
+      "tridiagonala": {"rulate":400,"laCapat":0,"trec":0,"prima":{"valori":{"T":[[-5,-5,0,0],[5,2,0,0],[0,-1,0,-3],[0,0,1,3]]},"final":"eroare","linie":2}},
+      "banda": {"rulate":400,"laCapat":10,"trec":1,"prima":{"valori":{"T":[[5,0,0,0],[0,2,0,0],[0,0,0,0],[0,0,0,-1]]},"final":"eroare","linie":7},"flopi":9},
+      "hessenberg": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,-1,0,-3],[0,1,3,-3],[0,0,-4,3]]},"final":"eroare","linie":2}},
+      "hessenbergInf": {"rulate":400,"laCapat":2,"trec":0,"prima":{"valori":{"T":[[-5,-5,0,0],[5,2,0,0],[-1,0,-3,1],[3,-3,-4,3]]},"final":"eroare","linie":2}},
+      "dominanta": {"rulate":400,"laCapat":21,"trec":0,"prima":{"valori":{"T":[[-14,-5,5,2],[0,-6,0,-3],[1,3,-11,-4],[3,0,-3,-7]]},"final":"eroare","linie":2}},
+      "ortogonala": {"rulate":400,"laCapat":97,"trec":83,"flopi":9,"prima":{"valori":{"T":[[-0.9117647058823534,-0.10597572362278251,0.16293183940242773,-0.361811391223156],[0.382352941176471,-0.5438842203548085,0.4309056956115778,-0.6101774042950512],[-0.10000000000000031,-0.21428571428571427,0.7285714285714286,0.6428571428571428],[-0.11176470588235324,-0.8043884220354809,-0.5069094304388422,0.28898225957049484]]},"final":"eroare","linie":2}},
+      "permutare": {"rulate":400,"laCapat":15,"trec":15,"prima":{"valori":{"T":[[0,0,1,0],[0,1,0,0],[0,0,0,1],[1,0,0,0]]},"final":"eroare","linie":3},"flopi":9},
+      "unitatePlusRang1": {"rulate":400,"laCapat":3,"trec":0,"prima":{"valori":{"T":[[1,5,0,15],[0,6,0,15],[0,-5,1,-15],[0,-2,0,-5]]},"final":"eroare","linie":5}},
+      "nesingulara": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]]},"final":"eroare","linie":2}},
+      "lider": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]]},"final":"eroare","linie":2}},
+      "cuValoareDominanta": {"rulate":400,"laCapat":1,"trec":0,"prima":{"valori":{"T":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]]},"final":"eroare","linie":2}},
+      "singulara": {"rulate":400,"laCapat":0,"trec":0,"prima":{"valori":{"T":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]]},"final":"eroare","linie":3}}
+    },
     "S_G": {
       "oarecare": {"rulate":400,"laCapat":329,"trec":326,"flopi":62,"prima":{"valori":{"A":[[2,5,1,4],[2,5,-4,0],[2,4,5,4],[1,5,5,1]],"b":[4,-5,0,-2]},"final":"eroare","linie":4}},
       "simetrica": {"rulate":400,"laCapat":346,"trec":345,"flopi":62,"prima":{"valori":{"A":[[2,-2,0,5],[-2,1,2,-2],[0,2,-4,1],[5,-2,1,3]],"b":[1,3,0,3]},"final":"eroare","linie":4}},
@@ -313,6 +337,30 @@
       "lider": {"rulate":400,"laCapat":326,"trec":298,"flopi":62,"prima":{"valori":{"A":[[4,-3,-4,-4],[-2,1,3,-5],[5,1,1,2],[-4,3,4,4]],"b":[-5,-5,3,-1]},"final":"eroare","linie":21}},
       "cuValoareDominanta": {"rulate":400,"laCapat":399,"trec":399,"flopi":62,"prima":{"valori":{"A":[[-5,2,2,-2],[5,-2,-2,1],[-2,-3,5,4],[0,0,0,3]],"b":[0,4,-2,-3]},"final":"eroare","linie":9}},
       "singulara": {"rulate":400,"laCapat":28,"trec":0,"prima":{"valori":{"A":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],"b":[-5,5,2,0]},"final":"eroare","linie":9}}
+    },
+    "S_LU": {
+      "oarecare": {"rulate":400,"laCapat":328,"trec":326,"flopi":66,"prima":{"valori":{"A":[[2,5,1,4],[2,5,-4,0],[2,4,5,4],[1,5,5,1]],"b":[4,-5,0,-2]},"final":"eroare","linie":1}},
+      "simetrica": {"rulate":400,"laCapat":345,"trec":345,"flopi":66,"prima":{"valori":{"A":[[2,-2,0,5],[-2,1,2,-2],[0,2,-4,1],[5,-2,1,3]],"b":[1,3,0,3]},"final":"eroare","linie":1}},
+      "spd": {"rulate":400,"laCapat":400,"trec":400,"flopi":66},
+      "semidefinita": {"rulate":400,"laCapat":89,"trec":59,"prima":{"valori":{"A":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],"b":[-5,5,2,0]},"final":"eroare","linie":1},"flopi":66},
+      "diagonala": {"rulate":400,"laCapat":273,"trec":273,"flopi":66,"prima":{"valori":{"A":[[-2,0,0,0],[0,0,0,0],[0,0,-2,0],[0,0,0,5]],"b":[-3,4,-3,-4]},"final":"eroare","linie":1}},
+      "inferior": {"rulate":400,"laCapat":272,"trec":272,"flopi":66,"prima":{"valori":{"A":[[3,0,0,0],[4,-3,0,0],[1,0,0,0],[-4,-3,-1,0]],"b":[-4,-5,-4,-5]},"final":"eroare","linie":1}},
+      "superior": {"rulate":400,"laCapat":273,"trec":273,"prima":{"valori":{"A":[[-5,-5,5,2],[0,0,-1,0],[0,0,-3,1],[0,0,0,3]],"b":[-3,-4,3,0]},"final":"eroare","linie":1},"flopi":66},
+      "triunghiularaUnitate": {"rulate":400,"laCapat":400,"trec":400,"flopi":66},
+      "bidiagonalaInf": {"rulate":400,"laCapat":257,"trec":257,"prima":{"valori":{"A":[[-5,0,0,0],[-5,5,0,0],[0,2,0,0],[0,0,-1,0]],"b":[-3,1,3,-3]},"final":"eroare","linie":1},"flopi":66},
+      "bidiagonalaSup": {"rulate":400,"laCapat":257,"trec":257,"prima":{"valori":{"A":[[-5,-5,0,0],[0,5,2,0],[0,0,0,-1],[0,0,0,0]],"b":[-3,1,3,-3]},"final":"eroare","linie":1},"flopi":66},
+      "tridiagonala": {"rulate":400,"laCapat":333,"trec":332,"prima":{"valori":{"A":[[-5,-5,0,0],[5,2,0,0],[0,-1,0,-3],[0,0,1,3]],"b":[-3,-4,3,0]},"final":"eroare","linie":1},"flopi":66},
+      "banda": {"rulate":400,"laCapat":300,"trec":300,"prima":{"valori":{"A":[[5,0,0,0],[0,2,0,0],[0,0,0,0],[0,0,0,-1]],"b":[0,-3,1,3]},"final":"eroare","linie":1},"flopi":66},
+      "hessenberg": {"rulate":400,"laCapat":337,"trec":335,"flopi":66,"prima":{"valori":{"A":[[0,-2,5,-3],[4,-3,-4,-4],[0,-2,1,3],[0,0,-5,5]],"b":[1,1,2,5]},"final":"eroare","linie":1}},
+      "hessenbergInf": {"rulate":400,"laCapat":331,"trec":331,"flopi":66,"prima":{"valori":{"A":[[0,-2,0,0],[5,-3,4,0],[-3,-4,-4,-2],[1,3,-5,5]],"b":[1,1,2,5]},"final":"eroare","linie":1}},
+      "dominanta": {"rulate":400,"laCapat":400,"trec":400,"flopi":66},
+      "ortogonala": {"rulate":400,"laCapat":396,"trec":393,"flopi":66,"prima":{"valori":{"A":[[0,0.6666666666666666,0.3333333333333333,-0.6666666666666666],[0.6666666666666666,0.5555555555555556,-0.2222222222222222,0.4444444444444444],[0.3333333333333333,-0.2222222222222222,0.8888888888888888,0.2222222222222222],[-0.6666666666666666,0.4444444444444444,0.2222222222222222,0.5555555555555556]],"b":[3,0,3,-1]},"final":"eroare","linie":1},"laLimita":3},
+      "permutare": {"rulate":400,"laCapat":16,"trec":16,"prima":{"valori":{"A":[[0,0,1,0],[0,1,0,0],[0,0,0,1],[1,0,0,0]],"b":[2,0,-1,0]},"final":"eroare","linie":1},"flopi":66},
+      "unitatePlusRang1": {"rulate":400,"laCapat":380,"trec":375,"prima":{"valori":{"A":[[1,5,0,15],[0,6,0,15],[0,-5,1,-15],[0,-2,0,-5]],"b":[1,3,-3,-4]},"final":"eroare","linie":7},"flopi":66},
+      "nesingulara": {"rulate":400,"laCapat":333,"trec":333,"flopi":66,"prima":{"valori":{"A":[[2,5,1,4],[2,5,-4,0],[2,4,5,4],[1,5,5,1]],"b":[4,-5,0,-2]},"final":"eroare","linie":1}},
+      "lider": {"rulate":400,"laCapat":314,"trec":300,"flopi":66,"prima":{"valori":{"A":[[4,-3,-4,-4],[-2,1,3,-5],[5,1,1,2],[-4,3,4,4]],"b":[-5,-5,3,-1]},"final":"eroare","linie":7}},
+      "cuValoareDominanta": {"rulate":400,"laCapat":329,"trec":328,"flopi":66,"prima":{"valori":{"A":[[-1,2,5,1],[2,-4,2,-1],[1,4,-1,-2],[-5,2,3,5]],"b":[-2,-3,-5,2]},"final":"eroare","linie":1}},
+      "singulara": {"rulate":400,"laCapat":15,"trec":0,"prima":{"valori":{"A":[[0,0,0,0],[0,0,0,0],[0,0,0,0],[0,0,0,0]],"b":[-5,5,2,0]},"final":"eroare","linie":1}}
     },
     "JACOBI": {
       "oarecare": {"rulate":100,"laCapat":1,"trec":1,"prima":{"valori":{"A":[[-5,-5,5,2],[0,-1,0,-3],[1,3,-3,-4],[3,0,-3,-1]],"b":[-2,0,-2,5],"x":[-3,4,-3,-4],"tol":0.001,"maxiter":100},"final":"stop","linie":4}},
