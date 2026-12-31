@@ -3,8 +3,9 @@ import { Editor } from '../componente/Editor'
 import { Intrari } from '../componente/Intrari'
 import type { Definitie } from '../intrari'
 import { usePreferinte } from '../preferinte'
+import { PRECIZII } from '../stare-pagina'
 import { anotareLinie, type Derivate } from './deriva'
-import { PRECIZII, type Problema } from './problema'
+import type { Problema } from './problema'
 import type { Vedere } from './vedere'
 
 interface Props {

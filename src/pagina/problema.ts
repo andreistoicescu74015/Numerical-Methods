@@ -18,9 +18,6 @@ export const PREFIX_ADAPTARE = 'adaptare:'
 export const adaptareDin = (id: string): Adaptare | null => (id.startsWith(PREFIX_ADAPTARE) ? (adaptare(id.slice(PREFIX_ADAPTARE.length)) ?? null) : null)
 export const esteProblema = (id: string) => id === PROPRIU || !!algoritm(id) || !!adaptareDin(id)
 
-// preciziile din meniu, în cifre semnificative; 0 este dubla precizie
-export const PRECIZII = [0, 2, 3, 4, 5, 6, 8]
-
 export interface StareProblema {
   // id-ul algoritmului, 'propriu' sau 'adaptare:<id>'
   id: string

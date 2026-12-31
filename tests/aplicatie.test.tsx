@@ -7,6 +7,7 @@ import { BIBLIOTECA, CATALOG, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { NOTIUNI } from '../src/notiuni'
 import * as relatii from '../src/relatii'
+import { PRECIZII } from '../src/stare-pagina'
 import { alege, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
 
 // celulele grilelor algoritmului, fara matricele din formula (L, U, Q...) de sub ele
@@ -922,6 +923,8 @@ describe('aplicația montată', () => {
     window.history.pushState({}, '', '/?algoritm=G&cifre=7')
     try {
       const gazda = await monteaza()
+      // lista din meniu este cea după care se citesc adresa, lecțiile și exemplele fișelor
+      expect([...precizie(gazda).options].map((o) => Number(o.value))).toEqual(PRECIZII)
       expect(precizie(gazda).value).toBe('0')
       expect(stare(gazda)).not.toContain('7 cifre')
       await alege(gazda, 'S_G')
