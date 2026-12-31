@@ -245,19 +245,6 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [3 4], o singură linie: o factorizare LQ este L′ = [5] și V′ = [3/5 4/5], cu V′V′ᵀ = 1.',
         en: 'For A = [3 4], a single row: one LQ factorization is L′ = [5] and V′ = [3/5 4/5], with V′V′ᵀ = 1.',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'IV', titlu: 'Sisteme liniare subdeterminate: m ≤ n' },
-          scrie: {
-            ro: 'Factorizarea LQ este A = LV, cu L de tip m × m și V de tip m × n.',
-            en: 'The LQ factorization is A = LV, with L of type m × m and V of type m × n.',
-          },
-          corect: {
-            ro: 'Este A = L′V′. Mai sus, în același loc, L = [L′ 0] este de tip m × n, iar V este ortogonală, de tip n × n.',
-            en: 'It is A = L′V′. Earlier, in the same place, L = [L′ 0] is of type m × n, and V is orthogonal, of type n × n.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Sisteme liniare subdeterminate: m ≤ n' },
         { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m ≤ n' },
