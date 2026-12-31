@@ -25,7 +25,7 @@ const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ≠]/g, (c) => ({ 'ᵐ': 'm'
 const spuse = (t: TipMatrice): [string, Spus][] => [...t.afirmatii.map((a, k): [string, Afirmatie] => [`${t.id}, afirmația ${k + 1} (${a.operatie})`, a]), ...t.fapte.map((f, k): [string, Fapt] => [`${t.id}, faptul ${k + 1} (${f.ce})`, f])]
 const afirmatii = (t: TipMatrice): [string, Afirmatie][] => spuse(t).slice(0, t.afirmatii.length) as [string, Afirmatie][]
 // textele care sunt propoziții, și cele care nu sunt: titlurile și cuvintele unei condiții
-const confirmarile = (t: TipMatrice): Text[] => Object.keys(t.confirmare).map((x) => Object.fromEntries(LIMBI.map((l) => [l, textConfirmare(t, x, l, TEXTE_TIPURI.matricea[l])])) as unknown as Text)
+const confirmarile = (t: TipMatrice): Text[] => t.naturi.map((x) => Object.fromEntries(LIMBI.map((l) => [l, textConfirmare(t, x, l, TEXTE_TIPURI.matricea[l])])) as unknown as Text)
 const propozitiile = (t: TipMatrice): Text[] => [t.definitie, ...confirmarile(t), t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
 const titlurile = (t: TipMatrice): Text[] => [t.titlu, ...Object.values(t.feluri ?? {}), ...t.fapte.flatMap((f) => f.titlu ?? []), ...spuse(t).flatMap(([, s]) => (s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.spus])))]
 const surseLui = (t: TipMatrice): LocSursa[] => [...(t.sursa ?? []), ...spuse(t).flatMap(([, s]) => s.sursa ?? [])]
@@ -138,10 +138,11 @@ describe('paginile tipurilor de matrice', () => {
     })
 
     it('la un da, verificarea spune de ce, pentru fiecare natură a paginii', () => {
-      expect(Object.keys(t.confirmare).sort(), `${id}: \`confirmare\` are câte un text pentru fiecare natură`).toEqual([...t.naturi].sort())
+      // definiția scurtă vorbește despre toate naturile paginii, deci la mai multe fiecare are textul ei
+      if (t.naturi.length > 1) expect(Object.keys(t.confirmare ?? {}).sort(), `${id}: \`confirmare\` are câte un text pentru fiecare natură`).toEqual([...t.naturi].sort())
       for (const x of t.naturi)
         for (const l of LIMBI) {
-          const scris = t.confirmare[x][l]
+          const scris = textConfirmare(t, x, l, '{0}')
           // matricea verificată poate fi o copie sau una scrisă pe loc: numele ei este {0}, nu A
           expect(scris, `${id}: ${x}`).toMatch(l === 'ro' ? /^\{0\} (?:este|are) [^:]+: / : /^\{0\} (?:is|has) [^:]+: /)
           expect(scris.split('{0}').length, `${id}: ${scris}`).toBe(2)

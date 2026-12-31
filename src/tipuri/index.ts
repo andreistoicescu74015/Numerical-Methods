@@ -9,7 +9,8 @@ import { formateaza } from '../i18n'
 import type { Limba } from '../motor/mesaje'
 import { NATURI, genereaza, implicate, incalca, natura, rndDeterminist, type Abatere } from '../natura'
 import type { Latimi, Matrice, Text, TipMatrice } from './_forma'
-import { tipul } from './_raspuns'
+import { TEXTE_TIPURI } from '../texte/tipuri'
+import { numele, tipul } from './_raspuns'
 
 export type { Afirmatie, Exemplu, Fapt, OperatieTip, TipMatrice } from './_forma'
 export { felurile, randOperatie, raspunsOperatie, tipul, type RandOperatie, type RaspunsOperatie } from './_raspuns'
@@ -221,4 +222,11 @@ export function esteDeTip(t: Pick<TipMatrice, 'naturi' | 'tipul'>, A: Matrice): 
 }
 
 // Ce spune verificarea la un da, despre matricea numită `nume`: "A" sau, când nu este cea din intrări, TEXTE_TIPURI.matricea.
-export const textConfirmare = (t: Pick<TipMatrice, 'confirmare'>, natura: string, limba: Limba, nume: string): string => formateaza(limba, t.confirmare[natura][limba], nume)
+// Fără un text al paginii: "A este tridiagonală: doar zerouri în afara ...", "A are o valoare proprie dominantă: ...".
+export function textConfirmare(t: Pick<TipMatrice, 'definitie' | 'confirmare'>, id: string, limba: Limba, nume: string): string {
+  const scris = t.confirmare?.[id]
+  if (scris) return formateaza(limba, scris[limba], nume)
+  const [, cu, ce] = numele(id, limba).match(/^(cu |with )?(.*)$/)!
+  const definitia = t.definitie[limba].replace(/^\p{Lu}(?=\p{Ll}| )/u, (x) => x.toLowerCase())
+  return `${formateaza(limba, TEXTE_TIPURI[cu ? 'are' : 'este'][limba], nume, ce)}: ${definitia}`
+}

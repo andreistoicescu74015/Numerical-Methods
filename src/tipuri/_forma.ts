@@ -146,8 +146,9 @@ export interface TipMatrice {
   // După el se sortează lista tipurilor. Numărul arătat, "4 din 15", este locul în lista sortată, deci nu se scrie.
   ordine: number
   titlu: Text
-  // Definiția tipului, pentru rândul lui din lista celor 15 tipuri: o propoziție care se citește după titlu, fără literele
-  // paginii, pe cel mult două rânduri acolo (85 de caractere; 60 când rândul are două desene).
+  // Definiția tipului, în lista celor 15 tipuri, sub titlu sau după el, pe cel mult două rânduri (85 de caractere; 60 când
+  // rândul are două desene). Verificarea o spune și la un da, după două puncte: "A este tridiagonală: doar zerouri în afara
+  // ...". Matricea verificată poate fi și o copie, deci textul nu numește nicio matrice.
   definitie: Text
   // Naturile paginii: triunghiulara are și `inferior`, și `superior`. O natură stă pe o singură pagină.
   naturi: string[]
@@ -158,9 +159,9 @@ export interface TipMatrice {
   // Când pagina are mai multe naturi, numele scurt al fiecăreia: "inferior", "superior", "unitate". Stă sub desenul ei, în
   // comutatorul care alege un fel și deasupra unei afirmații. Felul afirmației nu se scrie: îl spun `din`, `daca` și `cu`.
   feluri?: Record<string, Text>
-  // Ce spune verificarea când răspunsul este da, pentru fiecare natură a paginii: de ce o are matricea. {0} este matricea
-  // verificată, care poate fi și o copie sau una scrisă pe loc, deci textul nu o numește altfel.
-  confirmare: Record<string, Text>
+  // Ce spune verificarea la un da când numele naturii și definiția scurtă nu ajung: la o pagină cu mai multe naturi, câte un
+  // text pentru fiecare; la una singură, când cele două puse împreună nu se citesc bine. {0} este matricea verificată.
+  confirmare?: Record<string, Text>
   // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij. Nu
   // sunt literele unui factor dintr-o afirmație a paginii: într-o formulă, factorul le-ar lua locul.
   litere: { A: string; B: string }

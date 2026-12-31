@@ -39,6 +39,7 @@ export const TEXTE_TIPURI = {
   // {0}: produsele sau suma, "TD și DT"; {1}: litera celeilalte matrice; {2}: ce este ea
   la: { ro: 'la {0}, cu {1} {2}', en: 'for {0}, with {1} {2}' },
   este: { ro: '{0} este {1}', en: '{0} is {1}' },
+  are: { ro: '{0} are {1}', en: '{0} has {1}' },
   fiecareEste: { ro: 'fiecare dintre {0} și {1} este {2}', en: 'each of {0} and {1} is {2}' },
   fiecare: { ro: '{0} și {1}, fiecare {2}', en: '{0} and {1}, each {2}' },
   // Cum numește verificarea o matrice care nu este A din intrări: o copie, una generată sau una scrisă pe loc. Capul casetei

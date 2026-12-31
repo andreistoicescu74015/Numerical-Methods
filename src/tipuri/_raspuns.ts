@@ -243,7 +243,7 @@ export interface RandOperatie {
 }
 
 // Cum se spune o natură lângă litera matricei. Enunțul naturii `lider` explică A[k] cu altă literă decât a paginii.
-const numele = (id: string, l: Limba): string => {
+export const numele = (id: string, l: Limba): string => {
   const d = natura(id)!
   return ((id !== 'lider' && d.enunt) || d.meniu?.titlu || d.enunt)![l]
 }

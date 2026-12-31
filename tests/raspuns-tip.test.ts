@@ -436,9 +436,16 @@ describe('verificarea și bifa din lista tipurilor', () => {
   })
 
   it('un da spune de ce, despre matricea verificată, care poate să nu fie A', () => {
-    const t = { confirmare: { simetrica: { ro: '{0} este simetrică: este egală cu transpusa ei.', en: '{0} is symmetric: it equals its transpose.' } } }
-    expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, 'A'))).toEqual(['A este simetrică: este egală cu transpusa ei.', 'A is symmetric: it equals its transpose.'])
-    expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, TEXTE_TIPURI.matricea[l]))).toEqual(['Matricea este simetrică: este egală cu transpusa ei.', 'The matrix is symmetric: it equals its transpose.'])
+    const da = (t: Parameters<typeof textConfirmare>[0], id: string, nume: Text = { ro: 'A', en: 'A' }) => LIMBI.map((l) => textConfirmare(t, id, l, nume[l]))
+    const simetrica = { definitie: { ro: 'Este egală cu transpusa ei.', en: 'It equals its transpose.' } }
+    expect(da(simetrica, 'simetrica')).toEqual(['A este simetrică: este egală cu transpusa ei.', 'A is symmetric: it equals its transpose.'])
+    expect(da(simetrica, 'simetrica', TEXTE_TIPURI.matricea)).toEqual(['Matricea este simetrică: este egală cu transpusa ei.', 'The matrix is symmetric: it equals its transpose.'])
+    // "cu o valoare proprie dominantă" se spune cu "are"; o definiție care începe cu un simbol nu se schimbă
+    const dominanta = { definitie: { ro: '|λ_1| > |λ_i| pentru i > 1.', en: '|λ_1| > |λ_i| for i > 1.' } }
+    expect(da(dominanta, 'cuValoareDominanta')).toEqual(['A are o valoare proprie dominantă: |λ_1| > |λ_i| pentru i > 1.', 'A has a dominant eigenvalue: |λ_1| > |λ_i| for i > 1.'])
+    // pe o pagină cu mai multe naturi, fiecare are textul ei
+    const triunghi = { definitie: { ro: 'Doar zerouri de o parte.', en: 'Only zeros on one side.' }, confirmare: { inferior: { ro: '{0} este inferior triunghiulară: sus sunt doar zerouri.', en: '{0} is lower triangular: only zeros above.' } } }
+    expect(da(triunghi, 'inferior')).toEqual(['A este inferior triunghiulară: sus sunt doar zerouri.', 'A is lower triangular: only zeros above.'])
   })
 })
 
