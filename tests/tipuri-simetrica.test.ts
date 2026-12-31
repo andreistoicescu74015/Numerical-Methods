@@ -1,0 +1,58 @@
+// Ce spune pagina matricei simetrice despre cele zece operații, pe rândul fiecăreia, și câteva lucruri spuse în motive, pe
+// care testul comun nu le calculează.
+import { expect, it } from 'vitest'
+import { genereaza } from '../src/natura'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
+import { calculeaza, determinant } from '../src/tipuri/_operatii'
+import tip from '../src/tipuri/simetrica'
+import { generator, ruleaza } from './ajutor'
+
+it.each([
+  ['ro', {
+    transpusa: 'se păstrează',
+    suma: 'se păstrează',
+    produs: 'depinde | se păstrează dacă AB = BA',
+    inversa: 'se păstrează | când se poate face: A nesingulară',
+    G: 'nu se păstrează | când se poate face: A cu submatricele lider nesingulare | se poate opri',
+    GPP: 'nu se păstrează | pentru A nesingulară',
+    ldlt: 'nu se păstrează | când se poate face: A cu submatricele lider nesingulare | se poate opri',
+    cholesky: 'nu se păstrează | când se poate face: A simetrică și pozitiv definită | se poate opri',
+    qr: 'nu se păstrează | pentru A nesingulară',
+    pasQR: 'se păstrează | pentru A nesingulară',
+  }],
+  ['en', {
+    transpusa: 'is kept',
+    suma: 'is kept',
+    produs: 'depends | is kept if AB = BA',
+    inversa: 'is kept | when it can be done: A nonsingular',
+    G: 'is not kept | when it can be done: A with nonsingular leading submatrices | can stop',
+    GPP: 'is not kept | for A nonsingular',
+    ldlt: 'is not kept | when it can be done: A with nonsingular leading submatrices | can stop',
+    cholesky: 'is not kept | when it can be done: A symmetric and positive definite | can stop',
+    qr: 'is not kept | for A nonsingular',
+    pasQR: 'is kept | for A nonsingular',
+  }],
+] as const)('se păstrează simetria? rândurile celor zece operații, %s', (l, randuri) => {
+  const rand = (o: OperatieTip) => {
+    const r = randOperatie(tip, o)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+  }
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+})
+
+it('motivele: DAD rămâne simetrică, un pivot este câtul a doi minori, iar Cholesky recunoaște una pozitiv definită', () => {
+  const rnd = generator(11)
+  const produs = (A: Matrice, B: Matrice) => calculeaza('produs', A, B)!.X!
+  for (let k = 0; k < 40; k++) {
+    const A = genereaza({ tip: 'matrice', natura: 'simetrica', forma: [4, 4] }, rnd) as Matrice
+    const D = genereaza({ tip: 'matrice', natura: 'diagonala', forma: [4, 4] }, rnd) as Matrice
+    const S = produs(produs(D, A), D)
+    expect(calculeaza('transpusa', S)!.X).toEqual(S)
+    const minor = (r: number) => (r ? determinant(A.slice(0, r).map((l) => l.slice(0, r))) : 1)
+    const f = calculeaza('ldlt', A)
+    if (f) f.D!.forEach((l, i) => expect(l[i] * minor(i)).toBeCloseTo(minor(i + 1), 6))
+    // CHOL ajunge la capăt exact când toți minorii lideri sunt pozitivi
+    expect(ruleaza('CHOL', { A }).final === 'gata').toBe([1, 2, 3, 4].every((r) => minor(r) > 1e-9))
+  }
+})
