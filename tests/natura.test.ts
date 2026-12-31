@@ -6,7 +6,7 @@ import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
 import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
+import { NATURI, STRUCTURI, are, genereaza, incalca, natura as naturaDupaId, oricare, rang, type Natura, type Valoare } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'
 import { notiune } from '../src/notiuni'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
@@ -428,6 +428,42 @@ describe('naturile din src/naturi', () => {
     }
     // "contraexemplu" ține de meniu, nu de proprietate
     expect(naturaDupaId('singulara')!.enunt).toEqual({ ro: 'singulară', en: 'singular' })
+  })
+
+  it('repararea pe loc dă valorii tiparul sau simetria cerută și schimbă doar ce le strica', () => {
+    const rnd = generator(37)
+    const deReparat = NATURI.filter((d) => d.repara)
+    expect(deReparat.map((d) => d.id).sort()).toEqual(['banda', 'bidiagonalaInf', 'bidiagonalaSup', 'diagonala', 'hessenberg', 'hessenbergInf', 'inferior', 'semidefinita', 'simetrica', 'spd', 'superior', 'tridiagonala'])
+    for (const d of deReparat) {
+      if (d.tip !== 'matrice') throw new Error(d.id)
+      for (const l of ['ro', 'en'] as const) expect([greseliText(d.repara!.text[l], l), TIPARE.stil.test(d.repara!.text[l])], d.id).toEqual([[], false])
+      const l = d.id === 'banda' ? { cu: [], latimi: [1, 2] as [number, number] } : undefined
+      const simetrie = ['simetrica', 'spd', 'semidefinita'].includes(d.id)
+      for (let k = 0; k < 60; k++) {
+        // elemente nenule peste tot, deci și pe diagonala pe care o cer cele triunghiulare
+        const n = 1 + (k % 5)
+        const A = Array.from({ length: n }, () => Array.from({ length: n }, () => (rnd() < 0.5 ? -1 : 1) * (1 + Math.floor(rnd() * 5))))
+        const inainte = JSON.stringify(A)
+        const B = d.repara!.aplica(A, l)
+        expect(JSON.stringify(A)).toBe(inainte)
+        // pozitiv definirea rămâne de verificat; simetria este a triunghiului inferior
+        expect(are(simetrie ? 'simetrica' : d.id, B, l), `${d.id} ${JSON.stringify(B)}`).toBe(true)
+        B.forEach((r, i) => r.forEach((x, j) => expect(simetrie ? (j <= i ? x === A[i][j] : x === A[j][i]) : x === A[i][j] || x === 0, `${d.id} (${i + 1}, ${j + 1})`).toBe(true)))
+        // o valoare care are deja natura rămâne aceeași
+        const V = oricare(d.id, [n, n], rnd, l) as number[][]
+        expect(d.repara!.aplica(V, l)).toEqual(V)
+      }
+    }
+    // elementele de pe diagonalele benzii rămân, iar fără lățimi nu este nimic de reparat
+    const banda = naturaDupaId('banda')!
+    if (banda.tip !== 'matrice') throw new Error('banda este o natură de matrice')
+    const plina = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    expect(banda.repara!.aplica(plina, { cu: [], latimi: [0, 1] })).toEqual([[1, 2, 0], [0, 5, 6], [0, 0, 9]])
+    expect(banda.repara!.aplica(plina)).toEqual(plina)
+    // o matrice cu mai multe coloane decât linii are elemente fără oglindă
+    const simetrica = naturaDupaId('simetrica')!
+    if (simetrica.tip !== 'matrice') throw new Error('simetrica este o natură de matrice')
+    expect(simetrica.repara!.aplica([[1, 2, 3], [4, 5, 6]])).toEqual([[1, 4, 3], [4, 5, 6]])
   })
 
   it('fiecare tip din meniu se poate verifica, iar valorile generate cu el au definiția lui', () => {

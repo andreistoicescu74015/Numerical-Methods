@@ -15,7 +15,7 @@ const natura: DefNatura = {
       en: '{0} is not diagonal: entry ({1}, {2}) is {3}, and off the diagonal there must be only zeros.',
     },
   },
-  ...dupaTipar(inBanda(0, 0), 'naturaTiparDiagonala'),
+  ...dupaTipar(inBanda(0, 0), 'naturaTiparDiagonala', { ro: 'pune zerouri în afara diagonalei', en: 'put zeros off the diagonal' }),
   genereaza: ({ forma: [m, n] }, rnd) => matrice(m, n, (i, j) => (i === j ? semn(rnd) * intre(rnd, 1, 5) : 0)),
 }
 

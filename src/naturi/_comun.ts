@@ -59,6 +59,10 @@ interface Def<T extends Tip, V extends Valoare> {
   // O valoare care are doar definitia, fara conditiile pe care le pune `genereaza` ca rularea sa reuseasca
   // (diagonala dominanta a unei tridiagonale). Lipsa: `genereaza` nu pune conditii in plus.
   oricare?: (g: Generare, rnd: Rnd) => V
+  // O schimbare pe loc după care valoarea poate avea natura: zerouri în afara benzii, triunghiul inferior
+  // copiat peste cel superior. Nu dă tot ce poate cere natura (o diagonală nenulă, pozitiv definirea), deci
+  // rezultatul se verifică din nou. Lipsa: nu există una care să lase valoarea aproape aceeași.
+  repara?: { text: Text; aplica: (v: V, l?: Legaturi) => V }
   // Pentru o matrice: trebuie sa fie patrata. "aleator" o genereaza patrata, iar una scrisa de mana
   // care nu e patrata opreste rularea.
   patrata?: T extends 'matrice' ? boolean : never
@@ -196,17 +200,27 @@ export function afaraBenzii(A: number[][], r: number, q: number): Abatere | null
   return null
 }
 
+// matricea cu zerouri în afara tiparului
+export const doarTiparul = (A: number[][], permis: Tipar): number[][] => A.map((l, i) => l.map((x, j) => (permis(i, j) ? x : 0)))
+
 // Ce au la fel naturile care sunt doar un tipar de zerouri. Verificarea dă primul element nenul din afara
 // lui, pe linii: argumentele abaterii sunt linia și coloana lui, de la 1, apoi valoarea. `oricare` pune
-// în tipar orice valori, și zerouri.
-export function dupaTipar(permis: Tipar, cheie: string) {
+// în tipar orice valori, și zerouri. `text` spune ce face repararea.
+export function dupaTipar(permis: Tipar, cheie: string, text: Text) {
   return {
     incalca(v: number[][]): Abatere | null {
       for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) if (!permis(i, j) && v[i][j] !== 0) return abatere(cheie, i + 1, j + 1, v[i][j])
       return null
     },
     oricare: ({ forma: [m, n] }: Generare, rnd: Rnd): number[][] => matrice(m, n, (i, j) => (permis(i, j) ? oarecare(rnd) : 0)),
+    repara: { text, aplica: (v: number[][]) => doarTiparul(v, permis) },
   }
+}
+
+// repararea simetriei; pe o matrice care nu este pătrată, un element fără oglindă rămâne cum era
+export const OGLINDA = {
+  text: { ro: 'copiază triunghiul inferior peste cel superior', en: 'copy the lower triangle over the upper one' },
+  aplica: (A: number[][]): number[][] => A.map((l, i) => l.map((x, j) => (j > i ? (A[j]?.[i] ?? x) : x))),
 }
 
 // prima pereche de elemente care strică simetria: cel de sub diagonală, apoi oglinda lui

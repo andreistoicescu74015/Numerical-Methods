@@ -2,7 +2,7 @@
 // Lățimile vin de la intrare (`latimi`) sau se citesc din matrice. Citite din ea, lățimile fac o bandă
 // când măcar una este sub n - 1, deci superior Hessenberg (r = 1, q = n - 1) este bandă, ca în curs;
 // orice matrice de ordin cel mult 2 este deja tridiagonală.
-import { abatere, afaraBenzii, inBanda, intre, latimiBanda, matrice, oarecare, semn, type DefNatura } from './_comun'
+import { abatere, afaraBenzii, doarTiparul, inBanda, intre, latimiBanda, matrice, oarecare, semn, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'banda',
@@ -22,6 +22,8 @@ const natura: DefNatura = {
     const n = v.length
     return n > 2 && latimiBanda(v).every((x) => x === n - 1) ? abatere('naturaFaraBanda', n) : null
   },
+  // fără lățimi date nu se știe ce este în afara benzii: matricea rămâne cum era
+  repara: { text: { ro: 'pune zerouri în afara benzii', en: 'put zeros outside the band' }, aplica: (v, l) => (l?.latimi ? doarTiparul(v, inBanda(...l.latimi)) : v) },
   genereaza({ forma: [m, n], latimi }, rnd) {
     // fără lățimi date: 1 sau 2, dar nu până în colțuri, ca zerourile să se vadă
     const mare = n > 2 ? Math.min(2, n - 2) : n - 1

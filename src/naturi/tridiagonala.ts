@@ -16,7 +16,7 @@ const natura: DefNatura = {
       en: '{0} is not tridiagonal: entry ({1}, {2}) is {3}, and off the diagonal and the two next to it there must be only zeros.',
     },
   },
-  ...dupaTipar(inBanda(1, 1), 'naturaTridiagonala'),
+  ...dupaTipar(inBanda(1, 1), 'naturaTridiagonala', { ro: 'pune zerouri în afara celor trei diagonale', en: 'put zeros outside the three diagonals' }),
   genereaza: ({ forma: [m, n] }, rnd) => cuDiagonalaDominanta(matrice(m, n, (i, j) => (Math.abs(i - j) > 1 ? 0 : i === j ? 0 : semn(rnd) * intre(rnd, 1, 3))), rnd),
 }
 

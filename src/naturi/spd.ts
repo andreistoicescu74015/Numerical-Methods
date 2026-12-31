@@ -1,5 +1,5 @@
 // Matrice simetrica si pozitiv definita.
-import { abatere, asimetrie, intre, matrice, pana, pasNepozitiv, type DefNatura } from './_comun'
+import { OGLINDA, abatere, asimetrie, intre, matrice, pana, pasNepozitiv, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'spd',
@@ -35,6 +35,7 @@ const natura: DefNatura = {
     const k = pasNepozitiv(v)
     return k ? abatere('naturaPozitivDefinita', k) : null
   },
+  repara: OGLINDA,
   genereaza({ forma: [m, n] }, rnd) {
     // A = L Lᵀ cu L intreaga si diagonala pozitiva: factorul Cholesky iese exact L
     const L = matrice(m, n, (i, j) => (j > i ? 0 : j === i ? intre(rnd, 1, 3) : intre(rnd, -2, 2)))

@@ -16,7 +16,7 @@ const natura: DefNatura = {
       en: '{0} is not upper Hessenberg: entry ({1}, {2}) is {3}, and below the first subdiagonal there must be only zeros.',
     },
   },
-  ...dupaTipar(inBanda(1, Infinity), 'naturaHessenberg'),
+  ...dupaTipar(inBanda(1, Infinity), 'naturaHessenberg', { ro: 'pune zerouri sub prima subdiagonală', en: 'put zeros below the first subdiagonal' }),
   genereaza: ({ forma: [m, n] }, rnd) => cuDiagonalaDominanta(matrice(m, n, (i, j) => (i - j > 1 || i === j ? 0 : i - j === 1 || j - i === n - 1 ? semn(rnd) * intre(rnd, 1, 3) : oarecare(rnd))), rnd),
 }
 

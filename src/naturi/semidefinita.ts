@@ -1,5 +1,5 @@
 // Matrice simetrică și pozitiv semidefinită: xᵀAx ≥ 0 pentru orice x.
-import { abatere, asimetrie, intre, matrice, scurt, type DefNatura, type Rnd } from './_comun'
+import { OGLINDA, abatere, asimetrie, intre, matrice, scurt, type DefNatura, type Rnd } from './_comun'
 
 const forma2 = (A: number[][], x: number[]): number => A.reduce((s, l, i) => s + x[i] * l.reduce((t, a, j) => t + a * x[j], 0), 0)
 
@@ -60,6 +60,7 @@ const natura: DefNatura = {
     const bun = forma2(v, rotunjit) < 0 ? rotunjit : x
     return abatere('naturaSemidefinita', bun.join(', '), scurt(forma2(v, bun)))
   },
+  repara: OGLINDA,
   genereaza: ({ forma: [m, n] }, rnd) => gram(m, n - 1, rnd),
   // orice rang de la 0 la n, deci uneori și pozitiv definită
   oricare: ({ forma: [m, n] }, rnd) => gram(m, intre(rnd, 0, n), rnd),

@@ -1,5 +1,5 @@
 // Matrice patrata inferior triunghiulara, cu diagonala nenula.
-import { abatere, diagonalaNula, intre, matrice, oarecare, semn, type DefNatura } from './_comun'
+import { abatere, diagonalaNula, doarTiparul, intre, matrice, oarecare, semn, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'inferior',
@@ -27,6 +27,7 @@ const natura: DefNatura = {
     for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (j > i && v[i][j] !== 0) return abatere('naturaInferior', i + 1, j + 1, v[i][j])
     return diagonalaNula(v)
   },
+  repara: { text: { ro: 'pune zerouri deasupra diagonalei', en: 'put zeros above the diagonal' }, aplica: (v) => doarTiparul(v, (i, j) => i >= j) },
   genereaza: ({ forma: [m, n] }, rnd) => matrice(m, n, (i, j) => (j > i ? 0 : j === i ? semn(rnd) * intre(rnd, 1, 5) : oarecare(rnd))),
 }
 
