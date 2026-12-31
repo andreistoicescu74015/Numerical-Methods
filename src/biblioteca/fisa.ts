@@ -339,7 +339,8 @@ export interface Fisa {
   titlu: Text
   // numele scurt, din tabele, legende si serii
   nume: Text
-  // ce calculeaza, pe un rand de catalog: cel mult 70 de caractere, fara punct la sfarsit
+  // Ce calculeaza, ca o continuare a cuvantului "Calculează": intai rezultatul, apoi prin ce se deosebeste. Se vede intreg pe
+  // randul din catalog si in blocul "De reținut", deci incape pe rand langa id (tests/latimi.ts); fara punct la sfarsit.
   rezumat: Text
   // ce calculeaza si cum, pentru cineva care il vede prima data
   descriere: Text
