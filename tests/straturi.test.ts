@@ -32,8 +32,9 @@ describe('mai multe straturi pe aceeași celulă', () => {
 describe('mărimile', () => {
   it('treapta spune de câte ori este mai mic decât cel mai mare element, iar la prag trece în cea de jos', () => {
     expect([1, 0.11, 0.1, 0.011, 0.01, 0.001, 0.0002, 1e-4, 1e-9, 0].map((x) => treaptaMarime(x, 1))).toEqual([5, 5, 4, 4, 3, 2, 2, 1, 1, 0])
-    // 0.3 / 3 nu este exact 0.1 în dublă precizie
-    expect(treaptaMarime(-0.3, 3)).toBe(4)
+    // 0.07 este o zecime din 0.7, dar în dublă precizie 10 · 0.07 iese puțin peste 0.7
+    expect(10 * 0.07).toBeGreaterThan(0.7)
+    expect(treaptaMarime(-0.07, 0.7)).toBe(4)
     expect(treaptaMarime(NaN, 1)).toBe(0)
   })
 

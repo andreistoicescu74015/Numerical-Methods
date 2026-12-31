@@ -87,6 +87,19 @@ describe('numele indicilor la o oprire', () => {
     expect(margini('tact').map((m) => pe(m, 'x')[0])).toEqual(['', 'i 1', 'i 1', 'i 2', 'i 2', '', ''])
     expect(margini('iteratie').map((m) => pe(m, 'x')[0])).toEqual(['', 'i 1', 'i 1', 'i 2', ''])
   })
+
+  it('la mai multe alegeri într-o oprire, indicele ales este pe ultima linie folosită, nu pe un interval', () => {
+    const { margini } = ruleaza('pentru t = 1 : 1\n    pentru k = 1 : 3\n        r ← 4 - k\n        a_rk ← 0', { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]] })
+    expect(pe(margini('iteratie')[1], 'A')).toEqual(['r 1', 'k 1-3'])
+  })
+
+  it('variabila unei sume nu se ia drept indicele cu același nume al unei bucle terminate', () => {
+    const { program, rez } = ruleaza('pentru i = 1 : n\n    a_ii ← 2 a_ii\ns ← Σ_{i=1}^{n} a_ii', { A: [[1, 2], [3, 4]] })
+    const suma = rez.pasi.find((p) => p.linie === 3)!
+    // bucla s-a încheiat cu i = 2, care a rămas între scalari
+    expect(suma.scalari.i).toBe(2)
+    expect([...marginiLa(program, suma)]).toEqual([])
+  })
 })
 
 describe('numele indicilor pe toată biblioteca', () => {
