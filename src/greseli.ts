@@ -58,28 +58,6 @@ export const FARA_LOC: Greseala[] = [
     },
   },
   {
-    loc: { doc: 'slide', curs: 'III', titlu: 'Aplicatie -soarecele si labirintul' },
-    scrie: {
-      ro: 'Linia 2 a matricei sistemului are −1 și pe coloana 6.',
-      en: 'Row 2 of the matrix of the system has −1 in column 6 too.',
-    },
-    corect: {
-      ro: 'Elementul (2, 6) este 0: ecuația lui p_2 nu îl conține pe p_6, iar soluția dată este a matricei cu 0 acolo.',
-      en: 'Entry (2, 6) is 0: the equation of p_2 does not contain p_6, and the solution given is that of the matrix with 0 there.',
-    },
-  },
-  {
-    loc: { doc: 'slide', curs: 'III', titlu: 'Aplicatie -soarecele si labirintul' },
-    scrie: {
-      ro: 'A noua componentă a soluției este notată p_4 = 0.52.',
-      en: 'The ninth component of the solution is labelled p_4 = 0.52.',
-    },
-    corect: {
-      ro: 'Este p_9 = 0.52; p_4 este 0.298.',
-      en: 'It is p_9 = 0.52; p_4 is 0.298.',
-    },
-  },
-  {
     loc: { doc: 'slide', curs: 'IV', titlu: 'Regresie & Predictie cont.' },
     scrie: {
       ro: 'Populația planetei prezisă pentru 1990 este de 5.32 milioane.',
