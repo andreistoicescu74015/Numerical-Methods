@@ -359,7 +359,7 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
     expect(r.cod).toContain("error('CHOL:stop', 'A is not positive definite');")
     expect(r.cod).toContain('    % L over A: l_ij is stored in A(i, j)\n')
     expect(r.cod).toContain('        total = 0;\n')
-    for (const alg of BIBLIOTECA) expect(emite(alg.id, 'en').cod, alg.id).not.toMatch(/generat |coloan| stau? in|suma\b|peste/)
+    for (const alg of BIBLIOTECA) expect(emite(alg.id, 'en').cod, alg.id).not.toMatch(/generat |coloan| stau? in|suma\b|poz\b|peste/)
   })
 
   it('exemplul din antet dă valorile ca text MATLAB; fără valori, fișierul are doar funcția', () => {
@@ -421,6 +421,9 @@ if t > 1, error('program:stop', 'a %% b'); end    % oprire
         })
         caz(`aleator ${runda + 1}`, intrariDinDefinitii(defs))
       }
+      // n = 1: buclele nu fac nicio trecere, iar in MATLAB un vector cu un element este un numar
+      const unu = Object.fromEntries(alg.intrari.map((i) => [i.nume, i.tip === 'matrice' ? [[2]] : i.tip === 'vector' ? [3] : i.exemplu]))
+      if (urma(parseaza(alg.sursa), unu).final !== 'eroare') caz('n = 1', unu)
     }
     for (const p of PROGRAME) {
       const r = program(p.sursa, p.intrari, p.iesiri, p.nume)

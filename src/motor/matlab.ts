@@ -12,6 +12,7 @@ import { algoritm } from '../biblioteca'
 import { estePatrata } from '../natura'
 import type { Expr, Instr, Program, Tinta } from './ast'
 import { EmitatorComun, GRECESTI, SUMA, apelateInLant, inventar, rupe, type Inventar, type OptiuniExport, type TipNume } from './emitator'
+import type { Limba } from './mesaje'
 import { parseaza } from './parser'
 import { inEngleza } from './traducere'
 
@@ -55,6 +56,10 @@ const COMENTARII = {
   faraValoare: { ro: 'ramane [] daca algoritmul se incheie inainte sa ii dea o valoare', en: 'stays [] if the algorithm ends before giving it a value' },
   sgn: { ro: 'sgn(0) = 1; sign(0) = 0 din MATLAB ar duce la o impartire la 0', en: 'sgn(0) = 1; sign(0) = 0 of MATLAB would lead to a division by 0' },
 }
+
+// numele variabilelor pe care le adauga exportul: locul gasit de `max` si contorul unei bucle
+const POZITIE: Record<Limba, string> = { ro: 'poz', en: 'pos' }
+const CONTOR: Record<Limba, string> = { ro: 'contor', en: 'counter' }
 
 // Lungimea unei linii de cod. MATLAB nu are o regula; la 100 de coloane, "dacă k ≥ maxiter atunci stop '...'" ramane
 // pe un rand, ca in pseudocod, in toata biblioteca.
@@ -348,7 +353,7 @@ class Emitator extends EmitatorComun {
   // locul unui maxim este a doua iesire a lui `max`, deci cere o instructiune a lui
   protected scoateExtrem(e: Extract<Expr, { tip: 'extrem' }>, nivel: number): void {
     if (e.fel === 'max' || e.fel === 'min') return
-    const loc = this.numeNou('poz')
+    const loc = this.numeNou(POZITIE[this.opt.limba ?? 'ro'])
     const termeni = this.termeni(e)
     this.linie(nivel, `[~, ${loc}] = ${e.fel === 'argmax' ? 'max' : 'min'}(${termeni});`)
     this.sume.set(e, loc)
@@ -396,7 +401,7 @@ class Emitator extends EmitatorComun {
   // avea deja una si se citeste si in afara buclei, bucla are contorul ei.
   private bucla(b: { var: string; de: Expr; la: Expr; pas?: Expr }, nivel: number, corp: () => void): void {
     const v = this.nume(b.var)
-    const contor = this.inv.cititeInAfara.has(b.var) && this.tipuri.has(b.var) ? this.nume(`${b.var}_contor `) : v
+    const contor = this.inv.cititeInAfara.has(b.var) && this.tipuri.has(b.var) ? this.nume(`${b.var}_${CONTOR[this.opt.limba ?? 'ro']} `) : v
     this.linie(nivel, `for ${contor} = ${this.interval(b.de, b.la, b.pas)}`)
     if (contor !== v) this.linie(nivel + 1, `${v} = ${contor};`)
     this.tipuri.set(b.var, 'scalar')
@@ -542,7 +547,7 @@ class Emitator extends EmitatorComun {
     if (b.tip === 'elem' && this.esteTablou(this.tablouElem(b))) {
       const idx = b.idx.map((x) => {
         if (!this.pomenesteTablou(x, bazaA)) return this.indice(x)
-        const poz = this.numeNou('poz')
+        const poz = this.numeNou(POZITIE[this.opt.limba ?? 'ro'])
         this.atribuie(nivel, poz, this.expr(x))
         return poz
       })
