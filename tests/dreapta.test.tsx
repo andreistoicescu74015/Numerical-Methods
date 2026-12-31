@@ -428,5 +428,14 @@ describe('verificarea de la ultimul pas', () => {
       expect(adus).toEqual([['panou-verificare', true]])
       expect(randuri(gazda).every(seVede)).toBe(true)
     })
+
+    it('duce la verificare și din pagina deschisă la ultimul pas cu o noțiune în față', async () => {
+      Element.prototype.scrollIntoView = () => {}
+      const gazda = await la('/?algoritm=GPP&pas=9999&notiune=pivot')
+      expect(filaInFata(gazda)).toBe('despre')
+      await act(async () => gazda.querySelector<HTMLAnchorElement>('.catre-verificare a')!.click())
+      expect(filaInFata(gazda)).toBe('incearca')
+      expect(randuri(gazda).every(seVede)).toBe(true)
+    })
   })
 })

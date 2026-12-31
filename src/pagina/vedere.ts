@@ -179,6 +179,7 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
     arataVerificarea: () => {
       comutaPanoul('verificare', true)
       setCuVerificarea(true)
+      setCuNotiunea(false)
     },
     notiuneAleasa,
     deschideNotiunea: (id: string) => {
