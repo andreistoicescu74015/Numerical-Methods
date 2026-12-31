@@ -27,8 +27,8 @@ const fisa: Fisa = {
     en: 'Solves Ax = b in three steps: it triangularizes A with algorithm G, without row swaps, applies the same multipliers to b, which gives d, then solves Ux = d by back substitution. The multipliers and U overwrite A, and d overwrites b.',
   },
   precizie: {
-    ro: 'Fără pivotare, un pivot mic față de elementele de sub el dă multiplicatori mari, iar la scădere numerele din liniile de dedesubt se pierd prin rotunjire: x poate ieși complet greșit, deși sistemul este bine condiționat, iar algoritmul ajunge la capăt. Pentru A = [δ 1; 1 1] și b = (1, 2), cu 3 cifre ajunge δ = 10⁻⁴, iar în dublă precizie, δ = 10⁻²⁰.',
-    en: 'Without pivoting, a pivot that is small against the entries below it gives large multipliers, and at the subtraction the numbers in the rows below are lost in rounding: x can come out completely wrong, although the system is well conditioned and the algorithm runs to the end. For A = [δ 1; 1 1] and b = (1, 2), with 3 digits δ = 10⁻⁴ is enough, and in double precision, δ = 10⁻²⁰.',
+    ro: 'Fără pivotare, un pivot mic față de elementele de sub el dă multiplicatori mari, iar la scădere numerele din liniile de dedesubt se pot pierde prin rotunjire: x poate ieși complet greșit, deși sistemul este bine condiționat, iar algoritmul ajunge la capăt. Pentru A = [δ 1; 1 1] și b = (1, 2), cu 3 cifre ajunge δ = 10⁻⁴, iar în dublă precizie, δ = 10⁻²⁰.',
+    en: 'Without pivoting, a pivot that is small against the entries below it gives large multipliers, and at the subtraction the numbers in the rows below can be lost in rounding: x can come out completely wrong, although the system is well conditioned and the algorithm runs to the end. For A = [δ 1; 1 1] and b = (1, 2), with 3 digits δ = 10⁻⁴ is enough, and in double precision, δ = 10⁻²⁰.',
   },
 
   surse: [
@@ -48,8 +48,8 @@ const fisa: Fisa = {
     {
       linii: [15, 15],
       text: {
-        ro: 'Cursul cere pentru rezolvare doar submatricele A[k] nesingulare, k = 1 : n-1, și observă că A poate fi singulară. Pentru triangularizare ajunge, dar atunci u_nn = 0, iar UTRIS împarte la el: rezolvarea cere și A nesingulară.',
-        en: 'For solving the system the course asks only for nonsingular submatrices A[k], k = 1 : n-1, and remarks that A may be singular. This is enough for the triangularization, but then u_nn = 0, and UTRIS divides by it: solving the system also needs A nonsingular.',
+        ro: 'La rezolvarea cu G, cursul scrie "observatie: A poate sa fie singulara!", apoi cere "sa chemam alg. UTRIS pentru perechea (U, d)". Când A este singulară, iar A[1], ..., A[n−1] sunt nesingulare, triangularizarea ajunge la capăt cu u_nn = 0, iar UTRIS împarte la el: rezolvarea cere și A nesingulară.',
+        en: 'For the solution with G, the course writes "observatie: A poate sa fie singulara!" (remark: A may be singular), then asks "sa chemam alg. UTRIS pentru perechea (U, d)" (to call algorithm UTRIS for the pair (U, d)). When A is singular and A[1], ..., A[n−1] are nonsingular, the triangularization runs to the end with u_nn = 0, and UTRIS divides by it: solving the system also needs A nonsingular.',
       },
       greseala: PASII,
     },
@@ -106,23 +106,13 @@ pentru i = n : -1 : 1
     },
     {
       id: 'pivot-mic-dubla-precizie',
-      titlu: { ro: 'aceleași date, în dublă precizie', en: 'the same data, in double precision' },
+      titlu: { ro: 'pivotul 10⁻⁴, în dublă precizie', en: 'the pivot 10⁻⁴, in double precision' },
       explicatie: {
-        ro: 'Dubla precizie are aproximativ 16 cifre, deci u_22 = −9999 și d_2 = −9998 se păstrează, iar x iese ≈ (1.0001, 0.9999), corect. Multiplicatorul 10⁴ se simte totuși: eroarea lui x_1 este ≈ 3 · 10⁻¹³, de o mie de ori mai mare decât precizia mașinii.',
-        en: 'Double precision has about 16 digits, so u_22 = −9999 and d_2 = −9998 are kept, and x comes out ≈ (1.0001, 0.9999), correct. The multiplier 10⁴ still shows: the error of x_1 is ≈ 3 · 10⁻¹³, a thousand times larger than the machine precision.',
+        ro: 'Dubla precizie are aproximativ 16 cifre, deci u_22 = −9999 și d_2 = −9998 se păstrează, iar x iese ≈ (1.0001, 0.9999), corect. Pivotul mic se simte totuși la x_1 = (1 − x_2)/10⁻⁴: împărțirea la 10⁻⁴ mărește de 10⁴ ori eroarea de rotunjire a lui x_2, deci eroarea lui x_1 este ≈ 3 · 10⁻¹³, de aproximativ o mie de ori mai mare decât precizia mașinii.',
+        en: 'Double precision has about 16 digits, so u_22 = −9999 and d_2 = −9998 are kept, and x comes out ≈ (1.0001, 0.9999), correct. The small pivot still shows at x_1 = (1 − x_2)/10⁻⁴: the division by 10⁻⁴ makes the rounding error of x_2 10⁴ times larger, so the error of x_1 is ≈ 3 · 10⁻¹³, about a thousand times larger than the machine precision.',
       },
       valori: { A: [[0.0001, 1], [1, 1]], b: [1, 2] },
       final: 'gata',
-    },
-    {
-      id: 'pivot-foarte-mic',
-      titlu: { ro: 'pivotul 10⁻²⁰, în dublă precizie', en: 'the pivot 10⁻²⁰, in double precision' },
-      explicatie: {
-        ro: 'Acum multiplicatorul este 10²⁰, iar 1 − 10²⁰ și 2 − 10²⁰ se rotunjesc amândouă la −10²⁰ chiar și cu 16 cifre. x iese (0, 1), pe când soluția exactă diferă de (1, 1) cu aproximativ 10⁻²⁰.',
-        en: 'Now the multiplier is 10²⁰, and 1 − 10²⁰ and 2 − 10²⁰ are both rounded to −10²⁰ even with 16 digits. x comes out (0, 1), while the exact solution differs from (1, 1) by about 10⁻²⁰.',
-      },
-      valori: { A: [[1e-20, 1], [1, 1]], b: [1, 2] },
-      final: 'altRezultat',
     },
     {
       id: 'pivot-nul',
@@ -133,6 +123,16 @@ pentru i = n : -1 : 1
       },
       valori: { A: [[0, 1], [1, 1]], b: [1, 2] },
       final: 'eroare',
+    },
+    {
+      id: 'pivot-foarte-mic',
+      titlu: { ro: 'pivotul 10⁻²⁰, în dublă precizie', en: 'the pivot 10⁻²⁰, in double precision' },
+      explicatie: {
+        ro: 'Multiplicatorul este 10²⁰, iar 1 − 10²⁰ și 2 − 10²⁰ se rotunjesc amândouă la −10²⁰ chiar și cu 16 cifre. x iese (0, 1), pe când soluția exactă diferă de (1, 1) cu aproximativ 10⁻²⁰.',
+        en: 'The multiplier is 10²⁰, and 1 − 10²⁰ and 2 − 10²⁰ are both rounded to −10²⁰ even with 16 digits. x comes out (0, 1), while the exact solution differs from (1, 1) by about 10⁻²⁰.',
+      },
+      valori: { A: [[1e-20, 1], [1, 1]], b: [1, 2] },
+      final: 'altRezultat',
     },
     {
       id: 'singulara',
