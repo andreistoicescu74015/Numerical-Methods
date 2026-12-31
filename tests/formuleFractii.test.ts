@@ -143,6 +143,12 @@ describe('"=" doar între numere egale așa cum sunt scrise, altfel "≈"', () =
     expect(formula('y ← ‖x‖', { x: [1, 1] })).toContain('\\right\\| \\approx 1.414')
     expect(formula('y ← ‖x‖', { x: [3 / 7, 4 / 7] })).toContain('\\right\\| = \\tfrac{5}{7}')
     expect(formula('y ← ‖x‖^2', { x: [1, 0.5] })).toContain('^{2} = \\tfrac{5}{4}')
+    // câtul a două norme care nu sunt raționale: √125 / √125, 0 / √5, √8 / √2, dar √5 / √2 nu este o fracție
+    const cat = (x: number[], z: number[]) => formula('e ← ‖x‖ / ‖z‖', { x, z }).split('\\right\\| ').at(-1)
+    expect([cat([-5, -10], [5, 10]), cat([0, 0], [-2, 1]), cat([2, 2], [1, 1]), cat([1, 2], [1, 1])]).toEqual(['= 1', '= 0', '= 2', '\\approx 1.581'])
+    expect(formula('e ← (‖x‖ / ‖z‖)^2', { x: [1, 2], z: [1, 1] })).toContain('^{2} = \\tfrac{5}{2}')
+    expect(formula('e ← √x_1 / √x_2', { x: [2, 18] })).toContain(' = \\tfrac{1}{3}')
+    expect(formula('y ← x_1^{-2}', { x: [1.5] })).toContain('^{-2} = \\tfrac{4}{9}')
     // 1 se pierde: 1 - 10²⁰ se rotunjește la -10²⁰
     expect(formula('y ← x_1 - x_2', { x: [1, 1e20] })).toContain(' = 1 - 100000000000000000000 \\approx -100000000000000000000')
     // fără opțiune, scrierea zecimală de azi

@@ -58,8 +58,22 @@ export function citeste(tex: string): Citit {
       a = { ...a, d: a.d.map((x, k) => plus(x, ori([semn, 1n], b.d[k]))) }
     }
   }
+  // ‖r‖ / ‖b‖ este radicalul câtului pătratelor, deci poate fi o fracție și când normele nu sunt; null: altceva
+  function catDeRadicali(): Tabel | null {
+    const inceput = i
+    const eRadical = (): boolean => vezi('\\|') || vezi('\\sqrt{')
+    if (eRadical()) {
+      const sus = atom(true).d[0]
+      if (ia('/') && eRadical()) {
+        const jos = atom(true).d[0]
+        if (!vezi('^{') && jos[0] !== 0n) return radical(ori(sus, q(jos[1], jos[0])), false)
+      }
+    }
+    i = inceput
+    return null
+  }
   function produs(): Tabel {
-    let a = unar()
+    let a = catDeRadicali() ?? unar()
     for (;;) {
       if (ia('\\cdot')) a = inmultit(a, unar())
       else if (ia('/')) {

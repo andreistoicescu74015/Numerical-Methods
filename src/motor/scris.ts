@@ -93,6 +93,19 @@ function produs(a: Scris, b: Scris): Scris | null {
   return { m: a.m, n: b.n, d }
 }
 
+// Pătratul unei norme, al unui radical sau al câtului a două dintre ele: este rațional și când ele nu sunt. Așa se
+// citesc exact ‖x‖² = 5 și ‖r‖ / ‖b‖ = 1, cu ‖r‖ = ‖b‖ = √5. null: altă expresie, sau nu se știe.
+function patratul(e: Expr, info: InfoScris): Rational | null {
+  if (e.tip === 'norma') {
+    const a = valoareScrisa(e.a, info)
+    return a && patrate(a)
+  }
+  if (e.tip === 'apel' && e.nume === 'sqrt') return valoareScrisa(e.args[0], info)?.d[0] ?? null
+  if (e.tip !== 'bin' || e.op !== '/') return null
+  const [a, b] = [patratul(e.a, info), patratul(e.b, info)]
+  return a && b && b[0] !== 0n ? inmulteste(a, reduce(b[1], b[0])) : null
+}
+
 // Valoarea expresiei, calculată exact din numerele scrise în ea; null: nu este rațională (√2) sau nu se știe.
 export function valoareScrisa(e: Expr, info: InfoScris): Scris | null {
   const v = (x: Expr) => valoareScrisa(x, info)
@@ -104,15 +117,14 @@ export function valoareScrisa(e: Expr, info: InfoScris): Scris | null {
     case 'felie':
       return dinValoare(info.valoare(e), info.numar)
     case 'bin': {
+      const cat = patratul(e, info)
+      if (cat) return unul(radical(cat))
       const b = v(e.b)
       if (!b) return null
       if (e.op === '^') {
         const [k, q] = b.d[0]
-        // (√a)² și ‖x‖² sunt raționale și când radicalul nu este
-        if (k === 2n && q === 1n && (e.a.tip === 'norma' || (e.a.tip === 'apel' && e.a.nume === 'sqrt'))) {
-          const sub = v(e.a.tip === 'norma' ? e.a.a : e.a.args[0])
-          return sub && (e.a.tip === 'norma' ? unul(patrate(sub)) : sub)
-        }
+        const patrat = k === 2n && q === 1n ? patratul(e.a, info) : null
+        if (patrat) return unul(patrat)
         const a = v(e.a)
         if (!a || q !== 1n || modul(k) > EXPONENT_MAXIM || (k < 0n && a.d[0][0] === 0n)) return null
         const [x, y] = [a.d[0][0] ** modul(k), a.d[0][1] ** modul(k)]
