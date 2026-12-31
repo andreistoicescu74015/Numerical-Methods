@@ -57,25 +57,47 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În curs, la trecerea de la factorizarea Doolittle la Crout, L_Cr = L_Do D și U_Cr = D⁻¹U_Do, cu D diagonala lui U_Do, lipsește condiția ca A să fie nesingulară, fără de care D nu are inversă. Algoritmul de aici nu folosește D și merge și când doar A[1], ..., A[n−1] sunt nesingulare.',
-        en: 'In the course, at the passage from the Doolittle factorization to Crout, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, the condition that A is nonsingular is missing, without which D has no inverse. The algorithm here does not use D and also works when only A[1], ..., A[n−1] are nonsingular.',
+        ro: 'Algoritmul de aici calculează L și U direct din A, nu din factorizarea Doolittle, și merge și când doar A[1], ..., A[n−1] sunt nesingulare.',
+        en: 'The algorithm here computes L and U straight from A, not from the Doolittle factorization, and also works when only A[1], ..., A[n−1] are nonsingular.',
       },
-      greseala: ALGORITM,
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs, la trecerea de la factorizarea Doolittle la Crout, L_Cr = L_Do D și U_Cr = D⁻¹U_Do, cu D diagonala lui U_Do, lipsește condiția ca A să fie nesingulară.',
+          en: 'In the course, at the passage from the Doolittle factorization to Crout, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, the condition that A is nonsingular is missing.',
+        },
+        corect: {
+          ro: 'Trecerea cere ca A să fie nesingulară: altfel D nu are inversă.',
+          en: 'The passage needs a nonsingular A: otherwise D has no inverse.',
+        },
+      },
     },
     {
-      text: {
-        ro: 'La trecerea de la factorizarea Doolittle la Crout, cartea cursului scrie "D = diag(u_11, u_12, ..., u_nn)"; corect este D = diag(u_11, u_22, ..., u_nn).',
-        en: 'At the passage from the Doolittle factorization to Crout, the course book writes "D = diag(u_11, u_12, ..., u_nn)"; the correct form is D = diag(u_11, u_22, ..., u_nn).',
+      greseala: {
+        loc: COMPACTE,
+        scrie: {
+          ro: 'La trecerea de la factorizarea Doolittle la Crout, cartea cursului scrie "D = diag(u_11, u_12, ..., u_nn)".',
+          en: 'At the passage from the Doolittle factorization to Crout, the course book writes "D = diag(u_11, u_12, ..., u_nn)".',
+        },
+        corect: {
+          ro: 'Este D = diag(u_11, u_22, ..., u_nn).',
+          en: 'It is D = diag(u_11, u_22, ..., u_nn).',
+        },
       },
-      greseala: COMPACTE,
     },
     {
       linii: [6, 6],
-      text: {
-        ro: 'Cartea cursului scrie "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0". Este adevărat doar pentru k < n: la l_nn nu se mai împarte, deci cu l_nn = 0 algoritmul ajunge la capăt.',
-        en: 'The course book writes "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0" (algorithm CROUT fails along the way if some l_kk = 0 comes out). This is true only for k < n: nothing is divided by l_nn, so with l_nn = 0 the algorithm runs to the end.',
+      greseala: {
+        loc: COMPACTE,
+        scrie: {
+          ro: 'Cartea cursului scrie "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0".',
+          en: 'The course book writes "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0" (algorithm CROUT fails along the way if some l_kk = 0 comes out).',
+        },
+        corect: {
+          ro: 'Este adevărat doar pentru k < n: la l_nn nu se mai împarte, deci cu l_nn = 0 algoritmul ajunge la capăt.',
+          en: 'This is true only for k < n: nothing is divided by l_nn, so with l_nn = 0 the algorithm runs to the end.',
+        },
       },
-      greseala: COMPACTE,
     },
   ],
 

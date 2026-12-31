@@ -27,6 +27,8 @@ const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
 }
 const cade = (a: Algoritm, v: Valori, rez: Rezultat, cifre?: number) => verifica(a, v, rez.stare, rez.scalari, cifre).some((r) => r.fel === 'reziduu' && !(r.valoare <= (r.prag ?? PRAG)))
 const comentarii = (f: Fisa) => f.sursa.split('\n').flatMap((l, i) => (l.includes('%') ? [{ linie: i + 1, text: l.slice(l.indexOf('%')).trim() }] : []))
+// ce scrie o deosebire: ce este aici, iar la o greseala, si ce scrie sursa, si ce este corect
+const scriseIn = (d: Fisa['fataDeSursa'][number]): Text[] => [d.text, d.greseala?.scrie, d.greseala?.corect].flatMap((t) => t ?? [])
 const inLinii = (linie: number, l?: [number, number]) => !!l && linie >= l[0] && linie <= l[1]
 const deTest = (f: Fisa) => [f.exemple[0].valori, f.teste.invariant?.intrari(generator(1)) ?? f.teste.cost.intrari(4, generator(1))]
 const abateri = (f: Fisa, sursa: string, v: Valori) => {
@@ -141,7 +143,7 @@ describe('fișele algoritmilor', () => {
 
     it('liniile deosebirilor există; un comentariu spune ce face linia, iar el și fiecare mesaj au forma engleză', () => {
       const n = f.sursa.split('\n').length
-      for (const d of f.fataDeSursa) if (d.linii) expect([d.linii[0] >= 1, d.linii[0] <= d.linii[1], d.linii[1] <= n], d.text.ro).toEqual([true, true, true])
+      for (const d of f.fataDeSursa) if (d.linii) expect([d.linii[0] >= 1, d.linii[0] <= d.linii[1], d.linii[1] <= n], scriseIn(d)[0].ro).toEqual([true, true, true])
       for (const c of comentarii(f)) expect(c.text, `linia ${c.linie}`).not.toMatch(TIPARE.comentariu)
       const en = inEngleza(f.sursa, f.traduceri)
       for (const t of [...comentarii(f).map((c) => c.text), ...(f.sursa.replace(/%.*/g, '').match(/'[^']*'/g) ?? [])]) if (areCuvinte(t)) expect(en.includes(t), t).toBe(false)
@@ -149,6 +151,11 @@ describe('fișele algoritmilor', () => {
         expect(f.sursa, `traducere fără loc în pseudocod: ${ro}`).toContain(ro)
         expect(greseliText(engleza, 'en')).toEqual([])
       }
+    })
+
+    it('nota "În curs" arată tot ce scrie o deosebire: ce este aici, ce scrie sursa, ce este corect', () => {
+      for (const { text, greseala: g } of f.fataDeSursa)
+        for (const [l, corect] of [['ro', 'Corect'], ['en', 'Correct']] as const) expect(a.curs[l]).toContain([...(text ? [text[l]] : []), ...(g ? [g.scrie[l], `${corect}: ${g.corect[l]}`] : [])].join(' '))
     })
 
     it('"variabile" spune ce ține fiecare ieșire și fiecare nume făcut de algoritm, și nimic în plus', () => {
@@ -240,7 +247,7 @@ describe('fișele algoritmilor', () => {
       f.urmarite?.forEach((u) => [u.nume, ...(u.prag ? [u.prag.nume] : [])].forEach(latex))
       if (f.invariant?.seMentine?.formula) latex(f.invariant.seMentine.formula)
       for (const t of enunturi) expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.plural)
-      const parteaSursa = [...randuriSursa(f), ...surseFisa(f).map(textSursa), ...f.fataDeSursa.map((d) => d.text)]
+      const parteaSursa = [...randuriSursa(f), ...surseFisa(f).map(textSursa), ...f.fataDeSursa.flatMap(scriseIn)]
       const aratate = [...texte(f), ...enunturi, ...verificari(a, f)]
       for (const t of aratate) for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l)).toEqual([])
       for (const t of parteaSursa) for (const l of ['ro', 'en'] as const) expect(greseliSursa(t[l], l)).toEqual([])

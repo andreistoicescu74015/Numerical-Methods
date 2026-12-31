@@ -71,32 +71,56 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În carte, sub algoritm, despre numărul de operații scrie "dacă r ≪ n sau q ≪ n, acesta este totuși ≪ 2n³/3"; corect este doar dacă r ≪ n. Cu q = 5 și r = n − 1, banda lărgită cuprinde tot triunghiul superior, iar costul este cel al algoritmului GPP: 0.999 din 2n³/3 la n = 1000.',
-        en: 'In the book, below the algorithm, it says of the number of operations "dacă r ≪ n sau q ≪ n, acesta este totuși ≪ 2n³/3" (if r ≪ n or q ≪ n, it is still ≪ 2n³/3); the correct condition is only r ≪ n. With q = 5 and r = n − 1, the widened band covers the whole upper triangle, and the cost is that of algorithm GPP: 0.999 of 2n³/3 at n = 1000.',
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În carte, sub algoritm, despre numărul de operații scrie "dacă r ≪ n sau q ≪ n, acesta este totuși ≪ 2n³/3".',
+          en: 'In the book, below the algorithm, it says of the number of operations "dacă r ≪ n sau q ≪ n, acesta este totuși ≪ 2n³/3" (if r ≪ n or q ≪ n, it is still ≪ 2n³/3).',
+        },
+        corect: {
+          ro: 'Condiția este doar r ≪ n. Cu q = 5 și r = n − 1, banda lărgită cuprinde tot triunghiul superior, iar costul este cel al algoritmului GPP: 0.999 din 2n³/3 la n = 1000.',
+          en: 'The condition is only r ≪ n. With q = 5 and r = n − 1, the widened band covers the whole upper triangle, and the cost is that of algorithm GPP: 0.999 of 2n³/3 at n = 1000.',
+        },
       },
-      greseala: ALGORITM,
     },
     {
-      text: {
-        ro: 'În carte scrie "pivotarea parțială conduce la o matrice U superior triunghiulară bandă de lățime mai mare decât cea a matricei inițiale A"; corect este că lățimea poate crește, până la q + r. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine nu se mută nicio linie, deci U are lățimea q a lui A.',
-        en: 'The book says "pivotarea parțială conduce la o matrice U superior triunghiulară bandă de lățime mai mare decât cea a matricei inițiale A" (partial pivoting leads to a banded upper triangular matrix U, wider than the initial matrix A); the correct statement is that the width can grow, up to q + r. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals no row moves, so U has the width q of A.',
+      greseala: {
+        loc: SISTEME_BANDA,
+        scrie: {
+          ro: 'În carte scrie "pivotarea parțială conduce la o matrice U superior triunghiulară bandă de lățime mai mare decât cea a matricei inițiale A".',
+          en: 'The book says "pivotarea parțială conduce la o matrice U superior triunghiulară bandă de lățime mai mare decât cea a matricei inițiale A" (partial pivoting leads to a banded upper triangular matrix U, wider than the initial matrix A).',
+        },
+        corect: {
+          ro: 'Lățimea poate crește, până la q + r. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine nu se mută nicio linie, deci U are lățimea q a lui A.',
+          en: 'The width can grow, up to q + r. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals no row moves, so U has the width q of A.',
+        },
       },
-      greseala: SISTEME_BANDA,
     },
     {
-      text: {
-        ro: 'În carte, despre PA = LU, scrie "matricea inferior triunghiulară L nu mai este bandă"; corect este că L poate să nu mai fie bandă. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine nu se mută nicio linie, deci P = I, iar L rămâne bandă.',
-        en: 'In the book, about PA = LU, it says "matricea inferior triunghiulară L nu mai este bandă" (the lower triangular matrix L is no longer banded); the correct statement is that L may no longer be banded. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals no row moves, so P = I and L stays banded.',
+      greseala: {
+        loc: SISTEME_BANDA,
+        scrie: {
+          ro: 'În carte, despre PA = LU, scrie "matricea inferior triunghiulară L nu mai este bandă".',
+          en: 'In the book, about PA = LU, it says "matricea inferior triunghiulară L nu mai este bandă" (the lower triangular matrix L is no longer banded).',
+        },
+        corect: {
+          ro: 'L poate să nu mai fie bandă. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine nu se mută nicio linie, deci P = I, iar L rămâne bandă.',
+          en: 'L may no longer be banded. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals no row moves, so P = I and L stays banded.',
+        },
       },
-      greseala: SISTEME_BANDA,
     },
     {
-      text: {
-        ro: 'În carte scrie "pivotarea completă distruge structura bandă"; corect este că o poate distruge. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine, cel mai mare element este la fiecare pas chiar pe locul pivotului: nu se mută nicio linie și nicio coloană, iar banda se păstrează.',
-        en: 'The book says "pivotarea completă distruge structura bandă" (complete pivoting destroys the band structure); the correct statement is that it can destroy it. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals, at every step the largest entry already sits in the place of the pivot: no row and no column moves, and the band is kept.',
+      greseala: {
+        loc: SISTEME_BANDA,
+        scrie: {
+          ro: 'În carte scrie "pivotarea completă distruge structura bandă".',
+          en: 'The book says "pivotarea completă distruge structura bandă" (complete pivoting destroys the band structure).',
+        },
+        corect: {
+          ro: 'Pivotarea completă poate distruge banda. La matricea tridiagonală cu 9, 7, 5 și 3 pe diagonală și 1 pe cele două diagonale vecine, cel mai mare element este la fiecare pas chiar pe locul pivotului: nu se mută nicio linie și nicio coloană, iar banda se păstrează.',
+          en: 'Complete pivoting can destroy the band. For the tridiagonal matrix with 9, 7, 5 and 3 on the diagonal and 1 on the two neighbouring diagonals, at every step the largest entry already sits in the place of the pivot: no row and no column moves, and the band is kept.',
+        },
       },
-      greseala: SISTEME_BANDA,
     },
   ],
 

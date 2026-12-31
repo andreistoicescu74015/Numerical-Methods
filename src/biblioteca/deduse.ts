@@ -3,14 +3,14 @@
 import type { Abatere, DefNatura, Valoare } from '../naturi/_comun'
 import { textSursa, type Sursa } from '../surse'
 import type { Algoritm } from './tipuri'
-import type { Fisa, Intrare, Ipoteza, Text, Valori } from './fisa'
+import type { Deosebire, Fisa, Intrare, Ipoteza, Text, Valori } from './fisa'
 
 // ---------------------------------------------------------------- sursele
 
 // Toate locurile numite de o fisa, pentru cautare si pentru testul titlurilor.
 export const surseFisa = (f: Fisa): Sursa[] => [
   ...f.surse,
-  ...f.fataDeSursa.flatMap((d) => d.greseala ?? []),
+  ...f.fataDeSursa.flatMap((d) => d.greseala?.loc ?? []),
   ...f.intrari.flatMap((i) => (i.ipoteze ?? []).flatMap((h) => h.sursa ?? [])),
   ...f.exemple.flatMap((e) => e.sursa ?? []),
   ...(f.invariant?.sursa ? [f.invariant.sursa] : []),
@@ -33,6 +33,12 @@ const rand = (eticheta: Text, loc: Text): Text => ({ ro: `${eticheta.ro}: ${loc.
 export const randuriSursa = (f: Fisa): Text[] => [
   ...f.surse.map((s) => rand(s.pentru ?? ETICHETE[s.ce], textSursa(s))),
   rand({ ro: 'Exemplul', en: 'Example' }, f.exemple[0].sursa ? textSursa(f.exemple[0].sursa) : { ro: 'ales pentru aplicație', en: 'chosen for the application' }),
+]
+
+// Textele unei deosebiri, in ordinea in care se citesc: ce este aici, ce scrie sursa, ce este corect.
+const texteDeosebire = ({ text, greseala }: Deosebire): Text[] => [
+  ...(text ? [text] : []),
+  ...(greseala ? [greseala.scrie, { ro: `Corect: ${greseala.corect.ro}`, en: `Correct: ${greseala.corect.en}` }] : []),
 ]
 
 // ---------------------------------------------------------------- naturile si ipotezele
@@ -146,7 +152,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     origine: origine(f),
     practic: practic(f, naturi, altul),
     // pagina nu arata explicatia exemplului de pornire in alta parte
-    curs: lipite(...randuriSursa(f), pornire.explicatie, ...f.fataDeSursa.map((d) => d.text)),
+    curs: lipite(...randuriSursa(f), pornire.explicatie, ...f.fataDeSursa.flatMap(texteDeosebire)),
     // nici matricea unei etape: textul etapei spune care este
     etape: f.etape.map((e) => (e.matrice ? { ...e, text: { ro: `${e.text.ro}; ${e.matrice.nume} este ${e.matrice.text.ro}`, en: `${e.text.en}; ${e.matrice.nume} is ${e.matrice.text.en}` } } : e)),
     notiuni: [...new Set([...f.notiuni, ...f.etape.flatMap((e) => e.notiuni ?? [])])],

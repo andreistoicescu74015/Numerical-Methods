@@ -55,10 +55,20 @@ const fisa: Fisa = {
     {
       linii: [2, 2],
       text: {
-        ro: 'Linie adăugată: β ← 0. În curs, din algoritmul RFG lipsește valoarea lui β pentru k = m și pentru x(k : m) = 0, deși algoritmul RF, care aplică reflectorul, testează β ≠ 0. Corect este ca β să fie atunci 0, adică U_k = I.',
-        en: 'Added line: β ← 0. In the course, the value of β for k = m and for x(k : m) = 0 is missing from algorithm RFG, although algorithm RF, which applies the reflector, tests β ≠ 0. The correct value of β is then 0, that is U_k = I.',
+        ro: 'Linie adăugată: β ← 0.',
+        en: 'Added line: β ← 0.',
       },
-      greseala: ALGORITM,
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs, din algoritmul RFG lipsește valoarea lui β pentru k = m și pentru x(k : m) = 0, deși algoritmul RF, care aplică reflectorul, testează β ≠ 0.',
+          en: 'In the course, the value of β for k = m and for x(k : m) = 0 is missing from algorithm RFG, although algorithm RF, which applies the reflector, tests β ≠ 0.',
+        },
+        corect: {
+          ro: 'Valoarea lui β este atunci 0, adică U_k = I.',
+          en: 'The value of β is then 0, that is U_k = I.',
+        },
+      },
     },
     {
       linii: [6, 6],
@@ -76,11 +86,17 @@ const fisa: Fisa = {
     },
     {
       linii: [7, 7],
-      text: {
-        ro: 'În curs scrie: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia". Corect este că precizia vine din semnul lui σ, același cu al lui x_k. Scalarea nu schimbă ordinul erorilor de rotunjire; ea face ca β = u_k, deci pe lângă vector se memorează un singur număr.',
-        en: 'The course writes: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia" (to ensure numerical stability, and because the vector u is essentially determined only as a direction, we scale it). What is correct is that the accuracy comes from the sign of σ, the same as that of x_k. The scaling does not change the order of the rounding errors; it makes β = u_k, so a single number is stored besides the vector.',
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs scrie: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia".',
+          en: 'The course writes: "Pentru a asigura stabilitate numerica si pentru ca vectorul u este esential determinat numai ca directie, realizam scalarea acestuia" (to ensure numerical stability, and because the vector u is essentially determined only as a direction, we scale it).',
+        },
+        corect: {
+          ro: 'Precizia vine din semnul lui σ, același cu al lui x_k. Scalarea nu schimbă ordinul erorilor de rotunjire; ea face ca β = u_k, deci pe lângă vector se memorează un singur număr.',
+          en: 'The accuracy comes from the sign of σ, the same as that of x_k. The scaling does not change the order of the rounding errors; it makes β = u_k, so a single number is stored besides the vector.',
+        },
       },
-      greseala: ALGORITM,
     },
   ],
 

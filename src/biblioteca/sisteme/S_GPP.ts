@@ -76,18 +76,30 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'Despre p sisteme cu aceeași matrice, cursul scrie "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare". O rezolvare cu S_GPP costă însă ≈ 2n³/3 flopi, deci p rezolvări costă ≈ 2pn³/3.',
-        en: 'About p systems with the same matrix, the course writes "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare" (the naive use of S_GPP p times would take pn³/3 flops, unacceptably many). One solution with S_GPP, however, costs ≈ 2n³/3 flops, so p solutions cost ≈ 2pn³/3.',
+      greseala: {
+        loc: P_SISTEME,
+        scrie: {
+          ro: 'Despre p sisteme cu aceeași matrice, cursul scrie "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare".',
+          en: 'About p systems with the same matrix, the course writes "Utilizarea naiva de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi, inacceptabil de mare" (the naive use of S_GPP p times would take pn³/3 flops, unacceptably many).',
+        },
+        corect: {
+          ro: 'O rezolvare cu S_GPP costă ≈ 2n³/3 flopi, deci p rezolvări costă ≈ 2pn³/3.',
+          en: 'One solution with S_GPP costs ≈ 2n³/3 flops, so p solutions cost ≈ 2pn³/3.',
+        },
       },
-      greseala: P_SISTEME,
     },
     {
-      text: {
-        ro: 'Și cartea cursului scrie, despre p sisteme cu aceeași matrice, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi"; corect este ≈ 2pn³/3, pentru că o rezolvare cu S_GPP costă ≈ 2n³/3.',
-        en: 'The course book also writes, about p systems with the same matrix, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi" (the naive use of S_GPP p times would take pn³/3 flops); the correct count is ≈ 2pn³/3, because one solution with S_GPP costs ≈ 2n³/3.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'secțiunea 2.5' },
+        scrie: {
+          ro: 'Cartea cursului scrie, despre p sisteme cu aceeași matrice, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi".',
+          en: 'The course book writes, about p systems with the same matrix, "Utilizarea naivă de p ori a algoritmului S_GPP ar conduce la un efort de calcul de pn³/3 flopi" (the naive use of S_GPP p times would take pn³/3 flops).',
+        },
+        corect: {
+          ro: 'Costul este ≈ 2pn³/3 flopi, pentru că o rezolvare cu S_GPP costă ≈ 2n³/3.',
+          en: 'The cost is ≈ 2pn³/3 flops, because one solution with S_GPP costs ≈ 2n³/3.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'secțiunea 2.5' },
     },
   ],
 

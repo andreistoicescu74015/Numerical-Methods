@@ -47,11 +47,17 @@ const fisa: Fisa = {
     },
     {
       linii: [15, 15],
-      text: {
-        ro: 'La rezolvarea cu G, cursul scrie "observatie: A poate sa fie singulara!", apoi cere "sa chemam alg. UTRIS pentru perechea (U, d)". Când A este singulară, iar A[1], ..., A[n−1] sunt nesingulare, triangularizarea ajunge la capăt cu u_nn = 0, iar UTRIS împarte la el: rezolvarea cere și A nesingulară.',
-        en: 'For the solution with G, the course writes "observatie: A poate sa fie singulara!" (remark: A may be singular), then asks "sa chemam alg. UTRIS pentru perechea (U, d)" (to call algorithm UTRIS for the pair (U, d)). When A is singular and A[1], ..., A[n−1] are nonsingular, the triangularization runs to the end with u_nn = 0, and UTRIS divides by it: solving the system also needs A nonsingular.',
+      greseala: {
+        loc: PASII,
+        scrie: {
+          ro: 'La rezolvarea cu G, cursul scrie "observatie: A poate sa fie singulara!", apoi cere "sa chemam alg. UTRIS pentru perechea (U, d)".',
+          en: 'For the solution with G, the course writes "observatie: A poate sa fie singulara!" (remark: A may be singular), then asks "sa chemam alg. UTRIS pentru perechea (U, d)" (to call algorithm UTRIS for the pair (U, d)).',
+        },
+        corect: {
+          ro: 'Când A este singulară, iar A[1], ..., A[n−1] sunt nesingulare, triangularizarea ajunge la capăt cu u_nn = 0, iar UTRIS împarte la el: rezolvarea cere și A nesingulară.',
+          en: 'When A is singular and A[1], ..., A[n−1] are nonsingular, the triangularization runs to the end with u_nn = 0, and UTRIS divides by it: solving the system also needs A nonsingular.',
+        },
       },
-      greseala: PASII,
     },
     {
       text: {

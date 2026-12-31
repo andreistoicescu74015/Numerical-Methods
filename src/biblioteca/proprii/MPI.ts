@@ -53,11 +53,17 @@ const fisa: Fisa = {
     },
     {
       linii: [1, 1],
-      text: {
-        ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ"; corect este y ∈ Rⁿ, pentru că A este reală, iar deplasarea și oprirea folosesc yᵀAy și zᵀy. Pentru vectori complecși sunt necesare yᴴAy și zᴴy, cu elementele primului vector conjugate.',
-        en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random); the correct choice is y ∈ Rⁿ, because A is real and the shift and the stop use yᵀAy and zᵀy. Complex vectors need yᴴAy and zᴴy, with the entries of the first vector conjugated.',
+      greseala: {
+        loc: CURS,
+        scrie: {
+          ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ".',
+          en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random).',
+        },
+        corect: {
+          ro: 'Este y ∈ Rⁿ, pentru că A este reală, iar deplasarea și oprirea folosesc yᵀAy și zᵀy. Pentru vectori complecși sunt necesare yᴴAy și zᴴy, cu elementele primului vector conjugate.',
+          en: 'It is y ∈ Rⁿ, because A is real and the shift and the stop use yᵀAy and zᵀy. Complex vectors need yᴴAy and zᴴy, with the entries of the first vector conjugated.',
+        },
       },
-      greseala: CURS,
     },
     {
       linii: [2, 2],
@@ -65,11 +71,17 @@ const fisa: Fisa = {
     },
     {
       linii: [3, 3],
-      text: {
-        ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
-        en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1); the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+      greseala: {
+        loc: CURS,
+        scrie: {
+          ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1".',
+          en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1).',
+        },
+        corect: {
+          ro: 'Condiția este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
+          en: 'The condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+        },
       },
-      greseala: CURS,
     },
     {
       linii: [4, 4],
@@ -107,18 +119,30 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În curs scrie "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3"; corect este ≈ 2n³/3, cât numără cursul însuși la rezolvarea unui sistem cu S_GPP și cât ies flopii numărați pe liniile de aici. n³/3 iese doar când o înmulțire și o adunare se numără împreună, ca o singură operație de tipul α · β + γ, altă unitate decât cea a cursului la S_GPP.',
-        en: 'In the course it says "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3" (complexity per iteration ≈ solving a linear system ≈ n³/3); the correct cost is ≈ 2n³/3, which is what the course itself counts for solving a system with S_GPP and what the flops counted on the lines here give. n³/3 comes out only when a multiplication and an addition count together, as a single operation of the type α · β + γ, another unit than the one of the course at S_GPP.',
+      greseala: {
+        loc: CURS,
+        scrie: {
+          ro: 'În curs scrie "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3".',
+          en: 'In the course it says "Complexitate per iteratie ≈ rezolvare sistem liniar ≈ n³/3" (complexity per iteration ≈ solving a linear system ≈ n³/3).',
+        },
+        corect: {
+          ro: 'Costul este ≈ 2n³/3, cât numără cursul însuși la rezolvarea unui sistem cu S_GPP și cât ies flopii numărați pe liniile algoritmului MPI. n³/3 iese doar când o înmulțire și o adunare se numără împreună, ca o singură operație de tipul α · β + γ, altă unitate decât cea a cursului la S_GPP.',
+          en: 'The cost is ≈ 2n³/3, which is what the course itself counts for solving a system with S_GPP and what the flops counted on the lines of algorithm MPI give. n³/3 comes out only when a multiplication and an addition count together, as a single operation of the type α · β + γ, another unit than the one of the course at S_GPP.',
+        },
       },
-      greseala: CURS,
     },
     {
-      text: {
-        ro: 'În tabelul din cartea cursului, la metoda puterii inverse, pentru e la k = 2 scrie "0.2003991735561"; corect este 0.0200399173556.',
-        en: 'In the table of the course book, at the inverse power method, for e at k = 2 it says "0.2003991735561"; the correct value is 0.0200399173556.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Tabelul 4.1' },
+        scrie: {
+          ro: 'În tabelul din cartea cursului, la metoda puterii inverse, pentru e la k = 2 scrie "0.2003991735561".',
+          en: 'In the table of the course book, at the inverse power method, for e at k = 2 it says "0.2003991735561".',
+        },
+        corect: {
+          ro: 'Valoarea este 0.0200399173556.',
+          en: 'The value is 0.0200399173556.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Tabelul 4.1' },
     },
   ],
 

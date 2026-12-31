@@ -4,6 +4,7 @@
 // din rulare nu are camp. Aici sunt doar tipuri.
 import type { Algoritm as AlgoritmAzi, Etapa as EtapaAzi, Intrare as IntrareAzi, Marimi, Teste as TesteAzi, Text, Zerouri } from './tipuri'
 import type { ExempluCarte } from '../conditionare'
+import type { Greseala } from '../greseli'
 import type { Tablou } from '../motor/valori'
 import type { Verificator } from '../motor/verificare'
 import type { LocSursa, Sursa } from '../surse'
@@ -23,16 +24,20 @@ export type SursaAlgoritm = LocSursa & { ce: 'pseudocod' | 'teorie' | 'cost' | '
 // Ce nu este aici ca in sursa: o linie adaugata sau schimbata, o notatie, un cost numarat altfel, o
 // greseala a sursei. Se arata in partea "Sursa" si este singurul text al fisei care vorbeste despre surse,
 // pentru ca aici sursa este chiar informatia.
-export interface Deosebire {
+export type Deosebire = {
   // Liniile de aici de care tine; lipsa: nu tine de o anumita linie. Fiecare linie adaugata sau
   // schimbata are o deosebire; comentariul ei din pseudocod spune ce face linia, nu ca lipseste din sursa.
   linii?: [number, number]
-  // ce este aici, de ce, si ce scrie in sursa, citat destul cat sa nu fie nevoie de ea
-  text: Text
-  // Sursa greseste: locul greselii. O greseala corectata in pseudocod este tot o singura deosebire. Aici
-  // sunt toate greselile gasite despre algoritmul acesta, si cele din derivarea lui.
-  greseala?: Sursa
-}
+} & (
+  // ce este aici, de ce, si ce este in sursa, destul cat sa nu fie nevoie de ea
+  | { text: Text; greseala?: undefined }
+  // Sursa greseste. O greseala corectata in pseudocod este tot o singura deosebire. Aici sunt toate greselile gasite
+  // despre algoritmul acesta, si cele din derivarea lui. `scrie` este o propozitie intreaga, cu fragmentul gresit intre
+  // ghilimele, acelasi in amandoua limbile (in engleza, cu intelesul in paranteza); cand sursa omite ceva, spune ce
+  // lipseste, fara ghilimele. `corect` nu repeta ca este corect: pagina are eticheta. Fiecare tine si singura, pentru ca
+  // greseala se vede si pe pagina care le strange pe toate. `text`: ce este aici, doar cand nu reiese din greseala.
+  | { text?: Text; greseala: Greseala }
+)
 
 // ---------------------------------------------------------------- intrarile
 

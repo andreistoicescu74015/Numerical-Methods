@@ -49,39 +49,69 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În curs, valorile exemplului sunt trunchiate la două zecimale, nu rotunjite: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" și, la a doua aproximare, "x² = [0.84; −0.64]". Rotunjite, −0.18, −0.11, 0.68 și 0.84 sunt −0.19, −0.12, 0.69 și 0.85.',
-        en: 'In the course, the values of the example are truncated to two decimals, not rounded: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" and, for the second approximation, "x² = [0.84; −0.64]". Rounded, −0.18, −0.11, 0.68 and 0.84 are −0.19, −0.12, 0.69 and 0.85.',
+      greseala: {
+        loc: EXEMPLU,
+        scrie: {
+          ro: 'În curs, valorile exemplului sunt trunchiate la două zecimale, nu rotunjite: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" și, la a doua aproximare, "x² = [0.84; −0.64]".',
+          en: 'In the course, the values of the example are truncated to two decimals, not rounded: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" and, for the second approximation, "x² = [0.84; −0.64]".',
+        },
+        corect: {
+          ro: 'Rotunjite, −0.18, −0.11, 0.68 și 0.84 sunt −0.19, −0.12, 0.69 și 0.85.',
+          en: 'Rounded, −0.18, −0.11, 0.68 and 0.84 are −0.19, −0.12, 0.69 and 0.85.',
+        },
       },
-      greseala: EXEMPLU,
     },
     {
-      text: {
-        ro: 'În curs scrie, la sistemul de ordinul 10 al labirintului, "datorita raritatii A, G-S este mai avantajoasa decat GPP". La numărul de operații, pe sistemul acesta nu este așa: și dacă ar sări peste zerouri, cele 18 treceri ar costa 18 · 82 = 1476 de flopi, fără testul de oprire, iar S_GPP rezolvă sistemul cu 805, trecând și prin zerouri.',
-        en: 'The course writes, for the system of order 10 of the maze, "datorita raritatii A, G-S este mai avantajoasa decat GPP" (owing to the sparsity of A, G-S is more advantageous than GPP). In the number of operations, on this system it is not so: even skipping the zeros, the 18 sweeps would cost 18 · 82 = 1476 flops, without the stopping test, while S_GPP solves the system with 805, going through the zeros too.',
+      greseala: {
+        loc: LABIRINT,
+        scrie: {
+          ro: 'În curs scrie, la sistemul de ordinul 10 al labirintului, "datorita raritatii A, G-S este mai avantajoasa decat GPP".',
+          en: 'The course writes, for the system of order 10 of the maze, "datorita raritatii A, G-S este mai avantajoasa decat GPP" (owing to the sparsity of A, G-S is more advantageous than GPP).',
+        },
+        corect: {
+          ro: 'La numărul de operații, pe sistemul acesta nu este așa: și dacă ar sări peste zerouri, cele 18 treceri ar costa 18 · 82 = 1476 de flopi, fără testul de oprire, iar S_GPP rezolvă sistemul cu 805, trecând și prin zerouri.',
+          en: 'In the number of operations, on this system it is not so: even skipping the zeros, the 18 sweeps would cost 18 · 82 = 1476 flops, without the stopping test, while S_GPP solves the system with 805, going through the zeros too.',
+        },
       },
-      greseala: LABIRINT,
     },
     {
-      text: {
-        ro: 'În curs, linia 2 a matricei labirintului este "−1 5 −1 −1 −1 −1 0 0 0 0"; corect, elementul de pe coloana 6 este 0, ca aici. Din intersecția 2 niciun drum nu duce direct la 6, iar soluția dată este a matricei cu 0 acolo.',
-        en: 'In the course, row 2 of the matrix of the maze is "−1 5 −1 −1 −1 −1 0 0 0 0"; the correct entry in column 6 is 0, as here. No path leads from intersection 2 straight to 6, and the solution given is that of the matrix with 0 there.',
+      greseala: {
+        loc: LABIRINT,
+        scrie: {
+          ro: 'În curs, linia 2 a matricei labirintului este "−1 5 −1 −1 −1 −1 0 0 0 0".',
+          en: 'In the course, row 2 of the matrix of the maze is "−1 5 −1 −1 −1 −1 0 0 0 0".',
+        },
+        corect: {
+          ro: 'Elementul de pe coloana 6 este 0, ca în exemplul cu labirintul al algoritmului GS. Din intersecția 2 niciun drum nu duce direct la 6, iar soluția dată este a matricei cu 0 acolo.',
+          en: 'The entry in column 6 is 0, as in the maze example of algorithm GS. No path leads from intersection 2 straight to 6, and the solution given is that of the matrix with 0 there.',
+        },
       },
-      greseala: LABIRINT,
     },
     {
-      text: {
-        ro: 'În curs, a noua componentă a soluției labirintului este notată p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45"; corect este p_9 = 0.52.',
-        en: 'In the course, the ninth component of the solution of the maze is labelled p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45"; the correct label is p_9 = 0.52.',
+      greseala: {
+        loc: LABIRINT,
+        scrie: {
+          ro: 'În curs, a noua componentă a soluției labirintului este notată p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45".',
+          en: 'In the course, the ninth component of the solution of the maze is labelled p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45".',
+        },
+        corect: {
+          ro: 'A noua componentă este p_9 = 0.52.',
+          en: 'The ninth component is p_9 = 0.52.',
+        },
       },
-      greseala: LABIRINT,
     },
     {
-      text: {
-        ro: 'În curs, soluția labirintului este trunchiată la două zecimale: "p_4 = 0.29" și "p_6 = 0.29". Amândouă sunt ≈ 0.298, deci rotunjite sunt 0.30.',
-        en: 'In the course, the solution of the maze is truncated to two decimals: "p_4 = 0.29" and "p_6 = 0.29". Both are ≈ 0.298, so rounded they are 0.30.',
+      greseala: {
+        loc: LABIRINT,
+        scrie: {
+          ro: 'În curs, soluția labirintului este trunchiată la două zecimale: "p_4 = 0.29" și "p_6 = 0.29".',
+          en: 'In the course, the solution of the maze is truncated to two decimals: "p_4 = 0.29" and "p_6 = 0.29".',
+        },
+        corect: {
+          ro: 'Amândouă sunt ≈ 0.298, deci rotunjite sunt 0.30.',
+          en: 'Both are ≈ 0.298, so rounded they are 0.30.',
+        },
       },
-      greseala: LABIRINT,
     },
     {
       text: {

@@ -74,27 +74,49 @@ const fisa: Fisa = {
     ...DEOSEBIRI_QR,
     {
       linii: [15, 15],
-      text: {
-        ro: 'În curs scrie "Utilizand iesirea Alg. QR cu m ≥ n". Corect este m > n: la m = n, algoritmul QR din curs calculează doar s = n − 1 reflectori, iar bucla ar citi β_n, care nu există.',
-        en: 'The course writes "Utilizand iesirea Alg. QR cu m ≥ n" (using the output of algorithm QR with m ≥ n). The correct condition is m > n: for m = n, algorithm QR of the course computes only s = n − 1 reflectors, and the loop would read β_n, which does not exist.',
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs scrie "Utilizand iesirea Alg. QR cu m ≥ n".',
+          en: 'The course writes "Utilizand iesirea Alg. QR cu m ≥ n" (using the output of algorithm QR with m ≥ n).',
+        },
+        corect: {
+          ro: 'Condiția este m > n: la m = n, algoritmul QR din curs calculează doar s = n − 1 reflectori, iar bucla ar citi β_n, care nu există.',
+          en: 'The condition is m > n: for m = n, algorithm QR of the course computes only s = n − 1 reflectors, and the loop would read β_n, which does not exist.',
+        },
       },
-      greseala: ALGORITM,
     },
     {
       linii: [16, 16],
-      text: {
-        ro: 'În curs scrie "t = a_kk = 0". Corect este t = a_kk, valoarea pe care ultima linie din buclă o pune la loc.',
-        en: 'The course writes "t = a_kk = 0". The correct form is t = a_kk, the value that the last line of the loop puts back.',
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs scrie "t = a_kk = 0".',
+          en: 'The course writes "t = a_kk = 0".',
+        },
+        corect: {
+          ro: 'Este t = a_kk, valoarea pe care ultima linie din buclă o pune la loc.',
+          en: 'It is t = a_kk, the value that the last line of the loop puts back.',
+        },
       },
-      greseala: ALGORITM,
     },
     {
       linii: [18, 18],
       text: {
-        ro: 'În cartea cursului scrie "Se presupune că matricea A este monică", adică doar cu coloanele liniar independente, ceea ce permite și o matrice pătrată nesingulară. La m = n, algoritmul QR al cărții dă însă β_n = 0, iar la k = n se împarte la el. Corect este să se sară peste pașii cu β_k = 0.',
-        en: 'The course book writes "Se presupune că matricea A este monică" (A is assumed to be monic), that is only with linearly independent columns, which also allows a square nonsingular matrix. For m = n, however, algorithm QR of the book gives β_n = 0, and at k = n the algorithm divides by it. The correct way is to skip the steps with β_k = 0.',
+        ro: 'Aici m > n, iar coloanele lui A sunt cerute liniar independente, deci, în calcul exact, β_k ≠ 0 la fiecare pas și împărțirea nu are nevoie de un test.',
+        en: 'Here m > n, and the columns of A are required to be linearly independent, so, in exact arithmetic, β_k ≠ 0 at every step and the division needs no test.',
       },
-      greseala: ALGORITM_CARTE,
+      greseala: {
+        loc: ALGORITM_CARTE,
+        scrie: {
+          ro: 'În cartea cursului scrie "Se presupune că matricea A este monică", adică doar cu coloanele liniar independente, ceea ce permite și o matrice pătrată nesingulară.',
+          en: 'The course book writes "Se presupune că matricea A este monică" (A is assumed to be monic), that is only with linearly independent columns, which also allows a square nonsingular matrix.',
+        },
+        corect: {
+          ro: 'Trebuie să se sară peste pașii cu β_k = 0: la m = n, algoritmul QR al cărții dă β_n = 0, iar la k = n se împarte la el.',
+          en: 'The steps with β_k = 0 must be skipped: for m = n, algorithm QR of the book gives β_n = 0, and at k = n the algorithm divides by it.',
+        },
+      },
     },
     {
       linii: [21, 21],
@@ -111,11 +133,17 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În curs scrie "x* = [0.65; 0.003]", pentru că se taie la două zecimale elementele lui Qᵀ, apoi x_1 = 0.659. Corect este x* = (2/3, 0).',
-        en: 'The course writes "x* = [0.65; 0.003]", because the entries of Qᵀ, then x_1 = 0.659, are cut at two decimals. The correct solution is x* = (2/3, 0).',
+      greseala: {
+        loc: EXEMPLU,
+        scrie: {
+          ro: 'În curs scrie "x* = [0.65; 0.003]", pentru că se taie la două zecimale elementele lui Qᵀ, apoi x_1 = 0.659.',
+          en: 'The course writes "x* = [0.65; 0.003]", because the entries of Qᵀ, then x_1 = 0.659, are cut at two decimals.',
+        },
+        corect: {
+          ro: 'Soluția este x* = (2/3, 0).',
+          en: 'The solution is x* = (2/3, 0).',
+        },
       },
-      greseala: EXEMPLU,
     },
   ],
 

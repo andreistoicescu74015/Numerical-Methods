@@ -57,27 +57,45 @@ const fisa: Fisa = {
     },
     {
       linii: [1, 1],
-      text: {
-        ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ"; corect este y ∈ Rⁿ, pentru că A este reală, iar oprirea folosește zᵀy. Pentru vectori complecși, cosinusul unghiului dintre z și y cere zᴴy, cu elementele lui z conjugate.',
-        en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random); the correct choice is y ∈ Rⁿ, because A is real and the stop uses zᵀy. For complex vectors, the cosine of the angle between z and y needs zᴴy, with the entries of z conjugated.',
+      greseala: {
+        loc: CURS,
+        scrie: {
+          ro: 'În curs scrie "Se alege aleator un vector y ∈ Cⁿ".',
+          en: 'In the course it says "Se alege aleator un vector y ∈ Cⁿ" (a vector y ∈ Cⁿ is chosen at random).',
+        },
+        corect: {
+          ro: 'Este y ∈ Rⁿ, pentru că A este reală, iar oprirea folosește zᵀy. Pentru vectori complecși, cosinusul unghiului dintre z și y cere zᴴy, cu elementele lui z conjugate.',
+          en: 'It is y ∈ Rⁿ, because A is real and the stop uses zᵀy. For complex vectors, the cosine of the angle between z and y needs zᴴy, with the entries of z conjugated.',
+        },
       },
-      greseala: CURS,
     },
     {
       linii: [2, 2],
-      text: {
-        ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1"; corect este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
-        en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1); the correct condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+      greseala: {
+        loc: CURS,
+        scrie: {
+          ro: 'În curs scrie "Fie A ∈ Rⁿˣⁿ, tol> 1".',
+          en: 'In the course it says "Fie A ∈ Rⁿˣⁿ, tol> 1" (let A ∈ Rⁿˣⁿ, tol > 1).',
+        },
+        corect: {
+          ro: 'Condiția este tol < 1: e pornește de la 1, deci cu tol ≥ 1 bucla nu s-ar executa niciodată.',
+          en: 'The condition is tol < 1: e starts from 1, so with tol ≥ 1 the loop would never run.',
+        },
       },
-      greseala: CURS,
     },
     {
       linii: [2, 2],
-      text: {
-        ro: 'În cartea cursului, la metoda puterii, scrie "un nivel de toleranță tol ∈ R, tol > 1"; corect este tol < 1, cum scrie ea la metoda puterii inverse.',
-        en: 'In the course book, at the power method, it says "un nivel de toleranță tol ∈ R, tol > 1" (a tolerance level tol ∈ R, tol > 1); the correct condition is tol < 1, as the book writes at the inverse power method.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Algoritmul 4.1' },
+        scrie: {
+          ro: 'În cartea cursului, la metoda puterii, scrie "un nivel de toleranță tol ∈ R, tol > 1".',
+          en: 'In the course book, at the power method, it says "un nivel de toleranță tol ∈ R, tol > 1" (a tolerance level tol ∈ R, tol > 1).',
+        },
+        corect: {
+          ro: 'Condiția este tol < 1, cum scrie cartea la metoda puterii inverse.',
+          en: 'The condition is tol < 1, as the book writes at the inverse power method.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Algoritmul 4.1' },
     },
     {
       linii: [3, 3],
@@ -93,18 +111,30 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În curs, în tabelul șirului yᵀAy, la metoda puterii scrie "3.148148148148148" la k = 1 și "3.000000035181492" la k = 22. Ele sunt valorile de la k = 2 și de la k = 23: coloana este decalată cu o iterație, iar la k = 1 corect este 3.2.',
-        en: 'In the course, in the table of the sequence yᵀAy, at the power method it says "3.148148148148148" at k = 1 and "3.000000035181492" at k = 22. They are the values of k = 2 and of k = 23: the column is shifted by one iteration, and at k = 1 the correct value is 3.2.',
+      greseala: {
+        loc: EXEMPLE,
+        scrie: {
+          ro: 'În curs, în tabelul șirului yᵀAy, la metoda puterii scrie "3.148148148148148" la k = 1 și "3.000000035181492" la k = 22.',
+          en: 'In the course, in the table of the sequence yᵀAy, at the power method it says "3.148148148148148" at k = 1 and "3.000000035181492" at k = 22.',
+        },
+        corect: {
+          ro: 'Ele sunt valorile de la k = 2 și de la k = 23: coloana este decalată cu o iterație, iar la k = 1 valoarea este 3.2.',
+          en: 'They are the values of k = 2 and of k = 23: the column is shifted by one iteration, and at k = 1 the value is 3.2.',
+        },
       },
-      greseala: EXEMPLE,
     },
     {
-      text: {
-        ro: 'În tabelul din cartea cursului, la metoda puterii, pentru e la k = 8 scrie "0.0000014882055"; corect este 0.0000014282055.',
-        en: 'In the table of the course book, at the power method, for e at k = 8 it says "0.0000014882055"; the correct value is 0.0000014282055.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Tabelul 4.1' },
+        scrie: {
+          ro: 'În tabelul din cartea cursului, la metoda puterii, pentru e la k = 8 scrie "0.0000014882055".',
+          en: 'In the table of the course book, at the power method, for e at k = 8 it says "0.0000014882055".',
+        },
+        corect: {
+          ro: 'Valoarea este 0.0000014282055.',
+          en: 'The value is 0.0000014282055.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Tabelul 4.1' },
     },
   ],
 

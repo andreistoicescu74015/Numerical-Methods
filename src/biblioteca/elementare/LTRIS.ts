@@ -39,32 +39,56 @@ const fisa: Fisa = {
   ],
   fataDeSursa: [
     {
-      text: {
-        ro: 'Pentru sistemul Lx = b, cursul scrie: "In Matlab utilizam comanda x = b/L". Corect este x = L\\b. Cu b vector coloană, cu cel puțin două componente, b/L dă eroare de dimensiuni; pentru un vector linie c, c/L înseamnă cL⁻¹, adică soluția sistemului xL = c.',
-        en: 'For the system Lx = b, the course writes: "In Matlab utilizam comanda x = b/L" (in MATLAB we use the command x = b/L). The correct one is x = L\\b. With b a column vector with at least two components, b/L gives a dimension error; for a row vector c, c/L means cL⁻¹, that is the solution of the system xL = c.',
+      greseala: {
+        loc: { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' },
+        scrie: {
+          ro: 'Pentru sistemul Lx = b, cursul scrie: "In Matlab utilizam comanda x = b/L".',
+          en: 'For the system Lx = b, the course writes: "In Matlab utilizam comanda x = b/L" (in MATLAB we use the command x = b/L).',
+        },
+        corect: {
+          ro: 'Comanda este x = L\\b. Cu b vector coloană, cu cel puțin două componente, b/L dă eroare de dimensiuni; pentru un vector linie c, c/L înseamnă cL⁻¹, adică soluția sistemului xL = c.',
+          en: 'The command is x = L\\b. With b a column vector with at least two components, b/L gives a dimension error; for a row vector c, c/L means cL⁻¹, that is the solution of the system xL = c.',
+        },
       },
-      greseala: { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' },
     },
     {
-      text: {
-        ro: 'La versiunea pe coloane a algoritmului, cartea cursului pune în locul buclei interioare "Saxpy(−x(j), L(j + 1 : n, :), x(j + 1 : n))". Corect este L(j + 1 : n, j), doar coloana j.',
-        en: 'In the column version of the algorithm, the course book puts in place of the inner loop "Saxpy(−x(j), L(j + 1 : n, :), x(j + 1 : n))". The correct argument is L(j + 1 : n, j), column j only.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Algoritmul 1.17' },
+        scrie: {
+          ro: 'La versiunea pe coloane a algoritmului, cartea cursului pune în locul buclei interioare "Saxpy(−x(j), L(j + 1 : n, :), x(j + 1 : n))".',
+          en: 'In the column version of the algorithm, the course book puts in place of the inner loop "Saxpy(−x(j), L(j + 1 : n, :), x(j + 1 : n))".',
+        },
+        corect: {
+          ro: 'Al doilea argument este L(j + 1 : n, j), doar coloana j.',
+          en: 'The second argument is L(j + 1 : n, j), column j only.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Algoritmul 1.17' },
     },
     {
-      text: {
-        ro: 'Despre rezolvarea lui Lx = b cu produse scalare, cartea cursului scrie: "Varianta cu DOT este imediată din algoritmul 1.16 LINV". Algoritmul cu numărul acesta este LTRIS; LINV calculează inversa.',
-        en: 'About solving Lx = b with dot products, the course book writes: "Varianta cu DOT este imediată din algoritmul 1.16 LINV" (the version with DOT follows at once from Algorithm 1.16 LINV). The algorithm with this number is LTRIS; LINV computes the inverse.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Problema 1.26' },
+        scrie: {
+          ro: 'Despre rezolvarea lui Lx = b cu produse scalare, cartea cursului scrie: "Varianta cu DOT este imediată din algoritmul 1.16 LINV".',
+          en: 'About solving Lx = b with dot products, the course book writes: "Varianta cu DOT este imediată din algoritmul 1.16 LINV" (the version with DOT follows at once from Algorithm 1.16 LINV).',
+        },
+        corect: {
+          ro: 'Algoritmul cu numărul acesta este LTRIS; LINV calculează inversa.',
+          en: 'The algorithm with this number is LTRIS; LINV computes the inverse.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Problema 1.26' },
     },
     {
-      text: {
-        ro: 'Despre rezolvarea lui Lx = b cu operații Saxpy, cartea cursului scrie: "b(k + 1 : n) ← Saxpy(−x_k, L(k + 1 : n, k), b(k + 1, n))". Ultimul argument corect este b(k + 1 : n), adică toate componentele de la k + 1 la n.',
-        en: 'About solving Lx = b with Saxpy operations, the course book writes: "b(k + 1 : n) ← Saxpy(−x_k, L(k + 1 : n, k), b(k + 1, n))". The correct last argument is b(k + 1 : n), that is all the components from k + 1 to n.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Problema 1.26' },
+        scrie: {
+          ro: 'Despre rezolvarea lui Lx = b cu operații Saxpy, cartea cursului scrie: "b(k + 1 : n) ← Saxpy(−x_k, L(k + 1 : n, k), b(k + 1, n))".',
+          en: 'About solving Lx = b with Saxpy operations, the course book writes: "b(k + 1 : n) ← Saxpy(−x_k, L(k + 1 : n, k), b(k + 1, n))".',
+        },
+        corect: {
+          ro: 'Ultimul argument este b(k + 1 : n), adică toate componentele de la k + 1 la n.',
+          en: 'The last argument is b(k + 1 : n), that is all the components from k + 1 to n.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Problema 1.26' },
     },
   ],
 

@@ -54,11 +54,17 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'În curs scrie "In metoda Jocabi se considera urmatoarea descompunere a lui A"; numele corect este Jacobi.',
-        en: 'The course writes "In metoda Jocabi se considera urmatoarea descompunere a lui A" (in the Jocabi method the following splitting of A is considered); the correct name is Jacobi.',
+      greseala: {
+        loc: METODA,
+        scrie: {
+          ro: 'În curs scrie "In metoda Jocabi se considera urmatoarea descompunere a lui A".',
+          en: 'The course writes "In metoda Jocabi se considera urmatoarea descompunere a lui A" (in the Jocabi method the following splitting of A is considered).',
+        },
+        corect: {
+          ro: 'Numele este Jacobi.',
+          en: 'The name is Jacobi.',
+        },
       },
-      greseala: METODA,
     },
   ],
 

@@ -30,53 +30,95 @@ const fisa: Fisa = {
   ],
   fataDeSursa: [
     {
-      text: {
-        ro: 'Cursul scrie: "prima ecuatie: x_n = b_n/U_nn". Ea este ultima ecuație a sistemului; este prima doar în ordinea în care se rezolvă ecuațiile.',
-        en: 'The course writes: "prima ecuatie: x_n = b_n/U_nn" (first equation: x_n = b_n/U_nn). It is the last equation of the system; it is the first only in the order in which the equations are solved.',
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'Cursul scrie: "prima ecuatie: x_n = b_n/U_nn".',
+          en: 'The course writes: "prima ecuatie: x_n = b_n/U_nn" (first equation: x_n = b_n/U_nn).',
+        },
+        corect: {
+          ro: 'Ea este ultima ecuație a sistemului; este prima doar în ordinea în care se rezolvă ecuațiile.',
+          en: 'It is the last equation of the system; it is the first only in the order in which the equations are solved.',
+        },
       },
-      greseala: ALGORITM,
     },
     {
-      text: {
-        ro: 'Cartea cursului scrie: "Vom apela acest algoritm prin x = UTRIS(L, b)". Corect este x = UTRIS(U, b), cu matricea superior triunghiulară.',
-        en: 'The course book writes: "Vom apela acest algoritm prin x = UTRIS(L, b)" (we will call this algorithm by x = UTRIS(L, b)). The correct call is x = UTRIS(U, b), with the upper triangular matrix.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'secțiunea 1.9' },
+        scrie: {
+          ro: 'Cartea cursului scrie: "Vom apela acest algoritm prin x = UTRIS(L, b)".',
+          en: 'The course book writes: "Vom apela acest algoritm prin x = UTRIS(L, b)" (we will call this algorithm by x = UTRIS(L, b)).',
+        },
+        corect: {
+          ro: 'Apelul este x = UTRIS(U, b), cu matricea superior triunghiulară.',
+          en: 'The call is x = UTRIS(U, b), with the upper triangular matrix.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'secțiunea 1.9' },
     },
     {
-      text: {
-        ro: 'La versiunea pe coloane a algoritmului, cartea cursului numerotează la fel cele două instrucțiuni din bucla pe j: "1. x_j ← x_j/u_jj" și "1. Pentru i = 1 : j − 1". Numărul corect al celei de-a doua este 2.',
-        en: 'In the column version of the algorithm, the course book gives the same number to the two instructions in the loop over j: "1. x_j ← x_j/u_jj" and "1. Pentru i = 1 : j − 1" (for i = 1 : j − 1). The correct number of the second one is 2.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'Algoritmul 1.19' },
+        scrie: {
+          ro: 'La versiunea pe coloane a algoritmului, cartea cursului numerotează la fel cele două instrucțiuni din bucla pe j: "1. x_j ← x_j/u_jj" și "1. Pentru i = 1 : j − 1".',
+          en: 'In the column version of the algorithm, the course book gives the same number to the two instructions in the loop over j: "1. x_j ← x_j/u_jj" and "1. Pentru i = 1 : j − 1" (for i = 1 : j − 1).',
+        },
+        corect: {
+          ro: 'Numărul celei de-a doua instrucțiuni este 2.',
+          en: 'The number of the second instruction is 2.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'Algoritmul 1.19' },
     },
     {
-      text: {
-        ro: 'Comentariul programului MATLAB UTRIS din seminar spune: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b". Matricea pe care o primește programul este U, deci sistemul rezolvat este Ux = b.',
-        en: 'The comment of the MATLAB program UTRIS in the seminar says: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b" (given a square upper triangular matrix A (nxn) and a vector b, the algorithm computes the linear system Ax=b). The matrix the program receives is U, so the system solved is Ux = b.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+        scrie: {
+          ro: 'Comentariul programului MATLAB UTRIS din seminar spune: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b".',
+          en: 'The comment of the MATLAB program UTRIS in the seminar says: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b" (given a square upper triangular matrix A (nxn) and a vector b, the algorithm computes the linear system Ax=b).',
+        },
+        corect: {
+          ro: 'Matricea pe care o primește programul este U, deci sistemul rezolvat este Ux = b.',
+          en: 'The matrix the program receives is U, so the system solved is Ux = b.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
     },
     {
-      text: {
-        ro: 'În același program din seminar, x este făcut element cu element de "x(i) = s/U(i,i);" și iese vector linie, deci produsul U*x dă eroare de dimensiuni. Lipsește, înaintea buclei, declararea lui x ca vector coloană cu n componente.',
-        en: 'In the same program in the seminar, x is built entry by entry by "x(i) = s/U(i,i);" and comes out as a row vector, so the product U*x gives a dimension error. What is missing, before the loop, is the declaration of x as a column vector with n components.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+        scrie: {
+          ro: 'În programul MATLAB UTRIS din seminar, x este făcut element cu element de "x(i) = s/U(i,i);" și iese vector linie, deci produsul U*x dă eroare de dimensiuni.',
+          en: 'In the MATLAB program UTRIS in the seminar, x is built entry by entry by "x(i) = s/U(i,i);" and comes out as a row vector, so the product U*x gives a dimension error.',
+        },
+        corect: {
+          ro: 'Înaintea buclei, x trebuie declarat ca vector coloană cu n componente.',
+          en: 'Before the loop, x must be declared as a column vector with n components.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
     },
     {
-      text: {
-        ro: 'Când b nu are atâtea componente câte linii are U, programul din seminar se oprește cu mesajul "Nu exista solutie pentru", rămas neterminat. Motivul este lungimea greșită a lui b.',
-        en: 'When b does not have as many components as U has rows, the program in the seminar stops with the message "Nu exista solutie pentru" (there is no solution for), left unfinished. The reason is the wrong length of b.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+        scrie: {
+          ro: 'Când b nu are atâtea componente câte linii are U, programul MATLAB UTRIS din seminar se oprește cu mesajul "Nu exista solutie pentru", rămas neterminat.',
+          en: 'When b does not have as many components as U has rows, the MATLAB program UTRIS in the seminar stops with the message "Nu exista solutie pentru" (there is no solution for), left unfinished.',
+        },
+        corect: {
+          ro: 'Motivul opririi este lungimea greșită a lui b.',
+          en: 'The reason for the stop is the wrong length of b.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
     },
     {
-      text: {
-        ro: 'Când U nu este pătrată, programul din seminar scrie: "x = [ ];%x devine o matrice nula". În MATLAB, [ ] este matricea vidă, cu 0 linii și 0 coloane, nu o matrice nulă.',
-        en: 'When U is not square, the program in the seminar writes: "x = [ ];%x devine o matrice nula" (x becomes a zero matrix). In MATLAB, [ ] is the empty matrix, with 0 rows and 0 columns, not a zero matrix.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+        scrie: {
+          ro: 'Când U nu este pătrată, programul MATLAB UTRIS din seminar scrie: "x = [ ];%x devine o matrice nula".',
+          en: 'When U is not square, the MATLAB program UTRIS in the seminar writes: "x = [ ];%x devine o matrice nula" (x becomes a zero matrix).',
+        },
+        corect: {
+          ro: 'În MATLAB, [ ] este matricea vidă, cu 0 linii și 0 coloane, nu o matrice nulă.',
+          en: 'In MATLAB, [ ] is the empty matrix, with 0 rows and 0 columns, not a zero matrix.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
     },
   ],
 

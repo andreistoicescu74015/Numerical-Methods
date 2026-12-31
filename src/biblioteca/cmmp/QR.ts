@@ -45,25 +45,47 @@ const fisa: Fisa = {
     {
       linii: [3, 3],
       text: {
-        ro: 'În curs, din algoritmul QR lipsește valoarea lui β_k pentru pașii cu σ = 0, deși algoritmul GQR, care pornește de la ieșirea lui QR, testează β_k ≠ 0. Corect este ca β_k să fie atunci 0, adică U_k = I.',
-        en: 'In the course, the value of β_k for the steps with σ = 0 is missing from algorithm QR, although algorithm GQR, which starts from the output of QR, tests β_k ≠ 0. The correct value of β_k is then 0, that is U_k = I.',
+        ro: 'Vectorul β pornește cu zerouri, deci la un pas cu σ = 0 rămâne β_k = 0.',
+        en: 'The vector β starts with zeros, so at a step with σ = 0 it keeps β_k = 0.',
       },
-      greseala: ALGORITM_QR,
+      greseala: {
+        loc: ALGORITM_QR,
+        scrie: {
+          ro: 'În curs, din algoritmul QR lipsește valoarea lui β_k pentru pașii cu σ = 0, deși algoritmul GQR, care pornește de la ieșirea lui QR, testează β_k ≠ 0.',
+          en: 'In the course, the value of β_k for the steps with σ = 0 is missing from algorithm QR, although algorithm GQR, which starts from the output of QR, tests β_k ≠ 0.',
+        },
+        corect: {
+          ro: 'Valoarea lui β_k este atunci 0, adică U_k = I.',
+          en: 'The value of β_k is then 0, that is U_k = I.',
+        },
+      },
     },
     {
       linii: [6, 6],
-      text: {
-        ro: 'În curs, linia "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" este numerotată ca al doilea pas al algoritmului, în afara buclei după k. Locul corect este al doilea pas din interiorul buclei.',
-        en: 'In the course, the line "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" (if σ ≠ 0 then σ = sgn(a_kk)σ) is numbered as the second step of the algorithm, outside the loop over k. The correct place is the second step inside the loop.',
+      greseala: {
+        loc: ALGORITM_QR,
+        scrie: {
+          ro: 'În curs, linia "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" este numerotată ca al doilea pas al algoritmului, în afara buclei după k.',
+          en: 'In the course, the line "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" (if σ ≠ 0 then σ = sgn(a_kk)σ) is numbered as the second step of the algorithm, outside the loop over k.',
+        },
+        corect: {
+          ro: 'Locul ei este al doilea pas din interiorul buclei.',
+          en: 'Its place is the second step inside the loop.',
+        },
       },
-      greseala: ALGORITM_QR,
     },
     {
-      text: {
-        ro: 'În curs, la pasul 1 al demonstrației, scrie "(U_1 a_1)_i = 0, pentru i = 2 : n". Corect este i = 2 : m, pentru că a_1 are m componente.',
-        en: 'The course writes, at step 1 of the proof, "(U_1 a_1)_i = 0, pentru i = 2 : n" (for i = 2 : n). The correct range is i = 2 : m, because a_1 has m components.',
+      greseala: {
+        loc: TRIANGULARIZARE,
+        scrie: {
+          ro: 'În curs, la pasul 1 al demonstrației, scrie "(U_1 a_1)_i = 0, pentru i = 2 : n".',
+          en: 'The course writes, at step 1 of the proof, "(U_1 a_1)_i = 0, pentru i = 2 : n" (for i = 2 : n).',
+        },
+        corect: {
+          ro: 'Este i = 2 : m, pentru că a_1 are m componente.',
+          en: 'It is i = 2 : m, because a_1 has m components.',
+        },
       },
-      greseala: TRIANGULARIZARE,
     },
   ],
 

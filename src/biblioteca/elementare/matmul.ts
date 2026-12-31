@@ -53,10 +53,20 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'Numele unei forme dă buclele de la cea exterioară la cea interioară; cea de aici este jik. După formele jik, jki și kji, cartea cursului scrie: "Formele ijk, kij și ikj sunt, în această ordine, variante ale celor trei forme prezentate mai sus". O variantă schimbă între ele buclele i și j, deci ordinea corectă este ijk, ikj, kij: din jki iese ikj, iar din kji iese kij.',
-        en: 'The name of a form lists the loops from the outermost to the innermost; the one here is jik. After the forms jik, jki and kji, the course book writes: "Formele ijk, kij și ikj sunt, în această ordine, variante ale celor trei forme prezentate mai sus" (the forms ijk, kij and ikj are, in this order, variants of the three forms presented above). A variant swaps the loops i and j with each other, so the correct order is ijk, ikj, kij: jki turns into ikj, and kji into kij.',
+        ro: 'Forma de aici este jik.',
+        en: 'The form here is jik.',
       },
-      greseala: { doc: 'carte', loc: 'secțiunea 1.4' },
+      greseala: {
+        loc: { doc: 'carte', loc: 'secțiunea 1.4' },
+        scrie: {
+          ro: 'După formele jik, jki și kji, cartea cursului scrie: "Formele ijk, kij și ikj sunt, în această ordine, variante ale celor trei forme prezentate mai sus".',
+          en: 'After the forms jik, jki and kji, the course book writes: "Formele ijk, kij și ikj sunt, în această ordine, variante ale celor trei forme prezentate mai sus" (the forms ijk, kij and ikj are, in this order, variants of the three forms presented above).',
+        },
+        corect: {
+          ro: 'Numele unei forme dă buclele de la cea exterioară la cea interioară. O variantă schimbă între ele buclele i și j, deci ordinea este ijk, ikj, kij: din jki iese ikj, iar din kji iese kij.',
+          en: 'The name of a form lists the loops from the outermost to the innermost. A variant swaps the loops i and j with each other, so the order is ijk, ikj, kij: jki turns into ikj, and kji into kij.',
+        },
+      },
     },
   ],
 

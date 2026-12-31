@@ -52,25 +52,43 @@ const fisa: Fisa = {
       },
     },
     {
-      text: {
-        ro: 'Despre cost, cartea cursului scrie: "Toți algoritmii de mai sus au 2n² operații". Pentru o matrice cu m linii și n coloane sunt 2mn operații, adică 2n² doar când m = n.',
-        en: 'About the cost, the course book writes: "Toți algoritmii de mai sus au 2n² operații" (all the algorithms above have 2n² operations). For a matrix with m rows and n columns there are 2mn operations, that is 2n² only when m = n.',
+      greseala: {
+        loc: { doc: 'carte', loc: 'secțiunea 1.3' },
+        scrie: {
+          ro: 'Despre cost, cartea cursului scrie: "Toți algoritmii de mai sus au 2n² operații".',
+          en: 'About the cost, the course book writes: "Toți algoritmii de mai sus au 2n² operații" (all the algorithms above have 2n² operations).',
+        },
+        corect: {
+          ro: 'Pentru o matrice cu m linii și n coloane sunt 2mn operații, adică 2n² doar când m = n.',
+          en: 'For a matrix with m rows and n columns there are 2mn operations, that is 2n² only when m = n.',
+        },
       },
-      greseala: { doc: 'carte', loc: 'secțiunea 1.3' },
     },
     {
-      text: {
-        ro: 'Programele MATLAB GAXPY1 și GAXPY2 din seminar opresc rularea la "if mb~=1", "if nc~=n" și "if mc~=1", unde mb și mc sunt numerele de linii ale lui b și c, iar nc este numărul de coloane ale lui b. Ele primesc deci vectori linie, iar un vector coloană cu cel puțin două componente este respins cu mesajul că nu este vector coloană. Corect, b are n linii și o coloană, iar c are m linii și o coloană.',
-        en: 'The MATLAB programs GAXPY1 and GAXPY2 in the seminar stop the run at "if mb~=1", "if nc~=n" and "if mc~=1", where mb and mc are the numbers of rows of b and c, and nc is the number of columns of b. They therefore accept row vectors, and a column vector with at least two components is rejected with the message that it is not a column vector. Correctly, b has n rows and one column, and c has m rows and one column.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 1, loc: 'Anexa B' },
+        scrie: {
+          ro: 'Programele MATLAB GAXPY1 și GAXPY2 din seminar opresc rularea la "if mb~=1", "if nc~=n" și "if mc~=1", unde mb și mc sunt numerele de linii ale lui b și c, iar nc este numărul de coloane ale lui b. Ele primesc deci vectori linie, iar un vector coloană cu cel puțin două componente este respins cu mesajul că nu este vector coloană.',
+          en: 'The MATLAB programs GAXPY1 and GAXPY2 in the seminar stop the run at "if mb~=1", "if nc~=n" and "if mc~=1", where mb and mc are the numbers of rows of b and c, and nc is the number of columns of b. They therefore accept row vectors, and a column vector with at least two components is rejected with the message that it is not a column vector.',
+        },
+        corect: {
+          ro: 'b are n linii și o coloană, iar c are m linii și o coloană.',
+          en: 'b has n rows and one column, and c has m rows and one column.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 1, loc: 'Anexa B' },
     },
     {
-      text: {
-        ro: 'În comentariile acelorași programe din seminar, apelurile "[c]=GAXPY1(A,b)" și "[c]=GAXPY2(A,b)" nu îl dau pe c. Corect este GAXPY1(A,b,c), respectiv GAXPY2(A,b,c): fără c, MATLAB se oprește, pentru că programul îl citește.',
-        en: 'In the comments of the same programs in the seminar, the calls "[c]=GAXPY1(A,b)" and "[c]=GAXPY2(A,b)" do not pass c. The correct calls are GAXPY1(A,b,c) and GAXPY2(A,b,c): without c, MATLAB stops, because the program reads it.',
+      greseala: {
+        loc: { doc: 'seminar', nr: 1, loc: 'Anexa B' },
+        scrie: {
+          ro: 'În comentariile programelor MATLAB GAXPY1 și GAXPY2 din seminar, apelurile "[c]=GAXPY1(A,b)" și "[c]=GAXPY2(A,b)" nu îl dau pe c.',
+          en: 'In the comments of the MATLAB programs GAXPY1 and GAXPY2 in the seminar, the calls "[c]=GAXPY1(A,b)" and "[c]=GAXPY2(A,b)" do not pass c.',
+        },
+        corect: {
+          ro: 'Apelurile sunt GAXPY1(A,b,c), respectiv GAXPY2(A,b,c): fără c, MATLAB se oprește, pentru că programul îl citește.',
+          en: 'The calls are GAXPY1(A,b,c) and GAXPY2(A,b,c): without c, MATLAB stops, because the program reads it.',
+        },
       },
-      greseala: { doc: 'seminar', nr: 1, loc: 'Anexa B' },
     },
   ],
 
