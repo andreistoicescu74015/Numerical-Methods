@@ -143,9 +143,12 @@ export type Fapt = Spus & {
 export interface TipMatrice {
   // numele fișierului și cheia din adresă
   id: string
-  // locul în lista tipurilor
+  // După el se sortează lista tipurilor. Numărul arătat, "4 din 15", este locul în lista sortată, deci nu se scrie.
   ordine: number
   titlu: Text
+  // Definiția tipului, pentru rândul lui din lista celor 15 tipuri: o propoziție care se citește după titlu, fără literele
+  // paginii, pe cel mult două rânduri acolo (85 de caractere; 60 când rândul are două desene).
+  definitie: Text
   // Naturile paginii: triunghiulara are și `inferior`, și `superior`. O natură stă pe o singură pagină.
   naturi: string[]
   // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij. Nu

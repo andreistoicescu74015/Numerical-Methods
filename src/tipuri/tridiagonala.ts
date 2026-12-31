@@ -45,6 +45,10 @@ const tip: TipMatrice = {
   id: 'tridiagonala',
   ordine: 40,
   titlu: { ro: 'Matrice tridiagonală', en: 'Tridiagonal matrix' },
+  definitie: {
+    ro: 'Poate avea elemente nenule doar pe diagonala principală și pe cele două vecine cu ea.',
+    en: 'It can have nonzero entries only on the main diagonal and on the two next to it.',
+  },
   naturi: ['tridiagonala'],
   litere: { A: 'T', B: 'S' },
   notatie: {

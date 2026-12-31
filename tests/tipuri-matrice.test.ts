@@ -24,7 +24,7 @@ const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ≠]/g, (c) => ({ 'ᵐ': 'm'
 const spuse = (t: TipMatrice): [string, Spus][] => [...t.afirmatii.map((a, k): [string, Afirmatie] => [`${t.id}, afirmația ${k + 1} (${a.operatie})`, a]), ...t.fapte.map((f, k): [string, Fapt] => [`${t.id}, faptul ${k + 1} (${f.ce})`, f])]
 const afirmatii = (t: TipMatrice): [string, Afirmatie][] => spuse(t).slice(0, t.afirmatii.length) as [string, Afirmatie][]
 // textele care sunt propoziții, și cele care nu sunt: titlurile și cuvintele unei condiții
-const propozitiile = (t: TipMatrice): Text[] => [t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
+const propozitiile = (t: TipMatrice): Text[] => [t.definitie, t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
 const titlurile = (t: TipMatrice): Text[] => [t.titlu, ...t.fapte.flatMap((f) => f.titlu ?? []), ...spuse(t).flatMap(([, s]) => (s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.spus])))]
 const surseLui = (t: TipMatrice): LocSursa[] => [...(t.sursa ?? []), ...spuse(t).flatMap(([, s]) => s.sursa ?? [])]
 const aproape = (A: Matrice, B: Matrice) => A.length === B.length && A.every((l, i) => l.length === B[i].length && l.every((x, j) => Math.abs(x - B[i][j]) <= 1e-9 * Math.max(1, maxim(B))))
@@ -103,6 +103,12 @@ describe('paginile tipurilor de matrice', () => {
         expect(greseliLimbi(x), id).toEqual([])
       }
       for (const x of propozitiile(t)) expect([netradus(x), intreaga(x.ro), intreaga(x.en)], `${id}: ${x.ro}`).toEqual([false, true, true])
+    })
+
+    it('definiția scurtă încape pe rândul ei din lista tipurilor', () => {
+      // lângă două desene, inferior și superior, textul are cam două treimi din loc
+      const desene = new Set(t.naturi.map((x) => JSON.stringify(desenTip(x, 5)!.nenul)).filter((d) => d.includes('false')))
+      for (const l of LIMBI) expect([...t.definitie[l]].length, `${id}: ${t.definitie[l]}`).toBeLessThanOrEqual(desene.size > 1 ? 60 : 85)
     })
 
     it('nu lasă nicio literă, niciun algoritm și nicio operație nespuse', () => {

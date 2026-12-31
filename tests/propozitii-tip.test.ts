@@ -10,7 +10,7 @@ import { greseliLitereFactori, greseliNotatie, greseliTextului } from './pagina-
 import { greseliText } from './tipare'
 
 const pag = (A: string, B: string, ...naturi: string[]): TipMatrice => ({
-  id: naturi[0], ordine: 0, titlu: { ro: '', en: '' }, naturi, litere: { A, B },
+  id: naturi[0], ordine: 0, titlu: { ro: '', en: '' }, definitie: { ro: '', en: '' }, naturi, litere: { A, B },
   notatie: { ro: `${A} și ${B} sunt matrice de ordin n.`, en: `${A} and ${B} are matrices of order n.` },
   rost: { ro: '', en: '' }, notiuni: [], afirmatii: [], faraAfirmatie: {}, fapte: [],
 })
