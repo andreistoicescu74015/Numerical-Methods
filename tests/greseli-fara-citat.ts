@@ -60,16 +60,6 @@ export const FARA_CITAT: string[] = [
   'noțiunea solutie_rara | Cursul IV, "Aplicatie CMMP - 5" | Minimul lui ‖x‖_α cu Ax = b este o problemă de cele mai mici',
   'noțiunea solutie_rara | Cursul IV, "Compressed sensing cont." | Minimul normei 1 cu restricția Ax = b se numește lasso.',
   'noțiunea problema_combinata | Seminarul 3, Problema 3.12 | f(x) se scrie ca o singură sumă după i = 1 : m, care adună ș',
-  // src/notiuni/algoritm_qr.ts
-  'noțiunea qr_metoda_puterii | Cursul V, "Algoritm QR cu deplasare explicita" | Alegerea μ_k = h_nn⁽ᵏ⁾ garantează o rată excelentă de conver',
-  'noțiunea element_neglijabil | Cursul V, "Algoritm QR pentru matrici reale" | Când se anulează un element subdiagonal neglijabil are loc o',
-  'noțiunea pas_dublu | Cursul V, "Strategia pasilor dubli - schema de calcul" | M = Q̂R̂, cu Q̂ = Q_kQ_(k+1) și R̂ = R_kR_(k+1). La fel scri',
-  'noțiunea pas_dublu | Cursul V, "Ideea algoritmului QR cu deplasare implicita" | Pasul dublu dă H_(k+2) = Q_kᵀH_kQ_k.',
-  'noțiunea pas_dublu_implicit | Cursul V, "Pas dublu QR cu deplasare implicita pentru matrici reale" | Dacă H_k este ireductibilă, rezultatul pasului implicit va f',
-  'noțiunea monitorizare_structurala | Cursul V, "Algoritm QR pentru matrici reale" | Pasul QR aplicat lui H_22 schimbă blocul H_12 în H_12Q_12.',
-  'noțiunea monitorizare_structurala | Cursul V, "Algoritmul QR simetric pentru matrici reale simetrice" | La algoritmul QR simetric, T_33 de ordin q este diagonală, a',
-  'noțiunea bloc_2x2 | Seminarul 4, Problema 4.7 | Vectorii proprii ai matricei simetrice [α γ; γ β] se calcule',
-  'noțiunea bloc_2x2 | Seminarul 4, Problema 4.7 | Dacă γ = 0, atunci λ_1 = α și λ_2 = β.',
   // src/notiuni/algoritm_qr_simetric.ts
   'noțiunea deplasare_wilkinson | Cursul V, "Algoritmul QR cu deplasare explicita" | Deplasarea Wilkinson se calculează economic cu α = (f_(n−1) ',
   'noțiunea deplasare_wilkinson | Cursul V, "Algoritmul QR cu deplasare explicita" | Pentru deplasările μ = f_n și Wilkinson, în partea finală a ',

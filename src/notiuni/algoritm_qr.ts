@@ -130,8 +130,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
           scrie: {
-            ro: 'Alegerea μ_k = h_nn⁽ᵏ⁾ garantează o rată excelentă de convergență, adică anularea asimptotică a elementului h_(n,n−1).',
-            en: 'The choice μ_k = h_nn⁽ᵏ⁾ guarantees an excellent rate of convergence, that is the asymptotic vanishing of the entry h_(n,n−1).',
+            ro: '"Alegerea μ_k = h_nn⁽ᵏ⁾ a deplasarii originii garanteaza o rata excelenta de convergenta", "i.e. de anulare asimptotica a elementului h_(n,n−1)⁽ᵏ⁾".',
+            en: '"Alegerea μ_k = h_nn⁽ᵏ⁾ a deplasarii originii garanteaza o rata excelenta de convergenta" (the choice μ_k = h_nn⁽ᵏ⁾ of the shift of the origin guarantees an excellent rate of convergence), "i.e. de anulare asimptotica a elementului h_(n,n−1)⁽ᵏ⁾" (i.e. of asymptotic annihilation of the entry h_(n,n−1)⁽ᵏ⁾).',
           },
           corect: {
             ro: 'Când șirul converge către o valoare proprie simplă, rata este pătratică, dar convergența nu este garantată: pentru [0 1; 1 0] deplasarea este 0, iar pasul lasă matricea aceeași, până la semne.',
@@ -173,8 +173,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR pentru matrici reale' },
           scrie: {
-            ro: 'Când se anulează un element subdiagonal neglijabil are loc o evaluare a valorii proprii, cu o eroare de ordinul toleranței tol.',
-            en: 'When a negligible subdiagonal entry is set to zero, the eigenvalue is evaluated with an error of the order of the tolerance tol.',
+            ro: 'Când se anulează un element subdiagonal neglijabil, "Putem considera ca are loc o evaluare a valorii proprii, cu o eroare de ordinul tolerantei tol".',
+            en: 'When a negligible subdiagonal entry is annihilated, "Putem considera ca are loc o evaluare a valorii proprii, cu o eroare de ordinul tolerantei tol" (we may consider that the eigenvalue is evaluated with an error of the order of the tolerance tol).',
           },
           corect: {
             ro: 'De ordinul toleranței este perturbația matricei. Eroarea valorii proprii este de același ordin când matricea este simetrică; altfel poate fi mult mai mare: pentru [1 100; 10⁻¹⁰ 1] și tol = 10⁻¹⁰ este 10⁻⁴.',
@@ -245,8 +245,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Strategia pasilor dubli - schema de calcul' },
           scrie: {
-            ro: 'M = Q̂R̂, cu Q̂ = Q_kQ_(k+1) și R̂ = R_kR_(k+1). La fel scrie cartea cursului.',
-            en: 'M = Q̂R̂, with Q̂ = Q_kQ_(k+1) and R̂ = R_kR_(k+1). The course book writes the same.',
+            ro: '"M = Q̂R̂, unde Q̂ = Q_kQ_(k+1) si R̂ = R_kR_(k+1)". La fel scrie cartea cursului.',
+            en: '"M = Q̂R̂, unde Q̂ = Q_kQ_(k+1) si R̂ = R_kR_(k+1)" (where Q̂ = Q_kQ_(k+1) and R̂ = R_kR_(k+1)). The course book writes the same.',
           },
           corect: {
             ro: 'R̂ = R_(k+1)R_k: M = Q_kQ_(k+1)R_(k+1)R_k.',
@@ -256,8 +256,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Ideea algoritmului QR cu deplasare implicita' },
           scrie: {
-            ro: 'Pasul dublu dă H_(k+2) = Q_kᵀH_kQ_k.',
-            en: 'The double step gives H_(k+2) = Q_kᵀH_kQ_k.',
+            ro: 'La pasul dublu, "matricele H_k si H_(k+2) = Q_kᵀH_kQ_k au structura superior Hessenberg si sunt ortogonal asemenea".',
+            en: 'In the double step, "matricele H_k si H_(k+2) = Q_kᵀH_kQ_k au structura superior Hessenberg si sunt ortogonal asemenea" (the matrices H_k and H_(k+2) = Q_kᵀH_kQ_k have the upper Hessenberg structure and are orthogonally similar).',
           },
           corect: {
             ro: 'H_(k+2) = Q̂ᵀH_kQ̂, cu Q̂ = Q_kQ_(k+1); Q_kᵀH_kQ_k este H_(k+1).',
@@ -409,8 +409,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Pas dublu QR cu deplasare implicita pentru matrici reale' },
           scrie: {
-            ro: 'Dacă H_k este ireductibilă, rezultatul pasului implicit va fi esențial același cu cel al pasului dublu explicit; fără a reduce generalitatea, R̂ este nesingulară. La fel scrie cartea cursului.',
-            en: 'If H_k is irreducible, the result of the implicit step will be essentially the same as that of the explicit double step; without loss of generality, R̂ is nonsingular. The course book writes the same.',
+            ro: '"Daca matricea H_k este ireductibila, atunci rezultatul H_(k+2) al aplicarii schemei de calcul de mai sus va fi esential acelasi cu cel dat de un pas dublu QR cu deplasare explicita". Apoi, "Fara a reduce generalitatea, pp. ca matricea superior triunghiulara" R̂ "este nesingulara". La fel scrie cartea cursului.',
+            en: '"Daca matricea H_k este ireductibila, atunci rezultatul H_(k+2) al aplicarii schemei de calcul de mai sus va fi esential acelasi cu cel dat de un pas dublu QR cu deplasare explicita" (if the matrix H_k is irreducible, then the result H_(k+2) of the scheme above will be essentially the same as that of a double QR step with explicit shift). Then, "Fara a reduce generalitatea, pp. ca matricea superior triunghiulara" R̂ "este nesingulara" (without loss of generality, assume that the upper triangular matrix R̂ is nonsingular). The course book writes the same.',
           },
           corect: {
             ro: 'Rezultatele coincid până la semne când, în plus, cel mult una dintre deplasări este valoare proprie a lui H_k. Când amândouă sunt, R̂ este singulară și ele pot să difere. Pentru H = [1 0 0; 1 2 1; 0 1 2], cu deplasările 1 și 3, în calcul exact, blocul 2 × 2 din colțul dreapta jos este [2.354 0.646; 1.354 1.646] după pasul implicit și [3 −0.707; 0 1] după doi pași simpli, întâi cu 1, apoi cu 3, adică pentru Q̂ = Q_1Q_2.',
@@ -444,19 +444,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR pentru matrici reale' },
           scrie: {
-            ro: 'Pasul QR aplicat lui H_22 schimbă blocul H_12 în H_12Q_12.',
-            en: 'The QR step applied to H_22 changes the block H_12 into H_12Q_12.',
+            ro: '"H′ = [H_11 H_12Q_12 H_13; 0 Q_22ᴴH_22Q_22 Q_22ᴴH_23; 0 0 H_33]", matricea după pasul QR aplicat lui H_22.',
+            en: '"H′ = [H_11 H_12Q_12 H_13; 0 Q_22ᴴH_22Q_22 Q_22ᴴH_23; 0 0 H_33]", the matrix after the QR step applied to H_22.',
           },
           corect: {
-            ro: 'Îl schimbă în H_12Q_22: transformarea este diag(I_p, Q_22, I_q), iar Q_12 nu este definit.',
-            en: 'It changes it into H_12Q_22: the transformation is diag(I_p, Q_22, I_q), and Q_12 is not defined.',
+            ro: 'Blocul din dreapta lui H_11 este H_12Q_22: transformarea este diag(I_p, Q_22, I_q), iar Q_12 nu este definit.',
+            en: 'The block to the right of H_11 is H_12Q_22: the transformation is diag(I_p, Q_22, I_q), and Q_12 is not defined.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritmul QR simetric pentru matrici reale simetrice' },
           scrie: {
-            ro: 'La algoritmul QR simetric, T_33 de ordin q este diagonală, adică g(p + 1 : n, n − q) ≠ 0 și g(n − q + 1 : n − 1) = 0. Cartea cursului scrie că g(p + 1 : n − q) are toate elementele nenule.',
-            en: 'In the symmetric QR algorithm, T_33 of order q is diagonal, that is g(p + 1 : n, n − q) ≠ 0 and g(n − q + 1 : n − 1) = 0. The course book writes that g(p + 1 : n − q) has all its entries nonzero.',
+            ro: '"T_22 ∈ R^((n−p−q)×(n−p−q)) tridiagonala ireductibila si T_33 ∈ R^(q×q) diagonala, i.e. g(p + 1 : n, n − q) ≠ 0, g(n − q + 1 : n − 1) = 0". Cartea cursului scrie "g(p + 1 : n − q) are toate elementele nenule, iar g(n − q + 1 : n − 1) = 0".',
+            en: '"T_22 ∈ R^((n−p−q)×(n−p−q)) tridiagonala ireductibila si T_33 ∈ R^(q×q) diagonala, i.e. g(p + 1 : n, n − q) ≠ 0, g(n − q + 1 : n − 1) = 0" (T_22 irreducible tridiagonal and T_33 diagonal, i.e. these two relations). The course book writes "g(p + 1 : n − q) are toate elementele nenule, iar g(n − q + 1 : n − 1) = 0" (all the entries of g(p + 1 : n − q) are nonzero, and g(n − q + 1 : n − 1) = 0).',
           },
           corect: {
             ro: 'g(p + 1 : n − q − 1) are toate elementele nenule, iar pentru q > 0, g(n − q : n − 1) = 0: g_(n−q) leagă T_22 de T_33, deci este 0.',
@@ -490,8 +490,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.7' },
           scrie: {
-            ro: 'Vectorii proprii ai matricei simetrice [α γ; γ β] se calculează din Ax_1 = λ_1x_1 și Ax_2 = λ_1x_2.',
-            en: 'The eigenvectors of the symmetric matrix [α γ; γ β] are computed from Ax_1 = λ_1x_1 and Ax_2 = λ_1x_2.',
+            ro: 'Pentru matricea [α γ; γ β], "Vectorii proprii pot fi calculați prin rezolvarea sistemelor liniare singulare omogene Ax_1 = λ_1x_1 and Ax_2 = λ_1x_2".',
+            en: 'For the matrix [α γ; γ β], "Vectorii proprii pot fi calculați prin rezolvarea sistemelor liniare singulare omogene Ax_1 = λ_1x_1 and Ax_2 = λ_1x_2" (the eigenvectors can be computed by solving the singular homogeneous linear systems Ax_1 = λ_1x_1 and Ax_2 = λ_1x_2).',
           },
           corect: {
             ro: 'Al doilea sistem este Ax_2 = λ_2x_2, cum arată și ecuațiile lui, scrise cu λ_2.',
@@ -501,8 +501,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.7' },
           scrie: {
-            ro: 'Dacă γ = 0, atunci λ_1 = α și λ_2 = β.',
-            en: 'If γ = 0, then λ_1 = α and λ_2 = β.',
+            ro: 'Pentru matricea [α γ; γ β], "Dacă γ = 0, atunci λ_1 = α" și "Dacă γ = 0, atunci λ_2 = β".',
+            en: 'For the matrix [α γ; γ β], "Dacă γ = 0, atunci λ_1 = α" (if γ = 0, then λ_1 = α) and "Dacă γ = 0, atunci λ_2 = β" (if γ = 0, then λ_2 = β).',
           },
           corect: {
             ro: 'Cu λ_1 cea mai mare dintre cele două, cum este definită acolo, λ_1 = max(α, β) și λ_2 = min(α, β). Egalitățile tipărite cer α ≥ β.',
