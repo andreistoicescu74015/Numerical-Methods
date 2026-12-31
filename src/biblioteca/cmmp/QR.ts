@@ -4,7 +4,7 @@ import { dif } from '../comun'
 import { factoriQR, invariantQR } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { ALGORITM_QR, DEOSEBIRI_QR, ETAPE_QR, EXEMPLU_QR, SURSA_QR, TRIANGULARIZARE, VARIABILE_QR, triangularizare } from './_comun'
+import { ALGORITM_QR, DEOSEBIRI_QR, ETAPE_QR, EXEMPLU_QR, SURSA_QR, TRADUCERI_QR, TRIANGULARIZARE, VARIABILE_QR, triangularizare } from './_comun'
 
 const fisa: Fisa = {
   id: 'QR',
@@ -68,6 +68,7 @@ const fisa: Fisa = {
   ],
 
   sursa: SURSA_QR,
+  traduceri: TRADUCERI_QR,
   variabile: {
     A: { ro: 'R în triunghiul superior, cu diagonala; sub ea, în coloana k, restul vectorului Householder u_k', en: 'R in the upper triangle, with the diagonal; below it, in column k, the rest of the Householder vector u_k' },
     ...VARIABILE_QR,

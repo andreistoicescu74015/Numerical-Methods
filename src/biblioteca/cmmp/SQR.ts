@@ -6,7 +6,7 @@ import { dif } from '../comun'
 import { factoriQR, invariantQR } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { ALGORITM_QR, DEOSEBIRI_QR, ETAPE_QR, SURSA_QR, TRIANGULARIZARE, VARIABILE_QR, reflectorulPasului, triangularizare } from './_comun'
+import { ALGORITM_QR, DEOSEBIRI_QR, ETAPE_QR, SURSA_QR, TRADUCERI_QR, TRIANGULARIZARE, VARIABILE_QR, reflectorulPasului, triangularizare } from './_comun'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m > n' }
 const TEOREMA: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' }
@@ -116,7 +116,7 @@ fie x[n]
 pentru k = n : -1 : 1
     x_k ← (b_k - Σ_{j=k+1}^{n} a_kj x_j) / a_kk
 r ← ‖b(n+1:m)‖`,
-  traduceri: { '% r_kk, pus deoparte': '% r_kk, put aside' },
+  traduceri: { ...TRADUCERI_QR, '% r_kk, pus deoparte': '% r_kk, put aside' },
   variabile: {
     x: { ro: 'soluția în sensul celor mai mici pătrate', en: 'the least squares solution' },
     r: { ro: 'norma reziduului minim, ‖b − Ax‖', en: 'the norm of the minimal residual, ‖b − Ax‖' },

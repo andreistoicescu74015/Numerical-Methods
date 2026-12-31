@@ -74,11 +74,12 @@ pentru k = 1 : s
         σ ← sgn(a_kk) σ
         a_ik ← u_ik = a_ik / σ, i = k : m
         β_k ← u_kk = 1 + a_kk
-        a_kk ← u_kk = β_k
+        a_kk ← u_kk = β_k    % sumele de mai jos citesc u_kk din A
         pentru j = k+1 : n
             ν ← (Σ_{i=k}^{m} u_ik a_ij) / β_k
             a_ij ← a_ij - ν u_ik, i = k : m
         a_kk ← -σ`
+export const TRADUCERI_QR: Record<string, string> = { '% sumele de mai jos citesc u_kk din A': '% the sums below read u_kk from A' }
 
 export const VARIABILE_QR: Record<'β' | 's' | 'σ', Text> = {
   β: { ro: 'β_k este prima componentă nenulă a vectorului Householder u_k, cea de pe linia k; 0 înseamnă U_k = I', en: 'β_k is the first nonzero component of the Householder vector u_k, the one in row k; 0 means U_k = I' },
