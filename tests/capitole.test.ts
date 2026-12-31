@@ -89,9 +89,13 @@ describe('capitolele', () => {
     }
   })
 
-  it('un algoritm numit de o secțiune are în fișa lui una dintre noțiunile ei', () => {
+  it('un algoritm numit de o secțiune are în fișa lui una dintre noțiunile ei, sau una care se sprijină pe ea', () => {
     for (const f of Object.values(FISIERE))
-      for (const s of f.sectiuni) for (const id of s.algoritmi) expect(algoritm(id)?.notiuni.some((n) => s.notiuni.includes(n)), `${f.curs}, ${s.id}: ${id}`).toBe(true)
+      for (const s of f.sectiuni)
+        for (const id of s.algoritmi) {
+          const aleFisei = algoritm(id)?.notiuni ?? []
+          expect([...aleFisei, ...aleFisei.flatMap((n) => notiune(n)!.cere)].some((n) => s.notiuni.includes(n)), `${f.curs}, ${s.id}: ${id}`).toBe(true)
+        }
   })
 
   it('un algoritm nou se așază singur la ultima secțiune cu o noțiune din fișa lui, altfel la prima cu una pe care se sprijină ele', () => {
