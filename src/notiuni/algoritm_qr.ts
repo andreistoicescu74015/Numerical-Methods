@@ -26,6 +26,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu pasi dubli, cu deplasari implicite' },
         { doc: 'seminar', nr: 4, loc: 'secțiunea 4.1' },
         { doc: 'laborator', nr: 5, loc: 'secțiunea 5.3.2' },
+        { doc: 'laborator', nr: 5, loc: 'Algoritmul 5.12' },
         { doc: 'carte', loc: 'secțiunea 4.4' },
       ],
       cere: ['forma_schur_reala', 'hessenberg', 'calcul_iterativ_proprii', 'deflatie', 'asemanare', 'metoda_puterii_inverse', 'urma_determinant', 'complexitate'],
@@ -43,19 +44,6 @@ const grup: GrupNotiuni = {
         ro: 'Pentru a = (3, 4), Hr dă, în forma nescalată, σ = 5, u = (8, 4), β = 40 și vectorul transformat (−5, 0). Aplicat la stânga matricei A = [3 2; 4 1], reflectorul calculează uᵀA/β = (1, 0.5) și scade u · (1, 0.5): rezultă [−5 −2; 0 −1]. Algoritmul RFG dă aceeași matrice U în forma scalată, u = (1.6, 0.8), β = 1.6. Pentru același a, Gr dă c = 0.6 și s = −0.8, iar Pᵀa = (5, 0).',
         en: 'For a = (3, 4), Hr gives, in the unscaled form, σ = 5, u = (8, 4), β = 40 and the transformed vector (−5, 0). Applied on the left to the matrix A = [3 2; 4 1], the reflector computes uᵀA/β = (1, 0.5) and subtracts u · (1, 0.5): the result is [−5 −2; 0 −1]. Algorithm RFG gives the same matrix U in the scaled form, u = (1.6, 0.8), β = 1.6. For the same a, Gr gives c = 0.6 and s = −0.8, and Pᵀa = (5, 0).',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Proceduri utilizate in alg. QR' },
-          scrie: {
-            ro: 'Rotația P se aplică la stânga transpusă, (Pᵀa)(2) = 0, fără să se spună că în Cursul IV rotația cu același bloc, [c s; −s c], se aplică la stânga direct, cu s = x_i/r.',
-            en: 'The rotation P is applied transposed on the left, (Pᵀa)(2) = 0, without saying that in Course IV the rotation with the same block, [c s; −s c], is applied on the left directly, with s = x_i/r.',
-          },
-          corect: {
-            ro: 'Amândouă convențiile sunt corecte, dar cu blocul [c s; −s c] varianta cu Pᵀ la stânga cere s = −x_i/r.',
-            en: 'Both conventions are correct, but with the block [c s; −s c] the variant with Pᵀ on the left needs s = −x_i/r.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Proceduri utilizate in alg. QR' },
         { doc: 'carte', loc: 'Tabelul 4.3', pentru: { ro: 'Costurile', en: 'The costs' } },
@@ -153,12 +141,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
           scrie: {
-            ro: 'Pentru calculul unei valori proprii a unei matrice Hessenberg sunt suficiente 1.5-2 iterații QR. La fel scrie cartea cursului.',
-            en: 'For computing one eigenvalue of a Hessenberg matrix 1.5-2 QR iterations are enough. The course book writes the same.',
+            ro: '"Din experienta numerica s-a dedus ca, pentru calculul unei valori proprii a unei matrice Hessenberg, sunt suficiente 1.5 − 2 iteratii QR". La fel scrie cartea cursului.',
+            en: '"Din experienta numerica s-a dedus ca, pentru calculul unei valori proprii a unei matrice Hessenberg, sunt suficiente 1.5 − 2 iteratii QR" (from numerical experience it was deduced that 1.5 − 2 QR iterations are enough for computing one eigenvalue of a Hessenberg matrix). The course book writes the same.',
           },
           corect: {
-            ro: 'Cu deplasarea μ = h_nn, pe matrice cu valori proprii reale și n între 6 și 48, au fost necesare în medie aproximativ 3 iterații pentru fiecare valoare proprie. Aproximativ două ajung la pasul dublu și la pasul simetric cu deplasarea Wilkinson.',
-            en: 'With the shift μ = h_nn, on matrices with real eigenvalues and n between 6 and 48, about 3 iterations were needed on average for each eigenvalue. About two are enough for the double step and for the symmetric step with the Wilkinson shift.',
+            ro: 'Estimarea este optimistă pentru deplasarea μ = h_nn. Pe matrice aleatoare cu valori proprii reale și n între 6 și 48, media a fost între 1.9 și 2.7 iterații pentru fiecare valoare proprie la toleranța 10⁻⁶ și între 2.4 și 3.6 la 10⁻¹⁴. Aproximativ două ajung la pasul dublu și la pasul simetric cu deplasarea Wilkinson.',
+            en: 'The estimate is optimistic for the shift μ = h_nn. On random matrices with real eigenvalues and n between 6 and 48, the average was between 1.9 and 2.7 iterations for each eigenvalue at the tolerance 10⁻⁶ and between 2.4 and 3.6 at 10⁻¹⁴. About two are enough for the double step and for the symmetric step with the Wilkinson shift.',
           },
         },
       ],
@@ -200,6 +188,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu pasi dubli, cu deplasari implicite' },
         { doc: 'slide', curs: 'V', titlu: 'Algoritmul QR simetric pentru matrici reale simetrice' },
         { doc: 'laborator', nr: 5, loc: 'Algoritmul 5.12', pentru: { ro: 'Testul absolut', en: 'The absolute test' } },
+        { doc: 'laborator', nr: 5, loc: 'Observația 3', pentru: { ro: 'Testul relativ', en: 'The relative test' } },
         { doc: 'carte', loc: 'secțiunea 4.11', pentru: { ro: 'Eroarea valorilor proprii', en: 'The error of the eigenvalues' } },
       ],
       cere: ['sir_qr', 'criteriu_oprire', 'deflatie', 'spectru', 'perturbatii_simetrice'],
@@ -231,8 +220,8 @@ const grup: GrupNotiuni = {
       grup: 'algoritm_qr',
       titlu: { ro: 'Pasul dublu QR', en: 'The double QR step' },
       text: {
-        ro: 'La o matrice reală cu valori proprii complexe, deplasarea reală μ = h_nn nu mai asigură convergența, iar o deplasare complexă ar cere aritmetică complexă. Soluția: doi pași QR consecutivi, cu deplasările μ_1 și μ_2 egale cu valorile proprii ale blocului 2 × 2 din colțul dreapta jos, se contopesc într-unul singur. Deplasările intră în calcul doar prin suma s = μ_1 + μ_2 și produsul p = μ_1μ_2, adică urma și determinantul blocului, care sunt reale chiar când μ_1 și μ_2 sunt complex conjugate. Schema explicită: se formează M = H² − sH + pI, se factorizează M = Q̂R̂ și se calculează H ← Q̂ᵀHQ̂. Dacă Q_1, R_1 și Q_2, R_2 sunt factorii celor doi pași simpli, atunci Q̂ = Q_1Q_2 și R̂ = R_2R_1, cu factorii lui R̂ în ordine inversă. Formarea lui M costă O(n³) operații; de aceea schema explicită nu se folosește, iar același rezultat, până la semne, se obține în O(n²) cu deplasarea implicită.',
-        en: 'For a real matrix with complex eigenvalues, the real shift μ = h_nn no longer ensures convergence, and a complex shift would need complex arithmetic. The solution: two consecutive QR steps, with the shifts μ_1 and μ_2 equal to the eigenvalues of the 2 × 2 block in the lower right corner, are merged into one. The shifts enter the computation only through the sum s = μ_1 + μ_2 and the product p = μ_1μ_2, that is the trace and the determinant of the block, which are real even when μ_1 and μ_2 are complex conjugate. The explicit scheme: one forms M = H² − sH + pI, factorizes M = Q̂R̂ and computes H ← Q̂ᵀHQ̂. If Q_1, R_1 and Q_2, R_2 are the factors of the two single steps, then Q̂ = Q_1Q_2 and R̂ = R_2R_1, with the factors of R̂ in reverse order. Forming M costs O(n³) operations; this is why the explicit scheme is not used, and the same result, up to signs, is obtained in O(n²) with the implicit shift.',
+        ro: 'La o matrice reală cu valori proprii complexe, deplasarea reală μ = h_nn nu mai asigură convergența, iar o deplasare complexă ar cere aritmetică complexă. Soluția: doi pași QR consecutivi, cu deplasările μ_1 și μ_2 egale cu valorile proprii ale blocului 2 × 2 din colțul dreapta jos, se contopesc într-unul singur. Deplasările intră în calcul doar prin suma s = μ_1 + μ_2 și produsul p = μ_1μ_2, adică urma și determinantul blocului, care sunt reale chiar când μ_1 și μ_2 sunt complex conjugate. Schema explicită: se formează M = H² − sH + pI, se factorizează M = Q̂R̂ și se calculează H ← Q̂ᵀHQ̂. Dacă Q_1, R_1 și Q_2, R_2 sunt factorii celor doi pași simpli, atunci Q̂ = Q_1Q_2 și R̂ = R_2R_1, cu factorii lui R̂ în ordine inversă. Formarea lui M costă O(n³) operații; de aceea schema explicită nu se folosește, iar același rezultat, până la semne, se obține în O(n²) cu deplasarea implicită, dacă H este ireductibilă și cel mult una dintre deplasări este valoare proprie a ei.',
+        en: 'For a real matrix with complex eigenvalues, the real shift μ = h_nn no longer ensures convergence, and a complex shift would need complex arithmetic. The solution: two consecutive QR steps, with the shifts μ_1 and μ_2 equal to the eigenvalues of the 2 × 2 block in the lower right corner, are merged into one. The shifts enter the computation only through the sum s = μ_1 + μ_2 and the product p = μ_1μ_2, that is the trace and the determinant of the block, which are real even when μ_1 and μ_2 are complex conjugate. The explicit scheme: one forms M = H² − sH + pI, factorizes M = Q̂R̂ and computes H ← Q̂ᵀHQ̂. If Q_1, R_1 and Q_2, R_2 are the factors of the two single steps, then Q̂ = Q_1Q_2 and R̂ = R_2R_1, with the factors of R̂ in reverse order. Forming M costs O(n³) operations; this is why the explicit scheme is not used, and the same result, up to signs, is obtained in O(n²) with the implicit shift, if H is irreducible and at most one of the shifts is an eigenvalue of it.',
       },
       formula: 'M = H^2 - s H + p\\, I_n = (H - \\mu_2 I_n)(H - \\mu_1 I_n) = \\hat{Q} \\hat{R}, \\qquad H \\leftarrow \\hat{Q}^T H \\hat{Q}, \\qquad s = h_{n-1,n-1} + h_{nn}, \\quad p = h_{n-1,n-1} h_{nn} - h_{n-1,n} h_{n,n-1}',
       exemplu: {
@@ -354,12 +343,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Evolutia elementelor subdiagonale ale matricelor H_k cu' },
           scrie: {
-            ro: 'Cu μ_1 = 0.001, h_21 la k = 2 este 0.99999900000088. La fel scrie cartea cursului.',
-            en: 'With μ_1 = 0.001, h_21 at k = 2 is 0.99999900000088. The course book writes the same.',
+            ro: '"0.99999900000088", valoarea lui h_21 la k = 2, cu μ_1 = 0.001. La fel scrie cartea cursului.',
+            en: '"0.99999900000088", the value of h_21 at k = 2, with μ_1 = 0.001. The course book writes the same.',
           },
           corect: {
-            ro: 'Pasul refăcut dă |h_21| = 0.99999950000088; celelalte două valori ale rândului ies cele tipărite.',
-            en: 'The step done again gives |h_21| = 0.99999950000088; the other two values of the row come out as printed.',
+            ro: 'Pasul refăcut dă |h_21| = 0.9999995000009, cu 13 zecimale; celelalte două valori ale rândului ies cele tipărite.',
+            en: 'The step done again gives |h_21| = 0.9999995000009, with 13 decimals; the other two values of the row come out as printed.',
           },
         },
       ],
@@ -397,8 +386,8 @@ const grup: GrupNotiuni = {
             en: 'If H_k is irreducible, the result of the implicit step will be essentially the same as that of the explicit double step; without loss of generality, R̂ is nonsingular. The course book writes the same.',
           },
           corect: {
-            ro: 'Rezultatele coincid până la semne când, în plus, cel mult una dintre deplasări este valoare proprie a lui H_k. Când amândouă sunt, R̂ este singulară și ele pot să difere.',
-            en: 'The results coincide up to signs when, in addition, at most one of the shifts is an eigenvalue of H_k. When both are, R̂ is singular and they may differ.',
+            ro: 'Rezultatele coincid până la semne când, în plus, cel mult una dintre deplasări este valoare proprie a lui H_k. Când amândouă sunt, R̂ este singulară și ele pot să difere. Pentru H = [1 0 0; 1 2 1; 0 1 2], cu deplasările 1 și 3, în calcul exact, blocul 2 × 2 din colțul dreapta jos este [2.354 0.646; 1.354 1.646] după pasul implicit și [3 −0.707; 0 1] după doi pași simpli, întâi cu 1, apoi cu 3, adică pentru Q̂ = Q_1Q_2.',
+            en: 'The results coincide up to signs when, in addition, at most one of the shifts is an eigenvalue of H_k. When both are, R̂ is singular and they may differ. For H = [1 0 0; 1 2 1; 0 1 2], with the shifts 1 and 3, in exact arithmetic, the 2 × 2 block in the lower right corner is [2.354 0.646; 1.354 1.646] after the implicit step and [3 −0.707; 0 1] after two single steps, first with 1, then with 3, that is for Q̂ = Q_1Q_2.',
           },
         },
       ],
@@ -425,17 +414,6 @@ const grup: GrupNotiuni = {
         en: 'For n = 5 and the subdiagonal (h_21, h_32, h_43, h_54) = (×, ×, 0, ×), where × is a nonzero entry: h_54 ≠ 0 and h_43 = 0, so the last two rows form a finished 2 × 2 block and q = 2; h_32 and h_21 are nonzero, so p = 0. The active block is H_22 = H(1 : 3, 1 : 3), of order 3. If the subdiagonal were (×, 0, ×, 0), the search would find a 1 × 1 block and a 2 × 2 one, so q = 3 = n − 2, and the iterative phase would end: rows 1 and 2 form another 2 × 2 block.',
       },
       greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR pentru matrici reale' },
-          scrie: {
-            ro: 'q este cel mai mare întreg pentru care H_33 este cvasi-superior triunghiulară, cu blocuri diagonale de ordin cel mult 2. La fel scrie cartea cursului.',
-            en: 'q is the largest integer for which H_33 is quasi-upper triangular, with diagonal blocks of order at most 2. The course book writes the same.',
-          },
-          corect: {
-            ro: 'q se găsește adăugând câte un bloc din colțul dreapta jos, cel mult până când q ≥ n − 2. Pentru n = 5 și subdiagonala (×, 0, ×, 0) definiția tipărită dă q = 5, iar căutarea se oprește la q = 3.',
-            en: 'q is found by adding one block at a time from the lower right corner, at most until q ≥ n − 2. For n = 5 and the subdiagonal (×, 0, ×, 0) the printed definition gives q = 5, while the search stops at q = 3.',
-          },
-        },
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR pentru matrici reale' },
           scrie: {

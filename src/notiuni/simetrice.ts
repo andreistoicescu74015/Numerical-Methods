@@ -23,12 +23,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'nota 11 din capitolul 4' },
           scrie: {
-            ro: 'Că matricele normale sunt unitar diagonalizabile spune teorema 4.10.',
-            en: 'That normal matrices are unitarily diagonalizable is said by theorem 4.10.',
+            ro: '"Matricele normale, care sunt unitar diagonalizabile (v. teorema 4.10)".',
+            en: '"Matricele normale, care sunt unitar diagonalizabile (v. teorema 4.10)" (normal matrices, which are unitarily diagonalizable, see theorem 4.10).',
           },
           corect: {
-            ro: 'O spune teorema 4.1; teorema 4.10 este ρ(A) ≤ ‖A‖.',
-            en: 'It is said by theorem 4.1; theorem 4.10 is ρ(A) ≤ ‖A‖.',
+            ro: 'Trimiterea corectă este la teorema 4.1; teorema 4.10 este ρ(A) ≤ ‖A‖.',
+            en: 'The right reference is theorem 4.1; theorem 4.10 is ρ(A) ≤ ‖A‖.',
           },
         },
       ],
@@ -81,17 +81,6 @@ const grup: GrupNotiuni = {
       },
       greseli: [
         {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Valori proprii - matrici simetrice' },
-          scrie: {
-            ro: 'Fie A ∈ R^(n×n), cu valorile proprii ordonate descrescător. Pentru ‖x‖ = 1, maximul lui xᴴAx este λ_1, iar minimul este λ_n. Simetria lui A apare numai în titlu.',
-            en: 'Let A ∈ R^(n×n), with the eigenvalues ordered decreasingly. For ‖x‖ = 1, the maximum of xᴴAx is λ_1 and the minimum is λ_n. The symmetry of A appears only in the title.',
-          },
-          corect: {
-            ro: 'A trebuie să fie simetrică. Pentru A = [1 4; 0 2], cu valorile proprii 1 și 2, maximul lui xᵀAx pe cercul unitate este 3.56, iar minimul −0.56.',
-            en: 'A must be symmetric. For A = [1 4; 0 2], with the eigenvalues 1 and 2, the maximum of xᵀAx on the unit circle is 3.56 and the minimum −0.56.',
-          },
-        },
-        {
           loc: { doc: 'carte', loc: 'secțiunea 4.1.4' },
           scrie: {
             ro: 'Câtul Rayleigh μ(x) = xᴴAx / xᴴx este o funcție definită pe C \\ {0}.',
@@ -120,8 +109,8 @@ const grup: GrupNotiuni = {
       grup: 'simetrice',
       titlu: { ro: 'Analiza componentelor principale (PCA)', en: 'Principal component analysis (PCA)' },
       text: {
-        ro: 'Analiza componentelor principale (PCA) descrie N date, vectori din Rⁿ, prin câte r < n numere, pierzând cât mai puțin. Din fiecare dată se scade media lor, iar diferențele se pun pe liniile unei matrice X, de tip N × n. Matricea simetrică XᵀX este, până la un factor constant, matricea de covarianță a datelor. Fie λ_1 ≥ ... ≥ λ_n ≥ 0 valorile ei proprii și v_1, ..., v_n vectorii proprii ortonormali asociați, numiți componente principale. Pe direcția v_1 datele sunt cel mai împrăștiate: pentru v de normă 1, câtul Rayleigh vᵀXᵀXv = ‖Xv‖² este suma pătratelor proiecțiilor lor pe v, iar valoarea lui cea mai mare, λ_1, se atinge pentru v = v_1; v_2 are aceeași proprietate printre vectorii perpendiculari pe v_1, și tot așa. Numărul xᵀv_i este scorul datei x pe componenta i, iar T = XV conține toate scorurile. Reducerea păstrează primele r scoruri: x ≈ (xᵀv_1)v_1 + ... + (xᵀv_r)v_r. Numărul r se alege după procentul de informație (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n), partea care se păstrează din suma pătratelor elementelor lui X. Cu valorile singulare σ_i = √λ_i ale lui X, același procent se scrie cu σ_i²; se folosește și raportul scris chiar cu σ_i, care dă alte numere. Și numele de componentă principală are două sensuri: aici este vectorul v_i, iar la descompunerea valorilor singulare matricea de rang 1 u_iv_iᵀ.',
-        en: 'Principal component analysis (PCA) describes N data, vectors of Rⁿ, by r < n numbers each, losing as little as possible. Their mean is subtracted from every datum, and the differences are put on the rows of a matrix X, of type N × n. The symmetric matrix XᵀX is, up to a constant factor, the covariance matrix of the data. Let λ_1 ≥ ... ≥ λ_n ≥ 0 be its eigenvalues and v_1, ..., v_n the associated orthonormal eigenvectors, called principal components. Along the direction v_1 the data are the most spread out: for v of norm 1, the Rayleigh quotient vᵀXᵀXv = ‖Xv‖² is the sum of the squares of their projections on v, and its largest value, λ_1, is reached for v = v_1; v_2 has the same property among the vectors perpendicular to v_1, and so on. The number xᵀv_i is the score of the datum x on component i, and T = XV holds all the scores. The reduction keeps the first r scores: x ≈ (xᵀv_1)v_1 + ... + (xᵀv_r)v_r. The number r is chosen by the percentage of information (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n), the part that is kept of the sum of the squares of the entries of X. With the singular values σ_i = √λ_i of X, the same percentage is written with σ_i²; the ratio written with σ_i themselves is used too, and it gives other numbers. The name principal component has two meanings as well: here it is the vector v_i, and in the singular value decomposition the rank-1 matrix u_iv_iᵀ.',
+        ro: 'Analiza componentelor principale (PCA) descrie N date, vectori din Rⁿ, prin câte r < n numere, pierzând cât mai puțin. Din fiecare dată se scade media lor, iar diferențele se pun pe liniile unei matrice X, de tip N × n. Matricea simetrică XᵀX este, până la un factor constant, matricea de covarianță a datelor. Fie λ_1 ≥ ... ≥ λ_n ≥ 0 valorile ei proprii și v_1, ..., v_n vectorii proprii ortonormali asociați, numiți componente principale. Pe direcția v_1 datele sunt cel mai împrăștiate: pentru v de normă 1, câtul Rayleigh vᵀXᵀXv = ‖Xv‖² este suma pătratelor proiecțiilor lor pe v, iar valoarea lui cea mai mare, λ_1, se atinge pentru v = v_1; v_2 are aceeași proprietate printre vectorii perpendiculari pe v_1, și tot așa. Numărul xᵀv_i este scorul datei x pe componenta i, iar T = XV conține toate scorurile. Reducerea păstrează primele r scoruri: x ≈ (xᵀv_1)v_1 + ... + (xᵀv_r)v_r. Numărul r se alege după procentul de informație (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n), partea care se păstrează din suma pătratelor elementelor lui X. Cu valorile singulare σ_i = √λ_i ale lui X, același procent se scrie cu σ_i²; se folosește și raportul scris chiar cu σ_i, care dă alte numere. Numele de componentă principală are mai multe sensuri: aici este vectorul v_i; se numesc așa și scorurile Xv_i, valorile necorelate în care se transformă datele, iar la descompunerea valorilor singulare matricea de rang 1 u_iv_iᵀ.',
+        en: 'Principal component analysis (PCA) describes N data, vectors of Rⁿ, by r < n numbers each, losing as little as possible. Their mean is subtracted from every datum, and the differences are put on the rows of a matrix X, of type N × n. The symmetric matrix XᵀX is, up to a constant factor, the covariance matrix of the data. Let λ_1 ≥ ... ≥ λ_n ≥ 0 be its eigenvalues and v_1, ..., v_n the associated orthonormal eigenvectors, called principal components. Along the direction v_1 the data are the most spread out: for v of norm 1, the Rayleigh quotient vᵀXᵀXv = ‖Xv‖² is the sum of the squares of their projections on v, and its largest value, λ_1, is reached for v = v_1; v_2 has the same property among the vectors perpendicular to v_1, and so on. The number xᵀv_i is the score of the datum x on component i, and T = XV holds all the scores. The reduction keeps the first r scores: x ≈ (xᵀv_1)v_1 + ... + (xᵀv_r)v_r. The number r is chosen by the percentage of information (λ_1 + ... + λ_r)/(λ_1 + ... + λ_n), the part that is kept of the sum of the squares of the entries of X. With the singular values σ_i = √λ_i of X, the same percentage is written with σ_i²; the ratio written with σ_i themselves is used too, and it gives other numbers. The name principal component has several meanings: here it is the vector v_i; the scores Xv_i, the uncorrelated values into which the data are converted, are also called so, and, in the singular value decomposition, the rank-1 matrix u_iv_iᵀ.',
       },
       formula: 'X^T X = V \\Lambda V^T, \\qquad T = X V, \\qquad x \\approx \\sum_{i=1}^{r} (x^T v_i)\\, v_i, \\qquad \\frac{\\lambda_1 + \\dots + \\lambda_r}{\\lambda_1 + \\dots + \\lambda_n}',
       exemplu: {
@@ -129,17 +118,6 @@ const grup: GrupNotiuni = {
         en: 'The data (2, 2), (−2, −2), (1, −1) and (−1, 1) have mean 0 and are the rows of X. The matrix XᵀX = [10 6; 6 10] has the eigenvalues 16 and 4, with v_1 = (1, 1)/√2 and v_2 = (1, −1)/√2. With r = 1, the datum (2, 2), of score 2√2, is kept exactly, and (1, −1), of score 0, becomes (0, 0). The first component holds 16/20 = 80% of the sum of the eigenvalues, but 4/6 ≈ 67% of the sum of the singular values, which are 4 and 2.',
       },
       greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 1: analiza componentelor principale' },
-          scrie: {
-            ro: 'Componente principale sunt numite întâi valorile liniar necorelate în care se transformă datele, apoi vectorii proprii ai matricei de covarianță.',
-            en: 'The name principal components is given first to the linearly uncorrelated values into which the data are converted, then to the eigenvectors of the covariance matrix.',
-          },
-          corect: {
-            ro: 'Componentele principale sunt vectorii proprii v_i; valorile necorelate xᵀv_i sunt scorurile.',
-            en: 'The principal components are the eigenvectors v_i; the uncorrelated values xᵀv_i are the scores.',
-          },
-        },
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Reducerea dimensiuni datelor via PCA' },
           scrie: {
@@ -214,8 +192,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 2: Graph Clustering' },
           scrie: {
-            ro: 'Pentru orice graf, Lv_2 = λ_2v_2 cu λ_2 > 0 și v_2 ⊥ e.',
-            en: 'For every graph, Lv_2 = λ_2v_2 with λ_2 > 0 and v_2 ⊥ e.',
+            ro: '"Lv_2 = λ_2v_2 cu λ_2 > 0, v_2 ⊥ e". Lipsește condiția ca graful să fie conex.',
+            en: '"Lv_2 = λ_2v_2 cu λ_2 > 0, v_2 ⊥ e" (Lv_2 = λ_2v_2 with λ_2 > 0, v_2 ⊥ e). The condition that the graph be connected is missing.',
           },
           corect: {
             ro: 'λ_2 > 0 numai dacă graful este conex; altfel și a doua valoare proprie este 0. Pentru două legături fără nod comun, (1, 2) și (3, 4), valorile proprii sunt 0, 0, 2 și 2.',
@@ -511,17 +489,6 @@ const grup: GrupNotiuni = {
           corect: {
             ro: 'Relațiile cu U reală și echivalența cu AB simetrică sunt adevărate doar pentru matrice simetrice. Pentru matrice normale U este unitară, în general complexă: R, rotația cu 30 de grade, și R² comută, dar R · R² = [0 −1; 1 0] nu este simetrică.',
             en: 'The relations with a real U and the equivalence with a symmetric AB are true only for symmetric matrices. For normal matrices U is unitary, complex in general: R, the rotation by 30 degrees, and R² commute, but R · R² = [0 −1; 1 0] is not symmetric.',
-          },
-        },
-        {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia IV - simplificare model/ comutativitate matrici' },
-          scrie: {
-            ro: 'Matricele simetrice A și B comută dacă au aceeași structură de vectori proprii, A = UΣ_AUᵀ și B = UΣ_BUᵀ.',
-            en: 'The symmetric matrices A and B commute if they have the same structure of eigenvectors, A = UΣ_AUᵀ and B = UΣ_BUᵀ.',
-          },
-          corect: {
-            ro: 'Comută dacă și numai dacă. Matricele diagonale Σ_A și Σ_B conțin valori proprii, care pot fi negative, nu valori singulare: B = [0 1; 1 0] are valorile proprii 1 și −1.',
-            en: 'They commute if and only if this holds. The diagonal matrices Σ_A and Σ_B hold eigenvalues, which can be negative, not singular values: B = [0 1; 1 0] has the eigenvalues 1 and −1.',
           },
         },
       ],

@@ -268,12 +268,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Subspatii invariante' },
           scrie: {
-            ro: 'Vectorii x_(1,2) = v_1 ± iv_2 sunt vectori proprii reali, asociați valorilor proprii complex conjugate α ± iβ, cu β ≠ 0.',
-            en: 'The vectors x_(1,2) = v_1 ± iv_2 are real eigenvectors, associated with the complex conjugate eigenvalues α ± iβ, with β ≠ 0.',
+            ro: '"x_(1,2) = v_1 ± iv_2, v_1, v_2 ∈ Rⁿ, sunt vectori proprii reali asociati unei perechi de valori proprii complex conjugate".',
+            en: '"x_(1,2) = v_1 ± iv_2, v_1, v_2 ∈ Rⁿ, sunt vectori proprii reali asociati unei perechi de valori proprii complex conjugate" (x_(1,2) = v_1 ± iv_2, v_1, v_2 ∈ Rⁿ, are real eigenvectors associated with a pair of complex conjugate eigenvalues).',
           },
           corect: {
-            ro: 'Sunt vectori proprii complecși; reali sunt v_1 și v_2. Dacă A este reală și β ≠ 0, un vector real x ar da Ax real, dar (α + iβ)x nereal.',
-            en: 'They are complex eigenvectors; the real ones are v_1 and v_2. If A is real and β ≠ 0, a real vector x would give a real Ax, but an (α + iβ)x that is not real.',
+            ro: 'Sunt vectori proprii complecși; reale sunt numai părțile lor v_1 și v_2, care nu sunt vectori proprii. Dacă A este reală și β ≠ 0, un vector real x ar da Ax real, dar (α + iβ)x nereal.',
+            en: 'They are complex eigenvectors; only their parts v_1 and v_2 are real, and these are not eigenvectors. If A is real and β ≠ 0, a real vector x would give a real Ax, but an (α + iβ)x that is not real.',
           },
         },
         {
@@ -404,8 +404,9 @@ const grup: GrupNotiuni = {
         en: 'A = [1 −2; 2 −3] has the double eigenvalue −1 and a single eigendirection, (1, 1), so it is defective. With T = [1 1/2; 1 0], T⁻¹AT = [−1 1; 0 −1] is its Jordan form. If the entry 0 below the diagonal of this form is replaced by 10⁻⁸, the eigenvalues become −1 ± 10⁻⁴, distinct, and the Jordan form becomes diagonal: this is the sensitivity. With the orthogonal matrix Q = (1/√2) · [1 1; 1 −1], QᵀAQ = [−1 4; 0 −1] is a Schur form of A: the eigenvalue is read on the diagonal, although A cannot be diagonalized.',
       },
       sursa: [
-        { doc: 'slide', curs: 'V', titlu: 'Stabilitatea sistemelor - cazul continuu' },
+        { doc: 'slide', curs: 'V', titlu: 'Valori si vectori proprii - generalitati' },
         { doc: 'slide', curs: 'II', titlu: 'Vectori proprii pentru matrici triunghiulare' },
+        { doc: 'slide', curs: 'V', titlu: 'Stabilitatea sistemelor - cazul continuu', pentru: { ro: 'Forma Jordan', en: 'The Jordan form' } },
         { doc: 'seminar', nr: 4, loc: 'secțiunea 4.1', pentru: { ro: 'Forma Jordan', en: 'The Jordan form' } },
         { doc: 'carte', loc: 'secțiunea 4.1.3', pentru: { ro: 'Forma Jordan', en: 'The Jordan form' } },
         { doc: 'seminar', nr: 4, loc: 'Problema 4.6', pentru: EXEMPLUL },

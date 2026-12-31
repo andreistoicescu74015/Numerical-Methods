@@ -19,19 +19,6 @@ const grup: GrupNotiuni = {
         ro: 'Matricea companion [2 3 2 −6; 1 0 0 0; 0 1 0 0; 0 0 1 0] are polinomul caracteristic λ⁴ − 2λ³ − 3λ² − 2λ + 6 = (λ − 3)(λ − 1)(λ² + 2λ + 2), cu rădăcinile 3, 1 și −1 ± i. Legătura se folosește și în sens invers: o metodă bună de a găsi rădăcinile unui polinom este să i se formeze matricea companion și să i se calculeze valorile proprii cu algoritmul QR.',
         en: 'The companion matrix [2 3 2 −6; 1 0 0 0; 0 1 0 0; 0 0 1 0] has the characteristic polynomial λ⁴ − 2λ³ − 3λ² − 2λ + 6 = (λ − 3)(λ − 1)(λ² + 2λ + 2), with the roots 3, 1 and −1 ± i. The link is also used the other way round: a good method to find the roots of a polynomial is to form its companion matrix and compute its eigenvalues with the QR algorithm.',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Reducerea la forma superior Hessenberg' },
-          scrie: {
-            ro: 'Ecuațiile algebrice generale de grad mai mare decât patru nu se pot rezolva printr-o secvență finită de operații aritmetice.',
-            en: 'General algebraic equations of degree higher than four cannot be solved by a finite sequence of arithmetic operations.',
-          },
-          corect: {
-            ro: 'Nu se pot rezolva nici dacă se admit, pe lângă operațiile aritmetice, extrageri de radical. Fără radicali nu se rezolvă nici x² = 2, deci pragul de la gradul patru are sens doar cu ei.',
-            en: 'They cannot be solved even when root extractions are allowed besides the arithmetic operations. Without roots not even x² = 2 can be solved, so the limit at degree four makes sense only with them.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Forma Schur complexa' },
         { doc: 'slide', curs: 'V', titlu: 'Reducerea la forma superior Hessenberg' },
@@ -60,12 +47,23 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'secțiunea 4.1' },
           scrie: {
-            ro: 'Pentru calculul unui element al perechii (λ, x) din celălalt trimite la problema rezolvată 4.1.',
-            en: 'For computing one element of the pair (λ, x) from the other it points to solved problem 4.1.',
+            ro: '"cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)".',
+            en: '"cunoscut celălalt poate fi calculat cu ușurință (vezi problema rezolvată 4.1)" (if one of the two elements of the pair (λ, x) is known, the other is easy to compute, see solved problem 4.1).',
           },
           corect: {
             ro: 'Calculul este în problema rezolvată 4.5; problema 4.1 este despre determinantul și urma matricelor asemenea.',
             en: 'The computation is in solved problem 4.5; problem 4.1 is about the determinant and the trace of similar matrices.',
+          },
+        },
+        {
+          loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.5' },
+          scrie: {
+            ro: '"Fie A ∈ Rᵐˣⁿ o matrice dată. a. Presupunând că vectorul propriu x ∈ Rⁿ al lui A este cunoscut".',
+            en: '"Fie A ∈ Rᵐˣⁿ o matrice dată. a. Presupunând că vectorul propriu x ∈ Rⁿ al lui A este cunoscut" (let A ∈ Rᵐˣⁿ be a given matrix; a. assuming that the eigenvector x ∈ Rⁿ of A is known).',
+          },
+          corect: {
+            ro: 'A trebuie să fie pătrată, A ∈ Rⁿˣⁿ: numai o matrice pătrată are vectori proprii.',
+            en: 'A must be square, A ∈ Rⁿˣⁿ: only a square matrix has eigenvectors.',
           },
         },
       ],
@@ -89,19 +87,6 @@ const grup: GrupNotiuni = {
         ro: 'A = [1 1 0; 1 1 1; 0 1 1] are valoarea proprie 1, cu vectorul propriu x = (1, 0, −1)/√2. Cu Q_1 = [1/√2 1/√2 0; 0 0 1; −1/√2 1/√2 0], care are x pe prima coloană, Q_1ᵀAQ_1 = [1 0 0; 0 1 √2; 0 √2 1]. Celelalte două valori proprii ale lui A sunt cele ale blocului [1 √2; √2 1], adică 1 + √2 și 1 − √2.',
         en: 'A = [1 1 0; 1 1 1; 0 1 1] has the eigenvalue 1, with the eigenvector x = (1, 0, −1)/√2. With Q_1 = [1/√2 1/√2 0; 0 0 1; −1/√2 1/√2 0], which has x as its first column, Q_1ᵀAQ_1 = [1 0 0; 0 1 √2; 0 √2 1]. The other two eigenvalues of A are those of the block [1 √2; √2 1], that is 1 + √2 and 1 − √2.',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Forma Schur complexa' },
-          scrie: {
-            ro: 'Primele coloane ale matricei unitare Q sunt o bază ortogonală a subspațiului invariant, iar la forma Schur reală tot o bază ortogonală dă matricea ortogonală Q. La fel scrie cartea cursului.',
-            en: 'The first columns of the unitary matrix Q are an orthogonal basis of the invariant subspace, and for the real Schur form the orthogonal matrix Q is again given by an orthogonal basis. The course book writes the same.',
-          },
-          corect: {
-            ro: 'Baza trebuie să fie ortonormală: vectorii au și norma 1. Baza ortogonală (2, 0, 0), (0, 3, 0) nu dă coloane ale unei matrice unitare.',
-            en: 'The basis must be orthonormal: the vectors also have norm 1. The orthogonal basis (2, 0, 0), (0, 3, 0) does not give columns of a unitary matrix.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Forma Schur complexa' },
         { doc: 'slide', curs: 'V', titlu: 'Forma Schur reala' },
@@ -227,17 +212,6 @@ const grup: GrupNotiuni = {
           corect: {
             ro: 'Cu Q_2 folosită acolo, S = diag(1, 1 − √2, 1 + √2). Ordinea tipărită se obține dacă prima coloană a lui Q̃_2 este (1, 1)/√2.',
             en: 'With the Q_2 used there, S = diag(1, 1 − √2, 1 + √2). The printed order is obtained when the first column of Q̃_2 is (1, 1)/√2.',
-          },
-        },
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu - forma Schur reala' },
-          scrie: {
-            ro: 'S obținută este o matrice inferior triunghiulară particulară (diagonală).',
-            en: 'The S obtained is a particular lower triangular matrix (a diagonal one).',
-          },
-          corect: {
-            ro: 'Forma Schur este superior triunghiulară; aici este diagonală pentru că A este simetrică.',
-            en: 'The Schur form is upper triangular; here it is diagonal because A is symmetric.',
           },
         },
       ],

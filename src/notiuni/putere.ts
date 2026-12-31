@@ -146,9 +146,8 @@ const grup: GrupNotiuni = {
         },
       ],
       sursa: [
-        { doc: 'slide', curs: 'V', titlu: 'Aplicatie a MP: PageRanking' },
-        { doc: 'slide', curs: 'V', titlu: 'Problema Google - PageRank' },
         { doc: 'slide', curs: 'V', titlu: 'Problema Google - Formularea algebrica' },
+        { doc: 'slide', curs: 'V', titlu: 'Problema Google - PageRank' },
         { doc: 'slide', curs: 'I', titlu: 'Problema Google - Formularea algebrica' },
       ],
       cere: ['valoare_proprie', 'metoda_puterii', 'matvec', 'valoare_dominanta'],

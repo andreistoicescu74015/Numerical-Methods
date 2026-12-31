@@ -54,19 +54,6 @@ const grup: GrupNotiuni = {
         ro: 'Pentru J cu diagonala f = (3, 2, 1) și supradiagonala g = (1, 1): după 1, 2 și 3 pași DVS, |g_2| este 0.087, 0.0000072 și sub 10⁻¹⁵, iar ultimul element diagonal ajunge la 0.8596, cea mai mică valoare singulară. În același timp |g_1| scade mai încet: 0.364, 0.142, 0.054. După ce g_2 este pus 0, algoritmul continuă pe blocul rămas, de ordin 2.',
         en: 'For J with the diagonal f = (3, 2, 1) and the superdiagonal g = (1, 1): after 1, 2 and 3 SVD steps, |g_2| is 0.087, 0.0000072 and below 10⁻¹⁵, and the last diagonal entry reaches 0.8596, the smallest singular value. Meanwhile |g_1| decreases more slowly: 0.364, 0.142, 0.054. After g_2 is set to 0, the algorithm goes on with the remaining block, of order 2.',
       },
-      greseli: [
-        {
-          loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.7' },
-          scrie: {
-            ro: '"min(m, n) > 4 nu pot fi calculate într-un număr finit de operații aritmetice".',
-            en: '"min(m, n) > 4 nu pot fi calculate într-un număr finit de operații aritmetice" (for min(m, n) > 4, the singular values cannot be computed in a finite number of arithmetic operations).',
-          },
-          corect: {
-            ro: 'Este adevărat când se admit și extragerile de radicali. Doar cu cele patru operații nu ies nici valorile singulare ale matricei [2 1; 0 1], pentru care σ² = 3 ± √5.',
-            en: 'This is true when roots are allowed as well. With the four operations alone not even the singular values of the matrix [2 1; 0 1] can be obtained, for which σ² = 3 ± √5.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS' },
         { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - etapa iterativa' },
@@ -428,8 +415,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Exemplu pt alg. DVS' },
           scrie: {
-            ro: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)". La fel scrie suportul de seminar.',
-            en: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)" (Uu = ‖u‖e_1 and Vv = ‖v‖e_1). The seminar notes write the same.',
+            ro: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)".',
+            en: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)" (Uu = ‖u‖e_1 and Vv = ‖v‖e_1).',
           },
           corect: {
             ro: 'Reflectorii construiți după regula cursului dau −σ_u e_1 și −σ_v e_1, cu σ_u = ±‖u‖ și σ_v = ±‖v‖ de semnul primei componente. Când semnele diferă, elementul (1, 1) iese negativ: pentru u = (1, −1) și v = (−1, 2, 3) este −5.29, deci se mai schimbă semnul primei coloane a lui U.',

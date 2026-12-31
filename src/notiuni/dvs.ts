@@ -610,17 +610,6 @@ const grup: GrupNotiuni = {
           },
         },
         {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 3' },
-          scrie: {
-            ro: '"formeaza o baza ortogonala a lui S, atunci P = VVᵀ". La fel scrie suportul de seminar.',
-            en: '"formeaza o baza ortogonala a lui S, atunci P = VVᵀ" (the columns of V form an orthogonal basis of S, then P = VVᵀ). The seminar notes write the same.',
-          },
-          corect: {
-            ro: 'Este vorba de o bază ortonormală: vectorii au și norma 1. Pentru coloanele (1, 1) și (1, −1), doar perpendiculare, VVᵀ = 2I nu este un proiector. Cartea cursului anunță că spune "bază ortogonală" în loc de "ortonormală"; în curs convenția nu este scrisă.',
-            en: 'An orthonormal basis is meant: the vectors also have norm 1. For the columns (1, 1) and (1, −1), only perpendicular, VVᵀ = 2I is not a projector. The course book announces that it says "orthogonal basis" instead of "orthonormal"; the course does not write the convention.',
-          },
-        },
-        {
           loc: { doc: 'carte', loc: 'Propoziția 5.6' },
           scrie: {
             ro: '"Σ = UAVᴴ". Mai jos, complementul ortogonal al lui Im U_1 este luat în Cⁿ.',
