@@ -22,12 +22,12 @@ const fisa: Fisa = {
   nume: { ro: 'G', en: 'G' },
   rezumat: { ro: 'A = LU, fără pivotare: la pasul k pivotul este a_kk', en: 'A = LU, without pivoting: at step k the pivot is a_kk' },
   descriere: {
-    ro: 'Aduce A la forma superior triunghiulară. La pasul k, din fiecare linie i de sub linia k se scade linia k înmulțită cu multiplicatorul μ_ik = a_ik / a_kk, ales ca elementul de sub pivotul a_kk să devină zero. Rezultatul U rămâne în triunghiul superior al lui A, iar multiplicatorii se păstrează sub diagonală, în locul zerourilor; cu ei, A = LU, unde L are 1 pe diagonală și multiplicatorii sub ea. În calcul exact, dacă A este nesingulară, și U este nesingulară.',
-    en: 'Brings A to upper triangular form. At step k, row k times the multiplier μ_ik = a_ik / a_kk is subtracted from every row i below it, the multiplier being chosen so that the entry under the pivot a_kk becomes zero. The result U stays in the upper triangle of A, and the multipliers are kept below the diagonal, in place of the zeros; with them, A = LU, where L has ones on the diagonal and the multipliers below it. In exact arithmetic, if A is nonsingular, U is nonsingular too.',
+    ro: 'Aduce A la forma superior triunghiulară. La pasul k, din fiecare linie i de sub linia k se scade linia k înmulțită cu multiplicatorul μ_ik = a_ik / a_kk, ales ca elementul de sub pivotul a_kk să devină zero. Rezultatul U rămâne în triunghiul superior al lui A, iar multiplicatorii se păstrează sub diagonală, în locul zerourilor; cu ei, A = LU, unde L are 1 pe diagonală și multiplicatorii sub ea. În calcul exact, dacă A este nesingulară, și U este nesingulară; dacă A este singulară, u_nn iese 0.',
+    en: 'Brings A to upper triangular form. At step k, row k times the multiplier μ_ik = a_ik / a_kk is subtracted from every row i below it, the multiplier being chosen so that the entry under the pivot a_kk becomes zero. The result U stays in the upper triangle of A, and the multipliers are kept below the diagonal, in place of the zeros; with them, A = LU, where L has ones on the diagonal and the multipliers below it. In exact arithmetic, if A is nonsingular, U is nonsingular too; if A is singular, u_nn comes out 0.',
   },
   precizie: {
-    ro: 'Marginea erorilor de rotunjire crește odată cu elementele calculate în timpul eliminării, iar fără pivotare ele pot crește oricât de mult: un pivot mic față de elementele de sub el dă multiplicatori mari. Pentru A = [10⁻⁴ 1; 1 1], în calcul cu 3 cifre semnificative, multiplicatorul este 10⁴, iar u_22 = 1 − 10⁴ se rotunjește la −10⁴, deci LU are pe poziția (2, 2) 0 în loc de 1.',
-    en: 'The bound on the rounding errors grows with the entries computed during the elimination, and without pivoting they can grow arbitrarily large: a pivot that is small against the entries below it gives large multipliers. For A = [10⁻⁴ 1; 1 1], computed with 3 significant digits, the multiplier is 10⁴ and u_22 = 1 − 10⁴ is rounded to −10⁴, so LU has 0 instead of 1 in position (2, 2).',
+    ro: 'Marginea erorilor de rotunjire crește odată cu elementele calculate în timpul eliminării, iar fără pivotare ele pot crește oricât de mult: un pivot mic față de elementele de sub el dă multiplicatori mari. Pentru A = [10⁻⁴ 1; 1 1], în calcul cu 3 cifre semnificative, multiplicatorul este 10⁴, iar u_22 = 1 − 10⁴ se rotunjește la −10⁴, deci elementul (2, 2) al lui LU este 0 în loc de 1.',
+    en: 'The bound on the rounding errors grows with the entries computed during the elimination, and without pivoting they can grow arbitrarily large: a pivot that is small against the entries below it gives large multipliers. For A = [10⁻⁴ 1; 1 1], computed with 3 significant digits, the multiplier is 10⁴ and u_22 = 1 − 10⁴ is rounded to −10⁴, so the entry (2, 2) of LU is 0 instead of 1.',
   },
 
   surse: [
@@ -98,7 +98,7 @@ pentru k = 1 : n-1
       tex: 'A(i,\\, k+1\\!:\\!n) \\leftarrow A(i,\\, k+1\\!:\\!n) - \\mu_{ik}\\, A(k,\\, k+1\\!:\\!n), \\quad i = k+1 : n',
       text: {
         ro: 'din fiecare linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei; în forma matriceală, A ← M_k A',
-        en: 'the pivot row times its multiplier is subtracted from every row below the pivot; in the matrix form, A ← M_k A',
+        en: 'from every row below the pivot, the pivot row times the multiplier of that row is subtracted; in the matrix form, A ← M_k A',
       },
       notiuni: ['eliminare', 'ite'],
       matrice: matriceMk('A'),
