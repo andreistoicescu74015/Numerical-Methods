@@ -4,7 +4,7 @@ import type { Expr } from './ast'
 import { mesaj, numeFunctie } from './mesaje'
 import type { Valoare } from './valori'
 
-// Alfabetul grecesc, comanda care deseneaza chiar litera din pseudocod: ε si φ sunt formele „var”. Σ lipseste,
+// Alfabetul grecesc, comanda care deseneaza chiar litera din pseudocod: ε si φ sunt formele "var". Σ lipseste,
 // pentru ca in pseudocod este semnul sumei, nu un nume. Literele mari la fel cu cele latine (Α, Β) au comenzile
 // lui KaTeX.
 const GRECESTI: Record<string, string> = {
