@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 // Rândurile de verificare cu felul lor: ce promite algoritmul se judecă, distanța până la răspuns nu, pentru că
-// ține și de condiționare.
+// ține și de condiționare. La S_G și S_GPP, eroarea lui x se măsoară față de soluția exactă a sistemului.
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
+import { algoritm } from '../src/biblioteca'
 import { RanduriVerificare, Verificare, rezumatVerificare } from '../src/componente/Verificare'
-import { PRAG, type Verificare as Rand } from '../src/motor/verificare'
+import { urma, type Intrari } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { PRAG, verifica, type Verificare as Rand } from '../src/motor/verificare'
 import { Preferinte } from '../src/preferinte'
 import { EXPLICATII_FEL, FELURI, VERIFICARE } from '../src/texte/verificare'
 import { TIPARE, greseliText, intreaga, propozitii } from './tipare'
@@ -18,12 +21,66 @@ async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
   return gazda
 }
 
+const randuri = (id: string, intrari: Intrari, cifre?: number): Rand[] => {
+  const alg = algoritm(id)!
+  const rez = urma(parseaza(alg.sursa), intrari, { cifre })
+  expect(rez.final).toBe('gata')
+  return verifica(alg, intrari, rez.stare, rez.scalari, cifre)
+}
+const exemplul = (id: string, exemplu: string): [string, Intrari, number | undefined] => {
+  const e = algoritm(id)!.fisa!.exemple.find((x) => x.id === exemplu)!
+  return [id, e.valori, e.cifre]
+}
+const hilbert = (n: number) => {
+  const A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
+  return { A, b: A.map((l) => l.reduce((s, x) => s + x, 0)) }
+}
 const linii = (g: HTMLElement) => [...g.querySelectorAll('tr')].map((r) => [r.className, ...[...r.querySelectorAll('td')].map((c) => c.textContent)])
 
 beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   window.history.replaceState(null, '', '/')
+})
+
+describe('eroarea față de soluția exactă', () => {
+  it('pe matricea Hilbert de ordinul 10, S_GPP ține reziduul de ordinul 10⁻¹⁶ și are eroarea de ordinul 10⁻⁴, care nu este roșie', async () => {
+    const r = randuri('S_GPP', hilbert(10))
+    expect(r.map((x) => x.fel)).toEqual(['reziduu', 'eroare'])
+    expect(r[0].valoare).toBeLessThan(1e-15)
+    expect(r[1].valoare).toBeCloseTo(2.279e-4, 7)
+    const [reziduul, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
+    expect([reziduul[0], reziduul[1], reziduul[4]]).toEqual(['ok', 'reziduu', 'ok'])
+    expect([eroarea[0], eroarea[1], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', 'eroare', '2.28e-4', 'depinde și de condiționare'])
+  })
+
+  it('exemplul cu reziduul 0 și soluția greșită își arată eroarea, și în titlul panoului', async () => {
+    const r = randuri(...exemplul('S_GPP', 'reziduu-nul'))
+    expect(r.map((x) => [x.fel, x.valoare])).toEqual([['reziduu', 0], ['eroare', 1]])
+    expect([rezumatVerificare(r, 'ro'), rezumatVerificare(r, 'en')]).toEqual(['reziduu ok, eroare 1', 'residual ok, error 1'])
+  })
+
+  it('la S_G cu un pivot mic, reziduul este cel care spune că algoritmul a greșit', async () => {
+    const r = randuri(...exemplul('S_G', 'pivot-mic-3-cifre'))
+    expect(linii(await deseneaza(<RanduriVerificare randuri={r} />)).map((l) => [l[0], l[3]])).toEqual([['rau', '0.5'], ['rand-eroare', '1']])
+    expect(rezumatVerificare(r, 'ro')).toBe('reziduu prea mare, eroare 1')
+    // cu 16 cifre, același sistem se rezolvă bine
+    expect(randuri('S_G', { A: [[0.0001, 1], [1, 1]], b: [1, 2] })[1].valoare).toBeLessThan(1e-12)
+  })
+
+  it('o matrice singulară, pe care rotunjirile o lasă să ajungă la capăt, nu are față de ce să fie comparată', async () => {
+    const r = randuri('S_GPP', { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]], b: [6, 15, 24] })
+    const [, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
+    expect(eroarea[2]).toMatch(/^A este singulară/)
+    expect([eroarea[0], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', '', ''])
+    expect(rezumatVerificare(r, 'ro')).toBe('reziduu ok')
+  })
+
+  it('un sistem prea mare pentru calculul exact rămâne cu reziduul', () => {
+    const n = 18
+    const A = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1e300 : i < j ? 1e-300 : 0)))
+    expect(randuri('S_GPP', { A, b: Array<number>(n).fill(1) }).map((x) => x.fel)).toEqual(['reziduu'])
+  })
 })
 
 describe('felul unui rând', () => {

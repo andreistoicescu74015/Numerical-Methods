@@ -1,5 +1,5 @@
 import { SINGULARA } from '../../contraexemple'
-import { matrice, sistem, vector } from '../../motor/verificare'
+import { rezolvareDirecta } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
 import { factoriEliminare, invariantEliminare } from '../factori'
@@ -227,7 +227,7 @@ pentru i = n : -1 : 1
   conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
 
   numpy: fataDeSolve('A', '{x}'),
-  verifica: (d) => [sistem(matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'))],
+  verifica: (d) => rezolvareDirecta(d),
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r), b: gen.vector(n, r) }), ordin: 3 },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('nesingulara', [5, 5], r), b: gen.nenul(5, r) }), pasi: 4 },

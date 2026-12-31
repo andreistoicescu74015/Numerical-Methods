@@ -6,6 +6,7 @@
 // cu care se scriu si verificarile pe care le impart mai multi algoritmi.
 import type { Algoritm } from '../biblioteca/tipuri'
 import type { Intrari } from './interpretor'
+import { eroareRelativa, rezolvaExact } from './exact'
 import type { Limba } from './mesaje'
 import { diferenta, identitate, matvec, norma2, normaMax, produs, reflector, rezolva, superior, transpusa } from './numeric'
 import { citeste, matriceDin, vectorDin, vectorNou, type Matrice, type Tablou, type Vector } from './valori'
@@ -16,6 +17,7 @@ export interface Verificare {
   // daca nu e dat altul). 'eroare': distanta pana la raspunsul adevarat, care depinde si de conditionarea
   // problemei, deci nu arata o greseala a algoritmului. 'valoare': doar de aratat
   fel: 'reziduu' | 'eroare' | 'valoare'
+  // NaN la 'eroare': nu exista un raspuns fata de care sa se masoare
   valoare: number
   // la 'eroare': cat permite problema (κ(A) ori precizia aritmeticii), cand se stie
   prag?: number
@@ -60,6 +62,21 @@ export const sistem = (A: Matrice, x: Vector, b: Vector, nume = 'A'): Verificare
   fel: 'reziduu',
   valoare: normaMax(diferenta(b, matvec(A, x))) / (normaMax(b.d) || 1),
 })
+
+// Pentru un algoritm care rezolva Ax = b direct: reziduul si, langa el, distanta de la x la solutia exacta a
+// sistemului cu numerele din intrari. Solutia exacta nu are rotunjiri: una calculata tot prin eliminare ar fi gresita
+// la fel ca x cand A este rau conditionata, iar eroarea ar iesi 0. Un sistem prea mare are doar randul reziduului.
+export function rezolvareDirecta(d: DateVerificare): Verificare[] {
+  const [A, x, b] = [matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari')]
+  const exact = rezolvaExact(A, b)
+  const eroare: Verificare[] =
+    exact.fel === 'solutie'
+      ? [{ text: { ro: '‖x - x*‖∞ / ‖x*‖∞, eroarea față de soluția exactă x*, calculată fără rotunjiri', en: '‖x - x*‖∞ / ‖x*‖∞, the error against the exact solution x*, computed without rounding' }, fel: 'eroare', valoare: eroareRelativa(x.d, exact) }]
+      : exact.fel === 'singulara'
+        ? [{ text: { ro: 'A este singulară, calculat fără rotunjiri: Ax = b nu are soluție unică, deci x nu are cu ce să fie comparat', en: 'A is singular, computed without rounding: Ax = b has no unique solution, so there is nothing to compare x with' }, fel: 'eroare', valoare: Number.NaN }]
+        : []
+  return [sistem(A, x, b), ...eroare]
+}
 
 // Valoarea proprie de modul maxim, prin iteratiile metodei puterii pornite dintr-un vector fara
 // legatura cu cel al utilizatorului; null cand sirul nu se stabilizeaza (fara valoare dominanta).
