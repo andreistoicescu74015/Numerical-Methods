@@ -115,6 +115,8 @@ export interface Pas {
   apel?: { id: string; intrari: Intrari; pasi: number; flopi: number }
   mesaj?: string
   flopi: number
+  // dintre flopii de pana aici, cati au avut un operand exact zero: 0 · x, x - 0, 0 / x
+  irositi: number
   scalari: Record<string, number>
   // diferentele fata de pasul anterior: celule scrise si tablouri create sau inlocuite
   scrieri: Scriere[]
@@ -135,6 +137,8 @@ export interface Rezultat {
   eroare?: string
   eroareText?: string
   flopi: number
+  // dintre ei, cei cu un operand exact zero
+  irositi: number
 }
 
 export type Intrari = Record<string, number | number[] | number[][]>
@@ -241,7 +245,7 @@ export function urma(program: Program, intrari: Intrari, optiuni: Optiuni = {}):
     it.uita()
     pasi.push(it.pas('final', e.linie, [], { mesaj: eroare, final: 'eroare', formula: e.formula }))
   }
-  return { pasi, stare: it.instantaneu(), scalari: it.scalari(), date: it.date, final, eroare, eroareText, flopi: it.flopi }
+  return { pasi, stare: it.instantaneu(), scalari: it.scalari(), date: it.date, final, eroare, eroareText, flopi: it.flopi, irositi: it.irositi }
 }
 
 function cloneazaStare(s: Record<string, Tablou>): Record<string, Tablou> {
@@ -272,6 +276,7 @@ class Interpretor implements InfoLatex {
   alias = new Map<string, string>()
   locali: Map<string, number>[] = []
   flopi = 0
+  irositi = 0
   citite: Celula[] = []
   linie = 0
   simbolice = new Set<string>()
@@ -380,6 +385,7 @@ class Interpretor implements InfoLatex {
       linie,
       celule: [...m.values()],
       flopi: this.flopi,
+      irositi: this.irositi,
       scalari: this.scalari(),
       scrieri: this.scrieri,
       ...extra,
@@ -581,19 +587,20 @@ class Interpretor implements InfoLatex {
     // Argumentele se evalueaza ca partea dreapta a unei atribuiri: b - A x costa flopii lui, iar
     // aritmetica unui argument care nu atinge date si da un intreg (k + 1) nu costa nimic.
     alg.intrari.forEach((i, k) => {
-      const flopi = this.flopi
+      const inainte = this.acum()
       const v = this.ev(s.args[k])
       const tip = v.tip === 'rand' ? 'vector' : v.tip
       if (tip !== i.tip) throw this.eroare(mesaj('apelTip', s.nume, i.nume, mesaj(i.tip === 'matrice' ? 'tipMatrice' : i.tip === 'vector' ? 'tipVector' : 'tipNumar'), descrie(v)))
       intrari[i.nume] = v.tip === 'scalar' ? v.v : v.tip === 'matrice' ? linii(v) : [...v.d]
       if (v.tip !== 'scalar') return
-      if (Number.isInteger(v.v) && !this.atingeDate(s.args[k])) this.flopi = flopi
+      if (Number.isInteger(v.v) && !this.atingeDate(s.args[k])) this.sterge(inainte)
       else date.add(i.nume)
     })
     const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi, date })
     if (rez.final === 'eroare') throw this.eroare(mesaj('apelEroare', s.nume, rez.eroareText ?? rez.eroare ?? ''))
     if (rez.final === 'stop') throw new Oprire(mesaj('apelOprit', s.nume, rez.pasi.at(-1)?.mesaj ?? ''))
     this.flopi += rez.flopi
+    this.irositi += rez.irositi
     const scrise: Celula[] = []
     s.tinte.forEach((t, k) => {
       const iesire = alg.iesiri[k]
@@ -648,7 +655,7 @@ class Interpretor implements InfoLatex {
     this.citite = []
     this.uita()
     this.rotunjire = undefined
-    const flopiInainte = this.flopi
+    const inainte = this.acum()
     let v: Valoare
     try {
       v = this.ev(s.expr)
@@ -660,7 +667,7 @@ class Interpretor implements InfoLatex {
     // aritmetica pe indici si contoare (k ← k + 1, s ← min(m - 1, n)) nu este un flop: nu atinge
     // date, iar rezultatul ei e intreg
     const date = v.tip !== 'scalar' || !Number.isInteger(v.v) || this.atingeDate(s.expr)
-    if (!date) this.flopi = flopiInainte
+    if (!date) this.sterge(inainte)
     const simbolic = latex(s.expr, this, 'simbolic')
     const numeric = latex(s.expr, this, 'numeric')
     const scrise = this.scrie(s.tinta, v)
@@ -880,8 +887,34 @@ class Interpretor implements InfoLatex {
     return this.cifre ? Number(x.toPrecision(this.cifre)) : x
   }
 
-  private flop(k = 1): void {
-    if (this.numaraFlopi) this.flopi += k
+  // Un flop cu operanzii a si b. Este irosit cand unul dintre ei este exact zero: rezultatul se stie
+  // fara calcul. O impartire la zero nu ajunge sa aiba rezultat, deci acolo conteaza doar a.
+  private flop(a: number, b: number, op?: string): void {
+    if (!this.numaraFlopi) return
+    this.flopi++
+    if (a === 0 || (b === 0 && op !== '/')) this.irositi++
+  }
+
+  // Cei doi contori, pentru aritmetica ce se dovedeste a fi pe indici si contoare: se dau inapoi impreuna.
+  private acum(): { flopi: number; irositi: number } {
+    return { flopi: this.flopi, irositi: this.irositi }
+  }
+
+  private sterge(inainte: { flopi: number; irositi: number }): void {
+    this.flopi = inainte.flopi
+    this.irositi = inainte.irositi
+  }
+
+  // Σ x(k) y(k), k = 0 : nr - 1: nr inmultiri si nr - 1 adunari, fiecare rotunjita
+  private sumaProduse(nr: number, x: (k: number) => number, y: (k: number) => number): number {
+    let s = 0
+    for (let k = 0; k < nr; k++) {
+      this.flop(x(k), y(k))
+      const p = this.fl(x(k) * y(k))
+      if (k > 0) this.flop(s, p)
+      s = this.fl(s + p)
+    }
+    return s
   }
 
   private scalarDin(v: Valoare, ce: string): number {
@@ -954,12 +987,10 @@ class Interpretor implements InfoLatex {
         if (a.tip === 'scalar') return scalar(Math.abs(a.v))
         // in curs ‖A‖ fara indice este norma spectrala; aici se calculeaza doar ‖A‖_F
         if (a.tip === 'matrice' && a.m > 1 && a.n > 1 && !e.F) throw this.eroare(mesaj('normaMatrice'))
-        let s = 0
-        for (const x of a.d) s = this.fl(s + this.fl(x * x))
         const flopi = this.flopi
+        const element = (k: number) => a.d[k]
         // n inmultiri si n - 1 adunari; radicalul se numara separat, ca in curs
-        this.flop(Math.max(2 * a.d.length - 1, 0))
-        const r = scalar(this.fl(Math.sqrt(s)))
+        const r = scalar(this.fl(Math.sqrt(this.sumaProduse(a.d.length, element, element))))
         this.noteaza(a.tip === 'matrice' ? 'frobenius' : 'norma', e, [a], r, this.flopi - flopi)
         return r
       }
@@ -997,8 +1028,8 @@ class Interpretor implements InfoLatex {
           const t = this.scalarDin(this.ev(e.corp), mesaj('termenulSumei'))
           termeni.push(latex(e.corp, this, 'numeric'))
           this.locali.pop()
+          if (k > de) this.flop(s, t)
           s = this.fl(s + t)
-          if (k > de) this.flop()
         }
         this.termeniSume.set(e, termeni)
         return scalar(s)
@@ -1037,9 +1068,9 @@ class Interpretor implements InfoLatex {
         // Fiecare parte se judeca singura: aritmetica unei parti care nu atinge date (k + 1 in
         // p_k = k + 1 sau in k + 1 < n) este pe indici si contoare si nu numara flopi.
         const parte = (x: Expr): number => {
-          const flopi = this.flopi
+          const inainte = this.acum()
           const v = this.scalarDin(this.ev(x), mesaj('comparatia'))
-          if (!this.atingeDate(x)) this.flopi = flopi
+          if (!this.atingeDate(x)) this.sterge(inainte)
           return v
         }
         const a = parte(e.a)
@@ -1177,79 +1208,65 @@ class Interpretor implements InfoLatex {
 
   private aritm(op: '+' | '-' | '*' | '/' | '^', a: Valoare, b: Valoare): Valoare {
     if (a.tip === 'scalar' && b.tip === 'scalar') {
-      this.flop()
+      this.flop(a.v, b.v, op)
       const r = op === '+' ? a.v + b.v : op === '-' ? a.v - b.v : op === '*' ? a.v * b.v : op === '/' ? a.v / b.v : a.v ** b.v
       if (!Number.isFinite(r)) throw this.eroare(mesaj(op === '/' && b.v === 0 ? 'impartireZero' : 'rezultatInfinit'))
       const rotunjit = this.fl(r)
       if (rotunjit !== r) this.rotunjire = { exact: r, rotunjit }
       return scalar(rotunjit)
     }
-    const scaleaza = (t: Vector | Matrice | { tip: 'rand'; n: number; d: number[] }, f: (x: number) => number) => {
-      this.flop(t.d.length)
+    // fiecare element al lui t cu numarul c
+    const scaleaza = (t: Vector | Matrice | { tip: 'rand'; n: number; d: number[] }, c: number, f: (x: number) => number) => {
+      for (const x of t.d) this.flop(x, c)
       return { ...t, d: t.d.map((x) => this.fl(f(x))) }
     }
     if (op === '*') {
-      if (a.tip === 'scalar' && b.tip !== 'scalar') return scaleaza(b, (x) => a.v * x)
-      if (b.tip === 'scalar' && a.tip !== 'scalar') return scaleaza(a, (x) => x * b.v)
+      if (a.tip === 'scalar' && b.tip !== 'scalar') return scaleaza(b, a.v, (x) => a.v * x)
+      if (b.tip === 'scalar' && a.tip !== 'scalar') return scaleaza(a, b.v, (x) => x * b.v)
       if (a.tip === 'matrice' && b.tip === 'vector') {
         if (a.n !== b.n) throw this.eroare(mesaj('matvecDim', a.m, a.n, b.n))
         const y = vectorNou(a.m)
-        for (let i = 1; i <= a.m; i++) {
-          let s = 0
-          for (let j = 1; j <= a.n; j++) s = this.fl(s + this.fl(citeste(a, i, j) * b.d[j - 1]))
-          y.d[i - 1] = s
-        }
-        this.flop(a.m * Math.max(2 * a.n - 1, 0))
+        for (let i = 1; i <= a.m; i++) y.d[i - 1] = this.sumaProduse(a.n, (k) => citeste(a, i, k + 1), (k) => b.d[k])
         return y
       }
       if (a.tip === 'rand' && b.tip === 'vector') {
         if (a.n !== b.n) throw this.eroare(mesaj('dotDim'))
-        let s = 0
-        for (let k = 0; k < a.n; k++) s = this.fl(s + this.fl(a.d[k] * b.d[k]))
-        this.flop(Math.max(2 * a.n - 1, 0))
-        return scalar(s)
+        return scalar(this.sumaProduse(a.n, (k) => a.d[k], (k) => b.d[k]))
       }
       if (a.tip === 'rand' && b.tip === 'matrice') {
         if (a.n !== b.m) throw this.eroare(mesaj('vecmatDim'))
         const r: number[] = []
-        for (let j = 1; j <= b.n; j++) {
-          let s = 0
-          for (let i = 1; i <= b.m; i++) s = this.fl(s + this.fl(a.d[i - 1] * citeste(b, i, j)))
-          r.push(s)
-        }
-        this.flop(b.n * Math.max(2 * b.m - 1, 0))
+        for (let j = 1; j <= b.n; j++) r.push(this.sumaProduse(b.m, (k) => a.d[k], (k) => citeste(b, k + 1, j)))
         return { tip: 'rand', n: b.n, d: r }
       }
       if (a.tip === 'matrice' && b.tip === 'matrice') {
         if (a.n !== b.m) throw this.eroare(mesaj('matmulDim', a.m, a.n, b.m, b.n))
         const c = matriceNoua(a.m, b.n)
         for (let i = 1; i <= a.m; i++)
-          for (let j = 1; j <= b.n; j++) {
-            let s = 0
-            for (let k = 1; k <= a.n; k++) s = this.fl(s + this.fl(citeste(a, i, k) * citeste(b, k, j)))
-            scrie(c, s, i, j)
-          }
-        this.flop(a.m * b.n * Math.max(2 * a.n - 1, 0))
+          for (let j = 1; j <= b.n; j++) scrie(c, this.sumaProduse(a.n, (k) => citeste(a, i, k + 1), (k) => citeste(b, k + 1, j)), i, j)
         return c
       }
       if (a.tip === 'vector' && b.tip === 'rand') {
         const c = matriceNoua(a.n, b.n)
-        for (let i = 1; i <= a.n; i++) for (let j = 1; j <= b.n; j++) scrie(c, this.fl(a.d[i - 1] * b.d[j - 1]), i, j)
-        this.flop(a.n * b.n)
+        for (let i = 1; i <= a.n; i++)
+          for (let j = 1; j <= b.n; j++) {
+            this.flop(a.d[i - 1], b.d[j - 1])
+            scrie(c, this.fl(a.d[i - 1] * b.d[j - 1]), i, j)
+          }
         return c
       }
       if (a.tip === 'vector' && b.tip === 'vector') throw this.eroare(mesaj('vectorOriVector'))
     }
     if (op === '/' && b.tip === 'scalar' && a.tip !== 'scalar') {
       if (b.v === 0) throw this.eroare(mesaj('impartireZero'))
-      return scaleaza(a, (x) => x / b.v)
+      return scaleaza(a, b.v, (x) => x / b.v)
     }
     if ((op === '+' || op === '-') && a.tip !== 'scalar' && b.tip !== 'scalar' && a.tip === b.tip) {
       // element cu element: aceeasi forma, nu doar acelasi numar de elemente (2 x 3 nu e 3 x 2)
       const fa = formaDin(a)
       const fb = formaDin(b)
       if (fa.m !== fb.m || fa.n !== fb.n) throw this.eroare(mesaj('formeDiferite', mesaj(op === '+' ? 'adunarea' : 'scaderea'), descrie(a), descrie(b)))
-      this.flop(a.d.length)
+      a.d.forEach((x, k) => this.flop(x, b.d[k]))
       return { ...a, d: a.d.map((x, k) => this.fl(op === '+' ? x + b.d[k] : x - b.d[k])) }
     }
     throw this.eroare(mesaj('opNesuportata', descrie(a), op, descrie(b)))
