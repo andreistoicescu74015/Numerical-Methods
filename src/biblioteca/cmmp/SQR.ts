@@ -4,14 +4,27 @@ import { matrice, scara, vector, verificaQR } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import { factoriQR, invariantQR } from '../factori'
-import type { Fisa } from '../fisa'
+import type { Fisa, Moment, Scena } from '../fisa'
 import * as gen from '../generatoare'
+import { celeMaiMiciPatrate } from '../plan'
 import { ALGORITM_QR, DEOSEBIRI_QR, ETAPE_QR, SURSA_QR, TRADUCERI_QR, TRIANGULARIZARE, VARIABILE_QR, reflectorulPasului, triangularizare } from './_comun'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m > n' }
 const TEOREMA: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Problema CMMP - exemplul 1' }
 const ALGORITM_CARTE: Sursa = { doc: 'carte', loc: 'Algoritmul 3.8' }
+
+// Desenul are doua texte, dupa cum exista sau nu un singur punct cu reziduul de norma minima: ajutorul il pune pe
+// desen, cu rolul 'rezultat', doar cand coloanele nu sunt dependente.
+const desen = celeMaiMiciPatrate('A', 'b', 'x')
+const cuSolutie = (da: boolean) => (m: Moment) => {
+  const forme = desen(m)
+  return forme?.some((f) => f.rol === 'rezultat') === da ? forme : null
+}
+const LEGENDA: NonNullable<Scena['legenda']> = {
+  data: { ro: 'ecuațiile, ca drepte', en: 'the equations, as lines' },
+  curent: { ro: 'x calculat de algoritm:', en: 'x computed by the algorithm:' },
+}
 
 const fisa: Fisa = {
   id: 'SQR',
@@ -254,6 +267,26 @@ r ← ‖b(n+1:m)‖`,
 
   vederi: factoriQR('A', 'β', 't'),
   invariant: invariantQR('A', 'β', TRIANGULARIZARE),
+  scene: [
+    {
+      titlu: { ro: 'soluția CMMP printre dreptele ecuațiilor', en: 'the least squares solution among the lines of the equations' },
+      text: {
+        ro: 'Fiecare ecuație a_i1 x₁ + a_i2 x₂ = b_i este o dreaptă. Cu m > n, dreptele trec rar toate prin același punct; când nu trec, sistemul nu are soluție. Coloanele lui A sunt liniar independente, deci norma ‖b − Ax‖ este cea mai mică într-un singur punct: soluția CMMP x*, cercul gol, calculată aici separat. Punctul plin apare după ce algoritmul calculează x. În Rᵐ, Ax* este proiecția ortogonală a lui b pe Im A.',
+        en: 'Each equation a_i1 x₁ + a_i2 x₂ = b_i is a line. With m > n, the lines rarely all pass through one point; when they do not, the system has no solution. The columns of A are linearly independent, so the norm ‖b − Ax‖ is smallest at a single point: the least squares solution x*, the hollow circle, computed here separately. The filled dot appears after the algorithm computes x. In Rᵐ, Ax* is the orthogonal projection of b onto Im A.',
+      },
+      legenda: { ...LEGENDA, rezultat: { ro: 'soluția CMMP x*,', en: 'the least squares solution x*,' } },
+      forme: cuSolutie(true),
+    },
+    {
+      titlu: { ro: 'dreptele ecuațiilor, cu coloane dependente', en: 'the lines of the equations, with dependent columns' },
+      text: {
+        ro: 'Fiecare ecuație a_i1 x₁ + a_i2 x₂ = b_i este o dreaptă. Coloanele lui A sunt liniar dependente, exact sau până la rotunjiri, deci dreptele sunt paralele, iar norma ‖b − Ax‖ este cea mai mică pe o dreaptă întreagă, paralelă cu ele: nu există o soluție CMMP unică de desenat. Dacă algoritmul ajunge totuși la capăt, punctul plin este x calculat de el: locul lui pe dreapta aceea vine doar din rotunjiri. Când x este foarte departe, desenul se întinde până la el, iar ecuațiile se văd ca o singură dreaptă prin origine.',
+        en: 'Each equation a_i1 x₁ + a_i2 x₂ = b_i is a line. The columns of A are linearly dependent, exactly or up to roundings, so the lines are parallel, and the norm ‖b − Ax‖ is smallest on a whole line, parallel to them: there is no unique least squares solution to draw. If the algorithm runs to the end all the same, the filled dot is the x it computed: its place on that line comes only from the roundings. When x is very far, the drawing stretches to reach it, and the equations look like a single line through the origin.',
+      },
+      legenda: LEGENDA,
+      forme: cuSolutie(false),
+    },
+  ],
   liniaInPlus: true,
 
   numpy: [
