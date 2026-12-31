@@ -70,7 +70,8 @@ the one from the image.
   opens to show what differs from the slide; "In practice" holds the notes for real use (when it
   fails, what the convergence conditions are, which NumPy or SciPy function does the same), and
   the "Prerequisites" tags open the "Fundamentals" panel at the requested explanation.
-- Inputs have a name, a type (matrix, vector or scalar) and values, one row per line. `m` and
+- Inputs have a name, a type (matrix, vector or scalar) and values, one row per line or with `;`
+  between rows; a matrix pasted as `[1 2; 3 4]` (MATLAB) or `[[1, 2], [3, 4]]` (NumPy) is read too. `m` and
   `n` are the sizes of the first matrix; with no matrix, `n` is the length of the first vector.
   A decimal comma (`0,5`) is accepted when the numbers are separated by spaces.
 - Each input of a library algorithm has a nature, written next to it (upper triangular,
@@ -79,14 +80,16 @@ the one from the image.
   matrix with a nonzero diagonal, A = LLᵀ with an integer L for Cholesky, a strictly diagonally
   dominant matrix for Jacobi and Gauss-Seidel so that they converge, b = Ax for Kaczmarz, a
   tolerance from a short list. A value typed by hand that lacks the nature gets a warning under
-  its field saying what is wrong and what the algorithm will do. "initial example" restores the
+  its field saying what is wrong; a value too close to the limit of the nature for double precision to
+  tell (a matrix that is singular or very close to a singular one) gets a warning that says so. "initial example" restores the
   inputs the algorithm starts with.
 - Under each matrix, "type" picks the kind of matrix that "random" generates, with the
-  definitions of the course: general, symmetric, symmetric positive definite, diagonal, lower or
-  upper triangular, lower or upper bidiagonal, tridiagonal, upper Hessenberg (the last two with a
-  dominant diagonal, so that elimination without pivoting runs), strictly diagonally dominant,
-  orthogonal,
-  nonsingular, with nonsingular leading submatrices, or singular as a counterexample. The default
+  definitions of the course: general, symmetric, symmetric positive definite or semidefinite, diagonal,
+  lower or upper triangular, unit triangular, lower or upper bidiagonal, tridiagonal, banded, upper or
+  lower Hessenberg (tridiagonal and Hessenberg with a dominant diagonal, so that elimination without
+  pivoting runs), strictly diagonally dominant, orthogonal, permutation, identity plus rank 1,
+  nonsingular, with nonsingular leading submatrices, with a dominant eigenvalue, or singular as a
+  counterexample. The default
   is the nature the algorithm asks for; another type is allowed and gets its warning. The buttons
   next to it change the number of rows and columns (one "order" when the matrix has to be
   square), and the vectors tied to the matrix follow. A line under the matrix says which of these
