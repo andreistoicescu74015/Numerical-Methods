@@ -269,7 +269,10 @@ export const TEXTE = {
     en: 'The same inputs and the same arithmetic, run with another algorithm of the library as well. The course compares in this way elimination without and with pivoting, Cholesky with Gaussian elimination (half the operations), QR with elimination on a square matrix (double the cost), Gauss-Seidel and Kaczmarz with each other and with GPP, and the power method with the inverse power method.',
   },
   comparatieCu: { ro: 'compară cu', en: 'compare with' },
-  comparatieNimic: { ro: 'Niciun alt algoritm din bibliotecă nu are aceleași intrări.', en: 'No other algorithm in the library has the same inputs.' },
+  comparatieNimic: {
+    ro: 'În bibliotecă nu este alt algoritm care să primească intrările acestea și al cărui rezultat să însemne același lucru.',
+    en: 'The library has no other algorithm that takes these inputs and whose result means the same thing.',
+  },
   comparatieTermina: { ro: 'se termină', en: 'finishes' },
   comparatieGata: { ro: 'până la capăt', en: 'to the end' },
   comparatieStop: { ro: 'oprit: {0}', en: 'stopped: {0}' },

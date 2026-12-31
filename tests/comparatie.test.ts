@@ -5,11 +5,12 @@ import { compatibili, diferenta, nrIteratii, pragComun, rulat, ruleazaPe } from 
 import { definitiiDin, type Definitie } from '../src/intrari'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Legatura, Problema } from '../src/biblioteca/fisa'
+import { TEXTE } from '../src/i18n'
 import { evaluari } from '../src/motor/analiza'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { estePatrata } from '../src/natura'
-import { definitiiPe } from '../src/relatii'
+import { definitiiPe, dupaNume } from '../src/relatii'
 
 const ids = (curent: string, defs: Definitie[]) => compatibili(curent, defs).map((r) => r.alg.id)
 
@@ -90,6 +91,15 @@ describe('comparația cu alt algoritm', () => {
     // o problema cu o singura intrebare: substitutia pe banda da acelasi x ca cea intreaga
     const banda = { U: [[2, 1, 0], [0, 4, 1], [0, 0, 5]], b: [3, 5, 5], q: 1 }
     expect(diferenta(ruleazaPe(algoritm('UTRISb')!, banda, 0), ruleazaPe(algoritm('UTRIS')!, banda, 0))).toEqual({ nume: 'x', valoare: 0 })
+  })
+
+  it('când nu are pe cine oferi, panoul nu spune că niciun algoritm nu ia intrările: ROTG le ia pe ale lui RFG, dar dă altceva', () => {
+    const RFG = algoritm('RFG')!
+    const inPlan = RFG.fisa!.exemple.find((e) => e.id === 'in-plan')!.valori as Intrari
+    expect(compatibili('RFG', definitiiPe(RFG, inPlan))).toEqual([])
+    expect(dupaNume(algoritm('ROTG')!).intrari(inPlan)).toEqual({ x: inPlan.x })
+    expect(TEXTE.comparatieNimic.ro).toMatch(/intrările acestea și al cărui rezultat/)
+    expect(TEXTE.comparatieNimic.en).toMatch(/these inputs and whose result/)
   })
 
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
