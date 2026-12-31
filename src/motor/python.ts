@@ -11,24 +11,12 @@
 // Tipurile numelor (matrice, vector, scalar) se deduc static, ca sa stim cand `A y` e produs
 // matrice-vector si `z^T y` produs scalar.
 import { estePatrata } from '../natura'
-import type { Expr, Instr, Interval, Program, Tinta } from './ast'
+import type { Expr, Instr, Program, Tinta } from './ast'
 import { algoritm } from '../biblioteca'
-import type { Limba } from './mesaje'
+import { EmitatorComun, GRECESTI, SUMA, aceeasi, apelateInLant, inventar, rupe, type Inventar, type OptiuniExport, type TipNume } from './emitator'
 import { parseaza } from './parser'
 
-export type TipNume = 'matrice' | 'vector' | 'rand' | 'scalar'
-
-export interface OptiuniPython {
-  nume: string
-  intrari: { nume: string; tip: 'matrice' | 'vector' | 'scalar' }[]
-  // ce intoarce functia; fara lista, tablourile scrise de program (sau scalarii, daca nu scrie niciunul)
-  iesiri?: string[]
-  // algoritmul cere ca prima matrice sa fie patrata: n se ia din numarul de linii, ca in laborator;
-  // altfel n este numarul de coloane, ca in interpretor
-  patrata?: boolean
-  limba?: Limba
-  // valorile intrarilor, pentru apelul de la sfarsitul fisierului; fara ele, fisierul are doar functia
-  exemplu?: Record<string, number | number[] | number[][]>
+export interface OptiuniPython extends OptiuniExport {
   // liniile care compara rezultatul cu functia standard din NumPy, puse dupa apel; {x} este
   // variabila in care a ajuns rezultatul x, iar {dif} eticheta diferentei
   numpy?: string[]
@@ -54,32 +42,6 @@ export interface CodPython {
   apelate: Map<string, CodPython>
 }
 
-const GRECESTI: Record<string, string> = {
-  α: 'alpha',
-  β: 'beta',
-  γ: 'gamma',
-  δ: 'delta',
-  ε: 'eps',
-  ζ: 'zeta',
-  η: 'eta',
-  θ: 'theta',
-  ι: 'iota',
-  κ: 'kappa',
-  λ: 'lam',
-  μ: 'mu',
-  ν: 'nu',
-  ξ: 'xi',
-  ο: 'omicron',
-  π: 'pi',
-  ρ: 'rho',
-  σ: 'sigma',
-  τ: 'tau',
-  υ: 'upsilon',
-  φ: 'phi',
-  χ: 'chi',
-  ψ: 'psi',
-  ω: 'omega',
-}
 // cuvintele cheie Python si numele folosite de codul emis, pe care un nume din pseudocod nu le poate lua
 const REZERVATE = new Set([
   ...['False', 'None', 'True', 'and', 'as', 'assert', 'async', 'await', 'break', 'class', 'continue', 'def', 'del', 'elif', 'else', 'except'],
@@ -105,9 +67,6 @@ const COMENTARII = {
   comparatie: { ro: 'comparatia cu NumPy', en: 'comparison with NumPy' },
   diferenta: { ro: 'diferenta maxima fata de NumPy:', en: 'largest difference from NumPy:' },
 }
-
-// numele acumulatorului unei sume scoase in bucla
-const SUMA: Record<Limba, string> = { ro: 'suma', en: 'total' }
 
 const numarPython = (x: number): string => (Number.isFinite(x) ? String(Object.is(x, -0) ? 0 : x) : `float("${Number.isNaN(x) ? 'nan' : x > 0 ? 'inf' : '-inf'}")`)
 
@@ -152,39 +111,12 @@ function scrieAfin(a: Afin, delta = 0): string {
 const COLOANE = 79
 
 // pozitia parantezei care o inchide pe cea de la `de`
-function perechea(text: string, de: number): number {
+export function perechea(text: string, de: number): number {
   for (let k = de, adancime = 0; k < text.length; k++) {
     if ('(['.includes(text[k])) adancime++
     else if (')]'.includes(text[k]) && --adancime === 0) return k
   }
   return -1
-}
-
-// O expresie Python rupta in bucati de cel mult `latime` coloane, la un spatiu aflat inaintea unui operator
-// sau dupa o virgula: cat mai in afara parantezelor, iar la aceeasi adancime intai la virgula, apoi la + si -.
-// O bucata care incepe intr-o paranteza deschisa este impinsa cu un nivel.
-function rupe(text: string, latime: number): string[] {
-  const bucati: string[] = []
-  let rest = text
-  let adancime = 0
-  for (;;) {
-    const alineat = '    '.repeat(adancime)
-    if (alineat.length + rest.length <= latime) return [...bucati, alineat + rest]
-    let loc = { k: -1, adancime: 0, scor: Infinity }
-    for (let k = 0, d = adancime; k < rest.length && alineat.length + k <= latime; k++) {
-      if ('(['.includes(rest[k])) d++
-      else if (')]'.includes(rest[k])) d--
-      else if (rest[k] === ' ' && !/(^| )[-+*/@]+$/.test(rest.slice(0, k))) {
-        const scor = 3 * d + (rest[k - 1] === ',' ? 0 : /^ [-+] /.test(rest.slice(k, k + 3)) ? 1 : 2)
-        if (scor <= loc.scor) loc = { k, adancime: d, scor }
-      }
-    }
-    // un singur nume sau numar mai lat decat linia ramane asa
-    if (loc.k < 0) return [...bucati, alineat + rest]
-    bucati.push(alineat + rest.slice(0, loc.k))
-    rest = rest.slice(loc.k + 1)
-    adancime = loc.adancime
-  }
 }
 
 // Ce se stie despre nume inaintea unei treceri. Multimile de pozitii si de intregi doar scad
@@ -205,39 +137,11 @@ interface Stare {
   tipuri: Map<string, TipNume>
 }
 
-interface Inventar {
-  nume: Set<string>
-  bucle: Set<string>
-  // m sau n citite inainte ca programul sa le atribuie
-  citite: Set<string>
-  atribuite: Set<string>
-  // variabile de bucla citite si in afara buclei lor
-  cititeInAfara: Set<string>
-  // tablou -> capetele buclelor "v = 1 : L" care ii scriu direct fiecare element x_v
-  acoperite: Map<string, string[]>
-  // algoritmii din biblioteca apelati (sau nume de element care ar putea fi apeluri)
-  apeluri: Set<string>
-  // tablourile declarate cu "fie"
-  declarate: Set<string>
-}
-
 // numele Python al unei functii: al algoritmului din biblioteca sau al programului
 const functiePython = (nume: string): string => nume.replace(/[^\p{L}\p{N}_]/gu, '_')
 
-class Emitator {
-  tipuri = new Map<string, TipNume>()
-  alias = new Map<string, string>()
+class Emitator extends EmitatorComun {
   linii: string[] = []
-  // variabilele legate acum de o suma sau de un extrem, cu numele lor Python
-  private locali: [string, string][] = []
-  // numele Python ale buclelor "pentru" in care ne aflam
-  private bucle: string[] = []
-  private sume = new Map<Expr, string>()
-  // numele ajutatoare (sume, pozitii) folosite de instructiunea curenta
-  private ajutatoare = new Set<string>()
-  private scrise: string[] = []
-  private py = new Map<string, string>()
-  private luate = new Set<string>()
   // atomi despre care se stie ca sunt cel putin 1: m, n si dimensiunile citite din tablouri
   private dimensiuni = new Set<string>()
   // atomi care nu pot fi negativi: pozitiile
@@ -259,10 +163,11 @@ class Emitator {
   apeluri = new Map<string, CodPython>()
 
   constructor(
-    private opt: OptiuniPython,
+    opt: OptiuniPython,
     private stare: Stare,
-    private inv: Inventar,
+    inv: Inventar,
   ) {
+    super(opt, inv)
     // numele functiilor apelate raman ale lor: o variabila cu acelasi nume primeste alt nume Python;
     // un nume care e tablou al programului nu e apel, deci nu se rezerva
     for (const id of inv.apeluri) if (!opt.intrari.some((i) => i.nume === id) && !inv.atribuite.has(id) && !inv.declarate.has(id)) this.luate.add(functiePython(id))
@@ -281,57 +186,16 @@ class Emitator {
     for (const n of stare.dimensiuni) this.dimensiuni.add(this.nume(n))
   }
 
-  // Numele Python al unui nume din pseudocod. Doua nume diferite nu ajung niciodata la acelasi
-  // nume Python: p_{k-1} si p_{k+1} devin p_km1 si p_kp1.
-  nume(n: string): string {
-    const stiut = this.py.get(n)
-    if (stiut) return stiut
-    let s = [...n].map((ch) => GRECESTI[ch] ?? ch).join('')
-    s = s.replace(/[{}\s]/g, '').replace(/\+/g, 'p').replace(/-/g, 'm').replace(/[^\p{L}\p{N}_]/gu, '_')
-    if (REZERVATE.has(s) || /^\p{N}/u.test(s) || s === '') s = `${s}_`
-    let liber = s
-    for (let k = 2; this.luate.has(liber); k++) liber = `${s}_${k}`
-    this.py.set(n, liber)
-    this.luate.add(liber)
-    return liber
-  }
-
-  // un nume ajutator care nu e al programului si nu e folosit de instructiunea curenta
-  private numeNou(baza: string): string {
-    const ocupat = (x: string) => this.luate.has(x) || this.ajutatoare.has(x) || this.locali.some(([, p]) => p === x)
-    let s = baza
-    for (let k = 1; ocupat(s); k++) s = `${baza}${k}`
-    this.ajutatoare.add(s)
-    return s
-  }
-
-  private rezolva(nume: string): string {
-    const a = this.alias.get(nume)
-    if (a) return a
-    if (this.tipuri.has(nume)) return nume
-    const mare = nume.toUpperCase()
-    if (this.tipuri.has(mare)) return mare
-    return nume
-  }
-
-  private esteTablou(nume: string): boolean {
-    const t = this.tipuri.get(nume)
-    return t === 'matrice' || t === 'vector'
-  }
-
-  // Tabloul unui element ca a_ij, ca in interpretor: cand litera mica e un scalar, tabloul cu
-  // litera mare castiga daca numarul de indici i se potriveste.
-  private tablouElem(e: Extract<Expr, { tip: 'elem' }>): string {
-    const nume = this.rezolva(e.nume)
-    if (this.esteTablou(nume)) return nume
-    const mare = e.nume.toUpperCase()
-    const t = this.tipuri.get(mare)
-    return (t === 'vector' && e.idx.length === 1) || (t === 'matrice' && e.idx.length === 2) ? mare : nume
-  }
-
-  private local(nume: string): string | undefined {
-    for (let k = this.locali.length - 1; k >= 0; k--) if (this.locali[k][0] === nume) return this.locali[k][1]
-    return undefined
+  // p_{k-1} si p_{k+1} devin p_km1 si p_kp1
+  protected scrieNume(n: string): string {
+    const s = [...n]
+      .map((ch) => GRECESTI[ch] ?? ch)
+      .join('')
+      .replace(/[{}\s]/g, '')
+      .replace(/\+/g, 'p')
+      .replace(/-/g, 'm')
+      .replace(/[^\p{L}\p{N}_]/gu, '_')
+    return REZERVATE.has(s) || /^\p{N}/u.test(s) || s === '' ? `${s}_` : s
   }
 
   // scalarul `nume` tine o pozitie, deci in Python are valoarea din pseudocod minus 1
@@ -358,42 +222,6 @@ class Emitator {
   private brut(e0: Expr): string {
     const e = this.faraTranspuneri(e0) as Extract<Expr, { tip: 'var' | 'felie' }>
     return e.tip === 'felie' ? this.felie(e) : this.nume(this.rezolva(e.nume))
-  }
-
-  tip(e: Expr): TipNume {
-    switch (e.tip) {
-      case 'var':
-        return this.local(e.nume) ? 'scalar' : (this.tipuri.get(this.rezolva(e.nume)) ?? 'scalar')
-      case 'felie': {
-        const baza = this.tipuri.get(this.rezolva(e.nume))
-        if (baza === 'vector' || e.idx.length === 1) return 'vector'
-        const unul = (x: Expr | Interval | null) => x !== null && x.tip !== 'interval'
-        return unul(e.idx[0]) ? 'rand' : unul(e.idx[1]) ? 'vector' : 'matrice'
-      }
-      case 'bin': {
-        const a = this.tip(e.a)
-        const b = this.tip(e.b)
-        if (e.op === '^') return 'scalar'
-        if (e.op === '*') {
-          if (a === 'matrice' && b === 'vector') return 'vector'
-          if (a === 'matrice' && b === 'matrice') return 'matrice'
-          if (a === 'rand' && b === 'vector') return 'scalar'
-          if (a === 'rand' && b === 'matrice') return 'rand'
-          if (a === 'vector' && b === 'rand') return 'matrice'
-          if (a === 'scalar') return b
-          return a
-        }
-        return a === 'scalar' ? b : a
-      }
-      case 'neg':
-        return this.tip(e.a)
-      case 'transp': {
-        const a = this.tip(e.a)
-        return a === 'vector' ? 'rand' : a === 'rand' ? 'vector' : a
-      }
-      default:
-        return 'scalar'
-    }
   }
 
   // ---- expresii intregi: indici, capete de bucla, dimensiuni ----
@@ -599,39 +427,20 @@ class Emitator {
 
   // ---- sume si extreme ----
 
-  // Leaga variabila unei sume de un nume Python. Numele ei, daca nu ar strica o variabila vie:
-  // o bucla in care ne aflam, un scalar al programului, o variabila de bucla citita si dupa bucla ei.
-  private leaga<T>(v: string, f: (py: string) => T): T {
-    const propriu = this.nume(v)
-    const viu = this.bucle.includes(propriu) || this.inv.atribuite.has(v) || this.inv.cititeInAfara.has(v) || this.opt.intrari.some((i) => i.nume === v) || this.locali.some(([, p]) => p === propriu) || this.ajutatoare.has(propriu)
-    const py = viu ? this.numeNou(propriu) : propriu
-    this.locali.push([v, py])
-    try {
-      return f(py)
-    } finally {
-      this.locali.pop()
-    }
-  }
-
   // Valoarea din pseudocod a unui argmax sau argmin: capatul de jos plus np.argmax pe o felie cand
   // termenul e |a_ik| sau a_ik; altfel max cu cheie peste range, care da direct pozitia de la 0.
   private afinExtrem(e: Extract<Expr, { tip: 'extrem' }>): Afin {
     const functie = e.fel === 'argmax' ? 'argmax' : 'argmin'
-    const modul = e.corp.tip === 'abs'
-    const miez = modul ? (e.corp as Extract<Expr, { tip: 'abs' }>).a : e.corp
-    if (miez.tip === 'elem' && this.esteTablou(this.tablouElem(miez))) {
-      const cuVar = miez.idx.map((x) => x.tip === 'var' && x.nume === e.var)
-      const altele = miez.idx.filter((_, k) => !cuVar[k])
-      if (cuVar.filter(Boolean).length === 1 && altele.every((x) => !pomeneste(x, e.var))) {
-        const baza = this.tablouElem(miez)
-        this.cititAltfel.add(baza)
-        const de = this.indice(e.de)
-        const parti = miez.idx.map((x, k) => (cuVar[k] ? `${de === '0' ? '' : de}:${this.capat(e.la)}` : this.indice(x)))
-        const felie = `${this.nume(baza)}[${parti.join(', ')}]`
-        const gasit = `np.${functie}(${modul ? `np.abs(${felie})` : felie})`
-        this.nenegative.add(gasit)
-        return aduna(this.afin(e.de), { t: new Map([[gasit, 1]]), c: 0 }, 1)
-      }
+    const peFelie = this.peFelie(e)
+    if (peFelie) {
+      const { baza, modul, idx, cuVar } = peFelie
+      this.cititAltfel.add(baza)
+      const de = this.indice(e.de)
+      const parti = idx.map((x, k) => (cuVar[k] ? `${de === '0' ? '' : de}:${this.capat(e.la)}` : this.indice(x)))
+      const felie = `${this.nume(baza)}[${parti.join(', ')}]`
+      const gasit = `np.${functie}(${modul ? `np.abs(${felie})` : felie})`
+      this.nenegative.add(gasit)
+      return aduna(this.afin(e.de), { t: new Map([[gasit, 1]]), c: 0 }, 1)
     }
     // capetele se scriu inainte ca variabila extremului sa fie legata
     const interval = this.cuMarcare(true, () => this.interval(e.de, e.la))
@@ -640,43 +449,17 @@ class Emitator {
     return { t: new Map([[gasit, 1]]), c: 1 }
   }
 
-  // Sumele unei instructiuni se scot in bucle de acumulare puse inaintea ei, ca in laborator:
-  // s = 0, apoi for j in range(...): s = s + termen.
-  private scoateSume(e: Expr, nivel: number): void {
-    switch (e.tip) {
-      case 'suma': {
-        const s = this.numeNou(SUMA[this.opt.limba ?? 'ro'])
-        this.sume.set(e, s)
-        const interval = this.interval(e.de, e.la)
-        this.linie(nivel, `${s} = 0`)
-        this.leaga(e.var, (py) => {
-          this.linie(nivel, `for ${py} in ${interval}:`)
-          this.scoateSume(e.corp, nivel + 1)
-          this.linie(nivel + 1, `${s} = ${s} + ${this.copil(e.corp, 2)}`)
-        })
-        return
-      }
-      case 'bin':
-      case 'cmp':
-        this.scoateSume(e.a, nivel)
-        this.scoateSume(e.b, nivel)
-        return
-      case 'logic':
-        // partea a doua se evalueaza doar cand prima nu hotaraste: sumele ei raman in expresie
-        this.scoateSume(e.a, nivel)
-        return
-      case 'neg':
-      case 'abs':
-      case 'norma':
-      case 'transp':
-        this.scoateSume(e.a, nivel)
-        return
-      case 'apel':
-        e.args.forEach((x) => this.scoateSume(x, nivel))
-        return
-      default:
-        return
-    }
+  // s = 0, apoi for j in range(...): s = s + termen
+  protected scoateSuma(e: Extract<Expr, { tip: 'suma' }>, nivel: number): void {
+    const s = this.numeNou(SUMA[this.opt.limba ?? 'ro'])
+    this.sume.set(e, s)
+    const interval = this.interval(e.de, e.la)
+    this.linie(nivel, `${s} = 0`)
+    this.leaga(e.var, (py) => {
+      this.linie(nivel, `for ${py} in ${interval}:`)
+      this.scoateSume(e.corp, nivel + 1)
+      this.linie(nivel + 1, `${s} = ${s} + ${this.copil(e.corp, 2)}`)
+    })
   }
 
   // ---- expresii ----
@@ -822,10 +605,6 @@ class Emitator {
     this.linii.push(`${alineat}${stanga}${totApel ? apel : '('}`, ...bucati.map((x) => `${alineat}    ${x}`), `${alineat})`)
   }
 
-  private noteazaScris(nume: string): void {
-    if (!this.scrise.includes(nume)) this.scrise.push(nume)
-  }
-
   bloc(instr: Instr[], nivel: number): void {
     const inainte = this.linii.length
     for (const s of instr) this.instr(s, nivel)
@@ -963,33 +742,6 @@ class Emitator {
     }
   }
 
-  private pomenesteTablou(e: Expr, baze: string[]): boolean {
-    switch (e.tip) {
-      case 'num':
-        return false
-      case 'var':
-        return baze.includes(this.rezolva(e.nume))
-      case 'elem':
-        return baze.includes(this.tablouElem(e)) || e.idx.some((x) => this.pomenesteTablou(x, baze))
-      case 'felie':
-        return baze.includes(this.rezolva(e.nume))
-      case 'bin':
-      case 'cmp':
-      case 'logic':
-        return this.pomenesteTablou(e.a, baze) || this.pomenesteTablou(e.b, baze)
-      case 'neg':
-      case 'abs':
-      case 'norma':
-      case 'transp':
-        return this.pomenesteTablou(e.a, baze)
-      case 'apel':
-        return e.args.some((x) => this.pomenesteTablou(x, baze))
-      case 'suma':
-      case 'extrem':
-        return this.pomenesteTablou(e.corp, baze) || this.pomenesteTablou(e.de, baze) || this.pomenesteTablou(e.la, baze)
-    }
-  }
-
   // valoarea de scris intr-un tablou de pozitii: o copie a altor pozitii sau o pozitie
   private caPozitii(e: Expr): string {
     if (this.tablouDePozitii(e)) return this.brut(e)
@@ -1010,10 +762,9 @@ class Emitator {
   }
 
   private atrib(s: Extract<Instr, { tip: 'atrib' }>, nivel: number): void {
-    // x ← UTRIS(U, d) cu nume simplu: apel cand numele e al unui algoritm din biblioteca si nu
-    // exista un tablou cu acest nume, ca in interpretor
-    if (s.expr.tip === 'elem' && algoritm(s.expr.nume) && !this.esteTablou(this.tablouElem(s.expr)) && s.tinta.tip === 'var' && !s.eticheta && !s.bucla) {
-      this.instr({ tip: 'apel', linie: s.linie, tinte: [s.tinta.nume], nume: s.expr.nume, args: s.expr.idx }, nivel)
+    const apel = this.caApel(s)
+    if (apel) {
+      this.instr(apel, nivel)
       return
     }
     this.scoateSume(s.expr, nivel)
@@ -1073,12 +824,6 @@ class Emitator {
     return COMENTARII[cheie][this.opt.limba ?? 'ro'].replace(/\{(\d+)\}/g, (_, k: string) => args[Number(k)] ?? '')
   }
 
-  // ce intoarce functia cand programul nu spune: tablourile scrise, altfel scalarii scrisi
-  iesiriDeduse(): string[] {
-    const tablouri = this.scrise.filter((n) => this.esteTablou(n))
-    return tablouri.length > 0 ? tablouri : this.scrise.filter((n) => !this.inv.bucle.has(n))
-  }
-
   tinePozitii(nume: string): boolean {
     return this.esteTablou(nume) ? this.stare.pozTablouri.has(nume) : this.pozitie(nume)
   }
@@ -1099,33 +844,6 @@ class Emitator {
   }
 }
 
-function pomeneste(e: Expr, nume: string): boolean {
-  switch (e.tip) {
-    case 'num':
-      return false
-    case 'var':
-      return e.nume === nume
-    case 'elem':
-      return e.idx.some((x) => pomeneste(x, nume))
-    case 'felie':
-      return e.idx.some((x) => x !== null && (x.tip === 'interval' ? pomeneste(x.de, nume) || pomeneste(x.la, nume) : pomeneste(x, nume)))
-    case 'bin':
-    case 'cmp':
-    case 'logic':
-      return pomeneste(e.a, nume) || pomeneste(e.b, nume)
-    case 'neg':
-    case 'abs':
-    case 'norma':
-    case 'transp':
-      return pomeneste(e.a, nume)
-    case 'apel':
-      return e.args.some((x) => pomeneste(x, nume))
-    case 'suma':
-    case 'extrem':
-      return pomeneste(e.de, nume) || pomeneste(e.la, nume) || (e.var !== nume && pomeneste(e.corp, nume))
-  }
-}
-
 // expresia contine un element indexat (a_ij, i_k): nu se simplifica prin forma afina
 function areElem(e: Expr): boolean {
   switch (e.tip) {
@@ -1142,150 +860,6 @@ function areElem(e: Expr): boolean {
       return false
   }
 }
-
-// Numele folosite de program, variabilele de bucla si ce se mai poate afla dintr-o singura parcurgere.
-function inventar(program: Program): Inventar {
-  const nume = new Set<string>()
-  const bucle = new Set<string>()
-  const citite = new Set<string>()
-  const scriseSus = new Set<string>()
-  const atribuite = new Set<string>()
-  const cititeLiber = new Set<string>()
-  const acoperite = new Map<string, string[]>()
-  const apeluri = new Set<string>()
-  const declarate = new Set<string>()
-  const legate: string[] = []
-  const acopera = (tablou: string, la: Expr) => acoperite.set(tablou, [...(acoperite.get(tablou) ?? []), JSON.stringify(la)])
-  const dinExpr = (e: Expr): void => {
-    switch (e.tip) {
-      case 'num':
-        return
-      case 'var':
-        nume.add(e.nume)
-        if (!scriseSus.has(e.nume)) citite.add(e.nume)
-        if (!legate.includes(e.nume)) cititeLiber.add(e.nume)
-        return
-      case 'elem':
-        nume.add(e.sursa)
-        nume.add(e.nume)
-        if (!legate.includes(e.sursa)) cititeLiber.add(e.sursa)
-        e.idx.forEach(dinExpr)
-        return
-      case 'felie':
-        nume.add(e.nume)
-        for (const x of e.idx) {
-          if (x === null) continue
-          if (x.tip === 'interval') {
-            dinExpr(x.de)
-            dinExpr(x.la)
-          } else dinExpr(x)
-        }
-        return
-      case 'bin':
-      case 'cmp':
-      case 'logic':
-        dinExpr(e.a)
-        dinExpr(e.b)
-        return
-      case 'neg':
-      case 'abs':
-      case 'norma':
-      case 'transp':
-        dinExpr(e.a)
-        return
-      case 'apel':
-        e.args.forEach(dinExpr)
-        return
-      case 'suma':
-      case 'extrem':
-        nume.add(e.var)
-        dinExpr(e.de)
-        dinExpr(e.la)
-        legate.push(e.var)
-        dinExpr(e.corp)
-        legate.pop()
-        return
-    }
-  }
-  const unu = (e: Expr) => e.tip === 'num' && e.v === 1
-  // atribuirea scrie direct elementul x_v al unui tablou, cu v variabila buclei
-  const scrieElementul = (s: Instr, v: string): string | null => (s.tip === 'atrib' && !s.bucla && s.tinta.tip === 'elem' && s.tinta.idx.length === 1 && s.tinta.idx[0].tip === 'var' && s.tinta.idx[0].nume === v ? s.tinta.nume : null)
-  const dinInstr = (s: Instr, sus: boolean): void => {
-    switch (s.tip) {
-      case 'atrib':
-        if (s.bucla) {
-          bucle.add(s.bucla.var)
-          nume.add(s.bucla.var)
-          dinExpr(s.bucla.de)
-          dinExpr(s.bucla.la)
-          legate.push(s.bucla.var)
-          if (unu(s.bucla.de) && s.tinta.tip === 'elem' && s.tinta.idx.length === 1 && s.tinta.idx[0].tip === 'var' && s.tinta.idx[0].nume === s.bucla.var) acopera(s.tinta.nume, s.bucla.la)
-        }
-        dinExpr(s.expr)
-        if (s.expr.tip === 'elem' && s.tinta.tip === 'var' && !s.bucla && !s.eticheta && algoritm(s.expr.nume)) apeluri.add(s.expr.nume)
-        if (s.tinta.tip === 'var') {
-          nume.add(s.tinta.nume)
-          atribuite.add(s.tinta.nume)
-          if (sus) scriseSus.add(s.tinta.nume)
-        } else {
-          if (s.tinta.tip === 'elem') atribuite.add(s.tinta.sursa)
-          dinExpr(s.tinta)
-        }
-        if (s.bucla) legate.pop()
-        return
-      case 'schimb':
-        dinExpr(s.a)
-        dinExpr(s.b)
-        return
-      case 'pentru':
-        bucle.add(s.var)
-        nume.add(s.var)
-        dinExpr(s.de)
-        dinExpr(s.la)
-        if (s.pas) dinExpr(s.pas)
-        if (unu(s.de) && !s.pas)
-          for (const x of s.corp) {
-            const tablou = scrieElementul(x, s.var)
-            if (tablou) acopera(tablou, s.la)
-          }
-        legate.push(s.var)
-        s.corp.forEach((x) => dinInstr(x, false))
-        legate.pop()
-        return
-      case 'daca':
-        dinExpr(s.cond)
-        s.atunci.forEach((x) => dinInstr(x, false))
-        s.altfel?.forEach((x) => dinInstr(x, false))
-        return
-      case 'cattimp':
-        dinExpr(s.cond)
-        s.corp.forEach((x) => dinInstr(x, false))
-        return
-      case 'fie':
-        for (const d of s.decl) {
-          nume.add(d.nume)
-          declarate.add(d.nume)
-          d.dims.forEach(dinExpr)
-        }
-        return
-      case 'apel':
-        s.args.forEach(dinExpr)
-        for (const t of s.tinte) {
-          nume.add(t)
-          atribuite.add(t)
-          if (sus) scriseSus.add(t)
-        }
-        apeluri.add(s.nume)
-        return
-      default:
-        return
-    }
-  }
-  program.instr.forEach((s) => dinInstr(s, true))
-  return { nume, bucle, citite, atribuite, cititeInAfara: new Set([...cititeLiber].filter((n) => bucle.has(n))), acoperite, apeluri, declarate }
-}
-
-const aceeasi = (a: Set<string>, b: Set<string>) => a.size === b.size && [...a].every((x) => b.has(x))
 
 export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   const inv = inventar(program)
@@ -1320,10 +894,7 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
     stare = urm
   }
 
-  // Functiile la care se ajunge prin apeluri, si prin apelurile algoritmilor apelati: inaintea
-  // fiecarui algoritm apelat stau cele la care ajunge el, iar una intalnita a doua oara nu se repeta.
-  const apelate = new Map<string, CodPython>()
-  for (const [id, c] of em.apeluri) for (const [i, f] of [...c.apelate, [id, c] as const]) if (!apelate.has(i)) apelate.set(i, f)
+  const apelate = apelateInLant(em.apeluri)
   // programul nu poate purta numele unei functii pe care o apeleaza (GPP editat ca sa apeleze GPP)
   let functie = functiePython(opt.nume)
   if ([...apelate.keys()].some((id) => functiePython(id) === functie)) functie = `${functie}_program`
