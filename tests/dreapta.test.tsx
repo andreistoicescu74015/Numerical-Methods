@@ -2,11 +2,12 @@
 // Coloana din dreapta: filele, cine le aduce în față și ce se vede din ele.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { loculAratat } from '../src/toate-greselile'
-import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, seVede, type Fila } from './pagina'
+import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, scrieIn, seVede, type Fila } from './pagina'
 import { cumSeVede } from './scris'
 
 const la = (adresa: string) => {
@@ -255,7 +256,10 @@ describe('fila Despre', () => {
     // o greșeală a sursei: locul ei, ce scrie acolo, apoi ce este corect
     const { greseala } = f.fataDeSursa[1]
     expect(texte(gazda, '.sursa li')).toEqual([`liniile 1-2: ${f.fataDeSursa[0].text!.ro}`, `${loculAratat(greseala!.loc).ro}: ${greseala!.scrie.ro}Corect: ${greseala!.corect.ro}`])
+    // blocul trece și el în engleză, cu mesajele motorului cu tot
     await apasa(gazda, 'EN')
+    expect(texte(gazda, '[data-rand="calculeaza"] dd')).toEqual([`${f.rezumat.en}.`])
+    expect(texte(gazda, '[data-rand="mergePe"] dd')[0]).toContain('stops at line 9 (division by zero)')
     expect(texte(gazda, 'h2, h3')).toEqual([f.titlu.en, 'To remember', 'What it computes', 'Accuracy', 'What you get', 'Source'])
   })
 
@@ -271,6 +275,9 @@ describe('fila Despre', () => {
     expect(buton.getAttribute('aria-expanded')).toBe('true')
     // deosebirea unei funcții de bibliotecă stă sub apelul ei
     expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A), cu o deosebire'])
+    // și LU se compară cu G: textul lui pornește scurtat
+    await alege(gazda, 'LU')
+    expect(texte(gazda, '[data-rand="rude"] .mai-mult')).toEqual(['mai mult'])
   })
 
   it('un text care nu ține doar cu prima propoziție se vede întreg, iar ce scriu celelalte fișe se deschide la cerere', async () => {
@@ -285,11 +292,27 @@ describe('fila Despre', () => {
     expect(texte(gazda, '[data-rand="rude"] p')[0]).toMatch(/^Se sprijină pe QR: /)
   })
 
-  it('o rudă se deschide din bloc', async () => {
+  it('o rudă se deschide din bloc, ca din meniu: cu "păstrează", pe matricea scrisă', async () => {
     const gazda = await la('/?algoritm=GPP')
-    await apasa(gazda, 'GPPb')
-    expect(algoritmAles(gazda)).toBe('GPPb')
-    expect(texte(gazda, 'h2')).toEqual([algoritm('GPPb')!.titlu.ro])
+    const A = () => gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value
+    await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1\n1 3')
+    await apasa(gazda, 'G')
+    expect([algoritmAles(gazda), A() === '2 1\n1 3']).toEqual(['G', false])
+    expect(texte(gazda, 'h2')).toEqual([algoritm('G')!.titlu.ro])
+    await act(async () => gazda.querySelector<HTMLInputElement>('.titlu-intrari input')!.click())
+    await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1\n1 3')
+    await apasa(gazda, 'GPP')
+    expect([algoritmAles(gazda), A()]).toEqual(['GPP', '2 1\n1 3'])
+  })
+
+  it('costul pe intrările scrise se arată doar pentru pseudocodul algoritmului, nu pentru unul schimbat', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    expect(texte(gazda, '.cost-acum')).toHaveLength(1)
+    const editor = EditorView.findFromDOM(gazda.querySelector<HTMLElement>('.cm-editor')!)!
+    await act(async () => editor.dispatch({ changes: { from: editor.state.doc.length, insert: '\ns ← 0' } }))
+    await apasa(gazda, 'Rulează')
+    expect(pozitie(gazda)).not.toBeNull()
+    expect(texte(gazda, '.cost-acum')).toEqual([])
   })
 
   it('alt algoritm se citește de la început, și când a fost ales cu altă filă în față; o filă la care se revine rămâne unde era', async () => {
