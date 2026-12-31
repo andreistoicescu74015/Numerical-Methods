@@ -1,6 +1,7 @@
 // Ce se calculează dintr-o rulare și un pas al ei, pentru toate zonele paginii: funcții pure, fără React.
 import { marimiDin, zerouriStiute, type Algoritm } from '../biblioteca'
 import type { Moment } from '../biblioteca/fisa'
+import { nrIteratii } from '../comparatie'
 import type { Marcaj } from '../componente/Comenzi'
 import { fmtCelula } from '../componente/Grila'
 import type { Etapa } from '../componente/Operatii'
@@ -230,10 +231,9 @@ export function etapele(r: RulareCurenta, alg: Algoritm | null, limba: Limba): E
   return operatiiPeLinii(r.program, r.rez.pasi).map((l) => ({ de: l.linie, la: l.linie, tex: l.tex, text: l.feluri.map((f) => OPERATII[f].nume[limba]).join(', ') }))
 }
 
-// Formula de cost a algoritmului, evaluată pentru intrările rulate, lângă flopii numărați; `evaluari` sunt
-// cele ale condiției "cât timp", cu una mai multe decât iterațiile.
-export const costEstimat = (r: RulareCurenta, alg: Algoritm, evaluari: number): number | null =>
-  r.rez.final === 'eroare' ? null : alg.estimare(marimiDin(r.intrari, Math.max(evaluari - 1, 0), r.rez.scalari))
+// Formula de cost a algoritmului, evaluată pentru intrările rulate, lângă flopii numărați.
+export const costEstimat = (r: RulareCurenta, alg: Algoritm): number | null =>
+  r.rez.final === 'eroare' ? null : alg.estimare(marimiDin(r.intrari, nrIteratii(r.rez), r.rez.scalari))
 
 // Flopii algoritmului pentru matrice oarecare din care este adaptat acesta, pe aceleași intrări; null când
 // nu este o adaptare, când din intrările lui nu se pot obține cele ale bazei sau când unul dintre ei nu ajunge

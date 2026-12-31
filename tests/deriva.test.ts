@@ -162,15 +162,21 @@ describe('restul paginii', () => {
   it('costul: formula pe intrările rulate și flopii algoritmului de bază pe aceeași matrice', () => {
     const g = rulata(problema('G'))
     // 2n³/3, n = 3
-    expect(costEstimat(g, algoritm('G')!, 0)).toBeCloseTo(18, 12)
+    expect(costEstimat(g, algoritm('G')!)).toBeCloseTo(18, 12)
     expect(costBaza(g, algoritm('G')!, 'ro')).toBeNull()
     expect(costBaza(rulata(problema('Gb')), algoritm('Gb')!, 'ro')).toEqual({ titlu: 'G (eliminare gaussiană)', flopi: 70 })
-    expect(costEstimat(rulata(problema('G', { A: [[0, 1], [1, 0]] })), algoritm('G')!, 0)).toBeNull()
+    expect(costEstimat(rulata(problema('G', { A: [[0, 1], [1, 0]] })), algoritm('G')!)).toBeNull()
   })
 
   it('formula costului poate citi scalarii de la sfârșitul rulării', () => {
     const r = rulata(propriu('r ← 2\nr ← r + 1'))
-    expect(costEstimat(r, { ...algoritm('G')!, estimare: (x) => 10 * (x.finale?.r ?? 0) }, 0)).toBe(30)
+    expect(costEstimat(r, { ...algoritm('G')!, estimare: (x) => 10 * (x.finale?.r ?? 0) })).toBe(30)
+  })
+
+  it('formula costului primește toate iterațiile, și ale unei bucle "cât timp" reluate într-un "pentru"', () => {
+    // e trece prin 4, 2, 1 de două ori: câte două iterații la fiecare k
+    const r = rulata(propriu('pentru k = 1 : 2\n    e ← 4\n    cât timp e > 1\n        e ← e / 2'))
+    expect(costEstimat(r, { ...algoritm('G')!, estimare: (x) => x.iteratii })).toBe(4)
   })
 
   it('costul bazei se numără și când intrările ei se calculează din cele ale variantei', () => {

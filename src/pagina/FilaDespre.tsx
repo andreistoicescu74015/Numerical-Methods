@@ -65,7 +65,7 @@ function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm })
 
   // costul pe intrările rulate, cât timp pseudocodul rulat este al algoritmului
   const alLui = d?.dinBiblioteca ? rulare : null
-  const estimat = alLui ? costEstimat(alLui, alg, d!.iteratii.length) : null
+  const estimat = alLui ? costEstimat(alLui, alg) : null
   const plin = useMemo(() => (alLui ? costBaza(alLui, alg, limba) : null), [alLui, alg, limba])
   const acum = [
     ...(estimat === null ? [] : [estimat === alLui!.rez.flopi ? t('costExact', nrFlopi(limba, estimat)) : t('costEstimat', nrFlopi(limba, Math.round(estimat)), nrFlopi(limba, alLui!.rez.flopi))]),
