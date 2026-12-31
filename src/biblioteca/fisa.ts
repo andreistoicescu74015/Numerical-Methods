@@ -127,6 +127,10 @@ export interface Legatura {
   // Cum se obtin intrarile celuilalt din cele de aici: numele care difera ({ T: 'A' }), sau o functie,
   // cand matricea celuilalt nu este o intrare de aici (A = I + uvᵀ, din u si v). Lipsa: aceleasi nume.
   intrari?: Record<string, string> | ((v: Valori) => Valori)
+  // Doar la 'structura': id-ul naturii matricei pentru care este adaptat algoritmul, cand nicio ipoteza a intrarilor
+  // nu o numeste, pentru ca matricea nu este o intrare: 'unitatePlusRang1' la sistemul cu I + uvᵀ, dat prin u si v.
+  // Cu ea, pagina tipului de matrice gaseste algoritmul.
+  natura?: string
 }
 
 // ---------------------------------------------------------------- ce se arata pe parcursul rularii

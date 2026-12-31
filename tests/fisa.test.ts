@@ -259,6 +259,7 @@ describe('fișele algoritmilor', () => {
         const alt = algoritm(l.cu)
         expect(alt, l.cu).toBeDefined()
         expect(l.cu).not.toBe(id)
+        if (l.natura !== undefined) expect([l.fel, natura(l.natura)?.id], `${id} și ${l.cu}: natura "${l.natura}"`).toEqual(['structura', l.natura])
         expect(alt!.fisa?.legaturi.some((x) => x.cu === id) ?? false, `${id} și ${l.cu} se numesc unul pe altul`).toBe(false)
         const { valori } = f.exemple[0]
         const nume = l.intrari ?? {}
