@@ -1,4 +1,4 @@
-// Tipul din meniu: matrice singulară, un contraexemplu.
+// Tipul din meniu: matrice singulară.
 import { abatere, alege, intre, judecaRang, laLimita, matrice, pana, rang, type DefNatura, type Rnd } from './_comun'
 
 // O matrice de rang n - 1: ultima linie este o combinatie a primelor doua (sau un multiplu al primei).
@@ -21,8 +21,7 @@ const natura: DefNatura = {
   id: 'singulara',
   tip: 'matrice',
   patrata: true,
-  meniu: { ordine: 150, titlu: { ro: 'singulară (contraexemplu)', en: 'singular (counterexample)' } },
-  enunt: { ro: 'singulară', en: 'singular' },
+  meniu: { ordine: 150, titlu: { ro: 'singulară', en: 'singular' } },
   notiune: 'nesingulara',
   abateri: {
     naturaNesingulara: { ro: '{0} nu este singulară: rangul ei este {1}, egal cu ordinul.', en: '{0} is not singular: its rank is {1}, equal to its order.' },

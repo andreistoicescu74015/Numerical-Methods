@@ -793,8 +793,24 @@ describe('naturile din src/naturi', () => {
         expect(t[l], d.id).toMatch(/^[^A-ZȘȚ].*[^.]$/)
       }
     }
-    // "contraexemplu" ține de meniu, nu de proprietate
-    expect(naturaDupaId('singulara')!.enunt).toEqual({ ro: 'singulară', en: 'singular' })
+  })
+
+  it('titlurile și enunțurile spun toată condiția', () => {
+    const spus = (id: Natura) => {
+      const d = naturaDupaId(id)!
+      return [d.meniu?.titlu, d.enunt].map((t) => t && `${t.ro} | ${t.en}`)
+    }
+    // tipul este unul ca oricare altul, iar meniul nu are pentru ce să îl numească un contraexemplu
+    expect(spus('singulara')).toEqual(['singulară | singular', undefined])
+    // cartea numește și dominanța pe coloane
+    expect(spus('dominanta')).toEqual(['strict diagonal dominantă pe linii | strictly row diagonally dominant', undefined])
+    // A[n] = A nu este cerută: [1 2; 2 4] are natura
+    expect(spus('lider')[1]).toContain('k = 1 : n-1')
+    expect(are('lider', [[1, 2], [2, 4]])).toBe(true)
+    // 0 este primită, 1 nu
+    expect([are('toleranta', 0), are('toleranta', 1)]).toEqual([true, false])
+    expect(spus('toleranta')).toEqual([undefined, 'cel puțin 0 și mai mic decât 1 | at least 0 and less than 1'])
+    for (const l of ['ro', 'en'] as const) expect(textAbatere(l, incalca('toleranta', 1)!, 'tol')).toBe({ ro: 'tol trebuie să fie cel puțin 0 și mai mic decât 1.', en: 'tol must be at least 0 and less than 1.' }[l])
   })
 
   it('textele abaterilor spun faptul, fără un algoritm și fără o sursă: pagina unui tip le arată singure', () => {

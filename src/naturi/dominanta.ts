@@ -10,8 +10,7 @@ const natura: DefNatura = {
     ro: 'aleator: strict diagonal dominantă pe linii, o condiție suficientă ca iterația să conveargă',
     en: 'random: strictly row diagonally dominant, a sufficient condition for the iteration to converge',
   },
-  meniu: { ordine: 110, titlu: { ro: 'strict diagonal dominantă', en: 'strictly diagonally dominant' } },
-  enunt: { ro: 'strict diagonal dominantă pe linii', en: 'strictly row diagonally dominant' },
+  meniu: { ordine: 110, titlu: { ro: 'strict diagonal dominantă pe linii', en: 'strictly row diagonally dominant' } },
   notiune: 'diagonal_dominanta',
   // fiecare submatrice lider principală este și ea strict diagonal dominantă, deci nesingulară
   implica: [{ id: 'diagonalaNenula' }, { id: 'nesingulara', sursa: { doc: 'carte', loc: 'Problema 4.38' } }, { id: 'lider', sursa: { doc: 'carte', loc: 'Problema 4.38' } }],

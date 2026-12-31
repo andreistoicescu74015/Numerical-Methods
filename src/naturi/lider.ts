@@ -6,6 +6,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: cu toate submatricele lider principale nesingulare', en: 'random: every leading principal submatrix nonsingular' },
+  // numele tipului; condiția întreagă, k = 1 : n-1, este în `enunt`
   meniu: { ordine: 140, titlu: { ro: 'cu submatricele lider nesingulare', en: 'with nonsingular leading submatrices' } },
   enunt: {
     ro: 'cu submatricele lider principale A[k] nesingulare (A[k] = primele k linii și coloane, k = 1 : n-1)',

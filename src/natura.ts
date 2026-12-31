@@ -20,7 +20,7 @@ export type Natura = string
 export type Aleator = string
 
 // Id-ul unui tip de matrice din meniul de langa o matrice, cu definitiile din curs (notatiile din
-// cursul I, matricele banda din carte). 'oarecare' nu cere nimic; 'singulara' este un contraexemplu.
+// cursul I, matricele banda din carte). 'oarecare' nu cere nimic.
 export type Structura = string
 
 // Fiecare fisier din src/naturi exporta implicit o natura. Cele cu numele inceput cu "_" tin ce
@@ -230,7 +230,7 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   rez.push(r === n ? p('propNesingulara') : sigur ? p('propSingulara', r) : p('propAproapeSingulara'))
   if (n > 1) {
     const a = liderSingular(A)
-    rez.push(a ? p(a.laLimita ? 'propAproapeLider' : 'propLiderNu', ...a.args) : p('propLider'))
+    rez.push(a ? p(a.laLimita ? 'propAproapeLider' : 'propLiderNu', ...a.args) : p('propLider', n - 1))
   }
   if (simetrica) {
     const a = incalca('spd', A)

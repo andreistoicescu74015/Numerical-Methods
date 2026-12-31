@@ -74,6 +74,8 @@ describe('tipurile de matrice din meniu', () => {
     expect(chei([[4, 2, 2], [2, 5, 3], [2, 3, 6]])).toEqual(['propSimetrica', 'propNesingulara', 'propLider', 'propSpd', 'propValoareDominanta'])
     // simetrica, dar nu pozitiv definita: α = 1 - 4 < 0 la pasul 2
     expect(proprietati([[1, 2], [2, 1]]).find((p) => p.cheie === 'propNuSpd')?.args).toEqual([2])
+    // submatricele lider sunt numite până la ordinul n - 1: a doua, chiar A, este singulară
+    expect(proprietati([[1, 2], [2, 4]])).toEqual(expect.arrayContaining([{ cheie: 'propSingulara', args: [1] }, { cheie: 'propLider', args: [1] }]))
     // pivotul 0 la pasul 1, desi matricea e nesingulara
     expect(proprietati([[0, 1], [1, 1]]).find((p) => p.cheie === 'propLiderNu')?.args).toEqual([1])
     // banda: o subdiagonala si doua supradiagonale
