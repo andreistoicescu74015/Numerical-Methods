@@ -97,9 +97,13 @@ describe('culorile mărimilor', () => {
 describe('poziția cu care pornește comutatorul', () => {
   const pornire = (sursa: string) => lentilaDePornire(null, parseaza(sursa))
 
-  it('zerouri declarate înseamnă Structură; la ceilalți algoritmi din bibliotecă, Valori', () => {
-    const altfel = BIBLIOTECA.map((a) => [a.id, lentilaDePornire(a, parseaza(a.sursa))]).filter(([, l]) => l !== 'valori')
-    expect(Object.fromEntries(altfel)).toEqual({ UTRISb: 'structura', Gb: 'structura', GPPb: 'structura' })
+  it('zerouri declarate înseamnă Structură, la fiecare algoritm care le declară și numai la ei', () => {
+    const laPornire = new Map(BIBLIOTECA.map((a) => [a.id, lentilaDePornire(a, parseaza(a.sursa))]))
+    const peStructura = BIBLIOTECA.filter((a) => laPornire.get(a.id) === 'structura').map((a) => a.id)
+    expect(peStructura).toEqual(BIBLIOTECA.filter((a) => [a.zerouri ?? []].flat().length > 0).map((a) => a.id))
+    expect(peStructura).toEqual(expect.arrayContaining(['UTRISb', 'Gb', 'GPPb']))
+    // fără zerouri declarate și fără o matrice dusă de la o iterație la alta, Valori
+    for (const id of ['matmul', 'UTRIS', 'G', 'GPP', 'LU', 'CHOL', 'JACOBI', 'QR', 'SQR', 'MP', 'MPI']) expect(laPornire.get(id), id).toBe('valori')
   })
 
   it('o matrice dusă de la o iterație la alta înseamnă Mărimi', () => {
