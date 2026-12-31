@@ -6,6 +6,10 @@
 % Pragul este cel din verifica_export.py: 1e-9. O oprire cu `stop` trebuie sa apara unde o asteapta interpretorul, cu
 % mesajul din pseudocod.
 %
+% Norma: codul foloseste norm din MATLAB, care la numere foarte mici sau foarte mari nu depaseste, pe cand interpretorul
+% calculeaza radicalul sumei patratelor. Un caz care difera se ruleaza inca o data cu norma calculata asa; daca atunci
+% rezultatele sunt cele asteptate, diferenta vine numai din norm si cazul se scrie cu ALTFEL, separat de probleme.
+%
 % Fisierele generate si lista de cazuri le scrie testul tests/matlab.test.ts; rulare de mana, dupa `npm test`:
 %     matlab -batch "run('python/verifica_export.m')"
 % O pornire a lui MATLAB dureaza cat toate cazurile la un loc, deci toate se ruleaza intr-un singur proces.
@@ -16,6 +20,7 @@ cazuri = jsondecode(fileread(fullfile(folder, 'cazuri.json')));
 
 functii = unique({cazuri.functie}, 'stable');
 greseli = 0;
+dinNorma = 0;
 fprintf('%-26s %7s %7s %10s\n', 'functia', 'cazuri', 'opriri', 'diferenta');
 for f = functii
     ale = cazuri(strcmp({cazuri.functie}, f{1}));
@@ -23,6 +28,14 @@ for f = functii
     probleme = {};
     for c = 1:numel(ale)
         [d, p] = verifica(ale(c));
+        if ~isempty(p)
+            [cuEa, ramase] = cuNormaDirecta(ale(c), folder);
+            if isempty(ramase)
+                fprintf('    ALTFEL %s: norm din MATLAB nu depaseste (%s)\n', ale(c).descriere, strjoin(p, '; '));
+                dinNorma = dinNorma + 1;
+                [d, p] = deal(cuEa, {});
+            end
+        end
         mare = max(mare, d);
         probleme = [probleme, strcat(ale(c).descriere, {': '}, p)]; %#ok<AGROW>
     end
@@ -30,7 +43,7 @@ for f = functii
     for p = probleme, fprintf('    RAU %s\n', p{1}); end
     greseli = greseli + numel(probleme);
 end
-fprintf('%d functii, %d cazuri, %d probleme; MATLAB %s\n', numel(functii), numel(cazuri), greseli, version);
+fprintf('%d functii, %d cazuri, %d probleme, %d altfel din norm; MATLAB %s\n', numel(functii), numel(cazuri), greseli, dinNorma, version);
 if greseli > 0
     error('verifica_export:probleme', '%d probleme', greseli);
 end
@@ -76,6 +89,31 @@ function [d, probleme] = verifica(caz)
             probleme{end+1} = ['exemplul din antet: ' oprit];
         end
     end
+end
+
+% Acelasi caz, cu norma ca radical al sumei patratelor, ca in interpretor: se ruleaza o copie a fisierului in care numele
+% norm este inlocuit cu cel al unei functii scrise aici. Un norm.m pus pe cale nu l-ar inlocui pe cel din MATLAB.
+function [d, probleme] = cuNormaDirecta(caz, folder)
+    cod = regexprep(fileread(fullfile(folder, [caz.functie '.m'])), '(?<![\w.])norm\(', 'norma_directa(');
+    copii = fullfile(folder, 'norma_directa');
+    if ~isfolder(copii), mkdir(copii); end
+    scrie(fullfile(copii, [caz.functie '.m']), cod);
+    scrie(fullfile(copii, 'norma_directa.m'), sprintf('function r = norma_directa(x, ~)\n    r = sqrt(sum(abs(x(:)).^2));\nend\n'));
+    addpath(copii);
+    clear(caz.functie);
+    laLoc = onCleanup(@() inapoi(copii, caz.functie));
+    [d, probleme] = verifica(caz);
+end
+
+function inapoi(copii, functie)
+    rmpath(copii);
+    clear(functie);
+end
+
+function scrie(fisier, text)
+    f = fopen(fisier, 'w', 'n', 'UTF-8');
+    fwrite(f, text, 'char');
+    fclose(f);
 end
 
 % Iesirile functiei. `problema` spune ca nu s-a incheiat cum trebuia; o oprire asteptata isi da doar mesajul.
