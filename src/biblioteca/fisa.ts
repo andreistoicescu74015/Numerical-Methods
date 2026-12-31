@@ -18,7 +18,8 @@ export type Valori = Record<string, number | number[] | number[][]>
 
 // Un loc care descrie algoritmul sau pe care se sprijina textele lui. Locul unui exemplu, al unei
 // ipoteze, al unui invariant sau al unei marimi se scrie langa ele, nu aici. In partea "Sursa" se arata
-// "Pseudocodul: Cursul IV", iar cu `pentru`, "Stabilitatea: cartea cursului, sectiunea 2.8".
+// "Pseudocodul: Cursul IV", iar cu `pentru`, "Stabilitatea: cartea cursului, sectiunea 2.8"; dupa locurile
+// acestea vin al invariantului si al exemplului de pornire, luate de langa ele.
 export type SursaAlgoritm = LocSursa & { ce: 'pseudocod' | 'teorie' | 'cost' | 'problema' }
 
 // Ce nu este aici ca in sursa: o linie adaugata sau schimbata, o notatie, un cost numarat altfel, o

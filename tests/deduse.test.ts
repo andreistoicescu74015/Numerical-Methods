@@ -2,7 +2,7 @@
 // interfață dintr-o fișă și ce nu are voie să strice restul bibliotecii.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { dinFisa, incalcate } from '../src/biblioteca/deduse'
+import { dinFisa, incalcate, randuriSursa } from '../src/biblioteca/deduse'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { natura } from '../src/natura'
 
@@ -31,6 +31,14 @@ describe('forma de citit a unei fișe', () => {
     for (const l of ['ro', 'en'] as const) expect(curs[l]).toContain(FISA.exemple[0].explicatie[l])
     const fara = deduce({ surse: [FISA.surse[0]] }).curs
     expect([fara.ro.includes('Costul:'), fara.en.includes('Cost:')]).toEqual([false, false])
+  })
+
+  it('partea "Sursa" are locul invariantului, sau spune că este demonstrat în aplicație, înaintea exemplului', () => {
+    const randuri = (id: string) => randuriSursa(algoritm(id)!.fisa!).slice(-2)
+    expect(randuri('G')).toEqual([{ ro: 'Proprietatea care rămâne adevărată: Cursul III.', en: 'What stays true: Course III.' }, { ro: 'Exemplul: Cursul III.', en: 'Example: Course III.' }])
+    expect(randuri('MPI')[0]).toEqual({ ro: 'Proprietatea care rămâne adevărată: demonstrată în aplicație.', en: 'What stays true: proved in the application.' })
+    // fără invariant, rândul lipsește
+    expect(randuriSursa(algoritm('matvec')!.fisa!).filter((r) => r.ro.startsWith('Proprietatea'))).toEqual([])
   })
 
   it('nota "În practică" se montează din precizie, din ce se câștigă față de rude și din funcțiile de bibliotecă; fără ele este goală', () => {
