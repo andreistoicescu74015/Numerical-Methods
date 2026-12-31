@@ -10,10 +10,11 @@ dupa `npm test`: python python/verifica_export.py
 
 import contextlib
 import importlib
+import inspect
 import io
 import json
 import pathlib
-import runpy
+import re
 import sys
 
 import numpy as np
@@ -22,7 +23,6 @@ AICI = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(AICI / "generat"))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
-
 
 
 def compara(caz, obtinut, unde):
@@ -47,48 +47,56 @@ def compara(caz, obtinut, unde):
     return probleme
 
 
-def prag_numpy(caz):
-    """Cat poate diferi rezultatul de cel al functiei din NumPy. La metodele directe, rotunjiri.
-    Cele iterative se opresc la o toleranta: diferenta este cel mult reziduul pe care il lasa
-    testul de oprire, inmultit cu numarul de conditionare al problemei."""
-    i = caz["intrari"]
-    rotunjiri = 1e-8
-    if caz["functie"] in ("JACOBI", "GS", "KACZMARZ"):
-        A = np.array(i["A"], dtype=float)
-        if A.shape[0] != A.shape[1]:
-            return rotunjiri
-        # ‖Ax - b‖ ≤ tol ‖b‖, deci ‖x - x*‖ ≤ κ(A) tol ‖x*‖ (teorema de conditionare din curs)
-        return rotunjiri + i["tol"] * np.linalg.cond(A, 2) * np.linalg.norm(np.linalg.solve(A, np.array(i["b"], dtype=float)))
-    if caz["functie"] in ("MP", "MPI"):
-        A = np.array(i["A"], dtype=float)
-        # ‖Ay - λy‖₂ / ‖A‖₂ la oprire: cel mult √(2 tol) la MP, 4 tol / (1 - tol) la MPI
-        reziduu = np.sqrt(2 * i["tol"]) if caz["functie"] == "MP" else 4 * i["tol"] / (1 - i["tol"])
-        # Bauer-Fike: λ este valoare proprie a lui A + E cu ‖E‖₂ = ‖Ay - λy‖₂, deci la cel mult
-        # κ₂(V) ‖E‖₂ de una a lui A, cu V matricea vectorilor proprii
-        return rotunjiri + np.linalg.cond(np.linalg.eig(A)[1], 2) * np.linalg.norm(A, 2) * reziduu
-    if caz["functie"] == "MPI_C":
-        A = np.array(i["A"], dtype=float)
-        # la oprire y si (μI - A)y fac un unghi θ cu 1 - |cos θ| ≤ tol, pana la rotunjirea lui e. Componenta
-        # lui (μI - A)y de-a lungul lui y este μ - λ, iar cea perpendiculara este reziduul:
-        # ‖Ay - λy‖₂ = |μ - λ| tg θ, cu tg θ ≤ √(2 tol) / (1 - tol) si |λ| ≤ ‖A‖₂; apoi Bauer-Fike, ca mai sus
-        tol = i["tol"] + (A.shape[0] + 2) * np.finfo(float).eps
-        reziduu = (abs(i["μ"]) + np.linalg.norm(A, 2)) * np.sqrt(2 * tol) / (1 - tol)
-        return rotunjiri + np.linalg.cond(np.linalg.eig(A)[1], 2) * reziduu
-    if caz["functie"] in ("QRE", "PCAR"):
-        A = np.array(i["A"], dtype=float)
-        n = A.shape[0]
-        valori, V = np.linalg.eig(A)
-        # deflatia sterge cate un element sub tol de pe fiecare linie 2 : n, deci H este ortogonal asemenea cu
-        # A + E, unde liniile lui E au norma cel mult tol: ‖E‖₂ ≤ √n tol; apoi Bauer-Fike
-        delta = np.linalg.cond(V, 2) * np.sqrt(n) * i["tol"]
-        if caz["functie"] == "QRE":
-            # delta ≥ tol, deci ajunge si pentru QᵀAQ fata de H, care difera prin elementele sterse
-            return rotunjiri + delta
-        # fiecare λ_k se muta cu cel mult delta: coeficientii lui p(x) = Π (x - λ_k) se schimba impreuna cu cel
-        # mult Π (1 + |λ_k| + delta) - Π (1 + |λ_k|), iar p(3), tiparit si el, cu 3ⁿ ori atat
-        r = np.abs(valori)
-        return rotunjiri + 3**n * (np.prod(1 + r + delta) - np.prod(1 + r))
-    return rotunjiri
+# cat poate diferi rezultatul unei metode directe de cel al functiei din NumPy: rotunjiri
+ROTUNJIRI = 1e-8
+# Tolerantele la care se incearca din nou o metoda iterativa si cat mai poate diferi atunci de NumPy: testul de
+# oprire al lui MP lasa in valoarea proprie o eroare de ordinul radicalului tolerantei. Scad cate de zece ori, pentru ca
+# MPI se opreste, cu sistemul singular, cand i se cere mai mult dupa ce a ajuns la valoarea proprie.
+TOLERANTE = [10.0**-k for k in range(4, 16)]
+DUPA_TOLERANTA = 1e-6
+TRECERI = 100_000
+
+
+def vine_din_toleranta(diferenta):
+    """O metoda iterativa se opreste la o toleranta, deci difera de NumPy cu cat lasa ea. Diferenta vine de acolo
+    daca scade odata cu toleranta; una care ramane este o greseala. `diferenta(tol)`: cea de la alta toleranta, sau
+    None cand metoda se opreste inainte sa ajunga la ea."""
+    for tol in TOLERANTE:
+        d = diferenta(tol)
+        if d is None:
+            return False
+        if d <= DUPA_TOLERANTA:
+            return True
+    return False
+
+
+def diferente_numpy(tiparit):
+    return [float(l.split(":")[-1]) for l in tiparit.splitlines() if l.startswith("diferenta maxima fata de NumPy:")]
+
+
+def ruleaza_exemplul(caz, valori=()):
+    """Fisierul intreg, ca script: variabilele ramase si textul tiparit. `valori`: pentru unele intrari, numite ca in
+    Python, alte valori decat cele scrise in exemplu."""
+    cod = (AICI / "generat" / f"{caz['modul']}.py").read_text(encoding="utf-8")
+    functia, exemplul = cod.split('\nif __name__ == "__main__":\n')
+    for nume, valoare in dict(valori).items():
+        exemplul, gasite = re.subn(rf"^    {nume} = .*$", f"    {nume} = {valoare!r}", exemplul, flags=re.MULTILINE)
+        assert gasite == 1, f"{caz['modul']}: {nume} apare de {gasite} ori in exemplu"
+    globale = {"__name__": "__main__"}
+    tiparit = io.StringIO()
+    with contextlib.redirect_stdout(tiparit):
+        exec(compile(f'{functia}\nif __name__ == "__main__":\n{exemplul}', caz["modul"], "exec"), globale)
+    return globale, tiparit.getvalue()
+
+
+def la_toleranta(caz, f, tol):
+    """Cea mai mare diferenta fata de NumPy a exemplului cu tolerantele puse la `tol`, cu destule treceri."""
+    nume = dict(zip(caz["intrari"], inspect.signature(f).parameters))
+    try:
+        _, tiparit = ruleaza_exemplul(caz, {**{nume[t]: tol for t in caz["tolerante"]}, **{nume[t]: TRECERI for t in caz["treceri"]}})
+    except RuntimeError:
+        return None
+    return float(np.max(diferente_numpy(tiparit)))
 
 
 def main():
@@ -113,10 +121,8 @@ def main():
             probleme += compara(caz, dict(zip(caz["iesiri"], rezultat)), "")
 
         # fisierul intreg, ca script: exemplul de la sfarsit lasa rezultatele in variabilele cu numele lor
-        tiparit = io.StringIO()
         try:
-            with contextlib.redirect_stdout(tiparit):
-                globale = runpy.run_path(str(AICI / "generat" / f"{caz['modul']}.py"), run_name="__main__")
+            globale, tiparit = ruleaza_exemplul(caz)
             oprit = False
         except RuntimeError:
             oprit = True
@@ -124,16 +130,16 @@ def main():
             probleme.append("exemplu: s-a oprit cu stop" if oprit else "exemplu: trebuia sa se opreasca cu stop")
         elif not oprit:
             probleme += compara(caz, {nume: globale[py] for nume, py in zip(caz["iesiri"], caz["rezultateExemplu"])}, "exemplu: ")
-            lipsa = [py for py in caz["rezultateExemplu"] if f"{py} =" not in tiparit.getvalue()]
+            lipsa = [py for py in caz["rezultateExemplu"] if f"{py} =" not in tiparit]
             if lipsa:
                 probleme.append(f"exemplu: nu tipareste {', '.join(lipsa)}")
-            # comparatia cu NumPy tipareste diferenta; trebuie sa fie mica
-            diferente = [float(l.split(":")[-1]) for l in tiparit.getvalue().splitlines() if l.startswith("diferenta maxima fata de NumPy:")]
+            # comparatia cu NumPy tipareste diferenta: mica, sau cat lasa toleranta
+            diferente = diferente_numpy(tiparit)
             # Kaczmarz pe o matrice dreptunghiulara tipareste doar reziduul: solutia nu e unica
-            if caz["cuNumpy"] and not diferente and "norma reziduului:" not in tiparit.getvalue():
+            if caz["cuNumpy"] and not diferente and "norma reziduului:" not in tiparit:
                 probleme.append("exemplu: nu tipareste comparatia cu NumPy")
-            mari = [d for d in diferente if not d <= prag_numpy(caz)]
-            if mari:
+            mari = [d for d in diferente if not d <= ROTUNJIRI]
+            if mari and not (caz["tolerante"] and vine_din_toleranta(lambda tol: la_toleranta(caz, f, tol))):
                 probleme.append(f"exemplu: diferenta fata de NumPy {mari[0]:.2e}")
         stare = "ok " if not probleme else "RAU"
         print(f"{stare} {caz['modul']:<12} {caz['descriere']:<40} {'; '.join(probleme)}")

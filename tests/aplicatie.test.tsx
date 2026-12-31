@@ -894,13 +894,21 @@ describe('aplicația montată', () => {
     const randuri = [...p.querySelectorAll('.scalare-tabel tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     expect(randuri.map((r) => r[0])).toEqual(['3 (acum)', '10', '100', '1 000', '10 000', '100 000', '10⁶'])
     expect(randuri[6][1]).toBe('6.67·10¹⁷')
-    // perechile din curs sunt seriile implicite: GPP, LU, CHOL
-    expect([...p.querySelectorAll('.legenda-cost li')].map((l) => l.textContent?.trim())).toEqual(['G', 'GPP', 'LU', 'CHOL'])
+    // seriile implicite sunt primele trei rude ale lui G
+    const legenda = () => [...p.querySelectorAll('.legenda-cost li')].map((l) => l.textContent?.trim())
+    const rude = relatii.relatii('G').slice(0, 3).map((r) => r.alg)
+    expect(legenda()).toEqual(['G', ...rude.map((a) => a.nume.ro)])
     expect(p.querySelectorAll('.grafic svg polyline.serie')).toHaveLength(4)
+    // perechile din curs, alese in locul lor, daca nu sunt chiar ele
+    const bifa = (id: string) => [...p.querySelectorAll('.scalare-serii label')].find((l) => l.textContent?.trim() === algoritm(id)!.titlu.ro)!.querySelector('input')!
+    const dinCurs = ['GPP', 'LU', 'CHOL']
+    for (const a of rude) if (!dinCurs.includes(a.id)) await act(async () => bifa(a.id).click())
+    for (const id of dinCurs) if (!bifa(id).checked) await act(async () => bifa(id).click())
+    expect(legenda().sort()).toEqual(['CHOL', 'G', 'GPP', 'LU'])
     // GPP numara aceiasi flopi ca G (comparatiile pivotarii nu sunt flopi); Cholesky, jumatate
     const praguri = [...p.querySelectorAll('.scalare-praguri li')].map((l) => l.textContent)
-    expect(praguri[0]).toBe('G și GPP costă la fel.')
-    expect(praguri[2]).toBe('G nu costă mai puțin decât CHOL la niciun n între 2 și 10⁹.')
+    expect(praguri).toContain('G și GPP costă la fel.')
+    expect(praguri).toContain('G nu costă mai puțin decât CHOL la niciun n între 2 și 10⁹.')
   })
 
   it('comparația arată matricele rezultat mici una lângă alta, în locul formei lor', async () => {

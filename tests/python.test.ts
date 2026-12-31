@@ -8,7 +8,7 @@ import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython, type OptiuniPython } from '../src/motor/python'
 import { linii } from '../src/motor/valori'
-import { estePatrata } from '../src/natura'
+import { estePatrata, type Natura } from '../src/natura'
 import { generator, SURSA as SURSA_CU_APELURI } from './ajutor'
 import fixturi from './fixturi'
 
@@ -34,6 +34,9 @@ function optiuni(nume: string, intrari: Intrari, iesiri?: string[]): OptiuniPyth
   const patrata = estePatrata(alg?.intrari.find((i) => i.tip === 'matrice')?.natura)
   return { nume, intrari: Object.entries(intrari).map(([n, v]) => ({ nume: n, tip: tipDin(v) })), iesiri, patrata, exemplu: intrari, numpy: alg?.numpy }
 }
+
+// intrarile de o anumita natura ale unui algoritm din biblioteca: tolerantele, numarul maxim de iteratii
+const cuNatura = (id: string, natura: Natura): string[] => (algoritm(id)?.intrari ?? []).filter((i) => i.natura === natura).map((i) => i.nume)
 
 function emite(id: string): string {
   const alg = algoritm(id)!
@@ -512,25 +515,13 @@ describe('codul Python emis din pseudocod', () => {
     expect(new Set(r.iesiriPython).size).toBe(litere.length)
   })
 
-  it.skipIf(faraPython)('pragul față de NumPy al unui algoritm iterativ urmează testul lui de oprire (cere Python cu NumPy)', () => {
-    // A = [2 1; 1 2] are valorile proprii 1 și 3 și vectori proprii ortogonali: ‖A‖₂ = 3, κ₂(V) = 1
-    const cerute = [
-      { functie: 'G', intrari: { A: [[2, 1], [1, 2]] } },
-      { functie: 'MPI_C', intrari: { A: [[2, 1], [1, 2]], μ: 2.5, tol: 1e-4 } },
-      { functie: 'QRE', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
-      { functie: 'PCAR', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
-    ]
-    // fara partea de rotunjiri, pe care o are si o metoda directa
-    const [direct, ...praguri] = python('import json, sys\nfrom verifica_export import prag_numpy\nprint(json.dumps([prag_numpy(c) for c in json.loads(sys.argv[1])]))', cerute) as number[]
-    const [mpi, qre, pcar] = praguri.map((x) => x - direct)
-    expect(direct).toBe(1e-8)
-    // (|μ| + ‖A‖₂) √(2 tol) / (1 - tol)
-    expect(mpi).toBeCloseTo((5.5 * Math.sqrt(2e-4)) / (1 - 1e-4), 8)
-    // cele n - 1 elemente sterse sub tol: κ₂(V) √n tol
-    const delta = Math.SQRT2 * 1e-4
-    expect(qre).toBeCloseTo(delta, 8)
-    // coeficientii lui (x - 1)(x - 3) se schimba impreuna cu cel mult (2 + δ)(4 + δ) - 2 · 4, iar p(3) cu 3² ori atat
-    expect(pcar).toBeCloseTo(9 * ((2 + delta) * (4 + delta) - 8), 8)
+  it.skipIf(faraPython)('o diferență față de NumPy se acceptă la o metodă iterativă doar când scade odată cu toleranța ei (cere Python cu NumPy)', () => {
+    // cat lasa toleranta: proportional cu ea (Ax = b), cu radicalul ei (MP), cu ea ori un numar mare (coeficientii din PCAR)
+    const acceptate = ['3 * t', '20 * t ** 0.5', '4e7 * t']
+    // o comparatie gresita ramane la fel de mare; o metoda care se opreste nu a aratat nimic
+    const respinse = ['1e-3', 'None', '1e-5 if t > 1e-15 else None']
+    const rez = python(`import json\nfrom verifica_export import vine_din_toleranta\nprint(json.dumps([vine_din_toleranta(f) for f in [${[...acceptate, ...respinse].map((d) => `lambda t: ${d}`).join(', ')}]]))`, null)
+    expect(rez).toEqual([true, true, true, false, false, false])
   })
 
   it.skipIf(faraPython)('o ieșire care nu este unică se compară doar ca formă, celelalte element cu element (cere Python cu NumPy)', () => {
@@ -567,7 +558,7 @@ describe('codul Python emis din pseudocod', () => {
         asteptat[n] = t ? (t.tip === 'matrice' ? linii(t) : t.d) : rez.scalari[n]
         expect(asteptat[n], `${modul}: ${n} lipsește din starea interpretorului`).toBeDefined()
       }
-      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, neunice: forme, stop: asteptatDat ? asteptatDat.final === 'stop' : rez.final === 'stop', cuNumpy: !!algoritm(functie)?.numpy })
+      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, neunice: forme, stop: asteptatDat ? asteptatDat.final === 'stop' : rez.final === 'stop', cuNumpy: !!algoritm(functie)?.numpy, tolerante: cuNatura(functie, 'toleranta'), treceri: cuNatura(functie, 'iteratii') })
     }
     for (const alg of BIBLIOTECA) adauga(alg.id, alg.id, 'exemplul din bibliotecă, față de interpretor', alg.sursa, Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu])), alg.iesiri)
     ;(fixturi as unknown as { cazuri: { algoritm: string; descriere: string; intrari: Intrari; iesiri: Record<string, unknown> }[] }).cazuri.forEach((caz, k) => {

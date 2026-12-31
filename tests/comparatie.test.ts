@@ -7,6 +7,7 @@ import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { evaluari } from '../src/motor/analiza'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
+import { estePatrata } from '../src/natura'
 
 const ids = (curent: string, defs: Definitie[]) => compatibili(curent, defs).map((r) => r.alg.id)
 
@@ -28,8 +29,10 @@ describe('comparația cu alt algoritm', () => {
       const toti = ids(a.id, definitiiDin(a))
       expect(new Set([a.id, ...toti]).size, a.id).toBe(toti.length + 1)
     }
-    // o matrice 3 x 2 nu e patrata: G, GPP si celelalte se opresc la forma, deci nu se compara
-    expect(ids('QR', definitiiDin(algoritm('QR')!))).toEqual([])
+    // o matrice 3 x 2 nu e patrata: G, GPP si orice alt algoritm care cere una se opresc la forma, deci nu se compara
+    const peInalta = ids('QR', definitiiDin(algoritm('QR')!))
+    for (const id of ['G', 'GPP']) expect(peInalta).not.toContain(id)
+    expect(peInalta.filter((id) => algoritm(id)!.intrari.some((i) => (i.naturi ?? [i.natura]).some(estePatrata)))).toEqual([])
   })
 
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
