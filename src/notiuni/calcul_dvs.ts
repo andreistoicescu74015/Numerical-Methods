@@ -27,8 +27,8 @@ const grup: GrupNotiuni = {
             en: '"avand spectrul λ(A) = {2, 0}, si deci mult diferit de σ(A) = {√2.000001, 0.001}" (with the spectrum λ(A) = {2, 0}, so very different from σ(A) = {√2.000001, 0.001}).',
           },
           corect: {
-            ro: 'Valorile singulare calculate din acest spectru sunt radicalii lui, √2 și 0: prima iese bine, iar 0.001 se pierde.',
-            en: 'The singular values computed from this spectrum are its square roots, √2 and 0: the first comes out well, and 0.001 is lost.',
+            ro: '{2, 0} este spectrul matricei AᵀA rotunjite, nu al lui A, care este de tip 3 × 2. Valorile singulare calculate din el sunt radicalii lui, √2 și 0: prima iese bine, iar 0.001 se pierde.',
+            en: '{2, 0} is the spectrum of the rounded AᵀA, not of A, which is of type 3 × 2. The singular values computed from it are its square roots, √2 and 0: the first comes out well, and 0.001 is lost.',
           },
         },
       ],
@@ -165,17 +165,6 @@ const grup: GrupNotiuni = {
           corect: {
             ro: 'P_12 = diag(P̃_12, I_(n−2)): rotația se aplică la dreapta, K = JP_12, iar J are n coloane.',
             en: 'P_12 = diag(P̃_12, I_(n−2)): the rotation is applied on the right, K = JP_12, and J has n columns.',
-          },
-        },
-        {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - un pas DVS in faza iterativa' },
-          scrie: {
-            ro: '"matricea T′ = (J′)ᵀJ′ este aceeasi cu cea corespunzatoare pasului QR simetric implicit". La fel scrie cartea cursului.',
-            en: '"matricea T′ = (J′)ᵀJ′ este aceeasi cu cea corespunzatoare pasului QR simetric implicit" (the matrix T′ = (J′)ᵀJ′ is the same as the one of the implicit symmetric QR step). The course book writes the same.',
-          },
-          corect: {
-            ro: 'Este aceeași până la semnele elementelor de lângă diagonală. Pentru f = (3, 2, 1), g = (1, 1) și μ = 1, elementul (2, 3) iese −0.187 într-o matrice și 0.187 în cealaltă.',
-            en: 'It is the same up to the signs of the entries next to the diagonal. For f = (3, 2, 1), g = (1, 1) and μ = 1, the entry (2, 3) comes out as −0.187 in one matrix and 0.187 in the other.',
           },
         },
       ],
@@ -326,12 +315,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS' },
           scrie: {
-            ro: 'Lipsește corectarea semnelor, înaintea permutărilor care ordonează valorile singulare.',
-            en: 'The correction of the signs, before the permutations that order the singular values, is missing.',
+            ro: '"o serie de permutari pentru a realiza ordonarea elementelor diagonale (valorilor singulare)".',
+            en: '"o serie de permutari pentru a realiza ordonarea elementelor diagonale (valorilor singulare)" (a series of permutations to order the diagonal entries, the singular values).',
           },
           corect: {
-            ro: 'Înaintea lor se corectează semnele, pentru că elementele diagonale pot ieși negative: pentru A = [3 1; 4 2], bidiagonalizarea dă f_1 = −5.',
-            en: 'Before them the signs are corrected, because the diagonal entries can come out negative: for A = [3 1; 4 2], the bidiagonalization gives f_1 = −5.',
+            ro: 'Elementele diagonale sunt valorile singulare numai până la semn: pentru A = [3 1; 4 2], bidiagonalizarea dă f_1 = −5. Semnele se corectează înaintea permutărilor.',
+            en: 'The diagonal entries are the singular values only up to sign: for A = [3 1; 4 2], the bidiagonalization gives f_1 = −5. The signs are corrected before the permutations.',
           },
         },
       ],
@@ -375,8 +364,8 @@ const grup: GrupNotiuni = {
             en: '"Cea mai mare acumulare a erorilor are loc in faza de reducere la forma bidiagonala, faza iterativa a algoritmului DVS are o contributie modesta" (the largest accumulation of errors takes place in the reduction to bidiagonal form, the iterative phase of the SVD algorithm has a modest contribution). The course book writes the same.',
           },
           corect: {
-            ro: 'Calculele nu confirmă: pe matrice aleatoare 60 × 40, în simplă precizie, eroarea valorilor singulare a fost în medie 0.76 σ_1ε_M după bidiagonalizare, iar faza iterativă a mai adăugat 5.85 σ_1ε_M.',
-            en: 'Computations do not confirm it: on random 60 × 40 matrices, in single precision, the error of the singular values was 0.76 σ_1ε_M on average after the bidiagonalization, and the iterative phase added another 5.85 σ_1ε_M.',
+            ro: 'Calculele nu confirmă: pe matrice aleatoare de la 10 × 8 la 120 × 80, în simplă precizie, cea mai mare eroare a unei valori singulare a fost în medie sub σ_1ε_M după bidiagonalizare, iar faza iterativă a adăugat în medie între 1.9 și 12 σ_1ε_M, mai mult pentru n mai mare.',
+            en: 'Computations do not confirm it: on random matrices from 10 × 8 to 120 × 80, in single precision, the largest error of a singular value was on average below σ_1ε_M after the bidiagonalization, and the iterative phase added on average between 1.9 and 12 σ_1ε_M, more for a larger n.',
           },
         },
         {
@@ -415,12 +404,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Exemplu pt alg. DVS' },
           scrie: {
-            ro: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)".',
-            en: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)" (Uu = ‖u‖e_1 and Vv = ‖v‖e_1).',
+            ro: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)", iar pentru u = (1, −1) se calculează U = [−1/√2 1/√2; 1/√2 1/√2].',
+            en: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)" (Uu = ‖u‖e_1 and Vv = ‖v‖e_1), and for u = (1, −1) the matrix computed is U = [−1/√2 1/√2; 1/√2 1/√2].',
           },
           corect: {
-            ro: 'Reflectorii construiți după regula cursului dau −σ_u e_1 și −σ_v e_1, cu σ_u = ±‖u‖ și σ_v = ±‖v‖ de semnul primei componente. Când semnele diferă, elementul (1, 1) iese negativ: pentru u = (1, −1) și v = (−1, 2, 3) este −5.29, deci se mai schimbă semnul primei coloane a lui U.',
-            en: 'The reflectors built by the rule of the course give −σ_u e_1 and −σ_v e_1, with σ_u = ±‖u‖ and σ_v = ±‖v‖ having the sign of the first component. When the signs differ, the entry (1, 1) comes out negative: for u = (1, −1) and v = (−1, 2, 3) it is −5.29, so the sign of the first column of U is changed as well.',
+            ro: 'Acest U duce u în (−√2, 0), adică în −‖u‖e_1. Reflectorii construiți după regula cursului dau −σ_u e_1 și −σ_v e_1, cu σ_u = ±‖u‖ și σ_v = ±‖v‖ de semnul primei componente. Când semnele diferă, elementul (1, 1) iese negativ: pentru u = (1, −1) și v = (−1, 2, 3) este −5.29, deci se mai schimbă semnul primei coloane a lui U.',
+            en: 'This U takes u to (−√2, 0), that is to −‖u‖e_1. The reflectors built by the rule of the course give −σ_u e_1 and −σ_v e_1, with σ_u = ±‖u‖ and σ_v = ±‖v‖ having the sign of the first component. When the signs differ, the entry (1, 1) comes out negative: for u = (1, −1) and v = (−1, 2, 3) it is −5.29, so the sign of the first column of U is changed as well.',
           },
         },
         {
@@ -430,8 +419,8 @@ const grup: GrupNotiuni = {
             en: '"putem construi o matrice ortogonală W ∈ Rⁿˣⁿ astfel încât Wū⊥v̄" (we can build an orthogonal matrix W ∈ Rⁿˣⁿ such that Wū⊥v̄). For w = Wū, the block Yᵀ(I + uvᵀ)v̄ is then written as 0.',
           },
           corect: {
-            ro: 'Blocul este ‖v‖Yᵀu și este 0 numai dacă u se scrie cu v̄ și w. Nu ajunge deci ca w să fie perpendicular pe v̄: el se ia în planul lui u și v, w fiind u − (v̄ᵀu)v̄, împărțit la norma lui.',
-            en: 'The block is ‖v‖Yᵀu and is 0 only if u is a combination of v̄ and w. So it is not enough for w to be perpendicular to v̄: it is taken in the plane of u and v, w being u − (v̄ᵀu)v̄, divided by its norm.',
+            ro: 'Blocul este ‖v‖Yᵀu și este 0 numai dacă u se scrie cu v̄ și w. Nu ajunge deci ca w să fie perpendicular pe v̄: el se ia în planul lui u și v, w fiind u − (v̄ᵀu)v̄, împărțit la norma lui. Dacă u este un multiplu al lui v, orice w perpendicular pe v este bun.',
+            en: 'The block is ‖v‖Yᵀu and is 0 only if u is a combination of v̄ and w. So it is not enough for w to be perpendicular to v̄: it is taken in the plane of u and v, w being u − (v̄ᵀu)v̄, divided by its norm. If u is a multiple of v, any w perpendicular to v is good.',
           },
         },
       ],

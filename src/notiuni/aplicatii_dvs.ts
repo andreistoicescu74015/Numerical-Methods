@@ -34,23 +34,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
           scrie: {
-            ro: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)".',
-            en: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)".',
+            ro: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)". Transpunerea lipsește și la 200 de componente, și în codul Matlab pentru imaginea cu tigrul.',
+            en: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)". The transpose is also missing for 200 components and in the Matlab code for the image of the tiger.',
           },
           corect: {
             ro: 'Ultimul factor se transpune: V(:, 1 : 20)ᵀ. Altfel S(1 : 20, 1 : 20) are 20 de coloane, iar V(:, 1 : 20) are 371 de linii, deci produsul nu este definit.',
             en: 'The last factor is transposed: V(:, 1 : 20)ᵀ. Otherwise S(1 : 20, 1 : 20) has 20 columns and V(:, 1 : 20) has 371 rows, so the product is not defined.',
-          },
-        },
-        {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
-          scrie: {
-            ro: '"Imaginea B foloseste doar 10% din memoria imaginii A".',
-            en: '"Imaginea B foloseste doar 10% din memoria imaginii A" (the image B uses only 10% of the memory of the image A).',
-          },
-          corect: {
-            ro: 'Folosește 11%: 14620/133189 ≈ 0.1098.',
-            en: 'It uses 11%: 14620/133189 ≈ 0.1098.',
           },
         },
         {
@@ -82,8 +71,8 @@ const grup: GrupNotiuni = {
             en: '"Mai mult A_k este unica matrice de rang k pentru care acest minim este atins" (moreover, A_k is the only matrix of rank k for which this minimum is reached).',
           },
           corect: {
-            ro: 'Este singura exact când σ_k > σ_(k+1). Pentru A = I_2 și k = 1, și diag(1, 0), și diag(0, 1) au eroarea 1.',
-            en: 'It is the only one exactly when σ_k > σ_(k+1). For A = I_2 and k = 1, both diag(1, 0) and diag(0, 1) have the error 1.',
+            ro: 'În norma Frobenius, cea din teoremă, este singura exact când σ_k > σ_(k+1). Pentru A = I_2 și k = 1, și diag(1, 0), și diag(0, 1) au eroarea 1.',
+            en: 'In the Frobenius norm, the one of the theorem, it is the only one exactly when σ_k > σ_(k+1). For A = I_2 and k = 1, both diag(1, 0) and diag(0, 1) have the error 1.',
           },
         },
         {

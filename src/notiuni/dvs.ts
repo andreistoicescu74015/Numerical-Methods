@@ -95,17 +95,6 @@ const grup: GrupNotiuni = {
             en: 'It is A = UΣVᴴ, because UᴴAV = Σ.',
           },
         },
-        {
-          loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.1.1' },
-          scrie: {
-            ro: '"Numerele pozitive σ_i, i = 1 : p, p = min(m, n)".',
-            en: '"Numerele pozitive σ_i, i = 1 : p, p = min(m, n)" (the positive numbers σ_i).',
-          },
-          corect: {
-            ro: 'Sunt nenegative: ultimele p − r, cu r rangul lui A, sunt 0.',
-            en: 'They are nonnegative: the last p − r of them, with r the rank of A, are 0.',
-          },
-        },
       ],
       sursa: [
         { doc: 'slide', curs: 'VI', titlu: 'Descompunerea valorilor singulare - formulare' },
@@ -312,19 +301,6 @@ const grup: GrupNotiuni = {
         ro: 'A = [1 2; 2 1] are valorile proprii 3 și −1, deci valorile singulare 3 și 1. Cu Q = (1/√2) · [1 1; 1 −1]: V = Q și U = (1/√2) · [1 −1; 1 1], adică Q cu a doua coloană cu semnul schimbat. Pentru diag(1, 0), semidefinită și singulară, și perechea U = diag(1, 1), V = diag(1, −1) dă o DVS. Matricea [6 3 1; 1 3 3; 3 −1 3], normală, dar nu simetrică, are valorile proprii 8 și 2 ± i√6 și valorile singulare 8, √10 și √10.',
         en: 'A = [1 2; 2 1] has the eigenvalues 3 and −1, hence the singular values 3 and 1. With Q = (1/√2) · [1 1; 1 −1]: V = Q and U = (1/√2) · [1 −1; 1 1], that is Q with the sign of its second column changed. For diag(1, 0), semidefinite and singular, the pair U = diag(1, 1), V = diag(1, −1) also gives an SVD. The matrix [6 3 1; 1 3 3; 3 −1 3], normal but not symmetric, has the eigenvalues 8 and 2 ± i√6 and the singular values 8, √10 and √10.',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia V - "radicalul" unei matrice' },
-          scrie: {
-            ro: '"cum A este pozitiv semidefinita, avem DVS-ul: A = VΣVᵀ, i.e. U = V".',
-            en: '"cum A este pozitiv semidefinita, avem DVS-ul: A = VΣVᵀ, i.e. U = V" (since A is positive semidefinite, its SVD is A = VΣVᵀ, i.e. U = V).',
-          },
-          corect: {
-            ro: 'Se poate lua U = V, dar când A este singulară există și descompuneri cu U ≠ V: diag(1, 0) = U diag(1, 0) Vᵀ și pentru U = I, V = diag(1, −1). A = VΣVᵀ rămâne adevărată.',
-            en: 'U = V can be taken, but when A is singular there are also decompositions with U ≠ V: diag(1, 0) = U diag(1, 0) Vᵀ for U = I, V = diag(1, −1) as well. A = VΣVᵀ remains true.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'VI', titlu: 'Aplicatia V - "radicalul" unei matrice' },
         { doc: 'slide', curs: 'VI', titlu: 'Descompunerea valorilor singulare - formulare' },
@@ -397,8 +373,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.5' },
           scrie: {
-            ro: '"s_i = √(1 − c_i²) valorile singulare ale matricei R".',
-            en: '"s_i = √(1 − c_i²) valorile singulare ale matricei R" (s_i = √(1 − c_i²) the singular values of the matrix R).',
+            ro: '"s_i = √(1 − c_i²) valorile singulare ale matricei R". Pentru invarianța valorilor singulare trimite la "problema rezolvată 4.1".',
+            en: '"s_i = √(1 − c_i²) valorile singulare ale matricei R" (s_i = √(1 − c_i²) the singular values of the matrix R). For the invariance of the singular values it points to "problema rezolvată 4.1" (solved problem 4.1).',
           },
           corect: {
             ro: 'Sunt valorile singulare ale lui T, matricea liniilor eliminate, completate cu 0 până la n; ale lui R sunt c_i. Invarianța la transformări ortogonale, pentru care trimite la problema 4.1, este demonstrată în problema 5.1.',
@@ -436,12 +412,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 1' },
           scrie: {
-            ro: '"‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" și "‖A‖_∞ = σ_1 = ‖A‖₂".',
-            en: '"‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" and "‖A‖_∞ = σ_1 = ‖A‖₂".',
+            ro: '"definim ‖A‖_p = (Σ_(i=1:r) σ_iᵖ)^(1/p)", fără condiție pe p, apoi "‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" și "‖A‖_∞ = σ_1 = ‖A‖₂".',
+            en: '"definim ‖A‖_p = (Σ_(i=1:r) σ_iᵖ)^(1/p)" (we define ‖A‖_p), with no condition on p, then "‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" and "‖A‖_∞ = σ_1 = ‖A‖₂".',
           },
           corect: {
-            ro: 'Este nevoie de alt semn, de exemplu |A|_p, și de p ≥ 1: |A|_2 = ‖A‖_F, |A|_∞ = ‖A‖₂. Pentru p = 1/2 inegalitatea triunghiului cade: |diag(1, 0) + diag(0, 1)| = 4, iar suma celor două valori este 2.',
-            en: 'Another symbol is needed, for example |A|_p, and p ≥ 1: |A|_2 = ‖A‖_F, |A|_∞ = ‖A‖₂. For p = 1/2 the triangle inequality fails: |diag(1, 0) + diag(0, 1)| = 4, while the sum of the two values is 2.',
+            ro: 'Semnul ‖A‖₂ are aici două înțelesuri: norma Frobenius în prima relație și norma spectrală în a doua. Norma Schatten cere alt semn, de exemplu |A|_p: |A|_2 = ‖A‖_F, |A|_∞ = ‖A‖₂. Ea este o normă numai pentru p ≥ 1: pentru p = 1/2, |diag(1, 0) + diag(0, 1)|_p = 4, iar suma celor două valori este 2.',
+            en: 'The symbol ‖A‖₂ has two meanings here: the Frobenius norm in the first relation and the spectral norm in the second. The Schatten norm needs another symbol, for example |A|_p: |A|_2 = ‖A‖_F, |A|_∞ = ‖A‖₂. It is a norm only for p ≥ 1: for p = 1/2, |diag(1, 0) + diag(0, 1)|_p = 4, while the sum of the two values is 2.',
           },
         },
         {
@@ -541,8 +517,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatii - descompunerea valorilor singulare' },
           scrie: {
-            ro: '"pseudo-inversa: A† = VΣ⁻¹Uᵀ".',
-            en: '"pseudo-inversa: A† = VΣ⁻¹Uᵀ" (the pseudoinverse: A† = VΣ⁻¹Uᵀ).',
+            ro: '"Pseudo-inversa unei matrici oarecare": "A† = VΣ⁻¹Uᵀ".',
+            en: '"Pseudo-inversa unei matrici oarecare" (the pseudoinverse of an arbitrary matrix): "A† = VΣ⁻¹Uᵀ".',
           },
           corect: {
             ro: 'Este A⁺ = VΣ⁺Uᵀ, unde Σ⁺, de tip n × m, are pe diagonală 1/σ_1, ..., 1/σ_r și 0 în rest. Σ⁻¹ există doar pentru A pătrată și nesingulară.',
@@ -675,8 +651,8 @@ const grup: GrupNotiuni = {
             en: '"adăugarea unei coloane sau unei linii la o matrice dată are ca efect creșterea valorii singulare maxime (i.e. a normei spectrale) și scăderea valorii singulare minime" (adding a column or a row to a given matrix increases the largest singular value and decreases the smallest one).',
           },
           corect: {
-            ro: 'Cea maximă nu scade. Cea minimă nu crește doar cât timp numărul coloanelor (liniilor) de la care se pornește este mai mic decât min(m, n): de la [1] la [1; 1] ea crește de la 1 la √2.',
-            en: 'The largest one does not decrease. The smallest one does not increase only as long as the number of columns (rows) one starts from is smaller than min(m, n): from [1] to [1; 1] it grows from 1 to √2.',
+            ro: 'Cea maximă nu scade. Cea minimă nu poate crește cât timp numărul coloanelor (liniilor) de la care se pornește este mai mic decât min(m, n), cu m × n tipul matricei întregi; altfel poate: de la [1] la [1; 1] ea crește de la 1 la √2.',
+            en: 'The largest one does not decrease. The smallest one cannot increase as long as the number of columns (rows) one starts from is smaller than min(m, n), with m × n the type of the whole matrix; otherwise it can: from [1] to [1; 1] it grows from 1 to √2.',
           },
         },
       ],
