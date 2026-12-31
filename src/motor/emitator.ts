@@ -206,12 +206,15 @@ export abstract class EmitatorComun {
     }
   }
 
+  protected eViu(v: string, cod: string): boolean {
+    return this.bucle.includes(cod) || this.inv.atribuite.has(v) || this.inv.cititeInAfara.has(v) || this.opt.intrari.some((i) => i.nume === v) || this.locali.some(([, p]) => p === cod) || this.ajutatoare.has(cod)
+  }
+
   // Leaga variabila unei sume de un nume din cod. Numele ei, daca nu ar strica o variabila vie:
   // o bucla in care ne aflam, un scalar al programului, o variabila de bucla citita si dupa bucla ei.
   protected leaga<T>(v: string, f: (cod: string) => T): T {
     const propriu = this.nume(v)
-    const viu = this.bucle.includes(propriu) || this.inv.atribuite.has(v) || this.inv.cititeInAfara.has(v) || this.opt.intrari.some((i) => i.nume === v) || this.locali.some(([, p]) => p === propriu) || this.ajutatoare.has(propriu)
-    const cod = viu ? this.numeNou(propriu) : propriu
+    const cod = this.eViu(v, propriu) ? this.numeNou(propriu) : propriu
     this.locali.push([v, cod])
     try {
       return f(cod)
