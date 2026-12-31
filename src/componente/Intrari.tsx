@@ -18,6 +18,8 @@ interface Props {
 
 // cel mult atatea linii sau coloane din butoanele de dimensiune: grila ramane lizibila
 const MAX_DIM = 8
+// cât de aproape de 1 nu mai spune raza spectrală, care este măsurată, dacă metoda converge; același prag este în contract.ts
+const PRAG_RAZA = 1e-3
 
 export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: Props) {
   const { t, limba } = usePreferinte()
@@ -144,7 +146,7 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
             {nota && (
               <p className="avertisment usor" role="status">
                 <Scris text={t(nota.cheie, d.nume.trim(), String(Number(nota.rho.toPrecision(3))))} />
-                {t(nota.rho < 1 ? 'garantieSub' : 'garantiePeste')}
+                {t(Math.abs(nota.rho - 1) <= PRAG_RAZA ? 'garantieLaLimita' : nota.rho < 1 ? 'garantieSub' : 'garantiePeste')}
               </p>
             )}
           </div>

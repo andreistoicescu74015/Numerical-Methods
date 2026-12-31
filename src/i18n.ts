@@ -371,6 +371,8 @@ export const TEXTE = {
   },
   garantieSub: { ro: 'deci metoda converge.', en: 'so the method converges.' },
   garantiePeste: { ro: 'deci nici această condiție nu este îndeplinită.', en: 'so this condition is not met either.' },
+  // raza spectrală este măsurată, deci una foarte aproape de 1 poate fi de oricare parte a lui
+  garantieLaLimita: { ro: 'prea aproape de 1 ca să arate dacă metoda converge.', en: 'too close to 1 to show whether the method converges.' },
   naturaLungimeLinii: { ro: '{0} trebuie să aibă {1|element|elemente}, câte linii are {2}; are {3}.', en: '{0} must have {1|entry|entries}, as many as {2} has rows; it has {3}.' },
   naturaLungimeColoane: { ro: '{0} trebuie să aibă {1|element|elemente}, câte coloane are {2}; are {3}.', en: '{0} must have {1|entry|entries}, as many as {2} has columns; it has {3}.' },
   naturaLiniiColoane: { ro: '{0} trebuie să aibă {1|linie|linii}, câte coloane are {2}; are {3}.', en: '{0} must have {1|row|rows}, as many as {2} has columns; it has {3}.' },

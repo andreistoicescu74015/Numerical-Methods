@@ -432,6 +432,20 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.pas .valori')?.textContent).toBe('e = 5.7e+38, k = 100, i = 2')
   })
 
+  it('nota de convergență: raza spectrală sub 1, peste 1, sau prea aproape de 1 ca să hotărască', async () => {
+    const gazda = await monteaza()
+    await alege(gazda, 'JACOBI')
+    // la [a b; c d], D⁻¹N are valorile proprii ±√(bc/(ad)); matricea singulară [1 3; 3 9] are raza exact 1
+    for (const [A, sfarsit] of [
+      ['1 2\n0.1 1', 'aici ea este ≈ 0.447, deci metoda converge.'],
+      ['1 2\n3 1', 'aici ea este ≈ 2.45, deci nici această condiție nu este îndeplinită.'],
+      ['1 3\n3 9', 'aici ea este ≈ 1, prea aproape de 1 ca să arate dacă metoda converge.'],
+    ]) {
+      await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, A)
+      expect(gazda.querySelector('.avertisment.usor')?.textContent, A).toContain(sfarsit)
+    }
+  })
+
   it('modul exercițiu: răspunsul scris la un pas ascuns se verifică, iar rezultatul apare cu verdictul și scorul', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'urmatoareaScriere')
@@ -737,6 +751,8 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.intrare .proprietati')?.textContent).toContain('submatricele lider principale de ordin cel mult 2 nesingulare')
     await scrieIn(gazda.querySelector<HTMLSelectElement>('.tip-matrice select')!, 'tridiagonala')
     const A = () => gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value.split('\n').map((l) => l.trim().split(/\s+/).map(Number))
+    // butonul spune ce generează tipul ales, nu doar numele lui
+    expect([...gazda.querySelectorAll('button')].find((b) => b.textContent === 'aleator')!.title).toBe(natura('tridiagonala')!.aleator!.ro)
     expect(A()).toHaveLength(3)
     expect(A()[0][2]).toBe(0)
     expect(A()[2][0]).toBe(0)
@@ -751,8 +767,6 @@ describe('aplicația montată', () => {
     // tipul ales ramane: matricea noua e tot tridiagonala, iar rularea a pornit pe ea
     expect(A()[0][3]).toBe(0)
     expect(gazda.querySelectorAll('.grila')[0].querySelectorAll('.celula').length).toBe(16)
-    // butonul spune ce generează tipul ales, nu doar numele lui
-    expect([...gazda.querySelectorAll('button')].find((b) => b.textContent === 'aleator')!.title).toBe(natura('tridiagonala')!.aleator!.ro)
   })
 
   it('un contraexemplu din curs încarcă valorile lui și rulează: G se oprește la pivotul nul', async () => {
