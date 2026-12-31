@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { RanduriVerificare, Verificare, rezumatVerificare } from '../src/componente/Verificare'
+import { inversa, normaInf } from '../src/conditionare'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica, type Verificare as Rand } from '../src/motor/verificare'
@@ -50,7 +51,7 @@ describe('eroarea față de soluția exactă', () => {
     expect(r[0].valoare).toBeLessThan(1e-15)
     expect(r[1].valoare).toBeCloseTo(1.1739e-4, 8)
     const [reziduul, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
-    expect([reziduul[0], reziduul[1], reziduul[4]]).toEqual(['ok', 'reziduu', 'ok'])
+    expect([reziduul[0], reziduul[1], reziduul[4]]).toEqual(['ok', 'reziduu', 'ok, ≤ 1e-9'])
     expect([eroarea[0], eroarea[1], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', 'eroare', '1.17e-4', 'depinde și de condiționare'])
   })
 
@@ -66,6 +67,30 @@ describe('eroarea față de soluția exactă', () => {
     expect(rezumatVerificare(r, 'ro')).toBe('reziduu prea mare, eroare 1')
     // cu 16 cifre, același sistem se rezolvă bine
     expect(randuri('S_G', { A: [[0.0001, 1], [1, 1]], b: [1, 2] })[1].valoare).toBeLessThan(1e-12)
+  })
+
+  it('un reziduu sub prag nu apără algoritmul: S_G greșește x pe sisteme pe care S_GPP le rezolvă bine', async () => {
+    const kappa = (A: number[][]) => normaInf(A) * normaInf(inversa(A)!)
+    // Bine condiționat, cu 3 cifre: pivotul 0.004 pierde ecuația a doua. Soluția este (4, 6), iar S_G dă (0, 6).
+    const A = [[0.004, 7], [-1, 0]]
+    const b = [42.016, -4]
+    expect(kappa(A)).toBeCloseTo(7, 1)
+    const [g, gpp] = ['S_G', 'S_GPP'].map((id) => randuri(id, { A, b }, 3))
+    expect(linii(await deseneaza(<RanduriVerificare randuri={g} />)).map((l) => [l[0], l[3], l[4]])).toEqual([['ok', '0.0952018', 'ok, ≤ 0.1'], ['rand-eroare', '0.666667', 'depinde și de condiționare']])
+    expect(gpp.map((x) => x.valoare)).toEqual([0, 0])
+    // În dublă precizie: reziduul este de un milion de ori peste rotunjiri, iar eroarea la fel de mult peste a lui S_GPP.
+    const B = [[1e-6, 2, 3], [1, 2, 1], [1, 2, 1.000001]]
+    const [h, hpp] = ['S_G', 'S_GPP'].map((id) => randuri(id, { A: B, b: [5.000001, 4, 4.000001] }))
+    expect(h[0].valoare).toBeLessThan(PRAG)
+    expect(h[0].valoare).toBeGreaterThan(1e5 * hpp[0].valoare)
+    expect(h[1].valoare).toBeGreaterThan(1e5 * hpp[1].valoare)
+    // ce rămâne adevărat la toate patru: eroarea este cel mult de κ(A) ori reziduul; la S_GPP, cel mult de κ(A) ori rotunjirea
+    expect(g[1].valoare).toBeLessThanOrEqual(kappa(A) * g[0].valoare)
+    expect(h[1].valoare).toBeLessThanOrEqual(kappa(B) * h[0].valoare)
+    expect(hpp[1].valoare).toBeLessThanOrEqual(kappa(B) * 1e-16)
+    // propozițiile nu scot vina algoritmului
+    expect(EXPLICATII_FEL.eroare.ro).toMatch(/eroarea poate veni și din algoritm, de exemplu din eliminarea fără pivotare/)
+    expect(EXPLICATII_FEL.eroare.en).toMatch(/the error can also come from the algorithm, for example from elimination without pivoting/)
   })
 
   it('o matrice singulară, pe care rotunjirile o lasă să ajungă la capăt, nu are față de ce să fie comparată', async () => {
@@ -104,7 +129,7 @@ describe('felul unui rând', () => {
     const l = linii(await deseneaza(<RanduriVerificare randuri={TOATE} />))
     expect(l.map((x) => x[0])).toEqual(['rand-valoare', 'rand-eroare', 'ok', 'rau', 'rand-eroare'])
     expect(l.map((x) => x[1])).toEqual(['valoare', 'eroare', 'reziduu', 'reziduu', 'eroare'])
-    expect(l.map((x) => x[4])).toEqual(['', 'depinde și de condiționare', 'ok', 'prea mare', 'depinde și de condiționare'])
+    expect(l.map((x) => x[4])).toEqual(['', 'depinde și de condiționare', 'ok, ≤ 0.001', 'prea mare', 'depinde și de condiționare'])
   })
 
   it('fără rânduri de eroare, titlul panoului rămâne "ok" sau "prea mare"', () => {
@@ -119,7 +144,7 @@ describe('felul unui rând', () => {
     localStorage.setItem('mn.limba', 'en')
     const g = await deseneaza(panou([TOATE[2]]))
     expect(explicate(g)).toEqual([EXPLICATII_FEL.reziduu.en])
-    expect(linii(g)[0].slice(1)).toEqual(['residual', 'row', '0.001', 'ok'])
+    expect(linii(g)[0].slice(1)).toEqual(['residual', 'row', '0.001', 'ok, ≤ 0.001'])
   })
 })
 

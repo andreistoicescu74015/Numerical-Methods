@@ -11,6 +11,9 @@ export function fmtValoare(x: number): string {
   return Math.abs(x) >= 1e-3 && Math.abs(x) < 1e4 ? String(Number(x.toPrecision(6))) : x.toExponential(2)
 }
 
+// pragul, scurt: 1e-9, nu 1.00e-9
+const fmtPrag = (x: number): string => fmtValoare(x).replace(/\.?0+e/, 'e')
+
 // bucla se opreste cand e > tol nu mai e adevarat, deci egalitatea cu pragul trece
 export const randOk = (r: Rand) => r.fel !== 'reziduu' || r.valoare <= (r.prag ?? PRAG)
 
@@ -27,6 +30,11 @@ export function rezumatVerificare(randuri: Rand[], limba: Limba): string {
 // judeca, deci doar el este verde sau rosu.
 export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?: string }) {
   const { t, limba } = usePreferinte()
+  // un reziduu isi are pragul langa el; NaN nu este nici sub prag, nici peste el
+  const stareReziduu = (r: Rand) => {
+    const cuvant = t(randOk(r) ? 'verificareOk' : 'verificareRau')
+    return Number.isNaN(r.valoare) ? cuvant : formateaza(limba, VERIFICARE[randOk(r) ? 'subPrag' : 'pestePrag'][limba], cuvant, fmtPrag(r.prag ?? PRAG))
+  }
   return (
     <table className={clasa}>
       <tbody>
@@ -39,7 +47,7 @@ export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?:
               <td>{FELURI[r.fel][limba]}</td>
               <td>{r.text[limba]}</td>
               <td className="numar">{faraValoare ? '' : r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
-              <td className="stare">{r.fel === 'reziduu' ? t(ok ? 'verificareOk' : 'verificareRau') : r.fel === 'eroare' && !faraValoare ? VERIFICARE.faraPrag[limba] : ''}</td>
+              <td className="stare">{r.fel === 'reziduu' ? stareReziduu(r) : r.fel === 'eroare' && !faraValoare ? VERIFICARE.faraPrag[limba] : ''}</td>
             </tr>
           )
         })}
