@@ -15,10 +15,6 @@ export const FARA_CITAT: string[] = [
   'noțiunea convergenta_liniara | Cursul III, "Metoda Kaczmarz" | Metoda converge întotdeauna liniar, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_mi',
   // src/notiuni/ortogonal.ts
   'noțiunea lq | Cursul IV, "Sisteme liniare subdeterminate: m ≤ n" | Factorizarea LQ este A = LV, cu L de tip m × m și V de tip m',
-  // src/notiuni/pseudocod.ts
-  'noțiunea complexitate | Cursul I, "Complexitatea algoritmilor" | Un algoritm de tip NP are complexitate nepolinomială.',
-  'noțiunea complexitate | Cursul I, "Complexitatea algoritmilor" | Căutarea unui număr într-o listă neordonată este un exemplu ',
-  'noțiunea blas | Seminarul 1, secțiunea 1.3 | La actualizările de rang k și 2k, matricea simetrică C este ',
   // src/greseli.ts
   'fără loc | Cursul I, "Aplicatia 2 - valorile proprii ale unei matrici" | Pentru o matrice A de ordin 3, (A − λ²I₂)c = 0.',
   'fără loc | Cursul I, "Aplicatia 3 - valorile proprii ale unei matrici cont." | eˣ = 1 + x + x² + ..., de unde e^(At) = I + At + A²t² + ...',

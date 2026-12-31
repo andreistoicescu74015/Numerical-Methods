@@ -41,8 +41,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Complexitatea algoritmilor' },
           scrie: {
-            ro: 'Un algoritm de tip NP are complexitate nepolinomială.',
-            en: 'An algorithm of type NP has nonpolynomial complexity.',
+            ro: '"algorithm de tip NP (complexitate non-polinomiala, e.g. N_op(n) = O(expⁿ))".',
+            en: '"algorithm de tip NP (complexitate non-polinomiala, e.g. N_op(n) = O(expⁿ))" (an algorithm of type NP: non-polynomial complexity, e.g. N_op(n) = O(expⁿ)).',
           },
           corect: {
             ro: 'NP vine de la "nedeterminist polinomial": o soluție propusă se verifică în timp polinomial. Orice problemă rezolvabilă în timp polinomial este și ea în NP.',
@@ -52,12 +52,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Complexitatea algoritmilor' },
           scrie: {
-            ro: 'Căutarea unui număr într-o listă neordonată este un exemplu de complexitate nepolinomială.',
-            en: 'Searching for a number in an unordered list is an example of nonpolynomial complexity.',
+            ro: 'Ca exemplu de complexitate nepolinomială: "cautarea neordonata (cautarea unui numar de telefon in cartea de telefoane cand se cunoaste numarul de telefon)".',
+            en: 'As an example of nonpolynomial complexity: "cautarea neordonata (cautarea unui numar de telefon in cartea de telefoane cand se cunoaste numarul de telefon)" (unordered search: looking for a phone number in the phone directory when the number is known).',
           },
           corect: {
-            ro: 'Căutarea face cel mult n comparații, deci are complexitatea O(n).',
-            en: 'The search makes at most n comparisons, so its complexity is O(n).',
+            ro: 'Căutarea unui număr într-o listă neordonată face cel mult n comparații, deci are complexitatea O(n).',
+            en: 'Searching for a number in an unordered list makes at most n comparisons, so its complexity is O(n).',
           },
         },
       ],
@@ -141,12 +141,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 1, loc: 'secțiunea 1.3' },
           scrie: {
-            ro: 'La actualizările de rang k și 2k, matricea simetrică C este din R^(m×n).',
-            en: 'In the rank-k and rank-2k updates, the symmetric matrix C is in R^(m×n).',
+            ro: 'La actualizările de rang k și 2k: "o matrice simetrică C ∈ Rᵐˣⁿ".',
+            en: 'In the rank-k and rank-2k updates: "o matrice simetrică C ∈ Rᵐˣⁿ" (a symmetric matrix C ∈ Rᵐˣⁿ).',
           },
           corect: {
-            ro: 'C este din R^(n×n), ca A Aᵀ cu A de tip n × k.',
-            en: 'C is in R^(n×n), like A Aᵀ with A of type n × k.',
+            ro: 'Matricea simetrică C se adună cu AAᵀ, unde A este de tip n × k, deci C este din Rⁿˣⁿ.',
+            en: 'The symmetric matrix C is added to AAᵀ, where A is of type n × k, so C is in Rⁿˣⁿ.',
           },
         },
       ],
