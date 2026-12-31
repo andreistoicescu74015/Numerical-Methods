@@ -146,6 +146,9 @@ const FEL: Record<string, { fel: FelGeometrie; plan: Valori[] }> = {
       { A: [[1, 0], [0, 5]], y: [1, 1], tol: 1e-6, maxiter: 50 },
       { A: [[3, 0], [2, 1]], y: [0, 1], tol: 1e-6, maxiter: 50 },
       { A: [[0, -1], [1, 0]], y: [1, 0], tol: 1e-6, maxiter: 5 },
+      { A: [[2, 1], [0, 2]], y: [1, 1], tol: 1e-6, maxiter: 5 },
+      { A: [[3, 0], [0, 3]], y: [1, 2], tol: 1e-6, maxiter: 5 },
+      { A: [[0, 1], [0, 0]], y: [1, 1], tol: 1e-6, maxiter: 5 },
     ],
   },
   MPI: {
@@ -156,6 +159,8 @@ const FEL: Record<string, { fel: FelGeometrie; plan: Valori[] }> = {
       { A: [[0, 1], [1, 0]], y: [2, 1], tol: 1e-6, maxiter: 20 },
       { A: [[0, -1], [1, 0]], y: [1, 0], tol: 1e-6, maxiter: 5 },
       { A: [[2, 1], [1, 3]], y: [0, 0], tol: 1e-6, maxiter: 50 },
+      { A: [[2, 1], [0, 2]], y: [1, 1], tol: 1e-6, maxiter: 5 },
+      { A: [[3, 0], [0, 3]], y: [1, 2], tol: 1e-6, maxiter: 5 },
     ],
   },
 }
@@ -225,6 +230,17 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
   // lipsește până la sfârșit, deci și dreptele. Pașii aceștia nu se compară: cadrul este altul, deci și numerele.
   const paralele = (A: number[][]) => A.every((l) => A.every((q) => Math.abs(l[0] * q[1] - l[1] * q[0]) < 1e-12))
 
+  // O valoare proprie dublă are o singură direcție, sau pe toate (A = λI). Desenul de azi nu pune niciuna la MP, unde
+  // scrie că nu există o valoare dominantă, iar la MPI o pune de două ori, ca și cum ar fi doi vectori proprii. Aici se
+  // compară celelalte forme, iar direcțiile se numără.
+  const directiiDubla = (id: string, A: number[][]): number | null => {
+    if (!id.startsWith('MP')) return null
+    const [[p, q], [r, s]] = A
+    if ((p - s) ** 2 + 4 * q * r !== 0) return null
+    return (q === 0 && r === 0) || (id === 'MP' && p + s === 0) ? 0 : 1
+  }
+  const eDirectie = (e: Element) => e.clasa === 'dreapta rezultat'
+
   for (const [id, { fel, plan }] of Object.entries(FEL))
     it(id, () => {
       const a = algoritm(id)!
@@ -237,6 +253,7 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
         expect(areGeometrie(SCENE[id], r.intrari, r.program, r.rez), JSON.stringify(valori)).toBe(are)
         const A = valori.A as number[][]
         if (!are) continue
+        const directii = directiiDubla(id, A)
         // mulți pași nu schimbă desenul: o pereche deja comparată nu se mai compară
         const vazute = new Set<string>()
         for (let k = 0; k < r.rez.pasi.length; k++)
@@ -246,7 +263,11 @@ describe('la fiecare pas, scena dă desenul de azi', () => {
             vazute.add(vechi + nou)
             const unde = `${JSON.stringify(valori)}, pasul ${k + 1}${ascuns ? ', ascuns' : ''}`
             const [ev, en] = [elemente(vechi), elemente(nou)]
-            const [restV, restN] = [ev, en].map((l) => l.filter((e) => !eOglinda(e)))
+            const [restV, restN] = [ev, en].map((l) => l.filter((e) => !eOglinda(e) && (directii === null || !eDirectie(e))))
+            if (directii !== null) {
+              expect(en.filter(eDirectie), unde).toHaveLength(directii)
+              if (id === 'MPI' && directii > 0) expect(en.filter(eDirectie)[0], unde).toEqual(ev.filter(eDirectie)[0])
+            }
             expect(ev.length, unde).toBeGreaterThan(3)
             const ecuatii = (l: Element[]) => l.filter((e) => e.clasa === 'dreapta data').length
             const cate = ['putere', 'putereInversa', 'reflector'].includes(fel) ? 0 : A.filter((l) => l.some((x) => x !== 0)).length
