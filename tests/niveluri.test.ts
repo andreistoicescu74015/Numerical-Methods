@@ -36,7 +36,7 @@ describe('împărțirea urmei', () => {
     matvec: [4, 4, 33],
     matmul: [3, 6, 52],
     LTRIS: [4, 7, 14],
-    UTRIS: [3, 6, 14],
+    UTRIS: [4, 7, 14],
     UTRISb: [5, 10, 20],
     G: [2, 4, 21],
     Gb: [4, 8, 24],

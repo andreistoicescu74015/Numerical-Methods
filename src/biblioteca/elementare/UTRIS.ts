@@ -1,34 +1,155 @@
 import { matrice, sistem, vector } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
+import { invariantInapoi } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea sistemelor triunghiulare' }
+
+const fisa: Fisa = {
   id: 'UTRIS',
   capitol: 'elementare',
   grup: 'triunghiulare',
   ordine: 20,
   fel: 'direct',
-  notiuni: ['triunghiulara', 'sistem_liniar', 'substitutie', 'flop'],
+  problema: 'sistemTriunghiular',
   titlu: { ro: 'UTRIS, substituție înapoi', en: 'UTRIS, back substitution' },
   nume: { ro: 'UTRIS', en: 'UTRIS' },
+  rezumat: { ro: 'soluția lui Ux = b, cu U superior triunghiulară', en: 'the solution of Ux = b, with U upper triangular' },
   descriere: {
-    ro: 'Rezolvă Ux = b când U este superior triunghiulară, de jos în sus: ultima ecuație dă x_n, apoi fiecare ecuație de deasupra aduce o singură necunoscută nouă. x pornește ca o copie a lui b.',
-    en: 'Solves Ux = b when U is upper triangular, from the bottom up: the last equation gives x_n, then each equation above it brings one new unknown. x starts as a copy of b.',
+    ro: 'Rezolvă Ux = b când U este superior triunghiulară, de jos în sus: ultima ecuație dă x_n, apoi fiecare ecuație de deasupra aduce o singură necunoscută nouă. Este ultimul pas când un sistem este adus întâi la forma superior triunghiulară, prin eliminare gaussiană sau prin triangularizare ortogonală.',
+    en: 'Solves Ux = b when U is upper triangular, from the bottom up: the last equation gives x_n, then each equation above it brings one new unknown. It is the last step when a system is first brought to upper triangular form, by Gaussian elimination or by orthogonal triangularization.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs II, slide-ul "Rezolvarea sistemelor triunghiulare", algoritmul UTRIS, rând cu rând.',
-    en: 'Course II, slide "Rezolvarea sistemelor triunghiulare", algorithm UTRIS, line by line.',
+  echivalent: [{ apel: 'scipy.linalg.solve_triangular(U, b)' }],
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { doc: 'carte', loc: 'Algoritmul 1.18', ce: 'teorie', pentru: { ro: 'Același algoritm', en: 'The same algorithm' } },
+    { doc: 'carte', loc: 'secțiunea 1.9', ce: 'cost' },
+  ],
+  fataDeSursa: [
+    {
+      text: {
+        ro: 'Cursul scrie: "prima ecuatie: x_n = b_n/U_nn". Ea este ultima ecuație a sistemului; este prima doar în ordinea în care se rezolvă ecuațiile.',
+        en: 'The course writes: "prima ecuatie: x_n = b_n/U_nn" (first equation: x_n = b_n/U_nn). It is the last equation of the system; it is the first only in the order in which the equations are solved.',
+      },
+      greseala: ALGORITM,
+    },
+    {
+      text: {
+        ro: 'Cartea cursului scrie: "Vom apela acest algoritm prin x = UTRIS(L, b)". Corect este x = UTRIS(U, b), cu matricea superior triunghiulară.',
+        en: 'The course book writes: "Vom apela acest algoritm prin x = UTRIS(L, b)" (we will call this algorithm by x = UTRIS(L, b)). The correct call is x = UTRIS(U, b), with the upper triangular matrix.',
+      },
+      greseala: { doc: 'carte', loc: 'secțiunea 1.9' },
+    },
+    {
+      text: {
+        ro: 'La versiunea pe coloane a algoritmului, cartea cursului numerotează la fel cele două instrucțiuni din bucla pe j: "1. x_j ← x_j/u_jj" și "1. Pentru i = 1 : j − 1". Numărul corect al celei de-a doua este 2.',
+        en: 'In the column version of the algorithm, the course book gives the same number to the two instructions in the loop over j: "1. x_j ← x_j/u_jj" and "1. Pentru i = 1 : j − 1" (for i = 1 : j − 1). The correct number of the second one is 2.',
+      },
+      greseala: { doc: 'carte', loc: 'Algoritmul 1.19' },
+    },
+    {
+      text: {
+        ro: 'Comentariul programului MATLAB UTRIS din seminar spune: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b". Matricea pe care o primește programul este U, deci sistemul rezolvat este Ux = b.',
+        en: 'The comment of the MATLAB program UTRIS in the seminar says: "Fiind data o matrice superior triunghiulara patratica A (nxn) si un vector b, algoritmul calculeaza sistemul liniar Ax=b" (given a square upper triangular matrix A (nxn) and a vector b, the algorithm computes the linear system Ax=b). The matrix the program receives is U, so the system solved is Ux = b.',
+      },
+      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+    },
+    {
+      text: {
+        ro: 'În același program din seminar, x este făcut element cu element de "x(i) = s/U(i,i);" și iese vector linie, deci produsul U*x dă eroare de dimensiuni. Lipsește, înaintea buclei, declararea lui x ca vector coloană cu n componente.',
+        en: 'In the same program in the seminar, x is built entry by entry by "x(i) = s/U(i,i);" and comes out as a row vector, so the product U*x gives a dimension error. What is missing, before the loop, is the declaration of x as a column vector with n components.',
+      },
+      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+    },
+    {
+      text: {
+        ro: 'Când b nu are atâtea componente câte linii are U, programul din seminar se oprește cu mesajul "Nu exista solutie pentru", rămas neterminat. Motivul este lungimea greșită a lui b.',
+        en: 'When b does not have as many components as U has rows, the program in the seminar stops with the message "Nu exista solutie pentru" (there is no solution for), left unfinished. The reason is the wrong length of b.',
+      },
+      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+    },
+    {
+      text: {
+        ro: 'Când U nu este pătrată, programul din seminar scrie: "x = [ ];%x devine o matrice nula". În MATLAB, [ ] este matricea vidă, cu 0 linii și 0 coloane, nu o matrice nulă.',
+        en: 'When U is not square, the program in the seminar writes: "x = [ ];%x devine o matrice nula" (x becomes a zero matrix). In MATLAB, [ ] is the empty matrix, with 0 rows and 0 columns, not a zero matrix.',
+      },
+      greseala: { doc: 'seminar', nr: 2, loc: 'secțiunea 2.5' },
+    },
+  ],
+
+  sursa: `x ← b
+pentru i = n : -1 : 1
+    pentru j = i+1 : n
+        x_i ← x_i - u_ij x_j
+    x_i ← x_i / u_ii`,
+  variabile: {
+    x: { ro: 'soluția sistemului; până la pasul i, x_i ține b_i', en: 'the solution of the system; until step i, x_i holds b_i' },
   },
+
+  intrari: [
+    {
+      nume: 'U',
+      tip: 'matrice',
+      descriere: { ro: 'n × n', en: 'n × n' },
+      ipoteze: [
+        { natura: 'superior', sursa: ALGORITM },
+        { natura: 'diagonalaNenula', sursa: { doc: 'carte', loc: 'secțiunea 1.9' } },
+      ],
+    },
+    { nume: 'b', tip: 'vector', descriere: { ro: 'lungime n, termenul liber', en: 'length n, the right-hand side' }, dimensiune: ['U', 'linii'] },
+  ],
+  exemple: [
+    {
+      id: 'trei-ecuatii',
+      titlu: { ro: 'trei ecuații', en: 'three equations' },
+      explicatie: {
+        ro: 'Ultima ecuație dă x_3 = 8/4 = 2, a doua x_2 = (11 − 4)/3 = 7/3, iar prima x_1 = (3 − 7/3 + 2)/2 = 4/3. Se fac 9 flopi, adică n² pentru n = 3.',
+        en: 'The last equation gives x_3 = 8/4 = 2, the second x_2 = (11 − 4)/3 = 7/3, and the first x_1 = (3 − 7/3 + 2)/2 = 4/3. This takes 9 flops, that is n² for n = 3.',
+      },
+      valori: { U: [[2, 1, -1], [0, 3, 2], [0, 0, 4]], b: [3, 11, 8] },
+      final: 'gata',
+    },
+    {
+      id: 'zero-pe-diagonala',
+      titlu: { ro: 'element nul pe diagonală', en: 'zero diagonal entry' },
+      explicatie: {
+        ro: 'u_22 = 0, deci U este singulară. Cu x_3 = 1, a doua ecuație rămâne 0 · x_2 = 0: ea nu mai conține necunoscuta x_2, iar algoritmul se oprește la împărțirea la u_22.',
+        en: 'u_22 = 0, so U is singular. With x_3 = 1, the second equation becomes 0 · x_2 = 0: it no longer contains the unknown x_2, and the algorithm stops at the division by u_22.',
+      },
+      valori: { U: [[1, 2, 3], [0, 0, 1], [0, 0, 2]], b: [6, 1, 2] },
+      final: 'eroare',
+    },
+    {
+      id: 'element-sub-diagonala',
+      titlu: { ro: 'element nenul sub diagonală', en: 'nonzero entry below the diagonal' },
+      explicatie: {
+        ro: 'u_21 = 1 nu este citit niciodată, deci se rezolvă sistemul cu matricea [2 1; 0 3], iar x iese (2, 1). Soluția sistemului scris este (2.4, 0.2). Algoritmul ajunge la capăt fără niciun semnal; greșeala se vede în reziduul relativ ‖b − Ux‖∞ / ‖b‖∞, 0.4 în loc de 0.',
+        en: 'u_21 = 1 is never read, so the system with the matrix [2 1; 0 3] is solved, and x comes out (2, 1). The solution of the system as written is (2.4, 0.2). The algorithm reaches the end with no signal; the error shows in the relative residual ‖b − Ux‖∞ / ‖b‖∞, 0.4 instead of 0.',
+      },
+      valori: { U: [[2, 1], [1, 3]], b: [5, 3] },
+      final: 'altRezultat',
+    },
+  ],
+  iesiri: ['x'],
+
   cost: { ro: 'n² flopi', en: 'n² flops' },
   estimare: (x) => x.forme.U[0] ** 2,
+
   forma: 'U x = b',
   etape: [
+    {
+      linii: [1, 1],
+      tex: 'x \\leftarrow b',
+      text: { ro: 'x pornește ca o copie a lui b, care rămâne neschimbat', en: 'x starts as a copy of b, which stays unchanged' },
+    },
     {
       linii: [3, 4],
       tex: 'x_i \\leftarrow b_i - U(i,\\, i+1\\!:\\!n)\\; x(i+1\\!:\\!n)',
       text: { ro: 'din b_i se scad necunoscutele deja aflate, înmulțite cu elementele liniei i', en: 'the unknowns already found, times the entries of row i, are subtracted from b_i' },
+      notiuni: ['substitutie'],
     },
     {
       linii: [5, 5],
@@ -36,41 +157,21 @@ const alg: Algoritm = {
       text: { ro: 'împărțirea la elementul diagonal dă necunoscuta i', en: 'dividing by the diagonal entry gives unknown i' },
     },
   ],
-  practic: {
-    ro: 'Este ultimul pas după eliminarea gaussiană sau după triangularizarea ortogonală, care lasă de rezolvat un sistem superior triunghiular. U este nesingulară exact când toate elementele u_ii sunt nenule. Cartea cursului (pagina 102) notează că substituția este numeric stabilă: într-o rezolvare Ax = b, erorile vin mai ales din triangularizare. În SciPy: scipy.linalg.solve_triangular(U, b).',
-    en: 'It is the last step after Gaussian elimination or orthogonal triangularization, which leave an upper triangular system to solve. U is nonsingular exactly when every u_ii is nonzero. The book of the course (page 102) notes that substitution is numerically stable: when solving Ax = b, the errors come mostly from the triangularization. In SciPy: scipy.linalg.solve_triangular(U, b).',
-  },
-  iesiri: ['x'],
-  numpy: fataDeSolve('U', '{x}'),
+  notiuni: ['triunghiulara', 'sistem_liniar', 'flop', 'stabilitate_inversa'],
+
+  legaturi: [],
+
+  invariant: invariantInapoi('U', 'x', 'b', ALGORITM),
   ecuatie: { A: 'U', x: 'x', b: 'b', linie: 'i' },
-  sursa: `x ← b
-pentru i = n : -1 : 1
-    pentru j = i+1 : n
-        x_i ← x_i - u_ij x_j
-    x_i ← x_i / u_ii`,
-  intrari: [
-    { nume: 'U', tip: 'matrice', exemplu: [[2, 1, -1], [0, 3, 2], [0, 0, 4]], descriere: { ro: 'n × n, superior triunghiulară, cu diagonala nenulă', en: 'n × n, upper triangular, with a nonzero diagonal' }, natura: 'superior' },
-    { nume: 'b', tip: 'vector', exemplu: [3, 11, 8], descriere: { ro: 'lungime n', en: 'length n' }, dimensiune: ['U', 'linii'] },
-  ],
-  invariant: 'inapoi',
   conditionare: { matrice: 'U', citit: 'superior', exemple: ['D', 'T'] },
-  perechi: ['UTRISb'],
-  contraexemple: [
-    {
-      titlu: { ro: 'element nul pe diagonală', en: 'zero diagonal entry' },
-      explicatie: {
-        ro: 'u_22 = 0: U este singulară, iar împărțirea la u_22 nu se poate face.',
-        en: 'u_22 = 0: U is singular, and the division by u_22 cannot be done.',
-      },
-      valori: { U: [[1, 2, 3], [0, 0, 1], [0, 0, 2]], b: [6, 1, 2] },
-      final: 'eroare',
-    },
-  ],
+
+  numpy: fataDeSolve('U', '{x}'),
   verifica: (d) => [sistem(matrice(d, 'U', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'), 'U')],
   teste: {
     cost: { intrari: (n, r) => ({ U: gen.superioara(gen.dominanta(n, r), false), b: gen.vector(n, r) }), ordin: 2, exact: true },
     invariant: { intrari: (r) => ({ U: gen.cuNatura('superior', [5, 5], r), b: gen.nenul(5, r) }), pasi: 5 },
+    stricat: ['x_i - u_ij x_j', 'x_i + u_ij x_j'],
   },
 }
 
-export default alg
+export default fisa
