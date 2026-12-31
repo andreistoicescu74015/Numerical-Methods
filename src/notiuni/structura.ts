@@ -54,11 +54,11 @@ const grup: GrupNotiuni = {
         },
       ],
       sursa: [
-        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
-        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'V', titlu: 'Valori si vectori proprii - generalitati' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici normale - caz real/complex' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati' },
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'carte', loc: 'secțiunea 4.1.4' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati', pentru: EXEMPLUL },
       ],

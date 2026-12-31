@@ -20,10 +20,10 @@ const grup: GrupNotiuni = {
         en: 'The matrix T = [1 1 0; 1 2 1; 0 1 1] is given by f = (1, 2, 1) and g = (1, 1): 5 numbers instead of 9. Its eigenvalues are 0, 1 and 3.',
       },
       sursa: [
-        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'V', titlu: 'Algoritm QR simetric' },
         { doc: 'slide', curs: 'V', titlu: 'Reducerea la forma tridiagonala' },
         { doc: 'slide', curs: 'V', titlu: 'Faza iterativa' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'seminar', nr: 4, loc: 'Problema 4.7' },
         { doc: 'slide', curs: 'V', titlu: 'Exemplu', pentru: EXEMPLUL },
       ],

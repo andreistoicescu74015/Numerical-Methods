@@ -33,10 +33,10 @@ const grup: GrupNotiuni = {
         },
       ],
       sursa: [
-        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici normale - caz real/complex' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati' },
         { doc: 'slide', curs: 'V', titlu: 'Matrici reale diagonalizabile' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'carte', loc: 'Teorema 4.1' },
         { doc: 'carte', loc: 'Observația 4.2', pentru: { ro: 'Păstrarea normalității', en: 'Keeping normality' } },
         { doc: 'carte', loc: 'secțiunea 4.10.1', pentru: { ro: 'Condiționarea valorilor proprii', en: 'The conditioning of the eigenvalues' } },
@@ -361,8 +361,8 @@ const grup: GrupNotiuni = {
         en: 'A = [0 2; −2 0] has the eigenvalues 2i and −2i. A = [0 1 0; −1 0 2; 0 −2 0], of order 3, has the eigenvalues 0, i√5 and −i√5.',
       },
       sursa: [
-        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'V', titlu: 'Valorile proprii ale matricelor antisimetrice' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'carte', loc: 'Definiția 4.5' },
       ],
       cere: ['normala', 'transpusa'],
@@ -429,8 +429,8 @@ const grup: GrupNotiuni = {
         },
       ],
       sursa: [
-        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
         { doc: 'slide', curs: 'V', titlu: 'Tema - teorema Courant-Fischer - aplicatie' },
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
       ],
       cere: ['semidefinita', 'pozitiv_definita', 'cat_rayleigh', 'asemanare', 'teorema_spectrala'],
     },
