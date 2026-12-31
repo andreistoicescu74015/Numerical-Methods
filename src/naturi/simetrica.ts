@@ -7,6 +7,7 @@ const natura: DefNatura = {
   patrata: true,
   meniu: { ordine: 20, titlu: { ro: 'simetrică', en: 'symmetric' } },
   notiune: 'simetrica',
+  implica: [{ id: 'cuValoareReala', sursa: { doc: 'slide', curs: 'V', titlu: 'Matrici simetrice - Teorema Spectrala' } }],
   incalca: (v) => asimetrie(v, 'naturaNesimetrica'),
   repara: OGLINDA,
   genereaza({ forma: [m, n] }, rnd) {

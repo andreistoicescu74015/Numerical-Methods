@@ -24,6 +24,8 @@ const natura: DefNatura = {
   aleator: { ro: 'aleator: singulară, de rang n - 1, cu ultima linie o combinație a celorlalte', en: 'random: singular, of rank n - 1, with the last row a combination of the others' },
   meniu: { ordine: 150, titlu: { ro: 'singulară', en: 'singular' } },
   notiune: 'nesingulara',
+  // 0 este o valoare proprie
+  implica: [{ id: 'cuValoareReala' }],
   abateri: {
     naturaNesingulara: { ro: '{0} nu este singulară: rangul ei este {1}, egal cu ordinul.', en: '{0} is not singular: its rank is {1}, equal to its order.' },
   },

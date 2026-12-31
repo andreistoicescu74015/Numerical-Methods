@@ -12,6 +12,8 @@ const natura: DefNatura = {
   meniu: { ordine: 127, titlu: { ro: 'unitate plus rang 1, I + uvᵀ', en: 'identity plus rank 1, I + uvᵀ' } },
   enunt: { ro: 'de forma I + uvᵀ', en: 'of the form I + uvᵀ' },
   notiune: 'unitate_plus_rang1',
+  // un vector perpendicular pe v este propriu, pentru valoarea 1; la ordinul 1, singura valoare este elementul
+  implica: [{ id: 'cuValoareReala' }],
   abateri: {
     naturaUnitatePlusRang1: { ro: '{0} nu se poate scrie ca I + uvᵀ: {0} − I are rangul cel puțin {1}, iar uvᵀ are rangul cel mult 1.', en: '{0} cannot be written as I + uvᵀ: {0} − I has rank at least {1}, and uvᵀ has rank at most 1.' },
     naturaAproapeUnitatePlusRang1: {

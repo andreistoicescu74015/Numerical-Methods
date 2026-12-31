@@ -20,7 +20,8 @@ const natura: DefNatura = {
   meniu: { ordine: 125, titlu: { ro: 'de permutare', en: 'permutation' } },
   enunt: { ro: 'matrice de permutare', en: 'a permutation matrix' },
   notiune: 'permutare_elementara',
-  implica: [{ id: 'ortogonala' }],
+  // pe fiecare linie este un singur 1, deci vectorul cu toate componentele 1 este propriu, pentru valoarea 1
+  implica: [{ id: 'ortogonala' }, { id: 'cuValoareReala' }],
   abateri: {
     naturaPermutareElement: { ro: '{0} nu este o matrice de permutare: elementul ({1}, {2}) este {3}, nu 0 sau 1.', en: '{0} is not a permutation matrix: entry ({1}, {2}) is {3}, not 0 or 1.' },
     naturaPermutareLinie: { ro: '{0} nu este o matrice de permutare: linia {1} are {2|element|elemente} egale cu 1, nu unul singur.', en: '{0} is not a permutation matrix: row {1} has {2|entry|entries} equal to 1, not exactly one.' },

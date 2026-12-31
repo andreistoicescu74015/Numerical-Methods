@@ -1,5 +1,5 @@
-// Câte valori proprii au cel mai mare modul, judecat pe polinomul caracteristic. Un polinom este aici lista
-// coeficienților lui, întregi (BigInt), de la cel al puterii celei mai mari.
+// Câte valori proprii au cel mai mare modul și dacă este vreuna reală, judecat pe polinomul caracteristic. Un polinom este
+// aici lista coeficienților lui, întregi (BigInt), de la cel al puterii celei mai mari.
 import { caIntregi, cmmdc } from './_exact'
 
 type Polinom = bigint[]
@@ -52,8 +52,9 @@ function faraCele(p: Polinom, q: Polinom): Polinom {
   const d = p.length > q.length ? divizorComun(p, q) : divizorComun(q, p)
   return d.length > 1 ? faraCele(imparte(p, d)[0], q) : p
 }
+const derivata = (p: Polinom): Polinom => p.slice(0, -1).map((x, i) => x * BigInt(p.length - 1 - i))
 // rădăcinile lui p, fiecare o singură dată
-const distincte = (p: Polinom): Polinom => imparte(p, divizorComun(p, p.slice(0, -1).map((x, i) => x * BigInt(p.length - 1 - i))))[0]
+const distincte = (p: Polinom): Polinom => imparte(p, divizorComun(p, derivata(p)))[0]
 
 // Σ rᵏ pe rădăcinile r ale lui p (primul coeficient 1), k = 1 : cate, din identitățile lui Newton; și înapoi
 function sume(p: Polinom, cate: number): bigint[] {
@@ -138,15 +139,22 @@ export function spectru(A: number[][]): Spectru {
   return ultima.raspuns
 }
 
-function calculeaza(A: number[][]): Spectru {
-  const n = A.length
-  // întregi sau zecimale care se păstrează exact, ca 0.5 și 0.375: matricea scrisă și cea păstrată sunt aceeași
+// Polinomul caracteristic al lui A înmulțite cu un număr pozitiv, ca elementele să fie întregi: Z, fără el când matricea
+// scrisă și cea păstrată sunt aceeași
+function cuIntregi(A: number[][]): { c: Polinom; Z?: bigint[][] } {
+  // întregi sau zecimale care se păstrează exact, ca 0.5 și 0.375
   const f = [1, 1024].find((x) => A.every((l) => l.every((a) => Number.isSafeInteger(a * x))))
-  if (f) return judeca(caracteristic(A.map((l) => l.map((a) => BigInt(a * f)))), Infinity)
+  if (f) return { c: caracteristic(A.map((l) => l.map((a) => BigInt(a * f)))) }
   // altfel, elementele cu 60 de cifre binare
   const doi = 2 ** Math.floor(Math.log2(Math.max(...A.flat().map(Math.abs))))
   const Z = A.map((l) => l.map((a) => BigInt(Math.round((a / doi) * 2 ** 60))))
-  const c = caracteristic(Z)
+  return { c: caracteristic(Z), Z }
+}
+
+function calculeaza(A: number[][]): Spectru {
+  const n = A.length
+  const { c, Z } = cuIntregi(A)
+  if (!Z) return judeca(c, Infinity)
   // Când fiecare element se schimbă cu cel mult 2⁻⁵⁰ din el, coeficientul c_k se schimbă cu cel mult n C(n, k) Rᵏ 2⁻⁵⁰,
   // unde R este cea mai mare sumă a modulelor de pe o linie.
   const R = Z.map((l) => l.reduce((s, x) => s + modul(x), 0n)).reduce((a, b) => (a > b ? a : b))
@@ -167,6 +175,57 @@ function calculeaza(A: number[][]): Spectru {
   const semn = (p: Polinom) => (v === 'una' ? alCuiEste(p, [opuse(p)], PASI) : 0)
   const capete = [1n, -1n].flatMap((s) => [1n, -1n].map((t) => c.map((x, k) => x + s * t ** BigInt(k) * schimbare[k])))
   return capete.every((p) => alCuiEsteRo(p, PASI) === (v === 'una' ? 1 : -1) && semn(p) === semn(c)) ? v : 'nesigur'
+}
+
+// Are p, cu primul coeficient pozitiv, o rădăcină reală cel puțin 0? Da, când p(0) ≤ 0. Altfel răspunde șirul lui Sturm: p,
+// derivata lui, apoi, de fiecare dată, restul împărțirii ultimelor două, cu semnul schimbat. De la 0 la infinit, numărul
+// schimbărilor de semn din șir scade exact cu câte rădăcini diferite are p între ele.
+function areRadacinaPozitiva(p: Polinom): boolean {
+  if (p[p.length - 1] <= 0n) return true
+  const sir = [p]
+  for (let q = derivata(p); q.length; ) {
+    const [ultim, impartiri] = [sir[sir.length - 1], sir[sir.length - 1].length - q.length + 1]
+    sir.push(q)
+    // `imparte` dă restul înmulțit cu q_0 la puterea numărului de împărțiri, care poate fi negativ
+    const rest = imparte(ultim, q)[1].map((x) => (q[0] < 0n && impartiri % 2 ? x : -x))
+    const i = rest.findIndex((x) => x !== 0n)
+    const d = rest.reduce(cmmdc, 0n)
+    q = i < 0 ? [] : rest.slice(i).map((x) => x / d)
+  }
+  const schimbari = (semne: bigint[]) => semne.filter((x) => x !== 0n).filter((x, i, l) => i > 0 && (x < 0n) !== (l[i - 1] < 0n)).length
+  return schimbari(sir.map((q) => q[q.length - 1])) > schimbari(sir.map((q) => q[0]))
+}
+
+// Cu cât se pot schimba coeficienții polinomului caracteristic al lui Z când fiecare element se schimbă cu cel mult 2⁻⁵⁰
+// din el. Coeficientul c_k este, până la semn, suma minorilor principali de ordin k, iar un minor nu depășește produsul
+// normelor euclidiene ale liniilor lui (inegalitatea lui Hadamard). Cu liniile schimbate pe rând, un minor se schimbă cu cel
+// mult k 2⁻⁵⁰ din produsul acesta. La norma fiecărei linii se adună cât să acopere și rotunjirea elementelor la întregi.
+function catSeSchimba(Z: bigint[][]): bigint[] {
+  let sume = [1n]
+  for (const l of Z) {
+    const norma = BigInt(Math.ceil(Math.hypot(...l.map(Number)))) + (BigInt(Z.length) << 50n)
+    // sumele produselor de câte k norme
+    sume = [...sume, 0n].map((x, k) => x + (k ? sume[k - 1] * norma : 0n))
+  }
+  return sume.map((x, k) => (k ? ((BigInt(k) * x) >> 50n) + 1n : 0n))
+}
+
+// Are A, de ordin par, o valoare proprie reală? La un ordin impar are mereu. Polinomul caracteristic de grad par este
+// pozitiv departe de 0, deci are o rădăcină reală exact când coboară undeva până la 0. Răspunsul este sigur când rămâne
+// același cu polinomul ridicat sau coborât, pe fiecare jumătate a axei, cât îl pot schimba rotunjirile; altfel, null.
+export function areValoareReala(A: number[][]): boolean | null {
+  let { c, Z } = cuIntregi(A)
+  let mutare = Z && catSeSchimba(Z)
+  if (mutare) {
+    // Coeficienții au mii de cifre binare la ordinul 20, mult peste cele schimbate de rotunjiri. Se păstrează cele de
+    // deasupra, cu rădăcinile împărțite la 2ᵇ, iar ce se taie, sub o unitate, trece la mutare.
+    const [b, cifre] = [margine(c), BigInt(64 + A.length * biti(BigInt(A.length)))]
+    const scurt = (x: bigint, k: number) => (x << cifre) >> BigInt(b * k)
+    mutare = mutare.map((x, k) => (k ? scurt(x, k) + 2n : 0n))
+    c = c.map(scurt)
+  }
+  const areMutat = (s: bigint) => [1n, -1n].some((t) => areRadacinaPozitiva(c.map((x, k) => t ** BigInt(k) * x + s * (mutare?.[k] ?? 0n))))
+  return areMutat(1n) ? true : areMutat(-1n) ? null : false
 }
 
 // Polinomul m de cel mai mic grad, cu primul coeficient 1, pentru care m(A)y = 0: linia j este [Aʲy | e_j], din care se

@@ -31,6 +31,8 @@ const natura: DefNatura = {
   aleator: { ro: 'aleator: asemenea cu o matrice diagonală care are o valoare proprie dominantă', en: 'random: similar to a diagonal matrix that has a dominant eigenvalue' },
   meniu: { ordine: 145, titlu: { ro: 'cu o valoare proprie dominantă', en: 'with a dominant eigenvalue' } },
   notiune: 'valoare_dominanta',
+  // conjugata unei valori proprii complexe este tot valoare proprie, cu același modul
+  implica: [{ id: 'cuValoareReala' }],
   abateri: {
     naturaValoareDominanta: {
       ro: '{0} nu are o valoare proprie dominantă: cel puțin două valori proprii diferite au cel mai mare modul.',

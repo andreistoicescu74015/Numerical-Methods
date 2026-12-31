@@ -202,7 +202,7 @@ cât timp e > tol
       tip: 'matrice',
       descriere: { ro: 'matricea căreia i se caută un vector propriu', en: 'the matrix whose eigenvector is sought' },
       // y si μ raman reale, deci sirul nu poate ajunge la un vector propriu complex
-      ipoteze: [{ natura: 'patrata' }, { text: { ro: 'cu cel puțin o valoare proprie reală', en: 'with at least one real eigenvalue' } }],
+      ipoteze: [{ natura: 'patrata' }, { natura: 'cuValoareReala' }],
       aleator: 'asemenea',
     },
     {

@@ -9,7 +9,8 @@ const natura: DefNatura = {
   aleator: { ro: 'aleator: superior triunghiulară, cu diagonala nenulă', en: 'random: upper triangular with a nonzero diagonal' },
   meniu: { ordine: 60, titlu: { ro: 'superior triunghiulară', en: 'upper triangular' } },
   notiune: 'triunghiulara',
-  implica: [{ id: 'hessenberg' }],
+  // valorile proprii ale unei matrice triunghiulare sunt pe diagonală
+  implica: [{ id: 'hessenberg' }, { id: 'cuValoareReala' }],
   abateri: {
     naturaSuperior: {
       ro: '{0} nu este superior triunghiulară: elementul ({1}, {2}) este {3}, iar sub diagonală trebuie să fie doar zerouri.',

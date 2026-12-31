@@ -878,6 +878,71 @@ describe('valoarea proprie dominantă', () => {
   })
 })
 
+describe('cel puțin o valoare proprie reală', () => {
+  const vr = (A: number[][]) => {
+    const a = incalca('cuValoareReala', A)
+    return a ? (a.laLimita ? 'la limită' : a.cheie) : 'da'
+  }
+  const NICIUNA = 'naturaFaraValoriReale'
+
+  it('pe matrice întregi cu valorile proprii știute, răspunsul este cel din definiție, la orice ordin până la 8', () => {
+    const rnd = generator(61)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    const vazute = new Set<string>()
+    for (let k = 0; k < 600; k++) {
+      const n = 2 + (k % 7)
+      // A = T D T⁻¹ cu D bloc diagonală: perechi a ± bi, la două din trei matrice aceeași pereche de mai multe ori, iar la un
+      // ordin impar, la urmă, 0. La jumătate dintre cele de ordin par, prima pereche este de numere reale: a și a + b sau, într-un
+      // bloc Jordan, a de două ori.
+      const D = Array.from({ length: n }, () => Array(n).fill(0) as number[])
+      const [a, b] = [intre(-3, 3), intre(1, 3)]
+      const reala = n % 2 === 1 || rnd() < 0.5
+      for (let i = 0; i + 1 < n; i += 2) {
+        const [x, y] = k % 3 || !i ? [a, b] : [intre(-3, 3), intre(1, 3)]
+        const bloc = i || n % 2 || !reala ? [x, -y, y, x] : rnd() < 0.5 ? [a, 1, 0, a] : [a, 0, 0, a + b]
+        ;[D[i][i], D[i][i + 1], D[i + 1][i], D[i + 1][i + 1]] = bloc
+      }
+      const { T, invers } = cuVectoriProprii(Array(n).fill(0), rnd)
+      const A = ori(ori(T, D), invers)
+      expect(vr(A), JSON.stringify(A)).toBe(reala ? 'da' : NICIUNA)
+      vazute.add(`${n} ${reala}`)
+      // cu elementele împărțite la 10 și păstrate rotunjit, răspunsul rămâne acesta sau este la limită
+      expect([vr(A), 'la limită'], JSON.stringify(A)).toContain(vr(A.map((l) => l.map((x) => x / 10))))
+    }
+    expect(vazute.size).toBe(11)
+  })
+
+  it('o pereche complexă nu trece drept reală oricât de mic îi este unghiul, iar o valoare dublă întreagă este reală', () => {
+    for (const [a, b] of [[0, 1], [120, 1], [12345678, 1], [1, 1e-3], [1, 1e-5], [100, 0.001], [1e-170, 1e-170], [2e160, 1e160]]) expect(vr([[a, -b], [b, a]]), `${a} ± ${b}i`).toBe(NICIUNA)
+    // (x - 2)², cu un singur vector propriu
+    expect([vr([[2, 1], [0, 2]]), vr([[1, -1], [1, 3]]), vr([[1, -1], [1, 2]])]).toEqual(['da', 'da', NICIUNA])
+    // x⁴ + ax + b, cu a = ±4: cea mai mică valoare a lui este b - 3
+    for (const a of [4, -4]) expect([2, 3, 4].map((b) => vr([[0, 0, 0, -b], [1, 0, 0, -a], [0, 1, 0, 0], [0, 0, 1, 0]])), `a = ${a}`).toEqual(['da', 'da', NICIUNA])
+    // x⁶ - 3x⁴ - 4x³ - 3x² - 2x + 1 este negativ la 1; în șirul lui Sturm, gradul scade cu doi după un rest cu primul coeficient
+    // negativ
+    expect(vr([[0, 3, 4, 3, 2, -1], ...Array.from({ length: 5 }, (_, i) => Array.from({ length: 6 }, (_, j) => (i === j ? 1 : 0)))])).toBe('da')
+  })
+
+  it('o valoare reală care vine din structura matricei este sigură, și când o valoare dublă din zecimale ar fi la limită', () => {
+    const h = 2 ** -20
+    // ordin impar, cu ±i și 10⁻¹⁸; simetrică, cu fiecare valoare de două ori; triunghiulară; cu 0 de două ori; I + uvᵀ, cu 1
+    // de două ori
+    for (const A of [[[0, -1, 0], [1, 0, 0], [0, 0, 1e-18]], [[0.1, 0.2, 0, 0], [0.2, 0.3, 0, 0], [0, 0, 0.1, 0.2], [0, 0, 0.2, 0.3]], [[0.1, 1], [0, 0.1]], [[0.1, -0.1], [0.1, -0.1]], [[1 + h, -h], [h, 1 - h]]]) expect(vr(A), JSON.stringify(A)).toBe('da')
+  })
+
+  it('la limită: o valoare dublă din zecimale, pe care rotunjirile o pot despărți în două reale sau într-o pereche complexă', () => {
+    // valoarea dublă 0.2, apoi 1
+    for (const A of [[[0.1, -0.1], [0.1, 0.3]], [[1.1, 0.1], [-0.1, 0.9]]]) expect(vr(A), JSON.stringify(A)).toBe('la limită')
+    expect([vr([[0.1, -0.1001], [0.1, 0.3]]), vr([[0.1, -0.0999], [0.1, 0.3]])]).toEqual([NICIUNA, 'da'])
+    for (const l of ['ro', 'en'] as const) for (const A of [[[0, -1], [1, 0]], [[0.1, -0.1], [0.1, 0.3]]]) expect(textAbatere(l, incalca('cuValoareReala', A)!, 'A')).toMatch(/^A (?:nu are nicio valoare proprie reală|has no real eigenvalue)/)
+  })
+
+  it('la ordine mari, cu zecimale oarecare, răspunsul nu este la limită', () => {
+    const rnd = generator(5)
+    for (const n of [16, 20]) for (let k = 0; k < 4; k++) expect(vr(Array.from({ length: n }, () => Array.from({ length: n }, () => Math.round(rnd() * 600 - 300) / 100))), `ordinul ${n}`).not.toBe('la limită')
+  })
+})
+
 describe('naturile din src/naturi', () => {
   it('fiecare fișier este o natură cu id-ul lui, cu un text pentru butonul "aleator" sau un titlu în meniu', () => {
     const fisiere = Object.keys(import.meta.glob('../src/naturi/*.ts')).map((cale) => cale.slice('../src/naturi/'.length, -'.ts'.length))

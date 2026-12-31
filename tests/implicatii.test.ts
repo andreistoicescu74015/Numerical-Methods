@@ -43,9 +43,9 @@ describe('implicațiile dintre naturi', () => {
       const a = incalca(id, A)
       return !a ? 'da' : a.laLimita ? 'la limită' : 'nu'
     }
-    expect(tipuri).toHaveLength(23)
+    expect(tipuri).toHaveLength(24)
     const vazute = new Set<string>()
-    // 23 de naturi, 5 feluri de a schimba mărimile și 7 ordine: toate combinațiile, de două ori
+    // 24 de naturi, 5 feluri de a schimba mărimile și 7 ordine: toate combinațiile, de două ori
     for (let k = 0; k < 2 * tipuri.length * 5 * 7; k++) {
       const n = 2 + (k % 7)
       const A = oricare(tipuri[k % tipuri.length], [n, n], rnd) as number[][]
