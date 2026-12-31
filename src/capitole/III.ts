@@ -9,13 +9,13 @@ const capitol: FisierCapitol = {
   },
   sectiuni: [
     {
-      id: 'problema',
-      titlu: { ro: 'Sistemul și cât de sensibilă îi este soluția', en: 'The system and how sensitive its solution is' },
+      id: 'conditionare',
+      titlu: { ro: 'Cât de sensibilă este soluția unui sistem', en: 'How sensitive the solution of a system is' },
       text: {
-        ro: 'Secțiunea spune ce problemă se rezolvă și cât de mult se schimbă soluția când datele se schimbă puțin. Această sensibilitate se măsoară cu numărul de condiționare, κ(A) = ‖A‖·‖A⁻¹‖, de aceea inversa vine prima. Odată aleasă norma, numărul de condiționare depinde doar de matricea A, nu de metoda cu care se rezolvă sistemul, deci se citește înaintea metodelor.',
-        en: 'The section says which problem is solved and how much the solution changes when the data change slightly. This sensitivity is measured by the condition number, κ(A) = ‖A‖·‖A⁻¹‖, which is why the inverse comes first. Once the norm is chosen, the condition number depends only on the matrix A, not on the method that solves the system, so it is read before the methods.',
+        ro: 'Când A și b se schimbă puțin, soluția sistemului Ax = b se poate schimba mult. Numărul de condiționare, κ(A) = ‖A‖·‖A⁻¹‖, măsoară această sensibilitate. Odată aleasă norma, el depinde doar de matricea A, nu de metoda cu care se rezolvă sistemul, deci se citește înaintea metodelor.',
+        en: 'When A and b change slightly, the solution of the system Ax = b can change a lot. The condition number, κ(A) = ‖A‖·‖A⁻¹‖, measures this sensitivity. Once the norm is chosen, it depends only on the matrix A, not on the method that solves the system, so it is read before the methods.',
       },
-      notiuni: ['identitate', 'sistem_liniar', 'conditionare'],
+      notiuni: ['conditionare'],
       algoritmi: [],
     },
     {

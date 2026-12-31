@@ -14,10 +14,10 @@ const capitol: FisierCapitol = {
       id: 'vectori-matrice',
       titlu: { ro: 'Vectori, matrice și primul cost', en: 'Vectors, matrices and the first cost' },
       text: {
-        ro: 'Algoritmii lucrează cu vectori și cu matrice, iar elementele lor se numesc prin indici: x_i, a_ij. Produsul scalar adună produsele componentelor pereche, iar costul lui se numără în flopi; de aceea flopul este explicat înaintea lui. Transpusa Aᵀ are pe linii coloanele lui A, iar matricea unitate I_n are 1 pe diagonală și 0 în rest.',
-        en: 'Algorithms work with vectors and matrices, and the entries are named by indices: x_i, a_ij. The dot product adds the products of paired components, and its cost is counted in flops; this is why the flop is explained before it. The transpose Aᵀ has the columns of A as its rows, and the identity matrix I_n has 1 on the diagonal and 0 elsewhere.',
+        ro: 'Algoritmii lucrează cu vectori și cu matrice, iar elementele lor se numesc prin indici: x_i, a_ij. Produsul scalar adună produsele componentelor pereche, iar costul lui se numără în flopi; de aceea flopul este explicat înaintea lui. Și transpusa vine înaintea lui, pentru că produsul scalar se scrie xᵀy. Matricea unitate I_n, numită la baza standard, are 1 pe diagonală și 0 în rest.',
+        en: 'Algorithms work with vectors and matrices, and the entries are named by indices: x_i, a_ij. The dot product adds the products of paired components, and its cost is counted in flops; this is why the flop is explained before it. The transpose comes before it too, because the dot product is written xᵀy. The identity matrix I_n, named at the standard basis, has 1 on the diagonal and 0 elsewhere.',
       },
-      notiuni: ['vector', 'matrice', 'baza_standard', 'flop', 'produs_scalar'],
+      notiuni: ['vector', 'matrice', 'transpusa', 'baza_standard', 'flop', 'produs_scalar'],
       algoritmi: [],
     },
     {
@@ -27,7 +27,7 @@ const capitol: FisierCapitol = {
         ro: 'O normă măsoară mărimea unui vector sau a unei matrice cu un singur număr. Norma 2 a unui vector se calculează din produsul scalar al vectorului cu el însuși, de aceea normele vin după el. Norma unei matrice indusă de una de vectori se definește cu produsul Ax, ale cărui componente sunt produsele scalare dintre liniile lui A și x. Norma spectrală a lui A folosește valorile proprii ale lui AᵀA, adică numerele λ pentru care AᵀAv = λv cu un vector v ≠ 0.',
         en: 'A norm measures the size of a vector or of a matrix with a single number. The 2-norm of a vector is computed from the dot product of the vector with itself, which is why the norms come after it. The matrix norm induced by a vector norm is defined with the product Ax, whose components are the dot products of the rows of A and x. The spectral norm of A uses the eigenvalues of AᵀA, that is, the numbers λ for which AᵀAv = λv with a vector v ≠ 0.',
       },
-      notiuni: ['norma', 'norma_matriceala', 'urma'],
+      notiuni: ['norma', 'norma_p', 'norma_matriceala', 'urma'],
       algoritmi: [],
     },
     {
@@ -68,16 +68,6 @@ const capitol: FisierCapitol = {
         en: 'An algorithm is judged by the number of operations, by the memory it needs and by how much the roundings accumulate in it. The efficiency rules reduce the first two without changing the result; for the matrices with structure, for example, they ask that the known zeros be neither stored nor used in the computations. The product AB has at the place (i, j) the dot product of row i of A and column j of B; the Strassen algorithm computes it on blocks, that is, on smaller matrices cut out of A and B. Stability is shown here on Gaussian elimination, which subtracts from every row below the pivot the pivot row times a multiplier.',
       },
       notiuni: ['complexitate', 'memorie', 'reguli_eficienta', 'exponent_inmultire', 'stabilitate'],
-      algoritmi: [],
-    },
-    {
-      id: 'pagini-web',
-      titlu: { ro: 'O aplicație: ordonarea paginilor web', en: 'An application: ranking web pages' },
-      text: {
-        ro: 'Problema PageRank caută un vector π cu Eπ = π, adică un vector propriu al matricei E pentru valoarea proprie 1. Matricea E are elementele cel puțin 0 și suma 1 pe fiecare coloană. Metoda puterii, cu care se calculează π, înmulțește repetat un vector cu matricea; fiecare componentă a produsului este produsul scalar dintre o linie a matricei și vector.',
-        en: 'The PageRank problem looks for a vector π with Eπ = π, that is, an eigenvector of the matrix E for the eigenvalue 1. The matrix E has entries of at least 0 and the sum 1 on every column. The power method, with which π is computed, multiplies a vector repeatedly by the matrix; each component of the product is the dot product of a row of the matrix and the vector.',
-      },
-      notiuni: ['stocastica'],
       algoritmi: [],
     },
   ],
