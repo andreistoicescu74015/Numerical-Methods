@@ -1,28 +1,36 @@
 // Ce ramane adevarat dupa fiecare pas complet: pe intrari aleatoare cu natura ceruta, invariantul
 // din curs se verifica la fiecare limita dintre pasi; o linie de pseudocod stricata il face sa pice.
 import { describe, expect, it } from 'vitest'
-import { invariant, limite } from '../src/invarianti'
+import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { invariantCholesky } from '../src/biblioteca/factori'
+import type { Fisa } from '../src/biblioteca/fisa'
+import { granite } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { genereaza, type Aleator } from '../src/natura'
 import { generator } from './ajutor'
+import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
 const mat = (natura: Aleator | undefined, forma: [number, number], rnd: () => number, latimi?: [number, number]) => genereaza({ tip: 'matrice', natura, forma, latimi }, rnd) as number[][]
 const vec = (n: number, rnd: () => number) => genereaza({ tip: 'vector', natura: 'nenul', forma: [n, 1] }, rnd) as number[]
+
+// Algoritmii cu intrari pe care se verifica invariantul, din fisa sau dupa fel. O fisa cu bucla "cat timp" le poate
+// lasa afara: numarul ei de pasi depinde de date.
+const CU_INVARIANT = BIBLIOTECA.filter((a) => a.teste.invariant)
 
 // Intrarile fiecarui algoritm cu invariant si numarul de pasi ai buclei exterioare, din
 // inregistrarea lui (campul `teste.invariant`); fiecare algoritm isi genereaza intrarile din samanta
 // data, deci un algoritm nou nu le schimba pe ale celorlalti.
 function cazuri(samanta: number): { id: string; intrari: Intrari; pasi: number }[] {
-  return BIBLIOTECA.filter((a) => a.invariant).map((a) => ({ id: a.id, intrari: a.teste.invariant!.intrari(generator(samanta)), pasi: a.teste.invariant!.pasi }))
+  return CU_INVARIANT.map((a) => ({ id: a.id, intrari: a.teste.invariant!.intrari(generator(samanta)), pasi: a.teste.invariant!.pasi }))
 }
 
 // abaterea invariantului la fiecare limita dintre pasi si cea mai mare dintre ele
 function abateri(id: string, sursa: string, intrari: Intrari) {
   const program = parseaza(sursa)
   const rez = urma(program, intrari, { instantanee: 'toate' })
-  const lim = limite(program, rez)
+  const lim = granite(program, rez, algoritm(id)!.fisa?.bucla)
   const peLimite = lim.map((l) => invariant(algoritm(id)!, program, rez, intrari, l.pas)!.abatere)
   return { rez, lim, peLimite, max: Math.max(...peLimite) }
 }
@@ -30,6 +38,7 @@ function abateri(id: string, sursa: string, intrari: Intrari) {
 describe('ce rămâne adevărat după fiecare pas', () => {
   it('fiecare algoritm cu invariant își aduce cazul de verificat', () => {
     for (const a of BIBLIOTECA.filter((x) => x.invariant)) expect(a.teste.invariant, a.id).toBeDefined()
+    for (const a of CU_INVARIANT) expect(a.fisa?.invariant ?? a.invariant, a.id).toBeDefined()
   })
 
   it('invariantul din curs se verifică la fiecare limită dintre pași, pe intrări aleatoare', () => {
@@ -39,25 +48,92 @@ describe('ce rămâne adevărat după fiecare pas', () => {
         const unde = `${c.id}, sămânța ${samanta}`
         expect(rez.final, unde).toBe('gata')
         // o limita la inceputul fiecarui pas, plus iesirea din bucla
-        expect(lim.map((l) => l.complete), unde).toEqual(Array.from({ length: c.pasi + 1 }, (_, i) => i))
+        expect(lim.map((l) => l.completi), unde).toEqual(Array.from({ length: c.pasi + 1 }, (_, i) => i))
         expect(lim.at(-1)!.final, unde).toBe(true)
         expect(max, unde).toBeLessThan(1e-10)
       }
     }
   })
 
-  it('după un singur pas, enunțul e la singular, în ambele limbi', () => {
+  it('la fiecare limită enunțul este întreg, cu singularul lui după un pas, în ambele limbi, și nu numește o sursă', () => {
     for (const c of cazuri(4)) {
       const program = parseaza(algoritm(c.id)!.sursa)
       const rez = urma(program, c.intrari)
-      const inv = invariant(algoritm(c.id)!, program, rez, c.intrari, limite(program, rez)[1].pas)!
-      expect(inv.complete, c.id).toBe(1)
-      const text = `${inv.text.ro} ${inv.text.en}`.replaceAll('{0}', '1')
-      expect(text, c.id).not.toMatch(/(primele|primii|ultimele|first|last) 1\b/i)
+      const enunturi = granite(program, rez, algoritm(c.id)!.fisa?.bucla).map((g) => invariant(algoritm(c.id)!, program, rez, c.intrari, g.pas)!)
+      expect(enunturi[1].complete, c.id).toBe(1)
+      for (const e of enunturi) {
+        for (const l of ['ro', 'en'] as const) expect(greseliText(e.text[l], l), c.id).toEqual([])
+        expect(`${e.text.ro} ${e.text.en}`, c.id).not.toMatch(TIPARE.plural)
+        expect(`${e.text.ro} ${e.text.en}`, c.id).not.toMatch(TIPARE.stil)
+        // niciun loc de completat ramas in text
+        expect(`${e.text.ro} ${e.text.en}`, c.id).not.toContain('{')
+        expect(autoriNumiti(e.text.en, 'en'), c.id).toBe(autoriNumiti(e.text.ro, 'ro'))
+        // locul din curs, fara slide si fara pagina
+        expect([...greseliSursa(e.curs.ro, 'ro'), ...greseliSursa(e.curs.en, 'en')], c.id).toEqual([])
+      }
     }
   })
 
-  it('o linie stricată în G, CHOL sau QR face invariantul să pice; la CHOL, și când greșeala e doar în ultima coloană a lui L', () => {
+  it('de la doi pași în sus enunțul spune numărul lor, de fiecare dată când îl folosește', () => {
+    const plina = [[4, 2, 2, 0], [2, 5, 3, 1], [2, 3, 6, 2], [0, 1, 2, 7]]
+    const b = [1, 2, 3, 4]
+    const cazuri: [string, Intrari, string, string][] = [
+      ['G', { A: plina }, 'primele 2 matrice de eliminare, M_1 până la M_2: are zerouri sub diagonală în primele 2 coloane', 'the first 2 elimination matrices, M_1 to M_2: it has zeros below the diagonal in the first 2 columns'],
+      ['GPP', { A: plina }, 'primele 2 interschimbări și eliminări', 'the first 2 swaps and eliminations'],
+      ['LU', { A: plina }, 'Primele 2 coloane ale lui L și primele 2 linii ale lui U sunt gata: în primele 2 coloane și în primele 2 linii', 'The first 2 columns of L and the first 2 rows of U are done: in the first 2 columns and in the first 2 rows'],
+      ['CHOL', { A: plina }, 'Primele 2 coloane ale lui L sunt gata: în primele 2 coloane', 'The first 2 columns of L are done: in the first 2 columns'],
+      ['QR', { A: plina }, 'primii 2 reflectori, U_1 până la U_2: are zerouri sub diagonală în primele 2 coloane', 'the first 2 reflectors, U_1 to U_2: it has zeros below the diagonal in the first 2 columns'],
+      ['LTRIS', { L: plina, b }, 'Primele 2 necunoscute sunt aflate și verifică primele 2 ecuații', 'The first 2 unknowns are found and satisfy the first 2 equations'],
+      ['UTRIS', { U: plina, b }, 'Ultimele 2 necunoscute sunt aflate și verifică ultimele 2 ecuații', 'The last 2 unknowns are found and satisfy the last 2 equations'],
+    ]
+    for (const [id, intrari, ro, en] of cazuri) {
+      const program = parseaza(algoritm(id)!.sursa)
+      const rez = urma(program, intrari)
+      const { text } = invariant(algoritm(id)!, program, rez, intrari, granite(program, rez)[2].pas)!
+      expect(text.ro, id).toContain(ro)
+      expect(text.en, id).toContain(en)
+    }
+  })
+
+  it('la eliminarea fără pivotare enunțul spune și că L înmulțită cu matricea curentă dă A; cu pivotare, nu', () => {
+    const enunt = (id: string) => {
+      const program = parseaza(algoritm(id)!.sursa)
+      const intrari = { A: [[4, 2, 2], [2, 5, 3], [2, 3, 6]] }
+      const rez = urma(program, intrari)
+      return invariant(algoritm(id)!, program, rez, intrari, granite(program, rez)[1].pas)!.text
+    }
+    expect(enunt('G').ro).toContain('L înmulțită cu matricea curentă dă A')
+    expect(enunt('G').en).toContain('L times the current matrix gives A')
+    expect(enunt('GPP').ro).not.toContain('dă A')
+  })
+
+  it('la Cholesky, coloanele gata se numără din pașii încheiați, iar cu prima coloană scoasă în fața buclei, din celulele scrise', () => {
+    const T = [[4, 2, 0, 0], [2, 10, -6, 0], [0, -6, 5, 3], [0, 0, 3, 13]]
+    const enunturi = (alg: Parameters<typeof invariant>[0], sursa: string, intrari: Intrari) => {
+      const program = parseaza(sursa)
+      const rez = urma(program, intrari)
+      expect(rez.final).toBe('gata')
+      return granite(program, rez).map((g) => invariant(alg, program, rez, intrari, g.pas)!)
+    }
+    // CHOL scurtat la o matrice tridiagonala nu scrie zerourile de sub prima subdiagonala, dar coloanele sunt gata
+    const chol = algoritm('CHOL')!
+    const scurtat = enunturi(chol, chol.sursa.replace('pentru i = k+1 : n', 'pentru i = k+1 : min(k+1, n)'), { A: T })
+    expect(scurtat[2].tex).toBe('A(:, 1\\!:\\!2) = L(:, 1\\!:\\!2)\\, L(1\\!:\\!2, 1\\!:\\!2)^T')
+    expect(scurtat.at(-1)!.tex).toBe('A = LL^T')
+    expect(Math.max(...scurtat.map((e) => e.abatere))).toBeLessThan(1e-12)
+    // pe o matrice plina, aceeasi scurtare lasa in L elemente din A: abaterea o arata
+    expect(enunturi(chol, chol.sursa.replace('pentru i = k+1 : n', 'pentru i = k+1 : min(k+1, n)'), { A: [[4, 2, 2], [2, 5, 3], [2, 3, 6]] })[1].abatere).toBeGreaterThan(1e-3)
+    // prima coloana in fata buclei: dupa c pasi sunt gata c + 1 coloane
+    const cuFata = 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk'
+    const cuBanda = enunturi({ fisa: { invariant: invariantCholesky('T', { doc: 'seminar', nr: 2, loc: 'Problema 2.8' }, 1) } as Fisa }, cuFata, { T })
+    expect(cuBanda.map((e) => e.complete)).toEqual([0, 1, 2, 3])
+    expect(cuBanda[0].text.ro).toMatch(/^Prima coloană a lui L este gata/)
+    expect(cuBanda[1].text.ro).toMatch(/^Primele 2 coloane ale lui L sunt gata/)
+    expect(cuBanda[3].tex).toBe('T = LL^T')
+    expect(Math.max(...cuBanda.map((e) => e.abatere))).toBeLessThan(1e-12)
+  })
+
+  it('o linie stricată în G, LU, CHOL sau QR face invariantul să pice; la CHOL, și când greșeala e doar în ultima coloană a lui L, iar la LU, când e doar pe prima linie a lui U', () => {
     const rnd = generator(7)
     const strica = (id: string, linie: string, stricata: string, intrari: Intrari) => {
       const sursa = algoritm(id)!.sursa
@@ -65,6 +141,11 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       return abateri(id, sursa.replace(linie, stricata), intrari).max
     }
     expect(strica('G', 'a_ij ← a_ij - μ_ik a_kj', 'a_ij ← a_ij - 0.9 μ_ik a_kj', { A: mat('lider', [4, 4], rnd) })).toBeGreaterThan(1e-6)
+    expect(strica('LU', 'l_ik = a_ik - Σ', 'l_ik = a_ik + Σ', { A: mat('lider', [4, 4], rnd) })).toBeGreaterThan(1e-6)
+    // dupa primul pas, prima linie a lui U se verifica odata cu prima coloana a lui L
+    const jumatate = abateri('LU', algoritm('LU')!.sursa.replace('/ l_kk', '/ (2 l_kk)'), { A: mat('lider', [4, 4], rnd) }).peLimite
+    expect(jumatate[0]).toBe(0)
+    expect(jumatate[1]).toBeGreaterThan(1e-6)
     const spd = { A: mat('spd', [4, 4], rnd) }
     expect(strica('CHOL', 'a_kk ← l_kk = √α', 'a_kk ← l_kk = √α + 0.01', spd)).toBeGreaterThan(1e-6)
     // (k ≥ n) este 1 doar la ultimul pas: se strica doar l_nn, deci primele n - 1 coloane raman bune la
@@ -76,12 +157,38 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(strica('LTRIS', 'x_i ← x_i / l_ii', 'x_i ← x_i / (2 l_ii)', { L: mat('inferior', [4, 4], rnd), b: vec(4, rnd) })).toBeGreaterThan(1e-6)
   })
 
+  it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
+    for (const c of cazuri(5)) {
+      const alg = algoritm(c.id)!
+      const program = parseaza(alg.sursa)
+      const rez = urma(program, c.intrari)
+      const g = granite(program, rez, alg.fisa?.bucla)
+      for (let k = 0; k < rez.pasi.length; k++) {
+        const inv = invariant(alg, program, rez, c.intrari, k)
+        const ultima = g.filter((x) => x.pas <= k).at(-1)
+        expect(inv?.pas, `${c.id}, pasul ${k + 1}`).toBe(ultima?.pas)
+        if (inv) expect(inv.abatere, `${c.id}, pasul ${k + 1}`).toBeLessThan(1e-10)
+      }
+    }
+  })
+
+  it('când reconstrucția iese din dubla precizie, abaterea nu mai este un număr finit, deci invariantul nu se arată', () => {
+    // G fara scadere: rularea nu calculeaza μ_21 a_12 = 10^300 · 10^100, dar reconstructia da
+    const intrari = { A: [[1e-100, 1e100], [1e200, 1]] }
+    const program = parseaza(algoritm('G')!.sursa.replace('a_ij - μ_ik a_kj', 'a_ij'))
+    const rez = urma(program, intrari)
+    expect(rez.final).toBe('gata')
+    const [inceput, dupa] = granite(program, rez).map((g) => invariant(algoritm('G')!, program, rez, intrari, g.pas))
+    expect(inceput!.abatere).toBe(0)
+    expect(dupa).toBeNull()
+  })
+
   it('pe exemplul de la G, după primul pas: zerouri sub pivot, iar enunțul spune A^(2) = M_1 A', () => {
     const alg = algoritm('G')!
     const program = parseaza(alg.sursa)
     const intrari = { A: [[1, 2, 1], [2, 1, 2], [1, 1, 2]] }
     const rez = urma(program, intrari)
-    const al2lea = limite(program, rez)[1]
+    const al2lea = granite(program, rez)[1]
     const inv = invariant(alg, program, rez, intrari, al2lea.pas)!
     expect(inv.complete).toBe(1)
     expect(inv.tex).toBe('A_{2} = M_{1}\\, A')
@@ -94,8 +201,8 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const intrari = { A: [[1, 2], [2, 1]] }
     const rez = urma(program, intrari)
     expect(rez.final).toBe('stop')
-    const ultima = limite(program, rez).at(-1)!
-    expect(ultima).toMatchObject({ complete: 1, final: false })
+    const ultima = granite(program, rez).at(-1)!
+    expect(ultima).toMatchObject({ completi: 1, final: false })
     expect(invariant(algoritm('CHOL')!, program, rez, intrari, rez.pasi.length - 1)!.abatere).toBeLessThan(1e-12)
   })
 
@@ -103,7 +210,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const pePas = (id: string, intrari: Intrari, cifre?: number) => {
       const program = parseaza(algoritm(id)!.sursa)
       const rez = urma(program, intrari, { cifre })
-      return Math.max(...limite(program, rez).map((l) => invariant(algoritm(id)!, program, rez, intrari, l.pas)!.abatere))
+      return Math.max(...granite(program, rez).map((l) => invariant(algoritm(id)!, program, rez, intrari, l.pas)!.abatere))
     }
     // exemplul din curs, cu 3 cifre: pragul pentru 3 cifre este 10^(2-3) = 0.1
     expect(pePas('S_G', { A: [[0.0001, 1], [1, 1]], b: [1, 2] }, 3)).toBeLessThan(0.1)
@@ -138,7 +245,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     for (const [id, intrari, tex] of cazuri) {
       const program = parseaza(algoritm(id)!.sursa)
       const rez = urma(program, intrari)
-      const ultima = limite(program, rez).at(-1)!
+      const ultima = granite(program, rez).at(-1)!
       const inv = invariant(algoritm(id)!, program, rez, intrari, ultima.pas)!
       expect(inv.final, id).toBe(true)
       expect(inv.tex, id).toBe(tex)

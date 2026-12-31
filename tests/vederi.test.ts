@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import * as f from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
+import { invariant } from '../src/invarianti'
 import { granite } from '../src/moment'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -322,23 +323,26 @@ describe('matricele din formulă', () => {
   })
 
   // Ajutoarele din src/biblioteca/factori.ts, chemate cu numele din pseudocodul bibliotecii, apoi cu altele: pe
-  // acelasi pseudocod, cu tablourile redenumite, dau la fiecare pas aceleasi matrice si aceleasi celule
-  // goale, cu noile nume in texte.
+  // acelasi pseudocod, cu tablourile redenumite, dau la fiecare pas aceleasi matrice, aceleasi celule goale si
+  // acelasi invariant, cu noile nume in formule si in texte.
   describe('ajutoarele citesc tablourile după numele primit', () => {
+    const S = { doc: 'slide', curs: 'III', titlu: '' } as const
     const [plina, inalta] = [[[4, 2, 2], [2, 5, 3], [2, 3, 6]], [[2, 3], [-1, 1], [2, -1]]]
     const iterativ = { A: [[4, 1, 0], [1, 5, 2], [0, 2, 6]], b: [1, 2, 3], x: [1, 1, 1], tol: 1e-3, maxiter: 50 }
     // algoritmul, intrarile, numele noi, ce scrie o fisa; `z` da numele de acum al unui tablou
-    const cazuri: [string, Intrari, Record<string, string>, (z: (nume: string) => string) => Pick<Fisa, 'vederi'>][] = [
-      ['G', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriEliminare(z('A')) })],
-      ['GPP', { A: [[2, 1, 1], [4, 3, 3], [8, 7, 9]] }, { A: 'H', p: 's' }, (z) => ({ vederi: f.factoriEliminare(z('A'), z('p')) })],
-      ['LU', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCrout(z('A')) })],
-      ['CHOL', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCholesky(z('A')) })],
-      ['QR', { A: inalta }, { A: 'H', β: 'γ' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β')) })],
-      ['SQR', { A: inalta, b: [1, 2, 3] }, { A: 'H', β: 'γ', t: 'w' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β'), z('t')) })],
+    const cazuri: [string, Intrari, Record<string, string>, (z: (nume: string) => string) => Pick<Fisa, 'vederi' | 'invariant'>][] = [
+      ['G', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriEliminare(z('A')), invariant: f.invariantEliminare(z('A'), S) })],
+      ['GPP', { A: [[2, 1, 1], [4, 3, 3], [8, 7, 9]] }, { A: 'H', p: 's' }, (z) => ({ vederi: f.factoriEliminare(z('A'), z('p')), invariant: f.invariantEliminare(z('A'), S, z('p')) })],
+      ['LU', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCrout(z('A')), invariant: f.invariantCrout(z('A'), S) })],
+      ['CHOL', { A: plina }, { A: 'H' }, (z) => ({ vederi: f.factoriCholesky(z('A')), invariant: f.invariantCholesky(z('A'), S) })],
+      ['QR', { A: inalta }, { A: 'H', β: 'γ' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β')), invariant: f.invariantQR(z('A'), z('β'), S) })],
+      ['SQR', { A: inalta, b: [1, 2, 3] }, { A: 'H', β: 'γ', t: 'w' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β'), z('t')), invariant: f.invariantQR(z('A'), z('β'), S) })],
       ['RFG', { x: [2, -1, 2, 1], k: 2 }, { x: 'y', β: 'γ', k: 'p' }, (z) => ({ vederi: [f.matriceReflector(z('x'), z('β'), z('k'))] })],
       ['MPI', { A: [[2, 1], [1, 3]], y: [1, 0], tol: 1e-6, maxiter: 50 }, { A: 'H', μ: 'λ' }, (z) => ({ vederi: [f.matriceDeplasata(z('A'), z('μ'))] })],
       ['JACOBI', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('jacobi', z('A'), z('b')) })],
       ['GS', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('gs', z('A'), z('b')) })],
+      ['LTRIS', { L: [[2, 0, 0], [1, 3, 0], [-1, 2, 4]], b: [2, 7, 9] }, { L: 'T', x: 'z', b: 'd' }, (z) => ({ invariant: f.invariantInainte(z('L'), z('x'), z('b'), S) })],
+      ['UTRIS', { U: [[2, 1, -1], [0, 3, 2], [0, 0, 4]], b: [2, 7, 9] }, { U: 'T', x: 'z', b: 'd' }, (z) => ({ invariant: f.invariantInapoi(z('U'), z('x'), z('b'), S) })],
     ]
 
     it.each(cazuri)('%s', (id, intrari, nume, scrie) => {
@@ -349,21 +353,25 @@ describe('matricele din formulă', () => {
       // in texte, numele stau si in produse scrise legat: PA = LU, μI − A
       const legate = Object.entries(nume).flatMap(([de, la]) => [[de, la], [`P${de}`, `P${la}`], [`${de}I`, `${la}I`]])
       const inText = (t: { ro: string; en: string }) => ({ ro: inlocuieste(t.ro, legate), en: inlocuieste(t.en, legate) })
-      const cu = (sursa: string, date: Intrari, fisa: Pick<Fisa, 'vederi'>) => {
+      const cu = (sursa: string, date: Intrari, fisa: Pick<Fisa, 'vederi' | 'invariant'>) => {
         const program = parseaza(sursa)
         const rez = urma(program, date)
         expect(rez.final).toBe('gata')
         const alg = { fisa: fisa as Fisa }
-        return rez.pasi.map((_, k) => vederi(alg, program, rez, date, k))
+        return rez.pasi.map((_, k) => ({ v: vederi(alg, program, rez, date, k), i: invariant(alg, program, rez, date, k) }))
       }
       const { sursa } = algoritm(id)!
       const vechi = cu(sursa, intrari, scrie((x) => x))
       const nou = cu(inPseudocod(sursa), Object.fromEntries(Object.entries(intrari).map(([n, v]) => [nume[n] ?? n, v])), scrie((x) => nume[x] ?? x))
       expect(nou.length).toBe(vechi.length)
-      vechi.forEach((v, k) => expect(nou[k], `pasul ${k + 1}`).toEqual(v.map((x) => ({ ...x, nume: inTex(x.nume), text: inText(x.text) }))))
-      expect(vechi.at(-1)!.length).toBeGreaterThan(0)
+      vechi.forEach(({ v, i }, k) => {
+        expect(nou[k].v, `pasul ${k + 1}`).toEqual(v.map((x) => ({ ...x, nume: inTex(x.nume), text: inText(x.text) })))
+        if (i) expect(nou[k].i, `pasul ${k + 1}`).toMatchObject({ complete: i.complete, final: i.final, abatere: i.abatere, tex: inTex(i.tex), text: inText(i.text) })
+      })
       // textele vederilor nu numesc o sursa si nu au semnele pe care proiectul nu le foloseste
-      for (const { text } of vechi.at(-1)!) expect([...greseliText(text.ro, 'ro'), ...greseliText(text.en, 'en'), TIPARE.stil.test(text.ro + text.en)], text.ro).toEqual([false])
+      for (const { text } of vechi.at(-1)!.v) expect([...greseliText(text.ro, 'ro'), ...greseliText(text.en, 'en'), TIPARE.stil.test(text.ro + text.en)], text.ro).toEqual([false])
+      const { vederi: cuVederi, invariant: cuInvariant } = scrie((x) => x)
+      expect([vechi.some((x) => x.v.length > 0), vechi.some((x) => x.i)]).toEqual([!!cuVederi, !!cuInvariant])
     })
   })
 
