@@ -40,12 +40,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
           scrie: {
-            ro: 'L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
-            en: 'L = I_n plus the sum over i = 1 : n − 1 of the terms m_k e_kᵀ.',
+            ro: 'Matricea L este "I_n + Σ_(i=1:n−1) m_ke_kᵀ".',
+            en: 'The matrix L is "I_n + Σ_(i=1:n−1) m_ke_kᵀ".',
           },
           corect: {
-            ro: 'Indicele sumei este k: L = I_n plus suma după k = 1 : n − 1 a termenilor m_k e_kᵀ.',
-            en: 'The index of the sum is k: L = I_n plus the sum over k = 1 : n − 1 of the terms m_k e_kᵀ.',
+            ro: 'Indicele sumei este k: L = I_n + Σ_(k=1:n−1) m_ke_kᵀ.',
+            en: 'The index of the sum is k: L = I_n + Σ_(k=1:n−1) m_ke_kᵀ.',
           },
         },
       ],
@@ -195,12 +195,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - I' },
           scrie: {
-            ro: 'Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 și ‖L⁻¹‖ = 1, deci din ‖q‖ < 1 rezultă ‖L⁻¹q‖ < 1.',
-            en: 'For L lower triangular with ones on the diagonal, ‖L‖ = 1 and ‖L⁻¹‖ = 1, so ‖q‖ < 1 implies ‖L⁻¹q‖ < 1.',
+            ro: 'Pentru L inferior triunghiulară: "Aratati ca ‖L‖ = 1 (amintim ca L_ii = 1 ∀i si λ_i = L_ii). Atunci L_ii⁻¹ = 1 ∀i si deci ‖L⁻¹‖ = 1", de unde "‖L⁻¹q‖ ≤ ‖L⁻¹‖ · ‖q‖ = ‖q‖ < 1".',
+            en: 'For L lower triangular: "Aratati ca ‖L‖ = 1 (amintim ca L_ii = 1 ∀i si λ_i = L_ii). Atunci L_ii⁻¹ = 1 ∀i si deci ‖L⁻¹‖ = 1" (show that ‖L‖ = 1, recalling that L_ii = 1 ∀i and λ_i = L_ii; then L_ii⁻¹ = 1 ∀i and so ‖L⁻¹‖ = 1), hence "‖L⁻¹q‖ ≤ ‖L⁻¹‖ · ‖q‖ = ‖q‖ < 1".',
           },
           corect: {
-            ro: 'Norma lui L nu se citește de pe diagonală: L = [1 0; 10 1] are ‖L‖ ≈ 10.1. Condiția trebuie să fie chiar ‖L⁻¹q‖ < 1.',
-            en: 'The norm of L cannot be read from the diagonal: L = [1 0; 10 1] has ‖L‖ ≈ 10.1. The condition must be ‖L⁻¹q‖ < 1 itself.',
+            ro: 'Norma lui L nu se citește de pe diagonală: L = [1 0; 10 1] are ‖L‖ ≈ 10.1. Condiția asupra lui q trebuie să fie ‖L⁻¹q‖ < 1, nu ‖q‖ < 1.',
+            en: 'The norm of L cannot be read from the diagonal: L = [1 0; 10 1] has ‖L‖ ≈ 10.1. The condition on q must be ‖L⁻¹q‖ < 1, not ‖q‖ < 1.',
           },
         },
       ],

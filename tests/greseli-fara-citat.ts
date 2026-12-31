@@ -4,9 +4,6 @@
 export const FARA_CITAT: string[] = [
   // src/notiuni/operatii.ts
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
-  // src/notiuni/factorizari.ts
-  'noțiunea factorizare | Cursul III, "Factorizari LU rezultate din eliminarea gaussiana" | L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
-  'noțiunea bordare | Cursul III, "Cholesky pentru matrici cu structura - I" | Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 ș',
   // src/notiuni/ortogonal.ts
   'noțiunea lq | Cursul IV, "Sisteme liniare subdeterminate: m ≤ n" | Factorizarea LQ este A = LV, cu L de tip m × m și V de tip m',
   // src/greseli.ts
