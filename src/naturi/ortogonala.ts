@@ -53,7 +53,7 @@ const natura: DefNatura = {
   id: 'ortogonala',
   tip: 'matrice',
   patrata: true,
-  aleator: { ro: 'aleator: un produs de rotații cu cosinusul și sinusul 0.6 și 0.8, cu liniile amestecate', en: 'random: a product of rotations with cosine and sine 0.6 and 0.8, with the rows shuffled' },
+  aleator: { ro: 'aleator: un produs de rotații cu cosinusul și sinusul 0.6 și 0.8, cu liniile amestecate și unele cu semnul schimbat', en: 'random: a product of rotations with cosine and sine 0.6 and 0.8, with the rows shuffled and some of them with the sign changed' },
   meniu: { ordine: 120, titlu: { ro: 'ortogonală', en: 'orthogonal' } },
   notiune: 'ortogonala',
   implica: [{ id: 'nesingulara' }],

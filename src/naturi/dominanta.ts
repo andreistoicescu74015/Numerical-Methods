@@ -7,8 +7,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: {
-    ro: 'aleator: strict diagonal dominantă pe linii, o condiție suficientă ca iterația să conveargă',
-    en: 'random: strictly row diagonally dominant, a sufficient condition for the iteration to converge',
+    ro: 'aleator: strict diagonal dominantă pe linii, deci nesingulară; pe ea converg Jacobi și Gauss-Seidel',
+    en: 'random: strictly row diagonally dominant, hence nonsingular; Jacobi and Gauss-Seidel converge on it',
   },
   meniu: { ordine: 110, titlu: { ro: 'strict diagonal dominantă pe linii', en: 'strictly row diagonally dominant' } },
   notiune: 'diagonal_dominanta',

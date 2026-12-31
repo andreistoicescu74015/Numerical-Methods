@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { NATURI, STRUCTURI, are, genereaza, implicate, incalca, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
+import { NATURI, STRUCTURI, are, genereaza, implicate, incalca, matriceIteratie, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
 import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator, norma, peVector, transpusa } from './ajutor'
@@ -220,6 +220,22 @@ describe('valorile care au doar definiția naturii', () => {
     for (const [id, text] of spune) expect(natura(id)!.aleator?.ro, id).toMatch(text)
     // iar cele al căror fel de a fi generate nu se ghicește din nume îl spun
     for (const id of ['semidefinita', 'ortogonala', 'singulara', 'spd', 'cuValoareDominanta']) expect(natura(id)!.aleator, id).toBeDefined()
+  })
+
+  it('textele butonului sunt adevărate la orice algoritm: dominanța nu promite nimic metodei puterii, iar rotațiile își schimbă și semnele', () => {
+    // valorile proprii sunt (-13 ± i√15)/2, două cu același modul: metoda puterii nu converge pe ea
+    const A = [[-6, 2], [-2, -7]]
+    expect([are('dominanta', A), are('cuValoareDominanta', A)]).toEqual([true, false])
+    const { ro, en } = natura('dominanta')!.aleator!
+    expect([ro, en]).toEqual([expect.stringMatching(/pe ea converg Jacobi și Gauss-Seidel$/), expect.stringMatching(/Jacobi and Gauss-Seidel converge on it$/)])
+    const rnd = generator(5)
+    for (let k = 0; k < NR; k++) for (const metoda of ['jacobi', 'gs'] as const) expect(razaSpectrala(matriceIteratie(genereaza({ tip: 'matrice', natura: 'dominanta', forma: [2 + (k % 5), 2] }, rnd) as number[][], metoda))).toBeLessThan(1)
+    // la ordinul 2, cele două rotații cu cosinusul și sinusul acestea, sau niciuna, cu liniile în amândouă ordinele
+    const rotatii = [[[1, 0], [0, 1]], [[0.6, -0.8], [0.8, 0.6]], [[0.8, -0.6], [0.6, 0.8]]].flatMap(([a, b]) => [`${a},${b}`, `${b},${a}`])
+    const Q = Array.from({ length: NR }, () => genereaza({ tip: 'matrice', natura: 'ortogonala', forma: [2, 2] }, rnd) as number[][])
+    expect(Q.some((x) => rotatii.includes(String(x)))).toBe(true)
+    expect(Q.some((x) => !rotatii.includes(String(x)))).toBe(true)
+    expect([natura('ortogonala')!.aleator!.ro, natura('ortogonala')!.aleator!.en]).toEqual([expect.stringMatching(/unele cu semnul schimbat$/), expect.stringMatching(/some of them with the sign changed$/)])
   })
 
   it('o matrice ortogonală generată are cel puțin jumătate din elemente nenule, și la ordinul 8, cu cel mult trei zecimale', () => {
