@@ -23,8 +23,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' },
           scrie: {
-            ro: 'Vectorul de pornire satisface x_1ᵀy⁽⁰⁾ ≠ 0; atunci, scris în baza vectorilor proprii, are coeficientul γ_1 ≠ 0.',
-            en: 'The starting vector satisfies x_1ᵀy⁽⁰⁾ ≠ 0; then, written in the basis of the eigenvectors, it has the coefficient γ_1 ≠ 0.',
+            ro: '"Fie y⁰ ∈ Rⁿ un vector de norma euclidiana unitara care satisface x_1ᵀy_0 ≠ 0" și "Atunci y_0 poate fi descompus y_0 = Σ_(i=1:n) γ_ix_i, unde γ_1 ≠ 0".',
+            en: '"Fie y⁰ ∈ Rⁿ un vector de norma euclidiana unitara care satisface x_1ᵀy_0 ≠ 0" (let y⁰ ∈ Rⁿ be a vector of Euclidean norm 1 that satisfies x_1ᵀy_0 ≠ 0) and "Atunci y_0 poate fi descompus y_0 = Σ_(i=1:n) γ_ix_i, unde γ_1 ≠ 0" (then y_0 can be decomposed as this sum, where γ_1 ≠ 0).',
           },
           corect: {
             ro: 'Ipoteza trebuie să fie chiar γ_1 ≠ 0; din x_1ᵀy⁽⁰⁾ ≠ 0 ea rezultă doar când x_1 este ortogonal pe ceilalți vectori proprii. Pentru A = [1 1; 0 2], cu x_1 = (1, 1), și y⁽⁰⁾ = (1, 0): x_1ᵀy⁽⁰⁾ = 1, dar γ_1 = 0, iar metoda rămâne la vectorul propriu al lui 1.',
@@ -34,8 +34,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' },
           scrie: {
-            ro: 'Limita șirului y⁽ᵏ⁾ este γx_1.',
-            en: 'The limit of the sequence y⁽ᵏ⁾ is γx_1.',
+            ro: 'Pentru k care crește, "lim y⁽ᵏ⁾ = γx_1", "unde γ este un scalar nenul astfel incat ‖γx_1‖ = 1".',
+            en: 'As k grows, "lim y⁽ᵏ⁾ = γx_1", "unde γ este un scalar nenul astfel incat ‖γx_1‖ = 1" (where γ is a nonzero scalar such that ‖γx_1‖ = 1).',
           },
           corect: {
             ro: 'Limita există doar pentru λ_1 > 0. Pentru λ_1 < 0 vectorul își schimbă semnul la fiecare pas și converge doar direcția lui.',
@@ -45,8 +45,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 4.3.1' },
           scrie: {
-            ro: 'Dacă proiecția ortogonală a lui y⁽⁰⁾ pe direcția lui x_1 este nenulă, atunci γ_1 ≠ 0.',
-            en: 'If the orthogonal projection of y⁽⁰⁾ onto the direction of x_1 is nonzero, then γ_1 ≠ 0.',
+            ro: 'Proiecția ortogonală a lui y⁽⁰⁾ pe direcția lui x_1 "este nenulă, i.e. x_1ᴴy⁽⁰⁾ ≠ 0"; de aici, pentru descompunerea lui y⁽⁰⁾ în baza vectorilor proprii, "γ_1 ≠ 0".',
+            en: 'The orthogonal projection of y⁽⁰⁾ on the direction of x_1 "este nenulă, i.e. x_1ᴴy⁽⁰⁾ ≠ 0" (is nonzero, i.e. x_1ᴴy⁽⁰⁾ ≠ 0); hence, for the decomposition of y⁽⁰⁾ in the basis of the eigenvectors, "γ_1 ≠ 0".',
           },
           corect: {
             ro: 'Este adevărat doar când x_1 este ortogonal pe ceilalți vectori proprii; ipoteza trebuie să fie chiar γ_1 ≠ 0.',
@@ -56,8 +56,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 4.3.1' },
           scrie: {
-            ro: 'Limita șirului y⁽ᵏ⁾ este γx_1.',
-            en: 'The limit of the sequence y⁽ᵏ⁾ is γx_1.',
+            ro: 'Pentru k care crește, "lim y⁽ᵏ⁾ = γx_1", "în care γ este un scalar nenul astfel încât ‖γx_1‖ = 1".',
+            en: 'As k grows, "lim y⁽ᵏ⁾ = γx_1", "în care γ este un scalar nenul astfel încât ‖γx_1‖ = 1" (in which γ is a nonzero scalar such that ‖γx_1‖ = 1).',
           },
           corect: {
             ro: 'Limita există doar pentru λ_1 > 0; pentru λ_1 < 0 converge doar direcția vectorului.',
@@ -114,8 +114,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Problema Google - Formularea algebrica' },
           scrie: {
-            ro: 'E, cu E_ij probabilitatea trecerii din pagina i în pagina j, este stocastică pe coloane, adică suma după j a elementelor E_ij este 1 pentru orice i.',
-            en: 'E, with E_ij the probability of moving from page i to page j, is column stochastic, that is the sum over j of the entries E_ij is 1 for every i.',
+            ro: 'Cu E_ij = p_ij, "Ponderea p_ij = probabilitatea ca la o navigare aleatorie sa se ajunga din pagina i in pagina j" și "Matricea E este stocastica pe coloane (i.e. Σ_(j=1:n) E_ij = 1 ∀i)".',
+            en: 'With E_ij = p_ij, "Ponderea p_ij = probabilitatea ca la o navigare aleatorie sa se ajunga din pagina i in pagina j" (the weight p_ij is the probability that random browsing goes from page i to page j) and "Matricea E este stocastica pe coloane (i.e. Σ_(j=1:n) E_ij = 1 ∀i)" (the matrix E is column stochastic, i.e. the sum over j of the entries E_ij is 1 for every i).',
           },
           corect: {
             ro: 'Suma scrisă este a liniei i. Pentru Eπ = π trebuie ca E_ij să fie probabilitatea trecerii din pagina j în pagina i, iar suma după i a elementelor E_ij să fie 1 pentru orice j.',
@@ -125,8 +125,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Problema Google - Formularea algebrica' },
           scrie: {
-            ro: 'E este stocastică pe coloane, adică suma după j a elementelor E_ij este 1 pentru orice i.',
-            en: 'E is column stochastic, that is the sum over j of the entries E_ij is 1 for every i.',
+            ro: '"Matricea E este stocastica pe coloane (i.e. Σ_(j=1:n) E_ij = 1 ∀i)".',
+            en: '"Matricea E este stocastica pe coloane (i.e. Σ_(j=1:n) E_ij = 1 ∀i)" (the matrix E is column stochastic, i.e. the sum over j of the entries E_ij is 1 for every i).',
           },
           corect: {
             ro: 'Suma scrisă este a liniei i; pe coloane, suma după i a elementelor E_ij este 1 pentru orice j.',
@@ -136,8 +136,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Problema Google - Formularea algebrica' },
           scrie: {
-            ro: 'Teorema Peron-Frobenius.',
-            en: 'The Peron-Frobenius theorem.',
+            ro: '"T. Peron-Frobenius".',
+            en: '"T. Peron-Frobenius" (the Peron-Frobenius theorem).',
           },
           corect: {
             ro: 'Teorema Perron-Frobenius.',
@@ -169,8 +169,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii si metoda puterii inverse' },
           scrie: {
-            ro: 'Aᵏ are aceiași vectori proprii cu A.',
-            en: 'Aᵏ has the same eigenvectors as A.',
+            ro: '"matricele Aᵏ, k ∈ N*, A − μI_n, μ ∈ R si, in cazul in care A este nesingulara, A⁻¹ au aceiasi vectori proprii cu matricea A".',
+            en: '"matricele Aᵏ, k ∈ N*, A − μI_n, μ ∈ R si, in cazul in care A este nesingulara, A⁻¹ au aceiasi vectori proprii cu matricea A" (the matrices Aᵏ, k ∈ N*, A − μI_n, μ ∈ R and, when A is nonsingular, A⁻¹ have the same eigenvectors as the matrix A).',
           },
           corect: {
             ro: 'Orice vector propriu al lui A este și al lui Aᵏ, dar Aᵏ poate avea și alții. Pentru A = [0 1; 1 0], A² = I, deci (1, 0) este vector propriu al lui A², dar nu al lui A. Pentru A − μI și A⁻¹ enunțul este corect.',
@@ -180,8 +180,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Lema 4.4' },
           scrie: {
-            ro: 'Aᵏ are aceiași vectori proprii cu A.',
-            en: 'Aᵏ has the same eigenvectors as A.',
+            ro: '"matricele Aᵏ, k ∈ N*, A − μI_n, μ ∈ C, și, în cazul în care A este nesingulară, A⁻¹ au aceiași vectori proprii cu matricea A".',
+            en: '"matricele Aᵏ, k ∈ N*, A − μI_n, μ ∈ C, și, în cazul în care A este nesingulară, A⁻¹ au aceiași vectori proprii cu matricea A" (the matrices Aᵏ, k ∈ N*, A − μI_n, μ ∈ C, and, when A is nonsingular, A⁻¹ have the same eigenvectors as the matrix A).',
           },
           corect: {
             ro: 'Orice vector propriu al lui A este și al lui Aᵏ, dar Aᵏ poate avea și alții, ca A² = I pentru A = [0 1; 1 0].',
@@ -214,8 +214,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' },
           scrie: {
-            ro: 'Deplasarea μ_k asigură convergența șirului QR.',
-            en: 'The shift μ_k ensures the convergence of the QR sequence.',
+            ro: '"Scalarul μ_k, denumit deplasare, asigura convergenta sirului".',
+            en: '"Scalarul μ_k, denumit deplasare, asigura convergenta sirului" (the scalar μ_k, called shift, ensures the convergence of the sequence).',
           },
           corect: {
             ro: 'Bine aleasă, deplasarea grăbește convergența, dar nu o asigură. Pentru H = [0 0 0 1; 1 0 0 0; 0 1 0 0; 0 0 1 0] și μ_k = h_44 = 0, modulele elementelor nu se schimbă la niciun pas.',
@@ -225,8 +225,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 4.3.1' },
           scrie: {
-            ro: 'Metoda puterii cu deplasare calculează y⁽ᵏ⁾ = (A − μ_k)y⁽ᵏ⁻¹⁾.',
-            en: 'The power method with shift computes y⁽ᵏ⁾ = (A − μ_k)y⁽ᵏ⁻¹⁾.',
+            ro: '"Se calculează vectorul y⁽ᵏ⁾ = (A − μ_k)y⁽ᵏ⁻¹⁾", la metoda puterii cu deplasare.',
+            en: '"Se calculează vectorul y⁽ᵏ⁾ = (A − μ_k)y⁽ᵏ⁻¹⁾" (compute this vector), in the power method with shift.',
           },
           corect: {
             ro: 'y⁽ᵏ⁾ = (A − μ_kI)y⁽ᵏ⁻¹⁾: dintr-o matrice nu se scade un număr.',
@@ -259,8 +259,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse' },
           scrie: {
-            ro: 'Cu deplasarea Rayleigh, șirul converge la un vector propriu al valorii proprii celei mai apropiate de μ_0.',
-            en: 'With the Rayleigh shift, the sequence converges to an eigenvector of the eigenvalue closest to μ_0.',
+            ro: 'Cu deplasarea Rayleigh, convergența este pătratică "la un vector propriu corespunzator valorii proprii celei mai apropiate de μ_0 = (y⁰)ᵀAy⁰/‖y⁰‖²".',
+            en: 'With the Rayleigh shift, the convergence is quadratic "la un vector propriu corespunzator valorii proprii celei mai apropiate de μ_0 = (y⁰)ᵀAy⁰/‖y⁰‖²" (to an eigenvector of the eigenvalue closest to μ_0).',
           },
           corect: {
             ro: 'Când converge, limita este un vector propriu, dar nu neapărat al valorii celei mai apropiate de μ_0. Pentru A = diag(0, 5, 10) și pornirea (3, 1, 4), μ_0 = 6.346 este mai aproape de 5, dar șirul ajunge la 10.',
@@ -270,8 +270,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse' },
           scrie: {
-            ro: 'Algoritmul MPI calculează simultan și valoarea proprie dominantă asociată, dată de valoarea finală a deplasării μ.',
-            en: 'Algorithm MPI also computes the associated dominant eigenvalue, given by the final value of the shift μ.',
+            ro: '"algoritmul MPI calculeaza simultan si valoarea proprie dominanta asociata, data de valoarea finala a deplasarii μ".',
+            en: '"algoritmul MPI calculeaza simultan si valoarea proprie dominanta asociata, data de valoarea finala a deplasarii μ" (algorithm MPI also computes, at the same time, the associated dominant eigenvalue, given by the final value of the shift μ).',
           },
           corect: {
             ro: 'Valoarea finală a lui μ este valoarea proprie asociată vectorului găsit, care nu este neapărat cea dominantă. Pe A = [2 3 2 −6; 1 0 0 0; 0 1 0 0; 0 0 1 0], pornit din (1, 1.1, 0.9, 1), algoritmul dă valoarea proprie 1, nu 3.',
@@ -305,12 +305,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.11' },
           scrie: {
-            ro: 'Vectorii proprii ai lui B sunt x_i − (v_1ᵀx_i)x_1. La fel scrie cartea cursului.',
-            en: 'The eigenvectors of B are x_i − (v_1ᵀx_i)x_1. The course book writes the same.',
+            ro: '"x_1ᴮ = x_1, x_iᴮ = x_i − (v_1ᵀx_i)x_1 sunt vectori proprii ai matricei B". La fel scrie cartea cursului, cu v_1ᴴ.',
+            en: '"x_1ᴮ = x_1, x_iᴮ = x_i − (v_1ᵀx_i)x_1 sunt vectori proprii ai matricei B" (they are eigenvectors of the matrix B). The course book writes the same, with v_1ᴴ.',
           },
           corect: {
-            ro: 'Sunt x_i − (vᵀx_i)x_1: vectorul v din B = (I − x_1vᵀ)A nu are indice.',
-            en: 'They are x_i − (vᵀx_i)x_1: the vector v of B = (I − x_1vᵀ)A has no index.',
+            ro: 'Vectorii proprii sunt x_i − (vᵀx_i)x_1: vectorul v din B = (I − x_1vᵀ)A nu are indice.',
+            en: 'The eigenvectors are x_i − (vᵀx_i)x_1: the vector v in B = (I − x_1vᵀ)A has no index.',
           },
         },
       ],
