@@ -1,14 +1,16 @@
 // Costul la scară: interpolarea dă polinomul exact al numărătorii, cu coeficienții din curs
 // (n(n − 1)(4n + 1)/6 la G, n² la UTRIS, 2n³ − n² la produsul de matrice), fiecare algoritm din
-// bibliotecă are un polinom care reproduce flopii numărați pe intrări aleatoare, iar pragurile
+// bibliotecă al cărui cost nu depinde de date are un polinom care reproduce flopii numărați pe intrări
+// aleatoare, iar pragurile
 // „mai ieftin de la n” sunt cele din curs (Strassen sub 2n³ pentru n > 18, Jacobi sub S_GPP cât
 // iter < n/6).
 import { describe, expect, it, vi } from 'vitest'
 import { costuriPeN } from '../src/costuri'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import type { Instr } from '../src/motor/ast'
 import type { Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { formeDin, numara } from '../src/motor/numarare'
+import { formeDin, numara, type Forme } from '../src/motor/numarare'
 import { natura } from '../src/natura'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
@@ -20,6 +22,24 @@ const cost = (id: string, iter = 0) => {
   const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, exemplu(id)), iter)
   if (areEroare(c)) throw new Error(c.eroare)
   return c
+}
+
+// toate instrucțiunile unui program, la orice adâncime
+const instructiuni = (l: Instr[]): Instr[] => l.flatMap((s) => [s, ...instructiuni(s.tip === 'daca' ? [...s.atunci, ...(s.altfel ?? [])] : 'corp' in s ? s.corp : [])])
+
+// Un cost fără formulă în n și iter: iterațiile mai multor bucle "cât timp" sau ale unui algoritm apelat nu încap
+// într-un singur număr. Sunt cauzele din tests/numarare.test.ts.
+function depindeDeIteratii(sursa: string, intrari: Intrari): boolean {
+  const program = parseaza(sursa)
+  return numara(program, formeDin(intrari), 1).apelIterativ || instructiuni(program.instr).filter((s) => s.tip === 'cattimp').length > 1
+}
+
+// O rulare poate sări un "dacă" pe date, deci face mai puțini flopi decât numărătoarea, care ia mereu corpul lui.
+// Fără "altfel", numărătoarea nu spune că a ales; cu un "altfel" care nu face nimic, spune.
+function poateSari(sursa: string, forme: Forme): boolean {
+  const program = parseaza(sursa)
+  for (const s of instructiuni(program.instr)) if (s.tip === 'daca') s.altfel ??= [{ tip: 'tipareste', linie: s.linie, mesaj: '' }]
+  return numara(program, forme, 0).ramuraAleasa
 }
 
 describe('polinoamele', () => {
@@ -55,24 +75,38 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
   })
 
   // toată biblioteca numărată la multe dimensiuni durează aproape o secundă: sub încărcare, limita implicită de 5 s nu ajunge
-  it('fiecare algoritm are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', { timeout: 20000 }, () => {
-    for (const a of BIBLIOTECA) {
-      const s = serieBiblioteca(a.id, 3)
-      expect(s, a.id).not.toBeNull()
-      expect(s!.iterativ, a.id).toBe(a.fel === 'iterativ')
-    }
+  it('un algoritm iterativ are un polinom pentru iterații date; fără el rămâne doar cel cu mai multe rânduri de iterații', { timeout: 20000 }, () => {
+    for (const a of BIBLIOTECA.filter((x) => x.fel === 'iterativ')) if (!serieBiblioteca(a.id, 3)) expect(depindeDeIteratii(a.sursa, exemplu(a.id)), a.id).toBe(true)
+    // o serie cere iterații doar la un algoritm iterativ; o buclă "cât timp" pe un contor (cât timp m > 1) nu le cere
+    for (const a of BIBLIOTECA) if (serieBiblioteca(a.id, 3)?.iterativ) expect(a.fel, a.id).toBe('iterativ')
+    const JACOBI = algoritm('JACOBI')!
+    const caJacobi = (sursa: string) => depindeDeIteratii(sursa, exemplu('JACOBI'))
+    expect([caJacobi(JACOBI.sursa), caJacobi('[y, k] ← JACOBI(A, b, x, tol, maxiter)'), caJacobi(`${JACOBI.sursa}\n${JACOBI.sursa}`)]).toEqual([false, true, true])
+  })
+
+  it('un algoritm direct are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', { timeout: 20000 }, () => {
     for (const a of BIBLIOTECA.filter((x) => x.fel === 'direct')) {
       const c = cost(a.id)
+      const s = scalatBiblioteca(a, exemplu(a.id))
+      const numarati = (n: number) => numara(parseaza(a.sursa), s.forme(n), 0).flopi
+      // un cost care nu este la fel la n par și la n impar are câte un polinom pentru fiecare
+      const ajustari = c.flopi ? [c.flopi] : [0, 1].map((rest) => ajusteaza((k) => numarati(2 * k + rest)))
       // gradul este ordinul declarat, și când costul nu depinde de n (ordinul 0)
-      expect(gradul(c.flopi!.polinom), a.id).toBe(a.teste.cost.ordin)
-      for (const p of costuriPeN(a, exemplu(a.id))) {
-        if (p.n < c.flopi!.deLa) continue
-        const formula = evalueaza(c.flopi!.polinom, p.n)
-        // o ramură cu condiție pe date se numără cu costul celei mai scumpe: formula este o margine superioară
-        if (c.laN0.ramuraAleasa) expect(formula, `${a.id}, n = ${p.n}`).toBeGreaterThanOrEqual(p.flopi)
-        else expect(formula, `${a.id}, n = ${p.n}`).toBeCloseTo(p.flopi, 6)
-      }
+      for (const x of ajustari) expect(x && gradul(x.polinom), a.id).toBe(a.teste.cost.ordin)
+      // cu cât trece formula de flopii rulării, la fiecare n de la care este valabilă
+      const puncte = costuriPeN(a, exemplu(a.id)).filter((p) => !c.flopi || p.n >= c.flopi.deLa)
+      const peste = puncte.map((p) => (c.flopi ? evalueaza(c.flopi.polinom, p.n) : numarati(p.n)) - p.flopi)
+      // unde o rulare poate lua o ramură mai ieftină, formula este o margine superioară, atinsă de celelalte rulări
+      expect(Math.min(...peste), `${a.id}: ${peste}`).toBeCloseTo(0, 6)
+      if (!poateSari(a.sursa, s.forme(8))) expect(Math.max(...peste), `${a.id}: ${peste}`).toBeCloseTo(0, 6)
     }
+  })
+
+  it('un "dacă" pe date se poate sări, cu sau fără "altfel"; unul pe contoare, nu', () => {
+    const sare = (sursa: string) => poateSari(sursa, { x: { tip: 'vector', n: 3 } })
+    expect(sare('s ← 0\npentru k = 1 : n\n    dacă x_k ≠ 0 atunci\n        s ← s + 2 x_k')).toBe(true)
+    expect(sare('s ← 0\npentru k = 1 : n\n    dacă x_k ≠ 0 atunci\n        s ← s + 2 x_k\n    altfel\n        s ← s + x_k')).toBe(true)
+    expect(sare('s ← 0\npentru k = 1 : n\n    dacă k < n atunci\n        s ← s + 2 x_k')).toBe(false)
   })
 
   it('un cost constant este un polinom de gradul 0: determinantul blocului 2 × 2 din colț, la orice n', () => {
