@@ -1,0 +1,57 @@
+{
+ "sursa": "python/mn/alg/NMF.py",
+ "cazuri": [
+  {
+   "algoritm": "NMF",
+   "descriere": "norma 5, 2 x 3",
+   "intrari": {
+    "A": [
+     [
+      1.0,
+      -2.0,
+      2.0
+     ],
+     [
+      0.0,
+      -4.0,
+      0.0
+     ]
+    ]
+   },
+   "iesiri": {
+    "ν": 5.0
+   }
+  },
+  {
+   "algoritm": "NMF",
+   "descriere": "elemente zecimale, 4 x 3",
+   "intrari": {
+    "A": [
+     [
+      0.1,
+      -1.2,
+      0.6
+     ],
+     [
+      0.9,
+      1.1,
+      -1.3
+     ],
+     [
+      0.6,
+      -2.0,
+      -0.5
+     ],
+     [
+      1.3,
+      0.7,
+      -0.3
+     ]
+    ]
+   },
+   "iesiri": {
+    "ν": 3.521363372331802
+   }
+  }
+ ]
+}
