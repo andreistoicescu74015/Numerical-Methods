@@ -297,6 +297,17 @@ describe('formele, cu numerele lor', () => {
     expect(puncte(laSfarsit('KACZMARZ', { A: [[1, 0], [0, 1], [1, 1]], b: [1, 1, 2], ...fara }), 'rezultat')).toEqual([[expect.closeTo(1, 12), expect.closeTo(1, 12)]])
   })
 
+  it('elementele mici nu trec drept coloane dependente, iar cele mari nu ascund o dependență', () => {
+    const solutie = (A: number[][], b: number[]) => puncte(laSfarsit('SQR', { A, b }), 'rezultat')
+    for (const s of [1, 5e-4, 1e-8, 1e8]) {
+      expect(solutie([[s, 0], [0, s], [0, 0]], [s, 2 * s, s]), `${s}`).toEqual([[expect.closeTo(1, 10), expect.closeTo(2, 10)]])
+      const r = ruleaza('SQR', { A: [[s, 2 * s], [s, 2 * s], [2 * s, 4 * s]], b: [1, 2, 3] })
+      expect(puncte(forme('SQR', r, 0)[0]!, 'rezultat'), `${s}`).toEqual([])
+    }
+    // o coloană nulă
+    expect(puncte(forme('SQR', ruleaza('SQR', { A: [[1, 0], [2, 0], [2, 0]], b: [1, 2, 3] }), 0)[0]!, 'rezultat')).toEqual([])
+  })
+
   it('CMMP: x apare când are amândouă componentele, peste soluția calculată separat', () => {
     const r = ruleaza('SQR', { A: [[2, 3], [-1, 1], [2, -1]], b: [1, 2, 3] })
     const curent = r.rez.pasi.map((_, k) => puncte(forme('SQR', r, k)[0]!, 'curent'))
@@ -326,6 +337,7 @@ describe('formele, cu numerele lor', () => {
     const aproape = (d: number[][]) => d.map((v) => v.map((x) => expect.closeTo(x, 10)))
     expect(directii('MP', [[2, 1], [1, 2]])).toEqual([aproape([[u, u], [u, -u]]), null])
     expect(directii('MP', [[1, 0], [0, -4]])).toEqual([aproape([[0, 1], [1, 0]]), null])
+    expect(directii('MP', [[2e-10, 1e-10], [1e-10, 2e-10]])).toEqual([aproape([[u, u], [u, -u]]), null])
     expect(directii('MP', [[0, 1], [1, 0]])).toEqual([null, []])
     expect(directii('MP', [[0, -1], [1, 0]])).toEqual([null, []])
     // metoda puterii inverse are nevoie doar de valori proprii reale

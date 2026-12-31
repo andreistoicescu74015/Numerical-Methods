@@ -24,8 +24,9 @@ function solutia(A: Matrice, b: number[]): Punct | null {
     e += l[0] * b[i]
     f += l[1] * b[i]
   })
+  // det / (a d) este patratul sinusului unghiului dintre coloane, deci nu depinde de marimea elementelor
   const det = a * d - c * c
-  if (Math.abs(det) < 1e-12 * Math.max(1, a * d)) return null
+  if (det <= 1e-12 * a * d) return null
   return [(d * e - c * f) / det, (a * f - c * e) / det]
 }
 const cercul = (la: Punct | null): Forma[] => (la ? [{ fel: 'punct', la, rol: 'rezultat' }] : [])
@@ -83,7 +84,7 @@ function proprii(A: Matrice): { directii: Punct[]; dominanta: boolean } | null {
   const [mare, mic] = lambdas.map(Math.abs)
   return {
     directii: !dubla ? directii : q === 0 && r === 0 ? [] : directii.slice(0, 1),
-    dominanta: mare - (dubla ? 0 : mic) > 1e-9 * Math.max(1, mare),
+    dominanta: mare - (dubla ? 0 : mic) > 1e-9 * mare,
   }
 }
 
