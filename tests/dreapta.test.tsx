@@ -204,8 +204,15 @@ describe('filele', () => {
     expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
     await comanda(gazda, 'pasInainte')
     expect(filaInFata(gazda)).toBe('pas')
-    await apasa(gazda, 'Rulează')
-    expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
+    // și după un clic în Pas sau cu altă filă aleasă
+    for (const f of [() => act(async () => panou(gazda, 'operatii').querySelector('summary')!.click()), () => alegeFila(gazda, 'cod')]) {
+      await f()
+      await comanda(gazda, 'pasInainte')
+      expect(filaInFata(gazda)).not.toBe('despre')
+      await apasa(gazda, 'Rulează')
+      expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
+      await comanda(gazda, 'pasInainte')
+    }
   })
 
   it('codul se vede de la primul clic pe fila lui și nu se generează cât ea este ascunsă', async () => {

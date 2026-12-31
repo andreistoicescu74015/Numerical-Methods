@@ -9,7 +9,7 @@ import type { Limba } from '../motor/mesaje'
 import { notiune } from '../notiuni'
 import type { Tema } from '../preferinte'
 import { PRECIZII, dinAdresa, type Fila } from '../stare-pagina'
-import { PROPRIU, esteProblema, type StareProblema } from './problema'
+import { PROPRIU, esteProblema, type Problema } from './problema'
 
 const CHEIE_PROPRIU = 'mn.propriu'
 const CHEIE_INTREBARI = 'mn.intrebari'
@@ -92,7 +92,7 @@ interface LocInUrma {
   intrebari: boolean
 }
 
-export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: StareProblema, { k, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
+export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, rulare }: Problema, { k, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
   const [panouri, setPanouri] = useState({ ...PANOURI_DESCHISE, notiuni: inceput.notiune !== null })
   // Fila aleasă de student; null: o alege pagina. Alegerea ține până la alt algoritm, care se deschide la numele lui, iar
   // un exercițiu la enunțul lui.
@@ -102,11 +102,13 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
   const [cuVerificarea, setCuVerificarea] = useState(inceput.fila === null)
   // noțiunea din adresă stă în Despre: fila rămâne în față, la orice pas s-ar deschide pagina, până la primul pas făcut
   const [cuNotiunea, setCuNotiunea] = useState(inceput.notiune !== null)
-  const [loc, setLoc] = useState({ id, k })
-  if (loc.id !== id || loc.k !== k) {
-    setLoc({ id, k })
+  // la un exercițiu, fiecare rulare este o verificare: starea cerințelor stă în Despre
+  const verificat = ex ? rulare : null
+  const [loc, setLoc] = useState({ id, k, verificat })
+  if (loc.id !== id || loc.k !== k || loc.verificat !== verificat) {
+    setLoc({ id, k, verificat })
     setCuNotiunea(false)
-    if (loc.id !== id) setAleasa(null)
+    if (loc.id !== id || loc.verificat !== verificat) setAleasa(null)
   }
   // Ce alege pagina: Despre la pasul de pornire, verificarea la ultimul, Pas între ele.
   const aPaginii: Fila = k === 0 || cuNotiunea ? 'despre' : deVerificat ? 'incearca' : 'pas'
