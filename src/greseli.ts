@@ -123,4 +123,15 @@ export const FARA_LOC: Greseala[] = [
       en: 'It is I₂ − 2uuᵀ/‖u‖²; otherwise the matrix is orthogonal only for ‖u‖ = 1.',
     },
   },
+  {
+    loc: { doc: 'carte', loc: 'Problema 1.15' },
+    scrie: {
+      ro: 'Produsul C = AB a două matrice bandă, de lățimi p și q, poate avea c_ij ≠ 0 doar dacă i + p > j − q sau i − p < j + q, adică |i − j| < p + q.',
+      en: 'The product C = AB of two banded matrices, of widths p and q, can have c_ij ≠ 0 only if i + p > j − q or i − p < j + q, that is |i − j| < p + q.',
+    },
+    corect: {
+      ro: 'Doar dacă i + p ≥ j − q și i − p ≤ j + q, adică |i − j| ≤ p + q; lățimea lui C este cel mult p + q. Pentru A = B = [1 1 0; 1 1 1; 0 1 1], cu p = q = 1, c_13 = 1.',
+      en: 'Only if i + p ≥ j − q and i − p ≤ j + q, that is |i − j| ≤ p + q; the width of C is at most p + q. For A = B = [1 1 0; 1 1 1; 0 1 1], with p = q = 1, c_13 = 1.',
+    },
+  },
 ]
