@@ -44,6 +44,9 @@ describe('blocul "De reținut"', () => {
     const alta = { ...singulara, valori: { A: [[1, 1, 0], [1, 1.001, 1], [1, 1.001, 1]] } }
     const fara = (...e: typeof exemple[number][]) => deRetinut(cu('GPP', { exemple: [exemple[0], ...e] }), 'ro').mergePe[0].split('de exemplu, ')[1]
     expect(fara(singulara, alta)).toBe('se termină fără niciun semnal.')
+    expect(fara()).toBeUndefined()
+    // la CHOL_TRID sunt patru feluri: "sau" stă o singură dată, înaintea ultimului
+    expect(deRetinut(alg('CHOL_TRID'), 'ro').mergePe[1]).toMatch(/de exemplu, se oprește la linia 5 \(.+?\), dă fără semnal un rezultat greșit, se oprește la linia 7 \(.+?\) sau se termină fără niciun semnal\.$/)
     expect(fara(singulara, { ...alta, cifre: 3 })).toBe('se termină fără niciun semnal sau se oprește la linia 9 (împărțire la zero).')
     // o matrice fără nicio cerință rămâne cu forma ei
     expect(deRetinut(alg('matmul'), 'ro').mergePe).toEqual(['A, m × l.', 'B, l × n, cu atâtea linii câte coloane are A.'])

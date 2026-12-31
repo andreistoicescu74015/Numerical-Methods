@@ -42,7 +42,10 @@ function mergePe(a: Algoritm, limba: Limba): string[] {
   const f = a.fisa!
   const incalca = f.exemple.map((e) => ({ e, cerinte: incalcate(f, e.valori, natura).map((x) => x.ipoteza) }))
   // cum se încheie exemplele, aflat rulându-le; cele care se încheie la fel dau un singur text
-  const urmari = (exemple: Exemplu[]) => [...new Set(exemple.map((e) => sfarsit(capat(a, e.valori, e.cifre), limba)))].join(DESPRE.sau[limba])
+  const urmari = (exemple: Exemplu[]) => {
+    const toate = [...new Set(exemple.map((e) => sfarsit(capat(a, e.valori, e.cifre), limba)))]
+    return [toate.slice(0, -1).join(', '), ...toate.slice(-1)].filter(Boolean).join(DESPRE.sau[limba])
+  }
   const randuri = f.intrari
     .filter((i) => i.tip !== 'scalar')
     .flatMap((i) => {
