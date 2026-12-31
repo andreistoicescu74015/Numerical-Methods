@@ -6,7 +6,7 @@ import type { Text } from './biblioteca/tipuri'
 
 export type Sursa =
   // `titlu`: cel tiparit pe slide, din fisierele separate ale celor sase cursuri, care sunt ultima
-  // versiune. Nu se arata; il folosesc cautarea, ordinea "pe slide-uri" si testul care verifica daca
+  // versiune. Se arata doar la o greseala a sursei; il folosesc cautarea, ordinea "pe slide-uri" si testul care verifica daca
   // slide-ul este al cursului numit. Pagina nu se tine, nici a slide-ului, nici a cartii.
   | { doc: 'slide'; curs: 'I' | 'II' | 'III' | 'IV' | 'V' | 'VI'; titlu: string }
   // `loc`: ce se gaseste dupa numar, "Algoritmul 2.15", "secțiunea 2.8", "Problema 2.8", "sarcina B.3".
