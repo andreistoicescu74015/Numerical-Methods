@@ -6,6 +6,7 @@ import { BIBLIOTECA, type Algoritm, type Text } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NOTIUNI } from '../src/notiuni'
+import { randSursa } from '../src/notiuni/_sursa'
 import { OPERATII } from '../src/operatii'
 
 function intrariExemplu(alg: Algoritm) {
@@ -57,7 +58,7 @@ describe('formulele scrise de mână sunt LaTeX valid pentru KaTeX', () => {
   it('textele nu au ghilimele tipografice, linii de pauză sau săgeți decorative', () => {
     const texte = [
       ...BIBLIOTECA.flatMap((a) => [a.titlu, a.descriere, a.curs, a.cost, a.practic, ...a.etape.map((e) => e.text), ...a.intrari.map((i) => i.descriere)]),
-      ...NOTIUNI.flatMap((n) => [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), n.sursa]),
+      ...NOTIUNI.flatMap((n) => [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), randSursa(n.sursa)]),
       ...Object.values(TEXTE),
       ...FISIERE_TEXTE.flatMap(([, m]) => textele(m)),
     ]

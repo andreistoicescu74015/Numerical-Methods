@@ -14,10 +14,11 @@ const grup: GrupNotiuni = {
         en: 'v ≠ 0 is an eigenvector of A with eigenvalue λ when Av = λv: multiplying by A keeps it on the same line and only scales it by λ (flips it when λ < 0, annihilates it when λ = 0). An n × n matrix has n eigenvalues, possibly complex or repeated; for symmetric matrices they are real and there are n orthogonal eigenvectors. λ₁ is dominant when |λ₁| > |λ₂| ≥ ... .',
       },
       formula: 'Av = \\lambda v, \\quad v \\neq 0',
-      sursa: {
-        ro: 'Curs II, "Valori si vectori proprii", p. 89; Curs V, "Matrici simetrice - Teorema Spectrala", p. 285, și "Metoda puterii", p. 310',
-        en: 'Course II, "Valori si vectori proprii", p. 89; Course V, "Matrici simetrice - Teorema Spectrala", p. 285, and "Metoda puterii", p. 310',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Valori si vectori proprii' },
+        { doc: 'slide', curs: 'V', titlu: 'Matrici simetrice - Teorema Spectrala', pentru: { ro: 'Matricele simetrice', en: 'Symmetric matrices' } },
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii', pentru: { ro: 'Valoarea dominantă', en: 'The dominant eigenvalue' } },
+      ],
       cere: ['matrice', 'matvec'],
     },
     {
@@ -33,10 +34,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru U = [1 2; 0 3]: valorile proprii sunt 1 și 3, cu vectorii proprii v_1 = (1, 0) și v_2 = (1, 1), pentru că U · (1, 1) = (3, 3). Pentru U = [1 1; 0 1] valoarea 1 se repetă și singura direcție proprie este (1, 0): matricea este defectivă.',
         en: 'For U = [1 2; 0 3]: the eigenvalues are 1 and 3, with eigenvectors v_1 = (1, 0) and v_2 = (1, 1), because U · (1, 1) = (3, 3). For U = [1 1; 0 1] the value 1 repeats and the only eigendirection is (1, 0): the matrix is defective.',
       },
-      sursa: {
-        ro: 'Curs II, "Valori si vectori proprii", p. 89, și "Vectori proprii pentru matrici triunghiulare", p. 90-92',
-        en: 'Course II, "Valori si vectori proprii", p. 89, and "Vectori proprii pentru matrici triunghiulare", p. 90-92',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Valori si vectori proprii' },
+        { doc: 'slide', curs: 'II', titlu: 'Vectori proprii pentru matrici triunghiulare' },
+      ],
       cere: ['valoare_proprie', 'triunghiulara', 'substitutie', 'independenta_liniara'],
     },
     {
@@ -48,10 +49,11 @@ const grup: GrupNotiuni = {
         en: 'The hypotheses of the course: A has a dominant eigenvalue, |λ₁| > |λ₂| ≥ ... ≥ |λₙ|, its eigenvectors form a basis, and the starting vector y has a component along the dominant eigenvector (a vector chosen at random almost surely has one). Repeat y ← Ay / ‖Ay‖: the component along the dominant direction grows fastest, so y lines up with the dominant eigenvector, at rate |λ₂/λ₁| per iteration. The algorithm gives the eigenvector; the eigenvalue is then obtained from the Rayleigh quotient λ = yᵀAy (y having norm 1), which the course uses as the shift in the inverse power method (MPI). The iteration stops when the direction no longer changes: |1 - |zᵀy|| below the tolerance. Each iteration costs one matrix-vector product, about 2n² flops.',
       },
       formula: 'y \\leftarrow \\frac{Ay}{\\|Ay\\|}, \\qquad \\lambda \\approx y^T A y',
-      sursa: {
-        ro: 'Curs V, "Metoda puterii", p. 310-313, și "Metoda puterii inverse", p. 318; Curs I, "Problema Google - Formularea algebrica", p. 48',
-        en: 'Course V, "Metoda puterii", p. 310-313, and "Metoda puterii inverse", p. 318; Course I, "Problema Google - Formularea algebrica", p. 48',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' },
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse', pentru: { ro: 'Câtul Rayleigh', en: 'The Rayleigh quotient' } },
+        { doc: 'slide', curs: 'I', titlu: 'Problema Google - Formularea algebrica' },
+      ],
       cere: ['valoare_proprie', 'matvec', 'norma', 'criteriu_oprire'],
     },
     {
@@ -67,10 +69,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru E = [0.5 0.2; 0.5 0.8] coloanele au suma 1, iar π = (2/7, 5/7) satisface Eπ = π: 0.5 · 2/7 + 0.2 · 5/7 = 2/7. Valorile proprii sunt 1 și 0.3, deci iterația converge. Pentru E = [0 1; 1 0], tot stocastică pe coloane, valorile proprii sunt 1 și −1, iar iterația pornită din (1, 0) sare la nesfârșit între (0, 1) și (1, 0).',
         en: 'For E = [0.5 0.2; 0.5 0.8] the columns sum to 1, and π = (2/7, 5/7) satisfies Eπ = π: 0.5 · 2/7 + 0.2 · 5/7 = 2/7. The eigenvalues are 1 and 0.3, so the iteration converges. For E = [0 1; 1 0], also column stochastic, the eigenvalues are 1 and −1, and the iteration started from (1, 0) jumps forever between (0, 1) and (1, 0).',
       },
-      sursa: {
-        ro: 'Curs I, "Problema Google - Formularea algebrica", p. 48',
-        en: 'Course I, "Problema Google - Formularea algebrica", p. 48',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Problema Google - Formularea algebrica' },
+      ],
       cere: ['valoare_proprie', 'metoda_puterii', 'matvec'],
     },
   ],

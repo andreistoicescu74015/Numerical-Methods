@@ -18,10 +18,12 @@ const grup: GrupNotiuni = {
         ro: 'A = [4 2 0; 2 5 2; 0 2 5] este simetrică; se memorează 6 numere (4, 2, 5, 0, 2, 5) în loc de 9.',
         en: 'A = [4 2 0; 2 5 2; 0 2 5] is symmetric; 6 numbers are stored (4, 2, 5, 0, 2, 5) instead of 9.',
       },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 13; Curs II, "Matrice in R^(m×n)", p. 63-64; Curs III, "Sisteme simetrice", p. 154; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3',
-        en: 'Course I, "Notatii", p. 13; Course II, "Matrice in R^(m×n)", p. 63-64; Course III, "Sisteme simetrice", p. 154; Seminar notes, Seminar 1, section 1.1.2, p. 3',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+      ],
       cere: ['matrice', 'transpusa'],
     },
     {
@@ -37,10 +39,12 @@ const grup: GrupNotiuni = {
         ro: 'A = [1 1; 1 1] este pozitiv semidefinită fără a fi pozitiv definită: xᵀAx = (x_1 + x_2)², care este 0 pentru x = (1, −1); valorile ei proprii sunt 0 și 2. Exemplul din cartea cursului: [2 −1; −1 2] este pozitiv definită, deși are elemente negative.',
         en: 'A = [1 1; 1 1] is positive semidefinite without being positive definite: xᵀAx = (x_1 + x_2)², which is 0 for x = (1, −1); its eigenvalues are 0 and 2. The example of the course book: [2 −1; −1 2] is positive definite, although it has negative entries.',
       },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 13; Curs II, "Matrice in R^(m×n)", p. 63-64; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3-4; Cartea cursului, secțiunea 1.8, p. 47',
-        en: 'Course I, "Notatii", p. 13; Course II, "Matrice in R^(m×n)", p. 63-64; Seminar notes, Seminar 1, section 1.1.2, p. 3-4; Course book, section 1.8, p. 47',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+        { doc: 'carte', loc: 'secțiunea 1.8' },
+      ],
       cere: ['pozitiv_definita', 'simetrica', 'valoare_proprie'],
     },
     {
@@ -56,10 +60,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru D = diag(2, 3) și A = [1 1; 1 1]: DA = [2 2; 3 3] (liniile înmulțite), AD = [2 3; 2 3] (coloanele înmulțite).',
         en: 'For D = diag(2, 3) and A = [1 1; 1 1]: DA = [2 2; 3 3] (rows scaled), AD = [2 3; 2 3] (columns scaled).',
       },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 14, și "Stabilitatea si eficienta algoritmilor", p. 23; Curs II, "Matrice in R^(m×n)", p. 64; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3',
-        en: 'Course I, "Notatii", p. 14, and "Stabilitatea si eficienta algoritmilor", p. 23; Course II, "Matrice in R^(m×n)", p. 64; Seminar notes, Seminar 1, section 1.1.2, p. 3',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+      ],
       cere: ['matrice', 'triunghiulara', 'nesingulara'],
     },
     {
@@ -71,10 +77,13 @@ const grup: GrupNotiuni = {
         en: 'A matrix H is upper Hessenberg when h_ij = 0 for i > j + 1: below the diagonal, only the first subdiagonal can have nonzero entries. It is lower Hessenberg when h_ij = 0 for j > i + 1. A tridiagonal matrix is upper and lower Hessenberg at the same time. In an upper Hessenberg matrix every column has a single entry to annihilate, so Gaussian elimination costs ≈ n² flops instead of ≈ 2n³/3, and orthogonal triangularization takes a single rotation per column. The seminar notes remark that Hessenberg matrices arise when computing eigenvalues and eigenvectors; for least squares they also use the rectangular form, with n + 1 rows and n columns.',
       },
       formula: 'H = \\begin{bmatrix} \\times & \\times & \\times & \\times \\\\ \\times & \\times & \\times & \\times \\\\ 0 & \\times & \\times & \\times \\\\ 0 & 0 & \\times & \\times \\end{bmatrix}, \\qquad h_{ij} = 0 \\;\\; (i > j + 1)',
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 15; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3, Seminar 2, Problema 2.3, p. 31-32, și Seminar 3, Problema 3.5, p. 63-64; Cartea cursului, secțiunea 1.6, p. 40',
-        en: 'Course I, "Notatii", p. 15; Seminar notes, Seminar 1, section 1.1.2, p. 3, Seminar 2, Problem 2.3, p. 31-32, and Seminar 3, Problem 3.5, p. 63-64; Course book, section 1.6, p. 40',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.3' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.5' },
+        { doc: 'carte', loc: 'secțiunea 1.6' },
+      ],
       cere: ['matrice', 'triunghiulara', 'banda'],
     },
     {
@@ -89,10 +98,10 @@ const grup: GrupNotiuni = {
         ro: 'O matrice tridiagonală de ordin n are cel mult 3n − 2 elemente nenule. Pentru n = 30 sunt cel mult 88 din 900, deci zerourile trec de 90%: matricea este structurată și, după reper, rară. În aplicație se memorează totuși întreagă. Eliminarea gaussiană scrisă pentru matrice bandă (Gb), cu buclele oprite la marginea benzii, face pe ea 87 de flopi; cea obișnuită (G), care trece și prin zerouri, face 17 545. Pentru n = 4 pot fi nenule 10 elemente din 16, iar matricea este atunci structurată fără a fi rară.',
         en: 'A tridiagonal matrix of order n has at most 3n − 2 nonzero entries. For n = 30 they are at most 88 out of 900, so the zeros exceed 90%: the matrix is structured and, by the guide, sparse. In the app it is still stored whole. Gaussian elimination written for banded matrices (Gb), with its loops stopped at the edge of the band, takes 87 flops on it; the ordinary one (G), which goes through the zeros too, takes 17 545. For n = 4, 10 entries out of 16 can be nonzero, and the matrix is then structured without being sparse.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, secțiunea 1.1.2, p. 2-3; Curs I, "Stabilitatea si eficienta algoritmilor", p. 23',
-        en: 'Seminar notes, Seminar 1, section 1.1.2, p. 2-3; Course I, "Stabilitatea si eficienta algoritmilor", p. 23',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+        { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
+      ],
       cere: ['matrice', 'triunghiulara', 'banda', 'diagonala', 'hessenberg'],
     },
     {
@@ -108,10 +117,11 @@ const grup: GrupNotiuni = {
         ro: '[1 0; 2 3] · [4 0; 5 6] = [4 0; 23 18]: zeroul din colț rămâne, iar diagonala este (1·4, 3·6).',
         en: '[1 0; 2 3] · [4 0; 5 6] = [4 0; 23 18]: the zero in the corner stays, and the diagonal is (1·4, 3·6).',
       },
-      sursa: {
-        ro: 'Curs II, "Matrice in R^(m×n)", p. 64; Cartea cursului, Propoziția 1.2, p. 40; Suport seminar, Seminar 1, Problema 6, p. 15',
-        en: 'Course II, "Matrice in R^(m×n)", p. 64; Course book, Proposition 1.2, p. 40; Seminar notes, Seminar 1, Problem 6, p. 15',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'seminar', nr: 1, loc: 'Problema 6' },
+        { doc: 'carte', loc: 'secțiunea 1.6' },
+      ],
       cere: ['triunghiulara', 'matmul', 'matrice_structurata'],
     },
     {
@@ -127,10 +137,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru L = [2 0; 1 4]: L⁻¹ = [1/2 0; −1/8 1/4]. Diagonala este (1/2, 1/4), iar x_21 = −(1 · 1/2)/4 = −1/8.',
         en: 'For L = [2 0; 1 4]: L⁻¹ = [1/2 0; −1/8 1/4]. The diagonal is (1/2, 1/4), and x_21 = −(1 · 1/2)/4 = −1/8.',
       },
-      sursa: {
-        ro: 'Curs II, "Inversarea matricelor triunghiulare", p. 86-88',
-        en: 'Course II, "Inversarea matricelor triunghiulare", p. 86-88',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' },
+      ],
       cere: ['triunghiulara', 'identitate', 'substitutie', 'baza_standard', 'nesingulara'],
     },
     {
@@ -142,10 +151,13 @@ const grup: GrupNotiuni = {
         en: 'A triangular matrix is unit when all its diagonal entries equal 1. The diagonal is no longer stored and no division by it is made: substitution with such a matrix has no divisions. Its determinant is 1, so it is always nonsingular, and the product and the inverse of unit lower triangular matrices are again unit lower triangular. The factor L of the Doolittle factorization and the factor U of the Crout factorization are unit triangular.',
       },
       formula: 'L = \\begin{bmatrix} 1 & 0 & 0 \\\\ l_{21} & 1 & 0 \\\\ l_{31} & l_{32} & 1 \\end{bmatrix}, \\qquad \\det L = 1',
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3; Curs III, "Triangularizare prin eliminare gaussiana", p. 106 și 109, "Factorizari LU", p. 131, și "Factorizari LU compacte", p. 137; Cartea cursului, Propoziția 1.2, p. 40',
-        en: 'Seminar notes, Seminar 1, section 1.1.2, p. 3; Course III, "Triangularizare prin eliminare gaussiana", p. 106 and 109, "Factorizari LU", p. 131, and "Factorizari LU compacte", p. 137; Course book, Proposition 1.2, p. 40',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+        { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' },
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU compacte' },
+        { doc: 'carte', loc: 'secțiunea 1.6', pentru: { ro: 'Produsul', en: 'The product' } },
+      ],
       cere: ['triunghiulara', 'nesingulara', 'substitutie'],
     },
     {
@@ -161,10 +173,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru u = (1, 0), v = (1, 1) și b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 și x = b − αu = (3/2, 1). Verificare: I + uvᵀ = [2 1; 0 1], iar [2 1; 0 1] · (3/2, 1) = (4, 1).',
         en: 'For u = (1, 0), v = (1, 1) and b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 and x = b − αu = (3/2, 1). Check: I + uvᵀ = [2 1; 0 1], and [2 1; 0 1] · (3/2, 1) = (4, 1).',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, Problema 7, p. 15-16, și Seminar 2, Problema 2.7, p. 36; Curs III, versiunea nouă (curs3_MN.pdf), "Cholesky pentru matrici cu structura - II", p. 72, și "Cholesky pentru matrici cu structura - varianta simpla", p. 74',
-        en: 'Seminar notes, Seminar 1, Problem 7, p. 15-16, and Seminar 2, Problem 2.7, p. 36; Course III, newer version (curs3_MN.pdf), "Cholesky pentru matrici cu structura - II", p. 72, and "Cholesky pentru matrici cu structura - varianta simpla", p. 74',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'Problema 7' },
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - II' },
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - varianta simpla' },
+      ],
       cere: ['produs_exterior', 'identitate', 'determinant', 'actualizare_rang1', 'produs_scalar', 'nesingulara'],
     },
     {
@@ -180,10 +194,11 @@ const grup: GrupNotiuni = {
         ro: 'Pentru B = [2 1; 0 4] și d = (4, 8): x_2 = 8/4 = 2 și x_1 = (4 − 1 · 2)/2 = 1.',
         en: 'For B = [2 1; 0 4] and d = (4, 8): x_2 = 8/4 = 2 and x_1 = (4 − 1 · 2)/2 = 1.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 2, Problema 2.1, p. 28-29, Problema 2.3, p. 33, și Problema 2.8, p. 36-37',
-        en: 'Seminar notes, Seminar 2, Problem 2.1, p. 28-29, Problem 2.3, p. 33, and Problem 2.8, p. 36-37',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.1' },
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.3' },
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.8' },
+      ],
       cere: ['triunghiulara', 'banda', 'substitutie', 'hessenberg', 'cholesky'],
     },
   ],

@@ -1,5 +1,6 @@
 // Tipurile notiunilor. Numele incepe cu "_", deci fisierul nu este un grup de notiuni.
 import type { Limba } from '../motor/mesaje'
+import type { LocSursa } from '../surse'
 
 type Text = Record<Limba, string>
 
@@ -11,8 +12,10 @@ export interface Notiune {
   // formula KaTeX, afisata sub text
   formula?: string
   exemplu?: Text
-  // unde este notiunea: cursul si slide-ul, locul din cartea cursului sau din suportul de seminar
-  sursa: Text
+  // De unde este: locurile din curs, din carte si din seminar, aratate o singura data, sub notiune
+  // (src/notiuni/_sursa.ts); textul si exemplul nu le numesc. Un rezultat sau un exemplu care vine din alt loc
+  // decat restul textului il numeste in `pentru`. Lista goala: o notiune despre aplicatie, nu despre materie.
+  sursa: LocSursa[]
   // id-urile notiunilor pe care se sprijina; graful lor nu are cicluri
   cere: string[]
 }

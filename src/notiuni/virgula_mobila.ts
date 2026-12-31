@@ -1,3 +1,4 @@
+import { EXEMPLUL } from './_sursa'
 import type { GrupNotiuni } from './_tipuri'
 
 const grup: GrupNotiuni = {
@@ -18,10 +19,12 @@ const grup: GrupNotiuni = {
         ro: 'Pe 32 de biți slide-ul de la p. 19 scrie x = (−1)ˢ · f · 2^(e − 127), cu f = 1.f_1 f_2 ... f_23 în baza 2. Mantisa este scrisă aici altfel decât în formulă: prima cifră, mereu 1, este scoasă în fața virgulei, iar f_1, ..., f_23 sunt cei 23 de biți memorați. Numărul 0.15625 = 1.25 · 2⁻³ se memorează cu s = 0, f = 1.01 în baza 2 și e = 124.',
         en: 'On 32 bits the slide on p. 19 writes x = (−1)ˢ · f · 2^(e − 127), with f = 1.f_1 f_2 ... f_23 in base 2. The mantissa is written here differently from the formula: the first digit, always 1, is taken out in front of the point, and f_1, ..., f_23 are the 23 stored bits. The number 0.15625 = 1.25 · 2⁻³ is stored with s = 0, f = 1.01 in base 2 and e = 124.',
       },
-      sursa: {
-        ro: 'Curs I, "Reprezentarea in virgula mobila", p. 17, "Reprezentarea numerelor pe 32 de biti (2, 24, 8)", p. 18, și "Reprezentarea numerelor", p. 19; Cartea cursului, secțiunea 0.1, p. 7',
-        en: 'Course I, "Reprezentarea in virgula mobila", p. 17, "Reprezentarea numerelor pe 32 de biti (2, 24, 8)", p. 18, and "Reprezentarea numerelor", p. 19; Course book, section 0.1, p. 7',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea in virgula mobila' },
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
+        { doc: 'carte', loc: 'secțiunea 0.1', pentru: { ro: 'Formatul pe 64 de biți', en: 'The 64-bit format' } },
+      ],
       cere: [],
     },
     {
@@ -37,10 +40,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x = 3.14159 și x̄ = 3.14: eroarea absolută este 0.00159, iar cea relativă ≈ 0.0005; primele trei cifre sunt corecte.',
         en: 'For x = 3.14159 and x̄ = 3.14: the absolute error is 0.00159 and the relative error ≈ 0.0005; the first three digits are correct.',
       },
-      sursa: {
-        ro: 'Curs I, "Reprezentarea in virgula mobila", p. 17',
-        en: 'Course I, "Reprezentarea in virgula mobila", p. 17',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea in virgula mobila' },
+      ],
       cere: ['norma'],
     },
     {
@@ -56,10 +58,11 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din cartea cursului, în formatul (10, 3, 1): suma exactă 1.23 + 20.5 = 21.73 are patru cifre; prin tăiere se memorează 21.7.',
         en: 'The example of the course book, in the format (10, 3, 1): the exact sum 1.23 + 20.5 = 21.73 has four digits; with truncation 21.7 is stored.',
       },
-      sursa: {
-        ro: 'Curs I, "Reprezentarea numerelor", p. 19; Cartea cursului, secțiunea 0.2, p. 7-8',
-        en: 'Course I, "Reprezentarea numerelor", p. 19; Course book, section 0.2, p. 7-8',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
+        { doc: 'carte', loc: 'secțiunea 0.2', pentru: { ro: 'Eroarea unei operații', en: 'The error of one operation' } },
+        { doc: 'carte', loc: 'Exemplul 0.5', pentru: EXEMPLUL },
+      ],
       cere: ['virgula_mobila'],
     },
     {
@@ -75,10 +78,10 @@ const grup: GrupNotiuni = {
         ro: 'În Python, 1 + 2⁻⁵² este primul număr mai mare decât 1 (2⁻⁵² este numpy.finfo(float).eps), iar 1 + 2⁻⁵³ se rotunjește înapoi la 1; 1 + 0.75 · 2⁻⁵² se rotunjește însă în sus, la 1 + 2⁻⁵².',
         en: 'In Python, 1 + 2⁻⁵² is the first number greater than 1 (2⁻⁵² is numpy.finfo(float).eps), and 1 + 2⁻⁵³ rounds back to 1; 1 + 0.75 · 2⁻⁵², however, rounds up, to 1 + 2⁻⁵².',
       },
-      sursa: {
-        ro: 'Curs I, "Reprezentarea numerelor", p. 19; Cartea cursului, secțiunea 0.1, p. 7',
-        en: 'Course I, "Reprezentarea numerelor", p. 19; Course book, section 0.1, p. 7',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
+        { doc: 'carte', loc: 'secțiunea 0.1' },
+      ],
       cere: ['virgula_mobila', 'rotunjire', 'eroare_relativa'],
     },
     {
@@ -93,10 +96,11 @@ const grup: GrupNotiuni = {
         ro: 'În Python, 1e308 · 10 dă inf, iar inf − inf dă nan; 0.0/0.0 ridică însă o excepție în Python, iar în NumPy dă nan, cu un avertisment. Pentru x = (3 · 10²⁰⁰, 4 · 10²⁰⁰) pătratele depășesc, deși norma, 5 · 10²⁰⁰, este reprezentabilă; cu scalare, 4 · 10²⁰⁰ · ‖(0.75, 1)‖ = 5 · 10²⁰⁰.',
         en: 'In Python, 1e308 · 10 gives inf, and inf − inf gives nan; 0.0/0.0, however, raises an exception in Python, and in NumPy gives nan, with a warning. For x = (3 · 10²⁰⁰, 4 · 10²⁰⁰) the squares overflow, although the norm, 5 · 10²⁰⁰, is representable; with scaling, 4 · 10²⁰⁰ · ‖(0.75, 1)‖ = 5 · 10²⁰⁰.',
       },
-      sursa: {
-        ro: 'Curs I, "Reprezentarea numerelor", p. 19; Cartea cursului, secțiunea 0.2, p. 8, și secțiunea 1.2, Algoritmul 1.4 (Nrm2), p. 27',
-        en: 'Course I, "Reprezentarea numerelor", p. 19; Course book, section 0.2, p. 8, and section 1.2, Algorithm 1.4 (Nrm2), p. 27',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
+        { doc: 'carte', loc: 'secțiunea 0.2' },
+        { doc: 'carte', loc: 'Algoritmul 1.4', pentru: { ro: 'Norma cu scalare', en: 'The norm with scaling' } },
+      ],
       cere: ['virgula_mobila', 'norma'],
     },
     {
@@ -111,10 +115,11 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din cartea cursului, în formatul (10, 3, 1), cu trunchiere: pentru b = 3.34, a = 1.22, c = 2.28, valoarea exactă a lui b² − 4ac este 0.0292, dar b² = 11.1556 și 4ac = 11.1264 devin amândouă 11.1, iar diferența calculată este 0. Cu rotunjire la cel mai apropiat număr, b² devine 11.2 și diferența 0.1, tot fără nicio cifră corectă. Cartea notează că aici cauza erorii este problema însăși, nu algoritmul de calcul.',
         en: 'The example of the course book, in the format (10, 3, 1), with truncation: for b = 3.34, a = 1.22, c = 2.28, the exact value of b² − 4ac is 0.0292, but b² = 11.1556 and 4ac = 11.1264 both become 11.1, and the computed difference is 0. With rounding to nearest, b² becomes 11.2 and the difference 0.1, still with no correct digit. The book notes that here the cause of the error is the problem itself, not the algorithm.',
       },
-      sursa: {
-        ro: 'Cartea cursului, secțiunea 0.2, Exemplele 0.6-0.8, p. 8-9; Suport seminar, Seminar 3, Problema 3.7, p. 66',
-        en: 'Course book, section 0.2, Examples 0.6-0.8, p. 8-9; Seminar notes, Seminar 3, Problem 3.7, p. 66',
-      },
+      sursa: [
+        { doc: 'carte', loc: 'secțiunea 0.2' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.7', pentru: { ro: 'Semnul lui σ', en: 'The sign of σ' } },
+        { doc: 'carte', loc: 'Exemplul 0.6', pentru: EXEMPLUL },
+      ],
       cere: ['rotunjire', 'eroare_relativa', 'reflector'],
     },
     {
@@ -129,10 +134,10 @@ const grup: GrupNotiuni = {
         ro: 'În Python, (0.1 + 0.2) + 0.3 dă 0.6000000000000001, iar 0.1 + (0.2 + 0.3) dă 0.6. Cu datele din problema 0.1 a cărții cursului, în baza 10 cu trei cifre: (0.001 + 1) − 1 dă 0, pentru că 1.001 se rotunjește la 1, pe când 0.001 + (1 − 1) dă 0.001.',
         en: 'In Python, (0.1 + 0.2) + 0.3 gives 0.6000000000000001, and 0.1 + (0.2 + 0.3) gives 0.6. With the data of problem 0.1 of the course book, in base 10 with three digits: (0.001 + 1) − 1 gives 0, because 1.001 rounds to 1, while 0.001 + (1 − 1) gives 0.001.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, Problema 1, p. 10; Cartea cursului, secțiunea 0.7, problema 0.1, p. 18',
-        en: 'Seminar notes, Seminar 1, Problem 1, p. 10; Course book, section 0.7, problem 0.1, p. 18',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'Problema 1' },
+        { doc: 'carte', loc: 'Problema 0.1', pentru: EXEMPLUL },
+      ],
       cere: ['rotunjire', 'precizia_masinii'],
     },
   ],

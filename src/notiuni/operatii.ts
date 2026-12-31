@@ -15,10 +15,12 @@ const grup: GrupNotiuni = {
       },
       formula: 'x^T y = \\sum_{i=1}^{n} x_i y_i',
       exemplu: { ro: 'Pentru x = (1, 2, 3) și y = (4, 5, 6): 1·4 + 2·5 + 3·6 = 32.', en: 'For x = (1, 2, 3) and y = (4, 5, 6): 1·4 + 2·5 + 3·6 = 32.' },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 11; Curs II, "Spatiul vectorial Rⁿ", p. 57-58; Suport seminar, Seminar 1, secțiunea 1.3.1, p. 9; Cartea cursului, Algoritmul 1.2 (DOT), p. 26',
-        en: 'Course I, "Notatii", p. 11; Course II, "Spatiul vectorial Rⁿ", p. 57-58; Seminar notes, Seminar 1, section 1.3.1, p. 9; Course book, Algorithm 1.2 (DOT), p. 26',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.3.1' },
+        { doc: 'carte', loc: 'Algoritmul 1.2', pentru: { ro: 'Costul buclei', en: 'The cost of the loop' } },
+      ],
       cere: ['vector', 'transpusa', 'flop'],
     },
     {
@@ -30,10 +32,11 @@ const grup: GrupNotiuni = {
         en: 'The 2-norm (Euclidean) is the length of the vector, the square root of the sum of squares; a vector with norm 1 is a unit vector, and x / ‖x‖ normalizes it. The course also uses the 1-norm (sum of absolute values) and the ∞-norm (largest absolute value). For matrices, the Frobenius norm ‖A‖_F is the square root of the sum of squares of all entries, and ‖A‖ with no index is the spectral norm in the course. In the pseudocode here ‖x‖ is the 2-norm of a vector and ‖A‖_F the Frobenius norm; the spectral norm is not computed, so ‖A‖ on a matrix is an error.',
       },
       formula: '\\|x\\|_2 = \\sqrt{x^T x} = \\sqrt{x_1^2 + \\cdots + x_n^2}',
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 11-12; Curs II, "Spatiul vectorial Rⁿ", p. 57 și 59, și "Matrice in R^(m×n)", p. 60',
-        en: 'Course I, "Notatii", p. 11-12; Course II, "Spatiul vectorial Rⁿ", p. 57 and 59, and "Matrice in R^(m×n)", p. 60',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+      ],
       cere: ['vector', 'produs_scalar'],
     },
     {
@@ -49,10 +52,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x = (3, −4): ‖x‖₁ = 7, ‖x‖₂ = 5, ‖x‖_∞ = 4 și ‖x‖₀ = 2. Se verifică 5 ≤ 7 ≤ √2 · 5 ≈ 7.07 și 4 ≤ 7 ≤ 2 · 4.',
         en: 'For x = (3, −4): ‖x‖₁ = 7, ‖x‖₂ = 5, ‖x‖_∞ = 4 and ‖x‖₀ = 2. One checks 5 ≤ 7 ≤ √2 · 5 ≈ 7.07 and 4 ≤ 7 ≤ 2 · 4.',
       },
-      sursa: {
-        ro: 'Curs II, "Spatiul vectorial Rⁿ", p. 57; Curs I, "Notatii", p. 11',
-        en: 'Course II, "Spatiul vectorial Rⁿ", p. 57; Course I, "Notatii", p. 11',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+      ],
       cere: ['vector', 'norma'],
     },
     {
@@ -64,10 +67,10 @@ const grup: GrupNotiuni = {
         en: 'y = Ax has m components: y_i is the dot product of row i of A with x. Seen by columns, y is the sum of the columns of A scaled by x_j. It costs 2mn flops; when A has many zeros (triangular, tridiagonal) the loops get shorter.',
       },
       formula: 'y_i = \\sum_{j=1}^{n} a_{ij} x_j, \\qquad y = \\sum_{j=1}^{n} x_j\\, A(:, j)',
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, Problema 4, p. 13-14; Curs II, "Inmultirea matricilor", p. 67',
-        en: 'Seminar notes, Seminar 1, Problem 4, p. 13-14; Course II, "Inmultirea matricilor", p. 67',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'Problema 4' },
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+      ],
       cere: ['matrice', 'vector', 'produs_scalar', 'flop'],
     },
     {
@@ -79,10 +82,10 @@ const grup: GrupNotiuni = {
         en: 'C = AB exists only when the number of columns of A equals the number of rows of B; c_ij is the dot product of row i of A with column j of B. It costs 2mnl flops, so 2n³ for square matrices. In general AB ≠ BA.',
       },
       formula: 'c_{ij} = \\sum_{k=1}^{l} a_{ik} b_{kj} = A(i, :)\\, B(:, j)',
-      sursa: {
-        ro: 'Curs II, "Inmultirea matricilor", p. 67; Suport seminar, Seminar 1, Problema 5, p. 14-15',
-        en: 'Course II, "Inmultirea matricilor", p. 67; Seminar notes, Seminar 1, Problem 5, p. 14-15',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+        { doc: 'seminar', nr: 1, loc: 'Problema 5' },
+      ],
       cere: ['matrice', 'produs_scalar', 'matvec', 'flop'],
     },
     {
@@ -98,10 +101,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 −2; 3 4]: ‖A‖₁ = 6 (coloana 2), ‖A‖_∞ = 7 (linia 2), ‖A‖_F = √30 ≈ 5.48 și ‖A‖₂ ≈ 5.12. Pentru L = [1 0; 10 1], cu ambele valori proprii egale cu 1, ‖L‖₂ ≈ 10.1.',
         en: 'For A = [1 −2; 3 4]: ‖A‖₁ = 6 (column 2), ‖A‖_∞ = 7 (row 2), ‖A‖_F = √30 ≈ 5.48 and ‖A‖₂ ≈ 5.12. For L = [1 0; 10 1], with both eigenvalues equal to 1, ‖L‖₂ ≈ 10.1.',
       },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 12; Curs II, "Matrice in R^(m×n)", p. 60; Cartea cursului, secțiunea 1.5, p. 37-38; Suport seminar, Seminar 1, Problema 2, p. 11',
-        en: 'Course I, "Notatii", p. 12; Course II, "Matrice in R^(m×n)", p. 60; Course book, section 1.5, p. 37-38; Seminar notes, Seminar 1, Problem 2, p. 11',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'seminar', nr: 1, loc: 'Problema 2' },
+        { doc: 'carte', loc: 'secțiunea 1.5' },
+      ],
       cere: ['norma', 'norma_p', 'matvec', 'valoare_proprie'],
     },
     {
@@ -117,10 +122,13 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 2; 3 4] și B = [0 1; 1 0]: tr(A) = 5, iar ⟨A, B⟩ = 1·0 + 2·1 + 3·1 + 4·0 = 5.',
         en: 'For A = [1 2; 3 4] and B = [0 1; 1 0]: tr(A) = 5, and ⟨A, B⟩ = 1·0 + 2·1 + 3·1 + 4·0 = 5.',
       },
-      sursa: {
-        ro: 'Curs I, "Notatii", p. 12; Curs II, "Matrice in R^(m×n)", p. 60, și "Inmultirea matricilor", p. 72; Cartea cursului, secțiunea 1.5, p. 37; Suport seminar, Seminar 1, Problema 2, p. 11',
-        en: 'Course I, "Notatii", p. 12; Course II, "Matrice in R^(m×n)", p. 60, and "Inmultirea matricilor", p. 72; Course book, section 1.5, p. 37; Seminar notes, Seminar 1, Problem 2, p. 11',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+        { doc: 'carte', loc: 'secțiunea 1.5' },
+        { doc: 'seminar', nr: 1, loc: 'Problema 2' },
+      ],
       cere: ['matrice', 'transpusa', 'produs_scalar', 'norma'],
     },
     {
@@ -132,10 +140,11 @@ const grup: GrupNotiuni = {
         en: 'A matrix can be split into blocks by cutting it with horizontal and vertical lines; each block is a smaller matrix. If the cuts match, the product follows the same rule as for numbers, but with blocks: C_ij is the sum of the products A_ik B_kj, in which the order of the factors must be kept. For the split into 2 × 2 blocks the rule takes 8 products and 4 additions of blocks. Elimination and the factorizations can be written on blocks too. The determinant, however, is not computed with the rule for 2 × 2 matrices of numbers: for M = [A B; C D], with the block A square and invertible, det(M) = det(A) · det(D − CA⁻¹B), where D − CA⁻¹B is called the Schur complement of A.',
       },
       formula: '\\begin{bmatrix} A_{11} & A_{12} \\\\ A_{21} & A_{22} \\end{bmatrix} \\begin{bmatrix} B_{11} & B_{12} \\\\ B_{21} & B_{22} \\end{bmatrix} = \\begin{bmatrix} A_{11}B_{11} + A_{12}B_{21} & A_{11}B_{12} + A_{12}B_{22} \\\\ A_{21}B_{11} + A_{22}B_{21} & A_{21}B_{12} + A_{22}B_{22} \\end{bmatrix}',
-      sursa: {
-        ro: 'Curs II, "Inmultirea matricilor", p. 68-69; Curs III, versiunea nouă (curs3_MN.pdf), "Cholesky pentru matrici cu structura - I", p. 71, și "Aplicatie - Schur complement", p. 86',
-        en: 'Course II, "Inmultirea matricilor", p. 68-69; Course III, newer version (curs3_MN.pdf), "Cholesky pentru matrici cu structura - I", p. 71, and "Aplicatie - Schur complement", p. 86',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - I' },
+        { doc: 'slide', curs: 'III', titlu: 'Aplicatie - Schur complement' },
+      ],
       cere: ['matrice', 'matmul', 'nesingulara', 'determinant'],
     },
     {
@@ -151,10 +160,11 @@ const grup: GrupNotiuni = {
         ro: 'Pentru n = 20: un nivel de Strassen costă 14 · 8000/8 + 18 · 400/4 = 15 800 de flopi, față de 2 · 20³ = 16 000. La n = 18 cele două sunt egale, 11 664.',
         en: 'For n = 20: one level of Strassen costs 14 · 8000/8 + 18 · 400/4 = 15 800 flops, against 2 · 20³ = 16 000. At n = 18 the two are equal, 11 664.',
       },
-      sursa: {
-        ro: 'Curs II, "Inmultirea matricilor", p. 67-69; Curs I, "Stabilitatea si eficienta algoritmilor", p. 23; Cartea cursului, secțiunea 1.7, relațiile (1.38) și (1.39), p. 45',
-        en: 'Course II, "Inmultirea matricilor", p. 67-69; Course I, "Stabilitatea si eficienta algoritmilor", p. 23; Course book, section 1.7, relations (1.38) and (1.39), p. 45',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+        { doc: 'carte', loc: 'secțiunea 1.7', pentru: { ro: 'Recurența costului', en: 'The recurrence of the cost' } },
+      ],
       cere: ['bloc', 'matmul', 'flop', 'complexitate'],
     },
     {
@@ -170,10 +180,11 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x = (1, 2) și y = (3, 4, 5): xyᵀ = [3 4 5; 6 8 10]. Linia a doua este dublul primei, deci rangul este 1.',
         en: 'For x = (1, 2) and y = (3, 4, 5): xyᵀ = [3 4 5; 6 8 10]. The second row is twice the first, so the rank is 1.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, secțiunea 1.3.2, p. 9, și Problema 5, p. 14-15; Curs II, "Inmultirea matricilor", p. 70',
-        en: 'Seminar notes, Seminar 1, section 1.3.2, p. 9, and Problem 5, p. 14-15; Course II, "Inmultirea matricilor", p. 70',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.3.2' },
+        { doc: 'seminar', nr: 1, loc: 'Problema 5' },
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+      ],
       cere: ['vector', 'matrice', 'transpusa', 'rang', 'matmul'],
     },
     {
@@ -189,10 +200,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 2; 3 4], B = [5 6; 7 8] și p = (1/2, 1/2): X este 2 a_1 b_1ᵀ = [10 12; 30 36] sau 2 a_2 b_2ᵀ = [28 32; 56 64], fiecare cu probabilitatea 1/2; media lor este [19 22; 43 50] = AB.',
         en: 'For A = [1 2; 3 4], B = [5 6; 7 8] and p = (1/2, 1/2): X is 2 a_1 b_1ᵀ = [10 12; 30 36] or 2 a_2 b_2ᵀ = [28 32; 56 64], each with probability 1/2; their mean is [19 22; 43 50] = AB.',
       },
-      sursa: {
-        ro: 'Curs II, "Inmultirea matricilor", p. 70-72',
-        en: 'Course II, "Inmultirea matricilor", p. 70-72',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+      ],
       cere: ['produs_exterior', 'matmul', 'norma'],
     },
     {
@@ -208,10 +218,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 2; 3 4] și B = [5 6; 7 8]: ‖a_1‖ ‖b_1‖ ≈ 24.70 și ‖a_2‖ ‖b_2‖ ≈ 47.54, deci p* ≈ (0.342, 0.658). Media pătratului distanței este ≈ 24.3 cu p*, față de 546 cu p = (1/2, 1/2).',
         en: 'For A = [1 2; 3 4] and B = [5 6; 7 8]: ‖a_1‖ ‖b_1‖ ≈ 24.70 and ‖a_2‖ ‖b_2‖ ≈ 47.54, so p* ≈ (0.342, 0.658). The mean of the squared distance is ≈ 24.3 with p*, against 546 with p = (1/2, 1/2).',
       },
-      sursa: {
-        ro: 'Curs II, "Inmultirea matricilor", p. 70 și 72',
-        en: 'Course II, "Inmultirea matricilor", p. 70 and 72',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
+      ],
       cere: ['estimator_nedeplasat', 'norma', 'norma_matriceala', 'urma'],
     },
   ],

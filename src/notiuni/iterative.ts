@@ -1,3 +1,4 @@
+import { EXEMPLUL } from './_sursa'
 import type { GrupNotiuni } from './_tipuri'
 
 const grup: GrupNotiuni = {
@@ -14,10 +15,11 @@ const grup: GrupNotiuni = {
         en: 'A direct method (G, GPP, LU, Cholesky) performs a number of operations known in advance and gives the solution only at the end. An iterative method starts from an approximation x⁽⁰⁾ and builds a sequence x⁽¹⁾, x⁽²⁾, ... that approaches the solution; the iteration stops when the approximation is good enough, so the number of steps depends on the data and on the desired accuracy. The course recommends direct methods for medium systems (n < 500) and iterative ones for very large systems. The scheme of the course: A = M − N, with M easy to invert (diagonal or triangular), and the iteration Mx⁽ᵏ⁺¹⁾ = Nx⁽ᵏ⁾ + b. Convergence is ensured when the spectral radius ρ(M⁻¹N) is below 1; the spectral radius of a matrix is the largest absolute value of its eigenvalues. The slide "Comparatie GPP - GS - K" measures the solution time on weakly diagonally dominant matrices, with n up to 10000, on a logarithmic scale: the time of GPP grows like n³ and at n = 10000 is about three orders of magnitude above the two iterative methods; Gauss-Seidel is the fastest for small n, and from a few thousand on Kaczmarz and Gauss-Seidel are comparable.',
       },
       formula: 'x^{(k+1)} = B\\, x^{(k)} + c, \\qquad B = M^{-1} N, \\quad c = M^{-1} b, \\qquad \\rho(B) < 1',
-      sursa: {
-        ro: 'Curs III, "Metode de rezolvare a sistemelor liniare", p. 97, "Metode iterative pentru rezolvarea sistemelor liniare", p. 163, și "Comparatie GPP - GS - K", p. 169',
-        en: 'Course III, "Metode de rezolvare a sistemelor liniare", p. 97, "Metode iterative pentru rezolvarea sistemelor liniare", p. 163, and "Comparatie GPP - GS - K", p. 169',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metode de rezolvare a sistemelor liniare' },
+        { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
+        { doc: 'slide', curs: 'III', titlu: 'Comparatie GPP - GS - K' },
+      ],
       cere: ['sistem_liniar', 'valoare_proprie', 'eliminare'],
     },
     {
@@ -33,10 +35,11 @@ const grup: GrupNotiuni = {
         ro: 'A = [2 1; 5 7] este strict diagonal dominantă: 2 > 1 și 7 > 5 (exemplul Jacobi din curs). A = [1 2; 3 4] nu este: pe linia 1, 1 < 2.',
         en: 'A = [2 1; 5 7] is strictly diagonally dominant: 2 > 1 and 7 > 5 (the Jacobi example of the course). A = [1 2; 3 4] is not: in row 1, 1 < 2.',
       },
-      sursa: {
-        ro: 'Curs III, "Metoda Jacobi", p. 164-165, și "Metoda Gauss-Seidel", p. 166',
-        en: 'Course III, "Metoda Jacobi", p. 164-165, and "Metoda Gauss-Seidel", p. 166',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu', pentru: EXEMPLUL },
+      ],
       cere: ['matrice', 'metode_iterative'],
     },
     {
@@ -52,10 +55,10 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din curs: A = [2 1; 5 7], b = (11, 13), x⁽⁰⁾ = (1, 1) dă x⁽¹⁾ = (5, 8/7) și x⁽²⁾ = (69/14, −12/7); soluția este (64/9, −29/9). În forma matriceală, B = D⁻¹N = [0 −1/2; −5/7 0] și c = D⁻¹b = (11/2, 13/7), ca pe slide.',
         en: 'The course example: A = [2 1; 5 7], b = (11, 13), x⁽⁰⁾ = (1, 1) gives x⁽¹⁾ = (5, 8/7) and x⁽²⁾ = (69/14, −12/7); the solution is (64/9, −29/9). In matrix form, B = D⁻¹N = [0 −1/2; −5/7 0] and c = D⁻¹b = (11/2, 13/7), as on the slide.',
       },
-      sursa: {
-        ro: 'Curs III, "Metoda Jacobi", p. 164, și "Metoda Jacobi - exemplu", p. 165',
-        en: 'Course III, "Metoda Jacobi", p. 164, and "Metoda Jacobi - exemplu", p. 165',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu', pentru: EXEMPLUL },
+      ],
       cere: ['metode_iterative', 'diagonal_dominanta', 'diagonala'],
     },
     {
@@ -71,10 +74,11 @@ const grup: GrupNotiuni = {
         ro: 'În exemplul Jacobi din curs, B = [0 −1/2; −5/7 0] are valorile proprii ±√(5/14) ≈ ±0.598, deci ρ(B) ≈ 0.598 < 1. După două iterații eroarea este înmulțită cu B² = (5/14) I, adică scade de 2.8 ori.',
         en: 'In the Jacobi example of the course, B = [0 −1/2; −5/7 0] has the eigenvalues ±√(5/14) ≈ ±0.598, so ρ(B) ≈ 0.598 < 1. After two iterations the error is multiplied by B² = (5/14) I, that is it shrinks 2.8 times.',
       },
-      sursa: {
-        ro: 'Curs III, versiunea nouă (curs3_MN.pdf), "Metoda Jacobi", p. 77; Curs III, "Metode iterative pentru rezolvarea sistemelor liniare", p. 163, și "Metoda Jacobi - exemplu", p. 165',
-        en: 'Course III, newer version (curs3_MN.pdf), "Metoda Jacobi", p. 77; Course III, "Metode iterative pentru rezolvarea sistemelor liniare", p. 163, and "Metoda Jacobi - exemplu", p. 165',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu', pentru: EXEMPLUL },
+      ],
       cere: ['metode_iterative', 'valoare_proprie'],
     },
     {
@@ -90,10 +94,10 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din curs: A = [16 3; 7 −11], b = (11, 13), x⁽⁰⁾ = (1, 1) dă x⁽¹⁾ = (0.5, −0.8636) și x⁽²⁾ = (0.8494, −0.6413); soluția este (0.8122, −0.6650). În forma matriceală, cu A = L − U ca pe slide (U este minus partea strict superioară), L⁻¹U = [0 −0.1875; 0 −0.1193] și L⁻¹b = (0.6875, −0.7443). Slide-ul afișează toate valorile trunchiate la două zecimale.',
         en: 'The course example: A = [16 3; 7 −11], b = (11, 13), x⁽⁰⁾ = (1, 1) gives x⁽¹⁾ = (0.5, −0.8636) and x⁽²⁾ = (0.8494, −0.6413); the solution is (0.8122, −0.6650). In matrix form, with A = L − U as on the slide (U is minus the strictly upper part), L⁻¹U = [0 −0.1875; 0 −0.1193] and L⁻¹b = (0.6875, −0.7443). The slide shows all the values truncated to two decimals.',
       },
-      sursa: {
-        ro: 'Curs III, "Metoda Gauss-Seidel", p. 166, și "Metoda Gauss-Seidel - exemplu", p. 167',
-        en: 'Course III, "Metoda Gauss-Seidel", p. 166, and "Metoda Gauss-Seidel - exemplu", p. 167',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu', pentru: EXEMPLUL },
+      ],
       cere: ['metode_iterative', 'jacobi', 'diagonal_dominanta', 'pozitiv_definita', 'triunghiulara'],
     },
     {
@@ -109,10 +113,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru 2x₁ + x₂ = 5 și x pornit din (0, 0): a = (2, 1), aᵀx − b = −5, ‖a‖² = 5, deci x devine (0, 0) + 1·(2, 1) = (2, 1), care satisface ecuația: 2·2 + 1 = 5.',
         en: 'For 2x₁ + x₂ = 5 and x started at (0, 0): a = (2, 1), aᵀx − b = −5, ‖a‖² = 5, so x becomes (0, 0) + 1·(2, 1) = (2, 1), which satisfies the equation: 2·2 + 1 = 5.',
       },
-      sursa: {
-        ro: 'Curs III, "Metoda Kaczmarz", p. 168; Curs IV, "Compressed sensing cont.", p. 251',
-        en: 'Course III, "Metoda Kaczmarz", p. 168; Course IV, "Compressed sensing cont.", p. 251',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
+        { doc: 'slide', curs: 'IV', titlu: 'Compressed sensing cont.' },
+      ],
       cere: ['metode_iterative', 'produs_scalar', 'norma'],
     },
     {
@@ -124,10 +128,12 @@ const grup: GrupNotiuni = {
         en: 'An iterative method does not know by itself when it is close enough to the solution, so it needs a test. For Ax = b, the course asks for the norm of the residual ‖Ax − b‖ to be small (with the opposite sign, b − Ax, the norm is the same); here it is divided by ‖b‖, so that the tolerance does not depend on the size of the data. The residual is not the error: the course book shows that ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, so how close x is to the solution also depends on the conditioning of A. For the power method one measures how much the direction of the vector still changed. The tolerance is chosen between 0 and 1; a threshold below the precision of the computer (about 10⁻¹⁶ for Python numbers) cannot be reached in general, because of rounding. A maximum number of iterations stops the loop when the method does not converge. The "Convergence" panel shows the tested quantity at every iteration, against the tolerance.',
       },
       formula: '\\frac{\\|A x^{(k)} - b\\|}{\\|b\\|} \\le \\mathit{tol}',
-      sursa: {
-        ro: 'Curs III, "Metoda Jacobi - exemplu", p. 165, și "Metoda Gauss-Seidel - exemplu", p. 167; Cartea cursului, secțiunea 2.7, p. 99; Curs V, "Metoda puterii", p. 313',
-        en: 'Course III, "Metoda Jacobi - exemplu", p. 165, and "Metoda Gauss-Seidel - exemplu", p. 167; Course book, section 2.7, p. 99; Course V, "Metoda puterii", p. 313',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu' },
+        { doc: 'carte', loc: 'secțiunea 2.7', pentru: { ro: 'Eroarea și reziduul', en: 'The error and the residual' } },
+        { doc: 'slide', curs: 'V', titlu: 'Metoda puterii', pentru: { ro: 'Oprirea metodei puterii', en: 'Stopping the power method' } },
+      ],
       cere: ['metode_iterative', 'norma', 'conditionare', 'precizia_masinii'],
     },
     {
@@ -143,10 +149,11 @@ const grup: GrupNotiuni = {
         ro: 'Cu q = 0.1 fiecare pas aduce o cifră zecimală. Cu q = 0.598 (exemplul Jacobi din curs) sunt necesari aproximativ 4.5 pași pentru o cifră, pentru că 0.598^4.5 ≈ 0.1.',
         en: 'With q = 0.1 every step brings one decimal digit. With q = 0.598 (the Jacobi example of the course) about 4.5 steps are needed for one digit, because 0.598^4.5 ≈ 0.1.',
       },
-      sursa: {
-        ro: 'Curs III, "Metoda Kaczmarz", p. 168, și "Metode iterative pentru rezolvarea sistemelor liniare", p. 163; Curs III, versiunea nouă (curs3_MN.pdf), "Metoda Jacobi", p. 77',
-        en: 'Course III, "Metoda Kaczmarz", p. 168, and "Metode iterative pentru rezolvarea sistemelor liniare", p. 163; Course III, newer version (curs3_MN.pdf), "Metoda Jacobi", p. 77',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
+        { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
+      ],
       cere: ['eroare_iteratie', 'criteriu_oprire', 'kaczmarz', 'metoda_puterii', 'independenta_liniara', 'jacobi', 'gauss_seidel'],
     },
     {
@@ -162,10 +169,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru λ = 0.5: T_λ(2) = 1.5, T_λ(−0.8) = −0.3 și T_λ(0.3) = 0.',
         en: 'For λ = 0.5: T_λ(2) = 1.5, T_λ(−0.8) = −0.3 and T_λ(0.3) = 0.',
       },
-      sursa: {
-        ro: 'Curs IV, "Compressed sensing cont.", p. 251-252',
-        en: 'Course IV, "Compressed sensing cont.", p. 251-252',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Compressed sensing cont.' },
+      ],
       cere: ['kaczmarz', 'solutie_rara', 'norma_p'],
     },
   ],

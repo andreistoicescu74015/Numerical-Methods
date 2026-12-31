@@ -1,7 +1,10 @@
 import { useEffect } from 'react'
 import { GRUPURI, NOTIUNI } from '../notiuni'
+import { randSursa } from '../notiuni/_sursa'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
+
+const SURSA = { ro: 'Sursa', en: 'Source' }
 
 interface Props {
   // notiunea ceruta din etichetele algoritmului: panoul e deja deschis, aici se deruleaza la ea
@@ -32,6 +35,11 @@ export function Notiuni({ tinta, cerere }: Props) {
               <p>{n.text[limba]}</p>
               {n.formula && <Formula tex={n.formula} />}
               {n.exemplu && <p className="exemplu">{n.exemplu[limba]}</p>}
+              {n.sursa.length > 0 && (
+                <p className="ajutor sursa">
+                  {SURSA[limba]}: {randSursa(n.sursa)[limba]}
+                </p>
+              )}
             </article>
           ))}
         </section>

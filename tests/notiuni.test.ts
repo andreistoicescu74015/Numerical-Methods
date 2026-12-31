@@ -1,11 +1,21 @@
 // Notiunile adunate din src/notiuni/<grup>.ts: ordinea, grupurile, si id-urile de notiuni numite
 // de o inregistrare a bibliotecii sau de campul `cere` al altei notiuni, care trebuie sa existe;
-// graful `cere`, `sursa` si formulele asa cum le randeaza panoul.
+// graful `cere`, locurile din `sursa` si formulele asa cum le randeaza panoul.
 import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA } from '../src/biblioteca'
 import { bucatiFormula } from '../src/componente/Formula'
 import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
+import { EXEMPLUL, randSursa } from '../src/notiuni/_sursa'
+import { textSursa, type Sursa } from '../src/surse'
+import TITLURI from '../src/titluri-slide.json'
+import { greseliSursa } from './tipare'
+
+// Titlul scris aici si cel scos din PDF difera prin exponenti, semne si spatii; "≠" iese din PDF "6=".
+const norma = (t: string) => t.replace('6=', '≠').replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
+const titluDinCurs = (s: Sursa) => s.doc !== 'slide' || (TITLURI as Record<string, string[]>)[s.curs].map(norma).includes(norma(s.titlu))
+// un cuvant din `loc` fara forma engleza ar ramane in romana in interfata engleza
+const ramasInRomana = (s: Sursa) => (textSursa(s).en.match(/[ăâîșț]\p{L}*|\p{L}*(?:ul|ele|iile)(?!\p{L})/giu) ?? [])
 
 describe('noțiunile', () => {
   it('fiecare fișier din src/notiuni este un grup, iar noțiunile stau grup după grup, în ordinea grupurilor', () => {
@@ -54,8 +64,35 @@ describe('noțiunile', () => {
     for (const n of NOTIUNI) expect(viziteaza(n.id), n.id).toBeNull()
   })
 
-  it('fiecare noțiune are "sursa" în ambele limbi', () => {
-    for (const n of NOTIUNI) expect([n.sursa.ro, n.sursa.en].every(Boolean), n.id).toBe(true)
+  it('fiecare noțiune are un loc, afară de cea despre culorile aplicației', () => {
+    expect(NOTIUNI.filter((n) => n.sursa.length === 0).map((n) => n.id)).toEqual(['culori'])
+  })
+
+  it('titlul fiecărui slide numit este al unui slide din cursul lui, iar locul are forma engleză', () => {
+    for (const n of NOTIUNI)
+      for (const s of n.sursa) {
+        expect(titluDinCurs(s), `${n.id}: ${JSON.stringify(s)}`).toBe(true)
+        expect(ramasInRomana(s), `${n.id}: ${textSursa(s).en}`).toEqual([])
+      }
+  })
+
+  it('un loc scris de două ori are alt "pentru"; exemplul din sursă cere un exemplu', () => {
+    for (const n of NOTIUNI) {
+      const chei = n.sursa.map((s) => JSON.stringify(s))
+      expect(new Set(chei).size, n.id).toBe(chei.length)
+      if (n.sursa.some((s) => s.pentru === EXEMPLUL)) expect(n.exemplu, n.id).toBeDefined()
+    }
+  })
+
+  it('rândul "Sursa" strânge cursurile, spune fiecare loc o dată și nu arată pagini sau slide-uri', () => {
+    const slide = (curs: 'I' | 'II' | 'IV', titlu: string) => ({ doc: 'slide' as const, curs, titlu })
+    expect(randSursa([slide('I', 'a'), slide('II', 'b'), slide('II', 'c'), { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' }])).toEqual({
+      ro: 'Cursurile I și II; Seminarul 1, secțiunea 1.1.2.',
+      en: 'Courses I and II; Seminar 1, section 1.1.2.',
+    })
+    expect(randSursa([slide('IV', 'a'), { doc: 'carte', loc: 'secțiunea 3.8', pentru: { ro: 'Stabilitatea', en: 'Stability' } }, { ...slide('IV', 'b'), pentru: EXEMPLUL }]).ro).toBe('Cursul IV. Stabilitatea: cartea cursului, secțiunea 3.8. Exemplul: Cursul IV.')
+    expect(randSursa([{ doc: 'carte', loc: 'Teorema 2.9' }]).ro).toBe('Cartea cursului, Teorema 2.9.')
+    for (const n of NOTIUNI) for (const l of ['ro', 'en'] as const) expect(greseliSursa(randSursa(n.sursa)[l], l), n.id).toEqual([])
   })
 
   it('formula fiecărei noțiuni rămâne LaTeX valid în bucățile în care o taie panoul', () => {

@@ -1,3 +1,4 @@
+import { EXEMPLUL } from './_sursa'
 import type { GrupNotiuni } from './_tipuri'
 
 const grup: GrupNotiuni = {
@@ -18,10 +19,13 @@ const grup: GrupNotiuni = {
         ro: 'Prima coloană din exemplul de triangularizare din curs: pentru x = (2, −1, 2), σ = 3, vectorul scalat este u = (5/3, −1/3, 2/3), β = 5/3 și Ux = (−3, 0, 0).',
         en: 'The first column of the triangularization example in the course: for x = (2, −1, 2), σ = 3, the scaled vector is u = (5/3, −1/3, 2/3), β = 5/3 and Ux = (−3, 0, 0).',
       },
-      sursa: {
-        ro: 'Curs IV, "Transformari ortogonale", p. 192, "Transformari ortogonale - reflectori", p. 193-198, și "Triangularizare ortogonala - exemplu 1", p. 212; Suport seminar, Seminar 3, Problema 3.5, p. 63, și Problema 3.9, p. 69',
-        en: 'Course IV, "Transformari ortogonale", p. 192, "Transformari ortogonale - reflectori", p. 193-198, and "Triangularizare ortogonala - exemplu 1", p. 212; Seminar notes, Seminar 3, Problem 3.5, p. 63, and Problem 3.9, p. 69',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale' },
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.5' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.9' },
+        { doc: 'slide', curs: 'IV', titlu: 'Triangularizare ortogonala - exemplu 1', pentru: EXEMPLUL },
+      ],
       cere: ['ortogonala', 'norma', 'produs_scalar', 'simetrica'],
     },
     {
@@ -33,10 +37,9 @@ const grup: GrupNotiuni = {
         en: 'Applying one reflector per column gives U_s ··· U_1 A = R with R upper triangular, so A = QR with Q = U_1 ··· U_s orthogonal; there are s = min(m − 1, n) reflectors. Algorithm QR of the course writes R over the upper triangle of A and keeps below the diagonal, in place of the zeros, the scaled Householder vectors; u_kk is kept separately, in β_k. It costs ≈ 2(mn² − n³/3) flops; for a square matrix, twice as much as Gaussian elimination; the slide says that in the square case Gaussian elimination is preferred.',
       },
       formula: 'Q^T A = R, \\qquad Q = U_1 U_2 \\cdots U_s',
-      sursa: {
-        ro: 'Curs IV, "Triangularizare ortogonala", p. 205-211',
-        en: 'Course IV, "Triangularizare ortogonala", p. 205-211',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Triangularizare ortogonala' },
+      ],
       cere: ['reflector', 'ortogonala', 'triunghiulara', 'flop', 'eliminare'],
     },
     {
@@ -52,10 +55,14 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din curs: x = (3, 2, 4) și planul (1, 3): r = √(3² + 4²) = 5, c = 3/5, s = 4/5 și P_13 x = (5, 2, 0); r este pozitiv pentru că x_3, componenta mai mare în modul, este pozitivă. Pentru x = (3, 2, −4), ROTG dă r = −5, c = −3/5, s = 4/5 și P_13 x = (−5, 2, 0).',
         en: 'The course example: x = (3, 2, 4) and the plane (1, 3): r = √(3² + 4²) = 5, c = 3/5, s = 4/5 and P_13 x = (5, 2, 0); r is positive because x_3, the component larger in absolute value, is positive. For x = (3, 2, −4), ROTG gives r = −5, c = −3/5, s = 4/5 and P_13 x = (−5, 2, 0).',
       },
-      sursa: {
-        ro: 'Curs IV, "Transformari ortogonale", p. 192, "Transformari ortogonale - rotatii", p. 200-203, și "Transformari elementare - exemplu rotatie", p. 204; Cartea cursului, secțiunea 3.1, p. 135, și secțiunea 3.3, p. 149; Suport seminar, Seminar 3, Problema 3.5, p. 64',
-        en: 'Course IV, "Transformari ortogonale", p. 192, "Transformari ortogonale - rotatii", p. 200-203, and "Transformari elementare - exemplu rotatie", p. 204; Course book, section 3.1, p. 135, and section 3.3, p. 149; Seminar notes, Seminar 3, Problem 3.5, p. 64',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale' },
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - rotatii' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.5' },
+        { doc: 'carte', loc: 'secțiunea 3.1', pentru: { ro: 'Cazul r = 0', en: 'The case r = 0' } },
+        { doc: 'carte', loc: 'secțiunea 3.3', pentru: { ro: 'Triangularizarea cu rotații', en: 'Triangularization with rotations' } },
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari elementare - exemplu rotatie', pentru: EXEMPLUL },
+      ],
       cere: ['ortogonala', 'identitate', 'norma', 'hessenberg', 'qr'],
     },
     {
@@ -71,10 +78,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [3; 4], o singură coloană: Q′ = [3/5; 4/5] și R′ = [5]. Cu reflectorul din curs ar ieși R′ = [−5] și Q′ = [−3/5; −4/5], la fel de corect; condiția de diagonală pozitivă o alege pe prima.',
         en: 'For A = [3; 4], a single column: Q′ = [3/5; 4/5] and R′ = [5]. The reflector of the course would give R′ = [−5] and Q′ = [−3/5; −4/5], equally correct; the positive diagonal condition picks the first one.',
       },
-      sursa: {
-        ro: 'Curs IV, "Factorizarea QR: m ≥ n", p. 215, și "Triangularizare ortogonala", p. 216 (Algoritmul GQR)',
-        en: 'Course IV, "Factorizarea QR: m ≥ n", p. 215, and "Triangularizare ortogonala", p. 216 (Algorithm GQR)',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Factorizarea QR: m ≥ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Triangularizare ortogonala' },
+      ],
       cere: ['qr', 'ortonormali', 'monica_epica', 'reflector', 'bloc', 'nesingulara'],
     },
     {
@@ -90,10 +97,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 0; 0 1; 1 1], exemplul din Curs II: Im A este planul y_3 = y_1 + y_2, iar Q″ are o singură coloană, (1, 1, −1)/√3 sau opusa ei, direcția lui Ker Aᵀ.',
         en: 'For A = [1 0; 0 1; 1 1], the example of Course II: Im A is the plane y_3 = y_1 + y_2, and Q″ has a single column, (1, 1, −1)/√3 or its opposite, the direction of Ker Aᵀ.',
       },
-      sursa: {
-        ro: 'Curs IV, "Interpretarea geometrica a factorizarii QR", p. 219; Suport seminar, Seminar 3, secțiunea 3.1, p. 59, și Problema 3.8, p. 68-69',
-        en: 'Course IV, "Interpretarea geometrica a factorizarii QR", p. 219; Seminar notes, Seminar 3, section 3.1, p. 59, and Problem 3.8, p. 68-69',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Interpretarea geometrica a factorizarii QR' },
+        { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.8' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)', pentru: EXEMPLUL },
+      ],
       cere: ['factorizare_qr', 'imagine_nucleu', 'ortonormali', 'proiector', 'complement_ortogonal'],
     },
     {
@@ -109,10 +118,13 @@ const grup: GrupNotiuni = {
         ro: 'Exemplul din curs: A = [2 3; −1 1; 2 −1], b = (1, 2, 3). Slide-ul obține x ≈ (0.65, 0.003) și ‖d"‖ ≈ 3.14, pentru că lucrează cu Qᵀ scris cu două zecimale; exact, x = (2/3, 0), cu reziduul minim √10 ≈ 3.16.',
         en: 'The course example: A = [2 3; −1 1; 2 −1], b = (1, 2, 3). The slide gets x ≈ (0.65, 0.003) and ‖d"‖ ≈ 3.14, because it works with Qᵀ written with two decimals; exactly, x = (2/3, 0), with minimal residual √10 ≈ 3.16.',
       },
-      sursa: {
-        ro: 'Curs IV, "Rezolvarea de sisteme liniare: m ≠ n", p. 174, "Legatura intre factorizarea QR si Cholesky", p. 217, "Rezolvarea problemei CMMP: m > n", p. 220-221, "Calculul solutiei CMMP: m > n", p. 223-224, și "Problema CMMP - exemplul 1", p. 225',
-        en: 'Course IV, "Rezolvarea de sisteme liniare: m ≠ n", p. 174, "Legatura intre factorizarea QR si Cholesky", p. 217, "Rezolvarea problemei CMMP: m > n", p. 220-221, "Calculul solutiei CMMP: m > n", p. 223-224, and "Problema CMMP - exemplul 1", p. 225',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea de sisteme liniare: m ≠ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
+        { doc: 'slide', curs: 'IV', titlu: 'Problema CMMP - exemplul 1', pentru: EXEMPLUL },
+      ],
       cere: ['sub_supradeterminat', 'monica_epica', 'qr', 'substitutie', 'norma', 'produs_scalar'],
     },
     {
@@ -128,10 +140,10 @@ const grup: GrupNotiuni = {
         ro: 'Dreapta care aproximează punctele (0, 1), (1, 2), (2, 2): A = [1 0; 1 1; 1 2], b = (1, 2, 2). Soluția în sensul celor mai mici pătrate este x = (7/6, 1/2), adică dreapta 7/6 + t/2.',
         en: 'The line that fits the points (0, 1), (1, 2), (2, 2): A = [1 0; 1 1; 1 2], b = (1, 2, 2). The least squares solution is x = (7/6, 1/2), that is the line 7/6 + t/2.',
       },
-      sursa: {
-        ro: 'Curs IV, "Aplicatie CMMP - 1", p. 176, și "Aplicatie CMMP - 2", p. 177',
-        en: 'Course IV, "Aplicatie CMMP - 1", p. 176, and "Aplicatie CMMP - 2", p. 177',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Applicatie CMMP - 1' },
+        { doc: 'slide', curs: 'IV', titlu: 'Aplicatie CMMP - 2' },
+      ],
       cere: ['cmmp', 'sub_supradeterminat'],
     },
     {
@@ -147,10 +159,14 @@ const grup: GrupNotiuni = {
         ro: 'O singură necunoscută, a x = b cu a = (1, 1) și b = (3, 1): x* = aᵀb/‖a‖² = 2, proiecția este b_1 = (2, 2), iar reziduul b_2 = (1, −1) este ortogonal pe a.',
         en: 'A single unknown, a x = b with a = (1, 1) and b = (3, 1): x* = aᵀb/‖a‖² = 2, the projection is b_1 = (2, 2), and the residual b_2 = (1, −1) is orthogonal to a.',
       },
-      sursa: {
-        ro: 'Curs IV, "Problema CMMP - interpretarea geometrica", p. 175, "Rezolvarea problemei CMMP: m > n", p. 221, "Rezolvarea problemei CMMP - interpretarea geometrica", p. 222, "Calculul solutiei CMMP: m > n", p. 223, și "Problema CMMP - exemplul 2", p. 226; Suport seminar, Seminar 3, secțiunea 3.1, p. 58-59',
-        en: 'Course IV, "Problema CMMP - interpretarea geometrica", p. 175, "Rezolvarea problemei CMMP: m > n", p. 221, "Rezolvarea problemei CMMP - interpretarea geometrica", p. 222, "Calculul solutiei CMMP: m > n", p. 223, and "Problema CMMP - exemplul 2", p. 226; Seminar notes, Seminar 3, section 3.1, p. 58-59',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Problema CMMP - interpretarea geometrica' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP - interpretarea geometrica' },
+        { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Problema CMMP - exemplul 2' },
+        { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
+      ],
       cere: ['cmmp', 'imagine_nucleu', 'proiector', 'pitagora', 'factorizare_qr'],
     },
     {
@@ -166,10 +182,11 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [3 4], o singură linie: o factorizare LQ este L′ = [5] și V′ = [3/5 4/5], cu V′V′ᵀ = 1.',
         en: 'For A = [3 4], a single row: one LQ factorization is L′ = [5] and V′ = [3/5 4/5], with V′V′ᵀ = 1.',
       },
-      sursa: {
-        ro: 'Curs IV, "Sisteme liniare subdeterminate: m ≤ n", p. 229, și "Calculul solutiei CMMP: m ≤ n", p. 231; Suport seminar, Seminar 3, Problema 3.17, p. 74',
-        en: 'Course IV, "Sisteme liniare subdeterminate: m ≤ n", p. 229, and "Calculul solutiei CMMP: m ≤ n", p. 231; Seminar notes, Seminar 3, Problem 3.17, p. 74',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Sisteme liniare subdeterminate: m ≤ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m ≤ n' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.17' },
+      ],
       cere: ['qr', 'reflector', 'ortogonala', 'triunghiulara', 'monica_epica', 'ortonormali', 'nesingulara', 'sub_supradeterminat'],
     },
     {
@@ -185,10 +202,14 @@ const grup: GrupNotiuni = {
         ro: 'O singură ecuație, aᵀx = b (exemplul din curs): x* = b · a / ‖a‖². Pentru x_1 + x_2 = 2: a = (1, 1) și x* = (1, 1), cu norma √2 ≈ 1.41; altă soluție, (2, 0), are norma 2.',
         en: 'A single equation, aᵀx = b (the course example): x* = b · a / ‖a‖². For x_1 + x_2 = 2: a = (1, 1) and x* = (1, 1), with norm √2 ≈ 1.41; another solution, (2, 0), has norm 2.',
       },
-      sursa: {
-        ro: 'Curs IV, "Rezolvarea de sisteme liniare: m ≠ n", p. 174, "Rezolvarea problemei CMMP: m ≤ n", p. 230, "Calculul solutiei CMMP: m ≤ n", p. 231, și "Problema CMMP - exemplu", p. 232; Suport seminar, Seminar 3, secțiunea 3.1, p. 59-60, și Problema 3.11, p. 72',
-        en: 'Course IV, "Rezolvarea de sisteme liniare: m ≠ n", p. 174, "Rezolvarea problemei CMMP: m ≤ n", p. 230, "Calculul solutiei CMMP: m ≤ n", p. 231, and "Problema CMMP - exemplu", p. 232; Seminar notes, Seminar 3, section 3.1, p. 59-60, and Problem 3.11, p. 72',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea de sisteme liniare: m ≠ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m ≤ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Calculul solutiei CMMP: m ≤ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Problema CMMP - exemplu' },
+        { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.11' },
+      ],
       cere: ['sub_supradeterminat', 'existenta_unicitate', 'monica_epica', 'norma', 'lq'],
     },
     {
@@ -204,10 +225,13 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1; 1], monică: A⁺ = [1/2 1/2], A⁺A = [1], iar AA⁺ = [1/2 1/2; 1/2 1/2] este proiectorul pe direcția (1, 1). Pentru A = [1 1], epică: A⁺ = [1/2; 1/2] și AA⁺ = [1].',
         en: 'For A = [1; 1], monic: A⁺ = [1/2 1/2], A⁺A = [1], and AA⁺ = [1/2 1/2; 1/2 1/2] is the projector onto the direction (1, 1). For A = [1 1], epic: A⁺ = [1/2; 1/2] and AA⁺ = [1].',
       },
-      sursa: {
-        ro: 'Curs IV, "Rezolvarea problemei CMMP: m > n", p. 220, "Calculul pseudoinversei A+", p. 228 (în versiunea nouă, curs4_MN.pdf, p. 58, cu condiția de rang), "Rezolvarea problemei CMMP: m ≤ n", p. 230, și "Patru metode de a rezolva cmmp - recapitulare", p. 235; Suport seminar, Seminar 3, secțiunea 3.1, p. 58-60',
-        en: 'Course IV, "Rezolvarea problemei CMMP: m > n", p. 220, "Calculul pseudoinversei A+", p. 228 (in the newer version, curs4_MN.pdf, p. 58, with the rank condition), "Rezolvarea problemei CMMP: m ≤ n", p. 230, and "Patru metode de a rezolva cmmp - recapitulare", p. 235; Seminar notes, Seminar 3, section 3.1, p. 58-60',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Calculul pseudoinversei A+' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m ≤ n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Patru metode de a rezolva cmmp - recapitulare' },
+        { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
+      ],
       cere: ['cmmp', 'monica_epica', 'solutie_normala', 'proiector', 'factorizare_qr', 'identitate', 'nesingulara'],
     },
     {
@@ -223,10 +247,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 0; 0 0.01; 0 0]: ‖A‖ = 1, A⁺ = [1 0 0; 0 100 0] și ‖A⁺‖ = 100, deci κ(A) = 100 și κ(A)² = 10 000.',
         en: 'For A = [1 0; 0 0.01; 0 0]: ‖A‖ = 1, A⁺ = [1 0 0; 0 100 0] and ‖A⁺‖ = 100, so κ(A) = 100 and κ(A)² = 10 000.',
       },
-      sursa: {
-        ro: 'Curs IV, "Conditionarea problemelor CMMP", p. 233; Cartea cursului, secțiunea 3.7, p. 178-179, Teorema 3.5, p. 180, și Teorema 3.6, p. 182-183',
-        en: 'Course IV, "Conditionarea problemelor CMMP", p. 233; Course book, section 3.7, p. 178-179, Theorem 3.5, p. 180, and Theorem 3.6, p. 182-183',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Conditionarea problemelor CMMP' },
+        { doc: 'carte', loc: 'secțiunea 3.7' },
+        { doc: 'carte', loc: 'Teorema 3.5', pentru: { ro: 'Marginea pentru A monică', en: 'The bound for A monic' } },
+        { doc: 'carte', loc: 'Teorema 3.6', pentru: { ro: 'Marginea pentru A epică', en: 'The bound for A epic' } },
+      ],
       cere: ['conditionare', 'pseudoinversa', 'norma_matriceala', 'cmmp', 'ortogonala'],
     },
     {
@@ -242,10 +268,13 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 0; 0 0.01]: κ(A) = 100, iar AᵀA = [1 0; 0 0.0001] are κ = 10 000. Pentru A = [3; 4]: AᵀA = [25], reflectorul din curs dă R′ = [−5], iar factorul Cholesky al lui AᵀA este [5].',
         en: 'For A = [1 0; 0 0.01]: κ(A) = 100, and AᵀA = [1 0; 0 0.0001] has κ = 10 000. For A = [3; 4]: AᵀA = [25], the reflector of the course gives R′ = [−5], and the Cholesky factor of AᵀA is [5].',
       },
-      sursa: {
-        ro: 'Curs IV, "Legatura intre factorizarea QR si Cholesky", p. 217, "Rezolvarea problemei CMMP: m > n", p. 221, și "Patru metode de a rezolva cmmp - recapitulare", p. 235; Cartea cursului, secțiunea 3.4, p. 150-151, și Propoziția 3.5, p. 178',
-        en: 'Course IV, "Legatura intre factorizarea QR si Cholesky", p. 217, "Rezolvarea problemei CMMP: m > n", p. 221, and "Patru metode de a rezolva cmmp - recapitulare", p. 235; Course book, section 3.4, p. 150-151, and Proposition 3.5, p. 178',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
+        { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m > n' },
+        { doc: 'slide', curs: 'IV', titlu: 'Patru metode de a rezolva cmmp - recapitulare' },
+        { doc: 'carte', loc: 'secțiunea 3.4' },
+        { doc: 'carte', loc: 'secțiunea 3.7', pentru: { ro: 'Numărul de condiționare', en: 'The condition number' } },
+      ],
       cere: ['cmmp', 'pozitiv_definita', 'semidefinita', 'monica_epica', 'conditionare', 'conditionare_cmmp', 'cholesky', 'factorizare_qr'],
     },
     {
@@ -261,10 +290,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 1; 1 1] și b = (2, 0) rangul este 1: reziduul minim se atinge pentru orice x cu x_1 + x_2 = 1, iar dintre aceștia norma minimă o are x* = (1/2, 1/2).',
         en: 'For A = [1 1; 1 1] and b = (2, 0) the rank is 1: the minimal residual is reached for every x with x_1 + x_2 = 1, and among these the minimal norm belongs to x* = (1/2, 1/2).',
       },
-      sursa: {
-        ro: 'Curs IV, "Triangularizarea ortogonala completa", p. 234',
-        en: 'Course IV, "Triangularizarea ortogonala completa", p. 234',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Triangularizarea ortogonala completa' },
+      ],
       cere: ['cmmp', 'rang', 'solutie_normala', 'pseudoinversa', 'qr', 'permutare_elementara', 'nesingulara'],
     },
     {
@@ -280,10 +308,11 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x_1 + 2x_2 = 2: soluția de normă 2 minimă este (2/5, 4/5), cu ambele componente nenule; soluția de normă 1 minimă este (0, 1), cu o singură componentă nenulă.',
         en: 'For x_1 + 2x_2 = 2: the minimal 2-norm solution is (2/5, 4/5), with both components nonzero; the minimal 1-norm solution is (0, 1), with a single nonzero component.',
       },
-      sursa: {
-        ro: 'Curs IV, "Aplicatie CMMP - 5", p. 188, și "Compressed sensing cont.", p. 251; Curs I, "Notatii", p. 11',
-        en: 'Course IV, "Aplicatie CMMP - 5", p. 188, and "Compressed sensing cont.", p. 251; Course I, "Notatii", p. 11',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'IV', titlu: 'Aplicatie CMMP - 5' },
+        { doc: 'slide', curs: 'IV', titlu: 'Compressed sensing cont.' },
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+      ],
       cere: ['solutie_normala', 'norma_p', 'sub_supradeterminat'],
     },
     {
@@ -299,10 +328,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru b_1 = (1, 1) și b_2 = (1, 0): q_1 = (1, 1), α = −1/2, q_2 = b_2 − (1/2) q_1 = (1/2, −1/2), iar q_1ᵀq_2 = 0. Pe matricea Hilbert de ordin 8, cu a_ij = 1/(i + j − 1) și numărul de condiționare ≈ 1.5 · 10¹⁰, abaterea ‖I − QᵀQ‖ calculată în Python, cu vectorii normați, este ≈ 1 la procedura clasică, ≈ 10⁻⁷ la cea modificată și ≈ 10⁻¹⁵ cu reflectori.',
         en: 'For b_1 = (1, 1) and b_2 = (1, 0): q_1 = (1, 1), α = −1/2, q_2 = b_2 − (1/2) q_1 = (1/2, −1/2), and q_1ᵀq_2 = 0. On the Hilbert matrix of order 8, with a_ij = 1/(i + j − 1) and condition number ≈ 1.5 · 10¹⁰, the departure ‖I − QᵀQ‖ computed in Python, with normalized vectors, is ≈ 1 for the classical procedure, ≈ 10⁻⁷ for the modified one and ≈ 10⁻¹⁵ with reflectors.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 1, Problema 3, p. 12-13; Cartea cursului, secțiunea 3.4.4, p. 160-161',
-        en: 'Seminar notes, Seminar 1, Problem 3, p. 12-13; Course book, section 3.4.4, p. 160-161',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 1, loc: 'Problema 3' },
+        { doc: 'carte', loc: 'secțiunea 3.4.4', pentru: { ro: 'Varianta modificată și stabilitatea', en: 'The modified variant and the stability' } },
+      ],
       cere: ['produs_scalar', 'independenta_liniara', 'baza', 'ortonormali', 'proiector', 'factorizare_qr', 'stabilitate', 'conditionare', 'precizia_masinii', 'conditionare_cmmp'],
     },
     {
@@ -318,10 +347,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru u = (1, 0): U = [−1 0; 0 1], oglindirea față de axa a doua. Vectorul x = (3, 2) are v = (3, 0), w = (0, 2) și Ux = (−3, 2).',
         en: 'For u = (1, 0): U = [−1 0; 0 1], the mirroring in the second axis. The vector x = (3, 2) has v = (3, 0), w = (0, 2) and Ux = (−3, 2).',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 3, Problema 3.1, p. 60; Curs IV, "Transformari ortogonale - reflectori", p. 193 și 196',
-        en: 'Seminar notes, Seminar 3, Problem 3.1, p. 60; Course IV, "Transformari ortogonale - reflectori", p. 193 and 196',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.1' },
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' },
+      ],
       cere: ['reflector', 'produs_scalar', 'ortogonala', 'baza_standard'],
     },
     {
@@ -337,10 +366,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x = (4, 3) și k = 2: σ = 5, v = (4, 3 + 5) = (4, 8), β = 5 · 8 = 40 și V_2 x = x − (vᵀx/β) v = (4, 3) − (4, 8) = (0, −5).',
         en: 'For x = (4, 3) and k = 2: σ = 5, v = (4, 3 + 5) = (4, 8), β = 5 · 8 = 40 and V_2 x = x − (vᵀx/β) v = (4, 3) − (4, 8) = (0, −5).',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 3, Problema 3.7, p. 66-67',
-        en: 'Seminar notes, Seminar 3, Problem 3.7, p. 66-67',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.7' },
+      ],
       cere: ['reflector', 'norma'],
     },
     {
@@ -356,10 +384,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [3; 4], cu m = 2 și n = 1, diagonala sud-est are un singur element, a_21. O factorizare QL este L = [0; 5] și Q = [4/5 3/5; −3/5 4/5]: QL = (3, 4), iar prima componentă a lui L este 0.',
         en: 'For A = [3; 4], with m = 2 and n = 1, the south-east diagonal has a single entry, a_21. One QL factorization is L = [0; 5] and Q = [4/5 3/5; −3/5 4/5]: QL = (3, 4), and the first component of L is 0.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 3, Problema 3.7, p. 66-68',
-        en: 'Seminar notes, Seminar 3, Problem 3.7, p. 66-68',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.7' },
+      ],
       cere: ['qr', 'reflector_modificat', 'ortogonala', 'triunghiulara'],
     },
     {
@@ -375,10 +402,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1; 1], o singură necunoscută, și b = (2, 4): AᵀA + 1 = 3 și Aᵀb = 6, deci x* = 2, cu f(x*) = 0 + 4 + 4 = 8. Soluția obișnuită a celor mai mici pătrate ar fi 3, media celor două valori.',
         en: 'For A = [1; 1], a single unknown, and b = (2, 4): AᵀA + 1 = 3 and Aᵀb = 6, so x* = 2, with f(x*) = 0 + 4 + 4 = 8. The ordinary least squares solution would be 3, the mean of the two values.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 3, Problema 3.12, p. 73-74; Curs IV, "Patru metode de a rezolva cmmp - recapitulare", p. 235',
-        en: 'Seminar notes, Seminar 3, Problem 3.12, p. 73-74; Course IV, "Patru metode de a rezolva cmmp - recapitulare", p. 235',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 3, loc: 'Problema 3.12' },
+        { doc: 'slide', curs: 'IV', titlu: 'Patru metode de a rezolva cmmp - recapitulare' },
+      ],
       cere: ['cmmp', 'gramian', 'pozitiv_definita', 'cholesky', 'monica_epica', 'bloc', 'cmmp_general'],
     },
   ],

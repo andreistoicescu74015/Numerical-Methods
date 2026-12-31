@@ -14,10 +14,12 @@ const grup: GrupNotiuni = {
         en: 'Gaussian elimination actually writes A = LU, with L unit lower triangular (ones on the diagonal, built from the multipliers) and U upper triangular; this is the Doolittle form. The Crout variant puts the ones on the diagonal of U. If all the entries u_ii of the Doolittle form are nonzero, that is if A is nonsingular, one passes to it with D = diag(u_11, ..., u_nn): L_Crout = L D and U_Crout = D⁻¹U, and with D kept apart A = L D U_Crout, with both triangular factors unit (the LDU factorization). Both forms are stored over A. Each exists and is unique exactly when the leading principal submatrices A[k], k = 1 : n-1, are nonsingular. A itself may also be singular: then u_nn = 0, D has no inverse, and the last row of U_Crout does not come from a division, but is (0, ..., 0, 1). With partial pivoting one factorizes PA = LU, for every nonsingular A. The point: the matrix is factorized once (≈ 2n³/3 flops), and then any number of systems with the same matrix can be solved, each with two substitutions (≈ 2n² flops).',
       },
       formula: 'A = LU, \\qquad Ax = b \\iff Ly = b,\\ Ux = y',
-      sursa: {
-        ro: 'Curs III, "Factorizari LU", p. 130-131, "Factorizari LU rezultate din eliminarea gaussiana", p. 132-133, "Factorizari LU compacte", p. 134-137, și "Rezolvarea sistemelor liniare utilizand factorizarea LU", p. 143',
-        en: 'Course III, "Factorizari LU", p. 130-131, "Factorizari LU rezultate din eliminarea gaussiana", p. 132-133, "Factorizari LU compacte", p. 134-137, and "Rezolvarea sistemelor liniare utilizand factorizarea LU", p. 143',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU compacte' },
+        { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare utilizand factorizarea LU' },
+      ],
       cere: ['eliminare', 'triunghiulara', 'lider', 'substitutie', 'pivot', 'flop', 'triunghiulara_unitate', 'diagonala', 'nesingulara'],
     },
     {
@@ -33,10 +35,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [2 4; 3 7], cu algoritmul Crout: l_11 = 2, l_21 = 3, u_12 = 4/2 = 2, apoi l_22 = 7 − 3 · 2 = 1. Deci L = [2 0; 3 1] și U = [1 2; 0 1].',
         en: 'For A = [2 4; 3 7], with algorithm Crout: l_11 = 2, l_21 = 3, u_12 = 4/2 = 2, then l_22 = 7 − 3 · 2 = 1. So L = [2 0; 3 1] and U = [1 2; 0 1].',
       },
-      sursa: {
-        ro: 'Curs III, "Factorizari LU compacte", p. 134-137, și "Sisteme simetrice pozitiv definite", p. 158-159',
-        en: 'Course III, "Factorizari LU compacte", p. 134-137, and "Sisteme simetrice pozitiv definite", p. 158-159',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU compacte' },
+        { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice pozitiv definite' },
+      ],
       cere: ['factorizare', 'produs_scalar', 'triunghiulara_unitate'],
     },
     {
@@ -52,10 +54,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [4 2; 2 3] și M_1 = [1 0; −1/2 1]: M_1 A = [4 2; 0 2], apoi (M_1 A) M_1ᵀ = [4 0; 0 2], o matrice diagonală.',
         en: 'For A = [4 2; 2 3] and M_1 = [1 0; −1/2 1]: M_1 A = [4 2; 0 2], then (M_1 A) M_1ᵀ = [4 0; 0 2], a diagonal matrix.',
       },
-      sursa: {
-        ro: 'Curs III, "Sisteme simetrice", p. 154-155; Cartea cursului, secțiunea 1.8, p. 47',
-        en: 'Course III, "Sisteme simetrice", p. 154-155; Course book, section 1.8, p. 47',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice' },
+        { doc: 'carte', loc: 'secțiunea 1.8', pentru: { ro: 'Păstrarea pozitiv definirii', en: 'Keeping positive definiteness' } },
+      ],
       cere: ['simetrica', 'ite', 'transpusa', 'pozitiv_definita', 'nesingulara'],
     },
     {
@@ -67,10 +69,10 @@ const grup: GrupNotiuni = {
         en: 'For a symmetric positive definite matrix there is a single lower triangular matrix L with positive diagonal such that A = LLᵀ: a single factor, no pivoting, at half the cost of LU (≈ n³/3 flops). The entries of L come column by column from the identity A = LLᵀ; at each step the number α under the square root must be positive: if α ≤ 0, A is not positive definite and the algorithm stops, which is why it is also a test for positive definiteness. The system Ax = b is then solved with two substitutions: Ly = b and Lᵀx = y.',
       },
       formula: 'l_{kk} = \\sqrt{a_{kk} - \\sum_{j=1}^{k-1} l_{kj}^2}, \\qquad l_{ik} = \\Bigl(a_{ik} - \\sum_{j=1}^{k-1} l_{ij} l_{kj}\\Bigr) / l_{kk}',
-      sursa: {
-        ro: 'Curs III, "Sisteme simetrice pozitiv definite", p. 157-159 și 162, și "Algoritm factorizare Cholesky", p. 160',
-        en: 'Course III, "Sisteme simetrice pozitiv definite", p. 157-159 and 162, and "Algoritm factorizare Cholesky", p. 160',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice pozitiv definite' },
+        { doc: 'slide', curs: 'III', titlu: 'Algoritm factorizare Cholesky' },
+      ],
       cere: ['pozitiv_definita', 'triunghiulara', 'transpusa', 'factorizare', 'flop', 'simetrica'],
     },
     {
@@ -86,10 +88,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [4 2; 2 3]: L = [1 0; 1/2 1] și D = diag(4, 2). Pivoții 4 și 2 sunt pozitivi, deci A este pozitiv definită, iar factorul Cholesky este L · diag(2, √2) = [2 0; 1 √2].',
         en: 'For A = [4 2; 2 3]: L = [1 0; 1/2 1] and D = diag(4, 2). The pivots 4 and 2 are positive, so A is positive definite, and the Cholesky factor is L · diag(2, √2) = [2 0; 1 √2].',
       },
-      sursa: {
-        ro: 'Curs III, "Sisteme simetrice", p. 154-156, și "Factorizari LU", p. 130-131',
-        en: 'Course III, "Sisteme simetrice", p. 154-156, and "Factorizari LU", p. 130-131',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice' },
+        { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
+      ],
       cere: ['congruenta', 'simetrica', 'diagonala', 'triunghiulara_unitate', 'lider', 'factorizare', 'cholesky', 'nesingulara'],
     },
     {
@@ -105,10 +107,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1], L = [1] și q = (0.6): v = 0.6 și α = √(1 − 0.36) = 0.8, deci [1 0.6; 0.6 1] = [1 0; 0.6 0.8] · [1 0.6; 0 0.8]. Contraexemplu la condiția de pe slide: L = [1 0; 0.9 1] și q = (0.7, −0.7) au ‖q‖ ≈ 0.99, dar v = (0.7, −1.33) are ‖v‖ ≈ 1.50, deci matricea bordată nu este pozitiv definită.',
         en: 'For A = [1], L = [1] and q = (0.6): v = 0.6 and α = √(1 − 0.36) = 0.8, so [1 0.6; 0.6 1] = [1 0; 0.6 0.8] · [1 0.6; 0 0.8]. A counterexample to the condition on the slide: L = [1 0; 0.9 1] and q = (0.7, −0.7) have ‖q‖ ≈ 0.99, but v = (0.7, −1.33) has ‖v‖ ≈ 1.50, so the bordered matrix is not positive definite.',
       },
-      sursa: {
-        ro: 'Curs III, versiunea nouă (curs3_MN.pdf), "Cholesky pentru matrici cu structura - I", p. 71',
-        en: 'Course III, newer version (curs3_MN.pdf), "Cholesky pentru matrici cu structura - I", p. 71',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - I' },
+      ],
       cere: ['cholesky', 'bloc', 'substitutie', 'pozitiv_definita', 'norma'],
     },
     {
@@ -124,10 +125,12 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [4], L = [2] și a = (3): w = 3/2, I + wwᵀ = [13/4], iar A + aaᵀ = 2 · (13/4) · 2 = 13 = 4 + 9.',
         en: 'For A = [4], L = [2] and a = (3): w = 3/2, I + wwᵀ = [13/4], and A + aaᵀ = 2 · (13/4) · 2 = 13 = 4 + 9.',
       },
-      sursa: {
-        ro: 'Curs III, versiunea nouă (curs3_MN.pdf), "Cholesky pentru matrici cu structura - III", p. 75; Curs IV, "Transformari ortogonale - reflectori", p. 194, "Legatura intre factorizarea QR si Cholesky", p. 218, și "Cmmp recursiv - filtru Kalman", p. 246',
-        en: 'Course III, newer version (curs3_MN.pdf), "Cholesky pentru matrici cu structura - III", p. 75; Course IV, "Transformari ortogonale - reflectori", p. 194, "Legatura intre factorizarea QR si Cholesky", p. 218, and "Cmmp recursiv - filtru Kalman", p. 246',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - III' },
+        { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - reflectori' },
+        { doc: 'slide', curs: 'IV', titlu: 'Legatura intre factorizarea QR si Cholesky' },
+        { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman' },
+      ],
       cere: ['produs_exterior', 'cholesky', 'substitutie', 'reflector', 'rotatie'],
     },
     {
@@ -143,10 +146,10 @@ const grup: GrupNotiuni = {
         ro: 'Pentru M = [2 1 1 0; 4 3 3 1; 8 7 9 5; 6 7 9 8] și A = [2 1; 4 3]: S = [2 2; 2 4], det(A) = 2, det(S) = 4 și det(M) = 8.',
         en: 'For M = [2 1 1 0; 4 3 3 1; 8 7 9 5; 6 7 9 8] and A = [2 1; 4 3]: S = [2 2; 2 4], det(A) = 2, det(S) = 4 and det(M) = 8.',
       },
-      sursa: {
-        ro: 'Curs III, versiunea nouă (curs3_MN.pdf), "Aplicatie - Schur complement", p. 86, și "Cholesky pentru matrici cu structura - II", p. 72',
-        en: 'Course III, newer version (curs3_MN.pdf), "Aplicatie - Schur complement", p. 86, and "Cholesky pentru matrici cu structura - II", p. 72',
-      },
+      sursa: [
+        { doc: 'slide', curs: 'III', titlu: 'Aplicatie - Schur complement' },
+        { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - II' },
+      ],
       cere: ['bloc', 'identitate', 'eliminare', 'determinant', 'nesingulara', 'cholesky'],
     },
     {
@@ -162,10 +165,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [4 2; 1 1]: ν_12 = a_12/a_22 = 2, iar linia 1 devine (4, 2) − 2 · (1, 1) = (2, 0), deci L = [2 0; 1 1] și U = [1 2; 0 1]. Verificare: UL = [4 2; 1 1].',
         en: 'For A = [4 2; 1 1]: ν_12 = a_12/a_22 = 2, and row 1 becomes (4, 2) − 2 · (1, 1) = (2, 0), so L = [2 0; 1 1] and U = [1 2; 0 1]. Check: UL = [4 2; 1 1].',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 2, Problema 2.6, p. 34-35',
-        en: 'Seminar notes, Seminar 2, Problem 2.6, p. 34-35',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.6' },
+      ],
       cere: ['eliminare', 'ite', 'triunghiulara_unitate', 'lider', 'factorizare', 'nesingulara'],
     },
     {
@@ -181,10 +183,9 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [5 2; 2 4]: u_22 = √4 = 2, u_12 = 2/2 = 1 și u_11 = √(5 − 1²) = 2, deci U = [2 1; 0 2] și UUᵀ = [5 2; 2 4]. Factorul Cholesky al aceleiași matrice este L = [√5 0; 2/√5 4/√5], alt factor.',
         en: 'For A = [5 2; 2 4]: u_22 = √4 = 2, u_12 = 2/2 = 1 and u_11 = √(5 − 1²) = 2, so U = [2 1; 0 2] and UUᵀ = [5 2; 2 4]. The Cholesky factor of the same matrix is L = [√5 0; 2/√5 4/√5], a different factor.',
       },
-      sursa: {
-        ro: 'Suport seminar, Seminar 2, Problema 2.9, p. 37-38',
-        en: 'Seminar notes, Seminar 2, Problem 2.9, p. 37-38',
-      },
+      sursa: [
+        { doc: 'seminar', nr: 2, loc: 'Problema 2.9' },
+      ],
       cere: ['cholesky', 'pozitiv_definita', 'simetrica', 'triunghiulara', 'factorizare_compacta'],
     },
   ],
