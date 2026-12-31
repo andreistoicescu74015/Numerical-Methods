@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { compatibili, diferenta, nrIteratii, pragComun, rulat, ruleazaPe } from '../src/comparatie'
 import { definitiiDin, type Definitie } from '../src/intrari'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { evaluari } from '../src/motor/analiza'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 
@@ -44,6 +45,15 @@ describe('comparația cu alt algoritm', () => {
     expect(nrIteratii(rez)).toBe(rez.scalari.k)
     // un algoritm fara bucla "cat timp" are 0 iteratii
     expect(ruleazaPe(algoritm('G')!, { A: [[2, 1], [1, 3]] }, 0).iteratii).toBe(0)
+  })
+
+  it('o buclă "cât timp" din corpul unui "pentru" are iterațiile tuturor parcurgerilor ei, iar curba este a primei parcurgeri', () => {
+    const rez = urma(parseaza('s ← 0\npentru j = 1 : n\n    cât timp |x_j| > 1\n        x_j ← x_j / 2\n        s ← s + 1'), { x: [8, 1, 4] })
+    // 3 iteratii la 8, niciuna la 1, 2 la 4; conditia se evalueaza cu una mai mult la fiecare parcurgere
+    expect(rez.scalari.s).toBe(5)
+    expect(nrIteratii(rez)).toBe(5)
+    expect(rez.pasi.filter((p) => p.iteratie)).toHaveLength(8)
+    expect(evaluari(rez.pasi).map((p) => p.iter)).toEqual([0, 1, 2, 3])
   })
 
   it('diferența se calculează doar pentru un vector rezultat comun, la două rulări terminate; pe exemplul cu pivotul 10⁻⁴, pe 3 cifre, este 1 între S_G și S_GPP', () => {

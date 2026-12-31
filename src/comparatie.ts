@@ -32,11 +32,12 @@ export function compatibili(curent: string, definitii: Definitie[], rude: Relati
   return [...inrudite, ...restul.filter((r) => comun(r) && r.intrari(v))]
 }
 
-// Iteratiile buclei "cat timp" exterioare: evaluarile conditiei ei, fara prima.
+// De cate ori s-a executat corpul primei bucle "cat timp" (cea de afara, cand una este in alta): evaluarile conditiei
+// ei, fara cea cu care incepe fiecare parcurgere. In corpul unui "pentru" bucla se parcurge de mai multe ori, iar
+// fiecare parcurgere isi numara iteratiile de la 0.
 export function nrIteratii(rez: Rezultat): number {
-  const toate = rez.pasi.filter((p) => p.iteratie)
-  const prima = toate.filter((p) => p.linie === toate[0]?.linie)
-  return Math.max(prima.length - 1, 0)
+  const linie = rez.pasi.find((p) => p.iteratie)?.linie
+  return rez.pasi.filter((p) => p.linie === linie && p.iteratie && p.iteratie.iter > 0).length
 }
 
 export interface Rulat {
