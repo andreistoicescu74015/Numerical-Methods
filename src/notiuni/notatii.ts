@@ -198,19 +198,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
           scrie: {
-            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru orice i < j + p și j < i + p.',
-            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for all i < j + p and j < i + p.',
+            ro: '"O matrice B ∈ Rᵐˣⁿ s.n. matrice banda de latime (p, q) daca B(i, j) = 0 ∀i < j + p si j < i + p".',
+            en: '"O matrice B ∈ Rᵐˣⁿ s.n. matrice banda de latime (p, q) daca B(i, j) = 0 ∀i < j + p si j < i + p" (a matrix B ∈ Rᵐˣⁿ is called a banded matrix of width (p, q) if B(i, j) = 0 for all i < j + p and j < i + p).',
           },
           corect: {
-            ro: 'Trebuie B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar lângă diagonală. În plus, q nu apare în ea.',
-            en: 'It must be B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 right next to the diagonal. Moreover, q does not appear in it.',
+            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar pe diagonală și nu îl conține pe q.',
+            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 on the diagonal itself and does not contain q.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
           scrie: {
-            ro: 'O matrice G se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
-            en: 'A matrix G is called tridiagonal when T(i, j) = 0 for |i − j| > 1.',
+            ro: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1".',
+            en: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1" (a square matrix G ∈ Rⁿˣⁿ is called tridiagonal if T(i, j) = 0 for all |i − j| > 1).',
           },
           corect: {
             ro: 'G și T sunt aceeași matrice: T se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
@@ -220,23 +220,23 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
           scrie: {
-            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru orice i < j + p și j < i + q.',
-            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for all i < j + p and j < i + q.',
+            ro: '"O matrice B ∈ Rᵐˣⁿ se numește matrice bandă de lațime (p,q) dacă B(i, j) = 0, oricare ar fi i < j + p și j < i + q".',
+            en: '"O matrice B ∈ Rᵐˣⁿ se numește matrice bandă de lațime (p,q) dacă B(i, j) = 0, oricare ar fi i < j + p și j < i + q" (a matrix B ∈ Rᵐˣⁿ is called a banded matrix of width (p, q) if B(i, j) = 0 for all i < j + p and j < i + q).',
           },
           corect: {
-            ro: 'Trebuie B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar lângă diagonală.',
-            en: 'It must be B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 right next to the diagonal.',
+            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar pe diagonală.',
+            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 on the diagonal itself.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'Teorema 2.9' },
           scrie: {
-            ro: 'În demonstrație, după pasul 1 matricea A este inferior triunghiulară în prima coloană.',
-            en: 'In the proof, after step 1 the matrix A is lower triangular in the first column.',
+            ro: 'În demonstrație, după primul pas: "matricea A, inferior triunghiulară în prima coloană, rămâne bandă de lățime inferioară r și superioară q".',
+            en: 'In the proof, after the first step: "matricea A, inferior triunghiulară în prima coloană, rămâne bandă de lățime inferioară r și superioară q" (the matrix A, lower triangular in the first column, remains banded, of lower width r and upper width q).',
           },
           corect: {
-            ro: 'Este superior triunghiulară în prima coloană: zerourile create sunt sub diagonală.',
-            en: 'It is upper triangular in the first column: the zeros created are below the diagonal.',
+            ro: 'După primul pas al eliminării, matricea A este superior triunghiulară în prima coloană: zerourile create sunt sub diagonală.',
+            en: 'After the first step of the elimination, the matrix A is upper triangular in the first column: the zeros created are below the diagonal.',
           },
         },
       ],
@@ -282,12 +282,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 1.8' },
           scrie: {
-            ro: 'Pentru A = [1 2; 2 1], xᵀAx = x_1² − 4x_1x_2 + x_2².',
-            en: 'For A = [1 2; 2 1], xᵀAx = x_1² − 4x_1x_2 + x_2².',
+            ro: 'Despre matricele pozitiv definite: "[1 2; 2 1] nu este, deoarece x_1² − 4x_1x_2 + x_2² poate avea orice semn când x_1, x_2 ∈ R".',
+            en: 'About positive definite matrices: "[1 2; 2 1] nu este, deoarece x_1² − 4x_1x_2 + x_2² poate avea orice semn când x_1, x_2 ∈ R" ([1 2; 2 1] is not one, since x_1² − 4x_1x_2 + x_2² can have any sign when x_1, x_2 ∈ R).',
           },
           corect: {
-            ro: 'xᵀAx = x_1² + 4x_1x_2 + x_2². Concluzia rămâne, A nu este pozitiv definită: pentru x = (1, −1) valoarea este −2.',
-            en: 'xᵀAx = x_1² + 4x_1x_2 + x_2². The conclusion stays, A is not positive definite: for x = (1, −1) the value is −2.',
+            ro: 'Pentru A = [1 2; 2 1], xᵀAx = x_1² + 4x_1x_2 + x_2². Concluzia rămâne, A nu este pozitiv definită: pentru x = (1, −1) valoarea este −2.',
+            en: 'For A = [1 2; 2 1], xᵀAx = x_1² + 4x_1x_2 + x_2². The conclusion stays, A is not positive definite: for x = (1, −1) the value is −2.',
           },
         },
       ],

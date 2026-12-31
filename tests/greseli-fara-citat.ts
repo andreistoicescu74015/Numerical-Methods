@@ -2,12 +2,6 @@
 // primele 60 de caractere din `scrie`. Lista doar scade: cand o greseala isi primeste citatul, randul ei se sterge, iar
 // una noua nu se adauga aici, ci isi are citatul de la inceput. O citeste tests/greseli.test.ts; cand este goala, dispare.
 export const FARA_CITAT: string[] = [
-  // src/notiuni/notatii.ts
-  'noțiunea banda | Cursul I, "Notatii" | O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru oric',
-  'noțiunea banda | Cursul I, "Notatii" | O matrice G se numește tridiagonală dacă T(i, j) = 0 pentru ',
-  'noțiunea banda | Seminarul 1, secțiunea 1.1.2 | O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru oric',
-  'noțiunea banda | Cartea cursului, Teorema 2.9 | În demonstrație, după pasul 1 matricea A este inferior triun',
-  'noțiunea pozitiv_definita | Cartea cursului, secțiunea 1.8 | Pentru A = [1 2; 2 1], xᵀAx = x_1² − 4x_1x_2 + x_2².',
   // src/notiuni/structura.ts
   'noțiunea transpusa_conjugata | Cursul V, "Matrici normale - proprietati" | La o matrice hermitică elementele simetrice față de diagonal',
   'noțiunea matrice_structurata | Cursul III, "Aplicatie -soarecele si labirintul" | Matricea sistemului, de ordin 10, este foarte rară.',
