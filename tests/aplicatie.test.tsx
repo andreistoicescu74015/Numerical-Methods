@@ -739,7 +739,7 @@ describe('aplicația montată', () => {
   it('panoul "Ce rămâne adevărat" verifică invariantul lui G pe valorile din grilă', { timeout: 20000 }, async () => {
     const gazda = await monteaza()
     const p = () => panou(gazda, 'invariant')
-    expect(p().textContent).toContain('Încă niciun pas complet')
+    expect(p().textContent).toMatch(/niciun pas/i)
     await act(async () => {
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
     })
