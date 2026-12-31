@@ -10,6 +10,7 @@ import { stareLa, urma, type Intrari, type Optiuni, type Pas } from '../src/moto
 import { fmt } from '../src/motor/latex'
 import { parseaza } from '../src/motor/parser'
 import { citeste, matriceDin, vectorDin } from '../src/motor/valori'
+import { egalitati } from './citesteFormula'
 
 const cuFractii: Optiuni = { numar: latexFractie }
 const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
@@ -93,10 +94,8 @@ describe('formulele cu fracții', () => {
     expect(formula('y ← 2 x', { x })).toContain('= 2 \\cdot \\begin{bmatrix} \\tfrac{1}{3} \\\\[0.4em] \\tfrac{1}{2} \\end{bmatrix} = \\begin{bmatrix} \\tfrac{2}{3} \\\\[0.4em] 1 \\end{bmatrix}')
     // fără fracții, rândurile rămân cum erau
     expect(formula('y ← 2 x', { x: [1, 2] })).toContain('\\begin{bmatrix} 2 \\\\ 4 \\end{bmatrix}')
-    // partea simbolică rămâne cum este scrisă în pseudocod, iar o valoare dată direct nu cere un calcul
-    expect(formula('y ← 0.5 x_1', { x })).toBe('y \\leftarrow 0.5 \\cdot x_{1} = \\tfrac{1}{2} \\cdot \\tfrac{1}{3} = \\tfrac{1}{6}')
-    const [copie] = urma(parseaza('h ← 0.5'), {}, cuFractii).pasi
-    expect([copie.formula, copie.intrebare]).toEqual(['h \\leftarrow 0.5 = \\tfrac{1}{2}', undefined])
+    // un număr din pseudocod rămâne cum este scris acolo
+    expect(formula('y ← 0.5 x_1', { x })).toBe('y \\leftarrow 0.5 \\cdot x_{1} = 0.5 \\cdot \\tfrac{1}{3} = \\tfrac{1}{6}')
     // la o împărțire la zero, calculul oprit
     expect(urma(parseaza('y ← x_1 / (x_2 - x_2)'), { x }, cuFractii).pasi.at(-1)!.formula).toContain(' = \\tfrac{1}{3} / \\left(\\tfrac{1}{2} - \\tfrac{1}{2}\\right)')
   })
@@ -130,6 +129,80 @@ describe('formulele cu fracții', () => {
     expect(ecuatia(A, vectorDin([0.33333]), x, 'x', 1).verificare).toBe('0.3333 \\cdot 1 \\approx 0.3333')
     expect(ecuatia(A, vectorDin([0.33333]), x, 'x', 1, undefined, latexFractie).verificare).toBe('\\tfrac{1}{3} \\cdot 1 = \\tfrac{1}{3} \\ne 0.3333')
     expect(ecuatia(matriceDin([[0.123456]]), vectorDin([0.123457]), x, 'x', 1, undefined, latexFractie).verificare).toBe('0.1235 \\cdot 1 \\approx 0.1235')
+  })
+})
+
+describe('"=" doar între numere egale așa cum sunt scrise, altfel "≈"', () => {
+  it('un rest de rotunjire, un rezultat cu patru cifre, un radical, un număr care doar pare întreg', () => {
+    // în dublă precizie, -0.4 - 1/3 · (-1.2) dă -5.6e-17, nu 0
+    expect(formula('y ← x_1 - x_2 x_3', { x: [-0.4, 1 / 3, -1.2] })).toContain(' = -\\tfrac{2}{5} - \\tfrac{1}{3} \\cdot \\left(-\\tfrac{6}{5}\\right) \\approx -5.551 \\cdot 10^{-17}')
+    expect(formula('y ← x_1 / x_2', { x: [1 / 3, 100] })).toContain(' = \\tfrac{1}{3} / 100 \\approx 0.003333')
+    expect(formula('y ← x_1 / x_2', { x: [1, 200] })).toContain(' = 1 / 200 = 0.005')
+    expect(formula('y ← x_1 - 13 x_2', { x: [5, 5 / 13 + 1e-5] })).toContain(' = 5 - 13 \\cdot 0.3846 \\approx -0.00013')
+    expect(formula('y ← x_1 - x_2 x_3', { x: [5, 5 / 13, 13.00016] })).toContain(' = 5 - \\tfrac{5}{13} \\cdot 13 \\approx -0.00006154')
+    expect(formula('y ← ‖x‖', { x: [1, 1] })).toContain('\\right\\| \\approx 1.414')
+    expect(formula('y ← ‖x‖', { x: [3 / 7, 4 / 7] })).toContain('\\right\\| = \\tfrac{5}{7}')
+    expect(formula('y ← ‖x‖^2', { x: [1, 0.5] })).toContain('^{2} = \\tfrac{5}{4}')
+    // 1 se pierde: 1 - 10²⁰ se rotunjește la -10²⁰
+    expect(formula('y ← x_1 - x_2', { x: [1, 1e20] })).toContain(' = 1 - 100000000000000000000 \\approx -100000000000000000000')
+    // fără opțiune, scrierea zecimală de azi
+    expect(formula('y ← ‖x‖', { x: [1, 1] }, {})).toContain('\\right\\| = 1.414')
+  })
+
+  it('se judecă pe valorile de dinainte de scriere, și pe termenii fiecărei sume', () => {
+    expect(formula('x ← x / 3', { x: [1, 2] })).toContain('/ 3 = \\begin{bmatrix} \\tfrac{1}{3} \\\\[0.4em] \\tfrac{2}{3} \\end{bmatrix}')
+    expect(formula('y ← 1 - Σ_{j=1}^{n} x_j^2', { x: [0.5, 1 / 3] })).toContain(' = \\tfrac{23}{36}')
+    // 0.5 + 0.7071 dă chiar 1.2071, iar de trei ori 0.7071 dă 2.1213, nu 2.121
+    expect(formula('y ← 1 - Σ_{j=1}^{n} x_j', { x: [0.5, Math.SQRT1_2] })).toContain(' = -0.2071')
+    expect(formula('y ← Σ_{j=1}^{n} x_j', { x: [Math.SQRT1_2, Math.SQRT1_2, Math.SQRT1_2] })).toContain(' \\approx 2.121')
+    expect(formula('y ← max_{i=1:n} |x_i|', { x: [-0.5, 1 / 3] })).toContain(' = \\tfrac{1}{2}')
+    expect(formula('y ← max_{i=1:n} |x_i|', { x: [-0.5, Math.SQRT2] })).toContain('\\operatorname{max}\\{\\tfrac{1}{2},\\, 1.414\\} = 1.414')
+    expect(formula('m ← linii(A)', { A: [[Math.SQRT2], [1]] })).toContain(' = 2')
+    expect(formula('B ← A^T A', { A: [[0.5, 1], [0, 1 / 3]] })).toContain(' = \\begin{bmatrix} \\tfrac{1}{4} & \\tfrac{1}{2} \\\\[0.4em] \\tfrac{1}{2} & \\tfrac{10}{9} \\end{bmatrix}')
+  })
+
+  it('un număr din pseudocod se scrie cu toate cifrele lui și fără rezultat, și fără opțiune', () => {
+    for (const o of [{}, cuFractii]) {
+      expect(formula('h ← 0.015625', {}, o)).toBe('h \\leftarrow 0.015625')
+      expect(formula('h ← 0.3333333333333', {}, o)).toBe('h \\leftarrow 0.3333333333333')
+      expect(formula('h ← -0.5', {}, o)).toBe('h \\leftarrow -0.5')
+      expect(urma(parseaza('h ← 0.5'), {}, o).pasi[0].intrebare).toBeUndefined()
+    }
+    expect(formula('y ← 0.015625 x_1', { x: [2] })).toBe('y \\leftarrow 0.015625 \\cdot x_{1} = 0.015625 \\cdot 2 = \\tfrac{1}{32}')
+    // rezultatul se citește 1/3, dar numărul dat nu este 1/3
+    expect(formula('y ← 0.3333333333333 x_1', { x: [1] })).toContain(' \\approx \\tfrac{1}{3}')
+  })
+
+  it('și în ecuația din scenă', () => {
+    const ec = (a: number[], b: number, x: number[]) => ecuatia(matriceDin([a]), vectorDin([b]), vectorDin(x), 'x', 1, undefined, latexFractie)
+    // satisfăcută până la 1e-9, dar b nu este 1/3
+    expect(ec([1 / 3, 1], 1 / 3 + 1e-10, [1, 0])).toMatchObject({ satisfacuta: true, verificare: '\\tfrac{1}{3} \\cdot 1 + 1 \\cdot 0 \\approx 0.3333' })
+    expect(ec([1 / 3], 1, [Math.SQRT2]).verificare).toBe('\\tfrac{1}{3} \\cdot 1.414 \\approx 0.4714 \\ne 1')
+    expect(ecuatia(matriceDin([[1 / 3]]), vectorDin([1]), vectorDin([Math.SQRT2]), 'x', 1).verificare).toBe('0.3333 \\cdot 1.414 = 0.4714 \\ne 1')
+  })
+
+  it('pe exemplele și contraexemplele bibliotecii, nicio egalitate falsă și niciun "≈" între părți egale', () => {
+    const cate = { '=': 0, '≈': 0 }
+    const gresite: string[] = []
+    // `strict`: nici "≈" între părți egale; la ecuație, 1 · 1 ≈ 1 spune că ea nu este satisfăcută până la capăt
+    const vezi = (unde: string, tex: string, strict: boolean) => {
+      for (const e of egalitati(tex)) {
+        cate[e.semn]++
+        if (e.semn === '=' ? !e.egale : strict && e.egale) gresite.push(`${unde}: ${e.tex}`)
+      }
+    }
+    for (const alg of BIBLIOTECA)
+      for (const intrari of [exemplu(alg.id), ...(alg.contraexemple ?? []).map((c) => c.valori)]) {
+        const rez = urma(parseaza(alg.sursa), intrari, cuFractii)
+        for (const p of rez.pasi) if (p.fel === 'atrib') vezi(alg.id, p.formula!, true)
+        const e = alg.ecuatie
+        const [A, b, x] = e ? [rez.stare[e.A], rez.stare[e.b], rez.stare[e.x]] : []
+        if (e && A?.tip === 'matrice' && b?.tip === 'vector' && x?.tip === 'vector')
+          for (let i = 1; i <= Math.min(A.m, b.n); i++) vezi(alg.id, (ecuatia(A, b, x, e.x, i, e.triunghi, latexFractie).verificare ?? '').split(' \\ne ')[0], false)
+      }
+    expect(gresite.slice(0, 5)).toEqual([])
+    expect(cate['=']).toBeGreaterThan(1000)
+    expect(cate['≈']).toBeGreaterThan(1000)
   })
 })
 

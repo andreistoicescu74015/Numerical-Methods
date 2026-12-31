@@ -67,7 +67,7 @@ export interface InfoLatex {
   valoare(e: Expr): Valoare | undefined
   termeni(e: Expr): string[] | undefined
   simbolice: Set<string>
-  // cum se scrie o valoare in modul numeric; numele, indicii si numerele din modul simbolic nu trec prin ea
+  // cum se scrie o valoare in modul numeric; numele, indicii si numerele din pseudocod nu trec prin ea
   numar: Scriitor
   // cu culori, elementele citite apar albastre si pivotul rosu, ca in grila
   culori: boolean
@@ -100,6 +100,9 @@ export function fmtCifre(x: number, cifre: number): string {
   if (m) return `${m[1]} \\cdot 10^{${Number(m[2])}}`
   return s
 }
+
+// Un numar din pseudocod se scrie cu toate cifrele lui, cum a fost dat: 0.015625, nu 0.01563.
+export const literal = (x: number): string => fmtCifre(x, 17)
 
 // Un numar scris de `fmtCifre` cu o putere a lui 10. Sta in paranteza ca impartitor (1 / 2 \cdot 10^{-7} s-ar
 // citi (1 / 2) \cdot 10^{-7}), sub un exponent (10^{-7}^{2} are doi, pe care KaTeX ii refuza) si ca factor, ca
@@ -206,7 +209,7 @@ function copil(c: Expr, p: number, info: InfoLatex, mod: Mod, dreapta = false, o
 export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
   switch (e.tip) {
     case 'num':
-      return mod === 'numeric' ? info.numar(e.v) : fmt(e.v)
+      return literal(e.v)
     case 'var':
       return mod === 'simbolic' || info.simbolice.has(e.nume) ? numeLatex(e.nume) : valoareLatex(info.valoare(e), e.nume, info.numar)
     case 'elem': {

@@ -4,6 +4,7 @@
 import type { Algoritm } from './biblioteca'
 import type { Pas } from './motor/interpretor'
 import { cuPutere, fmt, numeLatex, type Scriitor } from './motor/latex'
+import { aduna, egale, inmulteste, rational, type Rational } from './motor/scris'
 import type { Matrice, Vector } from './motor/valori'
 
 export interface Ecuatie {
@@ -27,14 +28,17 @@ export function linieEcuatie(alg: Algoritm, pas: Pas | undefined, variabile: str
 
 // Ecuatia i: termenii cu coeficient nenul, in ordinea coloanelor, cu semnul in fata si fara
 // coeficientul 1; o linie nula se scrie "0". Cu `triunghi` superior, coeficientii de sub
-// diagonala nu sunt ai sistemului (acolo stau multiplicatorii) si se sar. `numar` scrie valorile, ca
-// optiunea cu acelasi nume a lui `urma`.
-export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, i: number, triunghi?: 'superior', numar: Scriitor = fmt): Ecuatie {
+// diagonala nu sunt ai sistemului (acolo stau multiplicatorii) si se sar. `numar` scrie valorile si cere "="
+// doar intre numere egale asa cum sunt scrise, altfel "≈", ca optiunea cu acelasi nume a lui `urma`.
+export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, i: number, triunghi?: 'superior', scriitor?: Scriitor): Ecuatie {
+  const numar = scriitor ?? fmt
   const termeni: string[] = []
   const numeric: string[] = []
   // un factor: un numar negativ sau scris cu o putere a lui 10 sta in paranteza
   const factor = (s: string): string => (s.startsWith('-') || cuPutere(s) ? `(${s})` : s)
   let suma = 0
+  // aceeasi suma, din numerele cum sunt scrise
+  let scrisa: Rational | null = [0n, 1n]
   for (let j = 0; j < A.n; j++) {
     const c = A.d[(i - 1) * A.n + j]
     if (c === 0 || (triunghi === 'superior' && j < i - 1)) continue
@@ -46,13 +50,19 @@ export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, 
       const v = x.d[j]
       suma += c * v
       numeric.push(`${semn}${factor(numar(modul))} \\cdot ${factor(numar(v))}`)
+      const [p, q] = [rational(numar(c)), rational(numar(v))]
+      scrisa = scrisa && p && q && aduna(scrisa, inmulteste(p, q))
     }
   }
   const bi = b.d[i - 1]
   const tex = `${termeni.length ? termeni.join('') : '0'} = ${numar(bi)}`
   if (!x || termeni.length === 0) return { tex, verificare: null, satisfacuta: null }
   const satisfacuta = Math.abs(suma - bi) <= 1e-9 * Math.max(Math.abs(bi), Math.abs(suma), 1)
+  const cu = (x: number): string => {
+    const r = rational(numar(x))
+    return `${scriitor && !(scrisa && r && egale(scrisa, r)) ? '\\approx' : '='} ${numar(x)}`
+  }
   // egala, la fel scrisa, sau diferita
-  const dreapta = satisfacuta ? `= ${numar(bi)}` : numar(suma) === numar(bi) ? `\\approx ${numar(bi)}` : `= ${numar(suma)} \\ne ${numar(bi)}`
+  const dreapta = satisfacuta ? cu(bi) : numar(suma) === numar(bi) ? `\\approx ${numar(bi)}` : `${cu(suma)} \\ne ${numar(bi)}`
   return { tex, verificare: `${numeric.join('')} ${dreapta}`, satisfacuta }
 }

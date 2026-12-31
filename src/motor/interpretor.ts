@@ -8,6 +8,7 @@ import { MAX_DESFASURAT, ROL, colorat, contine, fmt, fmtCifre, latex, numeLatex,
 import { algoritm } from '../biblioteca'
 import { mesaj, numeFunctie } from './mesaje'
 import { norm, parseaza } from './parser'
+import { aduna, scriseEgal, valoareScrisa, type InfoScris, type Rational } from './scris'
 import {
   citeste,
   cloneaza,
@@ -157,9 +158,10 @@ export interface Optiuni {
   // rezultatul fiecarei operatii (si fiecare intrare) se rotunjeste la atatea cifre semnificative,
   // ca intr-o masina de calcul cu precizie mica; lipsa: dubla precizie
   cifre?: number
-  // cum scriu formulele o valoare, in LaTeX: `latexFractie` din src/fractie.ts pentru 1/3 in loc de 0.3333;
-  // lipsa: zecimal, cu 4 cifre semnificative. Cu `cifre` nu conteaza: acolo formulele arata rotunjirea, deci
-  // raman zecimale.
+  // Cum scriu formulele o valoare, in LaTeX: `latexFractie` din src/fractie.ts pentru 1/3 in loc de 0.3333;
+  // lipsa: zecimal, cu 4 cifre semnificative. O fractie se citeste ca numar exact, deci cu ea rezultatul vine dupa
+  // "=" numai cand numerele, asa cum sunt scrise, il dau chiar pe el; altfel, dupa "≈". Cu `cifre` optiunea nu
+  // conteaza: acolo formulele arata rotunjirea, deci raman zecimale.
   numar?: Scriitor
   // scalarii de intrare care tin date si cand au valoare intreaga: argumentele unui apel care erau
   // date la apelant; ceilalti scalari de intrare tin date doar cand nu sunt intregi
@@ -283,7 +285,7 @@ export function stareLa(rez: Rezultat, k: number): Record<string, Tablou> {
   return stare
 }
 
-class Interpretor implements InfoLatex {
+class Interpretor implements InfoLatex, InfoScris {
   env = new Map<string, Valoare>()
   alias = new Map<string, string>()
   locali: Map<string, number>[] = []
@@ -294,6 +296,8 @@ class Interpretor implements InfoLatex {
   simbolice = new Set<string>()
   private valori = new WeakMap<Expr, Valoare>()
   private termeniSume = new WeakMap<Expr, string[]>()
+  // sumele termenilor cititi cum sunt scrisi, doar cu optiunea `numar`
+  private sume = new WeakMap<Expr, Rational | null>()
   private numaraFlopi = true
   // sumele care la ultima evaluare au avut intervalul gol: adunarea sau scaderea lor nu e un flop
   private goale = new WeakSet<Expr>()
@@ -311,6 +315,9 @@ class Interpretor implements InfoLatex {
   // scalarii care tin date (venite din tablouri, din alte date sau cu zecimale), nu indici,
   // contoare sau dimensiuni; aritmetica fara date nu se numara ca flopi
   date = new Set<string>()
+  numar: Scriitor
+  // rezultatul care nu este chiar cel dat de numerele scrise vine dupa "≈"
+  private cuSemn: boolean
 
   constructor(
     private program: Program,
@@ -322,8 +329,10 @@ class Interpretor implements InfoLatex {
     private maxPasi?: number,
     // scalarii de intrare care tin date si cand au valoare intreaga
     cuDate?: Set<string>,
-    public numar: Scriitor = fmt,
+    scriitor?: Scriitor,
   ) {
+    this.numar = scriitor ?? fmt
+    this.cuSemn = !!scriitor
     for (const [nume, v] of Object.entries(intrari)) {
       const x = dinIntrare(v)
       this.env.set(nume, x.tip === 'scalar' ? scalar(this.fl(x.v)) : { ...x, d: x.d.map((e) => this.fl(e)) })
@@ -338,6 +347,10 @@ class Interpretor implements InfoLatex {
 
   termeni(e: Expr): string[] | undefined {
     return this.termeniSume.get(e)
+  }
+
+  sumaScrisa(e: Expr): Rational | null | undefined {
+    return this.sume.get(e)
   }
 
   eCelula(e: Extract<Expr, { tip: 'elem' }>): boolean {
@@ -689,6 +702,10 @@ class Interpretor implements InfoLatex {
     if (!date) this.sterge(inainte)
     const simbolic = latex(s.expr, this, 'simbolic')
     const numeric = latex(s.expr, this, 'numeric')
+    // un tablou prea mare nu se scrie in formula; rezultatul lui se vede doar in grila
+    const scris = v.tip === 'scalar' || v.d.length <= MAX_DESFASURAT
+    // inainte de scriere: in x ← x / 2, tinta este chiar tabloul citit
+    const semn = this.cuSemn && scris && !scriseEgal(s.expr, v, this) ? '\\approx' : '='
     const scrise = this.scrie(s.tinta, v)
     if (v.tip === 'scalar' && scrise.length === 0) {
       const nume = s.tinta.tip === 'elem' ? s.tinta.sursa : s.tinta.nume
@@ -708,11 +725,11 @@ class Interpretor implements InfoLatex {
     const eticheta = s.eticheta ? `${this.tintaLatex(s.eticheta)} = ` : ''
     let f = `${this.tintaLatex(s.tinta)} \\leftarrow ${eticheta}${simbolic}`
     if (numeric !== simbolic) f += ` = ${numeric}`
-    // un tablou prea mare nu se scrie in formula; rezultatul lui se vede doar in grila
-    const scris = v.tip === 'scalar' || v.d.length <= MAX_DESFASURAT
+    // un numar dat in pseudocod este deja scris intreg: h ← 0.5 nu mai are nevoie de rezultat
+    const dat = s.expr.tip === 'num' || (s.expr.tip === 'neg' && s.expr.a.tip === 'num')
     const frunza = s.expr.tip === 'num' || s.expr.tip === 'var' || s.expr.tip === 'elem' || s.expr.tip === 'felie'
     // o copiere nu are ce ascunde: intrebarea apare doar cand pasul calculeaza ceva
-    const calcul = scris ? rezultat !== numeric : !frunza
+    const calcul = scris ? rezultat !== numeric && !dat : !frunza
     const extra: Partial<Pas> = {}
     if (calcul) extra.intrebare = `${f} = \\;?`
     // cu t cifre, ultima operatie arata si valoarea dinainte de rotunjire: 1 - 10000 = -9999 → -10000
@@ -722,7 +739,7 @@ class Interpretor implements InfoLatex {
     const exact = rot ? `${fmtCifre(Number(rot.exact.toPrecision(10)), 10)} \\;\\xrightarrow{\\text{${mesaj('rotunjitLa', this.cifre ?? 0)}}}\\; ` : ''
     // valoarea rotunjita se scrie cu toate cele t cifre ale ei, nu cu cele 4 ale formulei
     const afisat = rot ? fmtCifre(rot.rotunjit, Math.max(this.cifre ?? 4, 4)) : rezultat
-    if (scris && rezultat !== numeric && rezultat !== simbolic) f += ` = ${exact}${afisat}`
+    if (calcul && scris && rezultat !== simbolic) f += ` ${semn} ${exact}${afisat}`
     extra.formula = f
     yield this.pas('atrib', s.linie, [...this.citite, ...scrise], extra)
   }
@@ -1056,16 +1073,22 @@ class Interpretor implements InfoLatex {
           this.goale.add(e)
         } else this.goale.delete(e)
         let s = 0
+        let scrisa: Rational | null = [0n, 1n]
         const termeni: string[] = []
         for (let k = de; k <= la; k++) {
           this.locali.push(new Map([[e.var, k]]))
           const t = this.scalarDin(this.ev(e.corp), mesaj('termenulSumei'))
           termeni.push(latex(e.corp, this, 'numeric'))
+          if (this.cuSemn && scrisa) {
+            const x = valoareScrisa(e.corp, this)
+            scrisa = x && aduna(scrisa, x.d[0])
+          }
           this.locali.pop()
           if (k > de) this.flop(s, t)
           s = this.rezultat(s + t)
         }
         this.termeniSume.set(e, termeni)
+        this.sume.set(e, scrisa)
         return scalar(s)
       }
       case 'extrem': {
