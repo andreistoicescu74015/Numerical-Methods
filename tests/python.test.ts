@@ -495,6 +495,30 @@ describe('codul Python emis din pseudocod', () => {
     expect(new Set(r.iesiriPython).size).toBe(litere.length)
   })
 
+  it.skipIf(faraPython)('pragul față de NumPy al unui algoritm iterativ urmează testul lui de oprire (cere Python cu NumPy)', () => {
+    // A = [2 1; 1 2] are valorile proprii 1 și 3 și vectori proprii ortogonali: ‖A‖₂ = 3, κ₂(V) = 1
+    const cerute = [
+      { functie: 'G', intrari: { A: [[2, 1], [1, 2]] } },
+      { functie: 'MPI_C', intrari: { A: [[2, 1], [1, 2]], μ: 2.5, tol: 1e-4 } },
+      { functie: 'QRE', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
+      { functie: 'PCAR', intrari: { A: [[2, 1], [1, 2]], tol: 1e-4 } },
+    ]
+    const cod = 'import json, sys\nfrom verifica_export import prag_numpy\nprint(json.dumps([prag_numpy(c) for c in json.loads(sys.argv[1])]))'
+    const rez = spawnSync('python', ['-c', cod, JSON.stringify(cerute)], { encoding: 'utf8', cwd: join(RADACINA, 'python') })
+    expect(rez.status, rez.stderr).toBe(0)
+    // fara partea de rotunjiri, pe care o are si o metoda directa
+    const [direct, ...praguri] = JSON.parse(rez.stdout) as number[]
+    const [mpi, qre, pcar] = praguri.map((x) => x - direct)
+    expect(direct).toBe(1e-8)
+    // (|μ| + ‖A‖₂) √(2 tol) / (1 - tol)
+    expect(mpi).toBeCloseTo((5.5 * Math.sqrt(2e-4)) / (1 - 1e-4), 8)
+    // cele n - 1 elemente sterse sub tol: κ₂(V) √n tol
+    const delta = Math.SQRT2 * 1e-4
+    expect(qre).toBeCloseTo(delta, 8)
+    // coeficientii lui (x - 1)(x - 3) se schimba impreuna cu cel mult (2 + δ)(4 + δ) - 2 · 4, iar p(3) cu 3² ori atat
+    expect(pcar).toBeCloseTo(9 * ((2 + delta) * (4 + delta) - 8), 8)
+  })
+
   it.skipIf(faraPython)('codul generat dă aceleași numere ca interpretorul și ca oracolul (cere Python cu NumPy)', () => {
     const dir = join(RADACINA, 'python', 'generat')
     mkdirSync(dir, { recursive: true })
