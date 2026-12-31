@@ -262,7 +262,6 @@ export const TEXTE = {
   },
   invariantDupa: { ro: 'La începutul pasului {0}, după {1}:', en: 'At the start of the step {0}, after {1}:' },
   invariantFinal: { ro: 'La ieșirea din buclă, după {0}:', en: 'On leaving the loop, after {0}:' },
-  invariantZero: { ro: 'Încă niciun pas complet: matricea (sau vectorul) de la care se pornește.', en: 'No complete step yet: the matrix (or vector) the algorithm starts from.' },
   invariantMergi: { ro: 'mergi la acel pas', en: 'go to that step' },
   invariantVerificat: { ro: 'Verificat pe valorile din grilă: abaterea {0}, {1}.', en: 'Checked on the values in the grid: deviation {0}, {1}.' },
   contraexemple: { ro: 'Contraexemple și cazuri limită ({0})', en: 'Counterexamples and edge cases ({0})' },
