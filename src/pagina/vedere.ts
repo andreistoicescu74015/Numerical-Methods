@@ -162,6 +162,8 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
       setAleasa(f === aPaginii ? null : f)
       if (deVerificat) setCuVerificarea(false)
     },
+    // Studentul lucrează în fila `f`: rămâne în față și la o rulare nouă, chiar dacă o adusese pagina.
+    lucreazaIn: setAleasa,
     // Un panou din fila `f` se vede: este deschis, iar fila este în față. Ce costă la fiecare pas se calculează
     // și se desenează doar atunci.
     seVede: (f: Fila, p: NumePanou) => fila === f && panouri[p],

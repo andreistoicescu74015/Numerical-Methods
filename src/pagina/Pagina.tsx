@@ -51,6 +51,7 @@ export function Pagina() {
       <Dreapta
         fila={vedere.fila}
         onFila={vedere.alegeFila}
+        onLucru={vedere.lucreazaIn}
         continut={{
           despre: <FilaDespre problema={problema} vedere={vedere} d={d} />,
           pas: <FilaPas problema={problema} parcurs={parcurs} vedere={vedere} d={d} />,

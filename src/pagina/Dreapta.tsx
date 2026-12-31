@@ -15,12 +15,14 @@ interface Props {
   // fila din față
   fila: Fila
   onFila: (f: Fila) => void
+  // un clic în conținutul filei din față
+  onLucru: (f: Fila) => void
   continut: Record<Fila, ReactNode>
 }
 
 // Coloana din dreapta: patru file. Cele care nu sunt în față rămân în pagină, ascunse, ca să nu se piardă ce s-a
 // ales în panourile lor.
-export function Dreapta({ fila, onFila, continut }: Props) {
+export function Dreapta({ fila, onFila, onLucru, continut }: Props) {
   const { t } = usePreferinte()
   // Săgețile trec de la o filă la alta, în cerc, iar Home și End la capete; fila cu focus este mereu cea din față.
   const peTasta = (e: KeyboardEvent) => {
@@ -55,7 +57,17 @@ export function Dreapta({ fila, onFila, continut }: Props) {
         ))}
       </div>
       {FILE.map(([f]) => (
-        <div key={f} role="tabpanel" id={`continut-${f}`} aria-labelledby={`fila-${f}`} className="fila" hidden={f !== fila} tabIndex={0}>
+        <div
+          key={f}
+          role="tabpanel"
+          id={`continut-${f}`}
+          aria-labelledby={`fila-${f}`}
+          className="fila"
+          hidden={f !== fila}
+          tabIndex={0}
+          // Despre se citește înaintea rulării: ce se deschide în ea nu o ține în față la primul pas
+          onClick={() => f !== 'despre' && onLucru(f)}
+        >
           {continut[f]}
         </div>
       ))}

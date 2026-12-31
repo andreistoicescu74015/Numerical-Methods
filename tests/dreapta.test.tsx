@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { loculAratat } from '../src/toate-greselile'
 import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, seVede, type Fila } from './pagina'
+import { cumSeVede } from './scris'
 
 const la = (adresa: string) => {
   window.history.replaceState(null, '', adresa)
@@ -134,6 +135,28 @@ describe('filele', () => {
     await alegeFila(gazda, 'incearca')
     await comanda(gazda, 'laInceput')
     expect(filaInFata(gazda)).toBe('despre')
+  })
+
+  it('fila în care lucrează studentul rămâne în față și când o adusese pagina: un exemplu din Condiționare rulează cu ea deschisă', async () => {
+    const gazda = await la('/?algoritm=S_GPP')
+    await faraIntrebari(gazda)
+    await comanda(gazda, 'laSfarsit')
+    expect(filaInFata(gazda)).toBe('incearca')
+    const p = panou(gazda, 'conditionare')
+    await act(async () => {
+      p.open = true
+      p.dispatchEvent(new Event('toggle'))
+    })
+    await apasa(gazda, cumSeVede('matricea Hilbert H₃ (h_ij = 1/(i + j − 1)): κ∞ ≈ 748'))
+    expect([pozitie(gazda)?.pas, filaInFata(gazda)]).toEqual([1, 'incearca'])
+    expect(seVede(panou(gazda, 'conditionare').querySelector('table')!)).toBe(true)
+    // un algoritm deschis din fila aceasta se deschide ca oricare altul
+    await apasa(gazda, 'Treci la S_G, cu aceleași intrări')
+    expect([algoritmAles(gazda), filaInFata(gazda)]).toEqual(['S_G', 'despre'])
+    // în Despre, un clic nu ține fila în față la primul pas
+    await act(async () => panou(gazda, 'despre').querySelector<HTMLButtonElement>('.mai-mult')!.click())
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
   })
 
   it('ce s-a ales într-un panou rămâne și după ce fila lui a fost ascunsă, iar un experiment nu rulează cât nu se vede', async () => {
