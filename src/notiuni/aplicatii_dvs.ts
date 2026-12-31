@@ -166,6 +166,38 @@ const grup: GrupNotiuni = {
       cere: ['aproximare_rang_k', 'norme_dvs', 'suma_rang1_dvs', 'componente_principale'],
     },
     {
+      id: 'componente_principale_dvs',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Analiza componentelor principale cu DVS', en: 'Principal component analysis with the SVD' },
+      text: {
+        ro: 'Fie X matricea de tip N × n care are pe linii N date, vectori din Rⁿ din care s-a scăzut media lor. Analiza componentelor principale se citește direct din DVS a ei, X = UΣVᵀ: coloanele lui V sunt componentele principale, pentru că sunt vectorii proprii ai lui XᵀX, iar matricea tuturor scorurilor este T = XV = UΣ. Când fiecare dată se descrie doar prin primele r scoruri, r < n, se păstrează primele r coloane ale lui T: T_r = XV_r = U_rΣ_r, de tip N × r, unde U_r și V_r au primele r coloane ale lui U și V, iar Σ_r = diag(σ_1, ..., σ_r). După ce DVS este calculată, se folosește forma U_rΣ_r, care cere câte o înmulțire pentru un element; prin XV_r, un element este un produs scalar de lungime n. Înapoi în Rⁿ, T_rV_rᵀ = U_rΣ_rV_rᵀ este aproximarea de rang r a lui X, deci proiectarea datelor pe niciun alt subspațiu de dimensiune r nu pierde mai puțin din suma pătratelor lor. Matricea XᵀX nu se formează, deci nu se pierd valorile singulare mici pe care rotunjirea ei le-ar șterge. Costul depinde de forma lui X: pentru N mult mai mare decât n, calculul prin XᵀX, de ordin n, este mai ieftin decât DVS, iar pentru n mult mai mare decât N, ca la imagini cu mulți pixeli, este mult mai scump. Cu r = 2 datele se pot desena în plan. La 150 de flori de iris din trei specii, descrise prin câte patru măsurători, desenul arată o specie separată de celelalte două, ceea ce nu se vede din tabelul cu măsurători.',
+        en: 'Let X be the matrix of type N × n whose rows are N data, vectors of Rⁿ from which their mean was subtracted. Principal component analysis is read directly from its SVD, X = UΣVᵀ: the columns of V are the principal components, because they are the eigenvectors of XᵀX, and the matrix of all the scores is T = XV = UΣ. When every datum is described only by its first r scores, r < n, the first r columns of T are kept: T_r = XV_r = U_rΣ_r, of type N × r, where U_r and V_r have the first r columns of U and V, and Σ_r = diag(σ_1, ..., σ_r). Once the SVD is computed, the form U_rΣ_r is used, which takes one multiplication for an entry; through XV_r, an entry is a dot product of length n. Back in Rⁿ, T_rV_rᵀ = U_rΣ_rV_rᵀ is the rank r approximation of X, so projecting the data onto no other subspace of dimension r loses less of the sum of their squares. The matrix XᵀX is not formed, so the small singular values that its rounding would erase are not lost. The cost depends on the shape of X: for N much larger than n, the computation through XᵀX, of order n, is cheaper than the SVD, and for n much larger than N, as for images with many pixels, it is much more expensive. With r = 2 the data can be drawn in the plane. For 150 iris flowers of three species, described by four measurements each, the drawing shows one species separated from the other two, which cannot be seen from the table of measurements.',
+      },
+      formula: 'X = U \\Sigma V^T, \\qquad T = X V = U \\Sigma, \\qquad T_r = X V_r = U_r \\Sigma_r, \\qquad T_r V_r^T = \\sum_{j=1}^{r} \\sigma_j\\, u_j v_j^T',
+      exemplu: {
+        ro: 'Datele (2, 2), (−2, −2), (1, −1) și (−1, 1) au media 0 și sunt liniile lui X. Valorile singulare sunt 4 și 2, cu u_1 = (1, −1, 0, 0)/√2, v_1 = (1, 1)/√2, u_2 = (0, 0, 1, −1)/√2 și v_2 = (1, −1)/√2. Cu r = 1, scorurile sunt T_1 = 4u_1 = (2√2, −2√2, 0, 0), aceleași numere ca Xv_1. Înapoi în plan, T_1v_1ᵀ = [2 2; −2 −2; 0 0; 0 0]: primele două date se păstrează exact, celelalte două devin (0, 0), iar eroarea în norma Frobenius este σ_2 = 2.',
+        en: 'The data (2, 2), (−2, −2), (1, −1) and (−1, 1) have mean 0 and are the rows of X. The singular values are 4 and 2, with u_1 = (1, −1, 0, 0)/√2, v_1 = (1, 1)/√2, u_2 = (0, 0, 1, −1)/√2 and v_2 = (1, −1)/√2. With r = 1, the scores are T_1 = 4u_1 = (2√2, −2√2, 0, 0), the same numbers as Xv_1. Back in the plane, T_1v_1ᵀ = [2 2; −2 −2; 0 0; 0 0]: the first two data are kept exactly, the other two become (0, 0), and the error in the Frobenius norm is σ_2 = 2.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
+          scrie: {
+            ro: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)".',
+            en: '"Se poate utiliza si descompunerea valorilor proprii pentru matricea de covarianta XᵀX - acelasi rezultat", "(dar mai costisitor - trebuie calculat XᵀX)" (the eigenvalue decomposition of the covariance matrix XᵀX can be used too, with the same result, but it is more expensive, since XᵀX has to be computed).',
+          },
+          corect: {
+            ro: 'Depinde de forma lui X: este mai costisitor când n este mult mai mare decât N, dar mai ieftin când N ≥ n. Pentru 150 de flori cu câte 4 măsurători, calculul prin XᵀX cere ≈ Nn² + 9n³ ≈ 3000 de flopi, iar DVS cu U și V se estimează la ≈ 4N²n + 8Nn² + 8n³ ≈ 380000. Motivul pentru care XᵀX se evită este precizia: formarea ei poate pierde valorile singulare mici.',
+            en: 'It depends on the shape of X: it is more expensive when n is much larger than N, but cheaper when N ≥ n. For 150 flowers with 4 measurements each, the computation through XᵀX takes ≈ Nn² + 9n³ ≈ 3000 flops, while the SVD with U and V is estimated at ≈ 4N²n + 8Nn² + 8n³ ≈ 380000. The reason why XᵀX is avoided is the accuracy: forming it can lose the small singular values.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
+        { doc: 'slide', curs: 'V', titlu: 'Reducerea dimensiuni datelor via PCA' },
+      ],
+      cere: ['componente_principale', 'valori_proprii_dvs', 'aproximare_rang_k', 'gramian_dvs', 'dvs'],
+    },
+    {
       id: 'rang_numeric',
       grup: 'aplicatii_dvs',
       titlu: { ro: 'Rangul numeric', en: 'The numerical rank' },

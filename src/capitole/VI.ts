@@ -92,10 +92,20 @@ const capitol: FisierCapitol = {
       id: 'rang-mai-mic',
       titlu: { ro: 'Aproximarea cu o matrice de rang mai mic', en: 'Approximation by a matrix of lower rank' },
       text: {
-        ro: 'Pentru o matrice A de rang r și k < r, suma primilor k termeni σ_i u_i v_iᵀ are rangul k, iar nicio matrice de rang k nu este mai aproape de A decât ea, nici în norma spectrală, nici în norma Frobenius; eroarea în norma spectrală este σ_(k+1). Numărul k se poate alege după partea pe care o au primele valori singulare din suma tuturor; eroarea în norma Frobenius depinde însă de pătratele lor. În calculul cu rotunjire rangul se înlocuiește cu rangul numeric, numărul valorilor singulare mai mari decât o toleranță. La completarea de matrice se cunosc doar unele elemente și se caută o matrice de rang mic care le are; una dintre metode repetă aproximarea de rang mic și ia din ea elementele lipsă.',
-        en: 'For a matrix A of rank r and k < r, the sum of the first k terms σ_i u_i v_iᵀ has rank k, and no matrix of rank k is closer to A than it is, neither in the spectral norm nor in the Frobenius norm; the error in the spectral norm is σ_(k+1). The number k can be chosen by the share that the first singular values have in the sum of all of them; the error in the Frobenius norm, however, depends on their squares. In rounded arithmetic the rank is replaced by the numerical rank, the number of singular values larger than a tolerance. In matrix completion only some entries are known and a matrix of low rank that has them is looked for; one of the methods repeats the low rank approximation and takes the missing entries from it.',
+        ro: 'Pentru o matrice A de rang r și k < r, suma primilor k termeni σ_i u_i v_iᵀ are rangul k, iar nicio matrice de rang k nu este mai aproape de A decât ea, nici în norma spectrală, nici în norma Frobenius; eroarea în norma spectrală este σ_(k+1). Așa se comprimă o imagine: în locul celor mn elemente se păstrează doar k termeni, adică k(m + n + 1) numere. Numărul k se poate alege după partea pe care o au primele k valori singulare din suma tuturor; eroarea în norma Frobenius depinde însă de pătratele celor lăsate deoparte. În calculul cu rotunjire rangul se înlocuiește cu rangul numeric, numărul valorilor singulare mai mari decât o toleranță.',
+        en: 'For a matrix A of rank r and k < r, the sum of the first k terms σ_i u_i v_iᵀ has rank k, and no matrix of rank k is closer to A than it is, neither in the spectral norm nor in the Frobenius norm; the error in the spectral norm is σ_(k+1). This is how an image is compressed: in place of the mn entries only k terms are kept, that is, k(m + n + 1) numbers. The number k can be chosen by the share that the first k singular values have in the sum of all of them; the error in the Frobenius norm, however, depends on the squares of those left out. In rounded arithmetic the rank is replaced by the numerical rank, the number of singular values larger than a tolerance.',
       },
-      notiuni: ['aproximare_rang_k', 'procent_informatie', 'rang_numeric', 'completare_matrice'],
+      notiuni: ['aproximare_rang_k', 'procent_informatie', 'rang_numeric'],
+      algoritmi: [],
+    },
+    {
+      id: 'date-si-elemente-lipsa',
+      titlu: { ro: 'Date descrise prin mai puține numere și elemente lipsă', en: 'Data described by fewer numbers and missing entries' },
+      text: {
+        ro: 'Dacă o matrice X are pe linii date din care s-a scăzut media, primele r coloane ale lui UΣ din DVS a ei sunt scorurile din analiza componentelor principale: fiecare dată se descrie prin r numere, fără să se formeze XᵀX. Cu două scoruri datele se pot desena, iar grupurile lor, de exemplu speciile unor flori măsurate, se pot vedea. La completarea de matrice se cunosc doar unele elemente și se caută o matrice de rang mic care le are; una dintre metode repetă aproximarea de rang mic și ia din ea elementele lipsă.',
+        en: 'If a matrix X has on its rows data from which the mean was subtracted, the first r columns of UΣ from its SVD are the scores of principal component analysis: every datum is described by r numbers, without forming XᵀX. With two scores the data can be drawn, and their groups, for example the species of some measured flowers, can be seen. In matrix completion only some entries are known and a matrix of low rank that has them is looked for; one of the methods repeats the low rank approximation and takes the missing entries from it.',
+      },
+      notiuni: ['componente_principale_dvs', 'completare_matrice'],
       algoritmi: [],
     },
     {
