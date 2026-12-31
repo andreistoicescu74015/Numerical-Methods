@@ -239,7 +239,12 @@ describe('o pagină cu mai multe feluri', () => {
     // un fel trece, celălalt rămâne
     expect(randul(DOUA_FELURI, da('pasQR', [{ din: 'inferior', natura: 'superior' }, { din: 'superior', natura: 'superior' }])).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară')
     expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'inferior' }), nu('pasQR', 'superior', { din: 'superior' })).ro).toBe('depinde | nu se păstrează dacă A este superior triunghiulară')
-    // cu o condiție, rândul o spune
+    // un rezultat de amândouă felurile își păstrează felul
+    expect(raspunsul(DOUA_FELURI, da('suma', ['diagonala']))).toBe('pastreaza')
+    // un fel cuprins în celelalte se pierde: nu mai este vorba doar despre trecere
+    expect(raspunsul(TRIUNGHI, da('transpusa', transpusa), nu('transpusa', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' }))).toBe('depinde')
+    // cu o condiție sau doar la un produs anume, rândul o spune
+    expect(randul(DOUA_FELURI, da('produs', transpusa, cu('diagonala', 'D'))).ro).toBe('trece în felul celălalt | la AD și DA, cu D diagonală')
     expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'inferior', ...N })).ro).toBe('trece în felul celălalt | pentru A inferior triunghiulară, nesingulară')
   })
 
@@ -252,7 +257,10 @@ describe('o pagină cu mai multe feluri', () => {
       ro: 'depinde | nu se păstrează dacă fiecare dintre A și B este triunghiulară unitate',
       en: 'depends | is not kept if each of A and B is unit triangular',
     })
-    // când unul dintre celelalte se pierde, rândul spune deja că depinde
+    // un singur fel nu îl cuprinde
+    expect(randul(TRIUNGHI, da('suma', [una('inferior')]), nu('suma', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' })).ro).toBe('depinde | se păstrează dacă fiecare dintre A și B este inferior triunghiulară | pentru A și B, fiecare inferior triunghiulară sau triunghiulară unitate')
+    // când celelalte se pierd în general, rândul spune deja că depinde
+    expect(raspunsul(TRIUNGHI, da('suma', [una('inferior'), una('superior')], { daca: ['simetrica'] }), nu('suma', 'inferior', { din: 'inferior' }), nu('suma', 'superior', { din: 'superior' }))).toBe('depinde')
     expect(raspunsul(TRIUNGHI, da('GPP', ['L:diagonala'], { din: 'superior' }), nu('GPP', 'U:inferior', { din: 'inferior' }))).toBe('depinde')
     expect(raspunsul(DOUA_FELURI, suma)).toBe('pastreaza')
   })
@@ -443,6 +451,8 @@ describe('verificarea și bifa din lista tipurilor', () => {
     // "cu o valoare proprie dominantă" se spune cu "are"; o definiție care începe cu un simbol nu se schimbă
     const dominanta = { definitie: { ro: '|λ_1| > |λ_i| pentru i > 1.', en: '|λ_1| > |λ_i| for i > 1.' } }
     expect(da(dominanta, 'cuValoareDominanta')).toEqual(['A are o valoare proprie dominantă: |λ_1| > |λ_i| pentru i > 1.', 'A has a dominant eigenvalue: |λ_1| > |λ_i| for i > 1.'])
+    // doar prima literă se schimbă
+    expect(da({ definitie: { ro: 'Este I plus uvᵀ.', en: 'It is I plus uvᵀ.' } }, 'unitatePlusRang1')[0]).toBe('A este de forma I + uvᵀ: este I plus uvᵀ.')
     // pe o pagină cu mai multe naturi, fiecare are textul ei
     const triunghi = { definitie: { ro: 'Doar zerouri de o parte.', en: 'Only zeros on one side.' }, confirmare: { inferior: { ro: '{0} este inferior triunghiulară: sus sunt doar zerouri.', en: '{0} is lower triangular: only zeros above.' } } }
     expect(da(triunghi, 'inferior')).toEqual(['A este inferior triunghiulară: sus sunt doar zerouri.', 'A is lower triangular: only zeros above.'])

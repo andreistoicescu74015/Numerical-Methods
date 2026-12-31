@@ -134,7 +134,7 @@ function judecati(t: Pagina, operatie: OperatieTip, feluri: string[]): Judecata[
   }
   // doar rezultatul însuși: un factor nu trece dintr-un fel în altul, forma lui este dată de factorizare
   const trece = (a: Afirmatie, id: string, rr: Rezultat[]) =>
-    tipul(t).some((x) => x !== id && !CUPRINS[id]?.includes(x) && !CUPRINS[x]?.includes(id) && areTipul(rr.filter((r) => !r.factor || r.factor === 'X'), 'X', x, a))
+    tipul(t).some((x) => !CUPRINS[id]?.includes(x) && !CUPRINS[x]?.includes(id) && areTipul(rr.filter((r) => !r.factor || r.factor === 'X'), 'X', x, a))
   return toate.map((a) => {
     const despre = feluri.filter((id) => prin(a, id).length)
     const spune = (ce: typeof pastreaza) => despre.filter((id) => prin(a, id).every((x) => ce(a, id, (a.are ?? []).filter((r) => (r.din ?? x) === x))))
