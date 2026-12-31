@@ -1,6 +1,8 @@
 // @vitest-environment jsdom
 // Rândurile de verificare cu felul lor: ce promite algoritmul se judecă, distanța până la răspuns nu, pentru că
 // ține și de condiționare. La S_G și S_GPP, eroarea lui x se măsoară față de soluția exactă a sistemului.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
@@ -112,7 +114,10 @@ describe('eroarea față de soluția exactă', () => {
     const zecimi = randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [0.6, 1.5, 2.4] })
     expect(zecimi[0].valoare).toBeLessThan(1e-15)
     expect([zecimi[1].valoare, zecimi[1].text.ro]).toEqual([NaN, r[1].text.ro])
-    expect(randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [1, 0, 0] })[1].text.ro).toContain('nu are nicio soluție')
+    // un sistem fără nicio soluție: titlul nu spune doar că ea nu este unică
+    const fara = randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [1, 0, 0] })
+    expect(fara[1].text.ro).toContain('nu are nicio soluție')
+    expect([rezumatVerificare(fara, 'ro'), rezumatVerificare(fara, 'en')]).toEqual([expect.stringMatching(/^reziduu .+, fără soluție$/), expect.stringMatching(/^residual .+, no solution$/)])
   })
 
   it('un sistem prea mare pentru calculul exact rămâne cu reziduul', () => {
@@ -137,6 +142,15 @@ describe('felul unui rând', () => {
     expect(l.map((x) => x[0])).toEqual(['rand-valoare', 'rand-eroare', 'ok', 'rau', 'rand-eroare'])
     expect(l.map((x) => x[1])).toEqual(['valoare', 'eroare', 'reziduu', 'reziduu', 'eroare'])
     expect(l.map((x) => x[4])).toEqual(['', 'depinde și de condiționare', 'ok, ≤ 0.001', 'prea mare', 'depinde și de condiționare'])
+  })
+
+  it('titlul are eroarea cu trei cifre, iar rândul pe toate', async () => {
+    const r: Rand[] = [TOATE[2], { text, fel: 'eroare', valoare: 0.00197436 }]
+    expect(rezumatVerificare(r, 'ro')).toBe('reziduu ok, eroare 0.00197')
+    expect(linii(await deseneaza(<RanduriVerificare randuri={r} />))[1][3]).toBe('0.00197436')
+    // foaia de stil nu taie titlul verificării, cum le taie pe celelalte
+    const css = readFileSync(join(__dirname, '../src/index.css'), 'utf8')
+    expect(css.match(/\.panou\.verificare \.rezumat \{([^}]*)\}/)?.[1]).toMatch(/max-width: none;\s+white-space: normal;/)
   })
 
   it('fără rânduri de eroare, titlul panoului rămâne "ok" sau "prea mare"', () => {

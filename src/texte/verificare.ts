@@ -48,6 +48,7 @@ export const VERIFICARE = {
   // lângă o eroare
   faraPrag: { ro: 'depinde și de condiționare', en: 'depends on conditioning too' },
   // Titlul panoului, când rândurile au și o eroare. {0}: "ok" sau "prea mare", al reziduurilor; {1}: eroarea
+  rezumatNicioSolutie: { ro: 'reziduu {0}, fără soluție', en: 'residual {0}, no solution' },
   rezumatFaraSolutie: { ro: 'reziduu {0}, fără soluție unică', en: 'residual {0}, no unique solution' },
   rezumatEroare: { ro: 'reziduu {0}, eroare {1}', en: 'residual {0}, error {1}' },
 } satisfies Record<string, Text>

@@ -1836,6 +1836,13 @@ button.mic {
   max-width: 60%;
 }
 
+/* titlul verificarii se incheie cu eroarea: nu se taie, trece pe doua randuri */
+.panou.verificare .rezumat {
+  max-width: none;
+  white-space: normal;
+  text-align: right;
+}
+
 .panou .continut {
   padding: 0 0.75rem 0.75rem;
   display: flex;

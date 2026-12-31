@@ -16,7 +16,7 @@ export function fmtValoare(x: number): string {
 const fmtPrag = (x: number): string => fmtValoare(x).replace(/\.?0+e/, 'e')
 
 // bucla se opreste cand e > tol nu mai e adevarat, deci egalitatea cu pragul trece
-export const randOk = (r: Rand) => r.fel !== 'reziduu' || r.valoare <= (r.prag ?? PRAG)
+const randOk = (r: Rand) => r.fel !== 'reziduu' || r.valoare <= (r.prag ?? PRAG)
 
 // Titlul panoului pe scurt. Cand exista un rand de eroare, un "ok" singur ar sta si langa o solutie gresita.
 export function rezumatVerificare(randuri: Rand[], limba: Limba): string {
@@ -24,7 +24,9 @@ export function rezumatVerificare(randuri: Rand[], limba: Limba): string {
   const erori = randuri.filter((r) => r.fel === 'eroare')
   if (erori.length === 0) return reziduu
   const eroare = Math.max(...erori.map((r) => r.valoare))
-  return !Number.isNaN(eroare) ? formateaza(limba, VERIFICARE.rezumatEroare[limba], reziduu, fmtValoare(eroare)) : formateaza(limba, VERIFICARE.rezumatFaraSolutie[limba], reziduu)
+  if (Number.isNaN(eroare)) return formateaza(limba, VERIFICARE[erori.some((r) => r.solutii === 'niciuna') ? 'rezumatNicioSolutie' : 'rezumatFaraSolutie'][limba], reziduu)
+  // trei cifre: rândul din tabel le are pe toate
+  return formateaza(limba, VERIFICARE.rezumatEroare[limba], reziduu, fmtValoare(Number(eroare.toPrecision(3))))
 }
 
 // Tabelul randurilor, fiecare cu felul lui; in sertar si, scurt, in cardul pasului la final. Doar un reziduu se
