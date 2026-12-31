@@ -26,13 +26,11 @@ const loc = (lista: { id: string }[], id: string): number => lista.findIndex((x)
 // lipsi din meniu.
 function aduna(): Algoritm[] {
   const rez: Algoritm[] = []
-  // algoritmii ai caror fise au o relatie cu `id`: ea se scrie o singura data, in fisa celuilalt
-  const inapoi = (id: string) => Object.values(fisiere).flatMap((x) => ('exemple' in x && x.legaturi.some((l) => l.cu === id) ? [x.id] : []))
   for (const [cale, a] of Object.entries(fisiere)) {
     if (cale !== `./${a.capitol}/${a.id}.ts`) throw new Error(`${cale}: inregistrarea are id-ul "${a.id}" si capitolul "${a.capitol}"`)
     const capitol = CAPITOLE.find((c) => c.id === a.capitol)
     if (!capitol || loc(capitol.grupuri, a.grup) < 0) throw new Error(`${cale}: capitolul "${a.capitol}" nu este in catalog.ts sau nu are grupul "${a.grup}"`)
-    rez.push('exemple' in a ? dinFisa(a, natura, inapoi(a.id)) : a)
+    rez.push('exemple' in a ? dinFisa(a, natura) : a)
   }
   return rez.sort((a, b) => loc(CAPITOLE, a.capitol) - loc(CAPITOLE, b.capitol) || loc(GRUPURI_ALGORITMI, a.grup) - loc(GRUPURI_ALGORITMI, b.grup) || a.ordine - b.ordine || (a.id < b.id ? -1 : 1))
 }

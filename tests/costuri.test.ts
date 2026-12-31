@@ -35,13 +35,15 @@ describe('costul în funcție de n', () => {
   })
 
   it('perechile din curs au a doua serie: varianta bandă față de algoritmul plin, Cholesky și QR față de G', () => {
-    const cuPereche = BIBLIOTECA.filter((a) => a.perecheCost).map((a) => a.id)
-    expect([...cuPereche].sort()).toEqual(['Gb', 'GPPb', 'UTRISb', 'CHOL', 'QR'].sort())
-    expect(perecheCost(algoritm('G')!)).toBeNull()
-    for (const id of cuPereche) {
+    const PERECHI: Record<string, string> = { Gb: 'G', GPPb: 'GPP', UTRISb: 'UTRIS', CHOL: 'G', QR: 'G' }
+    for (const [id, cu] of Object.entries(PERECHI)) expect(perecheCost(algoritm(id)!)?.alg.id, id).toBe(cu)
+    // despre G vorbesc fisele celorlalti, iar GPP si LU numara aceiasi flopi ca el
+    for (const id of ['G', 'GPP', 'LU']) expect(perecheCost(algoritm(id)!), id).toBeNull()
+    // orice serie a bibliotecii este intreaga: panoul nu o arata cu puncte lipsa
+    for (const a of BIBLIOTECA.filter((x) => perecheCost(x))) for (const x of costuriPeN(a, exemplu(a.id))) expect(x.pereche, `${a.id}, n = ${x.n}`).toBeGreaterThan(0)
+    for (const id of Object.keys(PERECHI)) {
       const p = costuriPeN(algoritm(id)!, exemplu(id))
       expect(p.map((x) => x.n), id).toEqual(DIMENSIUNI)
-      for (const x of p) expect(x.pereche, `${id}, n = ${x.n}`).toBeGreaterThan(0)
       // perechea ruleaza pe aceleasi intrari; doar QR (m > n) nu poate da matricea lui lui G
       for (const x of p) expect(x.aceleasi, `${id}, n = ${x.n}`).toBe(id !== 'QR')
     }

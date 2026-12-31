@@ -64,17 +64,13 @@ export function incalcate(f: Fisa, valori: Valori, naturi: Naturi): { intrare: s
 
 // ---------------------------------------------------------------- campurile lui Algoritm
 
-// Relatiile sub care algoritmul sta in catalog langa celalalt.
-const SUB_CELALALT = new Set(['structura', 'caz', 'ordine', 'scriere'])
-
 const lipite = (...bucati: Text[]): Text => ({ ro: bucati.map((b) => b.ro).join(' '), en: bucati.map((b) => b.en).join(' ') })
 
-// Fisa in forma pe care o citesc interfata si testele. `inapoi`: id-urile algoritmilor care
-// vorbesc despre acesta in `legaturi`, adunate dupa ce s-au incarcat toate fisele.
-export function dinFisa(f: Fisa, naturi: Naturi, inapoi: string[] = []): Algoritm {
+// Fisa in forma pe care o citesc interfata si testele. Relatiile, vazute din amandoua partile, sunt in
+// src/relatii.ts; aici raman doar campurile pe care le citeste pagina.
+export function dinFisa(f: Fisa, naturi: Naturi): Algoritm {
   const [pornire, ...altele] = f.exemple
   const baza = f.legaturi.find((l) => l.fel === 'structura' && typeof l.intrari !== 'function')
-  const cuCost = f.fel === 'direct' ? f.legaturi.find((l) => l.castig && SUB_CELALALT.has(l.fel)) : undefined
   const intrari = f.intrari.map((i): Algoritm['intrari'][number] => {
     const cerute = (i.ipoteze ?? []).filter((h) => !h.suficienta)
     const enunturi = cerute.map((h) => enunt(h, naturi))
@@ -105,8 +101,6 @@ export function dinFisa(f: Fisa, naturi: Naturi, inapoi: string[] = []): Algorit
     cifre: pornire.cifre,
     contraexemple: altele.map((e) => ({ titlu: e.titlu, explicatie: e.explicatie, valori: e.valori, final: e.final === 'altRezultat' ? 'gata' : e.final })),
     varianta: baza && { baza: baza.cu, numeInBaza: baza.intrari as Record<string, string> | undefined, schimbare: baza.schimbare, castig: baza.castig },
-    perechi: [...new Set([...f.legaturi.map((l) => l.cu), ...inapoi])],
-    perecheCost: cuCost && { cu: cuCost.cu, nota: cuCost.castig! },
     // interfata stie un singur sistem
     ecuatie: [f.ecuatie ?? []].flat()[0],
     // src/vederi.ts si src/invarianti.ts le citesc din `fisa`

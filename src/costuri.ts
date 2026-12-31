@@ -1,23 +1,16 @@
 // Costul unui algoritm din biblioteca in functie de n: ruleaza pe intrari aleatoare cu natura
 // ceruta, pentru n de la 2 la 8, iar flopii numarati se pun langa formula de cost din curs.
-import { aleatoare, blocaj, intrariDinDefinitii, type Definitie } from './intrari'
-import { algoritm, marimiDin, type Algoritm } from './biblioteca'
+import { aleatoare, intrariDinDefinitii, type Definitie } from './intrari'
+import { marimiDin, type Algoritm } from './biblioteca'
 import { urma, type Intrari } from './motor/interpretor'
 import { parseaza } from './motor/parser'
 import { rndDeterminist } from './natura'
+import { relatii, type Relatie } from './relatii'
 
 export const DIMENSIUNI = [2, 3, 4, 5, 6, 7, 8]
 
 // un algoritm iterativ are un cost care depinde de numarul de iteratii, nu doar de n
 export const areCostPeN = (a: Algoritm): boolean => a.fel === 'direct'
-
-// Perechea din inregistrarea algoritmului (campul `perecheCost`), ca a doua serie a graficului:
-// varianta banda fata de algoritmul plin (cartea, sectiunea 2.9), Cholesky fata de eliminarea
-// gaussiana (de doua ori mai putine operatii) si QR fata de eliminarea gaussiana (cost dublu pe o
-// matrice patrata). Perechea ruleaza pe aceleasi intrari cand formele se potrivesc (matricea banda
-// sau cea simetric pozitiv definita data lui G); QR cere aici m > n, iar G o matrice patrata, deci
-// G primeste o matrice n × n a lui (flopii acestor algoritmi depind doar de dimensiuni).
-export const perecheCost = (a: Algoritm): Algoritm | null => (a.perecheCost ? (algoritm(a.perecheCost.cu) ?? null) : null)
 
 export interface PunctCost {
   n: number
@@ -29,9 +22,10 @@ export interface PunctCost {
   aceleasi?: boolean
 }
 
-// Definitiile pentru dimensiunea n: tablourile au forma ceruta, scalarii raman cei curenti (latimile
+// Intrarile pentru dimensiunea n: tablourile au forma ceruta, scalarii raman cei curenti (latimile
 // de banda cel mult n - 1, indicele reflectorului 1), apoi "aleator" pe fiecare tablou, in ordine.
-function definitiiPentru(a: Algoritm, n: number, curente: Intrari, rnd: () => number): Definitie[] {
+function intrariPentru(a: Algoritm, n: number, curente: Intrari): Intrari {
+  const rnd = rndDeterminist(n)
   // o linie in plus la algoritmii care lucreaza cu m > n
   const m = a.liniaInPlus ? n + 1 : n
   let defs: Definitie[] = a.intrari.map((i) => {
@@ -46,29 +40,40 @@ function definitiiPentru(a: Algoritm, n: number, curente: Intrari, rnd: () => nu
   a.intrari.forEach((i, k) => {
     if (i.tip !== 'scalar') defs = aleatoare(defs, k, a.intrari, rnd)
   })
-  return defs
+  return intrariDinDefinitii(defs)
 }
 
-export function costuriPeN(a: Algoritm, curente: Intrari): PunctCost[] {
+// Flopii perechii la dimensiunea n: pe intrarile algoritmului cand le poate lua (matricea banda sau cea
+// simetrica pozitiv definita data lui G), altfel pe intrari ale ei. QR cere aici m > n, iar G o matrice
+// patrata, deci G primeste o matrice n × n a lui.
+function punctPereche(r: Relatie, intrari: Intrari, n: number, curente: Intrari): Pick<PunctCost, 'pereche' | 'aceleasi'> {
+  const ale = r.intrari(intrari)
+  const rez = urma(parseaza(r.alg.sursa), ale ?? intrariPentru(r.alg, n, curente))
+  return rez.final === 'gata' ? { pereche: rez.flopi, aceleasi: ale !== null } : {}
+}
+
+// A doua serie a graficului: prima ruda directa cu alt numar de flopi, dintre cele despre care vorbeste
+// fisa algoritmului. 'continua' nu intra: porneste de la iesirile celuilalt, deci cele doua costuri nu sunt
+// ale aceleiasi probleme. In forma veche perechea este aleasa de mana: singura care are o nota.
+export function perecheCost(a: Algoritm, rude: Relatie[] = relatii(a.id)): Relatie | null {
+  const n = DIMENSIUNI.at(-1)!
+  const posibile = rude.filter((r) => !r.inversa && r.fel !== 'continua' && r.alg.fel === 'direct' && (a.fisa || r.castig))
+  if (!areCostPeN(a) || !posibile.length) return null
+  const intrari = intrariPentru(a, n, {})
+  const { flopi, final } = urma(parseaza(a.sursa), intrari)
+  // o rulare oprita nu are costul algoritmului
+  if (final !== 'gata') return null
+  return posibile.find((r) => (punctPereche(r, intrari, n, {}).pereche ?? flopi) !== flopi) ?? null
+}
+
+export function costuriPeN(a: Algoritm, curente: Intrari, pereche: Relatie | null = perecheCost(a)): PunctCost[] {
   const program = parseaza(a.sursa)
-  const pereche = perecheCost(a)
-  const programPereche = pereche ? parseaza(pereche.sursa) : null
   const rez: PunctCost[] = []
   for (const n of DIMENSIUNI) {
-    const defs = definitiiPentru(a, n, curente, rndDeterminist(n))
-    const intrari = intrariDinDefinitii(defs)
+    const intrari = intrariPentru(a, n, curente)
     const r = urma(program, intrari)
     if (r.final !== 'gata') continue
-    const p: PunctCost = { n, flopi: r.flopi, formula: a.estimare(marimiDin(intrari)) }
-    if (pereche && programPereche) {
-      const aceleasi = !blocaj(defs, pereche.intrari)
-      const rp = urma(programPereche, aceleasi ? intrari : intrariDinDefinitii(definitiiPentru(pereche, n, curente, rndDeterminist(n))))
-      if (rp.final === 'gata') {
-        p.pereche = rp.flopi
-        p.aceleasi = aceleasi
-      }
-    }
-    rez.push(p)
+    rez.push({ n, flopi: r.flopi, formula: a.estimare(marimiDin(intrari)), ...(pereche ? punctPereche(pereche, intrari, n, curente) : {}) })
   }
   return rez
 }

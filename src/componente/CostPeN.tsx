@@ -27,20 +27,19 @@ export function despartite(ys: number[]): number[] {
 }
 
 // Flopii numarati pentru n de la 2 la 8 (puncte, seria) langa formula de cost din curs (linie
-// intrerupta, referinta) si, pentru perechile pe care le compara cursul, flopii algoritmului
-// pereche la acelasi n (a doua serie), cu legenda, etichete la capat, indiciu la trecerea cu
-// mouse-ul si tabel cu raportul.
+// intrerupta, referinta) si, cand algoritmul are o ruda cu alt cost, flopii ei la acelasi n (a doua
+// serie), cu legenda, etichete la capat, indiciu la trecerea cu mouse-ul si tabel cu raportul.
 export function CostPeN({ alg, intrari, deschis }: Props) {
   const { t, limba } = usePreferinte()
   const [peste, setPeste] = useState<number | null>(null)
   const [ref, L] = useLatime()
-  const puncte = useMemo(() => (deschis ? costuriPeN(alg, intrari) : []), [deschis, alg, intrari])
+  const pereche = useMemo(() => (deschis ? perecheCost(alg) : null), [deschis, alg])
+  const puncte = useMemo(() => (deschis ? costuriPeN(alg, intrari, pereche) : []), [deschis, alg, intrari, pereche])
   if (!deschis || puncte.length < 2) return null
 
-  const pereche = perecheCost(alg)
   const cuPereche = !!pereche && puncte.every((p) => p.pereche !== undefined)
   const aceleasi = cuPereche && puncte.every((p) => p.aceleasi)
-  const numePereche = pereche ? pereche.nume[limba] : ''
+  const numePereche = pereche ? pereche.alg.nume[limba] : ''
   const n0 = DIMENSIUNI[0]
   const n1 = DIMENSIUNI.at(-1)!
   const maxim = Math.max(...puncte.flatMap((p) => [p.flopi, p.formula, cuPereche ? p.pereche! : 0]))
@@ -134,8 +133,8 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
           </div>
         )}
       </div>
-      {/* ce spune cursul sau cartea despre perechea comparata */}
-      {cuPereche && alg.perecheCost && <p className="ajutor">{formateaza(limba, alg.perecheCost.nota[limba], alg.nume[limba], numePereche)}</p>}
+      {/* ce se castiga sau ce se pierde fata de perechea comparata */}
+      {cuPereche && pereche.castig && <p className="ajutor">{formateaza(limba, pereche.castig[limba], alg.nume[limba], numePereche)}</p>}
       <details>
         <summary>{t('tabel')}</summary>
         <table>

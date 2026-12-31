@@ -10,6 +10,7 @@ import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Legatura } from '../src/biblioteca/fisa'
 import { compatibili, diferenta, ruleazaPe } from '../src/comparatie'
 import { Comparatie } from '../src/componente/Comparatie'
+import { DIMENSIUNI, costuriPeN, perecheCost } from '../src/costuri'
 import type { Intrari } from '../src/motor/interpretor'
 import { Preferinte } from '../src/preferinte'
 import { leaga, relatii } from '../src/relatii'
@@ -213,5 +214,51 @@ describe('panoul de comparație, când numele intrărilor diferă', () => {
     const buton = (await panou(algoritm('MP')!, exemplu(algoritm('MP')!), { onTreci })).querySelector('button')!
     await act(async () => buton.click())
     expect(onTreci.mock.calls).toEqual([['MPI']])
+  })
+})
+
+describe('a doua serie de cost, din relații', () => {
+  it('este prima rudă despre care vorbește fișa și care numără alți flopi: cele cinci perechi scrise de mână', () => {
+    const serii = PROBA.flatMap((a) => {
+      const r = perecheCost(a, deProba(a.id))
+      return r ? [[a.id, r.alg.id]] : []
+    })
+    expect(Object.fromEntries(serii)).toEqual({ UTRISb: 'UTRIS', Gb: 'G', GPPb: 'GPP', CHOL: 'G', QR: 'G' })
+  })
+
+  it('perechea ia intrările algoritmului și când le numește altfel', () => {
+    // substituția înapoi pe o matrice superior bidiagonală, numită C
+    const UTRIS = cu(algoritm('UTRIS')!)
+    const BIDIAG = varianta(
+      'BIDIAG',
+      'UTRIS',
+      {
+        sursa: `x ← b
+pentru i = n : -1 : 1
+    dacă i < n atunci
+        x_i ← x_i - c_{i,i+1} x_{i+1}
+    x_i ← x_i / c_ii`,
+        intrari: [{ ...UTRIS.intrari[0], nume: 'C', aleator: 'bidiagonalaSup' }, { ...UTRIS.intrari[1], dimensiune: ['C', 'linii'] }],
+        estimare: (x) => 3 * x.forme.C[0] - 2,
+      },
+      legatura('UTRIS', 'structura', { intrari: { C: 'U' } }),
+    )
+    const r = perecheCost(BIDIAG, leaga([UTRIS, BIDIAG])('BIDIAG'))!
+    expect(r.alg).toBe(UTRIS)
+    const p = costuriPeN(BIDIAG, {}, r)
+    expect(p.map((x) => x.n)).toEqual(DIMENSIUNI)
+    for (const x of p) expect([x.flopi, x.pereche, x.aceleasi], `n = ${x.n}`).toEqual([3 * x.n - 2, x.n ** 2, true])
+  })
+
+  it('un algoritm care se oprește pe intrările aleatoare nu are serie: flopii unei rulări oprite nu sunt costul lui', () => {
+    // partea tridiagonală a unei matrice pline pozitiv definite nu este mereu pozitiv definită: la n = 8, CHOL_T se oprește
+    expect(perecheCost(CHOL_T, cuVariante('CHOL_T'))).toBeNull()
+  })
+
+  it('un algoritm care pornește de la ieșirile altuia nu își compară costul cu al lui, iar unul iterativ nu are serie', () => {
+    const fel = (f: Legatura['fel']) => perecheCost(CHOL, leaga([cu(algoritm('CHOL')!, legatura('G', f)), algoritm('G')!])('CHOL'))
+    expect(fel('metoda')?.alg.id).toBe('G')
+    expect(fel('continua')).toBeNull()
+    expect(perecheCost(algoritm('JACOBI')!, deProba('JACOBI'))).toBeNull()
   })
 })
