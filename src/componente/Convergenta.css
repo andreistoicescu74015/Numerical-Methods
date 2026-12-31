@@ -1,0 +1,34 @@
+/* Ce au în plus graficele din coloana din dreapta față de regulile lor din index.css: numele pragului și gradația
+   pasului curent. */
+.nume-prag {
+  position: absolute;
+  transform: translateY(-100%);
+  max-width: 70%;
+  padding: 0 0.15rem;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  /* se citește și peste o curbă */
+  background: color-mix(in srgb, var(--panou) 80%, transparent);
+}
+
+.nume-prag.dedesubt {
+  transform: none;
+}
+
+/* sub numele pragului nu apare bară de derulare */
+.nume-prag .formula-mica {
+  overflow: hidden;
+}
+
+:is(.convergenta, .curba-pasi) .gradatie.curenta {
+  fill: var(--text);
+}
+
+/* valoarea se citește și peste linia pragului sau a unei gradații */
+:is(.convergenta, .curba-pasi) .eticheta {
+  paint-order: stroke;
+  stroke: var(--panou);
+  stroke-width: 3px;
+}

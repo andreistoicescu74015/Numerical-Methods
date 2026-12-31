@@ -1,11 +1,16 @@
 // @vitest-environment jsdom
-// Vederile filei "Pas": numele dreptelor suprapuse din desenul în plan.
+// Vederile filei "Pas": pragul convergenței; numele dreptelor suprapuse din desenul în plan.
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import type { Forma, Scena } from '../src/biblioteca/fisa'
+import type { Algoritm } from '../src/biblioteca/tipuri'
+import { Convergenta } from '../src/componente/Convergenta'
 import { ScenaPlana } from '../src/componente/ScenaPlana'
+import { evaluari } from '../src/motor/analiza'
+import { urma, type Intrari } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
 import { Preferinte } from '../src/preferinte'
 
 async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
@@ -17,10 +22,42 @@ async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
 }
 const apasa = (el: Element) => act(async () => void el.dispatchEvent(new MouseEvent('click', { bubbles: true })))
 
+interface Rulare {
+  alg: Algoritm | null
+  sursa?: string
+  intrari: Intrari
+  cifre?: number
+}
+const ruleaza = ({ alg, sursa, intrari, cifre }: Rulare) => {
+  const program = parseaza(sursa ?? alg!.sursa)
+  return { alg, program, intrari, rez: urma(program, intrari, { cifre }), cifre: cifre ?? 0 }
+}
+const peExemplu = (id: string, ex?: string) => {
+  const alg = algoritm(id)!
+  const e = alg.fisa!.exemple.find((x) => x.id === ex) ?? alg.fisa!.exemple[0]
+  return ruleaza({ alg, intrari: e.valori, cifre: e.cifre })
+}
+type Rulat = ReturnType<typeof ruleaza>
+
 beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   window.history.replaceState(null, '', '/')
+})
+
+describe('convergența', () => {
+  it('pragul este desenat, cu numele și valoarea lui deasupra', async () => {
+    const r = peExemplu('JACOBI')
+    const e = evaluari(r.rez.pasi)
+    const g = await deseneaza(<Convergenta puncte={e} vazute={7} onPas={() => {}} />)
+    expect(g.querySelectorAll('line.prag')).toHaveLength(1)
+    const n = g.querySelector('.nume-prag')!
+    expect(n.textContent).toContain('tol')
+    expect(n.textContent).toMatch(/ = 0\.001$/)
+    expect(n.classList.contains('dedesubt')).toBe(false)
+    expect([...g.querySelectorAll('.punct')].map((p) => p.getAttribute('r'))).toEqual(['4', '4', '4', '4', '4', '4', '6'])
+    expect(g.querySelector('.gradatie.curenta')?.textContent).toBe('6')
+  })
 })
 
 describe('numele dreptelor din desenul în plan', () => {

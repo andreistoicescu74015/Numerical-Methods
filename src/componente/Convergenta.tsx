@@ -3,6 +3,7 @@ import type { Evaluare } from '../motor/analiza'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
 import { nrFlopi } from '../i18n'
+import './Convergenta.css'
 
 // un punct al graficului: o evaluare a conditiei buclei, cu pasul din urma si rezultatul ei
 export type Punct = Evaluare
@@ -23,8 +24,63 @@ interface Props {
   nota?: string
 }
 
-const H = 230
-const M = { sus: 16, jos: 36, stanga: 58, dreapta: 86 }
+// Cadrul unui grafic din coloana din dreapta, pentru latimea `L`: intr-o coloana ingusta este mai scund, ca fila sa
+// incapa pe un ecran de 720 px. Marginea din stanga este cat cea mai lunga gradatie a axei.
+export function cadru(L: number, axa: Axa) {
+  const stanga = Math.max(34, 10 + 6.3 * Math.max(...axa.gradatii.map((g) => g.text.length)))
+  const m = { sus: 14, jos: 34, stanga, dreapta: 12 }
+  const H = m.sus + (L < 320 ? 140 : 180) + m.jos
+  const y = (v: number) => H - m.jos - ((H - m.sus - m.jos) * (Math.min(Math.max(axa.scara(v), axa.y0), axa.y1) - axa.y0)) / (axa.y1 - axa.y0)
+  return { ...m, H, y }
+}
+type Cadru = ReturnType<typeof cadru>
+
+interface Loc {
+  x: number
+  y: number
+}
+
+// Locul valorii scrise langa ultimul punct al unei curbe: la dreapta lui, unde curba inca nu a ajuns. La capatul
+// graficului nu mai are loc acolo si sta la stanga, in primul loc prin care nu trece curba: sub punct, deasupra lui,
+// chiar langa el sau, la urma, deasupra curbei.
+export function loculValorii(curba: Loc[], text: string, L: number, c: Cadru): Loc & { ancora: 'start' | 'end' } {
+  const { x, y } = curba.at(-1)!
+  const latime = 7 * text.length
+  if (x + 14 + latime <= L) return { x: x + 10, y, ancora: 'start' }
+  // inaltimile curbei pe latimea textului care se termina la `capat`
+  const peste = (capat: number): number[] =>
+    Array.from({ length: 11 }, (_, k) => Math.min(capat - (latime * k) / 10, x)).flatMap((v) => {
+      const i = curba.findIndex((p) => p.x >= v)
+      const [p, q] = [curba[i - 1], curba[i]]
+      return i < 0 ? [] : !p ? (q.x === v ? [q.y] : []) : [p.y + ((q.y - p.y) * (v - p.x)) / (q.x - p.x)]
+    })
+  const sus = { x: Math.min(x + 5, L - 2), y: y - 14 }
+  const locuri: Loc[] = [{ x: x - 8, y: y + 18 }, sus, { x: x - 11, y }, { x: x - 9, y: y - 8 }]
+  const liber = (l: Loc) => l.y >= 7 && l.y <= c.H - c.jos && peste(l.x).every((v) => Math.abs(v - l.y) >= 10)
+  const ales = locuri.find(liber) ?? { ...sus, y: Math.max(7, Math.min(...peste(sus.x)) - 13) }
+  return { ...ales, ancora: 'end' }
+}
+
+// Numele si valoarea unui prag, deasupra liniei lui, la stanga; sub ea, cand curba trece chiar pe acolo. La mai multe
+// praguri (`y` are locul fiecaruia), deasupra sau dedesubtul tuturor. Numele este LaTeX, deci nu poate sta in SVG.
+export function EtichetaPrag({ nume, valoare, y, curba, L, c }: { nume: string; valoare?: string; y: number[]; curba: Loc[]; L: number; c: Cadru }) {
+  const [sus, jos] = [Math.min(...y), Math.max(...y)]
+  const dedesubt = sus < c.sus + 20 || curba.some((p) => p.x < c.stanga + 100 && p.y <= sus && p.y > sus - 22)
+  return (
+    <span className={`nume-prag${dedesubt ? ' dedesubt' : ''}`} style={{ left: `${(100 * (c.stanga + 3)) / L}%`, top: `${(100 * (dedesubt ? jos : sus)) / c.H}%` }}>
+      <Formula tex={nume} inline />
+      {valoare !== undefined && ` = ${valoare}`}
+    </span>
+  )
+}
+
+// Gradatiile axei orizontale, din `pas` in `pas`, cu cea a punctului curent mereu printre ele; o vecina peste al carei
+// text ar cadea el lipseste.
+export const gradatiiX = (toate: number[], curent: number | undefined, latimeaUneia: number): number[] => {
+  const pas = Math.max(1, Math.ceil((toate.length - 1) / 8))
+  return toate.filter((v, k) => v === curent || (k % pas === 0 && (curent === undefined || Math.abs(k - toate.indexOf(curent)) * latimeaUneia >= 18)))
+}
+
 // cea mai mica valoare pozitiva care isi are locul ei pe scara logaritmica
 const MINIM_LOG = 1e-16
 
@@ -82,12 +138,12 @@ export interface Axa {
 // Axa verticala pentru valorile unei conditii de oprire: logaritmica daca valorile sunt pozitive
 // si se intind pe mai mult de un ordin si jumatate de marime, altfel liniara. Zero nu are
 // logaritm: primeste o treapta a lui, sub cea mai mica putere a lui 10, ca un reziduu exact nul
-// sa nu se confunde cu pragul.
-export function axaValori(valori: number[]): Axa {
+// sa nu se confunde cu pragul. `cere`: scara logaritmica se ia si la valori apropiate, cat timp sunt pozitive.
+export function axaValori(valori: number[], cere = false): Axa {
   const pozitive = valori.every((v) => v >= 0) && valori.some((v) => v > 0)
   const maxim = Math.max(...valori)
   const minimPozitiv = Math.max(Math.min(...valori.filter((v) => v > 0)), MINIM_LOG)
-  const logaritmic = pozitive && maxim / minimPozitiv >= 50
+  const logaritmic = pozitive && (cere || maxim / minimPozitiv >= 50)
   const areZero = logaritmic && valori.some((v) => v < MINIM_LOG)
   const y0 = logaritmic ? Math.floor(Math.log10(minimPozitiv)) - (areZero ? 1 : 0) : Math.min(0, ...valori)
   const y1 = logaritmic ? Math.max(Math.ceil(Math.log10(maxim)), y0 + 1) : maxim === y0 ? y0 + 1 : maxim
@@ -107,22 +163,21 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
   const [ref, L] = useLatime()
   if (puncte.length < 2) return null
 
-  const { logaritmic, y0, y1, scara, gradatii: gradY } = axaValori(puncte.flatMap((p) => [p.stanga, p.dreapta]))
-  const x = (k: number) => M.stanga + ((L - M.stanga - M.dreapta) * k) / (puncte.length - 1)
-  const y = (v: number) => H - M.jos - ((H - M.sus - M.jos) * (Math.min(Math.max(scara(v), y0), y1) - y0)) / (y1 - y0)
-  const pasX = Math.max(1, Math.ceil((puncte.length - 1) / 8))
-  const gradX = puncte.filter((_, k) => k % pasX === 0)
+  const axa = axaValori(puncte.flatMap((p) => [p.stanga, p.dreapta]))
+  const { logaritmic, gradatii: gradY } = axa
+  const M = cadru(L, axa)
+  const { H, y } = M
+  const coloana = (L - M.stanga - M.dreapta) / (puncte.length - 1)
+  const x = (k: number) => M.stanga + coloana * k
 
   const vizibile = puncte.slice(0, vazute)
   const ultim = vizibile.at(-1)
   const prag = (ultim ?? puncte[0]).dreapta
   // pragul e o dreapta cand partea din dreapta a conditiei nu se schimba; altfel isi urmeaza valorile
   const pragFix = puncte.every((p) => p.dreapta === puncte[0].dreapta)
-  // Eticheta ultimului punct sta in dreapta lui, unde linia inca nu a ajuns. La capatul graficului
-  // ar cadea peste eticheta pragului, asa ca se muta deasupra sau dedesubtul ei.
-  let etichetaY = ultim ? y(ultim.stanga) : 0
-  if (ultim && ultim.iter === puncte.length - 1 && Math.abs(etichetaY - y(prag)) < 15) etichetaY = y(prag) + (etichetaY >= y(prag) ? 15 : -15)
-  const coloana = (L - M.stanga - M.dreapta) / (puncte.length - 1)
+  const gradX = gradatiiX(puncte.map((p) => p.iter), ultim?.iter, coloana)
+  const locuri = puncte.map((p) => ({ x: x(p.iter), y: y(p.stanga) }))
+  const eticheta = ultim && loculValorii(locuri.slice(0, vazute), fmtNumar(ultim.stanga), L, M)
   const ales = peste !== null && peste < vizibile.length ? vizibile[peste] : null
 
   return (
@@ -142,12 +197,12 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
               </text>
             </g>
           ))}
-          {gradX.map((p) => (
-            <text key={p.iter} className="gradatie" x={x(p.iter)} y={H - M.jos + 16} textAnchor="middle">
-              {p.iter}
+          {gradX.map((k) => (
+            <text key={k} className={k === ultim?.iter ? 'gradatie curenta' : 'gradatie'} x={x(k)} y={H - M.jos + 15} textAnchor="middle">
+              {k}
             </text>
           ))}
-          <text className="gradatie" x={(M.stanga + L - M.dreapta) / 2} y={H - 4} textAnchor="middle">
+          <text className="gradatie" x={(M.stanga + L - M.dreapta) / 2} y={H - 5} textAnchor="middle">
             {t('iteratia')}
           </text>
           {pragFix ? (
@@ -155,16 +210,13 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
           ) : (
             vizibile.length > 1 && <polyline className="prag" points={vizibile.map((p) => `${x(p.iter)},${y(p.dreapta)}`).join(' ')} />
           )}
-          <text className="eticheta" x={L - M.dreapta + 6} y={y(prag)} dominantBaseline="middle">
-            {fmtNumar(prag)}
-          </text>
           {ales && <line className="rigla tinta" x1={x(ales.iter)} x2={x(ales.iter)} y1={M.sus} y2={H - M.jos} />}
           {vizibile.length > 1 && <polyline className="serie" points={vizibile.map((p) => `${x(p.iter)},${y(p.stanga)}`).join(' ')} />}
           {vizibile.map((p) => (
-            <circle key={p.iter} className="punct" cx={x(p.iter)} cy={y(p.stanga)} r={ales?.iter === p.iter ? 6 : 4} />
+            <circle key={p.iter} className="punct" cx={x(p.iter)} cy={y(p.stanga)} r={(ales ?? ultim)?.iter === p.iter ? 6 : 4} />
           ))}
-          {ultim && !ales && (
-            <text className="eticheta" x={x(ultim.iter) + 8} y={etichetaY} dominantBaseline="middle">
+          {ultim && eticheta && !ales && (
+            <text className="eticheta" x={eticheta.x} y={eticheta.y} textAnchor={eticheta.ancora} dominantBaseline="middle">
               {fmtNumar(ultim.stanga)}
             </text>
           )}
@@ -174,6 +226,7 @@ export function Convergenta({ puncte, vazute, onPas, nota }: Props) {
             </rect>
           ))}
         </svg>
+        <EtichetaPrag nume={puncte[0].texDreapta} valoare={fmtNumar(prag)} y={[y(prag)]} curba={locuri} L={L} c={M} />
         {ales && (
           <div className="indiciu" style={{ left: `${(x(ales.iter) / L) * 100}%`, top: `${(y(ales.stanga) / H) * 100}%` }}>
             <strong>{fmtNumar(ales.stanga)}</strong>
