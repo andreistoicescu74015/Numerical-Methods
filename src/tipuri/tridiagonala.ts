@@ -194,8 +194,8 @@ const tip: TipMatrice = {
       },
       formula: 'u_{11} = t_{11}, \\qquad l_{k+1,k} = \\frac{t_{k+1,k}}{u_{kk}}, \\quad u_{k,k+1} = t_{k,k+1}, \\quad u_{k+1,k+1} = t_{k+1,k+1} - l_{k+1,k}\\, t_{k,k+1} \\quad (k = 1 : n - 1)',
       motiv: {
-        ro: 'La pasul k, sub pivot poate fi nenul un singur element, iar la dreapta pivotului tot unul singur. Se calculează deci un multiplicator și se schimbă un singur element, (k + 1, k + 1), care este pe diagonală. Blocul liniilor și coloanelor k + 1 : n rămâne tridiagonal, așa că la pasul următor se întâmplă același lucru.',
-        en: 'At step k a single entry below the pivot can be nonzero, and a single one to its right. So one multiplier is computed and one entry changes, (k + 1, k + 1), which is on the diagonal. The block of rows and columns k + 1 : n stays tridiagonal, so the same happens at the next step.',
+        ro: 'Determinantul lui T[k] este produsul primilor k pivoți, deci pivoții la care se împarte sunt nenuli. La pasul k, sub pivot poate fi nenul un singur element, iar la dreapta pivotului tot unul singur. Se calculează deci un multiplicator și se schimbă un singur element, (k + 1, k + 1), care este pe diagonală. Blocul liniilor și coloanelor k + 1 : n rămâne tridiagonal, așa că la pasul următor se întâmplă același lucru.',
+        en: 'The determinant of T[k] is the product of the first k pivots, so the pivots by which one divides are nonzero. At step k a single entry below the pivot can be nonzero, and a single one to its right. So one multiplier is computed and one entry changes, (k + 1, k + 1), which is on the diagonal. The block of rows and columns k + 1 : n stays tridiagonal, so the same happens at the next step.',
       },
       notiune: 'banda',
       are: [{ factor: 'L', natura: 'bidiagonalaInf' }, { factor: 'L', natura: 'triunghiularaUnitate' }, { factor: 'U', natura: 'bidiagonalaSup' }],
@@ -204,16 +204,16 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'G',
-      daca: [{ spus: { ro: 'strict diagonal dominantă sau simetrică și pozitiv definită', en: 'strictly diagonally dominant or symmetric and positive definite' }, tine: (A) => are('dominanta', A) || are('spd', A) }],
+      daca: [{ spus: { ro: 'strict diagonal dominantă pe linii sau simetrică și pozitiv definită', en: 'strictly row diagonally dominant or symmetric and positive definite' }, tine: (A) => are('dominanta', A) || are('spd', A) }],
       valori: faraPivotare,
       text: {
-        ro: 'Pe o matrice tridiagonală care este strict diagonal dominantă sau simetrică și pozitiv definită, eliminarea fără pivotare merge până la capăt, cu toți pivoții nenuli.',
-        en: 'On a tridiagonal matrix that is strictly diagonally dominant or symmetric and positive definite, elimination without pivoting runs to the end, with all the pivots nonzero.',
+        ro: 'Pe o matrice tridiagonală care este strict diagonal dominantă pe linii sau simetrică și pozitiv definită, eliminarea fără pivotare merge până la capăt, cu toți pivoții nenuli.',
+        en: 'On a tridiagonal matrix that is strictly row diagonally dominant or symmetric and positive definite, elimination without pivoting runs to the end, with all the pivots nonzero.',
       },
       formula: '\\det T^{[k]} = u_{11}\\, u_{22} \\cdots u_{kk}',
       motiv: {
-        ro: 'Submatricele lider principale au aceeași însușire ca T și sunt nesingulare, deci determinanții lor, produsele primilor pivoți, sunt nenuli. Pentru cele pozitiv definite: T[k]x = 0 ar da xᵀT[k]x = 0, deci x = 0. Pentru cele strict diagonal dominante: dacă T[k]x = 0 și x_i este componenta cea mai mare în modul, |t_ii| |x_i| este cel mult suma celorlalte |t_ij| |x_j|, deci mai mică decât |t_ii| |x_i|, în afară de x_i = 0.',
-        en: 'The leading principal submatrices have the same property as T and are nonsingular, so their determinants, the products of the first pivots, are nonzero. For the positive definite ones: T[k]x = 0 would give xᵀT[k]x = 0, hence x = 0. For the strictly diagonally dominant ones: if T[k]x = 0 and x_i is the component largest in absolute value, |t_ii| |x_i| is at most the sum of the other |t_ij| |x_j|, hence smaller than |t_ii| |x_i|, unless x_i = 0.',
+        ro: 'Strict diagonal dominantă pe linii înseamnă că pe fiecare linie modulul elementului diagonal este mai mare decât suma modulelor celorlalte. Submatricele T[k] au aceeași însușire ca T: la dominanță sumele doar pierd termeni, iar la pozitiv definire x se completează cu zerouri până la lungimea n. O matrice cu una dintre cele două însușiri este nesingulară. Pozitiv definită: din T[k]x = 0 rezultă xᵀT[k]x = 0, deci x = 0. Dominantă: dacă T[k]x = 0 și x_i este componenta cea mai mare în modul, |t_ii| |x_i| este cel mult suma celorlalte |t_ij| |x_j|, iar pentru x_i nenul aceasta ar fi mai mică decât |t_ii| |x_i|; deci x_i = 0 și x = 0. Determinanții lui T[1], ..., T[n], produsele primilor pivoți, sunt așadar nenuli.',
+        en: 'Strictly row diagonally dominant means that in every row the absolute value of the diagonal entry is larger than the sum of the absolute values of the others. The submatrices T[k] have the same property as T: for dominance the sums only lose terms, and for positive definiteness x is completed with zeros up to length n. A matrix with one of the two properties is nonsingular. Positive definite: from T[k]x = 0 it follows that xᵀT[k]x = 0, hence x = 0. Dominant: if T[k]x = 0 and x_i is the component largest in absolute value, |t_ii| |x_i| is at most the sum of the other |t_ij| |x_j|, and for x_i nonzero this would be smaller than |t_ii| |x_i|; hence x_i = 0 and x = 0. The determinants of T[1], ..., T[n], the products of the first pivots, are therefore nonzero.',
       },
       notiune: 'lider',
       seFace: true,
@@ -262,8 +262,8 @@ const tip: TipMatrice = {
       formula: '|u_{kj}| \\le 2M',
       semne: ({ A }) => ({ M: Math.max(...A.flat().map(Math.abs)) }),
       motiv: {
-        ro: 'Prima linie a blocului care rămâne la pasul k are cel mult două elemente nenule, α și β, cu |α| ≤ 2M și |β| ≤ M; la pasul 1 sunt chiar elemente ale lui T. Multiplicatorul are modulul cel mult 1. Dacă pivotul este α, noua pereche este elementul (k + 1, k + 1) al lui T minus un număr de modul cel mult M și un element al lui T. Dacă pivotul vine din linia k + 1, linia k a lui U are elemente ale lui T, iar noua pereche este β minus un număr de modul cel mult M și încă un număr de modul cel mult M. În amândouă cazurile marginile rămân 2M și M. La o matrice oarecare marginea este mult mai mare, 2ⁿ⁻¹M.',
-        en: 'The first row of the block that remains at step k has at most two nonzero entries, α and β, with |α| ≤ 2M and |β| ≤ M; at step 1 they are entries of T themselves. The multiplier has absolute value at most 1. If the pivot is α, the new pair is the entry (k + 1, k + 1) of T minus a number of absolute value at most M, and an entry of T. If the pivot comes from row k + 1, row k of U has entries of T, and the new pair is β minus a number of absolute value at most M, and another number of absolute value at most M. In both cases the bounds stay 2M and M. For a general matrix the bound is much larger, 2ⁿ⁻¹M.',
+        ro: 'Prima linie a blocului care rămâne la pasul k are cel mult două elemente nenule, α și β, cu |α| ≤ 2M și |β| ≤ M; la pasul 1 sunt chiar elemente ale lui T. Multiplicatorul are modulul cel mult 1. Dacă pivotul este α, noua pereche are pe primul loc elementul (k + 1, k + 1) al lui T minus un număr de modul cel mult M, iar pe al doilea un element al lui T. Dacă pivotul vine din linia k + 1, linia k a lui U are elemente ale lui T, iar noua pereche are pe primul loc β minus un număr de modul cel mult M, iar pe al doilea un număr de modul cel mult M. În amândouă cazurile marginile rămân 2M și M. La o matrice oarecare marginea este mult mai mare, 2ⁿ⁻¹M.',
+        en: 'The first row of the block that remains at step k has at most two nonzero entries, α and β, with |α| ≤ 2M and |β| ≤ M; at step 1 they are entries of T themselves. The multiplier has absolute value at most 1. If the pivot is α, the new pair has in the first place the entry (k + 1, k + 1) of T minus a number of absolute value at most M, and in the second an entry of T. If the pivot comes from row k + 1, row k of U has entries of T, and the new pair has in the first place β minus a number of absolute value at most M, and in the second a number of absolute value at most M. In both cases the bounds stay 2M and M. For a general matrix the bound is much larger, 2ⁿ⁻¹M.',
       },
       notiune: 'stabilitate',
       seFace: true,
@@ -396,9 +396,10 @@ const tip: TipMatrice = {
       },
       formula: 'RQ = Q^T T Q',
       motiv: {
-        ro: 'Din T = QR rezultă R = QᵀT, deci RQ = QᵀTQ. Dacă Tx = λx, atunci y = Qᵀx dă (RQ)y = QᵀTx = λy, iar y este nenul odată cu x, pentru că Q este ortogonală.',
-        en: 'From T = QR it follows that R = QᵀT, so RQ = QᵀTQ. If Tx = λx, then y = Qᵀx gives (RQ)y = QᵀTx = λy, and y is nonzero together with x, because Q is orthogonal.',
+        ro: 'Din T = QR rezultă R = QᵀT, deci RQ − λI = Qᵀ(T − λI)Q pentru orice λ. Cum det Qᵀ · det Q = 1, cele două matrice au același polinom caracteristic, deci aceleași valori proprii, cu aceleași multiplicități.',
+        en: 'From T = QR it follows that R = QᵀT, so RQ − λI = Qᵀ(T − λI)Q for every λ. As det Qᵀ · det Q = 1, the two matrices have the same characteristic polynomial, hence the same eigenvalues, with the same multiplicities.',
       },
+      notiune: 'asemanare',
       seFace: true,
       // același polinom caracteristic, în câteva puncte
       proba: ({ n, A, da: { X } }) => {
@@ -485,8 +486,8 @@ const tip: TipMatrice = {
     {
       ce: 'determinant',
       text: {
-        ro: 'Determinantul unei matrice tridiagonale iese dintr-o recurență: d_k = det T[k] se calculează din cele două valori dinaintea lui, cu 4n − 5 flopi în total, pentru n ≥ 2. Nu are nicio împărțire, deci merge și când un d_k este 0. Cu t_kk − λ în locul lui t_kk, aceeași recurență dă det(T − λI), deci arată dacă λ este valoare proprie. În dublă precizie d_k poate depăși cel mai mare număr: pentru diagonalele 1, 4, 1 se întâmplă la n = 539.',
-        en: 'The determinant of a tridiagonal matrix comes from a recurrence: d_k = det T[k] is computed from the two values before it, with 4n − 5 flops in all, for n ≥ 2. It has no division, so it also works when some d_k is 0. With t_kk − λ in place of t_kk, the same recurrence gives det(T − λI), so it shows whether λ is an eigenvalue. In double precision d_k can exceed the largest number: for the diagonals 1, 4, 1 it happens at n = 539.',
+        ro: 'Determinantul unei matrice tridiagonale iese dintr-o recurență: d_k = det T[k] se calculează din cele două valori dinaintea lui, cu 4n − 5 flopi în total, pentru n ≥ 2. Nu are nicio împărțire, deci merge și când un d_k este 0. Cu t_kk − λ în locul lui t_kk, aceeași recurență dă det(T − λI), deci arată dacă λ este valoare proprie. În dublă precizie d_k poate depăși cel mai mare număr: pentru matricea cu 4 pe diagonală și 1 lângă ea se întâmplă la n = 539.',
+        en: 'The determinant of a tridiagonal matrix comes from a recurrence: d_k = det T[k] is computed from the two values before it, with 4n − 5 flops in all, for n ≥ 2. It has no division, so it also works when some d_k is 0. With t_kk − λ in place of t_kk, the same recurrence gives det(T − λI), so it shows whether λ is an eigenvalue. In double precision d_k can exceed the largest number: for the matrix with 4 on the diagonal and 1 next to it, it happens at n = 539.',
       },
       formula: 'd_0 = 1, \\quad d_1 = t_{11}, \\qquad d_k = t_{kk}\\, d_{k-1} - t_{k,k-1}\\, t_{k-1,k}\\, d_{k-2} \\quad (k = 2 : n), \\qquad \\det T = d_n',
       semne: ({ A }) => ({ d: (k) => detBloc(A, 1, k) }),
@@ -498,7 +499,7 @@ const tip: TipMatrice = {
         '4n − 5': (n) => suma(2, n, (k) => (k === 2 ? 3 : 4)),
         '3': () => 2 + 1,
         '4': () => 3 + 1,
-        // primul ordin la care recurența pentru diagonalele 1, 4, 1 iese din dubla precizie
+        // primul ordin la care recurența pentru matricea cu 4 pe diagonală și 1 lângă ea iese din dubla precizie
         '539': () => {
           let [a, b, n] = [1, 4, 1]
           while (Number.isFinite(b)) [a, b, n] = [b, 4 * b - a, n + 1]
@@ -540,13 +541,14 @@ const tip: TipMatrice = {
     },
     {
       ce: 'sistem',
+      daca: ['nesingulara', { spus: { ro: 'eliminarea fără pivotare merge până la capăt', en: 'elimination without pivoting runs to the end' }, tine: (A) => are('lider', A) }],
       text: {
         ro: 'Dacă T este tridiagonală și nesingulară, iar eliminarea fără pivotare merge până la capăt, un sistem Tx = b se rezolvă în 8n − 7 flopi: algoritmul Gb, cu câte o diagonală de fiecare parte, dă T = LU în 3n − 3, sistemul Ly = b cere 2n − 2, iar algoritmul UTRISb rezolvă Ux = y în 3n − 2. La n = 1000 sunt 7993 de flopi, față de aproximativ 670 de milioane pentru eliminarea unei matrice pline.',
         en: 'If T is tridiagonal and nonsingular and elimination without pivoting runs to the end, a system Tx = b is solved in 8n − 7 flops: algorithm Gb, with one diagonal on each side, gives T = LU in 3n − 3, the system Ly = b takes 2n − 2, and algorithm UTRISb solves Ux = y in 3n − 2. For n = 1000 there are 7993 flops, against about 670 million for the elimination of a full matrix.',
       },
       motiv: {
-        ro: 'Un pas al eliminării are o împărțire, o înmulțire și o scădere. În Ly = b fiecare necunoscută, în afară de prima, cere o înmulțire și o scădere, iar în Ux = y fiecare cere și o împărțire, ultima doar pe ea. Inversa nu se calculează: ar avea n² elemente, iar un sistem nu are nevoie de ele.',
-        en: 'A step of the elimination has one division, one multiplication and one subtraction. In Ly = b every unknown except the first takes one multiplication and one subtraction, and in Ux = y each takes a division too, the last one only that. The inverse is not computed: it would have n² entries, and a system does not need them.',
+        ro: 'Un pas al eliminării are o împărțire, o înmulțire și o scădere. În Ly = b fiecare necunoscută, în afară de prima, cere o înmulțire și o scădere, iar în Ux = y fiecare cere și o împărțire, ultima doar pe ea. Inversa nu se calculează: poate avea toate cele n² elemente nenule, iar un sistem nu are nevoie de ele.',
+        en: 'A step of the elimination has one division, one multiplication and one subtraction. In Ly = b every unknown except the first takes one multiplication and one subtraction, and in Ux = y each takes a division too, the last one only that. The inverse is not computed: all its n² entries can be nonzero, and a system does not need them.',
       },
       numere: {
         '8n − 7': (n) => suma(1, n - 1, () => 1 + 1 + 1) + suma(2, n, () => 1 + 1) + suma(1, n - 1, () => 1 + 1 + 1) + 1,
@@ -560,6 +562,7 @@ const tip: TipMatrice = {
     },
     {
       ce: 'sistem',
+      daca: ['nesingulara'],
       text: {
         ro: 'Dacă T este tridiagonală și nesingulară, un sistem Tx = b se rezolvă cu pivotare parțială în 12n − 15 flopi, pentru n ≥ 2, plus n − 1 comparații: algoritmul GPPb dă PT = LU în 5n − 7, sistemul Ly = Pb cere 2n − 2, iar algoritmul UTRISb, cu 2 diagonale deasupra celei principale, rezolvă Ux = y în 5n − 6.',
         en: 'If T is tridiagonal and nonsingular, a system Tx = b is solved with partial pivoting in 12n − 15 flops, for n ≥ 2, plus n − 1 comparisons: algorithm GPPb gives PT = LU in 5n − 7, the system Ly = Pb takes 2n − 2, and algorithm UTRISb, with 2 diagonals above the main one, solves Ux = y in 5n − 6.',
@@ -578,6 +581,7 @@ const tip: TipMatrice = {
     },
     {
       ce: 'sistem',
+      daca: ['spd'],
       text: {
         ro: 'Dacă T este tridiagonală, simetrică și pozitiv definită, factorizarea Cholesky nu face mai puțini flopi decât eliminarea: un sistem costă cu ea 9n − 7 flopi și n radicali, față de 8n − 7 flopi cu T = LU. Simetria economisește aici doar memorie.',
         en: 'If T is tridiagonal, symmetric and positive definite, the Cholesky factorization does not take fewer flops than elimination: a system costs with it 9n − 7 flops and n square roots, against 8n − 7 flops with T = LU. The symmetry saves only memory here.',
@@ -604,8 +608,8 @@ const tip: TipMatrice = {
       formula: 'x^T T x = x_1^2 + x_n^2 + \\sum_{i=1}^{n-1} (x_i - x_{i+1})^2',
       semne: ({ n }) => ({ x: Array.from({ length: n }, (_, i) => [[3], [-1], [4], [1], [-5], [9]][i % 6]) }),
       motiv: {
-        ro: 'O sumă de pătrate este cel puțin 0. Ea este 0 doar dacă x_1 = 0 și fiecare x_i este egal cu x_(i+1), adică doar pentru x = 0.',
-        en: 'A sum of squares is at least 0. It is 0 only if x_1 = 0 and every x_i equals x_(i+1), that is only for x = 0.',
+        ro: 'xᵀTx are 2x_i² pentru fiecare i și −2x_i x_(i+1) pentru fiecare pereche vecină: exact ce dau pătratele diferențelor împreună cu x_1² și x_n². O sumă de pătrate este cel puțin 0. Ea este 0 doar dacă x_1 = 0 și fiecare x_i este egal cu x_(i+1), adică doar pentru x = 0.',
+        en: 'xᵀTx has 2x_i² for every i and −2x_i x_(i+1) for every pair of neighbours: exactly what the squares of the differences give together with x_1² and x_n². A sum of squares is at least 0. It is 0 only if x_1 = 0 and every x_i equals x_(i+1), that is only for x = 0.',
       },
       proba: (A) => are('spd', A),
     },
