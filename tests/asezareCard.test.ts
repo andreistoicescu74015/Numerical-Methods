@@ -59,6 +59,19 @@ describe('așezarea', () => {
     expect(aseaza(c, { latime: 528, cuvinte: RO }).randuri[1].map((r) => r.forma)).toEqual(['numere', 'rezultat', 'intreg'])
   })
 
+  it('un tablou cu fracții este mai înalt, deci trece mai devreme la nume', () => {
+    const { carduri: c } = rulare('QR')
+    const rar = (tex: string) => tex.replaceAll(' \\\\ ', ' \\\\[0.4em] ')
+    const cuFractii = c.map((x) => ({
+      ...x,
+      randuri: x.randuri.map((r) => ({ ...r, parti: r.parti && { ...r.parti, numere: r.parti.numere.map((b) => ({ ...b, tex: rar(b.tex) })), rezultat: r.parti.rezultat && { ...r.parti.rezultat, tex: rar(r.parti.rezultat.tex) } } })),
+    }))
+    expect(aseaza(c, { latime: 608, cuvinte: RO }).randuri[3][1].forma).toBe('numere')
+    expect(aseaza(cuFractii, { latime: 608, cuvinte: RO }).randuri[3][1].forma).toBe('nume')
+    // locul numelor se ia după el, nu după un tablou cu zecimale
+    expect(texRand(cuFractii[3].randuri[1], 'numere', RO)).toMatch(/^\\vphantom\{\\begin\{bmatrix\} 0 \\\\\[0\.4em\] 0 \\\\\[0\.4em\] 0 \\end/)
+  })
+
   it('când nici formele scurte nu încap, ultimele rânduri se numără', () => {
     const { carduri: c } = rulare('QR', { A: [[2, 3, 1, 4, 1], [-1, 1, 2, 1, 3], [2, -1, 1, 2, 2], [1, 2, 5, 1, 1], [1, 1, 2, 3, 7]] })
     expect(c[3].randuri).toHaveLength(4)
@@ -152,6 +165,12 @@ describe('formulele cardului', () => {
     const [r] = rulare('G', { A: [[-3, 1, 2], [1, 4, 1], [2, 1, 5]] }).carduri[1].randuri
     expect(texRand(r, 'numere', RO)).toContain('{(-3)}')
     expect(texRand(r, 'numere', RO)).not.toContain('\\left(')
+  })
+
+  it('semnul ≈ al motorului rămâne în toate formele', () => {
+    const [r] = rulare('GPP').carduri[8].randuri
+    const cu = { ...r, parti: { ...r.parti!, semn: '\\approx' } }
+    for (const f of ['intreg', 'numere', 'rezultat'] as const) expect(texRand(cu, f, RO)).toBe(texRand(r, f, RO).replace(/ = (?!.* = )/, ' \\approx '))
   })
 
   it('cu t cifre, doar valoarea rotunjită este marcată ca scrisă', () => {

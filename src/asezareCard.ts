@@ -40,7 +40,7 @@ const SPATIU = 24
 // ---------------------------------------------------------------- lățimea unei formule
 
 // lățimile comenzilor fără argument, în em
-const COMENZI: Record<string, number> = { cdot: 0.72, leftarrow: 1.56, leftrightarrow: 1.56, le: 1.33, ge: 1.33, ne: 1.33, sum: 1.06, min: 1.67, max: 1.83, cdots: 1.51, infty: 1, quad: 1, qquad: 2, nobreak: 0, sqrt: 0.85, lvert: 0.28, rvert: 0.28, lVert: 0.5, rVert: 0.5, ',': 0.17, '!': -0.17, ';': 0.28, '{': 0.5, '}': 0.5, '|': 0.5 }
+const COMENZI: Record<string, number> = { cdot: 0.72, leftarrow: 1.56, leftrightarrow: 1.56, le: 1.33, ge: 1.33, ne: 1.33, approx: 1.33, sum: 1.06, min: 1.67, max: 1.83, cdots: 1.51, infty: 1, quad: 1, qquad: 2, nobreak: 0, sqrt: 0.85, lvert: 0.28, rvert: 0.28, lVert: 0.5, rVert: 0.5, ',': 0.17, '!': -0.17, ';': 0.28, '{': 0.5, '}': 0.5, '|': 0.5 }
 
 // argumentul de la poziția `i` (o acoladă întreagă, o comandă sau un caracter) și locul de după el
 function argument(tex: string, i: number): [string, number] {
@@ -167,9 +167,6 @@ export interface Cuvinte {
 type CuFormula = Pick<RandCard, 'tex' | 'parti' | 'schimb'>
 
 const ROLURI = { citit: 'card-citit', pivot: 'card-pivot', inainte: 'card-inainte' }
-// Înălțimea unui tablou, fără lățime. Stă înaintea a ce înalță: la capăt, conținutul lui nevăzut ar ieși din rând și
-// ar aduce o bară de derulare.
-const inaltDe = (linii: number): string => `\\vphantom{\\begin{bmatrix} ${Array.from({ length: linii }, () => '0').join(' \\\\ ')} \\end{bmatrix}}`
 // O formulă fără tablouri, pe un rând de text. Acolada cu "nimic de adunat" de sub o sumă fără termeni ar înălța
 // rândul cât două; cardul o lasă la 0 din forma cu numere. Parantezele rămân la mărimea literei.
 const DELIMITATORI: Record<string, string> = { '\\left(': '(', '\\right)': ')', '\\left|': '\\lvert ', '\\right|': '\\rvert ', '\\left\\|': '\\lVert ', '\\right\\|': '\\rVert ' }
@@ -181,15 +178,23 @@ function cuParanteze(numere: Bucata[]): Bucata[] {
   return numere.flatMap((b, k) => (inParanteze(k) ? [{ ...b, tex: `(${b.tex})` }] : inParanteze(k - 1) || inParanteze(k + 1) ? [] : [b]))
 }
 
-// liniile celui mai înalt tablou scris cu numere; 0: rândul are doar numere
-export const liniiScrise = ({ parti, tex, schimb }: CuFormula): number =>
-  parti ? Math.max(0, parti.rezultat?.linii ?? 0, ...parti.numere.map((b) => b.linii ?? 0)) : schimb && tex.includes('bmatrix') ? (schimb.pe === 'linii' ? 1 : schimb.la! - schimb.de! + 1) : 0
+// Un rând cu fracții are 0.4 em în plus față de unul cu zecimale.
+const DISTANTA = /\\\\\[([\d.]+)em\]/
+const inaltimeTablou = ({ tex, linii = 0 }: Bucata): number => linii * LINIE + (linii - 1) * EM * Number(DISTANTA.exec(tex)?.[1] ?? 0)
+
+// cel mai înalt tablou scris cu numere; lipsa: rândul are doar numere
+const celMaiInalt = ({ parti, tex, schimb }: CuFormula): Bucata | undefined =>
+  parti
+    ? [...parti.numere, ...(parti.rezultat ? [parti.rezultat] : [])].filter((b) => b.linii).sort((a, b) => inaltimeTablou(b) - inaltimeTablou(a))[0]
+    : schimb && tex.includes('bmatrix')
+      ? { tex, linii: schimb.pe === 'linii' ? 1 : schimb.la! - schimb.de! + 1 }
+      : undefined
 
 export function texRand(rand: CuFormula, forma: Forma, cuvinte: Cuvinte): string {
   const { parti } = rand
   // interschimbarea fără numere: a(1, 1:3) ↔ a(3, 1:3)
   if (!parti) return forma === 'nume' ? rand.tex.split(': \\; ')[0] : rand.tex
-  const { eticheta, numere, rezultat } = parti
+  const { eticheta, numere, rezultat, semn } = parti
   // un produs cu intervalul gol, l(1:3, 1:0) u(1:0, 1), nu are ce spune scris pe nume
   const simbolic = peUnRand(numere.reduce((t, b) => (b.gol ? t.replace(b.nume!, '0') : t), parti.simbolic))
   const tinta = `${parti.tinta} \\leftarrow ${eticheta ? `${eticheta} = ` : ''}`
@@ -200,24 +205,27 @@ export function texRand(rand: CuFormula, forma: Forma, cuvinte: Cuvinte): string
   // -σ = -3: rezultatul este deja scris în forma cu numere
   const calcul = numere.map((b) => b.tex).join('')
   const repetat = calcul === rezultat?.tex
-  if (forma === 'intreg') return `${tinta}${[simbolic, ...(numere.length && !repetat ? [peUnRand(calcul)] : []), ...(scris ? [scris] : [])].join(' = ')}`
-  if (forma === 'rezultat') return `${tinta}${simbolic}${scris ? ` = ${scris}` : ''}`
+  if (forma === 'intreg') return `${tinta}${simbolic}${numere.length && !repetat ? ` = ${peUnRand(calcul)}` : ''}${scris ? ` ${semn} ${scris}` : ''}`
+  if (forma === 'rezultat') return `${tinta}${simbolic}${scris ? ` ${semn} ${scris}` : ''}`
 
-  const linii = liniiScrise(rand)
+  // Înălțimea celui mai înalt tablou, fără lățime: o coloană de zerouri nevăzute. Stă înaintea a ce înalță; la capăt,
+  // sau cu tot tabloul, conținutul nevăzut ar ieși din rând și ar aduce o bară de derulare.
+  const inalt = celMaiInalt(rand)
+  const inaltime = inalt ? `\\vphantom{\\begin{bmatrix} ${Array.from({ length: inalt.linii! }, () => '0').join(` \\\\${DISTANTA.exec(inalt.tex)?.[0].slice(2) ?? ''} `)} \\end{bmatrix}}` : ''
   // Numele stau toate pe un rând, sub cel mai înalt tablou. `smash` ține parantezele la înălțimea tabloului, iar
   // locul numelor îl lasă stilul. Un interval, 2:3, își pierde în litera mică spațiile pe care le strâng cei doi \!.
   const cuNume = (tex: string, nume: string, clasa: string) =>
-    `\\smash[b]{\\underset{\\htmlClass{card-nume ${clasa}}{${nume.replaceAll('\\!:\\!', '{:}')}}}{${inaltDe(linii)}\\htmlClass{${clasa}}{${tex}}}}`
+    `\\smash[b]{\\underset{\\htmlClass{card-nume ${clasa}}{${nume.replaceAll('\\!:\\!', '{:}')}}}{${inaltime}\\htmlClass{${clasa}}{${tex}}}}`
   const dupa = rezultat?.linii ? cuNume(rezultat.tex, `\\text{${cuvinte.dupa}}`, 'rol-scris') : scris
   const bucati = cuParanteze(numere).map((b, k, toate) => {
     // produsul a două tablouri se scrie prin alăturare
     if (b.tex === ' \\cdot ' && toate[k - 1]?.linii && toate[k + 1]?.linii) return '\\,'
-    if (!linii || !b.nume) return b.tex
+    if (!inalt || !b.nume) return b.tex
     return cuNume(b.tex, b.gol ? `\\text{${cuvinte.gol}}` : b.rol === 'inainte' ? `\\text{${cuvinte.inainte}}` : b.nume, ROLURI[b.gol ? 'inainte' : (b.rol ?? 'citit')])
   })
   // o copiere, x ← y = [...], nu are numere din care să se calculeze
-  const cu = !numere.length ? `${simbolic} = ` : repetat ? '' : `${linii ? bucati.join('') : peUnRand(bucati.join(''))}${dupa ? ' = ' : ''}`
-  return `${linii ? inaltDe(linii) : ''}${tinta}${cu}${dupa ?? ''}`
+  const cu = !numere.length ? `${simbolic} = ` : repetat ? '' : `${inalt ? bucati.join('') : peUnRand(bucati.join(''))}${dupa ? ` ${semn} ` : ''}`
+  return `${inaltime}${tinta}${cu}${dupa ?? ''}`
 }
 
 // ---------------------------------------------------------------- formele care încap
@@ -243,7 +251,7 @@ function inaltimeCorp(bucati: Loc[], latime: number): number {
 }
 
 // cu o rezervă, mai mare la tablouri, a căror lățime se estimează mai slab
-const latimeFormula = (rand: CuFormula, forma: Forma, cuvinte: Cuvinte): number => (forma === 'numere' && liniiScrise(rand) ? 1.1 : 1.03) * EM * latimeTex(texRand(rand, forma, cuvinte))
+const latimeFormula = (rand: CuFormula, forma: Forma, cuvinte: Cuvinte): number => (forma === 'numere' && celMaiInalt(rand) ? 1.1 : 1.03) * EM * latimeTex(texRand(rand, forma, cuvinte))
 // un text de 13.6 px: "și încă 34 de instrucțiuni", "liniile 1 și 3 se schimbă"
 const latimeText = (semne: number): number => semne * 6.4
 
@@ -252,15 +260,15 @@ function forme(rand: RandCard): Forma[] {
   if (rand.schimb) return ['intreg', 'nume']
   if (!rand.parti) return ['intreg']
   if (rand.scrise > 1) return ['numere', 'nume']
-  if (liniiScrise(rand)) return ['numere', 'rezultat']
+  if (celMaiInalt(rand)) return ['numere', 'rezultat']
   // m ← linii(A): matricea din argumentul unei funcții nu ajută la nimic scrisă pe larg
   return rand.tex.includes('bmatrix') ? ['rezultat'] : ['intreg', 'numere', 'rezultat']
 }
 
 // cât ocupă un rând într-o formă; un tablou cu numere are sub el numele operanzilor
 function marime(rand: RandCard, forma: Forma, cuvinte: Cuvinte): Loc[] {
-  const linii = forma === 'numere' || (forma === 'intreg' && rand.schimb) ? liniiScrise(rand) : 0
-  const formula = { latime: latimeFormula(rand, forma, cuvinte), inaltime: linii ? Math.max(RAND, linii * LINIE + (rand.schimb ? 4 : NUME)) : RAND }
+  const inalt = forma === 'numere' || (forma === 'intreg' && rand.schimb) ? celMaiInalt(rand) : undefined
+  const formula = { latime: latimeFormula(rand, forma, cuvinte), inaltime: inalt ? Math.max(RAND, inaltimeTablou(inalt) + (rand.schimb ? 4 : NUME)) : RAND }
   const { schimb } = rand
   if (!schimb) return [formula]
   // propoziția stă înaintea formulei; când nimic nu se mută, rămâne doar ea
@@ -277,7 +285,7 @@ function alege(card: Card, latime: number, loc: number, cuvinte: Cuvinte): { ran
   const principal = Math.max(...scrise) > 1 ? scrise.lastIndexOf(Math.max(...scrise)) : -1
   const variante = randuri.map((r, nr) => {
     const f = forme(r)
-    const pret = nr === principal ? 10 : liniiScrise(r) ? 3 : 1
+    const pret = nr === principal ? 10 : celMaiInalt(r) ? 3 : 1
     const toate = f.map((forma, k) => ({ forma, loc: marime(r, forma, cuvinte), valoare: f.length > 1 ? pret * (1 - k / (f.length - 1)) : 0, latime: latimeFormula(r, forma, cuvinte) }))
     const incap = toate.filter((v) => v.latime <= latime)
     return incap.length ? incap : toate.slice(-1)

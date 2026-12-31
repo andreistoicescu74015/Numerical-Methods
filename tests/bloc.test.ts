@@ -224,6 +224,34 @@ describe('cardurile pe exemplele din curs', () => {
   })
 })
 
+describe('desfacerea formulei', () => {
+  // cardul unei singure instrucțiuni, cu formula scrisă altfel de motor
+  const parti = (sursa: string, intrari: Intrari, schimba = (f: string) => f) => {
+    const r = ruleaza(sursa, intrari)
+    const rez = { ...r.rez, pasi: r.rez.pasi.map((p) => ({ ...p, formula: p.formula && schimba(p.formula) })) }
+    return carduri({ ...r, rez })[1].randuri[0].parti
+  }
+
+  it('ține semnul dinaintea rezultatului: = sau ≈', () => {
+    const cinci = { x: [1, 2, 3] }
+    expect(parti('y ← x_1 / 3', cinci)).toMatchObject({ semn: '=', rezultat: { tex: '0.3333' } })
+    expect(parti('y ← x_1 / 3', cinci, (f) => f.replace(' = 0.3333', ' \\approx 0.3333'))).toMatchObject({ semn: '\\approx', rezultat: { tex: '0.3333' } })
+  })
+
+  it('un număr cu o putere a lui 10 este un singur operand', () => {
+    const p = parti('y ← x_1 x_2 - x_3', { x: [2e-7, 3, 4e-8] })!
+    expect(p.numere.flatMap((b) => (b.nume ? [[curat(b.nume), curat(b.tex)]] : []))).toEqual([['x_1', '2 · 10^-7'], ['x_2', '3'], ['x_3', '4 · 10^-8']])
+  })
+
+  it('o formulă pe care nu o recunoaște rămâne întreagă', () => {
+    const r = ruleaza('y ← x_1 + x_2', { x: [1, 2] })
+    const rez = { ...r.rez, pasi: r.rez.pasi.map((p) => ({ ...p, formula: p.formula?.replace(' + ', ' \\oplus ') })) }
+    const [rand] = carduri({ ...r, rez })[1].randuri
+    expect(rand.parti).toBeUndefined()
+    expect(rand.tex).toContain('\\oplus')
+  })
+})
+
 describe('matricea etapei', () => {
   it('este cea din fișă, cu numerele de la sfârșitul tactului', () => {
     const c = alLui('GPP').carduri

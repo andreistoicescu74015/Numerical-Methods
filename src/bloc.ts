@@ -337,7 +337,7 @@ export interface Bucata {
   gol?: true
 }
 
-// Formula unui rând, T ← S = N = R: ținta, eticheta ei (μ_ik), expresia cu nume, cea cu numere, rezultatul.
+// Formula unui rând, T ← μ = S = N = R: ținta, eticheta ei, expresia cu nume, cea cu numere, rezultatul.
 export interface Parti {
   tinta: string
   eticheta?: string
@@ -346,6 +346,8 @@ export interface Parti {
   numere: Bucata[]
   // lipsește când tabloul este prea mare ca să fie scris
   rezultat?: Bucata
+  // semnul dinaintea rezultatului: = sau \\approx, când numerele scrise, citite exact, nu îl dau
+  semn: string
 }
 
 const TABLOU = /^\\begin\{bmatrix\}(.*?)\\end\{bmatrix\}/
@@ -387,9 +389,17 @@ function laUltimul(tex: string, semne: string[]): { inainte: string; semn: strin
   return rez
 }
 
-function laEgal(tex: string): string[] {
-  const taieturi = [...laPrimulNivel(tex)].filter((i) => tex.startsWith(' = ', i))
-  return [...taieturi, tex.length].map((i, k) => tex.slice(k ? taieturi[k - 1] + 3 : 0, i))
+// părțile unei formule, despărțite de "=" și de "≈", și ultimul semn
+function laEgal(tex: string): { buc: string[]; semn: string } {
+  const buc: string[] = []
+  let [de, semn] = [0, '=']
+  for (const i of laPrimulNivel(tex)) {
+    const aici = ['=', '\\approx'].find((x) => tex.startsWith(` ${x} `, i))
+    if (!aici) continue
+    buc.push(tex.slice(de, i))
+    ;[de, semn] = [i + aici.length + 2, aici]
+  }
+  return { buc: [...buc, tex.slice(de)], semn }
 }
 
 // ce este între \left( și perechea lui, dacă ele cuprind toată formula
@@ -475,7 +485,7 @@ const SAGEATA = ' \\leftarrow '
 function desfaFormula(s: Atrib, formula: string): Parti | null {
   const [tinta, dreapta] = formula.split(SAGEATA)
   const numeTinta = faraCuloare(tinta).tex
-  const buc = laEgal(dreapta ?? '')
+  const { buc, semn } = laEgal(dreapta ?? '')
   const eticheta = s.eticheta ? faraCuloare(buc.shift()!).tex : undefined
   const simbolic = buc.shift()
   // o copiere nu are o formă cu numere, doar valoarea copiată
@@ -490,6 +500,7 @@ function desfaFormula(s: Atrib, formula: string): Parti | null {
     simbolic,
     numere: numere.map((b) => (b.nume === numeTinta ? { ...b, rol: 'inainte' as const } : b)),
     rezultat: rezultat === undefined || rezultat === simbolic ? undefined : { tex: rezultat, linii: linii(rezultat) },
+    semn,
   }
 }
 
@@ -499,8 +510,7 @@ function formulaIntreaga(formula: string, parti?: Parti): string {
   const goale = parti?.numere.filter((b) => b.gol) ?? []
   if (!parti || !goale.length) return formula
   const simbolic = goale.reduce((t, b) => t.replace(b.nume!, () => `\\underbrace{${b.nume}}_{\\text{${mesaj('sumaGoala')}}}`), parti.simbolic)
-  const buc = [`${parti.eticheta ? `${parti.eticheta} = ` : ''}${simbolic}`, parti.numere.map((b) => b.tex).join(''), ...(parti.rezultat ? [parti.rezultat.tex] : [])]
-  return `${parti.tinta}${SAGEATA}${buc.join(' = ')}`
+  return `${parti.tinta}${SAGEATA}${parti.eticheta ? `${parti.eticheta} = ` : ''}${simbolic} = ${parti.numere.map((b) => b.tex).join('')}${parti.rezultat ? ` ${parti.semn} ${parti.rezultat.tex}` : ''}`
 }
 
 // ---------------------------------------------------------------- cardurile
@@ -574,7 +584,8 @@ interface DateCarduri {
 
 type Schimba = Extract<Instr, { tip: 'schimb' }>
 
-const bmatrix = (linii: string[][]): string => `\\begin{bmatrix} ${linii.map((l) => l.join(' & ')).join(' \\\\ ')} \\end{bmatrix}`
+// ca `valoareLatex`: rândurile cu fracții au loc între ele
+const bmatrix = (linii: string[][]): string => `\\begin{bmatrix} ${linii.map((l) => l.join(' & ')).join(linii.flat().some((x) => x.includes('\\tfrac')) ? ' \\\\[0.4em] ' : ' \\\\ ')} \\end{bmatrix}`
 
 // Interschimbarea nu are o scriere pe bloc în limbaj: pașii vecini ai aceleiași linii de cod se adună într-un rând.
 function randSchimb(s: Schimba, pasi: Pas[]): RandCard | null {
