@@ -131,7 +131,9 @@ export type Afirmatie = Spus & {
   )
 
 export type Fapt = Spus & {
-  ce: 'memorie' | 'produsVector' | 'determinant' | 'valoriProprii' | 'sistem' | 'altul'
+  // `dvs`: valorile singulare și descompunerea; `cmmp`: cele mai mici pătrate. Numele care sunt și ale unei probleme
+  // din fișe (`Problema`) sunt aceleași.
+  ce: 'memorie' | 'produsVector' | 'norma' | 'determinant' | 'rang' | 'valoriProprii' | 'dvs' | 'sistem' | 'cmmp' | 'altul'
   // despre ce este, în câteva cuvinte; se cere la 'altul'
   titlu?: Text
   // Faptul, încercat pe o matrice care are tipul și ipotezele din `daca`. Un fapt are `proba`, `formula` sau `numere`.
