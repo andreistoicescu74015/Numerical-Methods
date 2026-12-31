@@ -1997,12 +1997,10 @@ button.mai-mult {
   color: var(--titlu);
 }
 
-.in-curs summary,
 .practic summary {
   cursor: pointer;
 }
 
-.in-curs p,
 .practic p {
   margin: 0.3rem 0 0;
 }
