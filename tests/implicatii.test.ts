@@ -101,6 +101,12 @@ describe('implicațiile dintre naturi', () => {
   })
 })
 
+// μ = yᵀAy / yᵀy este o valoare proprie a lui A exact când (yᵀy) A - (yᵀAy) I este singulară
+const peValoareProprie = (A: number[][], y: number[]) => {
+  const [yy, yAy] = [y, peVector(A, y)].map((v) => v.reduce((s, x, i) => s + x * y[i], 0))
+  return rang(A.map((l, i) => l.map((x, j) => yy * x - (i === j ? yAy : 0)))) < y.length
+}
+
 describe('valorile care au doar definiția naturii', () => {
   it.each(NATURI.filter((d) => d.incalca).map((d) => [d.id, d] as const))('%s: "oricare" îi respectă definiția, ca și "genereaza"', (id, d) => {
     for (const fel of ['oricare', 'genereaza'] as const) {
@@ -142,10 +148,7 @@ describe('valorile care au doar definiția naturii', () => {
       }
       return Math.abs(w.reduce((s, x, i) => s + x * y[i], 0)) < 0.19 * norma(y)
     }],
-    ['pornireInversa', 'cu câtul Rayleigh întreg', (y, [A]) => {
-      const cat = peVector(A as number[][], y).reduce((s, x, i) => s + x * y[i], 0) / norma(y) ** 2
-      return Math.abs(cat - Math.round(cat)) < 1e-9
-    }],
+    ['pornireInversa', 'cu câtul Rayleigh o valoare proprie', (y, [A]) => peValoareProprie(A as number[][], y)],
     ['latime', 'zero', (r) => r === 0],
     ['indice', 'egală cu ultimul indice', (k) => k === 4],
     ['toleranta', 'peste 0.01', (t) => t > 0.01],
@@ -158,6 +161,16 @@ describe('valorile care au doar definiția naturii', () => {
     }
     expect(cate('oricare')).toBeGreaterThanOrEqual(celPutin)
     expect(cate('genereaza')).toBe(0)
+  })
+
+  it('pornirea generată pentru metoda puterii inverse ocolește valorile proprii ale oricărei matrice și nu este nulă', () => {
+    const rnd = generator(17)
+    const y = (cu: Valoare | undefined, n: number) => genereaza({ tip: 'vector', natura: 'pornireInversa', forma: [n, 1], cu }, rnd) as number[]
+    // matrice cu valori proprii neîntregi: 0.5 și 1.5, apoi (5 ± √33)/2
+    for (const A of [[[0.5, 0], [0, 1.5]], [[1, 2], [3, 4]], [[3, 1, 0], [1, 3, 0], [0, 0, 0.25]]]) for (let k = 0; k < 200; k++) expect(peValoareProprie(A, y(A, A.length)), JSON.stringify(A)).toBe(false)
+    // la I orice cât este 1, deci alt vector nu există, iar fără o matrice pătrată nu se știe nimic despre el
+    for (const cu of [[[1, 0], [0, 1]], [[7]], undefined, [[1, 2, 3], [4, 5, 6]]]) for (let k = 0; k < 200; k++) expect(are('nenul', y(cu, cu ? cu.length : 1 + (k % 2)))).toBe(true)
+    expect(natura('pornireInversa')!.aleator).toEqual({ ro: 'aleator: un vector nenul al cărui cât Rayleigh yᵀAy/yᵀy nu este, când se poate, o valoare proprie a lui A', en: 'random: a nonzero vector whose Rayleigh quotient yᵀAy/yᵀy is not, when possible, an eigenvalue of A' })
   })
 
   it('o valoare fără `oricare` vine de la `genereaza`, iar una de alt tip primește forma ei', () => {
