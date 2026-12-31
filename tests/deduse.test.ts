@@ -14,4 +14,20 @@ describe('forma de citit a unei fișe', () => {
     const a = deduce({ intrari: [{ ...FISA.intrari[0], ipoteze: [{ natura: 'nesingulra' }] }] })
     expect(a.intrari[0].descriere).toEqual({ ro: 'n × n, nesingulra', en: 'n × n, nesingulra' })
   })
+
+  it('nota "În curs" are locul costului doar când fișa îl spune, și explicația exemplului de pornire', () => {
+    const { curs } = deduce()
+    expect(curs.ro).toContain('Costul: Cursul III.')
+    expect(curs.en).toContain('Cost: Course III.')
+    for (const l of ['ro', 'en'] as const) expect(curs[l]).toContain(FISA.exemple[0].explicatie[l])
+    const fara = deduce({ surse: [FISA.surse[0]] }).curs
+    expect([fara.ro.includes('Costul:'), fara.en.includes('Cost:')]).toEqual([false, false])
+  })
+
+  it('o etapă care înmulțește cu o matrice spune care este matricea', () => {
+    const [, schimbul, , scaderea] = deduce().etape
+    expect(schimbul.text.ro).toMatch(/; P_k este matricea unitate cu liniile k și p_k schimbate între ele$/)
+    expect(scaderea.text.en).toMatch(/; M_k is the identity matrix with the multipliers of step k, with the sign changed, in column k$/)
+    expect(deduce().etape[0].text).toEqual(FISA.etape[0].text)
+  })
 })

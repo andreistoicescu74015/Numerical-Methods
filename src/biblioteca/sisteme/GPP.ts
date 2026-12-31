@@ -11,6 +11,7 @@ import { eliminare, SURSA_GPP } from './_comun'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }
 const TEOREMA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Eliminare gaussiana cu pivotare partiala' }
+const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Eliminarea Gaussiana cu Pivotare Partiala - exemplu' }
 const STABILITATE: Sursa = { doc: 'carte', loc: 'secțiunea 2.8' }
 
 const maxModul = (d: number[]): number => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
@@ -39,6 +40,7 @@ const fisa: Fisa = {
     { ...ALGORITM, ce: 'pseudocod' },
     { ...TEOREMA, ce: 'teorie', pentru: { ro: 'Terminarea pe o matrice nesingulară', en: 'Completion on a nonsingular matrix' } },
     { ...STABILITATE, ce: 'teorie', pentru: { ro: 'Stabilitatea', en: 'Stability' } },
+    { ...TEOREMA, ce: 'cost' },
   ],
   fataDeSursa: [
     {
@@ -47,6 +49,13 @@ const fisa: Fisa = {
         ro: 'Linii adăugate: cele două declarații. În curs, antetul algoritmului spune în cuvinte că multiplicatorii se memorează în triunghiul inferior al lui A, iar indicii liniilor aduse la pivot, în vectorul p, de lungime n − 1.',
         en: 'Added lines: the two declarations. In the course, the header of the algorithm says in words that the multipliers are stored in the lower triangle of A, and the indices of the rows brought to the pivot, in the vector p, of length n − 1.',
       },
+    },
+    {
+      text: {
+        ro: 'În curs, la pasul 1 al exemplului, elementul cu modulul maxim din coloana 1 este numit a_13 = 2; corect este a_31 = 2.',
+        en: 'In the course, at step 1 of the example, the entry with the largest absolute value in column 1 is called a_13 = 2; the correct name is a_31 = 2.',
+      },
+      greseala: EXEMPLU,
     },
   ],
 
@@ -65,19 +74,19 @@ ${SURSA_GPP}`,
       id: 'pivot-linia-3',
       titlu: { ro: 'pivotul adus din linia 3', en: 'the pivot brought from row 3' },
       explicatie: {
-        ro: 'La pasul 1 pivotul este 2, din linia 3, iar multiplicatorii sunt 0.5 și 0.005. La pasul 2 pivotul rămâne pe loc, cu multiplicatorul 0.5. U iese [2 0 1; 0 2 −0.5; 0 0 1.245], cu p = (3, 2). La egalitate s-ar alege linia cu indicele cel mai mic.',
-        en: 'At step 1 the pivot is 2, from row 3, and the multipliers are 0.5 and 0.005. At step 2 the pivot stays in place, with the multiplier 0.5. U comes out [2 0 1; 0 2 −0.5; 0 0 1.245], with p = (3, 2). On ties, the row with the smallest index would be chosen.',
+        ro: 'La pasul 1 pivotul este 2, din linia 3, iar multiplicatorii sunt 0.5 și 0.005. La pasul 2 pivotul rămâne pe loc, cu multiplicatorul 0.5. U iese [2 0 1; 0 2 −0.5; 0 0 1.245], cu p = (3, 2).',
+        en: 'At step 1 the pivot is 2, from row 3, and the multipliers are 0.5 and 0.005. At step 2 the pivot stays in place, with the multiplier 0.5. U comes out [2 0 1; 0 2 −0.5; 0 0 1.245], with p = (3, 2).',
       },
       valori: { A: [[0.01, 1, 1], [1, 2, 0], [2, 0, 1]] },
-      sursa: { doc: 'slide', curs: 'III', titlu: 'Eliminarea Gaussiana cu Pivotare Partiala - exemplu' },
+      sursa: EXEMPLU,
       final: 'gata',
     },
     {
       id: 'opreste-G',
       titlu: { ro: 'matricea care oprește G', en: 'the matrix that stops G' },
       explicatie: {
-        ro: 'Aceeași matrice pe care G nu o poate triangulariza, pentru că pivotul de la pasul 1 este 0. GPP aduce în locul lui cel mai mare element din coloană și merge până la capăt, ca pe orice matrice nesingulară.',
-        en: 'The same matrix that G cannot triangularize, because the pivot of step 1 is 0. GPP brings the largest entry of the column in its place and runs to the end, as on any nonsingular matrix.',
+        ro: 'Aceeași matrice pe care G nu o poate triangulariza, pentru că pivotul de la pasul 1 este 0. GPP aduce în locul lui cel mai mare element în modul din coloană și merge până la capăt; în calcul exact, așa se întâmplă la orice matrice nesingulară.',
+        en: 'The same matrix that G cannot triangularize, because the pivot of step 1 is 0. GPP brings the entry of the column with the largest absolute value in its place and runs to the end; in exact arithmetic this happens on any nonsingular matrix.',
       },
       valori: { A: PIVOT_NUL },
       final: 'gata',
@@ -113,7 +122,7 @@ ${SURSA_GPP}`,
     {
       linii: [4, 5],
       tex: '|a_{i_k k}| = \\max_{i = k:n} |a_{ik}|',
-      text: { ro: 'alegerea pivotului în coloana k, de la diagonală în jos; p_k reține linia lui', en: 'choosing the pivot in column k, on or below the diagonal; p_k records its row' },
+      text: { ro: 'alegerea pivotului în coloana k, de la diagonală în jos; la egalitate se ia linia cu indicele cel mai mic; p_k reține linia lui', en: 'choosing the pivot in column k, on or below the diagonal; on ties the row with the smallest index is taken; p_k records its row' },
       notiuni: ['pivot'],
     },
     {
@@ -149,12 +158,12 @@ ${SURSA_GPP}`,
       cu: 'G',
       fel: 'metoda',
       schimbare: {
-        ro: 'Înaintea eliminării, la fiecare pas, linia celui mai mare element din coloană se aduce pe locul pivotului.',
-        en: 'Before the elimination, at every step, the row of the largest entry of the column is brought to the place of the pivot.',
+        ro: 'Înaintea eliminării, la fiecare pas, linia celui mai mare element în modul din coloană se aduce pe locul pivotului.',
+        en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the column is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'Merge până la capăt pe orice matrice nesingulară, iar multiplicatorii rămân cel mult 1 în modul. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
-        en: 'It runs to the end on any nonsingular matrix, and the multipliers stay at most 1 in absolute value. The flops are the same; ≈ n²/2 comparisons are added.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice nesingulară, iar multiplicatorii rămân cel mult 1 în modul. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular matrix, and the multipliers stay at most 1 in absolute value. The flops are the same; ≈ n²/2 comparisons are added.',
       },
     },
   ],
@@ -165,8 +174,8 @@ ${SURSA_GPP}`,
     {
       nume: '\\max_{i,j} |a^{(k)}_{ij}| \\,/\\, \\max_{i,j} |a_{ij}|',
       text: {
-        ro: 'de câte ori a ajuns cel mai mare element mai mare decât la început; maximul curbei este factorul de creștere γ. Marginea erorilor de rotunjire ale eliminării este proporțională cu γ, iar cu pivotare parțială γ este cel mult 2ⁿ⁻¹.',
-        en: 'how many times larger the largest entry has become than at the start; the maximum of the curve is the growth factor γ. The bound on the rounding errors of the elimination is proportional to γ, and with partial pivoting γ is at most 2ⁿ⁻¹.',
+        ro: 'de câte ori a ajuns cel mai mare element în modul mai mare decât la început; maximul curbei este factorul de creștere γ. Marginea erorilor de rotunjire ale eliminării este proporțională cu γ, iar cu pivotare parțială γ este cel mult 2ⁿ⁻¹.',
+        en: 'how many times larger the largest entry in absolute value has become than at the start; the maximum of the curve is the growth factor γ. The bound on the rounding errors of the elimination is proportional to γ, and with partial pivoting γ is at most 2ⁿ⁻¹.',
       },
       sursa: STABILITATE,
       valoare: (m) => {

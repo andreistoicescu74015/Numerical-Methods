@@ -93,7 +93,7 @@ the one from the image.
   properties the typed matrix has, its rank, the leading submatrix where elimination would meet a
   zero pivot, the step where Cholesky would stop and, for Jacobi and Gauss-Seidel, the spectral
   radius of the iteration matrix.
-- "Counterexamples from the course", under the inputs, loads inputs that break a hypothesis of
+- "Counterexamples and edge cases", under the inputs, loads inputs that break a hypothesis of
   the algorithm or reach an edge case and runs them: a zero diagonal entry for LTRIS, UTRIS and
   UTRISb, a zero pivot for G, S_G and LU, the matrix that stops G for GPP, a singular matrix for
   GPP, S_GPP and S_G, a symmetric matrix that is not positive definite for Cholesky, Jacobi and

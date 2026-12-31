@@ -28,10 +28,10 @@ const ETICHETE: Record<Fisa['surse'][number]['ce'], Text> = {
 }
 const rand = (eticheta: Text, loc: Text): Text => ({ ro: `${eticheta.ro}: ${loc.ro}.`, en: `${eticheta.en}: ${loc.en}.` })
 
-// Randurile partii "Sursa": de unde este fiecare lucru. Dupa ele vin deosebirile.
+// Randurile partii "Sursa": de unde este fiecare lucru. Dupa ele vin deosebirile. Locul costului se arata doar
+// cand fisa il spune: ca este numarat pe pseudocod ar fi o afirmatie pe care nu a scris-o nimeni.
 export const randuriSursa = (f: Fisa): Text[] => [
   ...f.surse.map((s) => rand(s.pentru ?? ETICHETE[s.ce], textSursa(s))),
-  ...(f.surse.some((s) => s.ce === 'cost') ? [] : [rand(ETICHETE.cost, { ro: 'numărat pe pseudocod', en: 'counted on the pseudocode' })]),
   rand({ ro: 'Exemplul', en: 'Example' }, f.exemple[0].sursa ? textSursa(f.exemple[0].sursa) : { ro: 'ales pentru aplicație', en: 'chosen for the application' }),
 ]
 
@@ -116,7 +116,10 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     ...f,
     fisa: f,
     origine: origine(f),
-    curs: lipite(...randuriSursa(f), ...f.fataDeSursa.map((d) => d.text)),
+    // pagina nu arata explicatia exemplului de pornire in alta parte
+    curs: lipite(...randuriSursa(f), pornire.explicatie, ...f.fataDeSursa.map((d) => d.text)),
+    // nici matricea unei etape: textul etapei spune care este
+    etape: f.etape.map((e) => (e.matrice ? { ...e, text: { ro: `${e.text.ro}; ${e.matrice.nume} este ${e.matrice.text.ro}`, en: `${e.text.en}; ${e.matrice.nume} is ${e.matrice.text.en}` } } : e)),
     notiuni: [...new Set([...f.notiuni, ...f.etape.flatMap((e) => e.notiuni ?? [])])],
     intrari,
     cifre: pornire.cifre,

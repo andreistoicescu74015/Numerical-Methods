@@ -264,7 +264,7 @@ export const TEXTE = {
   invariantZero: { ro: 'Încă niciun pas complet: matricea (sau vectorul) de la care se pornește.', en: 'No complete step yet: the matrix (or vector) the algorithm starts from.' },
   invariantMergi: { ro: 'mergi la acel pas', en: 'go to that step' },
   invariantVerificat: { ro: 'Verificat pe valorile din grilă: abaterea {0}, {1}.', en: 'Checked on the values in the grid: deviation {0}, {1}.' },
-  contraexemple: { ro: 'Contraexemple din curs ({0})', en: 'Counterexamples from the course ({0})' },
+  contraexemple: { ro: 'Contraexemple și cazuri limită ({0})', en: 'Counterexamples and edge cases ({0})' },
   comparatie: { ro: 'Comparație', en: 'Comparison' },
   comparatieAjutor: {
     ro: 'Aceleași intrări și aceeași aritmetică, rulate și cu alt algoritm din bibliotecă. Cursul compară astfel eliminarea fără și cu pivotare, Cholesky cu eliminarea gaussiană (de două ori mai puține operații), QR cu eliminarea pe o matrice pătrată (cost dublu), Gauss-Seidel și Kaczmarz între ele și cu GPP (slide-ul "Comparatie GPP - GS - K") și metoda puterii cu metoda puterii inverse.',
