@@ -233,6 +233,21 @@ describe('textul unei intrări', () => {
     expect(() => A('A [1 2]')).toThrow('A: "A" nu este număr')
   })
 
+  it('mai multe linii cu câte o singură virgulă, fără spații, sunt o matrice cu două coloane', () => {
+    for (const text of ['1,2\n3,4', '1,2;3,4', 'A = 1,2\n3,4\n']) {
+      expect(A(text), text).toEqual([[1, 2], [3, 4]])
+      expect(forma({ nume: 'A', tip: 'matrice', text }), text).toEqual([2, 2])
+    }
+    expect(() => A('1,2\n3,a')).toThrow('A: "a" nu este număr')
+    // un singur rând, un rând cu spații sau unul fără virgulă: virgula rămâne zecimală
+    expect(A('1,2')).toEqual([[1.2]])
+    expect(A('0,5 1\n0,5 2')).toEqual([[0.5, 1], [0.5, 2]])
+    expect(A('0,5\n2')).toEqual([[0.5], [2]])
+    // la un vector scris pe coloană, și ea rămâne zecimală
+    expect(valoareDinText('vector', 'b', '0,5\n1,5')).toEqual([0.5, 1.5])
+    expect(forma({ nume: 'b', tip: 'vector', text: '0,5\n1,5' })).toEqual([2, 1])
+  })
+
   it('un vector se citește din aceleași forme, pe linie sau pe coloană', () => {
     for (const text of ['1 2 3', '1; 2; 3', '1\n2\n3', '[1, 2, 3]', '[1; 2; 3]', '[1,2,3]', '[[1], [2], [3]]']) {
       expect(valoareDinText('vector', 'b', text), text).toEqual([1, 2, 3])

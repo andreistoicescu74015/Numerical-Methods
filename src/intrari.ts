@@ -62,17 +62,19 @@ function numere(linie: string, nume: string): number[] {
 // Liniile unui text. O matrice lipită din MATLAB, [1 2; 3 4], sau din NumPy, [[1, 2], [3, 4]], are aceleași linii ca
 // una scrisă pe rânduri: între ele stă ";" sau "], [", iar parantezele de la capete se scot. În paranteze, o linie fără
 // spații are numerele despărțite prin virgule, deci [1,2;3,4] este tot 2 × 2; fără paranteze, "1,2" este 1.2. Numele
-// de la început, "A = [1 2; 3 4]", se sare.
-function liniile(scris: string): string[] {
+// de la început, "A = [1 2; 3 4]", se sare. O matrice cu mai multe linii, fiecare cu o singură virgulă și fără spații, are
+// două coloane, ca într-un fișier cu valorile despărțite prin virgulă, nu una de zecimale.
+function liniile(scris: string, tip: TipIntrare): string[] {
   const text = scris.replace(/^\s*\p{L}[\p{L}\p{N}_]*\s*=/u, '')
   const inParanteze = /^\s*\[/.test(text)
   const deschis = inParanteze ? text.replace(/\]\s*,?\s*\[/g, '\n').replace(/^[\s[]+|[\s\];]+$/g, '') : text
   const linii = deschis.split(/[\n;]/).flatMap((l) => l.trim() || [])
-  return inParanteze ? linii.map((l) => (/\s/.test(l) ? l : l.replaceAll(',', ', '))) : linii
+  const douaColoane = tip === 'matrice' && linii.length > 1 && linii.every((l) => /^[^\s,]+,[^\s,]+$/.test(l))
+  return inParanteze || douaColoane ? linii.map((l) => (/\s/.test(l) ? l : l.replaceAll(',', ', '))) : linii
 }
 
 export function valoareDinText(tip: TipIntrare, nume: string, text: string): number | number[] | number[][] {
-  const linii = liniile(text)
+  const linii = liniile(text, tip)
   if (tip === 'scalar') {
     const v = numere(linii.join(' '), nume)
     if (v.length !== 1) throw new EroareIntrare(mesaj('unSingurNumar', nume))
@@ -93,7 +95,7 @@ export function valoareDinText(tip: TipIntrare, nume: string, text: string): num
 // Dimensiunile textului curent, numarate ingaduitor, ca sa mearga si pe un text cu greseli;
 // 3 x 3 si 3 cand e gol.
 export function forma(d: Definitie): [number, number] {
-  const linii = liniile(d.text)
+  const linii = liniile(d.text, d.tip)
   const bucati = (l: string) => virgulaZecimala(l).split(/[\s,;]+/).filter(Boolean).length
   if (d.tip === 'scalar') return [1, 1]
   if (d.tip === 'vector') return [linii.reduce((s, l) => s + bucati(l), 0) || 3, 1]
