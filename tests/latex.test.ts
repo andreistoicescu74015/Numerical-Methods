@@ -53,6 +53,14 @@ describe('un număr scris cu o putere a lui 10', () => {
     expect(fmt(123456789012345680000)).toBe('123456789012345680000')
   })
 
+  it('cu o putere pozitivă a lui 10, are aceleași paranteze', () => {
+    const x = [1.5e22, 3]
+    expect(formula('y ← x_2 / x_1', { x })).toContain('= 3 / \\left(1.5 \\cdot 10^{22}\\right) =')
+    expect(formula('y ← x_1 x_2', { x })).toContain('= \\left(1.5 \\cdot 10^{22}\\right) \\cdot 3 =')
+    expect(formula('y ← x_1^2', { x })).toContain('= \\left(1.5 \\cdot 10^{22}\\right)^{2} =')
+    expect(ecuatia(matriceDin([[1.5e22]]), vectorDin([1]), vectorDin([3]), 'x', 1).verificare).toMatch(/^\(1\.5 \\cdot 10\^\{22\}\) \\cdot 3 = /)
+  })
+
   it('și înainte de rotunjirea la t cifre', () => {
     const f = formula('y ← x_1 / 3', { x: [1e-7] }, { cifre: 3 })
     expect(f).toContain('= 3.333333333 \\cdot 10^{-8} \\;\\xrightarrow')
