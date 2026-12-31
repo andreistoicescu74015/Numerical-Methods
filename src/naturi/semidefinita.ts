@@ -1,23 +1,25 @@
 // Matrice simetrică și pozitiv semidefinită: xᵀAx ≥ 0 pentru orice x.
-import { OGLINDA, abatere, asimetrie, intre, intregi, laLimita, matrice, prag, scurt, type Abatere, type DefNatura, type Rnd } from './_comun'
+import { OGLINDA, abatere, asimetrie, cuDiagonala, intre, intregi, laLimita, matrice, scurt, type Abatere, type DefNatura, type Rnd } from './_comun'
 import { directieNegativa } from './_exact'
 
 const forma2 = (A: bigint[][], x: bigint[]): bigint => A.reduce((s, l, i) => s + x[i] * l.reduce((t, a, j) => t + a * x[j], 0n), 0n)
 
 // Un vector x cu xᵀAx < 0, scris cu puține cifre, și valoarea aceasta: A nu este semidefinită. La limită: A nu este
-// semidefinită, dar cu pragul adunat pe diagonală devine. La o matrice întreagă x este întreg, deci valoarea se poate
-// verifica de mână; la una cu zecimale, pragul lasă valoarea destul sub 0 ca rotunjirile să nu o schimbe.
+// semidefinită, dar cu fiecare element al diagonalei mărit cu 10⁻⁹ din el devine. La o matrice întreagă x este întreg,
+// deci valoarea se poate verifica de mână; la una cu zecimale, x este al matricei cu diagonala mărită, deci valoarea lui
+// rămâne sub 0 și după rotunjiri.
 function verifica(A: number[][]): Abatere | null {
   const x = directieNegativa(A)
   if (!x) return null
   if (intregi(A)) return abatere('naturaSemidefinita', x.join(', '), Number(forma2(A.map((l) => l.map(BigInt)), x)))
-  const y = directieNegativa(A.map((l, i) => l.map((e, j) => (i === j ? e + prag(A) : e))))
+  const y = directieNegativa(cuDiagonala(A, 1 + 1e-9))
   if (!y) return laLimita('naturaAproapeSemidefinita')
-  // cel mai mare element devine 1 sau -1
+  // cel mai mare element devine 1 sau -1; unul mult mai mic își păstrează cifrele
   const mare = y.reduce((m, e) => (e > m ? e : -e > m ? -e : m), 0n)
-  const [scris, deplin] = [4, 15].map((cifre) => y.map((e) => scurt(Number((e * 10n ** 17n) / mare) / 1e17, cifre)))
-  const valoare = (v: number[]): number => v.reduce((s, xi, i) => s + xi * A[i].reduce((u, a, j) => u + a * v[j], 0), 0)
-  const bun = valoare(scris) < -prag(A) ? scris : deplin
+  const [scris, deplin] = [4, 15].map((cifre) => y.map((e) => scurt(Number((e * 10n ** 300n) / mare) / 1e300, cifre)))
+  const valoare = (v: number[], M = A): number => v.reduce((s, xi, i) => s + xi * M[i].reduce((u, a, j) => u + a * v[j], 0), 0)
+  // cu 4 cifre, dacă valoarea rămâne sub 0 și față de termenii ei
+  const bun = valoare(scris) < -1e-9 * valoare(scris.map(Math.abs), A.map((l) => l.map(Math.abs))) ? scris : deplin
   return abatere('naturaSemidefinita', bun.join(', '), scurt(valoare(bun)))
 }
 

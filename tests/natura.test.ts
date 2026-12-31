@@ -306,16 +306,18 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
   const HILBERT = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
   const LA_LIMITA: [Natura, Valoare, Valoare | undefined, string, (string | number)[]][] = [
     ...['nesingulara', 'singulara'].flatMap((id) =>
-      [[[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], [[1, 0], [0, 1e-10]], [[0.1, 0.7], [0.3, 2.1]], HILBERT(9), HILBERT(12)].map((A): [Natura, Valoare, undefined, string, []] => [id, A, undefined, 'naturaAproapeSingulara', []]),
+      [[[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], [[1, 1], [1, 1 + 1e-10]], [[0.1, 0.7], [0.3, 2.1]], HILBERT(9), HILBERT(12)].map((A): [Natura, Valoare, undefined, string, []] => [id, A, undefined, 'naturaAproapeSingulara', []]),
     ),
     // pivotul 10⁻²⁰ nu este 0, dar nici nu se deosebește de 0 lângă 1
     ['lider', [[1e-20, 1], [1, 1]], undefined, 'naturaAproapeLider', [1]],
     ['lider', [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], undefined, 'naturaAproapeLider', [2]],
     ['coloaneIndependente', [[3, 1], [1, 1 / 3], [1, 1 / 3]], undefined, 'naturaAproapeColoane', []],
-    ['spd', [[1, 0], [0, 1e-10]], undefined, 'naturaAproapeNedefinita', []],
+    ['spd', [[1, 1], [1, 1 + 1e-10]], undefined, 'naturaAproapeNedefinita', []],
+    // determinantul valorilor păstrate este puțin sub 0, al celor scrise este 0
+    ['spd', [[0.1, 0.3], [0.3, 0.9]], undefined, 'naturaAproapeNedefinita', []],
     ['spd', HILBERT(9), undefined, 'naturaAproapeNedefinita', []],
     ['spd', HILBERT(12), undefined, 'naturaAproapeNedefinita', []],
-    ['semidefinita', [[1, 0], [0, -1e-12]], undefined, 'naturaAproapeSemidefinita', []],
+    ['semidefinita', [[1, 1], [1, 1 - 1e-12]], undefined, 'naturaAproapeSemidefinita', []],
     // 0.7 + 0.1 = 0.8 pe hârtie, dar 0.7999999999999999 în dublă precizie; 0.1 + 0.3 = 0.4 și acolo
     ['dominanta', [[0.8, -0.7, -0.1], [-0.7, 0.8, -0.1], [-0.1, -0.7, 0.8]], undefined, 'naturaAproapeDominanta', [1, 0.8]],
     ['dominanta', [[2, 1, 0], [0.1, 0.4, 0.3], [0, 0, 1]], undefined, 'naturaAproapeDominanta', [2, 0.4]],
@@ -335,6 +337,63 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
         expect(scris).toMatch(sau)
         expect(scris).not.toMatch(natura === 'unitatePlusRang1' ? /[{}]/ : /[{}]|rang|rank/)
       }
+  })
+
+  it('un element mic nu face singură o matrice triunghiulară, strict diagonal dominantă sau pozitiv definită', () => {
+    // fiecare element se păstrează cu eroarea lui, oricât de mare ar fi altul de lângă el
+    const sigure: [Natura[], number[][]][] = [
+      [['dominanta', 'diagonala', 'semidefinita', 'spd', 'nesingulara', 'lider'], [[1, 0], [0, 1e-10]]],
+      [['triunghiularaUnitate', 'nesingulara', 'lider'], [[1, 0], [50000.5, 1]]],
+      [['superior', 'diagonalaNenula', 'nesingulara', 'lider'], [[2, 1, 0.3], [0, 1, 1], [0, 0, 1e-16]]],
+      [['dominanta', 'nesingulara', 'lider'], [[3e-10, 0], [4, 6]]],
+      [['spd', 'semidefinita', 'nesingulara', 'lider', 'cuValoareDominanta'], [[1, 1e-6], [1e-6, 1e-11]]],
+    ]
+    for (const [naturi, A] of sigure) {
+      for (const id of naturi) expect(incalca(id, A), `${id} ${JSON.stringify(A)}`).toBeNull()
+      expect(incalca('singulara', A)).toEqual({ cheie: 'naturaNesingulara', args: [A.length] })
+    }
+    // la fel, un element negativ pe diagonală este un nu, oricât de mic: x = e_2
+    expect(incalca('semidefinita', [[1, 0], [0, -1e-12]])).toEqual({ cheie: 'naturaSemidefinita', args: ['0, 1', -1e-12] })
+    expect(incalca('spd', [[1, 0], [0, -1e-12]])).toEqual({ cheie: 'naturaPozitivDefinita', args: [2] })
+    // o submatrice lider mică față de restul matricei rămâne la limită: pivotul 10⁻¹⁰ strică eliminarea
+    expect(incalca('lider', [[1e-10, 1], [1, 1]])).toEqual({ cheie: 'naturaAproapeLider', args: [1], laLimita: true })
+  })
+
+  it('vectorul x arătat dă o valoare sub 0 și când elementele au mărimi foarte diferite', () => {
+    const rnd = generator(61)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    let nu = 0
+    for (let k = 0; k < 600; k++) {
+      const n = 2 + (k % 6)
+      const s = Array.from({ length: n }, () => 10 ** -intre(0, 20))
+      const S = (oricare('simetrica', [n, n], rnd) as number[][]).map((l, i) => l.map((x, j) => (x / 7 + (i === j ? 1 : 0)) * (s[i] * s[j])))
+      const a = incalca('semidefinita', S)
+      if (!a || a.laLimita) continue
+      nu++
+      // valoarea scrisă, refăcută pe x scris; termenii ei arată că semnul nu vine din rotunjiri
+      const x = String(a.args[0]).split(', ').map(Number)
+      const termeni = S.flatMap((l, i) => l.map((e, j) => x[i] * e * x[j]))
+      const valoare = termeni.reduce((t, e) => t + e, 0)
+      expect(valoare, JSON.stringify(S)).toBeLessThan(-1e-12 * termeni.reduce((t, e) => t + Math.abs(e), 0))
+      expect(Math.abs((a.args[1] as number) / valoare - 1), JSON.stringify(S)).toBeLessThan(1e-3)
+    }
+    expect(nu).toBeGreaterThan(200)
+  })
+
+  it('o matrice singulară așa cum este scrisă nu primește un "nesingulară" sigur', () => {
+    const rnd = generator(59)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    // elementele cu 12 zecimale, scrise ca text: linia 3 este suma primelor două, iar coloanele 1 și 2 sunt aproape egale
+    const scris = (x: number) => Number(`${Math.floor(x / 1e12)}.${String(x % 1e12).padStart(12, '0')}`)
+    expect(incalca('nesingulara', [[0.1, 0.1, 0.7], [0.2, 0.200000006509, 0.3], [0.3, 0.300000006509, 1]])).not.toBeNull()
+    for (let k = 0; k < 2000; k++) {
+      const [a, b] = [intre(1, 9) * 1e11, intre(1, 9) * 1e11]
+      const l1 = [a, a, intre(1, 9) * 1e11]
+      const l2 = [b, b + intre(1, 9000), intre(1, 9) * 1e11]
+      const A = [l1, l2, l1.map((x, j) => x + l2[j])].map((l) => l.map(scris))
+      expect(are('nesingulara', A), JSON.stringify(A)).toBe(false)
+      expect(incalca('singulara', A)?.cheie, JSON.stringify(A)).not.toBe('naturaNesingulara')
+    }
   })
 
   it('dominanța pe o linie cu |a_ii| egal cu suma celorlalte nu iese dintr-o rotunjire', () => {
@@ -504,7 +563,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
 
   it('o natură sigur încălcată se spune înaintea uneia la limită, oricare ar fi ordinea lor', () => {
     const cerute = (naturi: string[]): Intrare[] => [{ nume: 'A', tip: 'matrice', exemplu: [[1, 0], [0, 1]], descriere: { ro: '', en: '' }, natura: naturi[0], naturi }]
-    const cu = (naturi: string[]) => abatere([{ nume: 'A', tip: 'matrice', text: '1 0.5\n0 1e-12' }], 0, cerute(naturi))?.cheie
+    const cu = (naturi: string[]) => abatere([{ nume: 'A', tip: 'matrice', text: '1 0.5\n2 1.0000000000001' }], 0, cerute(naturi))?.cheie
     for (const naturi of [['nesingulara', 'simetrica'], ['simetrica', 'nesingulara']]) expect(cu(naturi)).toBe('naturaNesimetrica')
     expect(cu(['nesingulara', 'lider'])).toBe('naturaAproapeSingulara')
   })

@@ -1,7 +1,7 @@
 // Matrice cu o valoare proprie dominantă: una nenulă, cu modulul strict mai mare decât al oricărei alte
 // valori proprii (cursul V). Poate fi multiplă, ca la matricea unitate: metoda puterii ajunge atunci la un
 // vector propriu al ei.
-import { ROTUNJIRI, abatere, intregi, laLimita, latimiBanda, matrice, oarecare, pana, type Abatere, type DefNatura } from './_comun'
+import { ROTUNJIRI, abatere, intregi, laLimita, latimiBanda, matrice, oarecare, pana, sigurPozitivDefinita, type Abatere, type DefNatura } from './_comun'
 import { spectru } from './_spectru'
 import { asemenea } from './asemenea'
 
@@ -12,7 +12,7 @@ export function verifica(A: number[][]): Abatere | null {
     const [sus, jos] = [1, -1].map((s) => Math.max(0, ...A.map((l, i) => s * l[i])))
     if (sus === jos) cate = sus ? 'maiMulte' : 'nule'
     else if (!intregi(A) && Math.abs(sus - jos) <= ROTUNJIRI * Math.max(sus, jos)) cate = 'nesigur'
-  } else cate = spectru(A)
+  } else if (!sigurPozitivDefinita(A)) cate = spectru(A) // la una pozitiv definită, toate valorile proprii sunt pozitive
   if (cate === 'una') return null
   if (cate === 'nesigur') return laLimita('naturaAproapeValoareDominanta')
   return abatere(cate === 'nule' ? 'naturaToateNule' : 'naturaValoareDominanta')

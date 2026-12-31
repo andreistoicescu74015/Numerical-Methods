@@ -89,8 +89,10 @@ describe('tipurile de matrice din meniu', () => {
     const hilbert = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
     // nesingulară: determinantul valorilor păstrate este -2⁻⁵⁴
     expect(chei([[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]])).toEqual(['propHessenbergInf', 'propAproapeSingulara', 'propAproapeLider', 'propValoareDominanta'])
-    expect(chei([[1, 0], [0, 1e-10]])).toEqual(['propDiagonala', 'propSimetrica', 'propUnitatePlusRang1', 'propDominanta', 'propAproapeSingulara', 'propLider', 'propAproapeNedefinita', 'propValoareDominanta'])
-    for (const n of [9, 10, 12]) expect(chei(hilbert(n))).toEqual(['propSimetrica', 'propAproapeSingulara', n === 9 ? 'propLider' : 'propAproapeLider', 'propAproapeNedefinita', 'propValoareDominanta'])
+    expect(chei([[1, 1], [1, 1 + 1e-10]])).toEqual(['propSimetrica', 'propAproapeSingulara', 'propLider', 'propAproapeNedefinita', 'propValoareDominanta'])
+    // un element mic singur pe linia lui se deosebește de 0, deci rândul nu se contrazice
+    expect(chei([[1, 0], [0, 1e-10]])).toEqual(['propDiagonala', 'propSimetrica', 'propUnitatePlusRang1', 'propDominanta', 'propNesingulara', 'propLider', 'propSpd', 'propValoareDominanta'])
+    for (const n of [9, 10, 12]) expect(chei(hilbert(n))).toEqual(['propSimetrica', 'propAproapeSingulara', 'propAproapeLider', 'propAproapeNedefinita', 'propValoareDominanta'])
     // sub 1, pragul se ia tot după cel mai mare element
     expect(chei([[2e-10, 1e-10], [1e-10, 3e-10]])).toEqual(['propSimetrica', 'propDominanta', 'propNesingulara', 'propLider', 'propSpd', 'propValoareDominanta'])
     expect(proprietati([[3, 1], [1, 1 / 3], [1, 1 / 3]])).toEqual([{ cheie: 'propAproapeRang', args: [1] }])

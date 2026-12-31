@@ -1,15 +1,15 @@
 // Matrice simetrica si pozitiv definita.
-import { OGLINDA, abatere, asimetrie, intre, intregi, laLimita, matrice, pana, prag, type Abatere, type DefNatura } from './_comun'
+import { OGLINDA, abatere, asimetrie, cuDiagonala, intre, intregi, laLimita, matrice, pana, sigurPozitivDefinita, type Abatere, type DefNatura } from './_comun'
 import { minorLider } from './_exact'
 
 // O matrice simetrică este pozitiv definită exact când toți minorii ei lideri sunt pozitivi (criteriul lui
 // Sylvester). Primul care nu este arată și pasul la care factorizarea Cholesky dă α ≤ 0, pentru că α este câtul
-// dintre el și cel dinainte. La limită: scăzând pragul din diagonală, matricea nu mai este pozitiv definită.
+// dintre el și cel dinainte. Un minor 0 sau unul negativ și cu diagonala mărită hotărăsc sigur; ce rămâne este la limită.
 function verifica(A: number[][]): Abatere | null {
+  if (sigurPozitivDefinita(A)) return null
   const k = minorLider(A, A.length, true)
-  if (k) return abatere('naturaPozitivDefinita', k)
-  const scazuta = A.map((l, i) => l.map((x, j) => (i === j ? x - prag(A) : x)))
-  return !intregi(A) && minorLider(scazuta, A.length, true) ? laLimita('naturaAproapeNedefinita') : null
+  if (k && (intregi(A) || minorLider(A, k) === k || minorLider(cuDiagonala(A, 1 + 1e-9), A.length, true))) return abatere('naturaPozitivDefinita', k)
+  return laLimita('naturaAproapeNedefinita')
 }
 
 const natura: DefNatura = {

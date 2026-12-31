@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { NATURI, are, genereaza, implicate, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
+import { NATURI, are, genereaza, implicate, incalca, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
 import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator, norma, peVector, transpusa } from './ajutor'
@@ -33,6 +33,36 @@ describe('implicațiile dintre naturi', () => {
       const { v, l } = valoare(d, 1 + (k % 6), rnd)
       for (const alta of tinta) expect(are(alta, v, l), `${id} fără ${alta}: ${JSON.stringify(v)}`).toBe(true)
     }
+  })
+
+  it('un răspuns sigur trece la toate naturile implicate, și pe elemente de mărimi foarte diferite sau aproape de graniță', () => {
+    const rnd = generator(53)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca).map((d) => d.id)
+    const stare = (id: Natura, A: number[][]) => {
+      const a = incalca(id, A)
+      return !a ? 'da' : a.laLimita ? 'la limită' : 'nu'
+    }
+    const vazute = new Set<string>()
+    for (let k = 0; k < 6000; k++) {
+      const n = 2 + (k % 4)
+      const A = oricare(tipuri[k % tipuri.length], [n, n], rnd) as number[][]
+      const s = Array.from({ length: n }, () => 10 ** -intre(0, 12))
+      // liniile, coloanele sau amândouă înmulțite cu puteri ale lui 10; diagonala mutată puțin; zecimale oarecare
+      const fel = k % 5
+      const B = A.map((l, i) => l.map((x, j) => (fel === 0 ? x * s[i] : fel === 1 ? x * s[j] : fel === 2 ? x * s[i] * s[j] : fel === 3 ? (x / 7) * (i === j ? 1 + s[i] : 1) : i === j ? x : x * 1e5 + 0.5 * Math.sign(x))))
+      for (const id of tipuri) {
+        if (stare(id, B) !== 'da') continue
+        for (const alta of implicate(id).keys()) {
+          expect(stare(alta, B), `${id}, deci și ${alta}: ${JSON.stringify(B)}`).toBe('da')
+          vazute.add(`${id} ${alta}`)
+        }
+      }
+      // cele două opuse răspund la fel de sigur
+      expect(stare('singulara', B), JSON.stringify(B)).toBe({ da: 'nu', nu: 'da', 'la limită': 'la limită' }[stare('nesingulara', B)])
+    }
+    // toate implicațiile dintre naturile care se pot verifica au fost puse la încercare
+    for (const id of tipuri) for (const alta of implicate(id).keys()) expect(vazute.has(`${id} ${alta}`), `${id} ${alta}`).toBe(true)
   })
 
   it('nicio legătură dintre tipurile de matrice nu lipsește: ce ține pe toate valorile este declarat', () => {

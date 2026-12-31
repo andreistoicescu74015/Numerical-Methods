@@ -82,9 +82,8 @@ export const laLimita = (cheie: string, ...args: (string | number)[]): Abatere =
 export const esteMatrice = (v: Valoare | undefined): v is number[][] => Array.isArray(v) && Array.isArray(v[0])
 export const esteVector = (v: Valoare | undefined): v is number[] => Array.isArray(v) && !Array.isArray(v[0])
 
-// Un pivot de cel mult atât, 10⁻⁹ din cel mai mare element, nu se deosebește sigur de 0 în dublă precizie. Rotunjirile
-// unei eliminări rămân mult sub prag, deci ce trece de el este sigur nenul. Ce rămâne sub el se judecă exact
-// (_exact.ts); dacă nici exact nu este 0, răspunsul este `laLimita`.
+// Un pivot de cel mult atât, 10⁻⁹ din cel mai mare modul al unui element, nu se deosebește sigur de 0 în dublă precizie.
+// Ce rămâne sub prag se judecă exact (_exact.ts); dacă nici exact nu este 0, răspunsul este `laLimita`.
 export const prag = (A: number[][]): number => 1e-9 * Math.max(...A.flat().map(Math.abs))
 // Elementele sunt numere întregi păstrate exact, deci matricea scrisă și cea păstrată sunt aceeași și răspunsul
 // exact este categoric. La 0.1 sau 1/3 nu sunt: [0.1 0.7; 0.3 2.1] este singulară doar așa cum e scrisă.
@@ -95,32 +94,46 @@ export const ROTUNJIRI = 2 ** -50
 export const matrice = (m: number, n: number, f: (i: number, j: number) => number): number[][] => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)))
 export const ori = (A: number[][], B: number[][]): number[][] => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
 
-// Rangul, prin eliminare cu pivotare partiala pe o copie, cu pivotii de cel mult `sub` socotiti nuli. Rangul
-// adevărat nu este mai mic, iar o matrice la cel mult `sub` de A, element cu element, are chiar rangul acesta.
-function rangCuPrag(A: number[][], sub: number): number {
+// Rangul, prin eliminare cu pivotare completă pe o copie, cu pivoții de cel mult `sub` socotiți nuli. Pivotul este cel
+// mai mare dintre elementele rămase, deci multiplicatorii sunt cel mult 1 în modul, iar rotunjirile rămân mult sub
+// prag: ce trece de prag este sigur nenul, iar rangul adevărat nu este mai mic. Când tot ce rămâne este cel mult `sub`,
+// se poate scădea chiar din A, de pe aceleași poziții, deci o matrice atât de apropiată de A are chiar rangul acesta.
+export function rangCuPrag(A: number[][], sub: number): number {
   const T = A.map((l) => [...l])
-  const m = T.length
-  const n = T[0].length
-  let r = 0
-  for (let j = 0; j < n && r < m; j++) {
-    let p = r
-    for (let i = r + 1; i < m; i++) if (Math.abs(T[i][j]) > Math.abs(T[p][j])) p = i
-    if (Math.abs(T[p][j]) <= sub) continue
+  const pasi = Math.min(T.length, T[0].length)
+  for (let r = 0; r < pasi; r++) {
+    let [p, q] = [r, r]
+    for (let i = r; i < T.length; i++) for (let j = r; j < T[0].length; j++) if (Math.abs(T[i][j]) > Math.abs(T[p][q])) [p, q] = [i, j]
+    if (Math.abs(T[p][q]) <= sub) return r
     ;[T[r], T[p]] = [T[p], T[r]]
-    for (let i = r + 1; i < m; i++) {
-      const mu = T[i][j] / T[r][j]
-      for (let c = j; c < n; c++) T[i][c] -= mu * T[r][c]
+    for (const l of T) [l[r], l[q]] = [l[q], l[r]]
+    for (let i = r + 1; i < T.length; i++) {
+      const mu = T[i][r] / T[r][r]
+      for (let j = r; j < T[0].length; j++) T[i][j] -= mu * T[r][j]
     }
-    r++
   }
-  return r
+  return pasi
 }
 
+// A cu diagonala înmulțită cu f
+export const cuDiagonala = (A: number[][], f: number): number[][] => A.map((l, i) => l.map((x, j) => (i === j ? f * x : x)))
+// Simetrică și pozitiv definită (criteriul lui Sylvester), și dacă fiecare element al diagonalei scade cu 10⁻⁹ din el.
+// Scăderea este relativă, deci răspunsul nu ține de mărimile elementelor: diag(1, 10⁻¹⁰) este sigur pozitiv definită.
+export const sigurPozitivDefinita = (A: number[][]): boolean => !asimetrie(A, '') && !minorLider(intregi(A) ? A : cuDiagonala(A, 1 - 1e-9), A.length, true)
+
+// Un motiv pentru care A și toate submatricele ei lider principale sunt nesingulare, oricât de mici ar fi unele elemente
+// față de altele: este triunghiulară cu diagonala nenulă, strict diagonal dominantă sau simetrică și pozitiv definită,
+// iar fiecare submatrice lider principală este la fel. De aici, un "da" sigur la o natură trece la cele implicate de ea.
+const sigurNesingulara = (A: number[][]): boolean =>
+  A.length === A[0].length && (latimiBanda(A).includes(0) ? !diagonalaNula(A) : A.every((l, i) => dominantaLiniei(l, i) === 1) || sigurPozitivDefinita(A))
+
 // Rangul lui A. Cu `sigur` false, r este doar rangul unei matrice foarte apropiate: al lui A este cel puțin r.
-export function judecaRang(A: number[][]): { r: number; sigur: boolean } {
+export function judecaRang(A: number[][], sub = prag(A)): { r: number; sigur: boolean } {
   if (intregi(A)) return { r: rangExact(A), sigur: true }
-  const r = rangCuPrag(A, prag(A))
-  return { r, sigur: r === Math.min(A.length, A[0].length) || r === rangExact(A) }
+  const r = rangCuPrag(A, sub)
+  if (r === Math.min(A.length, A[0].length)) return { r, sigur: true }
+  if (sigurNesingulara(A)) return { r: A.length, sigur: true }
+  return { r, sigur: r === rangExact(A) }
 }
 export const rang = (A: number[][]): number => judecaRang(A).r
 
@@ -183,7 +196,7 @@ export function diagonalaNula(A: number[][]): Abatere | null {
 export function liderSingular(A: number[][], pana = A[0].length - 1): Abatere | null {
   const k = minorLider(A, pana)
   if (k) return abatere('naturaLider', k)
-  if (intregi(A)) return null
+  if (intregi(A) || sigurNesingulara(A)) return null
   const colt = (i: number) => A.slice(0, i).map((l) => l.slice(0, i))
   for (let i = 1; i <= pana; i++) if (rangCuPrag(colt(i), prag(A)) < i) return laLimita('naturaAproapeLider', i)
   return null
