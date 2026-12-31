@@ -7,11 +7,13 @@ import { act, createElement } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
-import type { Legatura } from '../src/biblioteca/fisa'
+import { dinFisa } from '../src/biblioteca/deduse'
+import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { compatibili, diferenta, ruleazaPe } from '../src/comparatie'
 import { Comparatie } from '../src/componente/Comparatie'
 import { DIMENSIUNI, costuriPeN, perecheCost } from '../src/costuri'
 import type { Intrari } from '../src/motor/interpretor'
+import { natura } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
 import { leaga, relatii } from '../src/relatii'
 
@@ -260,5 +262,27 @@ pentru i = n : -1 : 1
     expect(fel('metoda')?.alg.id).toBe('G')
     expect(fel('continua')).toBeNull()
     expect(perecheCost(algoritm('JACOBI')!, deProba('JACOBI'))).toBeNull()
+  })
+})
+
+describe('metoda directă a unei metode iterative', () => {
+  // o natură fără enunț primește unul: aici contează doar dacă cere o matrice pătrată
+  const naturi = (id: string) => ({ enunt: T, ...natura(id)! })
+  const iterativa = (alte: Partial<Fisa>) =>
+    dinFisa({ ...FISA, id: 'ITERATIVA', fel: 'iterativ', intrari: [{ nume: 'A', tip: 'matrice', descriere: T, ipoteze: [{ natura: 'diagonalaNenula' }] }], legaturi: [legatura('GS', 'metoda'), legatura('S_GPP', 'metoda')], ...alte }, naturi, algoritm).direct
+
+  it('este prima legătură cu un algoritm direct, cu costul din formula lui', () => {
+    const direct = iterativa({})!
+    expect(direct.nume).toEqual({ ro: 'S_GPP (rezolvarea lui Ax = b cu GPP)', en: 'S_GPP (solving Ax = b with GPP)' })
+    for (let n = 1; n <= 40; n++) expect(direct.flopi(n), `n = ${n}`).toBe(Math.round((2 * n ** 3) / 3 + 2 * n * n))
+    // aceleași numere ca în forma veche, cât timp o fișă mai este în ea
+    for (const a of BIBLIOTECA) if (!a.fisa && a.direct) expect([3, 10, 100].map(a.direct.flopi), a.id).toEqual([3, 10, 100].map(direct.flopi))
+  })
+
+  it('lipsește la un algoritm direct, fără o legătură cu o metodă directă și când matricea poate fi dreptunghiulară', () => {
+    expect(iterativa({ fel: 'direct' })).toBeUndefined()
+    expect(iterativa({ legaturi: [legatura('GS', 'metoda')] })).toBeUndefined()
+    // Kaczmarz merge și pe sisteme care nu sunt pătrate, pe care eliminarea nu merge
+    expect(iterativa({ intrari: [{ nume: 'A', tip: 'matrice', descriere: T, ipoteze: [{ natura: 'liniiNenule' }] }] })).toBeUndefined()
   })
 })

@@ -66,9 +66,30 @@ export function incalcate(f: Fisa, valori: Valori, naturi: Naturi): { intrare: s
 
 const lipite = (...bucati: Text[]): Text => ({ ro: bucati.map((b) => b.ro).join(' '), en: bucati.map((b) => b.en).join(' ') })
 
+// "S_GPP (rezolvarea lui Ax = b cu GPP)": numele scurt, apoi restul titlului
+function numeLung({ nume, titlu }: Pick<Fisa, 'nume' | 'titlu'>): Text {
+  const lung = (l: keyof Text) => (titlu[l].startsWith(`${nume[l]}, `) ? `${nume[l]} (${titlu[l].slice(nume[l].length + 2)})` : nume[l])
+  return { ro: lung('ro'), en: lung('en') }
+}
+
+// o inregistrare a bibliotecii dupa id, asa cum o scrie fisierul ei
+export type Altul = (id: string) => Algoritm | Fisa | undefined
+
+// Metoda directa al carei cost se scrie langa iteratiile unei metode iterative: prima legatura 'metoda' cu
+// un algoritm direct care cere doar tablouri. Lipseste cand algoritmul primeste si matrice care nu sunt
+// patrate (Kaczmarz): pe ele metoda directa nu merge.
+function metodaDirecta(f: Fisa, naturi: Naturi, altul: Altul): Algoritm['direct'] {
+  const patrata = f.intrari.some((i) => (i.ipoteze ?? []).some((h) => !h.suficienta && h.natura && naturi(h.natura)?.patrata))
+  if (f.fel !== 'iterativ' || !patrata) return undefined
+  const a = f.legaturi.flatMap((l) => (l.fel === 'metoda' ? (altul(l.cu) ?? []) : [])).find((x) => x.fel === 'direct' && x.intrari.every((i) => i.tip !== 'scalar'))
+  if (!a) return undefined
+  const forme = (n: number) => Object.fromEntries(a.intrari.map((i): [string, [number, number]] => [i.nume, [n, i.tip === 'matrice' ? n : 1]]))
+  return { nume: numeLung(a), flopi: (n) => Math.round(a.estimare({ forme: forme(n), scalari: {}, iteratii: 0 })) }
+}
+
 // Fisa in forma pe care o citesc interfata si testele. Relatiile, vazute din amandoua partile, sunt in
 // src/relatii.ts; aici raman doar campurile pe care le citeste pagina.
-export function dinFisa(f: Fisa, naturi: Naturi): Algoritm {
+export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
   const [pornire, ...altele] = f.exemple
   const baza = f.legaturi.find((l) => l.fel === 'structura' && typeof l.intrari !== 'function')
   const intrari = f.intrari.map((i): Algoritm['intrari'][number] => {
@@ -101,6 +122,7 @@ export function dinFisa(f: Fisa, naturi: Naturi): Algoritm {
     cifre: pornire.cifre,
     contraexemple: altele.map((e) => ({ titlu: e.titlu, explicatie: e.explicatie, valori: e.valori, final: e.final === 'altRezultat' ? 'gata' : e.final })),
     varianta: baza && { baza: baza.cu, numeInBaza: baza.intrari as Record<string, string> | undefined, schimbare: baza.schimbare, castig: baza.castig },
+    direct: metodaDirecta(f, naturi, altul),
     // interfata stie un singur sistem
     ecuatie: [f.ecuatie ?? []].flat()[0],
     // src/vederi.ts si src/invarianti.ts le citesc din `fisa`
