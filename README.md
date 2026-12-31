@@ -97,8 +97,9 @@ the one from the image.
   nonsingular, with nonsingular leading submatrices of order below n, with a dominant eigenvalue, or
   singular. Every type but the general one is square here, although the course defines the diagonal, the
   triangular and the banded matrices for m rows and n columns. "random" gives only a part of a type where
-  the algorithms need it: a nonzero diagonal for the diagonal, triangular and bidiagonal ones, nonsingular
-  leading submatrices for the tridiagonal and Hessenberg ones, so that elimination without pivoting runs.
+  the algorithms need it: a nonzero diagonal for the diagonal, triangular, bidiagonal, tridiagonal and
+  Hessenberg ones, and for the last two also nonsingular leading submatrices, so that elimination without
+  pivoting runs.
   The default is the nature the algorithm asks for; another type is allowed and gets its warning. The buttons
   next to it change the number of rows and columns (one "order" when the matrix has to be
   square), and the vectors tied to the matrix follow. A line under the matrix says which of these
