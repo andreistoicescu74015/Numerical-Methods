@@ -96,6 +96,19 @@ describe('banda unui parametru', () => {
     expect(legenda(gazda)[0]).toBe('A este singulară, iar algoritmul ajunge la una dintre infinitatea de soluții (α egal cu 4)')
   })
 
+  it('la o metodă iterativă, textul și legenda spun același lucru despre "merge"', async () => {
+    const { gazda, deseneaza, terminat } = await monteaza('JACOBI')
+    // cu tol = 0.5 metoda atinge toleranța peste tot, dar cu o eroare mare, deci nicio valoare nu este arătată ca reușită
+    const intrari: Definitie[] = [{ nume: 'b', tip: 'vector', text: '1 2 3' }, { nume: 'x', tip: 'vector', text: '0 0 0' }, { nume: 'tol', tip: 'scalar', text: '0.5' }, { nume: 'maxiter', tip: 'scalar', text: '200' }]
+    await deseneaza([alfa(0.45, { de: 0.4, la: 0.49 })], undefined, intrari)
+    await terminat()
+    expect(text(gazda, 'rezultat')).toBe('Nu merge pentru nicio valoare încercată a lui α.')
+    expect(legenda(gazda)).toEqual(['ajunge la capăt cu reziduurile sub prag, dar cu o eroare de cel puțin 10% (α de la 0.4 la 0.49)'])
+    // "ajunge la capăt" este ce definește textul, nu "merge"
+    expect(text(gazda, 'incercate')).toContain('"ajunge la capăt" înseamnă că, din intrările date, atinge toleranța')
+    expect(text(gazda, 'incercate')).not.toContain('merge')
+  })
+
   it('cursorul și banda aleg o valoare, iar mutarea ei nu reia rulările', async () => {
     const { gazda, deseneaza, terminat } = await monteaza()
     await deseneaza([alfa(1)])

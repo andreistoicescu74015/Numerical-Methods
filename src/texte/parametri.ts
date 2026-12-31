@@ -46,9 +46,10 @@ export const BALEIAJ = {
     ro: 'S-au încercat {0|valoare|valori}, din {1} în {1}; ce se întâmplă între două valori vecine nu se vede aici.',
     en: '{0|value was|values were} tried, in steps of {1}; what happens between two neighbouring values is not seen here.',
   },
+  // ce înseamnă aici cuvintele "ajunge la capăt", din care sunt făcute și legenda, și rândul valorii alese
   iterativ: {
-    ro: 'Aici "merge" înseamnă că, pornind de la intrările date, metoda ajunge la toleranță fără să depășească numărul maxim de iterații. Convergența din orice pornire este altceva: aproape de marginea ei sunt necesare mai multe iterații, iar o pornire sau un termen liber potrivit poate duce la un rezultat și unde metoda nu converge în general.',
-    en: 'Here "it works" means that, starting from the given inputs, the method reaches the tolerance without exceeding the maximum number of iterations. Convergence from any start is something else: near its edge more iterations are needed, and a favourable start or right-hand side can lead to a result also where the method does not converge in general.',
+    ro: 'La o metodă iterativă, "ajunge la capăt" înseamnă că, din intrările date, atinge toleranța fără să depășească numărul maxim de iterații. Convergența din orice pornire este altceva: aproape de marginea ei sunt necesare mai multe iterații, iar pentru anumite intrări metoda atinge toleranța și unde nu converge din orice pornire.',
+    en: 'For an iterative method, "runs to the end" means that, from the given inputs, it reaches the tolerance without exceeding the maximum number of iterations. Convergence from any start is something else: near its edge more iterations are needed, and for some inputs the method reaches the tolerance also where it does not converge from any start.',
   },
 
   // rândul valorii alese sau arătate; {0}: "α = 0.46"
