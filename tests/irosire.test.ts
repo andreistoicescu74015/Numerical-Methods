@@ -1,10 +1,11 @@
 // Munca irosită: flopii cu un operand exact zero, numărați de interpretor lângă ceilalți, restul
 // folositor și harta flopilor pe celule.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm, intrariBaza } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { hartaFlopilor, irosire, restulUtil, vecine, type HartaFlopi } from '../src/irosire'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
+import { baza, relatii } from '../src/relatii'
 import { banda, generator, ori, ruleaza, superioara, transpusa, vector, type M } from './ajutor'
 
 const utili = (r: Rezultat) => r.flopi - r.irositi
@@ -102,7 +103,7 @@ describe('flopii cu un operand zero', () => {
   })
 })
 
-describe('flopii folositori ai algoritmului pentru matrice oarecare sunt cei ai variantei', () => {
+describe('flopii folositori ai algoritmului pentru matrice oarecare și costul variantei', () => {
   it('G pe o tridiagonală 5 x 5: 70 de flopi, din care 58 irosiți; restul cât Gb', () => {
     const A = banda(5, 1, 1, generator(1))
     const g = ruleaza('G', { A })
@@ -117,23 +118,7 @@ describe('flopii folositori ai algoritmului pentru matrice oarecare sunt cei ai 
     for (const n of [2, 3, 6, 9]) expect(utili(ruleaza('CHOL', { A: tridiagonalaSpd(n, generator(n)) })), `n = ${n}`).toBe(3 * n - 3)
   })
 
-  // o variantă pe zerouri spune ce poziții sunt zero; celelalte variante nu câștigă din zerouri
-  const variante = BIBLIOTECA.filter((a) => a.varianta && a.zerouri)
-
-  it('perechile din bibliotecă sunt cel puțin cele pe bandă', () => {
-    expect(variante.map((a) => a.id)).toEqual(expect.arrayContaining(['Gb', 'GPPb', 'UTRISb']))
-  })
-
-  for (const v of variante)
-    it(`${v.id} și ${v.varianta!.baza}`, () => {
-      for (const n of [4, 5, 8, 12]) {
-        const intrari = v.teste.cost.intrari(n, generator(n))
-        const baza = algoritm(v.varianta!.baza)!
-        expect(utili(ruleaza(baza.id, intrariBaza(v.varianta!, baza, intrari))), `n = ${n}`).toBe(utili(ruleaza(v.id, intrari)))
-      }
-    })
-
-  it('și pe o bandă cu lățimi diferite, r = 2 și q = 1', () => {
+  it('Gb, GPPb și UTRISb pe o bandă cu lățimi diferite, r = 2 și q = 1: restul bazei este cât varianta', () => {
     for (const n of [4, 5, 8, 12]) {
       const rnd = generator(100 + n)
       const [A, b] = [banda(n, 2, 1, rnd), vector(n, rnd)]
@@ -147,6 +132,33 @@ describe('flopii folositori ai algoritmului pentru matrice oarecare sunt cei ai 
       expect(utili(ruleaza('UTRIS', { U, b }))).toBe(utili(ruleaza('UTRISb', { U, b, q: 2 })))
     }
   })
+
+  // La celelalte perechi flopii folositori ai bazei sunt doar o margine pentru cei ai variantei: ea poate face mai
+  // puțini, când merge pe alt drum (o rotație în loc de un reflector) sau când structura nu este una de zerouri
+  // (I + uvᵀ). Perechile sunt relațiile 'structura' scrise de variantă; o formă veche are doar baza ei.
+  const baze = (v: Algoritm, intrari: Intrari) => {
+    const scrise = relatii(v.id).filter((r) => r.fel === 'structura' && !r.inversa)
+    return scrise.length > 0 ? scrise.map((r) => ({ alg: r.alg, intrari: r.intrari(intrari) })) : [baza(v, intrari) ?? []].flat()
+  }
+  const variante = BIBLIOTECA.filter((a) => baze(a, exemplu(a.id)).length > 0)
+
+  it('perechile din bibliotecă sunt cel puțin cele pe bandă', () => {
+    expect(variante.map((a) => a.id)).toEqual(expect.arrayContaining(['Gb', 'GPPb', 'UTRISb']))
+  })
+
+  for (const v of variante)
+    it(`${v.id} costă mai puțin decât ${baze(v, exemplu(v.id)).map((b) => b.alg.id).join(' și ')} și nu are mai mulți flopi folositori`, () => {
+      for (const n of [4, 5, 8, 12]) {
+        const intrari = v.teste.cost.intrari(n, generator(n))
+        const aici = ruleaza(v.id, intrari)
+        for (const b of baze(v, intrari)) {
+          const acolo = ruleaza(b.alg.id, b.intrari!)
+          expect([aici.final, acolo.final], `${b.alg.id}, n = ${n}`).toEqual(['gata', 'gata'])
+          expect(aici.flopi, `${b.alg.id}, n = ${n}`).toBeLessThan(acolo.flopi)
+          expect(utili(aici), `${b.alg.id}, n = ${n}`).toBeLessThanOrEqual(utili(acolo))
+        }
+      }
+    })
 })
 
 describe('irosire', () => {
