@@ -206,6 +206,9 @@ const formaDin = (v: Valoare): Forma =>
 
 const aceeasiCelula = (c: Celula, d: { nume: string; i: number; j?: number }): boolean => c.nume === d.nume && c.i === d.i && c.j === d.j
 
+// un numar dintr-un mesaj, care se afiseaza ca text, nu ca LaTeX
+const numarText = (x: number): string => String(Number.isInteger(x) ? x : Number(x.toPrecision(4)))
+
 const textForma = (f: Forma): string => (f.tip === 'scalar' ? '1' : `${f.m} x ${f.n}`)
 
 // "o matrice 2 x 3", "un vector de 3", in limba mesajelor
@@ -712,7 +715,7 @@ class Interpretor implements InfoLatex {
     // ev() poate schimba this.rotunjire; TypeScript nu stie, deci tipul se reia aici
     const ultima = this.rotunjire as { exact: number; rotunjit: number } | undefined
     const rot = v.tip === 'scalar' && ultima?.rotunjit === v.v ? ultima : undefined
-    const exact = rot ? `${String(Number(rot.exact.toPrecision(10)))} \\;\\xrightarrow{\\text{${mesaj('rotunjitLa', this.cifre ?? 0)}}}\\; ` : ''
+    const exact = rot ? `${fmtCifre(Number(rot.exact.toPrecision(10)), 10)} \\;\\xrightarrow{\\text{${mesaj('rotunjitLa', this.cifre ?? 0)}}}\\; ` : ''
     // valoarea rotunjita se scrie cu toate cele t cifre ale ei, nu cu cele 4 ale formulei
     const afisat = rot ? fmtCifre(rot.rotunjit, Math.max(this.cifre ?? 4, 4)) : rezultat
     if (scris && rezultat !== numeric && rezultat !== simbolic) f += ` = ${exact}${afisat}`
@@ -897,7 +900,7 @@ class Interpretor implements InfoLatex {
       this.numaraFlopi = inainte
     }
     if (v.tip !== 'scalar') throw this.eroare(mesaj('indiceNumar'))
-    if (!Number.isInteger(v.v)) throw this.eroare(mesaj('indiceIntreg', fmt(v.v)))
+    if (!Number.isInteger(v.v)) throw this.eroare(mesaj('indiceIntreg', numarText(v.v)))
     return v.v
   }
 
@@ -1217,7 +1220,7 @@ class Interpretor implements InfoLatex {
     const nr = args.map((a) => this.scalarDin(a, nume))
     switch (nume) {
       case 'sqrt': {
-        if (nr[0] < 0) throw this.eroare(mesaj('radicalNegativ', fmt(nr[0])))
+        if (nr[0] < 0) throw this.eroare(mesaj('radicalNegativ', numarText(nr[0])))
         // radicalul nu este un flop: cursul il numara separat
         return scalar(this.fl(Math.sqrt(nr[0])))
       }

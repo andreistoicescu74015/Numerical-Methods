@@ -3,7 +3,7 @@
 // aceeasi ecuatie cu valorile curente ale necunoscutei, ca sa se vada daca este satisfacuta.
 import type { Algoritm } from './biblioteca'
 import type { Pas } from './motor/interpretor'
-import { fmt, numeLatex, type Scriitor } from './motor/latex'
+import { cuPutere, fmt, numeLatex, type Scriitor } from './motor/latex'
 import type { Matrice, Vector } from './motor/valori'
 
 export interface Ecuatie {
@@ -32,6 +32,8 @@ export function linieEcuatie(alg: Algoritm, pas: Pas | undefined, variabile: str
 export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, i: number, triunghi?: 'superior', numar: Scriitor = fmt): Ecuatie {
   const termeni: string[] = []
   const numeric: string[] = []
+  // un factor: un numar negativ sau scris cu o putere a lui 10 sta in paranteza
+  const factor = (s: string): string => (s.startsWith('-') || cuPutere(s) ? `(${s})` : s)
   let suma = 0
   for (let j = 0; j < A.n; j++) {
     const c = A.d[(i - 1) * A.n + j]
@@ -43,7 +45,7 @@ export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, 
     if (x) {
       const v = x.d[j]
       suma += c * v
-      numeric.push(`${semn}${numar(modul)} \\cdot ${v < 0 ? `(${numar(v)})` : numar(v)}`)
+      numeric.push(`${semn}${factor(numar(modul))} \\cdot ${factor(numar(v))}`)
     }
   }
   const bi = b.d[i - 1]

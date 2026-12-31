@@ -56,12 +56,19 @@ export const fmt = (x: number): string => fmtCifre(x, 4)
 export function fmtCifre(x: number, cifre: number): string {
   if (Number.isNaN(x)) return '\\mathrm{NaN}'
   if (!Number.isFinite(x)) return x > 0 ? '\\infty' : '-\\infty'
-  if (Number.isInteger(x)) return String(x)
+  // un intreg are toate cifrele lui, cat timp String nu trece singur la 1e+21
+  if (Number.isInteger(x) && Math.abs(x) < 1e21) return String(x)
   const s = String(Number(x.toPrecision(cifre)))
   const m = /^(-?[\d.]+)e([+-]\d+)$/.exec(s)
   if (m) return `${m[1]} \\cdot 10^{${Number(m[2])}}`
   return s
 }
+
+// Un numar scris de `fmtCifre` cu o putere a lui 10. Sta in paranteza ca impartitor (1 / 2 \cdot 10^{-7} s-ar
+// citi (1 / 2) \cdot 10^{-7}), sub un exponent (10^{-7}^{2} are doi, pe care KaTeX ii refuza) si ca factor, ca
+// sa se vada care sunt cei doi factori. La deimpartit, semnul impartirii il desparte destul.
+const CU_PUTERE = /^-?[\d.]+ \\cdot 10\^\{-?\d+\}$/
+export const cuPutere = (s: string): boolean => CU_PUTERE.test(s)
 
 // peste atatea elemente un tablou nu se mai scrie desfasurat in formula, ramane numele lui
 export const MAX_DESFASURAT = 36
@@ -147,8 +154,10 @@ function copil(c: Expr, p: number, info: InfoLatex, mod: Mod, dreapta = false, o
   const s = latex(c, info, mod)
   const pc = prec(c)
   let paranteze = pc < p || (dreapta && pc === p && (op === '-' || op === '/'))
-  // si o fractie sta in paranteza sub un exponent, ca el sa nu para doar al ei de sus sau de jos
-  if (op === '^' && !dreapta && (pc < 5 || FRACTIE.test(s))) paranteze = true
+  // sub un exponent stau in paranteza si o transpusa, care are deja unul, si o fractie, ca el sa nu para
+  // doar al ei de sus sau de jos
+  if (op === '^' && !dreapta && (pc < 5 || c.tip === 'transp' || FRACTIE.test(s))) paranteze = true
+  if (cuPutere(s) && (op === '*' || op === '^' || (op === '/' && dreapta))) paranteze = true
   if (!paranteze && s.startsWith('-') && (dreapta || op === '*' || op === '/' || op === '^')) paranteze = true
   return paranteze ? `\\left(${s}\\right)` : s
 }
