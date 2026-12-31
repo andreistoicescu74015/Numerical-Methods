@@ -120,7 +120,7 @@ export function iterativ(d: DateVerificare): Verificare[] {
   if (exact) {
     rez.push({
       text: { ro: '‖x - x*‖ / ‖x*‖, eroarea față de soluția eliminării gaussiene', en: '‖x - x*‖ / ‖x*‖, the error against the Gaussian elimination solution' },
-      fel: 'valoare',
+      fel: 'eroare',
       valoare: norma2(diferenta(x, exact)) / norma2(exact.d),
     })
   }
