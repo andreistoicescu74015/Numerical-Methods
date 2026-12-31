@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { ADAPTARI, verificaAdaptare } from '../src/adaptari'
 import { algoritm } from '../src/biblioteca'
 import { proprietati } from '../src/natura'
+import { TIPARE, greseliSursa, greseliText, netradus, propozitii } from './tipare'
 
 describe('exercițiile de adaptare la structură', () => {
   it('soluția fiecărui exercițiu dă același rezultat, atinge ținta de flopi și nu atinge zerourile', () => {
@@ -59,6 +60,18 @@ describe('exercițiile de adaptare la structură', () => {
     expect(oprita.corecte).toBeLessThan(oprita.intrari)
     expect(oprita.reusit).toBe(false)
     expect(verificaAdaptare(tri, 'pentru k = 1 :').eroare).toBeTruthy()
+  })
+
+  it('textele nu numesc o pagină, un slide sau o sursă; problema din care vine exercițiul stă doar în rândul ei', () => {
+    for (const a of ADAPTARI) {
+      for (const t of [a.titlu, a.enunt, a.indiciu, a.tintaText]) for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l), a.id).toEqual([])
+      for (const l of ['ro', 'en'] as const) expect(greseliSursa(a.curs[l], l), a.id).toEqual([])
+      expect([a.curs.ro, a.curs.en], a.id).toEqual([expect.stringMatching(/^cartea cursului, Problema \d+\.\d+ [a-z]$/), expect.stringMatching(/^the course book, Problem \d+\.\d+ [a-z]$/)])
+      for (const t of [a.titlu, a.enunt, a.curs, a.indiciu, a.tintaText]) {
+        expect(`${t.ro} ${t.en}`, a.id).not.toMatch(TIPARE.stil)
+        expect([netradus(t), propozitii(t.en).length], `${a.id}: ${t.ro}`).toEqual([false, propozitii(t.ro).length])
+      }
+    }
   })
 
   it('exemplele afișate au structura cerută și submatricele lider nesingulare unde se cere', () => {
