@@ -358,12 +358,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Exemplul 2.1' },
           scrie: {
-            ro: 'Pentru T superior triunghiulară, cu 1 pe diagonală și −1 deasupra ei: "U = T⁻¹ este inferior triunghiulară unitate cu elementele u_ij = 2ʲ⁻ⁱ⁻¹, pentru j > i, deci ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1".',
-            en: 'For T upper triangular, with 1 on the diagonal and −1 above it: "U = T⁻¹ este inferior triunghiulară unitate cu elementele u_ij = 2ʲ⁻ⁱ⁻¹, pentru j > i, deci ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1" (U = T⁻¹ is unit lower triangular with the entries u_ij = 2ʲ⁻ⁱ⁻¹ for j > i, so ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1).',
+            ro: 'Pentru T superior triunghiulară, cu 1 pe diagonală și −1 deasupra ei: "det(A) = 1", iar "U = T⁻¹ este inferior triunghiulară unitate cu elementele u_ij = 2ʲ⁻ⁱ⁻¹, pentru j > i, deci ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1".',
+            en: 'For T upper triangular, with 1 on the diagonal and −1 above it: "det(A) = 1", and "U = T⁻¹ este inferior triunghiulară unitate cu elementele u_ij = 2ʲ⁻ⁱ⁻¹, pentru j > i, deci ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1" (U = T⁻¹ is unit lower triangular with the entries u_ij = 2ʲ⁻ⁱ⁻¹ for j > i, so ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1).',
           },
           corect: {
-            ro: 'Inversa unei matrice superior triunghiulare este superior triunghiulară, iar în suma primei linii a lui T⁻¹ intră și elementul diagonal: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Numai așa iese κ_∞(T) = n · 2ⁿ⁻¹, valoarea dată tot acolo.',
-            en: 'The inverse of an upper triangular matrix is upper triangular, and the sum of the first row of T⁻¹ also includes the diagonal entry: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Only this gives κ_∞(T) = n · 2ⁿ⁻¹, the value stated in the same place.',
+            ro: 'Determinantul 1 este al lui T. Inversa unei matrice superior triunghiulare este superior triunghiulară, iar în suma primei linii a lui T⁻¹ intră și elementul diagonal: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Numai așa iese κ_∞(T) = n · 2ⁿ⁻¹, valoarea dată tot acolo.',
+            en: 'The determinant 1 is the one of T. The inverse of an upper triangular matrix is upper triangular, and the sum of the first row of T⁻¹ also includes the diagonal entry: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Only this gives κ_∞(T) = n · 2ⁿ⁻¹, the value stated in the same place.',
           },
         },
       ],
