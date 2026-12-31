@@ -111,7 +111,7 @@ const CATALOG = {
   unSingurNumar: { ro: '{0}: se aștepta un singur număr', en: '{0}: expected a single number' },
   vectorGol: { ro: '{0}: vectorul este gol', en: '{0}: the vector is empty' },
   matriceGoala: { ro: '{0}: matricea este goală', en: '{0}: the matrix is empty' },
-  liniiLungimi: { ro: '{0}: liniile au lungimi diferite', en: '{0}: the rows have different lengths' },
+  liniiLungimi: { ro: '{0}: liniile au lungimi diferite: linia {1} are lungimea {2}, iar linia 1 are lungimea {3}', en: '{0}: the rows have different lengths: row {1} has length {2}, and row 1 has length {3}' },
   numeInvalid: { ro: 'numele "{0}" nu este valid: litere și cifre, prima literă', en: 'the name "{0}" is not valid: letters and digits, starting with a letter' },
   numeDublat: { ro: 'numele {0} apare de două ori', en: 'the name {0} appears twice' },
 
