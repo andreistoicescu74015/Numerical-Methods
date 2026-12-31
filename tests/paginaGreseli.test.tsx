@@ -226,6 +226,32 @@ describe('stările paginii', () => {
     }
   })
 
+  it('spune de unde s-a întors cititorul doar cât se vede intrarea', async () => {
+    const p = await monteaza('ro', { intors: { sursa: 'III', nr: 3, sus: 100 } })
+    const spune = () => p.sus()!.includes('te-ai întors de la')
+    const sus = p.intrarea('III-3').offsetTop
+    expect(spune()).toBe(true)
+    for (const [derulat, seVede] of [
+      [sus + inalt - 5, true],
+      [sus + inalt + 5, false],
+      [sus - fereastra + 5, true],
+      [sus - fereastra - 5, false],
+    ] as const) {
+      await p.deruleaza(derulat)
+      expect(spune(), String(derulat - sus)).toBe(seVede)
+    }
+  })
+
+  it('o intrare mai înaltă decât fereastra este cea citită cât timp o umple', async () => {
+    fereastra = 60
+    const p = await monteaza('ro')
+    await p.deruleaza(p.intrarea('III-3').offsetTop + 20)
+    expect(p.sus()).toMatch(/^Cursul III, greșeala 3 din /)
+    // de aici începe următoarea
+    await p.deruleaza(p.intrarea('III-3').offsetTop + 40)
+    expect(p.sus()).toMatch(/^Cursul III, greșeala 4 din /)
+  })
+
   it('când textele ocupă alte rânduri, în altă limbă sau în altă fereastră, locul din listă rămâne', async () => {
     let schimbata = () => {}
     vi.stubGlobal('ResizeObserver', class { constructor(f: () => void) { schimbata = f } observe() {} disconnect() {} })

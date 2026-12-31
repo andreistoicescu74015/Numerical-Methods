@@ -59,9 +59,11 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
   const nume = useNume()
   const lista = useRef<HTMLDivElement>(null)
   const titlu = useRef<HTMLHeadingElement>(null)
-  // locul de acum din listă: prima intrare care se vede întreagă; null cât timp pagina este la început, cu introducerea
+  // locul de acum din listă: prima intrare care începe în ea; null cât timp pagina este la început, cu introducerea
   const [curent, setCurent] = useState<{ sursa: IdSursa; nr: number } | null>(null)
   const loc = useRef<LocGreseala | null>(null)
+  // intrarea la care s-a întors cititorul se mai vede, deci și rândul de sus spune de unde vine
+  const [laIntoarsa, setLaIntoarsa] = useState(true)
 
   const element = (sursa: IdSursa, nr?: number) => lista.current!.querySelector<HTMLElement>(nr ? `#greseala-${sursa}-${nr}` : `#greseli-${sursa}`)!
   const seVede = (e: HTMLElement) => {
@@ -75,18 +77,20 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
     ;(nr ? e : e.querySelector('h3')!).focus({ preventScroll: true })
   }
 
-  // Citește locul din cât s-a derulat. O intrare încape în fereastra listei, deci prima care începe în ea se vede
-  // întreagă. offsetTop este rotunjit, de aceea un pixel nu contează.
+  // Citește locul din cât s-a derulat. offsetTop este rotunjit, de aceea un pixel nu contează. Într-o fereastră scundă o
+  // intrare poate umple lista fără să înceapă vreuna în ea: atunci la ea se citește.
   const citeste = () => {
     const l = lista.current!
     if (l.scrollTop + 1 < element(surse[0].sursa).offsetTop) loc.current = null
     else {
       const toate = surse.flatMap(({ sursa, greseli }) => greseli.map((_, k) => ({ sursa, nr: k + 1, e: element(sursa, k + 1) })))
-      const { e, ...aici } = toate.find((x) => x.e.offsetTop + 1 > l.scrollTop) ?? toate.at(-1)!
+      const k = toate.findIndex((x) => x.e.offsetTop + 1 > l.scrollTop)
+      const { e, ...aici } = toate.at(k > 0 && toate[k].e.offsetTop >= l.scrollTop + l.clientHeight ? k - 1 : k)!
       loc.current = { ...aici, sus: e.offsetTop - l.scrollTop }
     }
     const acum = loc.current
     setCurent((c) => (c?.sursa === acum?.sursa && c?.nr === acum?.nr ? c : acum && { sursa: acum.sursa, nr: acum.nr }))
+    if (intors) setLaIntoarsa(seVede(element(intors.sursa, intors.nr)))
   }
 
   // Lista se derulează și fără focus, deci Tab pleacă de la intrarea la care se citește, nu de unde a rămas focusul; doar o
@@ -133,7 +137,7 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
         <strong>{t('titlu')}</strong>
         <p>
           {aleLui ? t('aici', aleLui.titlu[limba], curent.nr, aleLui.greseli.length) : t('toate', total, surse.length)}
-          {deLa && (
+          {deLa && laIntoarsa && (
             <>
               {' · '}
               <Scris text={t('intors', nume(deLa))} />
