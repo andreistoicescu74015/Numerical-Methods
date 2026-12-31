@@ -343,6 +343,29 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(Math.max(...laGranite(inainte, algoritm('LTRIS')!.sursa, { L: [[2, 0], [1, 3]], b: [4, 5] }).map((x) => x.abatere))).toBe(0)
   })
 
+  // Fisele cu o intrare banda, asa cum isi dau ele invariantul: fara latimi, enuntul nu si-ar spune conditia.
+  const CU_BANDA = BIBLIOTECA.filter((a) => a.fisa?.invariant && a.fisa.intrari.some((i) => i.latimi))
+  it('există fișe cu o matrice bandă și cu invariant', () => expect(CU_BANDA.length).toBeGreaterThan(0))
+  it.each(CU_BANDA.map((a) => a.id))('%s: invariantul din fișă numește lățimile benzii, iar un element din afara ei îl strică', (id) => {
+    const alg = algoritm(id)!
+    const { intrari, exemple, invariant: inv } = alg.fisa!
+    const { nume, latimi } = intrari.find((i) => i.latimi)!
+    const { valori } = exemple[0]
+    const M = (valori[nume] as number[][]).map((l) => [...l])
+    // coltul din dreapta sus, cel mai departe de diagonala
+    const q = latimi![1]
+    expect(M.length - 1, 'exemplul are loc în afara benzii').toBeGreaterThan(typeof q === 'number' ? q : (valori[q] as number))
+    M[0][M.length - 1] = 5
+    const limite = laGranite(inv, alg.sursa, { ...valori, [nume]: M } as Intrari)
+    expect(invariantOk(limite.at(-1)!, 0)).toBe(false)
+    expect(Math.max(...laGranite(inv, alg.sursa, valori as Intrari).map((x) => x.abatere))).toBeLessThan(1e-12)
+    for (const x of limite.slice(1))
+      for (const l of ['ro', 'en'] as const) {
+        expect(x.text[l]).toMatch(/benzii|band/)
+        for (const w of latimi!) if (typeof w === 'string') expect(x.text[l]).toMatch(new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'u'))
+      }
+  })
+
   it('pe o matrice nesimetrică, abaterea lui Cholesky este a coloanelor întregi, nu doar a triunghiului citit', () => {
     const [inceput, unu, doi] = laGranite(invariantCholesky('A', LOC), algoritm('CHOL')!.sursa, { A: [[4, 1], [2, 5]] })
     // L = [2 0; 1 2], deci LLᵀ = [4 2; 2 5]: difera de A doar in a_12, din a doua coloana
