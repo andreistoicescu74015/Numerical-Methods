@@ -1,15 +1,188 @@
-// Tipurile de matrice: ce arată o pagină fără să fie scris (src/tipuri/index.ts) și încercarea unei afirmații pe
-// matrice care au doar definiția tipului (src/tipuri/_operatii.ts).
+// Paginile tipurilor de matrice (src/tipuri). O pagină adăugată este verificată de primele două grupuri fără nicio
+// schimbare aici: numele pe care le folosește, textele, fiecare afirmație cu `are` încercată pe matrice care au doar
+// definiția tipului, fiecare exemplu refăcut. O încercare poate doar să infirme; motivul îl citește cineva.
+import katex from 'katex'
 import { describe, expect, it } from 'vitest'
-import { algoritm, type Algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Ipoteza, Legatura } from '../src/biblioteca/fisa'
-import { TEXTE_ABATERI, are, oricare } from '../src/natura'
-import { OPERATII, type Afirmatie, type Matrice, type OperatieTip, type Text } from '../src/tipuri/_forma'
-import { calculeaza, determinant, incearca, incearcaFapt, valoriProprii } from '../src/tipuri/_operatii'
-import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, verificaTip } from '../src/tipuri'
-import { cuSpectru, det, generator, maxim } from './ajutor'
+import { bucatiFormula } from '../src/componente/Formula'
+import { STRUCTURI, TEXTE_ABATERI, are, genereaza, natura, oricare } from '../src/natura'
+import { NOTIUNI, notiune } from '../src/notiuni'
+import { randSursa } from '../src/notiuni/_sursa'
+import type { LocSursa } from '../src/surse'
+import { cuvinteFaraEngleza } from '../src/surse'
+import { OPERATII, type Afirmatie, type Exemplu, type Factor, type Fapt, type Matrice, type OperatieTip, type Text, type TipMatrice } from '../src/tipuri/_forma'
+import { areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, incearcaFapt, valoriProprii } from '../src/tipuri/_operatii'
+import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
+import TITLURI from '../src/titluri-slide.json'
+import { cuSpectru, det, generator, maxim, ruleaza } from './ajutor'
+import { TIPARE, autoriNumiti, greseliSursa, greseliText, intreaga, netradus, propozitii } from './tipare'
 
+const LIMBI = ['ro', 'en'] as const
+const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ≠]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n', '≠': '6=' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
+const spuse = (t: TipMatrice): [string, Afirmatie | Fapt][] => [...t.afirmatii.map((a, k): [string, Afirmatie] => [`${t.id}, afirmația ${k + 1} (${a.operatie})`, a]), ...t.fapte.map((f, k): [string, Fapt] => [`${t.id}, faptul ${k + 1} (${f.ce})`, f])]
+const texteLui = (t: TipMatrice): Text[] => [t.titlu, t.rost, ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...(s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.text]))])]
+const surseLui = (t: TipMatrice): LocSursa[] => [...(t.sursa ?? []), ...spuse(t).flatMap(([, s]) => s.sursa ?? [])]
 const aproape = (A: Matrice, B: Matrice) => A.length === B.length && A.every((l, i) => l.length === B[i].length && l.every((x, j) => Math.abs(x - B[i][j]) <= 1e-9 * Math.max(1, maxim(B))))
+
+// cât se încearcă o afirmație: la fiecare ordin de la 1 la 6, pentru fiecare natură a paginii
+const ORDINE = [1, 2, 3, 4, 5, 6]
+const CATE = 40
+
+describe('paginile tipurilor de matrice', () => {
+  it('fiecare fișier este o pagină, iar o natură stă pe una singură', () => {
+    const fisiere = Object.keys(import.meta.glob(['../src/tipuri/*.ts', '!../src/tipuri/_*.ts', '!../src/tipuri/index.ts'])).map((c) => c.slice('../src/tipuri/'.length, -'.ts'.length))
+    expect(fisiere.length).toBeGreaterThan(0)
+    expect(TIPURI.map((t) => t.id).sort()).toEqual(fisiere.sort())
+    const naturi = TIPURI.flatMap((t) => t.naturi)
+    expect(new Set(naturi).size).toBe(naturi.length)
+    expect(new Set(TIPURI.map((t) => t.ordine)).size).toBe(TIPURI.length)
+    for (const t of TIPURI) {
+      expect(tip(t.id)).toBe(t)
+      for (const id of t.naturi) expect(tipDupaNatura(id)).toBe(t)
+    }
+  })
+
+  // până când sunt scrise toate cele 14 pagini din plan, lipsa uneia nu este o greșeală
+  it.skipIf(TIPURI.length < 14)('fiecare tip din meniul de lângă o matrice are o pagină', () => {
+    for (const id of STRUCTURI) if (id !== 'oarecare') expect(tipDupaNatura(id), id).toBeDefined()
+  })
+
+  describe.each(TIPURI.map((t) => [t.id, t] as const))('%s', (id, t) => {
+    it('numește doar naturi, noțiuni și algoritmi care există', () => {
+      expect(t.naturi.length).toBeGreaterThan(0)
+      const verificabila = (x: string) => expect([natura(x)?.tip, !!natura(x)?.incalca], `${id}: natura "${x}"`).toEqual(['matrice', true])
+      for (const x of t.naturi) {
+        verificabila(x)
+        expect(notiune(natura(x)!.notiune ?? ''), `${id}: natura "${x}" nu are o noțiune care să o definească`).toBeDefined()
+      }
+      for (const [unde, s] of spuse(t)) {
+        for (const c of s.daca ?? []) if (typeof c === 'string') verificabila(c)
+        if (s.notiune) expect(notiune(s.notiune), unde).toBeDefined()
+      }
+      for (const a of t.afirmatii) {
+        for (const r of a.are ?? (a.nuAre ? [a.nuAre] : [])) {
+          verificabila(r.natura)
+          expect(OPERATII[a.operatie] as readonly Factor[], `${id}, ${a.operatie}: factorul`).toContain(r.factor ?? 'X')
+          if (r.din) expect(t.naturi, `${id}, ${a.operatie}: din`).toContain(r.din)
+        }
+        if (a.cu) {
+          verificabila(a.cu)
+          expect(['suma', 'produs'], id).toContain(a.operatie)
+        }
+        if (a.doar) expect([a.operatie, !!a.cu], id).toEqual(['produs', true])
+      }
+      for (const n of t.notiuni) {
+        expect(notiune(n), `${id}: noțiunea "${n}"`).toBeDefined()
+        expect(definitii(t), `${id}: "${n}" este deja definiția`).not.toContain(n)
+      }
+      // un nume de algoritm: ce urmează după cuvântul "algoritm" sau un id cu majuscule (GPP, CHOL, S_GPP)
+      for (const x of texteLui(t))
+        for (const l of LIMBI) {
+          const dupaCuvant = [...x[l].matchAll(l === 'ro' ? /algoritm\p{L}* ([A-Z]\w*)/gu : /algorithm\p{L}* ([A-Z]\w*)/gu)].map((m) => m[1])
+          for (const nume of [...dupaCuvant, ...(x[l].match(/(?<![\p{L}\d_])(?:[A-Z]{2,}\d?_[A-Z]+|S_[A-Z]+|[A-Z]{3,}b?)(?![\p{L}\d_])/gu) ?? [])]) if (nume !== 'QR') expect(algoritm(nume), `${id}: ${nume}`).toBeDefined()
+          for (const [, titlu] of x[l].matchAll(l === 'ro' ? /noțiunea "([^"]+)"/g : /notion "([^"]+)"/g)) expect(NOTIUNI.map((n) => n.titlu[l]), id).toContain(titlu)
+        }
+    })
+
+    it('are textele în ambele limbi, în propoziții întregi, fără nicio sursă numită', () => {
+      for (const x of texteLui(t)) {
+        for (const l of LIMBI) {
+          expect(greseliText(x[l], l), id).toEqual([])
+          expect(x[l].trim(), id).not.toBe('')
+        }
+        expect(`${x.ro} ${x.en}`, id).not.toMatch(TIPARE.stil)
+        expect(`${x.ro} ${x.en}`, id).not.toMatch(TIPARE.plural)
+        expect(netradus(x), `${id}: ${x.ro}`).toBe(false)
+        expect(autoriNumiti(x.en, 'en'), `${id}: ${x.ro}`).toBe(autoriNumiti(x.ro, 'ro'))
+        if (x !== t.titlu) for (const l of LIMBI) expect(propozitii(x[l]).at(-1), `${id}: ${x[l]}`).toMatch(/\.$/)
+      }
+      for (const [unde, s] of spuse(t)) for (const l of LIMBI) expect([intreaga(s.text[l]), intreaga(s.motiv[l])], unde).toEqual([true, true])
+    })
+
+    it('spune în text fiecare ipoteză cerută: propoziția trebuie să fie adevărată singură', () => {
+      // cuvântul cel mai lung din enunțul naturii, fără terminație
+      const radacina = (x: Text, l: 'ro' | 'en') => (x[l].match(/\p{L}+/gu) ?? []).reduce((a, b) => (b.length > a.length ? b : a)).slice(0, 7)
+      for (const [unde, s] of spuse(t))
+        for (const c of s.daca ?? []) {
+          const enunt = typeof c === 'string' ? (natura(c)!.enunt ?? natura(c)!.meniu!.titlu) : c.text
+          // când și rezultatul are natura din ipoteză, textul o spune de două ori
+          const siRezultat = 'operatie' in s && (s.are ?? []).some((r) => r.natura === c)
+          for (const l of LIMBI) expect(s.text[l].toLowerCase().split(radacina(enunt, l)).length - 1, `${unde}: lipsește "${enunt[l]}"`).toBeGreaterThanOrEqual(siRezultat ? 2 : 1)
+        }
+    })
+
+    it('are formule pe care KaTeX le poate afișa, și în bucățile în care le taie panoul', () => {
+      const latex = (tex: string) => expect(() => katex.renderToString(tex, { throwOnError: true, trust: true, strict: false, displayMode: true }), `${id}: ${tex}`).not.toThrow()
+      for (const [, s] of spuse(t)) for (const f of [s.formula, ...(s.demonstratie ?? []).map((p) => p.formula)]) if (f) [f, ...bucatiFormula(f)].forEach(latex)
+    })
+
+    it('are surse care există, cu forma engleză', () => {
+      for (const s of surseLui(t)) {
+        if (s.doc === 'slide') expect((TITLURI as Record<string, string[]>)[s.curs].map(litere), `${id}: ${s.titlu}`).toContain(litere(s.titlu))
+        else expect(cuvinteFaraEngleza(s.loc), `${id}: ${s.loc}`).toEqual([])
+      }
+      if (surseLui(t).length) for (const l of LIMBI) expect(greseliSursa(randSursa(surseLui(t))[l], l), id).toEqual([])
+    })
+
+    it('are afirmațiile în ordinea operațiilor, iar o demonstrație spune întâi ce demonstrează', () => {
+      const locuri = t.afirmatii.map((a) => Object.keys(OPERATII).indexOf(a.operatie))
+      expect(locuri).toEqual([...locuri].sort((x, y) => x - y))
+      for (const [unde, { demonstratie }] of spuse(t)) {
+        if (!demonstratie) continue
+        expect(demonstratie[0].text.ro, unde).toMatch(/^De demonstrat: /)
+        expect(demonstratie[0].text.en, unde).toMatch(/^To prove: /)
+        expect(demonstratie.length, unde).toBeGreaterThan(2)
+        expect(demonstratie.some((p) => p.formula), unde).toBe(true)
+      }
+    })
+
+    it('nicio afirmație cu "are" nu cade pe matrice care au doar definiția tipului', () => {
+      for (const [unde, a] of spuse(t)) {
+        if (!('operatie' in a) || !a.are) continue
+        expect(a.are.length, unde).toBeGreaterThan(0)
+        for (const n of ORDINE) expect(incearca(t, a, { n, cate: CATE, samanta: 100 + n }), `${unde}, n = ${n}`).toBeNull()
+      }
+    })
+
+    it('fiecare exemplu calculat de mână iese și din calcul: are ce spune "are", nu are ce spune "nuAre"', () => {
+      for (const [unde, a] of spuse(t)) {
+        if (!('operatie' in a) || !a.exemplu) continue
+        const { A, B } = a.exemplu
+        const din = t.naturi.filter((x) => auIpotezele(x, a, A, B))
+        expect(din, `${unde}: exemplul nu are tipul sau ipotezele`).not.toEqual([])
+        expect(!!B, unde).toBe(a.operatie === 'suma' || a.operatie === 'produs')
+        const [[stanga, dreapta]] = inOrdine(a, A, B)
+        const da = calculeaza(a.operatie, stanga, dreapta)
+        if (a.nuMerge) {
+          expect(da, unde).toBeNull()
+          continue
+        }
+        const scris = (a.exemplu as Exemplu).rezultat
+        for (const [f, M] of Object.entries(scris) as [Factor, Matrice][]) expect(da?.[f] && aproape(da[f], M), `${unde}, ${f}: ${JSON.stringify(da?.[f])}`).toBe(true)
+        if (a.nuAre) expect([!!scris[a.nuAre.factor ?? 'X'], areRezultatul(a.nuAre, scris, A, B)], unde).toEqual([true, false])
+        for (const r of a.are ?? []) if (!r.din || din.includes(r.din)) expect(areRezultatul(r, da!, A, B), `${unde}: ${r.natura}`).toBe(true)
+      }
+    })
+
+    it('niciun fapt cu "proba" nu cade pe matrice care au doar definiția tipului', () => {
+      for (const [unde, f] of spuse(t)) if ('ce' in f && f.proba) for (const n of ORDINE) expect(incearcaFapt(t, f, { n, cate: CATE, samanta: 200 + n }), `${unde}, n = ${n}`).toBeNull()
+    })
+
+    it('are un desen, iar un element nenul din afara lui oprește verificarea și este numit', () => {
+      for (const x of t.naturi) {
+        const d = desenTip(x, 5)!
+        const afara = d.nenul.flatMap((l, i) => l.flatMap((e, j) => (e ? [] : [[i, j]])))
+        const A = genereaza({ tip: 'matrice', natura: x, forma: [5, 5] }, generator(3)) as Matrice
+        expect(verificaTip(t, A).find((y) => y.natura === x)!.abatere, id).toBeNull()
+        for (const [i, j] of afara) {
+          const r = verificaTip(t, A.map((l, a) => l.map((e, b) => (a === i && b === j ? 7 : e)))).find((y) => y.natura === x)!
+          expect(r.elemente, `${id}: natura "${x}", elementul (${i + 1}, ${j + 1}); cheia "${r.abatere?.cheie}" lipsește din ELEMENTE`).toContainEqual([i + 1, j + 1])
+        }
+      }
+    })
+  })
+})
 
 // ------------------------------------------------------------------ ce se scoate din date
 
@@ -210,5 +383,37 @@ describe('operațiile și încercarea unei afirmații', () => {
   it('un fapt fals este infirmat', () => {
     const proba = (A: Matrice) => A.flat().filter((x) => x !== 0).length <= 2 * A.length
     expect(incearcaFapt(pagina('tridiagonala'), { ce: 'memorie', text, motiv: text, proba }, o)).not.toBeNull()
+  })
+})
+
+// ------------------------------------------------------------------ numerele scrise pe pagina tridiagonală
+
+describe('costurile spuse pe pagina tridiagonală', () => {
+  const T = (n: number): Matrice => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 4 : Math.abs(i - j) === 1 ? 1 : 0)))
+  const text = (ce: Fapt['ce']) => tip('tridiagonala')!.fapte.find((f) => f.ce === ce)!.text
+
+  it('un sistem: factorizarea și substituțiile, numărate pe algoritmii pentru bandă', () => {
+    // Ly = b, cu L bidiagonală și 1 pe diagonală: nu are algoritm în bibliotecă
+    const inainte = (n: number) => 2 * (n - 1)
+    for (const n of [2, 3, 5, 9]) {
+      const b = Array(n).fill(1)
+      const inapoi = (q: number) => ruleaza('UTRISb', { U: T(n).map((l, i) => l.map((x, j) => (i > j ? 0 : x))), b, q }).flopi
+      expect(ruleaza('Gb', { A: T(n), r: 1, q: 1 }).flopi, `Gb, n = ${n}`).toBe(3 * n - 3)
+      expect(inapoi(1), `Ux = y, n = ${n}`).toBe(3 * n - 2)
+      expect(3 * n - 3 + inainte(n) + inapoi(1)).toBe(8 * n - 7)
+      expect(ruleaza('GPPb', { A: T(n), r: 1, q: 1 }).flopi, `GPPb, n = ${n}`).toBe(5 * n - 7)
+      expect(inapoi(Math.min(2, n - 1)), `Ux = y cu pivotare, n = ${n}`).toBe(5 * n - 6)
+      expect(5 * n - 7 + inainte(n) + 5 * n - 6).toBe(12 * n - 15)
+    }
+    expect(text('sistem').ro).toMatch(/8n − 7 .* 3n − 3 .* 2n − 2 .* 3n − 2 .* 12n − 15 /)
+    expect(text('sistem').ro).toContain(`${8 * 1000 - 7}, respectiv 11 985`)
+    expect(12 * 1000 - 15).toBe(11985)
+    expect(algoritm('S_GPP')!.estimare({ forme: { A: [1000, 1000], b: [1000, 1] }, scalari: {}, iteratii: 0 }) / 1e6).toBeCloseTo(668.67, 1)
+  })
+
+  it('determinantul: flopii recurenței', () => {
+    const flopi = (n: number) => (n < 2 ? 0 : 3 + 4 * (n - 2))
+    for (const n of [2, 3, 7]) expect(flopi(n)).toBe(4 * n - 5)
+    expect(text('determinant').ro).toContain('4n − 5 flopi')
   })
 })
