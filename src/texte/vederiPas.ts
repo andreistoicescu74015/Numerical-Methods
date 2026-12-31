@@ -1,5 +1,19 @@
-// Textele curbei unei mărimi (src/componente/CurbaPasi.tsx). Ce este mărimea și ce arată ea scrie fișa.
+// Textele vederilor din fila "Pas" (src/componente/VederiPas.tsx) și ale curbei unei mărimi
+// (src/componente/CurbaPasi.tsx). Ce este mărimea și ce arată ea scrie fișa.
 import type { Dictionar } from './_comun'
+
+export const VEDERI_PAS = {
+  // numele grupului de butoane, pentru cititorul de ecran
+  alege: { ro: 'desenul de lângă pas', en: 'the drawing beside the step' },
+  inPlan: { ro: 'În plan', en: 'In the plane' },
+} satisfies Dictionar
+
+// Numele scurt al unei mărimi urmărite, după LaTeX-ul ei. Fișa nu are încă un câmp pentru el; o mărime care lipsește
+// de aici își arată formula.
+export const NUME_MARIMI: Dictionar = {
+  '\\max_{i,j} |a^{(k)}_{ij}| \\,/\\, \\max_{i,j} |a_{ij}|': { ro: 'Factorul de creștere', en: 'Growth factor' },
+  'y^T A y': { ro: 'Câtul Rayleigh', en: 'Rayleigh quotient' },
+}
 
 export const CURBA = {
   // axa orizontală a unei bucle "pentru"; la "cât timp" este iterația

@@ -1,0 +1,61 @@
+/* Panoul vederilor din fila "Pas": butoanele, apoi vederea din față. */
+.vederi-pas {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  min-width: 0;
+  padding: 0.8rem;
+  background: var(--panou);
+  border: 1px solid var(--contur);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+}
+
+.vederi-pas > :is(.invariant, .convergenta) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.vederi-pas :is(h2, p) {
+  margin: 0;
+}
+
+.vederi-pas > h2 {
+  line-height: 1.5rem;
+}
+
+.pastile {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.pastila {
+  min-height: 1.5rem;
+  padding: 0 0.65rem;
+  border: 1px solid var(--titlu);
+  border-radius: 999px;
+  background: var(--panou);
+  color: var(--titlu);
+  font-size: 0.78rem;
+  line-height: 1.375rem;
+}
+
+.pastila[aria-pressed='true'] {
+  background: var(--titlu);
+  color: var(--pe-titlu);
+  font-weight: 600;
+}
+
+.pastila .formula-mica {
+  overflow: hidden;
+}
+
+/* la 1280 px, formula lui LU încape pe un rând fără bară de derulare */
+@media (max-width: 89.99em) {
+  .vederi-pas .formula-rupta {
+    font-size: 0.93rem;
+  }
+}
