@@ -78,8 +78,8 @@ export interface AlgoritmDeTip {
   // 'cere': o ipoteză a lui este chiar tipul; 'suficient': tipul este condiția cu care reușește sigur;
   // 'adaptat': folosește zerourile sau simetria unui tip mai larg, din care face parte și acesta (Gb la tridiagonală)
   fel: 'cere' | 'suficient' | 'adaptat'
-  // intrarea în care se pune matricea
-  intrare: string
+  // intrarea în care se pune matricea; lipsa: matricea nu este o intrare, ci se dă prin altele (I + uvᵀ, prin u și v)
+  intrare?: string
   // naturile paginii pentru care ține rândul și ipoteza algoritmului care îi leagă de ele
   naturi: string[]
   prin: string
@@ -107,10 +107,16 @@ interface Comparatie {
   castig?: Text
 }
 // Algoritmii cu care se compară: întâi cei din care este adaptat la o structură, apoi celelalte metode. Când o funcție
-// construiește matricea bazei din alte intrări (I + uvᵀ, din u și v), nicio intrare de aici nu are tipul, deci
-// legătura nu spune nimic despre el.
+// construiește matricea bazei din alte intrări (I + uvᵀ, din u și v), nicio intrare de aici nu are tipul: atunci îl
+// spune `natura` legăturii, citită de `faraIntrare`.
 const comparatii = (a: Algoritm): Comparatie[] =>
   (['structura', 'metoda'] as const).flatMap((fel) => (a.fisa?.legaturi ?? []).flatMap((l) => (l.fel === fel && typeof l.intrari !== 'function' ? [{ fel, baza: l.cu, nume: l.intrari ?? {}, castig: l.castig }] : [])))
+
+// Algoritmul adaptat la un tip care nu este al unei intrări, ci al matricei date prin ele.
+const faraIntrare = (a: Algoritm, naturi: string[], biblioteca: Algoritm[]): AlgoritmDeTip[] => {
+  const l = a.fisa?.legaturi.find((x) => x.fel === 'structura' && x.natura && naturi.includes(x.natura) && biblioteca.some((b) => b.id === x.cu))
+  return l ? [{ id: a.id, fel: 'cere', naturi: [l.natura!], prin: l.natura!, inPlus: [], baza: l.cu, castig: l.castig }] : []
+}
 
 const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'suficient', 'adaptat']
 
@@ -148,7 +154,7 @@ export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Alg
     )
     // același rând pentru toate naturile paginii care îl au la fel; dacă diferă, rămâne cel mai apropiat de tip
     const [primul, ...restul] = gasite.sort((x, y) => FELURI.indexOf(x.fel) - FELURI.indexOf(y.fel))
-    if (!primul) return []
+    if (!primul) return faraIntrare(a, t.naturi, biblioteca)
     const laFel = (x: AlgoritmDeTip) => x.fel === primul.fel && x.intrare === primul.intrare && x.inPlus.join() === primul.inPlus.join()
     return [{ ...primul, naturi: [primul, ...restul.filter(laFel)].flatMap((x) => x.naturi) }]
   })

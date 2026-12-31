@@ -290,7 +290,11 @@ describe('algoritmii unui tip', () => {
   })
 
   it('fiecare algoritm numit există și primește o matrice în intrarea numită', () => {
-    for (const t of TIPURI) for (const x of algoritmiiTipului(t)) expect(algoritm(x.id)?.intrari.find((i) => i.nume === x.intrare)?.tip, `${t.id}: ${x.id}`).toBe('matrice')
+    for (const t of TIPURI)
+      for (const x of algoritmiiTipului(t)) {
+        expect(algoritm(x.id), `${t.id}: ${x.id}`).toBeDefined()
+        if (x.intrare) expect(algoritm(x.id)!.intrari.find((i) => i.nume === x.intrare)?.tip, `${t.id}: ${x.id}`).toBe('matrice')
+      }
   })
 
   // O fișă cu ce citește funcția: ipotezele matricei și legătura cu baza ei.
@@ -315,6 +319,16 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('spd'), [gb, chol, deLaGb])[1]).toMatchObject({ baza: 'Gb', castig: text })
     // o Hessenberg nu are toate zerourile unei tridiagonale
     expect(algoritmiiTipului(pagina('hessenberg'), b)).toEqual([])
+  })
+
+  it('un algoritm care primește u și v apare la I + uvᵀ, tipul spus de legătura lui', () => {
+    const sgpp = fisa('S_GPP', 'A', [{ natura: 'nesingulara' }])
+    const cuVectori = (legaturi: Partial<Legatura>[]) => ({ id: 'S_UV', intrari: [{ nume: 'u', tip: 'vector' }, { nume: 'v', tip: 'vector' }], fisa: { intrari: [], legaturi } }) as unknown as Algoritm
+    const suv = cuVectori([{ cu: 'S_GPP', fel: 'structura', natura: 'unitatePlusRang1', intrari: (v) => v, castig }])
+    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, suv])).toEqual([{ id: 'S_UV', fel: 'cere', naturi: ['unitatePlusRang1'], prin: 'unitatePlusRang1', inPlus: [], baza: 'S_GPP', castig }])
+    expect(algoritmiiTipului(pagina('simetrica'), [sgpp, suv])).toEqual([])
+    // fără natura legăturii nu se știe al cui tip este
+    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, cuVectori([{ cu: 'S_GPP', fel: 'structura', intrari: (v) => v, castig }])])).toEqual([])
   })
 
   it('o condiție suficientă și un tip mai larg, din fișe', () => {
