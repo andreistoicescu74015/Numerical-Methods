@@ -1,24 +1,26 @@
 // @vitest-environment jsdom
 // Panoul "Noțiuni": ce arata sub textul unei notiuni.
-import { act } from 'react'
+import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { CorpNotiune } from '../src/componente/CorpNotiune'
 import { Notiuni } from '../src/componente/Notiuni'
+import { notiune as notiuneaCuId } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
 
 // cele peste o suta de formule ale panoului nu sunt privite aici
 vi.mock('../src/componente/Formula', () => ({ Formula: ({ tex }: { tex: string }) => tex }))
 
-async function monteaza() {
+async function arata(continut: ReactNode) {
   const gazda = document.createElement('div')
   document.body.appendChild(gazda)
   await act(async () => {
-    createRoot(gazda).render(
-      <Preferinte>
-        <Notiuni tinta={null} cerere={0} />
-      </Preferinte>,
-    )
+    createRoot(gazda).render(<Preferinte>{continut}</Preferinte>)
   })
+  return gazda
+}
+async function monteaza() {
+  const gazda = await arata(<Notiuni tinta={null} cerere={0} />)
   return (id: string) => gazda.querySelector(`#notiune-${id}`)!
 }
 
@@ -52,6 +54,13 @@ describe('panoul noțiunilor', () => {
     expect(greseli.querySelector('summary')?.textContent).toBe('Greșeli ale surselor (2)')
     expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: ‖x‖₀.* este o seminormă\.Corect: Nu este nici seminormă/)
     expect(notiune('vector').querySelector('.greseli')).toBeNull()
+  })
+
+  it('corpul unei noțiuni se arată și în afara panoului, la fel, fără titlu', async () => {
+    const inPanou = (await monteaza())('cholesky')
+    const singur = await arata(<CorpNotiune notiune={notiuneaCuId('cholesky')!} />)
+    expect(singur.querySelector('h4')).toBeNull()
+    expect(inPanou.innerHTML).toBe(`${inPanou.querySelector('h4')!.outerHTML}${singur.innerHTML}`)
   })
 
   it('rândul este în limba interfeței', async () => {
