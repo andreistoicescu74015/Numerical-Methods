@@ -1,6 +1,7 @@
 // Afișarea ca fracție: o valoare calculată care este, până la rotunjirile dublei precizii, o fracție
 // cu termeni mici se citește 1/3, nu 0.3333. Se schimbă doar scrierea; valoarea rămâne cea calculată.
 import { fmtCelula } from './componente/Grila'
+import { fmt } from './motor/latex'
 
 // p/q ireductibilă, cu q <= qmax și |p| <= pmax, dacă x este acea fracție până la rotunjiri; altfel
 // null. Se caută printre redusele fracției continue a lui |x|: o fracție cu termeni mici, atât de
@@ -27,4 +28,11 @@ export function fractie(x: number, qmax = 99, pmax = 999): { p: number; q: numbe
 export function scrieFractie(x: number): string {
   const f = fractie(x)
   return f && f.q > 1 ? `${f.p}/${f.q}` : fmtCelula(x)
+}
+
+// Același număr în formule (LaTeX), pentru opțiunea `numar` a lui `urma`: \tfrac{1}{3} unde celula scrie 1/3,
+// altfel scrierea zecimală a formulelor. Ca text, 1/3 / 11/3 s-ar citi greșit de la stânga la dreapta.
+export function latexFractie(x: number): string {
+  const f = fractie(x)
+  return f && f.q > 1 ? `${f.p < 0 ? '-' : ''}\\tfrac{${Math.abs(f.p)}}{${f.q}}` : fmt(x)
 }

@@ -3,7 +3,7 @@
 // aceeasi ecuatie cu valorile curente ale necunoscutei, ca sa se vada daca este satisfacuta.
 import type { Algoritm } from './biblioteca'
 import type { Pas } from './motor/interpretor'
-import { fmt, numeLatex } from './motor/latex'
+import { fmt, numeLatex, type Scriitor } from './motor/latex'
 import type { Matrice, Vector } from './motor/valori'
 
 export interface Ecuatie {
@@ -27,8 +27,9 @@ export function linieEcuatie(alg: Algoritm, pas: Pas | undefined, variabile: str
 
 // Ecuatia i: termenii cu coeficient nenul, in ordinea coloanelor, cu semnul in fata si fara
 // coeficientul 1; o linie nula se scrie "0". Cu `triunghi` superior, coeficientii de sub
-// diagonala nu sunt ai sistemului (acolo stau multiplicatorii) si se sar.
-export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, i: number, triunghi?: 'superior'): Ecuatie {
+// diagonala nu sunt ai sistemului (acolo stau multiplicatorii) si se sar. `numar` scrie valorile, ca
+// optiunea cu acelasi nume a lui `urma`.
+export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, i: number, triunghi?: 'superior', numar: Scriitor = fmt): Ecuatie {
   const termeni: string[] = []
   const numeric: string[] = []
   let suma = 0
@@ -38,18 +39,18 @@ export function ecuatia(A: Matrice, b: Vector, x: Vector | null, numeX: string, 
     const primul = termeni.length === 0
     const semn = primul ? (c < 0 ? '-' : '') : c < 0 ? ' - ' : ' + '
     const modul = Math.abs(c)
-    termeni.push(`${semn}${modul === 1 ? '' : `${fmt(modul)}\\,`}${numeLatex(numeX)}_{${j + 1}}`)
+    termeni.push(`${semn}${modul === 1 ? '' : `${numar(modul)}\\,`}${numeLatex(numeX)}_{${j + 1}}`)
     if (x) {
       const v = x.d[j]
       suma += c * v
-      numeric.push(`${semn}${fmt(modul)} \\cdot ${v < 0 ? `(${fmt(v)})` : fmt(v)}`)
+      numeric.push(`${semn}${numar(modul)} \\cdot ${v < 0 ? `(${numar(v)})` : numar(v)}`)
     }
   }
   const bi = b.d[i - 1]
-  const tex = `${termeni.length ? termeni.join('') : '0'} = ${fmt(bi)}`
+  const tex = `${termeni.length ? termeni.join('') : '0'} = ${numar(bi)}`
   if (!x || termeni.length === 0) return { tex, verificare: null, satisfacuta: null }
   const satisfacuta = Math.abs(suma - bi) <= 1e-9 * Math.max(Math.abs(bi), Math.abs(suma), 1)
-  // egala, egala pana la cele 4 cifre scrise, sau diferita
-  const dreapta = satisfacuta ? `= ${fmt(bi)}` : fmt(suma) === fmt(bi) ? `\\approx ${fmt(bi)}` : `= ${fmt(suma)} \\ne ${fmt(bi)}`
+  // egala, la fel scrisa, sau diferita
+  const dreapta = satisfacuta ? `= ${numar(bi)}` : numar(suma) === numar(bi) ? `\\approx ${numar(bi)}` : `= ${numar(suma)} \\ne ${numar(bi)}`
   return { tex, verificare: `${numeric.join('')} ${dreapta}`, satisfacuta }
 }

@@ -22,10 +22,16 @@ const GRECESTI: Record<string, string> = {
 
 export type Mod = 'simbolic' | 'numeric'
 
+// Scrie o valoare in LaTeX: `fmt`, zecimal, sau `latexFractie` din src/fractie.ts. Semnul sta in fata, ca un
+// numar negativ sa primeasca paranteza de care are nevoie: 2 - (-1/3).
+export type Scriitor = (x: number) => string
+
 export interface InfoLatex {
   valoare(e: Expr): Valoare | undefined
   termeni(e: Expr): string[] | undefined
   simbolice: Set<string>
+  // cum se scrie o valoare in modul numeric; numele, indicii si numerele din modul simbolic nu trec prin ea
+  numar: Scriitor
   // cu culori, elementele citite apar albastre si pivotul rosu, ca in grila
   culori: boolean
   // elementul e o celula de tablou, nu un scalar cu indice in nume (i_k); doar celulele se coloreaza
@@ -62,18 +68,18 @@ export const MAX_DESFASURAT = 36
 
 // Vectorii se scriu coloana si matricele intregi, ca operatia dintre ele sa se vada: un produs
 // matrice-vector arata ca in curs, nu ca un nume urmat de un sir de numere.
-export function valoareLatex(v: Valoare | undefined, nume = '?'): string {
+export function valoareLatex(v: Valoare | undefined, nume = '?', numar: Scriitor = fmt): string {
   if (!v) return numeLatex(nume)
-  if (v.tip === 'scalar') return fmt(v.v)
+  if (v.tip === 'scalar') return numar(v.v)
   if (v.d.length > MAX_DESFASURAT) return numeLatex(nume)
   const n = v.tip === 'matrice' ? v.n : v.tip === 'rand' ? v.n : 1
   const linii: string[] = []
-  for (let k = 0; k < v.d.length; k += n) linii.push(v.d.slice(k, k + n).map(fmt).join(' & '))
+  for (let k = 0; k < v.d.length; k += n) linii.push(v.d.slice(k, k + n).map((x) => numar(x)).join(' & '))
   return `\\begin{bmatrix} ${linii.join(' \\\\ ')} \\end{bmatrix}`
 }
 
 // Expresia asa cum e scrisa in program, fara valori: indicii raman litere.
-const SCRIS: InfoLatex = { valoare: () => undefined, termeni: () => undefined, simbolice: new Set(), culori: false }
+const SCRIS: InfoLatex = { valoare: () => undefined, termeni: () => undefined, simbolice: new Set(), numar: fmt, culori: false }
 export const latexScris = (e: Expr): string => latex(e, SCRIS, 'simbolic')
 
 function prec(e: Expr): number {
@@ -134,11 +140,15 @@ function indici(idx: Expr[], info: InfoLatex): string {
   return s.every((x) => x.length === 1) ? s.join('') : s.join(',')
 }
 
+// un numar scris ca fractie, singur
+const FRACTIE = /^-?\\tfrac\{\d+\}\{\d+\}$/
+
 function copil(c: Expr, p: number, info: InfoLatex, mod: Mod, dreapta = false, op?: string): string {
   const s = latex(c, info, mod)
   const pc = prec(c)
   let paranteze = pc < p || (dreapta && pc === p && (op === '-' || op === '/'))
-  if (op === '^' && !dreapta && pc < 5) paranteze = true
+  // si o fractie sta in paranteza sub un exponent, ca el sa nu para doar al ei de sus sau de jos
+  if (op === '^' && !dreapta && (pc < 5 || FRACTIE.test(s))) paranteze = true
   if (!paranteze && s.startsWith('-') && (dreapta || op === '*' || op === '/' || op === '^')) paranteze = true
   return paranteze ? `\\left(${s}\\right)` : s
 }
@@ -148,13 +158,13 @@ function copil(c: Expr, p: number, info: InfoLatex, mod: Mod, dreapta = false, o
 export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
   switch (e.tip) {
     case 'num':
-      return fmt(e.v)
+      return mod === 'numeric' ? info.numar(e.v) : fmt(e.v)
     case 'var':
-      return mod === 'simbolic' || info.simbolice.has(e.nume) ? numeLatex(e.nume) : valoareLatex(info.valoare(e), e.nume)
+      return mod === 'simbolic' || info.simbolice.has(e.nume) ? numeLatex(e.nume) : valoareLatex(info.valoare(e), e.nume, info.numar)
     case 'elem': {
       if (mod === 'numeric' && !contine(e, info.simbolice)) {
         const v = info.valoare(e)
-        if (v) return valoareLatex(v, e.sursa)
+        if (v) return valoareLatex(v, e.sursa, info.numar)
       }
       const s = `${numeLatex(e.nume)}_{${indici(e.idx, info)}}`
       return info.culori && (info.eCelula?.(e) ?? true) ? colorat(s, ROL.citit) : s
@@ -162,7 +172,7 @@ export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
     case 'felie': {
       if (mod === 'numeric') {
         const v = info.valoare(e)
-        if (v && (v.tip === 'scalar' || v.d.length <= MAX_DESFASURAT)) return valoareLatex(v, e.nume)
+        if (v && (v.tip === 'scalar' || v.d.length <= MAX_DESFASURAT)) return valoareLatex(v, e.nume, info.numar)
       }
       const parti = e.idx.map((x) => (x === null ? ':' : x.tip === 'interval' ? `${indice(x.de, info)}\\!:\\!${indice(x.la, info)}` : indice(x, info)))
       return `${numeLatex(e.nume)}(${parti.join(',\\,')})`
@@ -191,7 +201,7 @@ export function latex(e: Expr, info: InfoLatex, mod: Mod): string {
     case 'norma':
       return `\\left\\|${latex(e.a, info, mod)}\\right\\|${e.F ? '_F' : ''}`
     case 'transp':
-      return `${copil(e.a, 5, info, mod)}^{T}`
+      return `${copil(e.a, 5, info, mod, false, '^')}^{T}`
     case 'apel': {
       const args = e.args.map((a) => latex(a, info, mod))
       if (e.nume === 'sqrt') return `\\sqrt{${args[0]}}`

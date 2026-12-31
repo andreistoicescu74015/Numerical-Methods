@@ -4,7 +4,7 @@
 // de la orice pas sa se refaca ieftin (stareLa); vederea reda urma, iar derularea inapoi e o
 // indexare.
 import type { Expr, Instr, Program, Tinta } from './ast'
-import { MAX_DESFASURAT, ROL, colorat, contine, fmt, fmtCifre, latex, numeLatex, valoareLatex, type InfoLatex } from './latex'
+import { MAX_DESFASURAT, ROL, colorat, contine, fmt, fmtCifre, latex, numeLatex, valoareLatex, type InfoLatex, type Scriitor } from './latex'
 import { algoritm } from '../biblioteca'
 import { mesaj, numeFunctie } from './mesaje'
 import { norm, parseaza } from './parser'
@@ -154,6 +154,10 @@ export interface Optiuni {
   // rezultatul fiecarei operatii (si fiecare intrare) se rotunjeste la atatea cifre semnificative,
   // ca intr-o masina de calcul cu precizie mica; lipsa: dubla precizie
   cifre?: number
+  // cum scriu formulele o valoare, in LaTeX: `latexFractie` din src/fractie.ts pentru 1/3 in loc de 0.3333;
+  // lipsa: zecimal, cu 4 cifre semnificative. Cu `cifre` nu conteaza: acolo formulele arata rotunjirea, deci
+  // raman zecimale.
+  numar?: Scriitor
   // scalarii de intrare care tin date si cand au valoare intreaga: argumentele unui apel care erau
   // date la apelant; ceilalti scalari de intrare tin date doar cand nu sunt intregi
   date?: Set<string>
@@ -224,7 +228,7 @@ function toateCelulele(nume: string, t: Tablou, rol: Rol): Celula[] {
 }
 
 export function urma(program: Program, intrari: Intrari, optiuni: Optiuni = {}): Rezultat {
-  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi, optiuni.date)
+  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi, optiuni.date, optiuni.cifre ? undefined : optiuni.numar)
   const maxPasi = optiuni.maxPasi ?? 20000
   const pasi: Pas[] = []
   let final: Rezultat['final'] = 'gata'
@@ -312,6 +316,7 @@ class Interpretor implements InfoLatex {
     private maxPasi?: number,
     // scalarii de intrare care tin date si cand au valoare intreaga
     cuDate?: Set<string>,
+    public numar: Scriitor = fmt,
   ) {
     for (const [nume, v] of Object.entries(intrari)) {
       const x = dinIntrare(v)
@@ -496,7 +501,7 @@ class Interpretor implements InfoLatex {
           }
           this.pivot = { ...pivot, celule: pivot.celule.map(muta) }
         }
-        const f = `${this.tintaLatex(s.a)} \\leftrightarrow ${this.tintaLatex(s.b)}: \\; ${fmt(va)} \\leftrightarrow ${fmt(vb)}`
+        const f = `${this.tintaLatex(s.a)} \\leftrightarrow ${this.tintaLatex(s.b)}: \\; ${this.numar(va)} \\leftrightarrow ${this.numar(vb)}`
         yield this.pas('schimb', s.linie, [{ nume: a.nume, i: a.i, j: a.j, rol: 'scris' }, { nume: b.nume, i: b.i, j: b.j, rol: 'scris' }], { formula: f })
         return
       }
@@ -684,7 +689,7 @@ class Interpretor implements InfoLatex {
       if (date) this.date.add(nume)
       else this.date.delete(nume)
     }
-    const rezultat = valoareLatex(v, s.tinta.nume)
+    const rezultat = valoareLatex(v, s.tinta.nume, this.numar)
     // eticheta (μ_ik) nu se evalueaza, dar indicii ei trebuie stiuti ca sa apara ca μ_21
     if (s.eticheta) this.indiciTinta(s.eticheta)
     if (s.eticheta && (norm(s.eticheta.nume) === 'μ' || norm(s.eticheta.nume) === 'u')) {
@@ -1069,7 +1074,7 @@ class Interpretor implements InfoLatex {
           this.locali.push(new Map([[e.var, k]]))
           const t = this.scalarDin(this.ev(e.corp), e.fel)
           this.locali.pop()
-          termeni.push(fmt(t))
+          termeni.push(this.numar(t))
           const maxim = e.fel === 'max' || e.fel === 'argmax'
           if (bun === undefined || (maxim ? t > bun : t < bun)) {
             bun = t
