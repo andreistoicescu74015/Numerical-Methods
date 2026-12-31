@@ -55,14 +55,12 @@ describe('împărțirea urmei', () => {
     MP: [24, 47, 165],
     MPI: [6, 21, 740],
   }
-  it('câte iterații, tacte și elemente are exemplul fiecărui algoritm: în total 123, 286 și 1700 de pași cu cei finali', () => {
+  it('câte iterații, tacte și elemente are exemplul fiecărui algoritm', () => {
     const gasit = Object.fromEntries(Object.keys(NUMAR).map((id) => {
       const { o } = dinBiblioteca(id)
       return [id, [deLucru(o.iteratie).length, deLucru(o.tact).length, deLucru(o.element).length]]
     }))
     expect(gasit).toEqual(NUMAR)
-    const total = (k: number) => Object.values(gasit).reduce((s, x) => s + x[k], 0)
-    expect([total(0), total(1), total(2) + Object.keys(NUMAR).length]).toEqual([123, 286, 1700])
   })
 
   // valorile pe care se rulează un algoritm: exemplul lui și contraexemplele
