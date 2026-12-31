@@ -1,61 +1,13 @@
 // @vitest-environment jsdom
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
-import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
-import App from '../src/App'
 import { CATALOG, algoritm } from '../src/biblioteca'
-import { text, type CheieText } from '../src/i18n'
 import { NOTIUNI } from '../src/notiuni'
-
-// jsdom nu masoara text; CodeMirror cere aceste doua metode pe Range la fiecare cadru.
-const dreptunghi = { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, toJSON: () => ({}) } as DOMRect
-Range.prototype.getBoundingClientRect = () => dreptunghi
-Range.prototype.getClientRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] }) as unknown as DOMRectList
-
-async function monteaza() {
-  const gazda = document.createElement('div')
-  document.body.appendChild(gazda)
-  await act(async () => {
-    createRoot(gazda).render(<App />)
-  })
-  return gazda
-}
-
-// React asculta setter-ul nativ, nu proprietatea suprascrisa de el pe element.
-async function scrieIn(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, valoare: string) {
-  const prototip = el instanceof HTMLTextAreaElement ? HTMLTextAreaElement : el instanceof HTMLSelectElement ? HTMLSelectElement : HTMLInputElement
-  Object.getOwnPropertyDescriptor(prototip.prototype, 'value')!.set!.call(el, valoare)
-  await act(async () => {
-    el.dispatchEvent(new Event(el instanceof HTMLSelectElement ? 'change' : 'input', { bubbles: true }))
-  })
-}
-
-async function apasa(gazda: HTMLElement, text: string, al = 0) {
-  const b = [...gazda.querySelectorAll<HTMLButtonElement>('button')].filter((x) => x.textContent === text)[al]
-  if (!b) throw new Error(`nu există butonul „${text}”`)
-  await act(async () => {
-    b.click()
-  })
-}
-
-// Un buton din bara de parcurgere, dupa eticheta lui accesibila, in oricare dintre limbi.
-async function comanda(gazda: HTMLElement, cheie: CheieText) {
-  const b = [...gazda.querySelectorAll<HTMLButtonElement>('.comenzi button')].find((x) => x.getAttribute('aria-label') === text('ro', cheie) || x.getAttribute('aria-label') === text('en', cheie))
-  if (!b) throw new Error(`nu există comanda „${cheie}”`)
-  await act(async () => {
-    b.click()
-  })
-}
-
-// Trece pe modul parcurgere, ca un pas inainte sa fie un pas al urmei, fara "?".
-async function faraIntrebari(gazda: HTMLElement) {
-  await apasa(gazda, 'Parcurgere')
-}
+import { alege, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
 
 // celulele grilelor algoritmului, fara matricele din formula (L, U, Q...) de sub ele
 const celule = (gazda: HTMLElement, clasa = '') => gazda.querySelectorAll(`.grile:not(.vederi-grile) .grila .celula${clasa}`)
-const formula = (gazda: HTMLElement) => gazda.querySelector('.pas .formula')?.textContent ?? ''
 
 beforeEach(() => {
   localStorage.clear()
@@ -70,7 +22,7 @@ describe('aplicația montată', () => {
     expect(celule(gazda)).toHaveLength(9)
     expect(gazda.querySelector('.grila figcaption')?.textContent).toContain('A')
     expect(gazda.querySelector('.katex')).not.toBeNull()
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
+    expect(pozitie(gazda)?.pas).toBe(1)
     expect(gazda.querySelector('.cm-editor')).not.toBeNull()
     expect(gazda.querySelector('.cm-linie-curenta')).not.toBeNull()
   })
@@ -79,60 +31,60 @@ describe('aplicația montată', () => {
     const gazda = await monteaza()
     await comanda(gazda, 'pasInainte')
     await comanda(gazda, 'pasInainte')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 3 din 22')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('linia 4')
+    expect(pozitie(gazda)).toEqual({ pas: 3, din: 22 })
+    expect(stare(gazda)).toContain('linia 4')
     expect(gazda.querySelector('.katex .rol-pivot')?.textContent).toContain('a')
     expect(gazda.querySelector('.cm-linie-curenta')?.textContent).toContain('a_ik ← μ_ik')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     expect(celule(gazda, '.rol-scris')[0].textContent).toBe('?')
     expect(celule(gazda, '.rol-scris')[0].getAttribute('aria-label')).toBe('A(2,1) = ?, se scrie acum')
 
     await comanda(gazda, 'pasInainte')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 3 din 22')
-    expect(formula(gazda)).not.toContain('?')
+    expect(pozitie(gazda)).toEqual({ pas: 3, din: 22 })
+    expect(intreaba(gazda)).toBe(false)
     expect(celule(gazda, '.rol-scris')[0].textContent).toBe('2')
 
     // un pas inapoi ascunde din nou rezultatul, inca unul trece la pasul dinainte
     await comanda(gazda, 'pasInapoi')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     await comanda(gazda, 'pasInapoi')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 2 din 22')
+    expect(pozitie(gazda)).toEqual({ pas: 2, din: 22 })
   })
 
   it('butonul "Arată rezultatul" și bifa scot semnul întrebării', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'urmatoareaScriere')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     await apasa(gazda, 'Arată rezultatul')
-    expect(formula(gazda)).not.toContain('?')
+    expect(intreaba(gazda)).toBe(false)
     await comanda(gazda, 'urmatoareaScriere')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     await faraIntrebari(gazda)
-    expect(formula(gazda)).not.toContain('?')
+    expect(intreaba(gazda)).toBe(false)
     expect(localStorage.getItem('mn.intrebari')).toBe('0')
     await comanda(gazda, 'urmatoareaScriere')
-    expect(formula(gazda)).not.toContain('?')
+    expect(intreaba(gazda)).toBe(false)
   })
 
   it('schimbarea algoritmului încarcă alt pseudocod și alte intrări', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'QR')
+    await alege(gazda, 'QR')
     // A si, dupa "fie", vectorul β
     expect(gazda.querySelectorAll('.grile:not(.vederi-grile) .grila')).toHaveLength(1)
     expect(celule(gazda)).toHaveLength(6)
-    expect(gazda.querySelector('.descriere')?.textContent).toContain('Householder')
+    expect(panou(gazda, 'despre').querySelector('.descriere')?.textContent).toContain('Householder')
     // locul din curs sta pe un rand; ce difera fata de slide se deschide la cerere
     const [prima, aDoua] = algoritm('QR')!.curs.ro.split(/(?<=\.) (?=\p{Lu})/u)
-    expect(gazda.querySelector('.in-curs summary')?.textContent).toBe(`În curs: ${prima}`)
-    expect(gazda.querySelector('.in-curs p')?.textContent).toContain(aDoua)
-    expect(gazda.querySelector('.practic')?.textContent).toContain('numpy.linalg.qr')
+    expect(panou(gazda, 'despre').querySelector('.in-curs summary')?.textContent).toBe(`În curs: ${prima}`)
+    expect(panou(gazda, 'despre').querySelector('.in-curs p')?.textContent).toContain(aDoua)
+    expect(panou(gazda, 'despre').querySelector('.practic')?.textContent).toContain('numpy.linalg.qr')
   })
 
   it('pseudocod propriu: șablonul scrie o operație între tablouri, iar o intrare adăugată apare în grile', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
-    expect(gazda.querySelector('.descriere')?.textContent).toContain('pseudocodul')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
+    await alege(gazda, 'propriu')
+    expect(panou(gazda, 'despre').querySelector('.descriere')?.textContent).toContain('pseudocodul')
+    expect(pozitie(gazda)?.pas).toBe(1)
     expect(gazda.querySelector('.cm-editor')?.textContent).toContain('r ← b - A x')
     // primul pas: produs matrice-vector si scadere, cu matricele scrise intregi in formula
     expect(gazda.querySelectorAll('.pas .formula .mtable').length).toBeGreaterThanOrEqual(3)
@@ -140,8 +92,8 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.operatii-pas')?.textContent).toContain('3 × 3, vector de 3 → vector de 3')
     expect(gazda.querySelector('.operatii-pas')?.textContent).toContain('scădere element cu element')
     // lista programului se deduce din urma: liniile cu operatii intre tablouri
-    expect([...gazda.querySelectorAll('.operatii ol li')].map((li) => li.querySelector('.linii')?.textContent)).toEqual(['linia 3', 'linia 4'])
-    expect(gazda.querySelector('.operatii ol li.curenta .text')?.textContent).toBe('produs matrice-vector, scădere element cu element')
+    expect([...panou(gazda, 'operatii').querySelectorAll('ol li')].map((li) => li.querySelector('.linii')?.textContent)).toEqual(['linia 3', 'linia 4'])
+    expect(panou(gazda, 'operatii').querySelector('ol li.curenta .text')?.textContent).toBe('produs matrice-vector, scădere element cu element')
 
     await apasa(gazda, '+ vector')
     const nume = [...gazda.querySelectorAll<HTMLInputElement>('.intrare .nume')]
@@ -156,10 +108,10 @@ describe('aplicația montată', () => {
 
   it('pseudocod propriu cu eroare de sintaxă: mesajul spune linia', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
+    await alege(gazda, 'propriu')
     localStorage.setItem('mn.propriu', JSON.stringify({ sursa: 'pentru i = 1 : n\nx ← 1', definitii: [] }))
-    await scrieIn(gazda.querySelector('header select')!, 'G')
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
+    await alege(gazda, 'G')
+    await alege(gazda, 'propriu')
     expect(gazda.querySelector('.eroare')?.textContent).toContain('linia 1')
     expect(gazda.querySelector('.cm-linie-eroare')).not.toBeNull()
   })
@@ -167,16 +119,16 @@ describe('aplicația montată', () => {
   it('celulele scrise mai demult devin „gata”, iar la sfârșit apare verificarea cu reziduuri ok', async () => {
     const gazda = await monteaza()
     await faraIntrebari(gazda)
-    expect(gazda.querySelector('.verificare')?.textContent).toContain('apare la ultimul pas')
-    for (let k = 0; k < 3; k++) await comanda(gazda, 'pasInainte')
+    expect(panou(gazda, 'verificare').textContent).toContain('apare la ultimul pas')
+    await laPas(gazda, 4)
     expect(celule(gazda, '.rol-mult')).toHaveLength(1)
-    for (let k = 0; k < 8; k++) await comanda(gazda, 'pasInainte')
+    await laPas(gazda, 12)
     expect(celule(gazda, '.rol-gata').length).toBeGreaterThan(0)
     await comanda(gazda, 'laSfarsit')
     // prima linie a lui U nu e scrisa niciodata, dar e folosita: e si ea "gata", ca restul lui U
     expect(celule(gazda, '.rol-gata')).toHaveLength(6)
     expect(celule(gazda, '.rol-mult')).toHaveLength(3)
-    const randuri = [...gazda.querySelectorAll('.verificare tbody tr')]
+    const randuri = [...panou(gazda, 'verificare').querySelectorAll('tbody tr')]
     expect(randuri.length).toBeGreaterThan(0)
     expect(randuri.every((r) => r.classList.contains('ok'))).toBe(true)
     expect(gazda.querySelector('.mesaj.gata')?.textContent).toBe('algoritmul s-a terminat')
@@ -184,7 +136,7 @@ describe('aplicația montată', () => {
 
   it('un tablou doar citit nu devine "gata": la LTRIS, L și b rămân neatinse, iar x se termină', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'LTRIS')
+    await alege(gazda, 'LTRIS')
     await comanda(gazda, 'laSfarsit')
     const grila = (nume: string) => [...gazda.querySelectorAll('.grile:not(.vederi-grile) .grila .celule')].find((g) => g.getAttribute('aria-label')?.startsWith(`${nume},`))!
     expect(grila('L').querySelectorAll('.rol-gata')).toHaveLength(0)
@@ -249,7 +201,7 @@ describe('aplicația montată', () => {
     const gazda = await monteaza()
     await faraIntrebari(gazda)
     const etichete = () => [...celule(gazda)].map((c) => c.getAttribute('aria-label'))
-    await scrieIn(gazda.querySelector('header select')!, 'CHOL')
+    await alege(gazda, 'CHOL')
     await apasa(gazda, 'simetrică, dar nu pozitiv definită')
     await comanda(gazda, 'laSfarsit')
     expect(gazda.querySelector('.mesaj.stop')?.textContent).toBe('A nu este pozitiv definită')
@@ -257,10 +209,10 @@ describe('aplicația montată', () => {
     expect(etichete()).toEqual(['A(1,1) = 1', 'A(1,2) = 2', 'A(2,1) = 2', 'A(2,2) = 1'])
 
     // G: al doilea pivot iese 0, iar a_32, a_33 au doar valorile de dupa pasul 1; pasul 2 le-ar fi schimbat
-    await scrieIn(gazda.querySelector('header select')!, 'G')
+    await alege(gazda, 'G')
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '1 1 1\n1 1 2\n1 2 5')
     await apasa(gazda, 'Rulează')
-    const total = Number(/din (\d+)/.exec(gazda.querySelector('.stare')!.textContent!)![1])
+    const total = pozitie(gazda)!.din
     for (let pas = 1; pas < total; pas++) {
       expect(celule(gazda, '.rol-gata'), `pasul ${pas}`).toHaveLength(0)
       await comanda(gazda, 'pasInainte')
@@ -272,17 +224,14 @@ describe('aplicația montată', () => {
 
   it('panoul de cod Python arată traducerea NumPy a programului curent', async () => {
     const gazda = await monteaza()
-    const panou = gazda.querySelector<HTMLDetailsElement>('details.python')!
-    expect(panou.querySelector('pre')).toBeNull()
-    await act(async () => {
-      panou.open = true
-      panou.dispatchEvent(new Event('toggle'))
-    })
-    expect(panou.querySelector('pre')?.textContent).toContain('import numpy as np')
-    expect(panou.querySelector('pre')?.textContent).toContain('def G(A):')
-    expect(panou.querySelector('pre')?.textContent).toContain('    for k in range(n - 1):')
-    expect(panou.querySelector('pre')?.textContent).toContain('A[i, k] = A[i, k] / A[k, k]')
-    expect(panou.querySelector('pre')?.textContent).toContain('    return A')
+    const p = panou(gazda, 'python')
+    expect(p.querySelector('pre')).toBeNull()
+    await comutaPanoul(gazda, 'python')
+    expect(p.querySelector('pre')?.textContent).toContain('import numpy as np')
+    expect(p.querySelector('pre')?.textContent).toContain('def G(A):')
+    expect(p.querySelector('pre')?.textContent).toContain('    for k in range(n - 1):')
+    expect(p.querySelector('pre')?.textContent).toContain('A[i, k] = A[i, k] / A[k, k]')
+    expect(p.querySelector('pre')?.textContent).toContain('    return A')
   })
 
   it('butonul „aleator” păstrează dimensiunile și rulează: grila arată valorile noi, de la primul pas', async () => {
@@ -294,7 +243,7 @@ describe('aplicația montată', () => {
     expect(linii).toHaveLength(3)
     expect(linii.every((l) => l.split(' ').length === 3)).toBe(true)
     expect([...celule(gazda)].map((c) => c.textContent).join(' ')).toBe(linii.join(' '))
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
+    expect(pozitie(gazda)?.pas).toBe(1)
     expect(gazda.querySelector('.invechit')).toBeNull()
     expect(gazda.querySelector('.avertisment')).toBeNull()
     await apasa(gazda, 'exemplul inițial')
@@ -304,20 +253,20 @@ describe('aplicația montată', () => {
 
   it('„aleator” respectă natura intrării: U rămâne superior triunghiulară, cu diagonala nenulă', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'UTRIS')
+    await alege(gazda, 'UTRIS')
     for (let k = 0; k < 5; k++) {
       await apasa(gazda, 'aleator')
       const U = gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value.split('\n').map((l) => l.split(' ').map(Number))
       expect(U).toHaveLength(3)
       U.forEach((l, i) => l.forEach((x, j) => (j < i ? expect(x).toBe(0) : j === i ? expect(x).not.toBe(0) : undefined)))
       await comanda(gazda, 'laSfarsit')
-      expect(gazda.querySelector('.verificare tbody tr')?.classList.contains('ok')).toBe(true)
+      expect(panou(gazda, 'verificare').querySelector('tbody tr')?.classList.contains('ok')).toBe(true)
     }
   })
 
   it('o intrare scrisă de mână care nu are natura cerută primește un avertisment, iar grilele rămase în urmă sunt semnalate', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'UTRIS')
+    await alege(gazda, 'UTRIS')
     expect(gazda.querySelector('.avertisment')).toBeNull()
     expect(gazda.querySelector('.invechit')).toBeNull()
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1 -1\n5 3 2\n0 0 4')
@@ -337,20 +286,20 @@ describe('aplicația montată', () => {
   it('„>>” sare la următoarea scriere, iar linia curentă are valorile indicilor', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'urmatoareaScriere')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 3 din 22')
+    expect(pozitie(gazda)).toEqual({ pas: 3, din: 22 })
     expect(gazda.querySelector('.cm-anotare')?.textContent).toBe('k = 1, i = 2')
     await comanda(gazda, 'urmatoareaScriere')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 5 din 22')
+    expect(pozitie(gazda)).toEqual({ pas: 5, din: 22 })
     await comanda(gazda, 'scriereaAnterioara')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 3 din 22')
+    expect(pozitie(gazda)).toEqual({ pas: 3, din: 22 })
     await comanda(gazda, 'laSfarsit')
     expect(celule(gazda, '.rol-mult')).toHaveLength(3)
   })
 
   it('lista operațiilor pe matrice marchează etapa pasului curent', async () => {
     const gazda = await monteaza()
-    const etape = () => [...gazda.querySelectorAll('.operatii ol li')]
-    expect(gazda.querySelector('.operatii')?.textContent).toContain('Operații pe matrice')
+    const etape = () => [...panou(gazda, 'operatii').querySelectorAll('ol li')]
+    expect(panou(gazda, 'operatii').textContent).toContain('Operații pe matrice')
     expect(etape()).toHaveLength(2)
     expect(etape().some((li) => li.classList.contains('curenta'))).toBe(false)
     await comanda(gazda, 'urmatoareaScriere')
@@ -359,7 +308,7 @@ describe('aplicația montată', () => {
     expect(etape()[0].querySelector('.text')?.textContent).toContain('multiplicatorii pasului k')
     expect(etape()[1].classList.contains('curenta')).toBe(false)
     // lista de referinta cu ce se poate scrie intre tablouri
-    expect(gazda.querySelector('.operatii details')?.textContent).toContain('produs exterior')
+    expect(panou(gazda, 'operatii').querySelector('details')?.textContent).toContain('produs exterior')
   })
 
   it('meniul de algoritmi are câte un grup pentru fiecare grup cu algoritmi, în ordinea catalogului, și niciun grup gol', async () => {
@@ -373,22 +322,22 @@ describe('aplicația montată', () => {
 
   it('metodele iterative: panoul de convergență crește cu urma și compară costul cu metoda directă', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await alege(gazda, 'JACOBI')
     expect(gazda.querySelector('header select optgroup[label="Metode iterative pentru sisteme liniare"]')).not.toBeNull()
-    expect(gazda.querySelector('.convergenta')?.textContent).toContain('Convergență')
-    expect(gazda.querySelectorAll('.convergenta circle')).toHaveLength(0)
+    expect(panou(gazda, 'convergenta').textContent).toContain('Convergență')
+    expect(panou(gazda, 'convergenta').querySelectorAll('circle')).toHaveLength(0)
     // rezumatul spune relatia adevarata: ">" cat timp bucla continua, "≤" la evaluarea care o opreste
     await faraIntrebari(gazda)
-    const rezumat = () => gazda.querySelector('.convergenta summary .rezumat')?.textContent
+    const rezumat = () => panou(gazda, 'convergenta').querySelector('summary .rezumat')?.textContent
     for (let k = 0; k < 10 && !rezumat(); k++) await comanda(gazda, 'pasInainte')
     expect(rezumat()).toBe('0.4734 > 0.001')
     await comanda(gazda, 'laSfarsit')
-    expect(gazda.querySelector('.convergenta summary .rezumat')?.textContent).toBe('9.82e-4 ≤ 0.001')
+    expect(panou(gazda, 'convergenta').querySelector('summary .rezumat')?.textContent).toBe('9.82e-4 ≤ 0.001')
     // 12 iteratii: conditia buclei se evalueaza de 13 ori
-    expect(gazda.querySelectorAll('.convergenta circle')).toHaveLength(13)
-    expect(gazda.querySelectorAll('.convergenta tbody tr')).toHaveLength(13)
-    expect(gazda.querySelector('.convergenta')?.textContent).toContain('costă ≈ 13 flopi')
-    const randuri = [...gazda.querySelectorAll('.verificare tbody tr')]
+    expect(panou(gazda, 'convergenta').querySelectorAll('circle')).toHaveLength(13)
+    expect(panou(gazda, 'convergenta').querySelectorAll('tbody tr')).toHaveLength(13)
+    expect(panou(gazda, 'convergenta').textContent).toContain('costă ≈ 13 flopi')
+    const randuri = [...panou(gazda, 'verificare').querySelectorAll('tbody tr')]
     expect(randuri[0].classList.contains('ok')).toBe(true)
     expect(randuri[1].textContent).toContain('12')
     expect(randuri[2].textContent).toContain('eroarea față de soluția eliminării gaussiene')
@@ -396,7 +345,7 @@ describe('aplicația montată', () => {
 
   it('cu toleranța zero, un reziduu exact nul trece verificarea', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await alege(gazda, 'JACOBI')
     const camp = (nume: string) => [...gazda.querySelectorAll<HTMLElement>('.intrare')].find((x) => x.querySelector<HTMLInputElement>('.nume')?.value === nume)!
     await scrieIn(camp('A').querySelector('textarea')!, '2 0\n0 4')
     await scrieIn(camp('b').querySelector('textarea')!, '2 4')
@@ -405,18 +354,18 @@ describe('aplicația montată', () => {
     await apasa(gazda, 'Rulează')
     await comanda(gazda, 'laSfarsit')
     expect(gazda.querySelector('.mesaj.gata')).not.toBeNull()
-    expect(gazda.querySelector('.verificare tbody tr')?.classList.contains('ok')).toBe(true)
+    expect(panou(gazda, 'verificare').querySelector('tbody tr')?.classList.contains('ok')).toBe(true)
     // zero are treapta lui pe scara logaritmica
-    expect([...gazda.querySelectorAll('.convergenta .gradatie')].some((x) => x.textContent === '0')).toBe(true)
+    expect([...panou(gazda, 'convergenta').querySelectorAll('.gradatie')].some((x) => x.textContent === '0')).toBe(true)
   })
 
   it('schimbarea limbii după ce textul din editor s-a schimbat nu lasă un semn de întrebare fără pas', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'urmatoareaScriere')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '5')
     await apasa(gazda, 'EN')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('step 2 of 2')
+    expect(pozitie(gazda)).toEqual({ pas: 2, din: 2 })
     expect([...gazda.querySelectorAll('button')].some((b) => b.textContent === 'Show the result')).toBe(false)
   })
 
@@ -432,7 +381,7 @@ describe('aplicația montată', () => {
 
   it('Jacobi pe o matrice fără dominanță: notă la intrare, iar un reziduu uriaș se scrie scurt și despărțit de ceilalți scalari', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await alege(gazda, 'JACOBI')
     expect(gazda.querySelector('.avertisment')).toBeNull()
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '1 2\n3 1')
     expect(gazda.querySelector('.avertisment.usor')?.textContent).toContain('A nu este strict diagonal dominantă')
@@ -450,59 +399,55 @@ describe('aplicația montată', () => {
     const gazda = await monteaza()
     await comanda(gazda, 'urmatoareaScriere')
     // a_21 ← μ_21 = a_21 / a_11 = 2 / 1 = ?
-    expect(formula(gazda)).toContain('?')
-    await scrieIn(gazda.querySelector<HTMLInputElement>('.raspuns input')!, '2')
-    await apasa(gazda, 'Verifică')
+    expect(intreaba(gazda)).toBe(true)
+    await raspunde(gazda, '2')
     expect(gazda.querySelector('.verdict')?.textContent).toBe('Corect. Corecte: 1 din 1.')
-    expect(formula(gazda)).not.toContain('?')
+    expect(intreaba(gazda)).toBe(false)
     await comanda(gazda, 'urmatoareaScriere')
-    await scrieIn(gazda.querySelector<HTMLInputElement>('.raspuns input')!, '5')
-    await apasa(gazda, 'Verifică')
+    await raspunde(gazda, '5')
     expect(gazda.querySelector('.verdict.gresit')?.textContent).toContain('Corecte: 1 din 2.')
     // un text care nu e numar nu se numara
     await comanda(gazda, 'urmatoareaScriere')
-    await scrieIn(gazda.querySelector<HTMLInputElement>('.raspuns input')!, 'doi')
-    await apasa(gazda, 'Verifică')
+    await raspunde(gazda, 'doi')
     expect(gazda.querySelector('.raspuns .necitit')?.textContent).toBe('scrie un număr, de exemplu 0.5 sau 1/2')
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
   })
 
   it('modul exercițiu pe o condiție: adevărat sau fals', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await alege(gazda, 'JACOBI')
     while (!gazda.querySelector('.cm-linie-curenta')?.textContent?.includes('cât timp')) await comanda(gazda, 'pasInainte')
-    expect(gazda.querySelector<HTMLInputElement>('.raspuns input')?.placeholder).toBe('adevărat sau fals')
-    await scrieIn(gazda.querySelector<HTMLInputElement>('.raspuns input')!, 'da')
-    await apasa(gazda, 'Verifică')
+    expect(campRaspuns(gazda)?.placeholder).toBe('adevărat sau fals')
+    await raspunde(gazda, 'da')
     expect(gazda.querySelector('.verdict.corect')).not.toBeNull()
   })
 
   it('aritmetica cu 3 cifre: S_G pe exemplul din curs dă x = (0, 1), soluția falsă de pe slide; în dublă precizie, soluția corectă', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'S_G')
+    await alege(gazda, 'S_G')
     const precizie = gazda.querySelector<HTMLSelectElement>('.precizie select')!
     expect(precizie.value).toBe('3')
     await comanda(gazda, 'laSfarsit')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('cu 3 cifre')
+    expect(stare(gazda)).toContain('cu 3 cifre')
     const x = () => [...gazda.querySelectorAll('.grila')].find((g) => g.querySelector('figcaption')?.textContent?.startsWith('x'))!
     expect([...x().querySelectorAll('.celula')].map((c) => c.textContent)).toEqual(['0', '1'])
-    expect(gazda.querySelector('.verificare tbody tr')?.classList.contains('ok')).toBe(false)
+    expect(panou(gazda, 'verificare').querySelector('tbody tr')?.classList.contains('ok')).toBe(false)
     await scrieIn(precizie, '0')
     await comanda(gazda, 'laSfarsit')
     expect([...x().querySelectorAll('.celula')].map((c) => c.textContent)).toEqual(['1', '0.9999'])
-    expect(gazda.querySelector('.verificare tbody tr')?.classList.contains('ok')).toBe(true)
+    expect(panou(gazda, 'verificare').querySelector('tbody tr')?.classList.contains('ok')).toBe(true)
     // alt algoritm revine la dubla precizie
-    await scrieIn(gazda.querySelector('header select')!, 'G')
+    await alege(gazda, 'G')
     expect(gazda.querySelector<HTMLSelectElement>('.precizie select')!.value).toBe('0')
   })
 
   it('Gb: zerourile din afara benzii sunt hașurate și explicate în legendă, iar costul se compară cu G pe aceeași matrice', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'Gb')
+    await alege(gazda, 'Gb')
     // 5 x 5 tridiagonala: 25 - 13 = 12 zerouri stiute
     expect(gazda.querySelectorAll('.celula.zero-stiut:not([aria-hidden])')).toHaveLength(12)
     expect(gazda.querySelector('.legenda')?.textContent).toContain('zero știut dinainte')
-    expect(gazda.querySelector('.cost')?.textContent).toContain('Pe aceleași intrări, algoritmul G (eliminare gaussiană) numără 70 de flopi.')
+    expect(panou(gazda, 'despre').querySelector('.cost')?.textContent).toContain('Pe aceleași intrări, algoritmul G (eliminare gaussiană) numără 70 de flopi.')
     // pe tot parcursul, nicio celula hasurata nu e citita sau scrisa
     await faraIntrebari(gazda)
     while (!gazda.querySelector('.mesaj.gata')) {
@@ -513,30 +458,30 @@ describe('aplicația montată', () => {
 
   it('vederea geometrică apare pentru un sistem cu două necunoscute și urmează pașii', async () => {
     const gazda = await monteaza()
-    expect(gazda.querySelector('.geometrie')).toBeNull()
-    await scrieIn(gazda.querySelector('header select')!, 'KACZMARZ')
-    expect(gazda.querySelector('.geometrie')).not.toBeNull()
-    expect(gazda.querySelectorAll('.geometrie svg .dreapta')).toHaveLength(2)
-    expect(gazda.querySelector('.geometrie svg .solutie')).not.toBeNull()
+    expect(arePanou(gazda, 'geometrie')).toBe(false)
+    await alege(gazda, 'KACZMARZ')
+    expect(arePanou(gazda, 'geometrie')).toBe(true)
+    expect(panou(gazda, 'geometrie').querySelectorAll('svg .dreapta')).toHaveLength(2)
+    expect(panou(gazda, 'geometrie').querySelector('svg .solutie')).not.toBeNull()
     await comanda(gazda, 'laSfarsit')
-    expect(gazda.querySelectorAll('.geometrie svg .punct').length).toBeGreaterThan(3)
-    expect(gazda.querySelector('.geometrie svg')?.getAttribute('aria-label')).toContain('aproximarea curentă este (')
-    await scrieIn(gazda.querySelector('header select')!, 'MP')
+    expect(panou(gazda, 'geometrie').querySelectorAll('svg .punct').length).toBeGreaterThan(3)
+    expect(panou(gazda, 'geometrie').querySelector('svg')?.getAttribute('aria-label')).toContain('aproximarea curentă este (')
+    await alege(gazda, 'MP')
     // exemplul din curs este 4 x 4, fara desen; pe o matrice 2 x 2 apare cercul unitate
-    expect(gazda.querySelector('.geometrie')).toBeNull()
+    expect(arePanou(gazda, 'geometrie')).toBe(false)
     const intrare = (nume: string) => [...gazda.querySelectorAll<HTMLElement>('.intrare')].find((x) => x.querySelector<HTMLInputElement>('.nume')?.value === nume)!
     await scrieIn(intrare('A').querySelector('textarea')!, '2 1\n1 2')
     await scrieIn(intrare('y').querySelector('textarea')!, '1 0')
     await apasa(gazda, 'Rulează')
-    expect(gazda.querySelector('.geometrie .cerc')).not.toBeNull()
+    expect(panou(gazda, 'geometrie').querySelector('.cerc')).not.toBeNull()
     // o matrice 3 x 3 nu se poate desena in plan
-    await scrieIn(gazda.querySelector('header select')!, 'G')
-    expect(gazda.querySelector('.geometrie')).toBeNull()
+    await alege(gazda, 'G')
+    expect(arePanou(gazda, 'geometrie')).toBe(false)
   })
 
   it('dimensiuni care nu se potrivesc: avertisment la intrare și rularea refuzată, cu motivul', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'matmul')
+    await alege(gazda, 'matmul')
     const B = [...gazda.querySelectorAll<HTMLElement>('.intrare')].find((x) => x.querySelector<HTMLInputElement>('.nume')?.value === 'B')!
     await scrieIn(B.querySelector('textarea')!, '1 0 2\n2 1 0\n1 1 1')
     expect(B.querySelector('.avertisment')?.textContent).toBe('B trebuie să aibă 2 linii, câte coloane are A; are 3.')
@@ -555,7 +500,7 @@ describe('aplicația montată', () => {
     await apasa(gazda, 'Rulează')
     expect(gazda.querySelector('.oprire')?.textContent).toContain('Rularea se oprește cu o eroare la pasul 3: linia 4: împărțire la zero')
     await apasa(gazda, 'du-mă acolo')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 3 din 3')
+    expect(pozitie(gazda)).toEqual({ pas: 3, din: 3 })
     expect(gazda.querySelector('.oprire')).toBeNull()
   })
 
@@ -567,7 +512,7 @@ describe('aplicația montată', () => {
       meniu.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))
     })
     expect(meniu.value).toBe('G')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 2 din 22')
+    expect(pozitie(gazda)).toEqual({ pas: 2, din: 22 })
     const buton = [...gazda.querySelectorAll<HTMLButtonElement>('button')].find((b) => b.textContent === 'aleator')!
     buton.focus()
     await act(async () => {
@@ -578,7 +523,7 @@ describe('aplicația montată', () => {
 
   it('PageDown și PageUp, tastele telecomenzii de prezentare, fac un pas ca săgețile, doar în modul prezentare', { timeout: 20000 }, async () => {
     const gazda = await monteaza()
-    const stare = () => gazda.querySelector('.stare')?.textContent
+    const pas = () => pozitie(gazda)?.pas
     const tasta = async (key: string, tinta: Element = document.body) => {
       const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true })
       await act(async () => {
@@ -588,45 +533,45 @@ describe('aplicația montată', () => {
     }
     // in afara modului prezentare, PageDown ramane al paginii, care se poate derula
     expect(await tasta('PageDown')).toBe(false)
-    expect(stare()).toContain('pasul 1 din 22')
+    expect(pas()).toBe(1)
     await tasta('p')
     expect(document.documentElement.classList.contains('prezentare')).toBe(true)
     const oprita = await tasta('PageDown')
-    expect(stare()).toContain('pasul 2 din 22')
+    expect(pas()).toBe(2)
     // pagina nu se mai si deruleaza
     expect(oprita).toBe(true)
     await tasta('PageDown')
-    expect(stare()).toContain('pasul 3 din 22')
+    expect(pas()).toBe(3)
     // pasul 3 calculeaza ceva: ca la sageata, intai se arata rezultatul, apoi se trece mai departe
-    expect(formula(gazda)).toContain('?')
+    expect(intreaba(gazda)).toBe(true)
     await tasta('PageDown')
-    expect(stare()).toContain('pasul 3 din 22')
-    expect(formula(gazda)).not.toContain('?')
+    expect(pas()).toBe(3)
+    expect(intreaba(gazda)).toBe(false)
     await tasta('PageUp')
     await tasta('PageUp')
-    expect(stare()).toContain('pasul 2 din 22')
+    expect(pas()).toBe(2)
     // si cand meniul de algoritmi a ramas cu focusul, unde browserul ar schimba algoritmul
     const meniu = gazda.querySelector<HTMLSelectElement>('header select')!
     expect(await tasta('PageDown', meniu)).toBe(true)
-    expect(stare()).toContain('pasul 3 din 22')
+    expect(pas()).toBe(3)
     // la fel pe cursorul urmei, pe care PageDown l-ar duce inapoi cu o zecime
     expect(await tasta('PageDown', gazda.querySelector('.comenzi input[type="range"]')!)).toBe(true)
-    expect(formula(gazda)).not.toContain('?')
+    expect(intreaba(gazda)).toBe(false)
     // in editor si in campuri tastele raman ale lor
     expect(await tasta('PageDown', gazda.querySelector('.intrare textarea')!)).toBe(false)
-    expect(stare()).toContain('pasul 3 din 22')
+    expect(pas()).toBe(3)
     await tasta('p')
     expect(document.documentElement.classList.contains('prezentare')).toBe(false)
   })
 
   it('„păstrează la alt algoritm”: de la S_G la S_GPP rămân intrările și precizia, ca rezultatele să se compare', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'S_G')
+    await alege(gazda, 'S_G')
     const bifa = [...gazda.querySelectorAll<HTMLLabelElement>('.titlu-intrari label')][0].querySelector('input')!
     await act(async () => {
       bifa.click()
     })
-    await scrieIn(gazda.querySelector('header select')!, 'S_GPP')
+    await alege(gazda, 'S_GPP')
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value).toBe('0.0001 1\n1 1')
     expect(gazda.querySelector<HTMLSelectElement>('.precizie select')!.value).toBe('3')
     await comanda(gazda, 'laSfarsit')
@@ -636,7 +581,7 @@ describe('aplicația montată', () => {
 
   it('cu 3 cifre, formula arată și valoarea dinainte de rotunjire', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'S_G')
+    await alege(gazda, 'S_G')
     await faraIntrebari(gazda)
     while (!formula(gazda).includes('rotunjit')) await comanda(gazda, 'pasInainte')
     expect(formula(gazda)).toContain('−9999')
@@ -645,7 +590,7 @@ describe('aplicația montată', () => {
 
   it('un zero ratat de rotunjiri apare ca ≈0, cu valoarea exactă în titlul celulei', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'SQR')
+    await alege(gazda, 'SQR')
     await comanda(gazda, 'laSfarsit')
     const x = [...gazda.querySelectorAll('.grila')].find((g) => g.querySelector('figcaption')?.textContent?.startsWith('x'))!
     const celule = [...x.querySelectorAll<HTMLElement>('.celula')]
@@ -667,52 +612,45 @@ describe('aplicația montată', () => {
 
   it('eticheta unei noțiuni deschide panoul și o marchează', async () => {
     const gazda = await monteaza()
-    expect(gazda.querySelector<HTMLDetailsElement>('details.notiuni')?.open).toBe(false)
+    expect(panou(gazda, 'notiuni').open).toBe(false)
     await apasa(gazda, 'Pivotul și pivotarea parțială')
-    expect(gazda.querySelector<HTMLDetailsElement>('details.notiuni')?.open).toBe(true)
+    expect(panou(gazda, 'notiuni').open).toBe(true)
     expect(gazda.querySelector('#notiune-pivot')?.classList.contains('aleasa')).toBe(true)
     expect(gazda.querySelector('#notiune-pivot h4')?.textContent).toBe('Pivotul și pivotarea parțială')
   })
 
   it('panoul de noțiuni închis nu ține nicio noțiune în pagină; titlul lui, o etichetă sau ?notiune le aduc', async () => {
-    const articole = (gazda: HTMLElement) => gazda.querySelectorAll('details.notiuni article').length
+    const articole = (gazda: HTMLElement) => panou(gazda, 'notiuni').querySelectorAll('article').length
     const gazda = await monteaza()
     expect(articole(gazda)).toBe(0)
-    const comuta = async (deschis: boolean) => {
-      const panou = gazda.querySelector<HTMLDetailsElement>('details.notiuni')!
-      await act(async () => {
-        panou.open = deschis
-        panou.dispatchEvent(new Event('toggle'))
-      })
-    }
-    await comuta(true)
+    await comutaPanoul(gazda, 'notiuni')
     expect(articole(gazda)).toBe(NOTIUNI.length)
-    await comuta(false)
+    await comutaPanoul(gazda, 'notiuni', false)
     expect(articole(gazda)).toBe(0)
     await apasa(gazda, 'Pivotul și pivotarea parțială')
-    expect(gazda.querySelector('details.notiuni #notiune-pivot')).not.toBeNull()
+    expect(panou(gazda, 'notiuni').querySelector('#notiune-pivot')).not.toBeNull()
 
     window.history.replaceState(null, '', '/?notiune=pivot')
-    expect((await monteaza()).querySelector('details.notiuni #notiune-pivot')).not.toBeNull()
+    expect(articole(await monteaza())).toBe(NOTIUNI.length)
   })
 
   it('o matrice mare oprește animațiile, dar pașii rămân', async () => {
     const mare = Array.from({ length: 13 }, (_, i) => Array.from({ length: 13 }, (_, j) => (i === j ? 9 : 1)).join(' ')).join('\n')
     localStorage.setItem('mn.propriu', JSON.stringify({ sursa: 's ← 0\npentru i = 1 : n\n    s ← s + a_ii', definitii: [{ nume: 'A', tip: 'matrice', text: mare }] }))
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
+    await alege(gazda, 'propriu')
     expect(celule(gazda, '.static')).toHaveLength(169)
     expect(gazda.querySelector('.scena .matrice-mare')?.textContent).toContain('animațiile sunt oprite')
     // un program doar pe elemente nu are operatii intre tablouri de aratat
-    expect(gazda.querySelector('.operatii')?.textContent).toContain('lucrează doar pe elemente')
+    expect(panou(gazda, 'operatii').textContent).toContain('lucrează doar pe elemente')
   })
 
   it('parametrii din adresă aleg algoritmul și pasul', async () => {
     window.history.pushState({}, '', '/?algoritm=S_GPP&pas=5')
     try {
       const gazda = await monteaza()
-      expect(gazda.querySelector('header select')?.closest('label')?.querySelector('select')?.value).toBe('S_GPP')
-      expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 5 din')
+      expect(algoritmAles(gazda)).toBe('S_GPP')
+      expect(pozitie(gazda)?.pas).toBe(5)
     } finally {
       window.history.pushState({}, '', '/')
     }
@@ -722,9 +660,9 @@ describe('aplicația montată', () => {
     const gazda = await monteaza()
     await apasa(gazda, 'EN')
     expect(gazda.querySelector('h1')?.textContent).toBe('Algorithm visualizer for Numerical Methods')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('step 1 of 22')
+    expect(stare(gazda)).toContain('step 1 of 22')
     expect(gazda.querySelector('header select option')?.textContent).toContain('Matrix-vector')
-    expect(gazda.querySelector('.operatii h2')?.textContent).toBe('Matrix operations')
+    expect(panou(gazda, 'operatii').querySelector('h2')?.textContent).toBe('Matrix operations')
     expect(localStorage.getItem('mn.limba')).toBe('en')
 
     // pseudocodul din biblioteca trece si el in engleza, cu aceleasi linii
@@ -774,14 +712,14 @@ describe('aplicația montată', () => {
   // montarea si drumul pana la ultimul pas dureaza peste o secunda: sub incarcare, limita implicita de 5 s nu ajunge
   it('panoul "Ce rămâne adevărat" verifică invariantul lui G pe valorile din grilă', { timeout: 20000 }, async () => {
     const gazda = await monteaza()
-    const panou = () => gazda.querySelector('.panou.invariant')!
-    expect(panou().textContent).toContain('Încă niciun pas complet')
+    const p = () => panou(gazda, 'invariant')
+    expect(p().textContent).toContain('Încă niciun pas complet')
     await act(async () => {
       document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'End', bubbles: true }))
     })
-    expect(panou().textContent).toContain('La ieșirea din buclă, după 2 pași:')
-    expect(panou().querySelector('.verificat')?.className).toBe('verificat ok')
-    expect(panou().querySelector('summary .rezumat')?.textContent).toBe('2 pași compleți · ok')
+    expect(p().textContent).toContain('La ieșirea din buclă, după 2 pași:')
+    expect(p().querySelector('.verificat')?.className).toBe('verificat ok')
+    expect(p().querySelector('summary .rezumat')?.textContent).toBe('2 pași compleți · ok')
   })
 
   it('invariantul numește pasul prin variabila buclei, cu singularul la un singur pas', async () => {
@@ -789,9 +727,9 @@ describe('aplicația montată', () => {
     window.history.pushState({}, '', '/?algoritm=G&pas=16')
     try {
       const gazda = await monteaza()
-      const panou = gazda.querySelector('.panou.invariant')!
-      expect(panou.textContent).toContain('La începutul pasului k = 2, după 1 pas complet:')
-      expect(panou.querySelector('summary .rezumat')?.textContent).toBe('1 pas complet · ok')
+      const p = panou(gazda, 'invariant')
+      expect(p.textContent).toContain('La începutul pasului k = 2, după 1 pas complet:')
+      expect(p.querySelector('summary .rezumat')?.textContent).toBe('1 pas complet · ok')
     } finally {
       window.history.pushState({}, '', '/')
     }
@@ -799,45 +737,42 @@ describe('aplicația montată', () => {
 
   it('panoul de condiționare încarcă matricea Hilbert din carte și arată κ∞ ≈ 748', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector<HTMLSelectElement>('header select')!, 'S_GPP')
-    const panou = () => gazda.querySelector<HTMLDetailsElement>('.panou.conditionare')!
+    await alege(gazda, 'S_GPP')
+    const p = () => panou(gazda, 'conditionare')
     // inchis, experimentul nu ruleaza
-    expect(panou().querySelector('table')).toBeNull()
-    await act(async () => {
-      panou().open = true
-      panou().dispatchEvent(new Event('toggle'))
-    })
-    expect(panou().textContent).toContain('κ∞(A) = ‖A⁻¹‖∞ ‖A‖∞')
+    expect(p().querySelector('table')).toBeNull()
+    await comutaPanoul(gazda, 'conditionare')
+    expect(p().textContent).toContain('κ∞(A) = ‖A⁻¹‖∞ ‖A‖∞')
     await apasa(gazda, 'matricea Hilbert H₃ (h_ij = 1/(i + j − 1)): κ∞ ≈ 748')
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value.split('\n')[0]).toBe('1 0.5 0.3333333333333333')
-    const randuri = [...panou().querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    const randuri = [...p().querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     expect(Number(randuri[2][1])).toBeCloseTo(748, 0)
     // b este ales ca marginea sa fie atinsa: x se schimba de κ∞ ori mai mult decat b
-    expect(panou().textContent).toContain('de 748 ori cea a lui b')
+    expect(p().textContent).toContain('de 748 ori cea a lui b')
   })
 
   it('un exercițiu de adaptare pornește de la G, iar soluția lui trece toate cerințele', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector<HTMLSelectElement>('header select')!, 'adaptare:G-tridiagonala')
-    const panou = () => gazda.querySelector('.panou.adaptare')!
-    expect(panou().textContent).toContain('A este tridiagonală')
+    await alege(gazda, 'adaptare:G-tridiagonala')
+    const p = () => panou(gazda, 'adaptare')
+    expect(p().textContent).toContain('A este tridiagonală')
     // "aleator" si dimensiunile pastreaza structura exercitiului
     expect(gazda.querySelector<HTMLSelectElement>('.tip-matrice select')!.value).toBe('tridiagonala')
     // pseudocodul de pornire este G nemodificat: rezultat corect, dar atinge zerourile
     expect(gazda.querySelector('.cm-content')?.textContent).toContain('pentru j = k+1 : n')
-    const cerinte = () => [...panou().querySelectorAll('.cerinte li')].map((li) => li.className)
+    const cerinte = () => [...p().querySelectorAll('.cerinte li')].map((li) => li.className)
     expect(cerinte()).toEqual(['ok', 'rau', 'rau'])
     await apasa(gazda, 'pune soluția în editor și rulează')
     expect(cerinte()).toEqual(['ok', 'ok', 'ok'])
-    expect(panou().textContent).toContain('Adaptare reușită')
+    expect(p().textContent).toContain('Adaptare reușită')
     expect(window.location.search).toContain('algoritm=adaptare%3AG-tridiagonala')
     // in modul exercitiu se arata si invariantul algoritmului de pornire
-    expect(gazda.querySelector('.panou.invariant')).not.toBeNull()
+    expect(arePanou(gazda, 'invariant')).toBe(true)
   })
 
   it('în exercițiul LTRIS, butonul de dimensiune mărește L și vectorul b împreună', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector<HTMLSelectElement>('header select')!, 'adaptare:LTRIS-bidiagonala')
+    await alege(gazda, 'adaptare:LTRIS-bidiagonala')
     const plus = gazda.querySelector<HTMLButtonElement>('.forma-intrare button[aria-label="ordinul: cu unu mai mult"]')!
     await act(async () => {
       plus.click()
@@ -851,80 +786,74 @@ describe('aplicația montată', () => {
 
   it('panoul de cost în funcție de n desenează flopii numărați lângă formulă, doar când e deschis', async () => {
     const gazda = await monteaza()
-    const panou = gazda.querySelector<HTMLDetailsElement>('.panou.cost-n')!
+    const p = panou(gazda, 'cost-n')
     // inchis, nu ruleaza nimic
-    expect(panou.querySelector('.grafic')).toBeNull()
-    await act(async () => {
-      panou.open = true
-      panou.dispatchEvent(new Event('toggle'))
-    })
-    expect(panou.querySelectorAll('.grafic svg .punct')).toHaveLength(7)
-    expect(panou.querySelector('.legenda-cost')?.textContent).toContain('formula: ≈ 2n³/3 flopi')
-    const randuri = [...panou.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    expect(p.querySelector('.grafic')).toBeNull()
+    await comutaPanoul(gazda, 'cost-n')
+    expect(p.querySelectorAll('.grafic svg .punct')).toHaveLength(7)
+    expect(p.querySelector('.legenda-cost')?.textContent).toContain('formula: ≈ 2n³/3 flopi')
+    const randuri = [...p.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     // n = 3: G numara 13 flopi, iar formula da 2·27/3 = 18
     expect(randuri[1].slice(0, 3)).toEqual(['3', '13', '18'])
   })
 
   it('panoul de complexitate la scară scrie formula aflată din pseudocod, o verifică pe rulare și compară cu perechile din curs', async () => {
     const gazda = await monteaza()
-    const panou = gazda.querySelector<HTMLDetailsElement>('.panou.scalare')!
+    const p = panou(gazda, 'scalare')
     // inchis, nu numara nimic
-    expect(panou.querySelector('.formula')).toBeNull()
-    await act(async () => {
-      panou.open = true
-      panou.dispatchEvent(new Event('toggle'))
-    })
+    expect(p.querySelector('.formula')).toBeNull()
+    await comutaPanoul(gazda, 'scalare')
     // G: N(n) = 2n³/3 − n²/2 − n/6, exact pe rularea curenta (n = 3, 13 flopi)
-    expect(panou.querySelector('.formula')?.textContent).toContain('N(n)=')
-    const ajutoare = [...panou.querySelectorAll('p.ajutor')].map((p) => p.textContent)
+    expect(p.querySelector('.formula')?.textContent).toContain('N(n)=')
+    const ajutoare = [...p.querySelectorAll('p.ajutor')].map((a) => a.textContent)
     expect(ajutoare.some((a) => a?.includes('Termenul dominant este 2n³/3: costul crește ca n³, deci la un n de 10 ori mai mare sunt de 1000 de ori mai multe operații.'))).toBe(true)
     expect(ajutoare.some((a) => a?.includes('La intrările curente (n = 3) formula dă exact flopii numărați de rulare: 13 flopi.'))).toBe(true)
     // tabelul la n mari: n = 10⁶ cere 2/3 · 10¹⁸ flopi
-    const randuri = [...panou.querySelectorAll('.scalare-tabel tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    const randuri = [...p.querySelectorAll('.scalare-tabel tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     expect(randuri.map((r) => r[0])).toEqual(['3 (acum)', '10', '100', '1 000', '10 000', '100 000', '10⁶'])
     expect(randuri[6][1]).toBe('6.67·10¹⁷')
     // perechile din curs sunt seriile implicite: GPP, LU, CHOL
-    expect([...panou.querySelectorAll('.legenda-cost li')].map((l) => l.textContent?.trim())).toEqual(['G', 'GPP', 'LU', 'CHOL'])
-    expect(panou.querySelectorAll('.grafic svg polyline.serie')).toHaveLength(4)
+    expect([...p.querySelectorAll('.legenda-cost li')].map((l) => l.textContent?.trim())).toEqual(['G', 'GPP', 'LU', 'CHOL'])
+    expect(p.querySelectorAll('.grafic svg polyline.serie')).toHaveLength(4)
     // GPP numara aceiasi flopi ca G (comparatiile pivotarii nu sunt flopi); Cholesky, jumatate
-    const praguri = [...panou.querySelectorAll('.scalare-praguri li')].map((l) => l.textContent)
+    const praguri = [...p.querySelectorAll('.scalare-praguri li')].map((l) => l.textContent)
     expect(praguri[0]).toBe('G și GPP costă la fel.')
     expect(praguri[2]).toBe('G nu costă mai puțin decât CHOL la niciun n între 2 și 10⁹.')
   })
 
   it('comparația arată matricele rezultat mici una lângă alta, în locul formei lor', async () => {
     const gazda = await monteaza()
-    const panou = gazda.querySelector('.panou.comparatie')!
-    expect([...panou.querySelectorAll('.matrice-comparate figcaption')].map((f) => f.textContent)).toEqual(['G', 'GPP'])
-    expect(panou.querySelectorAll('.matrice-comparate .katex')).toHaveLength(2)
-    expect([...panou.querySelectorAll('tbody tr')].some((r) => r.textContent?.startsWith('rezultat'))).toBe(false)
+    const p = panou(gazda, 'comparatie')
+    expect([...p.querySelectorAll('.matrice-comparate figcaption')].map((f) => f.textContent)).toEqual(['G', 'GPP'])
+    expect(p.querySelectorAll('.matrice-comparate .katex')).toHaveLength(2)
+    expect([...p.querySelectorAll('tbody tr')].some((r) => r.textContent?.startsWith('rezultat'))).toBe(false)
   })
 
   it('comparația spune de ce lipsește diferența când pivotarea a schimbat linii, și scrie numărul când nu a schimbat', async () => {
     const gazda = await monteaza()
-    const panou = () => gazda.querySelector('.panou.comparatie')!.textContent
+    const p = () => panou(gazda, 'comparatie').textContent
     // exemplul lui G: GPP aduce linia 2 sus
-    expect(panou()).toContain('Liniile celor două rezultate A sunt în altă ordine, pentru că pivotarea a făcut alte interschimbări: elementele de pe aceeași poziție nu înseamnă același lucru')
-    expect(panou()).not.toContain('Cea mai mare diferență')
+    expect(p()).toContain('Liniile celor două rezultate A sunt în altă ordine, pentru că pivotarea a făcut alte interschimbări: elementele de pe aceeași poziție nu înseamnă același lucru')
+    expect(p()).not.toContain('Cea mai mare diferență')
     await apasa(gazda, 'EN')
-    expect(panou()).toContain('The rows of the two results A are in a different order, because pivoting made different swaps: entries at the same position do not mean the same thing')
+    expect(p()).toContain('The rows of the two results A are in a different order, because pivoting made different swaps: entries at the same position do not mean the same thing')
     await apasa(gazda, 'RO')
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1\n1 3')
     await apasa(gazda, 'Rulează')
-    expect(panou()).toContain('Cea mai mare diferență dintre cele două rezultate A: 0.')
-    expect(panou()).not.toContain('în altă ordine')
+    expect(p()).toContain('Cea mai mare diferență dintre cele două rezultate A: 0.')
+    expect(p()).not.toContain('în altă ordine')
   })
 
   it('panoul de comparație rulează aceleași intrări cu GPP și trece la el păstrând intrările', async () => {
     const gazda = await monteaza()
     await apasa(gazda, 'pivot nul, deși A este nesingulară')
-    const panou = gazda.querySelector('.panou.comparatie')!
-    expect(panou.querySelector('select')?.value).toBe('GPP')
-    const randuri = [...panou.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    const p = panou(gazda, 'comparatie')
+    expect(p.querySelector('select')?.value).toBe('GPP')
+    const randuri = [...p.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     expect(randuri[0][1]).toContain('eroare')
     expect(randuri[0][2]).toBe('până la capăt')
     await apasa(gazda, 'Treci la GPP, cu aceleași intrări')
-    expect(gazda.querySelector<HTMLSelectElement>('header select')!.value).toBe('GPP')
+    expect(algoritmAles(gazda)).toBe('GPP')
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value).toBe('0 1 2\n1 1 1\n2 1 3')
     expect(gazda.querySelector('.oprire')).toBeNull()
   })
@@ -935,8 +864,8 @@ describe('aplicația montată', () => {
     try {
       const gazda = await monteaza()
       expect(precizie(gazda).value).toBe('0')
-      expect(gazda.querySelector('.stare')?.textContent).not.toContain('7 cifre')
-      await scrieIn(gazda.querySelector('header select')!, 'S_G')
+      expect(stare(gazda)).not.toContain('7 cifre')
+      await alege(gazda, 'S_G')
       expect(precizie(gazda).value).toBe('3')
       await scrieIn(precizie(gazda), '0')
       expect(new URLSearchParams(window.location.search).get('cifre')).toBe('0')
@@ -955,7 +884,7 @@ describe('aplicația montată', () => {
     window.history.pushState({}, '', '/?notiune=pivot')
     try {
       const gazda = await monteaza()
-      expect(gazda.querySelector<HTMLDetailsElement>('details.panou.notiuni')!.open).toBe(true)
+      expect(panou(gazda, 'notiuni').open).toBe(true)
       expect(gazda.querySelector('#notiune-pivot')?.className).toBe('aleasa')
     } finally {
       window.history.pushState({}, '', '/')
@@ -965,7 +894,7 @@ describe('aplicația montată', () => {
   it('scorul exercițiului: un pas se numără o singură dată, iar schimbarea limbii nu îl șterge', async () => {
     const gazda = await monteaza()
     const raspunde = async (valoare: string) => {
-      await scrieIn(gazda.querySelector<HTMLInputElement>('.raspuns input')!, valoare)
+      await scrieIn(campRaspuns(gazda)!, valoare)
       await apasa(gazda, 'Verifică')
     }
     await comanda(gazda, 'urmatoareaScriere')
@@ -973,7 +902,7 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.verdict')?.textContent).toBe('Corect. Corecte: 1 din 1.')
     // un pas înapoi ascunde din nou rezultatul aceluiași pas; al doilea răspuns nu se mai numără
     await comanda(gazda, 'pasInapoi')
-    expect(gazda.querySelector('.raspuns input')).not.toBeNull()
+    expect(campRaspuns(gazda)).not.toBeNull()
     await raspunde('2')
     expect(gazda.querySelector('.verdict')?.textContent).toBe('Corect. Corecte: 1 din 1.')
     await apasa(gazda, 'EN')
@@ -982,8 +911,8 @@ describe('aplicația montată', () => {
 
   it('pseudocodul propriu: șablonul urmează limba, iar precizia pornește dublă și după S_G', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'S_G')
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
+    await alege(gazda, 'S_G')
+    await alege(gazda, 'propriu')
     expect(gazda.querySelector<HTMLSelectElement>('.precizie select')!.value).toBe('0')
     expect(gazda.querySelector('.cm-content')?.textContent).toContain('Scrie aici pseudocodul')
     await apasa(gazda, 'EN')
@@ -996,8 +925,8 @@ describe('aplicația montată', () => {
     try {
       const gazda = await monteaza()
       expect(gazda.querySelector('.eroare')).not.toBeNull()
-      await scrieIn(gazda.querySelector('header select')!, 'G')
-      expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
+      await alege(gazda, 'G')
+      expect(pozitie(gazda)?.pas).toBe(1)
     } finally {
       window.history.pushState({}, '', '/')
     }
@@ -1005,24 +934,24 @@ describe('aplicația montată', () => {
 
   it('în exercițiul de adaptare, mesajul unei erori de rulare urmează limba', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector<HTMLSelectElement>('header select')!, 'adaptare:G-tridiagonala')
+    await alege(gazda, 'adaptare:G-tridiagonala')
     const editor = EditorView.findFromDOM(gazda.querySelector<HTMLElement>('.cm-editor')!)!
     await act(async () => {
       editor.dispatch({ changes: { from: 0, to: editor.state.doc.length, insert: 'x ← 1 / 0' } })
     })
     await apasa(gazda, 'Rulează')
-    const panou = () => gazda.querySelector('.panou.adaptare')!.textContent
-    expect(panou()).toContain('împărțire la zero')
+    const p = () => panou(gazda, 'adaptare').textContent
+    expect(p()).toContain('împărțire la zero')
     await apasa(gazda, 'EN')
-    expect(panou()).toContain('division by zero')
+    expect(p()).toContain('division by zero')
   })
 
   it('comparația MP cu MPI suprapune curbele e_k ale celor două rulări, pe iterații sau pe flopi, cu tabel', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'MP')
-    const panou = gazda.querySelector('.panou.comparatie')!
-    expect(panou.querySelector('select')?.value).toBe('MPI')
-    const curbe = panou.querySelector('.curbe')!
+    await alege(gazda, 'MP')
+    const p = panou(gazda, 'comparatie')
+    expect(p.querySelector('select')?.value).toBe('MPI')
+    const curbe = p.querySelector('.curbe')!
     expect(curbe).not.toBeNull()
     expect(curbe.querySelectorAll('svg polyline.serie')).toHaveLength(2)
     // 24 de evaluari la MP, 6 la MPI, ca in tabelul 4.1 din carte
@@ -1042,39 +971,36 @@ describe('aplicația montată', () => {
     expect(texte()).toContain('flopi')
     expect(texte()).not.toContain('iterația')
     // G nu are iteratii: fara curbe
-    await scrieIn(gazda.querySelector('header select')!, 'G')
-    expect(gazda.querySelector('.panou.comparatie .curbe')).toBeNull()
+    await alege(gazda, 'G')
+    expect(panou(gazda, 'comparatie').querySelector('.curbe')).toBeNull()
   })
 
   it('costul în funcție de n pune a doua serie pentru perechile din curs: Cholesky lângă G, cu raportul în tabel', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'CHOL')
-    const panou = gazda.querySelector<HTMLDetailsElement>('.panou.cost-n')!
-    await act(async () => {
-      panou.open = true
-      panou.dispatchEvent(new Event('toggle'))
-    })
-    expect(panou.querySelectorAll('.grafic svg circle.punct')).toHaveLength(7)
-    expect(panou.querySelectorAll('.grafic svg rect.punct.a-doua')).toHaveLength(7)
-    expect(panou.querySelector('.legenda-cost')?.textContent).toContain('flopi numărați de G, pe aceleași intrări')
-    expect([...panou.querySelectorAll('.grafic text.eticheta')].map((e) => e.textContent)).toEqual(['G', 'CHOL', 'formula'])
-    expect([...panou.querySelectorAll('thead th')].map((e) => e.textContent)).toEqual(['n', 'CHOL', 'formula', 'numărați / formulă', 'G', 'CHOL / G'])
-    const randuri = [...panou.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
+    await alege(gazda, 'CHOL')
+    const p = panou(gazda, 'cost-n')
+    await comutaPanoul(gazda, 'cost-n')
+    expect(p.querySelectorAll('.grafic svg circle.punct')).toHaveLength(7)
+    expect(p.querySelectorAll('.grafic svg rect.punct.a-doua')).toHaveLength(7)
+    expect(p.querySelector('.legenda-cost')?.textContent).toContain('flopi numărați de G, pe aceleași intrări')
+    expect([...p.querySelectorAll('.grafic text.eticheta')].map((e) => e.textContent)).toEqual(['G', 'CHOL', 'formula'])
+    expect([...p.querySelectorAll('thead th')].map((e) => e.textContent)).toEqual(['n', 'CHOL', 'formula', 'numărați / formulă', 'G', 'CHOL / G'])
+    const randuri = [...p.querySelectorAll('tbody tr')].map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))
     // n = 8: G numara 308 flopi, raportul ≈ 0.5
     expect(randuri[6][4]).toBe('308')
     expect(Number(randuri[6][5])).toBeGreaterThan(0.4)
     expect(Number(randuri[6][5])).toBeLessThan(0.7)
-    expect(panou.textContent).toContain('de două ori mai puține decât eliminarea gaussiană')
+    expect(p.textContent).toContain('de două ori mai puține decât eliminarea gaussiană')
     // G nu are pereche: graficul ramane cu o serie si patru coloane
-    await scrieIn(gazda.querySelector('header select')!, 'G')
-    expect(gazda.querySelectorAll('.panou.cost-n .grafic svg rect.punct.a-doua')).toHaveLength(0)
-    expect(gazda.querySelectorAll('.panou.cost-n thead th')).toHaveLength(4)
+    await alege(gazda, 'G')
+    expect(panou(gazda, 'cost-n').querySelectorAll('.grafic svg rect.punct.a-doua')).toHaveLength(0)
+    expect(panou(gazda, 'cost-n').querySelectorAll('thead th')).toHaveLength(4)
   })
 
   it('sistemul Ax = b stă în scenă ca ecuație: grilele L · x = b, linia i încadrată și ecuația i scrisă în card', async () => {
     const gazda = await monteaza()
     expect(gazda.querySelector('.ecuatie')).toBeNull()
-    await scrieIn(gazda.querySelector('header select')!, 'LTRIS')
+    await alege(gazda, 'LTRIS')
     const ecuatie = gazda.querySelector('.ecuatie')!
     expect([...ecuatie.querySelectorAll('.grila figcaption')].map((f) => f.firstChild?.textContent?.trim())).toEqual(['L', 'x', 'b'])
     expect([...ecuatie.querySelectorAll('.op')].map((o) => o.textContent)).toEqual(['·', '='])
@@ -1097,13 +1023,13 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.ecuatie-card .cu-valori.satisfacuta')).not.toBeNull()
     expect(gazda.querySelector('.ecuatie-card .cu-valori')?.textContent).toContain('cu x curent:')
     // MPI: titlul (μI − A) z = y peste grilele B, z, y, de cand exista B (fie B[n,n], linia 2)
-    await scrieIn(gazda.querySelector('header select')!, 'MPI')
+    await alege(gazda, 'MPI')
     expect(gazda.querySelector('.ecuatie')).toBeNull()
     await comanda(gazda, 'laSfarsit')
     expect(gazda.querySelector('.ecuatie .titlu-ecuatie annotation')?.textContent).toBe('(\\mu I - A)\\, z = y')
     expect([...gazda.querySelectorAll('.ecuatie .grila figcaption')].map((f) => f.firstChild?.textContent?.trim())).toEqual(['B', 'z', 'y'])
     // S_G: x nu exista pana la x ← b, deci locul lui este gol; la sfarsit grila e acolo
-    await scrieIn(gazda.querySelector('header select')!, 'S_G')
+    await alege(gazda, 'S_G')
     expect(gazda.querySelector('.ecuatie .grila.fantoma')).not.toBeNull()
     expect(gazda.querySelectorAll('.ecuatie .grila')).toHaveLength(3)
     await comanda(gazda, 'laSfarsit')
@@ -1113,44 +1039,44 @@ describe('aplicația montată', () => {
 
   it('SQR: titlul fazei deasupra grilelor și vederea geometrică pentru două necunoscute', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'SQR')
+    await alege(gazda, 'SQR')
     expect(gazda.querySelector('.faza .nr')?.textContent).toBe('faza 1 din 3')
     expect(gazda.querySelector('.faza annotation')?.textContent).toBe('Q^T A = R')
     // trei ecuatii ca drepte, solutia CMMP, fara x pana nu e calculat
-    expect(gazda.querySelectorAll('.geometrie svg .dreapta')).toHaveLength(3)
-    expect(gazda.querySelector('.geometrie svg .solutie')).not.toBeNull()
-    expect(gazda.querySelector('.geometrie svg .punct.curent')).toBeNull()
-    expect(gazda.querySelector('.geometrie')?.textContent).toContain('soluția CMMP x*, (0.667, 0)')
+    expect(panou(gazda, 'geometrie').querySelectorAll('svg .dreapta')).toHaveLength(3)
+    expect(panou(gazda, 'geometrie').querySelector('svg .solutie')).not.toBeNull()
+    expect(panou(gazda, 'geometrie').querySelector('svg .punct.curent')).toBeNull()
+    expect(panou(gazda, 'geometrie').textContent).toContain('soluția CMMP x*, (0.667, 0)')
     await comanda(gazda, 'laSfarsit')
     // pasul final nu are linie, deci nici faza; x calculat ramane in desen
     expect(gazda.querySelector('.faza')).toBeNull()
-    expect(gazda.querySelectorAll('.geometrie svg .punct.curent')).toHaveLength(1)
-    expect(gazda.querySelector('.geometrie svg')?.getAttribute('aria-label')).toContain('x calculat de algoritm: (0.667,')
+    expect(panou(gazda, 'geometrie').querySelectorAll('svg .punct.curent')).toHaveLength(1)
+    expect(panou(gazda, 'geometrie').querySelector('svg')?.getAttribute('aria-label')).toContain('x calculat de algoritm: (0.667,')
     await comanda(gazda, 'pasInapoi')
     expect(gazda.querySelector('.faza .nr')?.textContent).toBe('faza 3 din 3')
     expect(gazda.querySelector('.faza annotation')?.textContent).toBe("R' x = d'")
     // QR singur nu are faze
-    await scrieIn(gazda.querySelector('header select')!, 'QR')
+    await alege(gazda, 'QR')
     expect(gazda.querySelector('.faza')).toBeNull()
   })
 
   it('pseudocodul propriu apelează un algoritm din bibliotecă ca un pas, iar cardul îl deschide cu aceste intrări', async () => {
     const gazda = await monteaza()
-    await scrieIn(gazda.querySelector('header select')!, 'propriu')
+    await alege(gazda, 'propriu')
     await faraIntrebari(gazda)
     await comanda(gazda, 'laSfarsit')
     // sablonul se incheie cu y ← S_GPP(A, b): pasul dinaintea celui final este apelul
     await comanda(gazda, 'pasInapoi')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('linia 8')
+    expect(stare(gazda)).toContain('linia 8')
     expect(gazda.querySelector('.apel-card')?.textContent).toContain('apel S_GPP:')
     expect(gazda.querySelector('.pas .formula annotation')?.textContent).toBe('y \\leftarrow \\mathrm{S\\_GPP}(A, b)')
     expect(celule(gazda, '.rol-scris')).toHaveLength(3)
     expect(celule(gazda, '.rol-citit')).toHaveLength(12)
     await apasa(gazda, 'deschide S_GPP cu aceste intrări')
-    expect(gazda.querySelector<HTMLSelectElement>('header select')!.value).toBe('S_GPP')
+    expect(algoritmAles(gazda)).toBe('S_GPP')
     expect([...gazda.querySelectorAll<HTMLInputElement>('.intrare .nume')].map((x) => x.value)).toEqual(['A', 'b'])
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value).toBe('4 1 0\n1 3 1\n0 1 2')
-    expect(gazda.querySelector('.stare')?.textContent).toContain('pasul 1 din')
+    expect(pozitie(gazda)?.pas).toBe(1)
   })
 
   // doi algoritmi incarcati si dusi pana la ultimul pas: sub incarcare, limita implicita de 5 s nu ajunge
@@ -1170,7 +1096,7 @@ describe('aplicația montată', () => {
           return [nume, { rezervat, lung }] as const
         }),
       )
-    await scrieIn(gazda.querySelector('header select')!, 'QR')
+    await alege(gazda, 'QR')
     await comanda(gazda, 'laSfarsit')
     const qr = grile()
     // Q are elemente ca -0.6667, de 7 caractere
@@ -1179,7 +1105,7 @@ describe('aplicația montată', () => {
     expect(qr.R.lung).toEqual([2, 6])
     expect(qr.R.rezervat[0]).toBeLessThan(qr.R.rezervat[1])
     // c = D⁻¹b de la Jacobi este un vector, deci o singura coloana: 5.5 deasupra lui 1.857
-    await scrieIn(gazda.querySelector('header select')!, 'JACOBI')
+    await alege(gazda, 'JACOBI')
     await comanda(gazda, 'laSfarsit')
     expect(grile().c.lung).toEqual([5])
   })
@@ -1209,11 +1135,11 @@ describe('aplicația montată', () => {
       expect(celuleL()[4].getAttribute('aria-label')).toBe('L(2,2): not computed yet')
       expect(legenda()).toContain('not computed yet')
       // cat rezultatul unui pas e ascuns, nici L nu il arata: pasul 12 scrie l_22
-      while (!gazda.querySelector('.stare')!.textContent!.startsWith('step 12 ')) await comanda(gazda, 'pasInainte')
-      expect(formula(gazda)).toContain('?')
+      while (pozitie(gazda)!.pas !== 12) await comanda(gazda, 'pasInainte')
+      expect(intreaba(gazda)).toBe(true)
       expect(celuleL()[4].textContent).toBe('')
       await comanda(gazda, 'pasInainte')
-      expect(formula(gazda)).not.toContain('?')
+      expect(intreaba(gazda)).toBe(false)
       expect(celuleL()[4].textContent).toBe('2')
       await comanda(gazda, 'laSfarsit')
       expect(gazda.querySelectorAll('.vederi-grile .celula.goala')).toHaveLength(0)
