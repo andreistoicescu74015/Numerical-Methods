@@ -94,17 +94,17 @@ describe('capitolele', () => {
       for (const s of f.sectiuni) for (const id of s.algoritmi) expect(algoritm(id)?.notiuni.some((n) => s.notiuni.includes(n)), `${f.curs}, ${s.id}: ${id}`).toBe(true)
   })
 
-  it('un algoritm nou se așază singur la prima secțiune care are o noțiune din fișa lui sau una pe care se sprijină acelea', () => {
+  it('un algoritm nou se așază singur la ultima secțiune cu o noțiune din fișa lui, altfel la prima cu una pe care se sprijină ele', () => {
     const sectiune = (id: string, notiuni: string[], algoritmi: string[] = []): SectiuneCapitol => ({ id, titlu: { ro: '', en: '' }, text: { ro: '', en: '' }, notiuni, algoritmi })
-    const sectiuni = [sectiune('1', ['a']), sectiune('2', ['b', 'c'], ['NUMIT']), sectiune('3', ['d'])]
-    // x este o notiune a altui capitol, care se sprijina pe y, iar y pe d
-    const cere = (id: string) => ({ x: ['y'], y: ['d'] })[id] ?? []
+    const sectiuni = [sectiune('1', ['a']), sectiune('2', ['b', 'c'], ['NUMIT']), sectiune('3', ['d']), sectiune('4', ['e'])]
+    // x este o notiune a altui capitol, care se sprijina pe y, iar y pe d si pe e
+    const cere = (id: string) => ({ x: ['y'], y: ['e', 'd'] })[id] ?? []
     const algoritmi = [
-      { id: 'NOU', notiuni: ['x', 'd', 'c'] },
-      { id: 'NUMIT', notiuni: ['a', 'b'] },
+      { id: 'NOU', notiuni: ['x', 'c', 'a'] },
+      { id: 'NUMIT', notiuni: ['a', 'e'] },
       { id: 'DEPARTE', notiuni: ['x'] },
     ]
-    expect(cuAlgoritmi(sectiuni, algoritmi, cere).map((s) => s.algoritmi)).toEqual([[], ['NUMIT', 'NOU'], ['DEPARTE']])
+    expect(cuAlgoritmi(sectiuni, algoritmi, cere).map((s) => s.algoritmi)).toEqual([[], ['NUMIT', 'NOU'], ['DEPARTE'], []])
   })
 
   it('un capitol se deschide fără toate noțiunile deodată: secțiuni mici, cu chei diferite', () => {
