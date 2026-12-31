@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { text } from '../src/i18n'
-import { eSursa, esteProblema, executa, problemaNoua, sursaIn, sursaTradusa } from '../src/pagina/problema'
+import { eSursa, esteProblema, executa, problemaNoua, problemaPe, sursaIn, sursaTradusa, type StareProblema } from '../src/pagina/problema'
 import { definitiiCu, problema, propriu, rulata } from './rulare'
 
 describe('rularea unei probleme', () => {
@@ -41,6 +41,25 @@ describe('rularea unei probleme', () => {
     const r = executa({ ...propriu('x ← 1'), definitii: [...definitiiCu({ a: 1 }), ...definitiiCu({ a: 2 })] }, 'ro')
     expect(r).toMatchObject({ fel: 'eroare', linie: null })
     expect(r.fel === 'eroare' && r.mesaj).toContain('a')
+  })
+})
+
+describe('algoritmul apelat la un pas, deschis cu intrările apelului', () => {
+  const A = [[2, 1], [1, 2]]
+  const p = problemaPe({ id: 'Gb', intrari: { A, r: 1, q: 1 }, date: new Set(['r']) }, 3, 'ro')!
+
+  it('are pseudocodul din bibliotecă, valorile apelului și precizia de până atunci', () => {
+    expect(p).toMatchObject({ id: 'Gb', sursa: algoritm('Gb')!.sursa, definitii: definitiiCu({ A, r: 1, q: 1 }), cifre: 3 })
+    expect(problemaPe({ id: 'nimic', intrari: {} }, 0, 'ro')).toBeNull()
+  })
+
+  it('un scalar întreg care ținea date la apelant ține date și aici, cât timp intrările sunt cele ale apelului', () => {
+    const flopi = (schimbare: Partial<StareProblema>) => rulata({ ...p, sursa: 's ← r + q', ...schimbare }).rez.flopi
+    expect(flopi({})).toBe(1)
+    // un contor plus un contor nu este un flop
+    expect(flopi({ apel: undefined })).toBe(0)
+    expect(flopi({ definitii: definitiiCu({ A, r: 1, q: 2 }) })).toBe(0)
+    expect(flopi({ definitii: definitiiCu({ A, r: 1, q: 1 }) })).toBe(1)
   })
 })
 

@@ -28,6 +28,10 @@ export interface StareProblema {
   definitii: Definitie[]
   // cifrele semnificative ale aritmeticii; 0 pentru dublă precizie
   cifre: number
+  // La un algoritm deschis de la pasul care îl apelează: intrările apelului și, dintre scalari, cei care țin
+  // date la apelant. Fără ei, un scalar cu valoare întreagă ar trece drept contor, iar flopii ar fi mai puțini
+  // decât cei din card.
+  apel?: { definitii: Definitie[]; date: Set<string> }
 }
 
 export interface RulareCurenta {
@@ -55,7 +59,8 @@ export function executa(p: StareProblema, limba: Limba): RezultatRulare {
   try {
     const program = parseaza(p.sursa)
     const intrari = intrariDinDefinitii(p.definitii)
-    const rez = urma(program, intrari, { culori: true, cifre: p.cifre || undefined })
+    const date = p.apel && aceleasi(p.definitii, p.apel.definitii) ? p.apel.date : undefined
+    const rez = urma(program, intrari, { culori: true, cifre: p.cifre || undefined, date })
     return { fel: 'rulat', rulare: { program, rez, intrari, din: p } }
   } catch (e) {
     return { fel: 'eroare', linie: e instanceof EroareSintaxa ? e.linie : null, mesaj: e instanceof Error ? e.message : String(e) }
@@ -84,6 +89,15 @@ export function problemaNoua(id: string, limba: Limba, propriu: (limba: Limba) =
     }),
   )
   return { id, sursa: sursaIn(algoritm(ex.pornire)!, limba), definitii, cifre: 0 }
+}
+
+// Un algoritm din bibliotecă pe intrările și cu precizia date: cel apelat la un pas, cu datele apelului, sau cel cu
+// care se compară rularea.
+export function problemaPe({ id, intrari, date }: { id: string; intrari: Intrari; date?: Set<string> }, cifre: number, limba: Limba): StareProblema | null {
+  const a = algoritm(id)
+  if (!a) return null
+  const definitii = a.intrari.map((i): Definitie => ({ nume: i.nume, tip: i.tip, text: textDinValoare(intrari[i.nume]) }))
+  return { id, sursa: sursaIn(a, limba), definitii, cifre, ...(date ? { apel: { definitii, date } } : {}) }
 }
 
 // Pseudocodul problemei în limba nouă: cel din bibliotecă, needitat, și șablonul pseudocodului propriu se
@@ -162,10 +176,9 @@ export function useProblema({
     refaExemplul: () => {
       if (alg) pune({ ...problema, definitii: definitiiDin(alg), cifre: alg.cifre ?? 0 })
     },
-    // algoritmul apelat la un pas, deschis cu intrările apelului, cu aceeași precizie
-    deschideApel: (apel: { id: string; intrari: Intrari }) => {
-      const nou = algoritm(apel.id)
-      if (nou) pune({ ...problema, id: nou.id, sursa: sursaIn(nou, limba), definitii: nou.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(apel.intrari[i.nume]) })) })
+    deschideApel: (apel: Parameters<typeof problemaPe>[0]) => {
+      const p = problemaPe(apel, problema.cifre, limba)
+      if (p) pune(p)
     },
   }
 }

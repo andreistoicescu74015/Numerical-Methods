@@ -2,7 +2,8 @@
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { BIBLIOTECA, CATALOG, algoritm } from '../src/biblioteca'
+import * as biblioteca from '../src/biblioteca'
+import { BIBLIOTECA, CATALOG, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { NOTIUNI } from '../src/notiuni'
 import * as relatii from '../src/relatii'
@@ -1135,6 +1136,29 @@ describe('aplicația montată', () => {
     expect([...gazda.querySelectorAll<HTMLInputElement>('.intrare .nume')].map((x) => x.value)).toEqual(['A', 'b'])
     expect(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!.value).toBe('4 1 0\n1 3 1\n0 1 2')
     expect(pozitie(gazda)?.pas).toBe(1)
+  })
+
+  it('algoritmul deschis din card numără flopii scriși acolo și când argumentele au valori întregi', async () => {
+    // Niciun algoritm din bibliotecă nu face calcule între scalarii lui de intrare, deci testul pune în locul lui
+    // matvec o rotație aplicată unei perechi de numere. x = (0, 5) dă c = 0 și s = 1, care sunt date, nu contoare.
+    const intrari = ['c', 's', 'a', 'b'].map((nume) => ({ nume, tip: 'scalar' as const, exemplu: 1, descriere: { ro: '', en: '' } }))
+    const rotatie: Algoritm = { ...algoritm('matvec')!, fisa: undefined, sursa: 't ← c a + s b\nb ← c b - s a\na ← t', intrari, iesiri: ['a', 'b'], estimare: () => 6, numpy: undefined }
+    const spion = vi.spyOn(biblioteca, 'algoritm').mockImplementation((id) => (id === 'matvec' ? rotatie : BIBLIOTECA.find((a) => a.id === id)))
+    try {
+      localStorage.setItem('mn.propriu', JSON.stringify({ sursa: 'r ← ‖x‖\nc ← x_1 / r\ns ← x_2 / r\n[u, v] ← matvec(c, s, x_1, x_2)', definitii: [{ nume: 'x', tip: 'vector', text: '0 5' }] }))
+      const gazda = await monteaza()
+      await alege(gazda, 'propriu')
+      await faraIntrebari(gazda)
+      await comanda(gazda, 'laSfarsit')
+      await comanda(gazda, 'pasInapoi')
+      expect(gazda.querySelector('.apel-card')?.textContent).toContain('6 flopi')
+      await apasa(gazda, 'deschide matvec cu aceste intrări')
+      expect([...gazda.querySelectorAll<HTMLInputElement>('.intrare input:not(.nume)')].map((x) => x.value)).toEqual(['0', '1', '0', '5'])
+      await comanda(gazda, 'laSfarsit')
+      expect(stare(gazda)).toContain('6 flopi')
+    } finally {
+      spion.mockRestore()
+    }
   })
 
   // doi algoritmi incarcati si dusi pana la ultimul pas: sub incarcare, limita implicita de 5 s nu ajunge
