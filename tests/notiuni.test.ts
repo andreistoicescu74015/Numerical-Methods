@@ -152,6 +152,12 @@ describe('noțiunile', () => {
     }
   })
 
+  it('ce citează o greșeală din sursă este la fel în ambele limbi', () => {
+    const citate = (t: string) => [...t.matchAll(/"([^"]+)"/g)].map((m) => m[1])
+    expect(GRESELI.some(([, g]) => citate(g.scrie.ro).length > 0)).toBe(true)
+    for (const [id, g] of GRESELI) expect(citate(g.scrie.en), id).toEqual(citate(g.scrie.ro))
+  })
+
   it('o greșeală este scrisă o singură dată, chiar dacă o ating mai multe noțiuni', () => {
     const chei = GRESELI.map(([, g]) => JSON.stringify([g.loc, g.scrie.ro]))
     expect(chei.filter((c, k) => chei.indexOf(c) !== k)).toEqual([])
