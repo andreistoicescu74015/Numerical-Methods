@@ -2,71 +2,191 @@ import { PIVOT_NUL, SINGULARA } from '../../contraexemple'
 import { superior } from '../../motor/numeric'
 import { citeste, matriceDin, scrie } from '../../motor/valori'
 import { liniiDin, matrice, reziduu, vector } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { dif } from '../comun'
+import { factoriEliminare, invariantEliminare, matriceMk, matricePk } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { eliminare, ETAPE_GPP, SURSA_GPP } from './_comun'
+import { eliminare, SURSA_GPP } from './_comun'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }
+const TEOREMA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Eliminare gaussiana cu pivotare partiala' }
+const STABILITATE: Sursa = { doc: 'carte', loc: 'secțiunea 2.8' }
+
+const maxModul = (d: number[]): number => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
+
+const fisa: Fisa = {
   id: 'GPP',
   capitol: 'sisteme',
   grup: 'eliminare',
   ordine: 30,
   fel: 'direct',
-  notiuni: ['eliminare', 'pivot', 'stabilitate', 'indici'],
+  problema: 'triangularizare',
   titlu: { ro: 'GPP, eliminare gaussiană cu pivotare parțială', en: 'GPP, Gaussian elimination with partial pivoting' },
   nume: { ro: 'GPP', en: 'GPP' },
+  rezumat: { ro: 'PA = LU, cu cel mai mare pivot din coloană', en: 'PA = LU, with the largest pivot in the column' },
   descriere: {
     ro: 'Eliminare gaussiană în care, la pasul k, pivotul este elementul cu cel mai mare modul din coloana k, de la diagonală în jos. Linia lui se interschimbă cu linia k, apoi eliminarea continuă ca în algoritmul G. Vectorul p reține ce linie a fost adusă la fiecare pas.',
     en: 'Gaussian elimination in which, at step k, the pivot is the entry with the largest absolute value in column k, on or below the diagonal. Its row is swapped with row k, then elimination goes on as in algorithm G. The vector p records which row was brought up at each step.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs III, slide-ul "Algoritmul GPP - Eliminare gaussiana cu pivotare partiala", rând cu rând; la egalitate se alege cel mai mic indice, ca pe slide. Exemplul este cel lucrat pe slide-urile "Eliminarea Gaussiana cu Pivotare Partiala - exemplu": la pasul 1 pivotul este 2, din linia 3, cu multiplicatorii 0.5 și 0.005; la pasul 2 pivotul rămâne pe loc, iar U iese [2 0 1; 0 2 −0.5; 0 0 1.245], cu p = (3, 2).',
-    en: 'Course III, slide "Algoritmul GPP - Eliminare gaussiana cu pivotare partiala", line by line; on ties the smallest index is chosen, as on the slide. The example is the one worked on the slides "Eliminarea Gaussiana cu Pivotare Partiala - exemplu": at step 1 the pivot is 2, from row 3, with multipliers 0.5 and 0.005; at step 2 the pivot stays in place, and U comes out [2 0 1; 0 2 −0.5; 0 0 1.245], with p = (3, 2).',
-  },
-  cost: { ro: '≈ 2n³/3 flopi plus ≈ n²/2 comparații nenumărate ca flopi', en: '≈ 2n³/3 flops plus ≈ n²/2 comparisons not counted as flops' },
-  estimare: eliminare('A'),
-  forma: 'M_{n-1} P_{n-1} \\cdots M_1 P_1 A = U',
-  etape: ETAPE_GPP,
   practic: {
-    ro: 'Pivotul fiind cel mai mare din coloană, toți multiplicatorii au modulul cel mult 1; cartea cursului numește GPP "practic stabil". Teorema din curs: dacă A este nesingulară, GPP se execută complet și U iese nesingulară. numpy.linalg.solve rezolvă sistemul tot prin eliminare cu pivotare parțială.',
-    en: 'Since the pivot is the largest in its column, all multipliers have absolute value at most 1; the book of the course calls GPP "stable in practice". The theorem of the course: if A is nonsingular, GPP runs to completion and U comes out nonsingular. numpy.linalg.solve also solves the system by elimination with partial pivoting.',
+    ro: 'Pivotul fiind cel mai mare din coloană, toți multiplicatorii au modulul cel mult 1. Algoritmul este practic stabil: L și U calculate sunt factorii exacți ai unei matrice PA + E, cu elementele lui E cel mult de ordinul n γ ε_M ori cel mai mare element al lui A, unde ε_M este precizia mașinii, iar γ arată de câte ori cresc elementele în timpul eliminării. Cu pivotare parțială γ ≤ 2ⁿ⁻¹, iar marginea se atinge doar pe matrice construite anume; de aceea GPP este alegerea obișnuită pentru o matrice fără structură. În calcul exact, dacă A este nesingulară, algoritmul se termină mereu, iar U iese nesingulară. scipy.linalg.lu_factor(A) întoarce aceeași factorizare: L și U într-un singur tablou, cu multiplicatorii mutați odată cu liniile, și liniile aduse la pivot, numerotate de la 0. numpy.linalg.solve rezolvă sistemul tot prin eliminare cu pivotare parțială.',
+    en: 'Since the pivot is the largest in its column, all multipliers have absolute value at most 1. The algorithm is stable in practice: the computed L and U are the exact factors of a matrix PA + E, with the entries of E at most of the order of n γ ε_M times the largest entry of A, where ε_M is the machine precision and γ says how many times the entries grow during the elimination. With partial pivoting γ ≤ 2ⁿ⁻¹, and the bound is reached only on matrices built for it; this is why GPP is the usual choice for a matrix with no structure. In exact arithmetic, if A is nonsingular, the algorithm always finishes, and U comes out nonsingular. scipy.linalg.lu_factor(A) returns the same factorization: L and U in a single array, with the multipliers moved together with their rows, and the rows brought to the pivot, numbered from 0. numpy.linalg.solve also solves the system by elimination with partial pivoting.',
   },
-  iesiri: ['A', 'p'],
-  numpy: [
-    '# det(A) = (-1)^(numarul de interschimbari) * produsul diagonalei lui U',
-    'semn = (-1) ** np.count_nonzero({p} != np.arange(len({p})))',
-    'print("np.linalg.det(A) =", np.linalg.det(A))',
-    dif('semn * np.prod(np.diag({A}))', 'np.linalg.det(A)'),
+  echivalent: ['scipy.linalg.lu_factor'],
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { ...TEOREMA, ce: 'teorie', pentru: { ro: 'Terminarea pe o matrice nesingulară', en: 'Completion on a nonsingular matrix' } },
+    { ...STABILITATE, ce: 'teorie', pentru: { ro: 'Stabilitatea', en: 'Stability' } },
   ],
+  fataDeSursa: [
+    {
+      linii: [1, 2],
+      text: {
+        ro: 'Linii adăugate: cele două declarații. În curs, antetul algoritmului spune în cuvinte că multiplicatorii se memorează în triunghiul inferior al lui A, iar indicii liniilor aduse la pivot, în vectorul p, de lungime n − 1.',
+        en: 'Added lines: the two declarations. In the course, the header of the algorithm says in words that the multipliers are stored in the lower triangle of A, and the indices of the rows brought to the pivot, in the vector p, of length n − 1.',
+      },
+    },
+  ],
+
   sursa: `μ peste A
 fie p[n-1]
 ${SURSA_GPP}`,
-  intrari: [{ nume: 'A', tip: 'matrice', exemplu: [[0.01, 1, 1], [1, 2, 0], [2, 0, 1]], descriere: { ro: 'n × n, nesingulară', en: 'n × n, nonsingular' }, natura: 'nesingulara' }],
-  matriceRezultat: 'eliminare',
-  invariant: 'eliminarePP',
-  vederi: 'eliminarePP',
-  perechi: ['G', 'LU'],
-  contraexemple: [
+  variabile: {
+    A: { ro: 'U în triunghiul superior, cu diagonala; sub ea, multiplicatorii', en: 'U in the upper triangle, with the diagonal; below it, the multipliers' },
+    p: { ro: 'p_k este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimic', en: 'p_k is the row brought to place k at step k; k, when nothing was swapped' },
+    i_k: { ro: 'linia celui mai mare element, în modul, din coloana k, de la diagonală în jos', en: 'the row of the largest entry, in absolute value, of column k, on or below the diagonal' },
+  },
+
+  intrari: [{ nume: 'A', tip: 'matrice', descriere: { ro: 'n × n', en: 'n × n' }, ipoteze: [{ natura: 'nesingulara', sursa: TEOREMA }] }],
+  exemple: [
     {
+      id: 'pivot-linia-3',
+      titlu: { ro: 'pivotul adus din linia 3', en: 'the pivot brought from row 3' },
+      explicatie: {
+        ro: 'La pasul 1 pivotul este 2, din linia 3, iar multiplicatorii sunt 0.5 și 0.005. La pasul 2 pivotul rămâne pe loc, cu multiplicatorul 0.5. U iese [2 0 1; 0 2 −0.5; 0 0 1.245], cu p = (3, 2). La egalitate s-ar alege linia cu indicele cel mai mic.',
+        en: 'At step 1 the pivot is 2, from row 3, and the multipliers are 0.5 and 0.005. At step 2 the pivot stays in place, with the multiplier 0.5. U comes out [2 0 1; 0 2 −0.5; 0 0 1.245], with p = (3, 2). On ties, the row with the smallest index would be chosen.',
+      },
+      valori: { A: [[0.01, 1, 1], [1, 2, 0], [2, 0, 1]] },
+      sursa: { doc: 'slide', curs: 'III', titlu: 'Eliminarea Gaussiana cu Pivotare Partiala - exemplu' },
+      final: 'gata',
+    },
+    {
+      id: 'opreste-G',
       titlu: { ro: 'matricea care oprește G', en: 'the matrix that stops G' },
       explicatie: {
-        ro: 'Aceeași matrice pe care G nu o poate triangulariza (pivotul de la pasul 1 este 0). GPP aduce în locul lui cel mai mare element din coloană și merge până la capăt, cum spune teorema de pe slide-ul "Eliminare gaussiana cu pivotare partiala", de după algoritm: dacă A este nesingulară, GPP se execută complet.',
-        en: 'The same matrix that G cannot triangularize (the pivot of step 1 is 0). GPP brings the largest entry of the column in its place and runs to the end, as the theorem on the slide "Eliminare gaussiana cu pivotare partiala", after the algorithm, says: if A is nonsingular, GPP runs to completion.',
+        ro: 'Aceeași matrice pe care G nu o poate triangulariza, pentru că pivotul de la pasul 1 este 0. GPP aduce în locul lui cel mai mare element din coloană și merge până la capăt, ca pe orice matrice nesingulară.',
+        en: 'The same matrix that G cannot triangularize, because the pivot of step 1 is 0. GPP brings the largest entry of the column in its place and runs to the end, as on any nonsingular matrix.',
       },
       valori: { A: PIVOT_NUL },
       final: 'gata',
     },
     {
+      id: 'singulara',
       titlu: { ro: 'matrice singulară', en: 'singular matrix' },
       explicatie: {
-        ro: 'A este singulară (linia 2 este dublul liniei 1). GPP merge până la capăt, dar U iese cu u_33 = 0: teorema cere A nesingulară ca U să fie nesingulară, iar sistemul Ax = b nu are soluție unică.',
-        en: 'A is singular (row 2 is twice row 1). GPP runs to the end, but U comes out with u_33 = 0: the theorem needs A nonsingular for U to be nonsingular, and the system Ax = b has no unique solution.',
+        ro: 'Linia 2 este dublul liniei 1. GPP merge până la capăt, dar U iese cu u_33 = 0, deci singulară, iar sistemul Ax = b nu are soluție unică.',
+        en: 'Row 2 is twice row 1. GPP runs to the end, but U comes out with u_33 = 0, hence singular, and the system Ax = b has no unique solution.',
       },
       valori: { A: SINGULARA },
       final: 'gata',
     },
+    {
+      id: 'coloana-nula',
+      titlu: { ro: 'singulară, cu o coloană nulă', en: 'singular, with a zero column' },
+      explicatie: {
+        ro: 'În prima coloană nu există niciun pivot nenul de adus: multiplicatorii ar fi 0 / 0, iar algoritmul se oprește la împărțire.',
+        en: 'The first column has no nonzero pivot to bring up: the multipliers would be 0 / 0, and the algorithm stops at the division.',
+      },
+      valori: { A: [[0, 1, 1], [0, 2, 1], [0, 1, 3]] },
+      final: 'eroare',
+    },
+  ],
+  iesiri: ['A', 'p'],
+
+  cost: { ro: '≈ 2n³/3 flopi plus ≈ n²/2 comparații nenumărate ca flopi', en: '≈ 2n³/3 flops plus ≈ n²/2 comparisons not counted as flops' },
+  estimare: eliminare('A'),
+
+  forma: 'M_{n-1} P_{n-1} \\cdots M_1 P_1 A = U',
+  etape: [
+    {
+      linii: [4, 5],
+      tex: '|a_{i_k k}| = \\max_{i = k:n} |a_{ik}|',
+      text: { ro: 'alegerea pivotului în coloana k, de la diagonală în jos; p_k reține linia lui', en: 'choosing the pivot in column k, on or below the diagonal; p_k records its row' },
+      notiuni: ['pivot'],
+    },
+    {
+      linii: [6, 7],
+      tex: 'A \\leftarrow P_k A',
+      text: {
+        ro: 'liniile k și i_k se interschimbă de la coloana k încolo; multiplicatorii din coloanele dinainte rămân pe loc, de aceea în PA = LU coloana k a lui L este cea a multiplicatorilor pasului k, permutată de interschimbările următoare',
+        en: 'rows k and i_k are swapped from column k onwards; the multipliers of the earlier columns stay in place, which is why in PA = LU column k of L is that of the multipliers of step k, permuted by the later swaps',
+      },
+      matrice: matricePk('A', 'p'),
+    },
+    {
+      linii: [8, 9],
+      tex: '\\mu_{ik} = a_{ik} / a_{kk}, \\quad i = k+1 : n',
+      text: { ro: 'multiplicatorii pasului k; după pivotare toți au modulul cel mult 1', en: 'the multipliers of step k; after pivoting they all have absolute value at most 1' },
+      notiuni: ['stabilitate'],
+    },
+    {
+      linii: [10, 12],
+      tex: 'A \\leftarrow M_k A',
+      text: {
+        ro: 'din fiecare linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei',
+        en: 'the pivot row times its multiplier is subtracted from every row below the pivot',
+      },
+      notiuni: ['eliminare'],
+      matrice: matriceMk('A'),
+    },
+  ],
+  notiuni: ['indici'],
+
+  legaturi: [
+    {
+      cu: 'G',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Înaintea eliminării, la fiecare pas, linia celui mai mare element din coloană se aduce pe locul pivotului.',
+        en: 'Before the elimination, at every step, the row of the largest entry of the column is brought to the place of the pivot.',
+      },
+      castig: {
+        ro: 'Merge până la capăt pe orice matrice nesingulară, iar multiplicatorii rămân cel mult 1 în modul. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
+        en: 'It runs to the end on any nonsingular matrix, and the multipliers stay at most 1 in absolute value. The flops are the same; ≈ n²/2 comparisons are added.',
+      },
+    },
+  ],
+
+  vederi: factoriEliminare('A', 'p'),
+  invariant: invariantEliminare('A', ALGORITM, 'p'),
+  urmarite: [
+    {
+      nume: '\\max_{i,j} |a^{(k)}_{ij}| \\,/\\, \\max_{i,j} |a_{ij}|',
+      text: {
+        ro: 'de câte ori a ajuns cel mai mare element mai mare decât la început; maximul curbei este factorul de creștere γ. Marginea erorilor de rotunjire ale eliminării este proporțională cu γ, iar cu pivotare parțială γ este cel mult 2ⁿ⁻¹.',
+        en: 'how many times larger the largest entry has become than at the start; the maximum of the curve is the growth factor γ. The bound on the rounding errors of the elimination is proportional to γ, and with partial pivoting γ is at most 2ⁿ⁻¹.',
+      },
+      sursa: STABILITATE,
+      valoare: (m) => {
+        const A = m.stare.A
+        const A0 = m.intrari.A
+        if (typeof A0 !== 'object' || A.tip !== 'matrice') return null
+        const mult = m.pastrate('A')
+        const curenta = A.d.filter((_, k) => !mult.has(`${Math.floor(k / A.n) + 1}:${(k % A.n) + 1}`))
+        const start = maxModul(A0.d)
+        return start === 0 ? null : maxModul(curenta) / start
+      },
+    },
+  ],
+  matriceRezultat: 'eliminare',
+
+  numpy: [
+    '# det(A) = (-1)^(numarul de interschimbari) * produsul diagonalei lui U',
+    'semn = (-1) ** np.count_nonzero({p} != np.arange(len({p})))',
+    'print("np.linalg.det(A) =", np.linalg.det(A))',
+    dif('semn * np.prod(np.diag({A}))', 'np.linalg.det(A)'),
   ],
   verifica: (d) => {
     // U = M_{n-1} P_{n-1} ... M_1 P_1 A, cu P_k din p si M_k din multiplicatorii coloanei k
@@ -88,7 +208,8 @@ ${SURSA_GPP}`,
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r) }), ordin: 3 },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('nesingulara', [5, 5], r) }), pasi: 4 },
+    stricat: ['a_ij - μ_ik a_kj', 'a_ij + μ_ik a_kj'],
   },
 }
 
-export default alg
+export default fisa

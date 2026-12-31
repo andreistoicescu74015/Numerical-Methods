@@ -35,7 +35,8 @@ const TEXTE: Record<string, string> = {
   '% bucla nu este pe slide': '% the loop is not on the slide',
 }
 
-export function inEngleza(sursa: string): string {
+// `traduceri`: comentariile si mesajele din fisa algoritmului; apoi cele comune, din TEXTE
+export function inEngleza(sursa: string, traduceri: Record<string, string> = {}): string {
   return sursa
     .split('\n')
     .map((linie) => {
@@ -45,9 +46,9 @@ export function inEngleza(sursa: string): string {
       // sirurile dintre apostrofuri se traduc din lista; cuvintele cheie doar in rest
       const tradus = cod
         .split(/('[^']*')/)
-        .map((b) => (b.startsWith("'") ? (TEXTE[b] ?? b) : CUVINTE.reduce((s, [re, en]) => s.replace(re, en), b)))
+        .map((b) => (b.startsWith("'") ? (traduceri[b] ?? TEXTE[b] ?? b) : CUVINTE.reduce((s, [re, en]) => s.replace(re, en), b)))
         .join('')
-      return tradus + (TEXTE[comentariu] ?? comentariu)
+      return tradus + (traduceri[comentariu] ?? TEXTE[comentariu] ?? comentariu)
     })
     .join('\n')
 }

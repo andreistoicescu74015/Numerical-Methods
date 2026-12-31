@@ -10,7 +10,7 @@ const exemplu = (a: (typeof BIBLIOTECA)[number]) => Object.fromEntries(a.intrari
 describe('pseudocodul din bibliotecă, în engleză', () => {
   for (const alg of BIBLIOTECA) {
     it(`${alg.id}: aceleași linii, aceleași valori și același număr de flopi`, () => {
-      const en = inEngleza(alg.sursa)
+      const en = inEngleza(alg.sursa, alg.fisa?.traduceri)
       expect(en.split('\n')).toHaveLength(alg.sursa.split('\n').length)
       // nimic romanesc in afara numelor de variabile
       expect(en).not.toMatch(/\b(pentru|atunci|altfel|peste|fie)\b|dacă|cât timp|convers|definită|slide-ul|față/)

@@ -2,6 +2,7 @@
 // mici si verificarile cerute de mai multe naturi, cu textele lor. Numele incepe cu "_", deci
 // fisierul nu este o natura.
 import type { Text } from '../biblioteca/tipuri'
+import type { Sursa } from '../surse'
 
 export type Valoare = number | number[] | number[][]
 export type Tip = 'matrice' | 'vector' | 'scalar'
@@ -48,6 +49,16 @@ interface Def<T extends Tip, V extends Valoare> {
   deForma?: string[]
   // O valoare cu intregi mici care are natura. Lipsa: intregi intre -5 si 5, ca fara natura.
   genereaza?: (g: Generare, rnd: Rnd) => V
+  // Proprietatea spusa despre intrare, ca in "n × n, nesingulara": randul unei ipoteze. Lipsa: titlul
+  // din meniul de tipuri. O natura numita de o ipoteza are unul din doua.
+  enunt?: Text
+  // notiunea care o defineste
+  notiune?: string
+  // naturile pe care le are orice valoare cu natura aceasta, cu locul din curs; fara loc, decurge din definitie
+  implica?: { id: string; sursa?: Sursa }[]
+  // O valoare care are doar definitia, fara conditiile pe care le pune `genereaza` ca rularea sa reuseasca
+  // (diagonala dominanta a unei tridiagonale). Lipsa: `genereaza` nu pune conditii in plus.
+  oricare?: (g: Generare, rnd: Rnd) => V
   // Pentru o matrice: trebuie sa fie patrata. "aleator" o genereaza patrata, iar una scrisa de mana
   // care nu e patrata opreste rularea.
   patrata?: T extends 'matrice' ? boolean : never

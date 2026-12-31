@@ -1,4 +1,6 @@
 import type { CheieText } from '../i18n'
+import type { Scena } from '../biblioteca/fisa'
+import type { Program } from '../motor/ast'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { usePreferinte } from '../preferinte'
 
@@ -14,6 +16,7 @@ type Punct = [number, number]
 
 interface Props {
   fel: FelGeometrie
+  program: Program
   rez: Rezultat
   intrari: Intrari
   k: number
@@ -93,7 +96,8 @@ function segment(a: Punct, b: number, x0: number, x1: number, y0: number, y1: nu
 }
 
 // Desenul se poate face doar cu doua necunoscute: depinde de fel si de dimensiunile intrarilor.
-export function areGeometrie(fel: FelGeometrie | undefined, intrari: Intrari): boolean {
+// Scenele unei fise nu se deseneaza: componenta stie doar felurile de mai sus.
+export function areGeometrie(fel: FelGeometrie | Scena[] | undefined, intrari: Intrari, _program: Program, _rez: Rezultat): boolean {
   const A = intrari.A
   const mat = Array.isArray(A) && Array.isArray(A[0]) ? (A as number[][]) : null
   if (fel === 'jacobi' || fel === 'gs' || fel === 'kaczmarz') return !!mat && mat[0].length === 2

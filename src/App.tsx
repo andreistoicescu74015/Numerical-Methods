@@ -9,7 +9,7 @@ import { Comenzi, type Marcaj } from './componente/Comenzi'
 import { Convergenta, relatie, type Punct } from './componente/Convergenta'
 import { Editor } from './componente/Editor'
 import { Formula } from './componente/Formula'
-import { Geometrie, areGeometrie } from './componente/Geometrie'
+import { Geometrie, areGeometrie, type FelGeometrie } from './componente/Geometrie'
 import { Invariant, invariantOk } from './componente/Invariant'
 import { Grila, TEXT_ROL, fmtCelula } from './componente/Grila'
 import { Intrari } from './componente/Intrari'
@@ -52,9 +52,9 @@ const CHEIE_PASTREAZA = 'mn.pastreaza'
 const CHEIE_VEDERI = 'mn.vederi'
 
 // pseudocodul algoritmului din biblioteca, cu cuvintele cheie in limba interfetei
-const sursaIn = (a: Algoritm, limba: Limba) => (limba === 'en' ? inEngleza(a.sursa) : a.sursa)
+const sursaIn = (a: Algoritm, limba: Limba) => (limba === 'en' ? inEngleza(a.sursa, a.fisa?.traduceri) : a.sursa)
 // textul este pseudocodul algoritmului, in oricare dintre limbi
-const eSursa = (a: Algoritm, text: string) => text === a.sursa || text === inEngleza(a.sursa)
+const eSursa = (a: Algoritm, text: string) => text === a.sursa || text === inEngleza(a.sursa, a.fisa?.traduceri)
 
 // ?cifre=3 porneste cu aritmetica pe 3 cifre semnificative, ?cifre=0 cu dubla precizie; se primesc
 // doar preciziile din meniu, ca meniul sa arate aritmetica folosita
@@ -602,7 +602,7 @@ function Continut() {
   const pasVederi = ascuns ? Math.max(k - 1, 0) : k
   const listaVederi = useMemo(() => (rulare && dinBiblioteca && alg ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, pasVederi) : []), [rulare, dinBiblioteca, alg, pasVederi])
   // una dintre matricele aratate are elemente inca necalculate: legenda spune ce este o celula goala
-  const cuGoale = cuVederi && listaVederi.some((v) => !!v.goale?.size)
+  const cuGoale = cuVederi && listaVederi.some((v) => !!v.necalculate?.size)
   const etape: Etapa[] = useMemo(() => {
     if (!rulare) return []
     if (alg && eSursa(alg, rulare.sursa)) return alg.etape.map((e) => ({ de: e.linii[0], la: e.linii[1], tex: e.tex, text: e.text[limba] }))
@@ -709,11 +709,11 @@ function Continut() {
     if (cuVerificare && stareVerificare === 'gata') setDeschise((s) => ({ ...s, verificare: true }))
   }, [cuVerificare, stareVerificare])
 
-  const geometrie = !!alg && dinBiblioteca && !!rulare && areGeometrie(alg.geometrie, rulare.intrari)
+  const geometrie = !!alg && dinBiblioteca && !!rulare && areGeometrie(alg.geometrie, rulare.intrari, rulare.program, rulare.rez)
   // invariantul se verifica si pe un pseudocod modificat, cat timp are tablourile algoritmului
   // in modul exercitiu, invariantul algoritmului de pornire: o adaptare corecta il pastreaza
   const algInvariant = alg ?? (ex ? (algoritm(ex.pornire) ?? null) : null)
-  const cuInvariant = !!algInvariant?.invariant && !!rulare
+  const cuInvariant = !!(algInvariant?.invariant ?? algInvariant?.fisa?.invariant) && !!rulare
   const inv = useMemo(() => (cuInvariant && rulare ? invariant(algInvariant!, rulare.program, rulare.rez, rulare.intrari, k) : null), [cuInvariant, algInvariant, rulare, k])
   const etapa = etapaCurenta(etape, pas && pas.linie > 0 ? pas.linie : null)
   const ultimaIteratie = iteratii[vazute - 1]
@@ -1075,7 +1075,7 @@ function Continut() {
               <div className={`grile vederi-grile${compact ? ' compact' : ''}`}>
                 {listaVederi.map((v) => (
                   <div key={v.nume} className="vedere">
-                    <Grila nume={v.nume} tablou={v.tablou} celule={[]} goale={v.goale} latimi={latimiVedere(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
+                    <Grila nume={v.nume} tablou={v.tablou} celule={[]} necalculate={v.necalculate} latimi={latimiVedere(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
                     <p className="explicatie">{v.text[limba]}</p>
                   </div>
                 ))}
@@ -1231,7 +1231,7 @@ function Continut() {
         )}
         {geometrie && (
           <Panou clasa="geometrie" titlu={t('geometrie')} deschis={deschise.geometrie} onToggle={deschide('geometrie')}>
-            <Geometrie fel={alg!.geometrie!} rez={rulare!.rez} intrari={rulare!.intrari} k={k} ascuns={ascuns} />
+            <Geometrie fel={alg!.geometrie as FelGeometrie} program={rulare!.program} rez={rulare!.rez} intrari={rulare!.intrari} k={k} ascuns={ascuns} />
           </Panou>
         )}
         {cuVerificare && (

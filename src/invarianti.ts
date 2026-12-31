@@ -3,10 +3,12 @@
 // lui L calculate din A = LLᵀ, ecuatiile deja rezolvate). Se verifica numeric, reconstruind din
 // valorile din grila ce spune cursul si masurand abaterea.
 import type { Algoritm } from './biblioteca/tipuri'
+import { buclaPrincipala, granite, moment } from './moment'
 import type { Instr, Program } from './motor/ast'
 import { stareLa, type Intrari, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import type { Tablou } from './motor/valori'
+import { textSursa } from './surse'
 
 type Text = Record<Limba, string>
 type M = number[][]
@@ -288,13 +290,24 @@ function substitutie(T: M, b: number[], x: number[], c: number, inainte: boolean
 // Invariantul algoritmului `alg` la ultima limita dintre pasi de dinainte de pasul `k` (inclusiv).
 // Pe un pseudocod modificat (alte capete de bucla) sau pe intrari de alta forma, reconstructia poate
 // iesi din tablouri: atunci nu se arata nimic, in loc sa se opreasca aplicatia.
-export function invariant(alg: Pick<Algoritm, 'invariant'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
+export function invariant(alg: Pick<Algoritm, 'invariant' | 'fisa'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
   try {
-    const inv = calculeaza(alg.invariant, program, rez, intrari, k)
+    const inv = alg.fisa ? invariantFisa(alg.fisa, program, rez, intrari, k) : calculeaza(alg.invariant, program, rez, intrari, k)
     return inv && Number.isFinite(inv.abatere) ? inv : null
   } catch {
     return null
   }
+}
+
+// invariantul scris in fisa, la ultima granita a buclei principale de pana la pasul k
+function invariantFisa(fisa: NonNullable<Algoritm['fisa']>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {
+  const g = granite(program, rez, fisa.bucla).filter((x) => x.pas <= k).at(-1)
+  const inv = fisa.invariant
+  if (!inv || !g) return null
+  const x = moment(fisa, program, rez, intrari, g.pas)
+  const b = buclaPrincipala(program, fisa.bucla)
+  const v = b?.tip === 'pentru' && !g.final ? x.scalari[b.var] : undefined
+  return { complete: g.completi, final: g.final, pas: g.pas, variabila: b?.tip === 'pentru' && v !== undefined ? `${b.var} = ${v}` : undefined, tex: inv.tex(x), text: inv.text(x), curs: textSursa(inv.sursa), abatere: inv.abatere(x) }
 }
 
 function calculeaza(fel: FelInvariant | undefined, program: Program, rez: Rezultat, intrari: Intrari, k: number): Invariant | null {

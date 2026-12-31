@@ -8,6 +8,7 @@ import { stareLa, type Intrari, type Rezultat } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
 import { identitate, inferior, produs, reflector, rezolva } from './motor/numeric'
 import { linii, matriceDin, vectorDin, type Matrice, type Tablou, type Vector } from './motor/valori'
+import { moment } from './moment'
 import { matriceIteratie } from './natura'
 
 type Text = Record<Limba, string>
@@ -19,7 +20,7 @@ export interface Vedere {
   tablou: Tablou
   // Elementele "i:j" (de la 1) care nu au inca valoare: se arata goale, nu ca 0. In `tablou` au 0.
   // Lipseste la matricele care au in orice moment toate elementele (U de la eliminare, Q, B...).
-  goale?: Set<string>
+  necalculate?: ReadonlySet<string>
 }
 
 // ultima limita dintre pasii buclei exterioare de pana la pasul k: cati pasi sunt compleți si unde
@@ -44,14 +45,14 @@ const la = (A: Matrice, i: number, j: number) => A.d[i * A.n + j]
 // O matrice m x n in care f da valoarea elementului (i, j) (de la 0), sau null cat nu este calculat:
 // acele elemente raman goale. Un zero sau un 1 pe care il da forma factorului (triunghiul celalalt,
 // diagonala unitate) este o valoare, nu un gol.
-function cuGoluri(m: number, n: number, f: (i: number, j: number) => number | null): { tablou: Matrice; goale: Set<string> } {
-  const goale = new Set<string>()
+function cuGoluri(m: number, n: number, f: (i: number, j: number) => number | null): { tablou: Matrice; necalculate: Set<string> } {
+  const necalculate = new Set<string>()
   const tablou = din(m, n, (i, j) => {
     const v = f(i, j)
-    if (v === null) goale.add(`${i + 1}:${j + 1}`)
+    if (v === null) necalculate.add(`${i + 1}:${j + 1}`)
     return v ?? 0
   })
-  return { tablou, goale }
+  return { tablou, necalculate }
 }
 
 // L din multiplicatorii scrisi pana acum (1 pe diagonala) si matricea curenta fara multiplicatori:
@@ -62,7 +63,7 @@ function cuGoluri(m: number, n: number, f: (i: number, j: number) => number | nu
 // tarziu poate aduce acolo un multiplicator.
 function eliminare(A: Matrice, mult: Set<string>, complete: number, zerouri?: Set<string>, p?: Vector): Vedere[] {
   const n = A.n
-  const { tablou: L, goale } = cuGoluri(n, n, (i, j) => {
+  const { tablou: L, necalculate } = cuGoluri(n, n, (i, j) => {
     if (i <= j) return i === j ? 1 : 0
     if (mult.has(`${i}:${j}`)) return la(A, i, j)
     return j < complete || (!p && zerouri?.has(`${i + 1}:${j + 1}`)) ? 0 : null
@@ -86,7 +87,7 @@ function eliminare(A: Matrice, mult: Set<string>, complete: number, zerouri?: Se
         ? { ro: 'multiplicatorii calculați până acum, cu 1 pe diagonală, permutați de interschimbările de după pasul lor: PA = LU la final', en: 'the multipliers computed so far, with 1 on the diagonal, permuted by the swaps after their step: PA = LU at the end' }
         : { ro: 'multiplicatorii calculați până acum, cu 1 pe diagonală: A = LU la final', en: 'the multipliers computed so far, with 1 on the diagonal: A = LU at the end' },
       tablou: L,
-      goale,
+      necalculate,
     },
     {
       nume: 'U',
@@ -119,7 +120,20 @@ function subHouseholder(rez: Rezultat, nume: string, i: number, j: number, k: nu
 // metodei puterii inverse, matricea de iteratie Jacobi si Gauss-Seidel
 export type FelVederi = 'eliminare' | 'eliminarePP' | 'crout' | 'cholesky' | 'qr' | 'reflector' | 'deplasare' | 'jacobi' | 'gs'
 
-export function vederi(alg: Pick<Algoritm, 'vederi' | 'zerouri'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Vedere[] {
+export function vederi(alg: Pick<Algoritm, 'vederi' | 'zerouri' | 'fisa'>, program: Program, rez: Rezultat, intrari: Intrari, k: number): Vedere[] {
+  const { fisa } = alg
+  if (fisa) {
+    const x = moment(fisa, program, rez, intrari, k)
+    return (fisa.vederi ?? []).flatMap((v) => {
+      // o intrare careia i s-a schimbat tipul (A scalar) lasa vederea fara tabloul ei
+      try {
+        const g = v.calcul(x)
+        return g ? [{ nume: v.nume, text: v.text, ...('tablou' in g ? g : { tablou: g }) }] : []
+      } catch {
+        return []
+      }
+    })
+  }
   const s = stareLa(rez, k)
   const scalari = rez.pasi[k]?.scalari ?? {}
   const { complete: c, pas: inceput } = limita(program, rez, k)

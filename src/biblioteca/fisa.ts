@@ -1,0 +1,344 @@
+// Fisa unui algoritm: ce scrie un fisier src/biblioteca/<capitol>/<ID>.ts, fiecare fapt o singura data.
+// Biblioteca da mai departe un `Algoritm` (src/biblioteca/tipuri.ts), cu campurile deduse din fisa la
+// incarcare (src/biblioteca/deduse.ts) si cu fisa alaturi, in `fisa`. Ce se poate deduce din pseudocod sau
+// din rulare nu are camp. Aici sunt doar tipuri.
+import type { Algoritm as AlgoritmAzi, Etapa as EtapaAzi, Intrare as IntrareAzi, Marimi, Teste as TesteAzi, Text, Zerouri } from './tipuri'
+import type { ExempluCarte } from '../conditionare'
+import type { Tablou } from '../motor/valori'
+import type { Verificator } from '../motor/verificare'
+import type { LocSursa, Sursa } from '../surse'
+
+export type { Marimi, Text, Zerouri }
+
+// Valorile intrarilor unui algoritm, dupa numele lor.
+export type Valori = Record<string, number | number[] | number[][]>
+
+// ---------------------------------------------------------------- sursele
+
+// Un loc care descrie algoritmul sau pe care se sprijina textele lui. Locul unui exemplu, al unei
+// ipoteze, al unui invariant sau al unei marimi se scrie langa ele, nu aici. In partea "Sursa" se arata
+// "Pseudocodul: Cursul IV", iar cu `pentru`, "Stabilitatea: cartea cursului, sectiunea 2.8".
+export type SursaAlgoritm = LocSursa & { ce: 'pseudocod' | 'teorie' | 'cost' | 'problema' }
+
+// Ce nu este aici ca in sursa: o linie adaugata sau schimbata, o notatie, un cost numarat altfel, o
+// greseala a sursei. Se arata in partea "Sursa" si este singurul text al fisei care vorbeste despre surse,
+// pentru ca aici sursa este chiar informatia.
+export interface Deosebire {
+  // Liniile de aici de care tine; lipsa: nu tine de o anumita linie. Fiecare linie adaugata sau
+  // schimbata are o deosebire; comentariul ei din pseudocod spune ce face linia, nu ca lipseste din sursa.
+  linii?: [number, number]
+  // ce este aici, de ce, si ce scrie in sursa, citat destul cat sa nu fie nevoie de ea
+  text: Text
+  // Sursa greseste: locul greselii. O greseala corectata in pseudocod este tot o singura deosebire. Aici
+  // sunt toate greselile gasite despre algoritmul acesta, si cele din derivarea lui.
+  greseala?: Sursa
+}
+
+// ---------------------------------------------------------------- intrarile
+
+// O ipoteza din curs despre o intrare. Starea ei pe valoarea scrisa o da natura; ce se intampla fara ea
+// arata exemplele care o incalca, gasite prin calcul, deci nu se scrie aici.
+export type Ipoteza = (
+  | {
+      // id-ul unei naturi care are `incalca`; enuntul randului este al ei
+      natura: string
+      text?: never
+    }
+  | {
+      // enuntul unei ipoteze pe care aplicatia nu o poate verifica pe o valoare; continua descrierea
+      // intrarii, ca enuntul unei naturi: "n × n, cu vectorii proprii care formeaza o baza"
+      text: Text
+      natura?: never
+    }
+) & {
+  // conditie suficienta: cu ea algoritmul reuseste sigur, fara ea se poate sa reuseasca sau nu.
+  // Lipsa: ipoteza este ceruta.
+  suficienta?: true
+  // teorema sau locul care o cere; lipsa la cerintele de forma ale aplicatiei (toleranta, maxiter)
+  sursa?: Sursa
+}
+
+export interface Intrare {
+  nume: string
+  tip: 'matrice' | 'vector' | 'scalar'
+  // forma si rolul, fara ipoteze: "n × n", "lungime n, vectorul de pornire"
+  descriere: Text
+  ipoteze?: Ipoteza[]
+  // ce genereaza "aleator", cand nu ajunge generatorul primei ipoteze cerute: id-ul unei naturi care le
+  // are pe toate (tridiagonala si pozitiv definita) sau care da mai mult (o conditie de convergenta)
+  aleator?: string
+  // intrarile de care depinde o ipoteza, latimile benzii, dimensiunea luata de la alta intrare, ca in `Algoritm`
+  cu?: IntrareAzi['cu']
+  latimi?: IntrareAzi['latimi']
+  dimensiune?: IntrareAzi['dimensiune']
+}
+
+// Un set de intrari cu rost: cel de pornire, un caz la limita, unul pe care algoritmul se opreste sau
+// da alt rezultat. Ce ipoteza incalca, linia la care se opreste si ce algoritm inrudit il duce la capat
+// se afla ruland, deci nu se scriu.
+export interface Exemplu {
+  // cheia din adresa, din lectii si din "Arata-mi" al unei notiuni; nu se mai schimba dupa publicare
+  id: string
+  titlu: Text
+  // ce se vede pe el si de ce, cu numerele care ies din rulare
+  explicatie: Text
+  // valorile tuturor intrarilor
+  valori: Valori
+  // cifrele semnificative ale aritmeticii; lipsa: dubla precizie
+  cifre?: number
+  // de unde este; lipsa: ales in aplicatie
+  sursa?: Sursa
+  // cum se termina; 'altRezultat': ajunge la capat fara niciun semnal, dar un reziduu din `verifica`
+  // trece de prag
+  final: 'gata' | 'altRezultat' | 'stop' | 'eroare'
+}
+
+// ---------------------------------------------------------------- relatiile cu alti algoritmi
+
+// 'structura': aceeasi problema, pe o matrice cu o forma anume (zerouri, simetrie, rang 1);
+// 'caz': cazul particular al celuilalt (o singura coloana, L = I);
+// 'ordine': aceleasi operatii, cu buclele in alta ordine;
+// 'scriere': acelasi algoritm, cu alta memorare sau scalare (forma din laborator);
+// 'oglinda': pe linii in loc de coloane, sau de la coada la cap;
+// 'metoda': alta metoda pentru aceeasi problema;
+// 'continua': porneste de la iesirile celuilalt sau il cuprinde desfasurat.
+// La primele patru, algoritmul se arata in catalog sub celalalt, daca sunt in acelasi grup.
+export type FelLegatura = 'structura' | 'caz' | 'ordine' | 'scriere' | 'oglinda' | 'metoda' | 'continua'
+
+// O relatie se scrie o singura data, in fisa care vorbeste despre celalalt (varianta, nu baza); pagina
+// celuilalt o afla prin calcul. Ordinea din lista este ordinea importantei. Apelurile din pseudocod nu
+// se scriu: "foloseste" si "folosit de" se citesc din `sursa`.
+export interface Legatura {
+  cu: string
+  fel: FelLegatura
+  // ce este altfel aici fata de celalalt
+  schimbare: Text
+  // ce se castiga sau ce se pierde: flopi, memorie, stabilitate
+  castig?: Text
+  // Cum se obtin intrarile celuilalt din cele de aici: numele care difera ({ T: 'A' }), sau o functie,
+  // cand matricea celuilalt nu este o intrare de aici (A = I + uvᵀ, din u si v). Lipsa: aceleasi nume.
+  intrari?: Record<string, string> | ((v: Valori) => Valori)
+}
+
+// ---------------------------------------------------------------- ce se arata pe parcursul rularii
+
+// Ce primesc functiile fisei la un pas al rularii. Il construieste aplicatia (moment.ts), deci fisa nu
+// importa interpretorul. Pozitiile sunt de la 1, ca in pseudocod.
+export interface Moment {
+  // intrarile, asa cum au fost date
+  intrari: Record<string, Tablou | number>
+  // tablourile si scalarii dupa pasul curent
+  stare: Record<string, Tablou>
+  scalari: Record<string, number>
+  // pasii incheiati ai buclei principale, "pentru" sau "cat timp"; 0 cat timp nu s-a incheiat niciunul
+  // si la un algoritm fara bucla
+  completi: number
+  // bucla principala s-a incheiat; la un algoritm fara bucla, rularea a ajuns la capat
+  final: boolean
+  // pozitiile "i:j" ale unui tablou scrise pana acum (un vector are j = 1)
+  scrise: (tablou: string) => ReadonlySet<string>
+  // dintre ele, cele a caror ultima scriere a fost o valoare pastrata pentru mai tarziu, cu eticheta μ
+  // sau u: celulele mov din grila
+  pastrate: (tablou: string) => ReadonlySet<string>
+  // valorile unui tablou, de la intrare si dupa fiecare pas care il schimba, pana acum
+  drum: (tablou: string) => number[][]
+}
+
+// O grila cu pozitii care nu au inca o valoare; ele se deseneaza goale, nu cu 0.
+export interface Grila {
+  tablou: Tablou
+  necalculate: ReadonlySet<string>
+}
+
+// O matrice sau un vector din formula pe care pseudocodul nu il are ca tablou: L, U, P, Q, B = D⁻¹N.
+export interface Vedere {
+  // numele grilei, ca in formula din `forma`
+  nume: string
+  // ce tine si cum intra in formula
+  text: Text
+  // null: la acest pas nu are ce arata
+  calcul: (m: Moment) => Tablou | Grila | null
+}
+
+// Ce ramane adevarat dupa fiecare pas al buclei principale, cu masura abaterii.
+export interface Invariant {
+  // enuntul la momentul dat, ca formula si in cuvinte, cu singularul lui ("prima coloana") si cu forma
+  // de la sfarsit
+  tex: (m: Moment) => string
+  text: (m: Moment) => Text
+  // cea mai mare abatere, raportata la cele mai mari valori care intra in calcul
+  abatere: (m: Moment) => number
+  sursa: Sursa
+}
+
+export type Punct = [number, number]
+// 'data': din intrari; 'curent': la pasul acesta; 'vechi': de la pasii dinainte; 'rezultat': spre ce se
+// merge sau ce iese; 'ajutor': constructie
+export type RolForma = 'data' | 'curent' | 'vechi' | 'rezultat' | 'ajutor'
+export type Forma =
+  | { fel: 'punct'; la: Punct; rol: RolForma; nume?: string }
+  // sageata porneste din origine, daca nu se da `din`
+  | { fel: 'vector'; la: Punct; din?: Punct; rol: RolForma; nume?: string }
+  // a_1 x + a_2 y = b
+  | { fel: 'dreapta'; a: Punct; b: number; rol: RolForma; nume?: string }
+  // o linie franta: drumul aproximarilor sau o curba data prin puncte
+  | { fel: 'linie'; puncte: Punct[]; rol: RolForma; nume?: string }
+  | { fel: 'cerc'; centru: Punct; raza: number; rol: RolForma }
+
+// Un desen in plan, cu aceeasi scara pe ambele axe.
+export interface Scena {
+  titlu: Text
+  // ce se vede si ce arata
+  text: Text
+  // null: cu intrarile acestea nu se poate desena (alt numar de necunoscute)
+  forme: (m: Moment) => Forma[] | null
+}
+
+// O marime calculata din stare la fiecare pas al buclei principale si desenata ca o curba: factorul de
+// crestere, catul Rayleigh, |h_(m,m-1)|. Marimea din testul unei bucle "cat timp" nu se scrie aici:
+// panoul "Convergenta" o are din rulare.
+export interface Marime {
+  // LaTeX
+  nume: string
+  text: Text
+  // null: nu are sens la acest pas
+  valoare: (m: Moment) => number | null
+  // curba se deseneaza pe scara logaritmica
+  logaritmic?: true
+  sursa?: Sursa
+}
+
+// ---------------------------------------------------------------- etapele
+
+export interface Etapa extends EtapaAzi {
+  // notiunile de care e nevoie chiar la etapa aceasta, cel mult doua
+  notiuni?: string[]
+  // matricea cu care inmulteste etapa (M_k, P_k, U_k), pe care pseudocodul nu o formeaza; null cat timp
+  // numerele ei nu sunt calculate
+  matrice?: Vedere
+}
+
+// ---------------------------------------------------------------- testele
+
+export interface Teste extends TesteAzi {
+  // O bucata din `sursa` si forma ei gresita. Cu ea, pe exemplul de pornire si pe intrarile de test,
+  // rularea nu se mai termina cu 'gata' sau un reziduu din `verifica` trece de prag, iar invariantul,
+  // unde exista, se strica si el; altfel testele nu ar vedea o greseala in pseudocod.
+  stricat: [string, string]
+}
+
+// ---------------------------------------------------------------- fisa
+
+// Problema pe care o rezolva: randul din tabelul "problema pe structura" al catalogului.
+export type Problema =
+  | 'produs'
+  | 'norma'
+  | 'sistemTriunghiular'
+  | 'triangularizare'
+  | 'factorizare'
+  | 'sistem'
+  | 'inversa'
+  | 'determinant'
+  | 'transformare'
+  | 'ortogonalizare'
+  | 'cmmp'
+  | 'valoriProprii'
+  | 'dvs'
+
+// Asezarea unui sistem ca ecuatie A · x = b.
+export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
+
+export interface Fisa {
+  // cheia din catalog si din adresa, numele fisierului si numele cu care se apeleaza din pseudocod
+  id: string
+  // capitolul cursului si grupul lui (catalog.ts); capitolul este si folderul fisierului
+  capitol: string
+  grup: string
+  // locul in grup
+  ordine: number
+  // 'iterativ': are o bucla "cat timp" pe date, iar costul depinde de numarul de iteratii
+  fel: 'direct' | 'iterativ'
+  problema: Problema
+
+  // ---- textele; fiecare propozitie este adevarata singura, cu ipotezele ei, si nu numeste o sursa. Un
+  // autor ramane doar la o recomandare fara motiv, la un prag al lui sau la o masuratoare.
+  // "ID, numele lung"
+  titlu: Text
+  // numele scurt, din tabele, legende si serii
+  nume: Text
+  // ce calculeaza, pe un rand de catalog: cel mult 70 de caractere, fara punct la sfarsit
+  rezumat: Text
+  // ce calculeaza si cum, pentru cineva care il vede prima data
+  descriere: Text
+  // ce trebuie stiut cand se foloseste pe date reale: cand se alege, ce face biblioteca standard
+  practic: Text
+  // Functiile de biblioteca ce calculeaza acelasi lucru, cu numele intreg: 'scipy.linalg.lu'. Propozitia
+  // despre fiecare este in `practic`. Lipsa: nu se stie niciuna.
+  echivalent?: string[]
+
+  // ---- sursele
+  // Prima este cea urmata de pseudocod, singura cu 'pseudocod'. Daca nici ea nu il are, algoritmul este
+  // scris aici dupa o formula sau o teorema, iar eticheta lui este "compus".
+  surse: [SursaAlgoritm, ...SursaAlgoritm[]]
+  // ce nu este ca in sursa; lista goala: rand cu rand
+  fataDeSursa: Deosebire[]
+
+  // ---- pseudocodul
+  sursa: string
+  // comentariile ("% ...") si mesajele ("'...'") din `sursa`, in engleza; cele comune mai multor
+  // algoritmi sunt in src/motor/traducere.ts
+  traduceri?: Record<string, string>
+  // Linia antetului buclei principale: cea ai carei pasi ii numara invariantul, marimile urmarite si
+  // treapta "iteratie". Lipsa: prima bucla de pe primul nivel.
+  bucla?: number
+  // Ce tine fiecare iesire la sfarsit si fiecare scalar sau tablou pe care il face algoritmul, dupa
+  // nume. Intrarile au `descriere`, iar indicii de bucla se citesc din grila.
+  variabile: Record<string, Text>
+
+  // ---- intrarile si iesirile
+  intrari: Intrare[]
+  // primul este cel de pornire
+  exemple: [Exemplu, ...Exemplu[]]
+  // numele iesirilor, in ordinea in care le intoarce un apel si functia Python
+  iesiri: string[]
+
+  // ---- costul
+  cost: Text
+  // formula din `cost` ca numar de flopi, pentru marimile date
+  estimare: (x: Marimi) => number
+
+  // ---- ideea pe matrice
+  // ce calculeaza, in forma matriceala (LaTeX)
+  forma: string
+  // Operatiile intre matrice, cu liniile care le fac. Fiecare linie care calculeaza este intr-o singura
+  // etapa: etapele taie si treapta de mijloc a pasului.
+  etape: Etapa[]
+  // fazele, cand pseudocodul pune mai multi algoritmi ai cursului unul dupa altul
+  faze?: { linii: [number, number]; tex: string; text: Text }[]
+  // notiunile de care e nevoie inainte de prima etapa; cele numite de o etapa nu se repeta aici
+  notiuni: string[]
+
+  // ---- relatiile
+  // lista goala: nicio sursa nu il compara cu altul, sau relatia este scrisa in fisa celuilalt
+  legaturi: Legatura[]
+
+  // ---- ce se arata pe parcurs
+  // zerourile stiute dinainte ale unui tablou de intrare
+  zerouri?: Zerouri | Zerouri[]
+  vederi?: Vedere[]
+  invariant?: Invariant
+  scene?: Scena[]
+  urmarite?: Marime[]
+  // o lista, cand algoritmul rezolva doua sisteme (By = d, apoi Cx = y)
+  ecuatie?: Ecuatie | Ecuatie[]
+
+  // ---- panourile si comparatiile, ca in `Algoritm`
+  conditionare?: { matrice: string; citit?: 'inferior' | 'superior' | 'bandaSuperioara'; exemple: ExempluCarte['id'][] }
+  liniaInPlus?: boolean
+  matriceRezultat?: string
+
+  // ---- verificarea si testele
+  verifica: Verificator
+  numpy?: string[]
+  teste: Teste
+}

@@ -117,7 +117,7 @@ describe('matricele din formulă', () => {
     for (let k = dupaQR; k < r.rez.pasi.length; k++) expect(abatere(mat(r.la(k), 'R'), R), `pasul ${k + 1}, linia ${r.rez.pasi[k].linie}`).toBe(0)
   })
 
-  const goale = (v: Vedere[], nume: string) => [...(v.find((x) => x.nume === nume)!.goale ?? [])].sort()
+  const goale = (v: Vedere[], nume: string) => [...(v.find((x) => x.nume === nume)!.necalculate ?? [])].sort()
 
   it('un element încă necalculat este gol, nu 0, și apare de când e scris: la Cholesky, Crout și QR se scriu 0 doar zerourile triunghiului', () => {
     const spd = [
@@ -247,10 +247,10 @@ describe('matricele din formulă', () => {
       const R = mat(r.final, 'R')
       expect(R.at(-1)!.at(-1)).toBe(linii(r.rez.stare.A as Matrice).at(-1)!.at(-1))
       expect(abatere(ori(mat(r.final, 'Q'), R), A)).toBeLessThan(TOL)
-      expect(r.final.find((v) => v.nume === 'R')!.goale?.size).toBe(0)
+      expect(r.final.find((v) => v.nume === 'R')!.necalculate?.size).toBe(0)
       // inainte de ultimul pas al buclei, ultima linie nu este inca a lui R
       const ultimul = limite(r.program, r.rez).filter((l) => !l.final).at(-1)!.pas
-      expect([...r.la(ultimul).find((v) => v.nume === 'R')!.goale!]).toContain(`${A.length}:${A.length}`)
+      expect([...r.la(ultimul).find((v) => v.nume === 'R')!.necalculate!]).toContain(`${A.length}:${A.length}`)
     }
   })
 
@@ -279,6 +279,16 @@ describe('matricele din formulă', () => {
     const Ux = U.map((l) => l.reduce((s, v, i) => s + v * [2, -1, 2][i], 0))
     expect(Ux[0]).toBeCloseTo(-3, 12)
     expect(Math.abs(Ux[1]) + Math.abs(Ux[2])).toBeLessThan(TOL)
+  })
+
+  it('GPP cu A dată ca scalar sau ca vector: rularea se oprește, iar vederile lipsesc, fără excepție', () => {
+    const gpp = algoritm('GPP')!
+    const program = parseaza(gpp.sursa)
+    for (const A of [5, [1, 2]]) {
+      const rez = urma(program, { A })
+      expect(rez.final).toBe('eroare')
+      expect(vederi(gpp, program, rez, { A }, rez.pasi.length - 1)).toEqual([])
+    }
   })
 
   it('algoritmii fără factorizare nu au vederi', () => {

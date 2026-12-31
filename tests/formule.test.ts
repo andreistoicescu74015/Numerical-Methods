@@ -39,6 +39,8 @@ describe('formulele scrise de mână sunt LaTeX valid pentru KaTeX', () => {
 
   it('fiecare algoritm începe nota "În curs" cu locul lui: cursul și slide-ul, sau cartea cursului', () => {
     for (const alg of BIBLIOTECA) {
+      // o fisa isi spune locurile in `surse`, verificate in tests/fisa.test.ts
+      if (alg.fisa) continue
       expect(alg.curs.ro, alg.id).toMatch(/^(Curs (I|II|III|IV|V|VI), slide-(ul|urile) "[^"]+"|Algoritmul [\d.]+ \(\w+\) din cartea cursului|Cartea cursului, secțiunea [\d.]+ "[^"]+")/)
       expect(alg.curs.en, alg.id).toMatch(/^(Course (I|II|III|IV|V|VI), slides? "[^"]+"|Algorithm [\d.]+ \(\w+\) in the book of the course|The book of the course, section [\d.]+ "[^"]+")/)
       // slide-ul citat este acelasi in ambele limbi

@@ -12,6 +12,7 @@ import type { Limba } from '../motor/mesaje'
 import type { Verificator } from '../motor/verificare'
 import type { Aleator, Natura } from '../natura'
 import type { FelVederi } from '../vederi'
+import type { Fisa, Scena } from './fisa'
 
 export type Text = Record<Limba, string>
 
@@ -65,6 +66,8 @@ export interface Intrare {
   // proprietatea din descriere, ca "aleator" sa o respecte si o valoare scrisa de mana care nu o are
   // sa fie semnalata: id-ul unei naturi din src/naturi
   natura?: Natura
+  // toate naturile cerute, cand sunt mai multe; se verifica pe rand
+  naturi?: Natura[]
   // ce genereaza "aleator" cand e nevoie de mai mult decat cere natura (o conditie suficienta de
   // convergenta): id-ul unei naturi sau al unui fel doar de generat din src/naturi
   aleator?: Aleator
@@ -133,6 +136,9 @@ export interface Zerouri {
 }
 
 export interface Algoritm {
+  // fisa din care s-au dedus campurile de mai jos (src/biblioteca/deduse.ts); lipseste la un algoritm
+  // al carui fisier le scrie direct
+  fisa?: Fisa
   // cheia din meniu si din adresa (?algoritm=), numele fisierului si numele cu care se apeleaza din pseudocod
   id: string
   // capitolul cursului (src/biblioteca/catalog.ts); este si dosarul in care sta fisierul
@@ -203,8 +209,9 @@ export interface Algoritm {
   invariant?: FelInvariant
   // matricele din formula aratate sub grile (L, U, Q, R, B, c...), ca fel; calculul este in src/vederi.ts
   vederi?: FelVederi
-  // desenul din "Vedere geometrica", ca fel; desenele sunt in src/componente/Geometrie.tsx
-  geometrie?: FelGeometrie
+  // desenul din "Vedere geometrica", ca fel, cu desenele in src/componente/Geometrie.tsx, sau ca
+  // scenele scrise in fisa
+  geometrie?: FelGeometrie | Scena[]
   // Panoul "Conditionare", pentru un algoritm care rezolva direct un sistem cu termenul liber b si
   // solutia x: intrarea care tine matricea sistemului, partea ei pe care o citeste algoritmul
   // (lipsa: toata) si exemplele din carte care se pot incarca

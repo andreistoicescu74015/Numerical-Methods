@@ -5,14 +5,18 @@
 // Exemplele de intrare sunt cele din slide-uri pentru G, Jacobi, Gauss-Seidel, QR si SQR, iar RFG
 // foloseste prima coloana a exemplului de la QR; celelalte sunt alese ca urma sa fie scurta.
 import { CAPITOLE, GRUPURI_ALGORITMI } from './catalog'
+import { natura } from '../natura'
+import { dinFisa } from './deduse'
+import type { Fisa } from './fisa'
 import type { Algoritm, Capitol, Grup } from './tipuri'
 
 export * from './tipuri'
 export { CAPITOLE, GRUPURI_ALGORITMI }
 
-// Fiecare fisier dintr-un dosar de capitol exporta implicit o inregistrare. Cele cu numele inceput
+// Fiecare fisier dintr-un dosar de capitol exporta implicit o inregistrare: o `Fisa`, din care se deduc
+// campurile lui `Algoritm`, sau direct un `Algoritm`. O fisa se cunoaste dupa `exemple`. Cele cu numele inceput
 // cu "_" tin ce impart inregistrarile capitolului si nu sunt algoritmi.
-const fisiere = import.meta.glob<Algoritm>(['./*/*.ts', '!./*/_*.ts'], { eager: true, import: 'default' })
+const fisiere = import.meta.glob<Algoritm | Fisa>(['./*/*.ts', '!./*/_*.ts'], { eager: true, import: 'default' })
 
 const loc = (lista: { id: string }[], id: string): number => lista.findIndex((x) => x.id === id)
 
@@ -22,11 +26,13 @@ const loc = (lista: { id: string }[], id: string): number => lista.findIndex((x)
 // lipsi din meniu.
 function aduna(): Algoritm[] {
   const rez: Algoritm[] = []
+  // algoritmii ai caror fise au o relatie cu `id`: ea se scrie o singura data, in fisa celuilalt
+  const inapoi = (id: string) => Object.values(fisiere).flatMap((x) => ('exemple' in x && x.legaturi.some((l) => l.cu === id) ? [x.id] : []))
   for (const [cale, a] of Object.entries(fisiere)) {
     if (cale !== `./${a.capitol}/${a.id}.ts`) throw new Error(`${cale}: inregistrarea are id-ul "${a.id}" si capitolul "${a.capitol}"`)
     const capitol = CAPITOLE.find((c) => c.id === a.capitol)
     if (!capitol || loc(capitol.grupuri, a.grup) < 0) throw new Error(`${cale}: capitolul "${a.capitol}" nu este in catalog.ts sau nu are grupul "${a.grup}"`)
-    rez.push(a)
+    rez.push('exemple' in a ? dinFisa(a, natura, inapoi(a.id)) : a)
   }
   return rez.sort((a, b) => loc(CAPITOLE, a.capitol) - loc(CAPITOLE, b.capitol) || loc(GRUPURI_ALGORITMI, a.grup) - loc(GRUPURI_ALGORITMI, b.grup) || a.ordine - b.ordine || (a.id < b.id ? -1 : 1))
 }

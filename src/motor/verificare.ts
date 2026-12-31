@@ -12,9 +12,12 @@ import { citeste, matriceDin, vectorDin, vectorNou, type Matrice, type Tablou, t
 
 export interface Verificare {
   text: Record<Limba, string>
-  // 'reziduu': trebuie sa fie sub prag (PRAG, daca nu e dat altul); 'valoare': doar de aratat
-  fel: 'reziduu' | 'valoare'
+  // 'reziduu': ce promite algoritmul pe orice intrare cu natura ceruta; trebuie sa fie sub prag (PRAG,
+  // daca nu e dat altul). 'eroare': distanta pana la raspunsul adevarat, care depinde si de conditionarea
+  // problemei, deci nu arata o greseala a algoritmului. 'valoare': doar de aratat
+  fel: 'reziduu' | 'eroare' | 'valoare'
   valoare: number
+  // la 'eroare': cat permite problema (κ(A) ori precizia aritmeticii), cand se stie
   prag?: number
   // o valoare de aratat cu toate cifrele (λ, μ), ca sa se poata compara cu tabelele din carte
   precis?: boolean

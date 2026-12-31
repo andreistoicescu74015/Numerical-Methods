@@ -120,6 +120,15 @@ function incalcaIn(natura: Natura, v: Valoare, c: Intrare, definitii: Definitie[
   return incalca(natura, v, cu, latimiPentru(c, definitii), siCu)
 }
 
+// prima natura ceruta de la intrarea `c` pe care valoarea `v` nu o are
+function primaAbatere(v: Valoare, c: Intrare, definitii: Definitie[]): Abatere | null {
+  for (const id of c.naturi ?? (c.natura ? [c.natura] : [])) {
+    const a = incalcaIn(id, v, c, definitii)
+    if (a) return a
+  }
+  return null
+}
+
 // Numarul pe care il da intrarea de la care se ia dimensiunea: liniile, coloanele sau ordinul unei
 // matrice, lungimea unui vector. null cat timp valoarea ei nu este de tipul asteptat.
 function dimensiuneData(fel: NonNullable<Intrare['dimensiune']>[1], altul: Valoare | undefined): number | null {
@@ -165,7 +174,7 @@ export function aleatoare(
     const c = cerinta(d, cerute)
     if (idx === k || !c || (!c.natura && !c.dimensiune) || !depinde(c, rez[k].nume.trim())) return
     const v = valoare(d)
-    if (v === undefined || (c.natura && incalcaIn(c.natura, v, c, rez)) || abatereDimensiune(rez, idx, cerute)) noua(idx)
+    if (v === undefined || primaAbatere(v, c, rez) || abatereDimensiune(rez, idx, cerute)) noua(idx)
   })
   return rez
 }
@@ -176,7 +185,7 @@ export function abatere(definitii: Definitie[], k: number, cerute: Intrare[]): A
   const c = cerinta(definitii[k], cerute)
   const v = valoare(definitii[k])
   if (!c?.natura || v === undefined) return null
-  return incalcaIn(c.natura, v, c, definitii)
+  return primaAbatere(v, c, definitii)
 }
 
 // Textul unei abateri pentru intrarea `nume`: al naturii care a dat-o (src/naturi), altfel al interfetei.

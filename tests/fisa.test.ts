@@ -1,0 +1,185 @@
+// Ce trebuie sa fie adevarat despre fiecare fisa (src/biblioteca/fisa.ts): exemplele se termina cum scriu,
+// ipotezele si invariantul se vad prin calcul, textele sunt complete in ambele limbi si nu trimit la o sursa.
+// Se ruleaza pe fiecare algoritm care are `fisa`, deci o fisa adaugata nu cere nicio schimbare aici.
+import { describe, expect, it } from 'vitest'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
+import { enunt, incalcate, randuriSursa, surseFisa } from '../src/biblioteca/deduse'
+import type { Fisa, Text, Valori } from '../src/biblioteca/fisa'
+import { granite, moment } from '../src/moment'
+import { urma, type Rezultat } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { inEngleza } from '../src/motor/traducere'
+import { PRAG, verifica } from '../src/motor/verificare'
+import { natura } from '../src/natura'
+import { notiune } from '../src/notiuni'
+import TITLURI from '../src/titluri-slide.json'
+import { generator } from './ajutor'
+import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
+
+const CU_FISA: [string, Algoritm, Fisa][] = BIBLIOTECA.flatMap((a) => (a.fisa ? [[a.id, a, a.fisa] as [string, Algoritm, Fisa]] : []))
+const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
+  const program = parseaza(sursa)
+  return { program, rez: urma(program, v, { cifre }) }
+}
+const cade = (a: Algoritm, v: Valori, rez: Rezultat, cifre?: number) => verifica(a, v, rez.stare, rez.scalari, cifre).some((r) => r.fel === 'reziduu' && !(r.valoare <= (r.prag ?? PRAG)))
+const comentarii = (f: Fisa) => f.sursa.split('\n').flatMap((l, i) => (l.includes('%') ? [{ linie: i + 1, text: l.slice(l.indexOf('%')).trim() }] : []))
+const inLinii = (linie: number, l?: [number, number]) => !!l && linie >= l[0] && linie <= l[1]
+const deTest = (f: Fisa) => [f.exemple[0].valori, f.teste.invariant?.intrari(generator(1)) ?? f.teste.cost.intrari(4, generator(1))]
+const abateri = (f: Fisa, sursa: string, v: Valori) => {
+  const { program, rez } = ruleaza(sursa, v)
+  return granite(program, rez, f.bucla).map((g) => {
+    try {
+      return f.invariant!.abatere(moment(f, program, rez, v, g.pas))
+    } catch {
+      return Infinity
+    }
+  })
+}
+// toate textele aratate, in afara de partea "Sursa"
+const texte = (f: Fisa): Text[] => [
+  f.titlu, f.rezumat, f.descriere, f.practic, f.cost, ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
+  ...f.exemple.flatMap((e) => [e.titlu, e.explicatie]), ...f.legaturi.flatMap((l) => [l.schimbare, ...(l.castig ? [l.castig] : [])]),
+  ...f.intrari.flatMap((i) => [i.descriere, ...(i.ipoteze ?? []).map((h) => enunt(h, natura))]),
+  ...(f.vederi ?? []).map((v) => v.text), ...(f.scene ?? []).flatMap((s) => [s.titlu, s.text]), ...(f.urmarite ?? []).map((u) => u.text),
+]
+const norma = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
+
+describe('fișele algoritmilor', () => {
+  it('există cel puțin una, ca testele de mai jos să verifice ceva', () => expect(CU_FISA.length).toBeGreaterThan(0))
+
+  describe.each(CU_FISA)('%s', (id, a, f) => {
+    it('fiecare exemplu are toate intrările și se termină cum spune; cel de pornire respectă ipotezele', () => {
+      expect(new Set(f.exemple.map((e) => e.id)).size).toBe(f.exemple.length)
+      for (const e of f.exemple) {
+        expect(Object.keys(e.valori).sort(), e.id).toEqual(f.intrari.map((i) => i.nume).sort())
+        const { rez } = ruleaza(f.sursa, e.valori, e.cifre)
+        expect(rez.final === 'gata' && cade(a, e.valori, rez, e.cifre) ? 'altRezultat' : rez.final, e.id).toBe(e.final)
+      }
+      expect(incalcate(f, f.exemple[0].valori, natura)).toEqual([])
+    })
+
+    it('fiecare ipoteză cerută, pe care o natură o verifică, are un exemplu care o încalcă', () => {
+      const rupte = new Set(f.exemple.flatMap((e) => incalcate(f, e.valori, natura).map((x) => x.ipoteza)))
+      for (const i of f.intrari)
+        for (const h of i.ipoteze ?? []) {
+          if (h.natura) expect(natura(h.natura)?.incalca, `${i.nume}: natura "${h.natura}"`).toBeTypeOf('function')
+          if (i.tip !== 'scalar' && h.natura && !h.suficienta) expect(rupte.has(h), `${i.nume}: ${h.natura}`).toBe(true)
+        }
+    })
+
+    it('fiecare linie care calculează este într-o singură etapă', () => {
+      for (const e of f.exemple) {
+        const { rez } = ruleaza(f.sursa, e.valori, e.cifre)
+        rez.pasi.forEach((p, k) => {
+          const calculeaza = p.linie > 0 && ['atrib', 'schimb', 'apel'].includes(p.fel) && (p.flopi > (rez.pasi[k - 1]?.flopi ?? 0) || p.scrieri.length > 0 || !!p.noi)
+          if (calculeaza) expect(f.etape.filter((x) => inLinii(p.linie, x.linii)).length, `linia ${p.linie}`).toBe(1)
+        })
+      }
+    })
+
+    it('liniile deosebirilor există; un comentariu spune ce face linia, iar el și fiecare mesaj au forma engleză', () => {
+      const n = f.sursa.split('\n').length
+      for (const d of f.fataDeSursa) if (d.linii) expect([d.linii[0] >= 1, d.linii[0] <= d.linii[1], d.linii[1] <= n], d.text.ro).toEqual([true, true, true])
+      for (const c of comentarii(f)) {
+        expect(c.text).not.toMatch(TIPARE.comentariu)
+        if (TIPARE.comentariuDeDeosebire.test(c.text)) expect(f.fataDeSursa.some((d) => inLinii(c.linie, d.linii)), `linia ${c.linie}: ${c.text}`).toBe(true)
+      }
+      const en = inEngleza(f.sursa, f.traduceri)
+      for (const t of [...comentarii(f).map((c) => c.text), ...(f.sursa.replace(/%.*/g, '').match(/'[^']*'/g) ?? [])]) expect(en.includes(t), t).toBe(false)
+      for (const t of Object.keys(f.traduceri ?? {})) expect(f.sursa, `traducere fără loc în pseudocod: ${t}`).toContain(t)
+    })
+
+    it('"variabile" spune ce ține fiecare ieșire și fiecare nume făcut de algoritm, și nimic în plus', () => {
+      const program = parseaza(f.sursa)
+      const deBucla = new Set(['m', 'n'])
+      const mergi = (l: any[]): void => l.forEach((s) => { if (s.tip === 'pentru') deBucla.add(s.var); if (s.bucla) deBucla.add(s.bucla.var); for (const c of [s.corp, s.atunci, s.altfel]) if (Array.isArray(c)) mergi(c) })
+      mergi(program.instr)
+      const nume = new Set(f.iesiri)
+      for (const e of f.exemple) for (const p of ruleaza(f.sursa, e.valori, e.cifre).rez.pasi) for (const n of [...Object.keys(p.scalari), ...Object.keys(p.noi ?? {})]) if (!deBucla.has(n) && !f.intrari.some((i) => i.nume === n)) nume.add(n)
+      expect(Object.keys(f.variabile).sort()).toEqual([...nume].sort())
+    })
+
+    it('vederile, matricele etapelor, desenele și mărimile dau numere la fiecare pas al fiecărui exemplu', () => {
+      const folosite = new Set<string>()
+      for (const e of f.exemple) {
+        const { program, rez } = ruleaza(f.sursa, e.valori, e.cifre)
+        for (let k = 0; k < rez.pasi.length; k++) {
+          const x = moment(f, program, rez, e.valori, k)
+          for (const v of [...(f.vederi ?? []), ...f.etape.flatMap((s) => (s.matrice && inLinii(rez.pasi[k].linie, s.linii) ? [s.matrice] : []))]) {
+            const g = v.calcul(x)
+            if (!g) continue
+            folosite.add(v.nume)
+            if (e.final === 'gata') expect(('tablou' in g ? g.tablou : g).d.every(Number.isFinite), `${e.id}, pasul ${k + 1}, ${v.nume}`).toBe(true)
+          }
+          f.scene?.forEach((s, i) => { const d = s.forme(x); if (d) { folosite.add(`scena ${i}`); expect(JSON.stringify(d)).not.toContain('null') } })
+          f.urmarite?.forEach((u) => { if (u.valoare(x) !== null) folosite.add(u.nume) })
+        }
+      }
+      // fiecare se vede pe cel putin un exemplu
+      expect([...folosite].sort()).toEqual([...(f.vederi ?? []).map((v) => v.nume), ...f.etape.flatMap((s) => (s.matrice ? [s.matrice.nume] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).map((u) => u.nume)].sort())
+    })
+
+    it('invariantul ține la fiecare graniță, iar linia stricată se vede în el și în verificare', () => {
+      const [bun, rau] = f.teste.stricat
+      expect(f.sursa.split(bun)).toHaveLength(2)
+      const stricata = f.sursa.replace(bun, rau)
+      for (const v of deTest(f)) {
+        if (f.invariant) {
+          expect(Math.max(...abateri(f, f.sursa, v))).toBeLessThan(1e-9)
+          expect(Math.max(...abateri(f, stricata, v))).toBeGreaterThan(1e-3)
+        }
+        const { rez } = ruleaza(stricata, v)
+        expect(rez.final !== 'gata' || cade(a, v, rez)).toBe(true)
+      }
+    })
+
+    it('textele spun faptele ca atare, în ambele limbi; sursele sunt numite doar în partea "Sursa", fără pagini și fără slide-uri', () => {
+      // enunturile invariantului, la fiecare granita a exemplelor si a intrarilor de test
+      const enunturi = f.invariant
+        ? [...f.exemple.map((e) => e.valori), ...deTest(f)].flatMap((v) => {
+            const { program, rez } = ruleaza(f.sursa, v)
+            return granite(program, rez, f.bucla).map((g) => f.invariant!.text(moment(f, program, rez, v, g.pas)))
+          })
+        : []
+      for (const t of enunturi) expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.plural)
+      const parteaSursa = [...randuriSursa(f), ...f.fataDeSursa.map((d) => d.text)]
+      for (const t of [...texte(f), ...enunturi]) for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l)).toEqual([])
+      for (const t of parteaSursa) for (const l of ['ro', 'en'] as const) expect(greseliSursa(t[l], l)).toEqual([])
+      for (const t of [...texte(f), ...enunturi, ...parteaSursa]) {
+        expect([t.ro.trim() !== '', t.en.trim() !== '']).toEqual([true, true])
+        expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.stil)
+        expect(autoriNumiti(t.en, 'en'), t.ro).toBe(autoriNumiti(t.ro, 'ro'))
+      }
+      for (const x of [f.rezumat.ro, f.rezumat.en]) expect([x.length <= 70, x.endsWith('.')], x).toEqual([true, false])
+    })
+
+    it('fiecare funcție echivalentă are propoziția ei în "practic"', () => {
+      // numele intregi din text: "scipy.linalg.lu" nu este in "scipy.linalg.lu_factor"
+      for (const nume of f.echivalent ?? []) for (const t of [f.practic.ro, f.practic.en]) expect(t.match(/[\w.]*\w/g)).toContain(nume)
+    })
+
+    it('un singur loc pentru pseudocod, primul; titlul fiecărui slide numit este al unui slide din cursul lui', () => {
+      expect(f.surse.slice(1).filter((s) => s.ce === 'pseudocod')).toEqual([])
+      for (const s of surseFisa(f)) if (s.doc === 'slide') expect((TITLURI as Record<string, string[]>)[s.curs].map(norma), `Curs ${s.curs}, "${s.titlu}"`).toContain(norma(s.titlu))
+    })
+
+    it('relațiile numesc alți algoritmi, scrise o singură dată, iar celălalt rulează pe exemplul acestuia', () => {
+      for (const l of f.legaturi) {
+        const alt = algoritm(l.cu)
+        expect(alt, l.cu).toBeDefined()
+        expect(l.cu).not.toBe(id)
+        expect(alt!.fisa?.legaturi.some((x) => x.cu === id) ?? false, `${id} și ${l.cu} se numesc unul pe altul`).toBe(false)
+        const { valori } = f.exemple[0]
+        const nume = l.intrari ?? {}
+        const v = typeof nume === 'function' ? nume(valori) : Object.fromEntries(alt!.intrari.map((i) => [i.nume, valori[Object.keys(nume).find((k) => nume[k] === i.nume) ?? i.nume]]))
+        if (l.fel === 'structura' || typeof nume === 'function') expect(ruleaza(alt!.sursa, v).rez.final, `${l.cu} pe exemplul lui ${id}`).toBe('gata')
+      }
+    })
+
+    it('noțiunile există, iar una numită de o etapă nu se repetă în listă', () => {
+      const etape = f.etape.flatMap((e) => e.notiuni ?? [])
+      for (const n of [...f.notiuni, ...etape]) expect(notiune(n), n).toBeDefined()
+      expect(f.notiuni.filter((n) => etape.includes(n))).toEqual([])
+    })
+  })
+})

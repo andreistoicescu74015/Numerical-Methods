@@ -4,7 +4,7 @@ import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import App from '../src/App'
-import { CATALOG } from '../src/biblioteca'
+import { CATALOG, algoritm } from '../src/biblioteca'
 import { text, type CheieText } from '../src/i18n'
 import { NOTIUNI } from '../src/notiuni'
 
@@ -122,8 +122,9 @@ describe('aplicația montată', () => {
     expect(celule(gazda)).toHaveLength(6)
     expect(gazda.querySelector('.descriere')?.textContent).toContain('Householder')
     // locul din curs sta pe un rand; ce difera fata de slide se deschide la cerere
-    expect(gazda.querySelector('.in-curs summary')?.textContent).toBe('În curs: Curs IV, slide-ul "Triangularizare ortogonala", Algoritmul QR.')
-    expect(gazda.querySelector('.in-curs p')?.textContent).toContain('O singură linie este în plus')
+    const [prima, aDoua] = algoritm('QR')!.curs.ro.split(/(?<=\.) (?=\p{Lu})/u)
+    expect(gazda.querySelector('.in-curs summary')?.textContent).toBe(`În curs: ${prima}`)
+    expect(gazda.querySelector('.in-curs p')?.textContent).toContain(aDoua)
     expect(gazda.querySelector('.practic')?.textContent).toContain('numpy.linalg.qr')
   })
 
