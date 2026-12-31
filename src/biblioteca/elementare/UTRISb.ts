@@ -163,7 +163,7 @@ pentru i = n : -1 : 1
   ],
 
   zerouri: { tablou: 'U', zero: (i, j, s) => i > j || j - i > s.q },
-  invariant: invariantInapoi('U', 'x', 'b', FORMULA),
+  invariant: invariantInapoi('U', 'x', 'b', FORMULA, 'q'),
   ecuatie: { A: 'U', x: 'x', b: 'b', linie: 'i' },
   conditionare: { matrice: 'U', citit: 'bandaSuperioara', exemple: ['D'] },
 
