@@ -68,6 +68,16 @@ describe('noțiunile', () => {
     for (const n of NOTIUNI) expect(viziteaza(n.id), n.id).toBeNull()
   })
 
+  it('într-un grup, o noțiune stă după cele din același grup pe care le cere: panoul se citește de sus în jos', () => {
+    for (const g of GRUPURI) {
+      const citite = new Set<string>()
+      for (const n of NOTIUNI.filter((x) => x.grup === g.id)) {
+        expect(n.cere.filter((id) => notiune(id)?.grup === g.id && !citite.has(id)), `${n.id} stă înaintea lor`).toEqual([])
+        citite.add(n.id)
+      }
+    }
+  })
+
   it('fiecare noțiune are un loc, afară de cea despre culorile aplicației', () => {
     expect(NOTIUNI.filter((n) => n.sursa.length === 0).map((n) => n.id)).toEqual(['culori'])
   })

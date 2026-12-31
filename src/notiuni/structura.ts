@@ -1,3 +1,4 @@
+import { EXEMPLUL } from './_sursa'
 import type { GrupNotiuni } from './_tipuri'
 
 const grup: GrupNotiuni = {
@@ -25,6 +26,43 @@ const grup: GrupNotiuni = {
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
       ],
       cere: ['matrice', 'transpusa'],
+    },
+    {
+      id: 'transpusa_conjugata',
+      grup: 'structura',
+      titlu: { ro: 'Transpusa conjugată Aᴴ, matrice hermitică și unitară', en: 'The conjugate transpose Aᴴ, Hermitian and unitary matrices' },
+      text: {
+        ro: 'Pentru o matrice cu elemente complexe, transpusa conjugată Aᴴ se obține transpunând matricea și conjugând fiecare element: elementul (i, j) al lui Aᴴ este conjugatul lui a_ji (conjugatul lui 2 + 3i este 2 − 3i). Se mai numește conjugata hermitică a lui A. Pentru o matrice reală, Aᴴ = Aᵀ. O matrice pătrată A este hermitică dacă Aᴴ = A: elementele simetrice față de diagonală sunt conjugate, iar cele de pe diagonală sunt reale. O matrice pătrată A este unitară dacă AᴴA = I. O matrice hermitică reală este simetrică, iar una unitară reală este ortogonală. Pentru un vector cu elemente complexe, pătratul normei este xᴴx, suma pătratelor modulelor elementelor. Scrise cu ᴴ, relațiile despre valori și vectori proprii sunt valabile și când aceștia sunt complecși, ceea ce se întâmplă și la unele matrice reale. Când toate mărimile sunt reale, ᴴ se citește ᵀ.',
+        en: 'For a matrix with complex entries, the conjugate transpose Aᴴ is obtained by transposing the matrix and conjugating every entry: entry (i, j) of Aᴴ is the conjugate of a_ji (the conjugate of 2 + 3i is 2 − 3i). It is also called the Hermitian conjugate of A. For a real matrix, Aᴴ = Aᵀ. A square matrix A is Hermitian when Aᴴ = A: the entries symmetric about the diagonal are conjugate, and those on the diagonal are real. A square matrix A is unitary when AᴴA = I. A real Hermitian matrix is symmetric, and a real unitary one is orthogonal. For a vector with complex entries, the squared norm is xᴴx, the sum of the squared absolute values of the entries. Written with ᴴ, the relations about eigenvalues and eigenvectors also hold when these are complex, which happens for some real matrices too. When all quantities are real, ᴴ is read as ᵀ.',
+      },
+      formula: 'A^H = \\bar{A}^T, \\qquad (A^H)_{ij} = \\overline{a_{ji}}, \\qquad \\|x\\|^2 = x^H x',
+      exemplu: {
+        ro: 'A = [1, 2 − i, 1 + i; 2 + i, 1, 1 − 3i; 1 − i, 1 + 3i, 1] este hermitică: de exemplu, a_12 = 2 − i și a_21 = 2 + i sunt conjugate. Pentru vectorul x = (1, i): xᴴx = 1 · 1 + (−i) · i = 2, pe când xᵀx = 1 + i² = 0; de aceea norma unui vector complex se calculează cu ᴴ, nu cu ᵀ.',
+        en: 'A = [1, 2 − i, 1 + i; 2 + i, 1, 1 − 3i; 1 − i, 1 + 3i, 1] is Hermitian: for instance, a_12 = 2 − i and a_21 = 2 + i are conjugate. For the vector x = (1, i): xᴴx = 1 · 1 + (−i) · i = 2, whereas xᵀx = 1 + i² = 0; this is why the norm of a complex vector is computed with ᴴ, not with ᵀ.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati' },
+          scrie: {
+            ro: 'La o matrice hermitică elementele simetrice față de diagonală sunt complex conjugate: a_ij este conjugatul lui a_ij.',
+            en: 'In a Hermitian matrix the entries symmetric about the diagonal are complex conjugate: a_ij is the conjugate of a_ij.',
+          },
+          corect: {
+            ro: 'a_ij este conjugatul lui a_ji. Relația tipărită ar spune că toate elementele sunt reale.',
+            en: 'a_ij is the conjugate of a_ji. The printed relation would say that all the entries are real.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'slide', curs: 'V', titlu: 'Valori si vectori proprii - generalitati' },
+        { doc: 'slide', curs: 'V', titlu: 'Matrici normale - caz real/complex' },
+        { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati' },
+        { doc: 'carte', loc: 'secțiunea 4.1.4' },
+        { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati', pentru: EXEMPLUL },
+      ],
+      cere: ['transpusa', 'simetrica', 'ortogonala'],
     },
     {
       id: 'semidefinita',
@@ -73,12 +111,13 @@ const grup: GrupNotiuni = {
       grup: 'structura',
       titlu: { ro: 'Matrice Hessenberg', en: 'Hessenberg matrix' },
       text: {
-        ro: 'O matrice H este superior Hessenberg dacă h_ij = 0 pentru i > j + 1: sub diagonală, doar prima subdiagonală poate avea elemente nenule. Este inferior Hessenberg dacă h_ij = 0 pentru j > i + 1. O matrice tridiagonală este în același timp superior și inferior Hessenberg. Într-o matrice superior Hessenberg fiecare coloană are un singur element de anulat, deci eliminarea gaussiană costă ≈ n² flopi în loc de ≈ 2n³/3, iar triangularizarea ortogonală se face cu o singură rotație pe coloană. Matricele Hessenberg apar la calculul valorilor și vectorilor proprii, iar la cele mai mici pătrate și în forma dreptunghiulară, cu n + 1 linii și n coloane.',
-        en: 'A matrix H is upper Hessenberg when h_ij = 0 for i > j + 1: below the diagonal, only the first subdiagonal can have nonzero entries. It is lower Hessenberg when h_ij = 0 for j > i + 1. A tridiagonal matrix is upper and lower Hessenberg at the same time. In an upper Hessenberg matrix every column has a single entry to annihilate, so Gaussian elimination costs ≈ n² flops instead of ≈ 2n³/3, and orthogonal triangularization takes a single rotation per column. Hessenberg matrices arise when computing eigenvalues and eigenvectors, and for least squares also in the rectangular form, with n + 1 rows and n columns.',
+        ro: 'O matrice H este superior Hessenberg dacă h_ij = 0 pentru i > j + 1: sub diagonală, doar prima subdiagonală poate avea elemente nenule. Este inferior Hessenberg dacă h_ij = 0 pentru j > i + 1. O matrice tridiagonală este în același timp superior și inferior Hessenberg. Într-o matrice superior Hessenberg fiecare coloană are un singur element de anulat, deci eliminarea gaussiană costă ≈ n² flopi în loc de ≈ 2n³/3, iar triangularizarea ortogonală se face cu o singură rotație pe coloană. Algoritmul QR, care calculează valorile proprii, aduce întâi orice matrice pătrată la forma superior Hessenberg, într-un număr finit de operații, cu transformări care îi păstrează valorile proprii. La cele mai mici pătrate se folosește și forma dreptunghiulară, cu n + 1 linii și n coloane.',
+        en: 'A matrix H is upper Hessenberg when h_ij = 0 for i > j + 1: below the diagonal, only the first subdiagonal can have nonzero entries. It is lower Hessenberg when h_ij = 0 for j > i + 1. A tridiagonal matrix is upper and lower Hessenberg at the same time. In an upper Hessenberg matrix every column has a single entry to annihilate, so Gaussian elimination costs ≈ n² flops instead of ≈ 2n³/3, and orthogonal triangularization takes a single rotation per column. The QR algorithm, which computes the eigenvalues, first brings any square matrix to upper Hessenberg form, in a finite number of operations, with transformations that keep its eigenvalues. For least squares the rectangular form is used too, with n + 1 rows and n columns.',
       },
       formula: 'H = \\begin{bmatrix} \\times & \\times & \\times & \\times \\\\ \\times & \\times & \\times & \\times \\\\ 0 & \\times & \\times & \\times \\\\ 0 & 0 & \\times & \\times \\end{bmatrix}, \\qquad h_{ij} = 0 \\;\\; (i > j + 1)',
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'V', titlu: 'Reducerea la forma superior Hessenberg' },
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.3' },
         { doc: 'seminar', nr: 3, loc: 'Problema 3.5' },
