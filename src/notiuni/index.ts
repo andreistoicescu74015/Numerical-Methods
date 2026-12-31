@@ -1,7 +1,8 @@
-// Notiunile de baza de care are nevoie un incepator ca sa urmareasca algoritmii, pe scurt: ce
-// spun slide-urile cursului din anul curent si cartea cursului. Unde un enunt vine din carte si
-// nu din slide-uri, textul o spune. Fiecare grup sta in fisierul lui, src/notiuni/<grup>.ts, cu
-// titlul, locul lui in panou si notiunile lui in ordine; aici se aduna.
+// Notiunile de care are nevoie un incepator ca sa urmareasca algoritmii, pe scurt: ce spun
+// slide-urile cursului din anul curent, cartea cursului si suportul de seminar. Campul `sursa` al
+// fiecarei notiuni spune locul; unde un enunt vine din carte si nu din slide-uri, textul o spune.
+// Fiecare grup sta in fisierul lui, src/notiuni/<grup>.ts, cu titlul, locul lui in panou si
+// notiunile lui in ordine; aici se aduna.
 import type { GrupNotiuni, Notiune } from './_tipuri'
 
 export type { Notiune }

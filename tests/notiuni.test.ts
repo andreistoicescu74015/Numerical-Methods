@@ -1,7 +1,10 @@
 // Notiunile adunate din src/notiuni/<grup>.ts: ordinea, grupurile, si id-urile de notiuni numite
-// de o inregistrare a bibliotecii sau de campul `cere` al altei notiuni, care trebuie sa existe.
+// de o inregistrare a bibliotecii sau de campul `cere` al altei notiuni, care trebuie sa existe;
+// graful `cere`, `sursa` si formulele asa cum le randeaza panoul.
+import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA } from '../src/biblioteca'
+import { bucatiFormula } from '../src/componente/Formula'
 import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
 
 describe('noțiunile', () => {
@@ -23,16 +26,43 @@ describe('noțiunile', () => {
 
   it('"cere" numește alte noțiuni care există, fiecare o singură dată', () => {
     for (const n of NOTIUNI) {
-      const cerute = n.cere ?? []
-      for (const id of cerute) {
+      for (const id of n.cere) {
         expect(notiune(id), `${n.id} cere noțiunea "${id}"`).toBeDefined()
         expect(id, `${n.id} se cere pe ea însăși`).not.toBe(n.id)
       }
-      expect(new Set(cerute).size, n.id).toBe(cerute.length)
+      expect(new Set(n.cere).size, n.id).toBe(n.cere.length)
     }
   })
 
-  it('"sursa", când este dată, are text în ambele limbi', () => {
-    for (const n of NOTIUNI) if (n.sursa) expect([n.sursa.ro, n.sursa.en].every(Boolean), n.id).toBe(true)
+  it('graful "cere" nu are cicluri', () => {
+    // 1 = pe drumul curent, 2 = terminata; intoarce ciclul gasit, ca text
+    const stare = new Map<string, number>()
+    const drum: string[] = []
+    const viziteaza = (id: string): string | null => {
+      if (stare.get(id) === 2) return null
+      if (stare.get(id) === 1) return [...drum.slice(drum.indexOf(id)), id].join(' > ')
+      stare.set(id, 1)
+      drum.push(id)
+      for (const cerut of notiune(id)?.cere ?? []) {
+        const ciclu = viziteaza(cerut)
+        if (ciclu) return ciclu
+      }
+      drum.pop()
+      stare.set(id, 2)
+      return null
+    }
+    for (const n of NOTIUNI) expect(viziteaza(n.id), n.id).toBeNull()
+  })
+
+  it('fiecare noțiune are "sursa" în ambele limbi', () => {
+    for (const n of NOTIUNI) expect([n.sursa.ro, n.sursa.en].every(Boolean), n.id).toBe(true)
+  })
+
+  it('formula fiecărei noțiuni rămâne LaTeX valid în bucățile în care o taie panoul', () => {
+    // panoul randeaza separat fiecare bucata dintre semnele "=" de pe primul nivel; un "=" lasat
+    // in afara acoladelor intr-un mediu (cases, bmatrix) ar rupe mediul in doua
+    for (const n of NOTIUNI)
+      for (const bucata of n.formula ? bucatiFormula(n.formula) : [])
+        expect(() => katex.renderToString(bucata, { throwOnError: true, trust: true, strict: false, displayMode: true }), `${n.id}: ${bucata}`).not.toThrow()
   })
 })

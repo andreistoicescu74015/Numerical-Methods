@@ -11,10 +11,10 @@ export interface Notiune {
   // formula KaTeX, afisata sub text
   formula?: string
   exemplu?: Text
-  // unde este notiunea in curs: cursul si slide-ul, sau locul din cartea cursului
-  sursa?: Text
-  // id-urile notiunilor pe care se sprijina
-  cere?: string[]
+  // unde este notiunea: cursul si slide-ul, locul din cartea cursului sau din suportul de seminar
+  sursa: Text
+  // id-urile notiunilor pe care se sprijina; graful lor nu are cicluri
+  cere: string[]
 }
 
 // Un grup de notiuni: fisierul src/notiuni/<id>.ts il exporta implicit.

@@ -1,0 +1,192 @@
+import type { GrupNotiuni } from './_tipuri'
+
+const grup: GrupNotiuni = {
+  id: 'structura',
+  ordine: 13,
+  titlu: { ro: 'Matrice cu structură', en: 'Structured matrices' },
+  notiuni: [
+    {
+      id: 'simetrica',
+      grup: 'structura',
+      titlu: { ro: 'Matrice simetrică', en: 'Symmetric matrix' },
+      text: {
+        ro: 'O matrice pătrată A este simetrică dacă A = Aᵀ, adică a_ij = a_ji: partea de sub diagonală este oglinda celei de deasupra. De aceea se memorează un singur triunghi, n(n + 1)/2 numere în loc de n², iar algoritmii pentru matrice simetrice (LDLᵀ, Cholesky) citesc și scriu doar acel triunghi. Eliminarea gaussiană obișnuită strică simetria; cursul o păstrează aplicând aceeași transformare la stânga și la dreapta.',
+        en: 'A square matrix A is symmetric when A = Aᵀ, that is a_ij = a_ji: the part below the diagonal mirrors the part above it. This is why a single triangle is stored, n(n + 1)/2 numbers instead of n², and the algorithms for symmetric matrices (LDLᵀ, Cholesky) read and write only that triangle. Ordinary Gaussian elimination destroys the symmetry; the course keeps it by applying the same transformation on the left and on the right.',
+      },
+      formula: 'A = A^T \\iff a_{ij} = a_{ji}',
+      exemplu: {
+        ro: 'A = [4 2 0; 2 5 2; 0 2 5] este simetrică; se memorează 6 numere (4, 2, 5, 0, 2, 5) în loc de 9.',
+        en: 'A = [4 2 0; 2 5 2; 0 2 5] is symmetric; 6 numbers are stored (4, 2, 5, 0, 2, 5) instead of 9.',
+      },
+      sursa: {
+        ro: 'Curs I, "Notatii", p. 13; Curs II, "Matrice in R^(m×n)", p. 63-64; Curs III, "Sisteme simetrice", p. 154; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3',
+        en: 'Course I, "Notatii", p. 13; Course II, "Matrice in R^(m×n)", p. 63-64; Course III, "Sisteme simetrice", p. 154; Seminar notes, Seminar 1, section 1.1.2, p. 3',
+      },
+      cere: ['matrice', 'transpusa'],
+    },
+    {
+      id: 'semidefinita',
+      grup: 'structura',
+      titlu: { ro: 'Matrice pozitiv semidefinită și negativ definită', en: 'Positive semidefinite and negative definite matrices' },
+      text: {
+        ro: 'O matrice simetrică A este pozitiv semidefinită dacă xᵀAx ≥ 0 pentru orice x; cursul notează A ⪰ 0, iar pentru pozitiv definită A ≻ 0. Echivalent, toate valorile proprii sunt ≥ 0. A este negativ (semi)definită dacă −A este pozitiv (semi)definită. O matrice pozitiv definită are toate elementele diagonale pozitive, iar orice submatrice principală a ei (aceleași linii și coloane păstrate) este tot pozitiv definită; elementele din afara diagonalei pot fi negative.',
+        en: 'A symmetric matrix A is positive semidefinite when xᵀAx ≥ 0 for every x; the course writes A ⪰ 0, and A ≻ 0 for positive definite. Equivalently, all its eigenvalues are ≥ 0. A is negative (semi)definite when −A is positive (semi)definite. A positive definite matrix has all its diagonal entries positive, and each of its principal submatrices (the same rows and columns kept) is again positive definite; the entries off the diagonal can be negative.',
+      },
+      formula: 'x^T A x \\ge 0 \\quad \\forall x',
+      exemplu: {
+        ro: 'A = [1 1; 1 1] este pozitiv semidefinită fără a fi pozitiv definită: xᵀAx = (x_1 + x_2)², care este 0 pentru x = (1, −1); valorile ei proprii sunt 0 și 2. Exemplul din cartea cursului: [2 −1; −1 2] este pozitiv definită, deși are elemente negative.',
+        en: 'A = [1 1; 1 1] is positive semidefinite without being positive definite: xᵀAx = (x_1 + x_2)², which is 0 for x = (1, −1); its eigenvalues are 0 and 2. The example of the course book: [2 −1; −1 2] is positive definite, although it has negative entries.',
+      },
+      sursa: {
+        ro: 'Curs I, "Notatii", p. 13; Curs II, "Matrice in R^(m×n)", p. 63-64; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3-4; Cartea cursului, secțiunea 1.8, p. 47',
+        en: 'Course I, "Notatii", p. 13; Course II, "Matrice in R^(m×n)", p. 63-64; Seminar notes, Seminar 1, section 1.1.2, p. 3-4; Course book, section 1.8, p. 47',
+      },
+      cere: ['pozitiv_definita', 'simetrica', 'valoare_proprie'],
+    },
+    {
+      id: 'diagonala',
+      grup: 'structura',
+      titlu: { ro: 'Matrice diagonală', en: 'Diagonal matrix' },
+      text: {
+        ro: 'D este diagonală dacă d_ij = 0 pentru i ≠ j; se scrie D = diag(d_1, ..., d_n) și se memorează ca un singur vector. Produsul DA înmulțește linia i a lui A cu d_i, iar AD înmulțește coloana j cu d_j, deci zerourile lui A rămân pe loc. O matrice diagonală este în același timp inferior și superior triunghiulară; este nesingulară exact când toți d_i sunt nenuli, iar inversa ei este diag(1/d_1, ..., 1/d_n).',
+        en: 'D is diagonal when d_ij = 0 for i ≠ j; it is written D = diag(d_1, ..., d_n) and stored as a single vector. The product DA multiplies row i of A by d_i, and AD multiplies column j by d_j, so the zeros of A stay in place. A diagonal matrix is lower and upper triangular at the same time; it is nonsingular exactly when all the d_i are nonzero, and its inverse is diag(1/d_1, ..., 1/d_n).',
+      },
+      formula: 'D = \\mathrm{diag}(d_1, \\dots, d_n), \\qquad (DA)_{ij} = d_i\\, a_{ij}, \\qquad (AD)_{ij} = a_{ij}\\, d_j',
+      exemplu: {
+        ro: 'Pentru D = diag(2, 3) și A = [1 1; 1 1]: DA = [2 2; 3 3] (liniile înmulțite), AD = [2 3; 2 3] (coloanele înmulțite).',
+        en: 'For D = diag(2, 3) and A = [1 1; 1 1]: DA = [2 2; 3 3] (rows scaled), AD = [2 3; 2 3] (columns scaled).',
+      },
+      sursa: {
+        ro: 'Curs I, "Notatii", p. 14, și "Stabilitatea si eficienta algoritmilor", p. 23; Curs II, "Matrice in R^(m×n)", p. 64; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3',
+        en: 'Course I, "Notatii", p. 14, and "Stabilitatea si eficienta algoritmilor", p. 23; Course II, "Matrice in R^(m×n)", p. 64; Seminar notes, Seminar 1, section 1.1.2, p. 3',
+      },
+      cere: ['matrice', 'triunghiulara', 'nesingulara'],
+    },
+    {
+      id: 'hessenberg',
+      grup: 'structura',
+      titlu: { ro: 'Matrice Hessenberg', en: 'Hessenberg matrix' },
+      text: {
+        ro: 'O matrice H este superior Hessenberg dacă h_ij = 0 pentru i > j + 1: sub diagonală, doar prima subdiagonală poate avea elemente nenule. Este inferior Hessenberg dacă h_ij = 0 pentru j > i + 1. O matrice tridiagonală este în același timp superior și inferior Hessenberg. Într-o matrice superior Hessenberg fiecare coloană are un singur element de anulat, deci eliminarea gaussiană costă ≈ n² flopi în loc de ≈ 2n³/3, iar triangularizarea ortogonală se face cu o singură rotație pe coloană. Suportul de seminar notează că matricele Hessenberg apar la calculul valorilor și vectorilor proprii; la cele mai mici pătrate folosește și forma dreptunghiulară, cu n + 1 linii și n coloane.',
+        en: 'A matrix H is upper Hessenberg when h_ij = 0 for i > j + 1: below the diagonal, only the first subdiagonal can have nonzero entries. It is lower Hessenberg when h_ij = 0 for j > i + 1. A tridiagonal matrix is upper and lower Hessenberg at the same time. In an upper Hessenberg matrix every column has a single entry to annihilate, so Gaussian elimination costs ≈ n² flops instead of ≈ 2n³/3, and orthogonal triangularization takes a single rotation per column. The seminar notes remark that Hessenberg matrices arise when computing eigenvalues and eigenvectors; for least squares they also use the rectangular form, with n + 1 rows and n columns.',
+      },
+      formula: 'H = \\begin{bmatrix} \\times & \\times & \\times & \\times \\\\ \\times & \\times & \\times & \\times \\\\ 0 & \\times & \\times & \\times \\\\ 0 & 0 & \\times & \\times \\end{bmatrix}, \\qquad h_{ij} = 0 \\;\\; (i > j + 1)',
+      sursa: {
+        ro: 'Curs I, "Notatii", p. 15; Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3, Seminar 2, Problema 2.3, p. 31-32, și Seminar 3, Problema 3.5, p. 63-64; Cartea cursului, secțiunea 1.6, p. 40',
+        en: 'Course I, "Notatii", p. 15; Seminar notes, Seminar 1, section 1.1.2, p. 3, Seminar 2, Problem 2.3, p. 31-32, and Seminar 3, Problem 3.5, p. 63-64; Course book, section 1.6, p. 40',
+      },
+      cere: ['matrice', 'triunghiulara', 'banda'],
+    },
+    {
+      id: 'matrice_structurata',
+      grup: 'structura',
+      titlu: { ro: 'Matrice rară, densă și structurată', en: 'Sparse, dense and structured matrices' },
+      text: {
+        ro: 'O matrice rară are cele mai multe elemente nule; ca reper, peste 90%. Cuvântul contează la matricele mari: dintr-o matrice mare și rară se memorează doar elementele nenule, împreună cu pozițiile lor, iar algoritmii sunt scriși anume pentru această memorare. O matrice care nu este rară se numește densă. În aplicație, orice matrice dată unui algoritm se memorează ca una densă, adică întreagă, cu toate elementele ei, oricâte zerouri ar avea. Dacă zerourile stau într-o formă regulată, matricea se numește structurată: triunghiulară, diagonală, Hessenberg, tridiagonală, bandă. Algoritmii scriși pentru o anumită structură o folosesc prin marginile buclelor, care sar peste operațiile cu rezultat cunoscut (adunări cu 0, înmulțiri cu 0 sau cu 1); ceilalți trec și prin zerouri. Structura permite și o memorare economică, descrisă în noțiunea "Memoria și calculul pe loc", pe care aplicația nu o folosește la matricele de la intrare.',
+        en: 'A sparse matrix has most of its entries equal to zero; as a guide, more than 90%. The word matters for large matrices: from a large sparse matrix only the nonzero entries are stored, together with their positions, and the algorithms are written for this storage. A matrix that is not sparse is called dense. In the app, every matrix given to an algorithm is stored as a dense one, that is whole, with all its entries, however many zeros it has. When the zeros sit in a regular pattern, the matrix is called structured: triangular, diagonal, Hessenberg, tridiagonal, banded. The algorithms written for a given structure use it through the bounds of the loops, which skip the operations whose result is known (additions of 0, multiplications by 0 or by 1); the others go through the zeros too. The structure also allows an economical storage, described in the notion "Memory and in-place computation", which the app does not use for the input matrices.',
+      },
+      exemplu: {
+        ro: 'O matrice tridiagonală de ordin n are cel mult 3n − 2 elemente nenule. Pentru n = 30 sunt cel mult 88 din 900, deci zerourile trec de 90%: matricea este structurată și, după reper, rară. În aplicație se memorează totuși întreagă. Eliminarea gaussiană scrisă pentru matrice bandă (Gb), cu buclele oprite la marginea benzii, face pe ea 87 de flopi; cea obișnuită (G), care trece și prin zerouri, face 17 545. Pentru n = 4 pot fi nenule 10 elemente din 16, iar matricea este atunci structurată fără a fi rară.',
+        en: 'A tridiagonal matrix of order n has at most 3n − 2 nonzero entries. For n = 30 they are at most 88 out of 900, so the zeros exceed 90%: the matrix is structured and, by the guide, sparse. In the app it is still stored whole. Gaussian elimination written for banded matrices (Gb), with its loops stopped at the edge of the band, takes 87 flops on it; the ordinary one (G), which goes through the zeros too, takes 17 545. For n = 4, 10 entries out of 16 can be nonzero, and the matrix is then structured without being sparse.',
+      },
+      sursa: {
+        ro: 'Suport seminar, Seminar 1, secțiunea 1.1.2, p. 2-3; Curs I, "Stabilitatea si eficienta algoritmilor", p. 23',
+        en: 'Seminar notes, Seminar 1, section 1.1.2, p. 2-3; Course I, "Stabilitatea si eficienta algoritmilor", p. 23',
+      },
+      cere: ['matrice', 'triunghiulara', 'banda', 'diagonala', 'hessenberg'],
+    },
+    {
+      id: 'produs_triunghiulare',
+      grup: 'structura',
+      titlu: { ro: 'Produsul a două matrice triunghiulare', en: 'The product of two triangular matrices' },
+      text: {
+        ro: 'Produsul a două matrice inferior triunghiulare este inferior triunghiular, iar produsul a două matrice superior triunghiulare este superior triunghiular; dacă ambele au 1 pe diagonală, produsul are tot 1 pe diagonală. Diagonala produsului este produsul diagonalelor, element cu element. Pentru că zerourile sunt cunoscute dinainte, suma din formula produsului se scurtează: la C = AB cu A și B inferior triunghiulare, c_ij se calculează doar pentru i ≥ j, cu k de la j la i. Produsul LU, cu L inferior și U superior triunghiulară, este în general o matrice plină, dar suma merge doar până la min(i, j) și costă ≈ 2n³/3 flopi, de trei ori mai puțin decât produsul obișnuit.',
+        en: 'The product of two lower triangular matrices is lower triangular, and the product of two upper triangular matrices is upper triangular; if both have 1 on the diagonal, the product has 1 on the diagonal too. The diagonal of the product is the product of the diagonals, entry by entry. Because the zeros are known in advance, the sum in the product formula gets shorter: for C = AB with A and B lower triangular, c_ij is computed only for i ≥ j, with k from j to i. The product LU, with L lower and U upper triangular, is in general a full matrix, but the sum runs only up to min(i, j) and costs ≈ 2n³/3 flops, three times less than the ordinary product.',
+      },
+      formula: 'c_{ij} = \\sum_{k=j}^{i} a_{ik}\\, b_{kj} \\quad (i \\ge j), \\qquad (LU)_{ij} = \\sum_{k=1}^{\\min(i,j)} l_{ik}\\, u_{kj}',
+      exemplu: {
+        ro: '[1 0; 2 3] · [4 0; 5 6] = [4 0; 23 18]: zeroul din colț rămâne, iar diagonala este (1·4, 3·6).',
+        en: '[1 0; 2 3] · [4 0; 5 6] = [4 0; 23 18]: the zero in the corner stays, and the diagonal is (1·4, 3·6).',
+      },
+      sursa: {
+        ro: 'Curs II, "Matrice in R^(m×n)", p. 64; Cartea cursului, Propoziția 1.2, p. 40; Suport seminar, Seminar 1, Problema 6, p. 15',
+        en: 'Course II, "Matrice in R^(m×n)", p. 64; Course book, Proposition 1.2, p. 40; Seminar notes, Seminar 1, Problem 6, p. 15',
+      },
+      cere: ['triunghiulara', 'matmul', 'matrice_structurata'],
+    },
+    {
+      id: 'inversa_triunghiulara',
+      grup: 'structura',
+      titlu: { ro: 'Inversa unei matrice triunghiulare', en: 'The inverse of a triangular matrix' },
+      text: {
+        ro: 'Inversa unei matrice inferior triunghiulare nesingulare este tot inferior triunghiulară, iar inversa uneia superior triunghiulare este superior triunghiulară; diagonala inversei conține numerele 1/l_ii. Coloana j a inversei este soluția sistemului L x_j = e_j, iar primele j − 1 componente ale ei sunt 0, deci se rezolvă doar un sistem triunghiular de ordin n − j + 1. Algoritmii LINV și UINV costă ≈ n³/3 flopi. Pentru a rezolva Lx = b, substituția (n² flopi) este mereu mai ieftină decât inversarea urmată de un produs.',
+        en: 'The inverse of a nonsingular lower triangular matrix is again lower triangular, and the inverse of an upper triangular one is upper triangular; the diagonal of the inverse holds the numbers 1/l_ii. Column j of the inverse is the solution of the system L x_j = e_j, and its first j − 1 components are 0, so only a triangular system of order n − j + 1 is solved. Algorithms LINV and UINV cost ≈ n³/3 flops. To solve Lx = b, substitution (n² flops) is always cheaper than inversion followed by a product.',
+      },
+      formula: 'L X = I_n, \\qquad L\\, x_j = e_j, \\qquad x_{jj} = \\frac{1}{l_{jj}}, \\qquad x_{ij} = -\\Bigl(\\sum_{k=j}^{i-1} l_{ik}\\, x_{kj}\\Bigr) / l_{ii} \\quad (i > j)',
+      exemplu: {
+        ro: 'Pentru L = [2 0; 1 4]: L⁻¹ = [1/2 0; −1/8 1/4]. Diagonala este (1/2, 1/4), iar x_21 = −(1 · 1/2)/4 = −1/8.',
+        en: 'For L = [2 0; 1 4]: L⁻¹ = [1/2 0; −1/8 1/4]. The diagonal is (1/2, 1/4), and x_21 = −(1 · 1/2)/4 = −1/8.',
+      },
+      sursa: {
+        ro: 'Curs II, "Inversarea matricelor triunghiulare", p. 86-88',
+        en: 'Course II, "Inversarea matricelor triunghiulare", p. 86-88',
+      },
+      cere: ['triunghiulara', 'identitate', 'substitutie', 'baza_standard', 'nesingulara'],
+    },
+    {
+      id: 'triunghiulara_unitate',
+      grup: 'structura',
+      titlu: { ro: 'Matrice triunghiulară unitate', en: 'Unit triangular matrix' },
+      text: {
+        ro: 'O matrice triunghiulară este unitate dacă are toate elementele diagonale egale cu 1. Diagonala nu se mai memorează și nu se mai împarte la ea: substituția cu o astfel de matrice nu are împărțiri. Determinantul ei este 1, deci este mereu nesingulară, iar produsul și inversa unor matrice inferior triunghiulare unitate sunt tot inferior triunghiulare unitate. Factorul L din factorizarea Doolittle și factorul U din factorizarea Crout sunt triunghiulare unitate.',
+        en: 'A triangular matrix is unit when all its diagonal entries equal 1. The diagonal is no longer stored and no division by it is made: substitution with such a matrix has no divisions. Its determinant is 1, so it is always nonsingular, and the product and the inverse of unit lower triangular matrices are again unit lower triangular. The factor L of the Doolittle factorization and the factor U of the Crout factorization are unit triangular.',
+      },
+      formula: 'L = \\begin{bmatrix} 1 & 0 & 0 \\\\ l_{21} & 1 & 0 \\\\ l_{31} & l_{32} & 1 \\end{bmatrix}, \\qquad \\det L = 1',
+      sursa: {
+        ro: 'Suport seminar, Seminar 1, secțiunea 1.1.2, p. 3; Curs III, "Triangularizare prin eliminare gaussiana", p. 106 și 109, "Factorizari LU", p. 131, și "Factorizari LU compacte", p. 137; Cartea cursului, Propoziția 1.2, p. 40',
+        en: 'Seminar notes, Seminar 1, section 1.1.2, p. 3; Course III, "Triangularizare prin eliminare gaussiana", p. 106 and 109, "Factorizari LU", p. 131, and "Factorizari LU compacte", p. 137; Course book, Proposition 1.2, p. 40',
+      },
+      cere: ['triunghiulara', 'nesingulara', 'substitutie'],
+    },
+    {
+      id: 'unitate_plus_rang1',
+      grup: 'structura',
+      titlu: { ro: 'Matricea unitate plus rang 1, I + uvᵀ', en: 'Identity plus rank 1, I + uvᵀ' },
+      text: {
+        ro: 'Matricea I + uvᵀ este descrisă complet de doi vectori, deci nu se formează: operațiile cu ea se scriu direct cu u și v și costă O(n) sau O(n²) în loc de O(n³). Produsul: X(I + uvᵀ) = X + (Xu)vᵀ. Determinantul: det(I + uvᵀ) = 1 + vᵀu, deci matricea este nesingulară exact când vᵀu ≠ −1. Sistemul (I + uvᵀ)x = b are soluția x = b − αu cu α = vᵀb / (1 + vᵀu), în ≈ 6n flopi: două produse scalare și o actualizare de vector (suportul de seminar scrie ≈ 4n). Inversa este I − uvᵀ/(1 + vᵀu). Pentru u = v = w, matricea I + wwᵀ este simetrică și pozitiv definită, iar factorul ei Cholesky se calculează în O(n²) operații.',
+        en: 'The matrix I + uvᵀ is completely described by two vectors, so it is not formed: the operations with it are written directly with u and v and cost O(n) or O(n²) instead of O(n³). The product: X(I + uvᵀ) = X + (Xu)vᵀ. The determinant: det(I + uvᵀ) = 1 + vᵀu, so the matrix is nonsingular exactly when vᵀu ≠ −1. The system (I + uvᵀ)x = b has the solution x = b − αu with α = vᵀb / (1 + vᵀu), in ≈ 6n flops: two dot products and one vector update (the seminar notes write ≈ 4n). The inverse is I − uvᵀ/(1 + vᵀu). For u = v = w, the matrix I + wwᵀ is symmetric and positive definite, and its Cholesky factor is computed in O(n²) operations.',
+      },
+      formula: '\\det(I + u v^T) = 1 + v^T u, \\qquad (I + u v^T)^{-1} = I - \\frac{u v^T}{1 + v^T u}, \\qquad (I + u v^T)\\, x = b \\;\\Longrightarrow\\; x = b - \\frac{v^T b}{1 + v^T u}\\, u',
+      exemplu: {
+        ro: 'Pentru u = (1, 0), v = (1, 1) și b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 și x = b − αu = (3/2, 1). Verificare: I + uvᵀ = [2 1; 0 1], iar [2 1; 0 1] · (3/2, 1) = (4, 1).',
+        en: 'For u = (1, 0), v = (1, 1) and b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 and x = b − αu = (3/2, 1). Check: I + uvᵀ = [2 1; 0 1], and [2 1; 0 1] · (3/2, 1) = (4, 1).',
+      },
+      sursa: {
+        ro: 'Suport seminar, Seminar 1, Problema 7, p. 15-16, și Seminar 2, Problema 2.7, p. 36; Curs III, versiunea nouă (curs3_MN.pdf), "Cholesky pentru matrici cu structura - II", p. 72, și "Cholesky pentru matrici cu structura - varianta simpla", p. 74',
+        en: 'Seminar notes, Seminar 1, Problem 7, p. 15-16, and Seminar 2, Problem 2.7, p. 36; Course III, newer version (curs3_MN.pdf), "Cholesky pentru matrici cu structura - II", p. 72, and "Cholesky pentru matrici cu structura - varianta simpla", p. 74',
+      },
+      cere: ['produs_exterior', 'identitate', 'determinant', 'actualizare_rang1', 'produs_scalar', 'nesingulara'],
+    },
+    {
+      id: 'bidiagonala',
+      grup: 'structura',
+      titlu: { ro: 'Matrice bidiagonală', en: 'Bidiagonal matrix' },
+      text: {
+        ro: 'O matrice superior bidiagonală are elemente nenule doar pe diagonală și pe prima supradiagonală: b_ij = 0 pentru i > j sau i < j − 1. Una inferior bidiagonală le are pe diagonală și pe prima subdiagonală. Este o matrice triunghiulară bandă, deci un sistem cu ea se rezolvă prin substituție cu ≈ 3n flopi în loc de n². Apare ca factor: factorul L al unei matrice superior Hessenberg și factorul Cholesky al unei matrice tridiagonale pozitiv definite sunt inferior bidiagonale. Inversa ei este, în general, o matrice triunghiulară plină.',
+        en: 'An upper bidiagonal matrix has nonzero entries only on the diagonal and on the first superdiagonal: b_ij = 0 for i > j or i < j − 1. A lower bidiagonal one has them on the diagonal and on the first subdiagonal. It is a banded triangular matrix, so a system with it is solved by substitution with ≈ 3n flops instead of n². It appears as a factor: the factor L of an upper Hessenberg matrix and the Cholesky factor of a positive definite tridiagonal matrix are lower bidiagonal. Its inverse is, in general, a full triangular matrix.',
+      },
+      formula: 'B = \\begin{bmatrix} \\times & \\times & 0 & 0 \\\\ 0 & \\times & \\times & 0 \\\\ 0 & 0 & \\times & \\times \\\\ 0 & 0 & 0 & \\times \\end{bmatrix}, \\qquad x_n = \\frac{d_n}{b_{nn}}, \\quad x_i = \\frac{d_i - b_{i,i+1}\\, x_{i+1}}{b_{ii}}',
+      exemplu: {
+        ro: 'Pentru B = [2 1; 0 4] și d = (4, 8): x_2 = 8/4 = 2 și x_1 = (4 − 1 · 2)/2 = 1.',
+        en: 'For B = [2 1; 0 4] and d = (4, 8): x_2 = 8/4 = 2 and x_1 = (4 − 1 · 2)/2 = 1.',
+      },
+      sursa: {
+        ro: 'Suport seminar, Seminar 2, Problema 2.1, p. 28-29, Problema 2.3, p. 33, și Problema 2.8, p. 36-37',
+        en: 'Seminar notes, Seminar 2, Problem 2.1, p. 28-29, Problem 2.3, p. 33, and Problem 2.8, p. 36-37',
+      },
+      cere: ['triunghiulara', 'banda', 'substitutie', 'hessenberg', 'cholesky'],
+    },
+  ],
+}
+
+export default grup
