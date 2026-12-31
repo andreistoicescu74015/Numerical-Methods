@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Coloana din dreapta: filele, cine le aduce în față și ce se vede din ele.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
@@ -139,6 +141,16 @@ describe('filele', () => {
       expect([aleasa.id, seVede(aleasa)], a).toEqual(['notiune-pivot', true])
     }
   })
+})
+
+it('pe hârtie apar toate filele, cu panourile deschise; doar un panou închis lipsește', async () => {
+  const gazda = await la('/?algoritm=GPP')
+  const css = readFileSync(join(__dirname, '../src/index.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '')
+  const tipar = css.slice(css.indexOf('@media print')).split(/\n\}/)[0]
+  const ascunse = [...tipar.matchAll(/([^{}]+)\{\s*display: none;\s*\}/g)].map((m) => m[1].trim())
+  expect(ascunse.some((s) => gazda.querySelector('.file')!.matches(s))).toBe(true)
+  const apar = [...gazda.querySelectorAll('.sertar .panou')].filter((p) => !ascunse.some((s) => p.matches(s)))
+  expect(apar.map((p) => p.className)).toEqual(['panou despre', 'panou operatii'])
 })
 
 describe('fila Despre', () => {

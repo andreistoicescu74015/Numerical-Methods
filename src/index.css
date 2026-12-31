@@ -2645,7 +2645,7 @@ button.mai-mult {
   }
 
   /* un panou care isi calculeaza continutul doar cat se vede ar iesi gol din alta fila */
-  .panou:not([open]),
+  details.panou:not([open]),
   .panou:has(> .continut:empty) {
     display: none;
   }
