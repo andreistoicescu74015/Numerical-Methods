@@ -15,7 +15,7 @@ import { parseaza } from './motor/parser'
 import { inEngleza } from './motor/traducere'
 import { linii, type Tablou } from './motor/valori'
 import { PRAG, verifica } from './motor/verificare'
-import { PRAG_RAZA, STRUCTURI, esteDeForma, esteMatrice, genereaza, implicate, incalca, matriceIteratie, natura, oricare, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
+import { STRUCTURI, esteDeForma, esteMatrice, fataDeUnu, genereaza, implicate, incalca, matriceIteratie, natura, oricare, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
 import { latimiBanda } from './naturi/_comun'
 import { definitiiPe, relatii } from './relatii'
 import type { Sursa } from './surse'
@@ -94,7 +94,7 @@ function starea(h: Ipoteza, i: Intrare, alg: Algoritm, definitii: Definitie[]): 
   // la Jacobi și Gauss-Seidel, singura condiție de convergență scrisă doar ca text este cea despre raza spectrală
   if (!h.suficienta || !i.garantie || !esteMatrice(v) || v.length !== v[0].length || v.some((l, k) => l[k] === 0)) return { stare: 'necunoscut' }
   const rho = razaSpectrala(matriceIteratie(v, i.garantie === 'dominanta' ? 'jacobi' : 'gs'))
-  return { stare: Math.abs(rho - 1) <= PRAG_RAZA ? 'laLimita' : rho < 1 ? 'tine' : 'incalcata', rho }
+  return { stare: (['tine', 'laLimita', 'incalcata'] as const)[fataDeUnu(rho) + 1], rho }
 }
 
 // Exemplele care încalcă ipoteza `h`. La o condiție suficientă, cele care nu o au, dar respectă tot ce se cere: pe ele

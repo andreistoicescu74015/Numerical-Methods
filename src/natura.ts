@@ -75,9 +75,15 @@ export function razaSpectrala(B: number[][]): number {
   return n0
 }
 
-// Cât de aproape de 1 raza calculată nu mai spune dacă metoda converge: ‖Bᵏ‖^(1/k) cu k = 2¹⁶ iese din rotunjiri și din
-// puterile lui k cu cel mult 5 · 10⁻⁴ mai mare decât raza.
-export const PRAG_RAZA = 1e-3
+// Raza cum se scrie: cu trei cifre, iar la mai puțin de o sutime de 1, cu patru, ca numărul să arate de ce parte a lui este.
+const cuPatru = (rho: number): number => Number(rho.toPrecision(4))
+export const scrieRaza = (rho: number): number => (Math.abs(rho - 1) < 0.01 ? cuPatru(rho) : Number(rho.toPrecision(3)))
+
+// De ce parte a lui 1 este raza: 1 peste, -1 sub, iar 0 când este prea aproape ca să spună dacă metoda converge. Se judecă
+// numărul scris, ca de la același număr să nu se tragă două concluzii. ‖Bᵏ‖^(1/k) cu k = 2¹⁶ iese din rotunjiri și din
+// puterile lui k cu cel mult 5 · 10⁻⁴ mai mare decât raza, deci pragul lasă loc și ei, și rotunjirii de aici.
+const PRAG_RAZA = 1e-3
+export const fataDeUnu = (rho: number): -1 | 0 | 1 => (Math.abs(cuPatru(rho) - 1) < PRAG_RAZA * 1.001 ? 0 : rho < 1 ? -1 : 1)
 
 // Matricea de iteratie a metodei Jacobi, D⁻¹N = I - D⁻¹A, si a metodei Gauss-Seidel, L⁻¹U, cu
 // A = L - U: L este triunghiul inferior cu diagonala, U minus partea de deasupra diagonalei.
@@ -248,7 +254,7 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   // la zecimale, peste ordinul 12, judecata ar opri pagina o jumătate de secundă sau mai mult, deci rândul tace
   if (n > 1 && (n <= 12 || intregi(A))) judeca('cuValoareDominanta', 'propValoareDominanta', 'propAproapeValoareDominanta')
   if (iteratie && A.every((l, i) => l[i] !== 0)) {
-    const rho = Number(razaSpectrala(matriceIteratie(A, iteratie)).toPrecision(3))
+    const rho = scrieRaza(razaSpectrala(matriceIteratie(A, iteratie)))
     rez.push(p(iteratie === 'jacobi' ? 'propRhoJacobi' : 'propRhoGS', rho))
   }
   return rez

@@ -747,6 +747,10 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // la limită, nota nu spune că matricea nu are condiția: o linie cu suma modulelor egală cu diagonala până la rotunjiri
     const laLimita = A('1 0.1 0.2 0.7\n0 2 0 0\n0 0 3 0\n1 0 0 4')
     expect([faraGarantie(laLimita, 0, jacobi)!.cheie, faraGarantie(laLimita, 0, gs)!.cheie]).toEqual(['garantieJacobiLaLimita', 'garantieGSLaLimita'])
+    // strict dominantă cum este scrisă, cu 10⁻¹⁵; apoi una pozitiv definită cu determinantul 10⁻¹⁰, pe care Gauss-Seidel converge
+    const subRotunjire = A('1.000000000000001 0.5 0.5\n0 1 0\n0.5 0 1')
+    expect([faraGarantie(subRotunjire, 0, jacobi)!.cheie, faraGarantie(subRotunjire, 0, gs)!.cheie]).toEqual(['garantieJacobiLaLimita', 'garantieGSLaLimita'])
+    expect(faraGarantie(A('1 1\n1 1.0000000001'), 0, gs)!.cheie).toBe('garantieGSLaLimita')
     // simetrică și singulară doar cum este scrisă: nu se poate hotărî dacă este pozitiv definită, dar dominantă sigur nu este
     expect([faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, jacobi)!.cheie, faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, gs)!.cheie]).toEqual(['garantieJacobi', 'garantieGSLaLimita'])
     // fara dominanta, dar cu ρ < 1, deci Jacobi converge totusi: [1 0.6; 0.7 0.5], ρ = √(0.6 · 0.7 / 0.5)

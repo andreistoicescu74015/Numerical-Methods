@@ -7,7 +7,7 @@ import * as biblioteca from '../src/biblioteca'
 import { BIBLIOTECA, CATALOG, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
 import { CostPeN } from '../src/componente/CostPeN'
-import { PRAG_RAZA, natura } from '../src/natura'
+import { natura } from '../src/natura'
 import { NOTIUNI } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
 import * as relatii from '../src/relatii'
@@ -451,8 +451,8 @@ describe('aplicația montată', () => {
       ['1 2\n0.1 1', 'aici ea este ≈ 0.447, deci metoda converge.'],
       ['1 2\n3 1', 'aici ea este ≈ 2.45, deci nici această condiție nu este îndeplinită.'],
       ['1 3\n3 9', 'aici ea este ≈ 1, prea aproape de 1 ca să arate dacă metoda converge.'],
-      // pragul este cel din contract: [1 2; r²/2 1] are raza r
-      ...[[-2, 'deci metoda converge'], [-0.5, 'prea aproape de 1'], [0.5, 'prea aproape de 1'], [2, 'nici această condiție']].map(([x, text]) => [`1 2\n${(1 + +x * PRAG_RAZA) ** 2 / 2} 1`, String(text)]),
+      // [1 2; r²/2 1] are raza r; lângă 1 ea se scrie cu patru cifre, ca numărul să susțină ce urmează după el
+      ...([[0.998, '0.998, deci metoda converge.'], [0.9995, '0.9995, prea aproape de 1 '], [1.0005, '1.001, prea aproape de 1 '], [1.002, '1.002, deci nici această'], [1.0049, '1.005, deci nici această'], [1.02, '1.02, deci nici această']] as const).map(([r, text]) => [`1 2\n${r ** 2 / 2} 1`, `aici ea este ≈ ${text}`]),
     ]) {
       await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, A)
       expect(gazda.querySelector('.avertisment.usor')?.textContent, A).toContain(sfarsit)

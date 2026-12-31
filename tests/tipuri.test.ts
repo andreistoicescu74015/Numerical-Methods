@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { aleatoare, forma, valoareDinText, type Definitie } from '../src/intrari'
 import { algoritm } from '../src/biblioteca'
-import { STRUCTURI, are, cerePatrata, genereaza, proprietati, type Structura } from '../src/natura'
+import { STRUCTURI, are, cerePatrata, fataDeUnu, genereaza, proprietati, scrieRaza, type Structura } from '../src/natura'
 import { generator } from './ajutor'
 
 const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p) => p.cheie)
@@ -131,6 +131,13 @@ describe('tipurile de matrice din meniu', () => {
     // Gauss-Seidel, A = [16 3; 7 -11]: L⁻¹U are valorile proprii 0 si -21/176
     const g = proprietati([[16, 3], [7, -11]], 'gs').find((p) => p.cheie === 'propRhoGS')!
     expect(g.args[0]).toBeCloseTo(21 / 176, 2)
+    // lângă 1, a patra cifră spune de ce parte este: la [1 2; r²/2 1] raza este r pentru Jacobi și r² pentru Gauss-Seidel
+    const raza = (r: number) => proprietati([[1, 2], [r ** 2 / 2, 1]], 'jacobi').at(-1)!.args[0]
+    expect([0.97, 0.9989, 1, 1.0049, 1.02].map(raza)).toEqual([0.97, 0.9989, 1, 1.005, 1.02])
+    // iar același număr scris duce mereu la aceeași concluzie
+    const concluzii = new Map<number, Set<number>>()
+    for (let r = 0.98; r < 1.02; r += 0.00007) concluzii.set(scrieRaza(r), (concluzii.get(scrieRaza(r)) ?? new Set()).add(fataDeUnu(r)))
+    for (const [scris, c] of concluzii) expect(c.size, String(scris)).toBe(1)
   })
 
   it('butoanele de dimensiune: matricea primește forma cerută, iar b o urmează', () => {

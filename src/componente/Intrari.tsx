@@ -1,7 +1,7 @@
 import type { CheieText } from '../i18n'
 import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, forma, textAbatere, valoareDinText, type Definitie, type TipIntrare } from '../intrari'
 import type { Intrare } from '../biblioteca'
-import { PRAG_RAZA, STRUCTURI, cerePatrata, esteMatrice, natura, proprietati, type Structura } from '../natura'
+import { STRUCTURI, cerePatrata, esteMatrice, fataDeUnu, natura, proprietati, scrieRaza, type Structura } from '../natura'
 import { usePreferinte } from '../preferinte'
 import { Scris } from './Scris'
 
@@ -143,8 +143,8 @@ export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: P
             )}
             {nota && (
               <p className="avertisment usor" role="status">
-                <Scris text={t(nota.cheie, d.nume.trim(), String(Number(nota.rho.toPrecision(3))))} />
-                {t(Math.abs(nota.rho - 1) <= PRAG_RAZA ? 'garantieLaLimita' : nota.rho < 1 ? 'garantieSub' : 'garantiePeste')}
+                <Scris text={t(nota.cheie, d.nume.trim(), String(scrieRaza(nota.rho)))} />
+                {t((['garantieSub', 'garantieLaLimita', 'garantiePeste'] as const)[fataDeUnu(nota.rho) + 1])}
               </p>
             )}
           </div>
