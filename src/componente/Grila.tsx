@@ -30,7 +30,7 @@ interface Props {
   mult?: Set<string>
   // dintre cele pastrate, componentele vectorilor Householder (litera u in colt, in loc de μ)
   householder?: Set<string>
-  // pozitiile care sunt zero stiut dinainte (in afara benzii); algoritmul nu le atinge
+  // pozitiile declarate zero stiut dinainte (in afara benzii); algoritmul nu le atinge
   zerouri?: Set<string>
   // elementele unei matrice din formula care nu au inca valoare: se arata goale, nu ca 0
   necalculate?: ReadonlySet<string>
@@ -96,7 +96,8 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
       const text = ascuns ? '?' : zgomot ? '≈0' : fmtCelula(v)
       const pozitie = `${nume}(${i}${n > 1 ? `,${j}` : ''})`
       const cheieRol = TEXT_ROL[rol]
-      const zero = rol === 'neatins' && !!zerouri?.has(cheie)
+      // o valoare nenula pe o pozitie declarata zero (o latime a benzii data prea mica) se arata ca oricare alta
+      const zero = rol === 'neatins' && v === 0 && !!zerouri?.has(cheie)
       const eticheta = `${pozitie} = ${text}${cheieRol ? `, ${t(cheieRol)}` : ''}${zero ? `, ${t('zeroStiut')}` : ''}`
       const clasa = `celula rol-${rol}${zero ? ' zero-stiut' : ''}${rol === 'mult' && householder?.has(cheie) ? ' householder' : ''}`
       const titlu = ascuns ? pozitie : `${pozitie} = ${v}`

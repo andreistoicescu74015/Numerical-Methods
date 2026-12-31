@@ -494,6 +494,22 @@ describe('aplicația montată', () => {
     }
   }, 30000)
 
+  it('un element din afara benzii care nu este 0 se arată cu valoarea lui, fără eticheta de zero știut', async () => {
+    const gazda = await monteaza()
+    await alege(gazda, 'Gb')
+    // r = 1, dar a_31 = 2: Gb nu îl citește, deci rămâne 2 până la sfârșit
+    await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1 0 0\n4 3 1 0\n2 3 4 1\n0 0 2 3')
+    await apasa(gazda, 'Rulează')
+    const celula = (i: number) => celule(gazda, `[aria-label^="A(${i},1)"]`)[0]
+    for (const capat of ['laInceput', 'laSfarsit'] as const) {
+      await comanda(gazda, capat)
+      expect(celula(3).getAttribute('aria-label')).toBe('A(3,1) = 2')
+      expect(celula(3).classList.contains('zero-stiut')).toBe(false)
+      expect(celula(4).getAttribute('aria-label')).toBe('A(4,1) = 0, zero știut dinainte')
+      expect(celula(4).classList.contains('zero-stiut')).toBe(true)
+    }
+  })
+
   it('vederea geometrică apare pentru un sistem cu două necunoscute și urmează pașii', async () => {
     const gazda = await monteaza()
     expect(arePanou(gazda, 'geometrie')).toBe(false)
