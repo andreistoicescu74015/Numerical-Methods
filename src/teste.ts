@@ -9,6 +9,7 @@
 // rula si ea, pentru algoritmul curent.
 import { marimiDin, type Algoritm, type FormeTest, type Text } from './biblioteca'
 import { generator } from './biblioteca/generatoare'
+import { nrIteratii } from './comparatie'
 import { abatere, aleatoare, forma, intrariDinDefinitii, textDinValoare, type Definitie } from './intrari'
 import { urma, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
@@ -55,6 +56,7 @@ export interface Masurat {
   flopi: number
   // formula din `estimare`, pentru intrarile rulate si iteratiile facute
   estimat: number
+  // de cate ori s-a executat corpul primei bucle "cat timp"
   iteratii: number
 }
 
@@ -102,16 +104,13 @@ export function toateAleatoare(alg: Algoritm, forme: FormeTest, rnd: () => numbe
   return defs
 }
 
-// de cate ori s-a executat corpul buclei "cat timp": evaluarile adevarate ale conditiei
-const iteratiile = (rez: Rezultat): number => Math.max(rez.pasi.filter((p) => p.iteratie).length - 1, 0)
-
 const abatereRelativa = (flopi: number, estimat: number): number => (estimat === 0 ? (flopi === 0 ? 0 : Infinity) : Math.abs(flopi / estimat - 1))
 
 // Algoritmul rulat pe intrarile de masurat costul, de marime n, generate cu samanta n.
 export function masoara(alg: Algoritm, n: number): Masurat {
   const intrari = alg.teste.cost.intrari(n, generator(n))
   const rez = urma(parseaza(alg.sursa), intrari, { maxPasi: 2_000_000 })
-  const iteratii = iteratiile(rez)
+  const iteratii = nrIteratii(rez)
   return { n, final: rez.final, eroare: rez.eroare, flopi: rez.flopi, estimat: alg.estimare(marimiDin(intrari, iteratii)), iteratii }
 }
 
@@ -171,7 +170,7 @@ function peIntrariAleatoare(alg: Algoritm, samanta: number, runde: number): Rand
         const prag = v.prag ?? PRAG
         r.caz(v.valoare <= prag, `${unde}: ${v.text.ro}`, v.valoare, prag)
       }
-      const estimat = alg.estimare(marimiDin(intrari, iteratiile(rez)))
+      const estimat = alg.estimare(marimiDin(intrari, nrIteratii(rez)))
       const ab = abatereRelativa(rez.flopi, estimat)
       if (exact) flopi.caz(rez.flopi === estimat, `${unde}: ${rez.flopi} ≠ ${estimat}`, ab, 0)
       else flopi.caz(true, unde, ab)

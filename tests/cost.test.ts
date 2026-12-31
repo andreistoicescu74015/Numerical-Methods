@@ -5,7 +5,7 @@
 // sunt in inregistrarea fiecarui algoritm (campul `teste.cost`), iar masuratorile le face bateria din
 // src/teste.ts.
 import { describe, expect, it } from 'vitest'
-import { BIBLIOTECA, algoritm, marimiDin } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
 import { N_EXACT, N_MARE, N_MIC, masoara, testeaza, type Masurat, type RaportTeste } from '../src/teste'
 import { aleatoare, generator, ruleaza } from './ajutor'
 
@@ -24,6 +24,14 @@ function terminat(m: Masurat, id: string): Masurat {
 }
 const dinBaterie = (id: string, n: number) => terminat(raport(id).masurari.find((m) => m.n === n)!, id)
 const masurat = (id: string, n: number) => terminat(masoara(algoritm(id)!, n), id)
+
+// un algoritm al testului, cu pseudocodul si costul lui; intrarile A si x si restul sunt ale lui matvec
+const alTestului = (sursa: string, cost: { ordin: number; exact?: boolean }, estimare: Algoritm['estimare']): Algoritm => {
+  const baza = algoritm('matvec')!
+  return { ...baza, sursa, estimare, teste: { ...baza.teste, cost: { ...cost, intrari: baza.teste.cost.intrari } } }
+}
+// randurile bateriei intregi care nu trec, cu primul caz al fiecaruia
+const picate = (a: Algoritm) => testeaza(a, { runde: 3 }).randuri.filter((x) => !x.trece).map((x) => `${x.text.ro}: ${x.primul}`)
 
 describe('estimatorul de complexitate', () => {
   it('fiecare algoritm din bibliotecă are un caz de măsurat', () => {
@@ -82,6 +90,19 @@ describe('estimatorul de complexitate', () => {
       expect(raport(alg.id).randuri.filter((x) => !x.trece).map((x) => `${x.text.ro}: ${x.primul}`), alg.id).toEqual([])
     })
   }
+
+  it('iterațiile sunt ale primei bucle "cât timp": cea dinăuntru nu le schimbă', () => {
+    const sursa = `k ← 0
+cât timp k < 3
+    y ← A x
+    i ← 0
+    cât timp i < n
+        i ← i + 1
+    k ← k + 1`
+    const alg = alTestului(sursa, { ordin: 2, exact: true }, (x) => x.iteratii * (2 * x.forme.A[0] * x.forme.A[1] - x.forme.A[0]))
+    expect(masoara(alg, 12)).toMatchObject({ iteratii: 3, flopi: 3 * 276, estimat: 3 * 276 })
+    expect(picate(alg)).toEqual([])
+  })
 
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {
     const A = aleatoare(12, 24, generator(5))
