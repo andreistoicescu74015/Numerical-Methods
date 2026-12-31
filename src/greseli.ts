@@ -16,6 +16,17 @@ export const FARA_LOC: Greseala[] = [
   {
     loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatia 2 - valorile proprii ale unei matrici' },
     scrie: {
+      ro: 'Pentru vehiculele cuplate: "dynamica data de ecuatia diferentiala: d²y/dt = Ay".',
+      en: 'For the coupled vehicles: "dynamica data de ecuatia diferentiala: d²y/dt = Ay" (the dynamics given by the differential equation d²y/dt = Ay).',
+    },
+    corect: {
+      ro: 'Derivata a doua se scrie d²y/dt², deci ecuația este d²y/dt² = Ay. Pentru y(t) = c e^(λt) ea dă λ²c = Ac.',
+      en: 'The second derivative is written d²y/dt², so the equation is d²y/dt² = Ay. For y(t) = c e^(λt) it gives λ²c = Ac.',
+    },
+  },
+  {
+    loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatia 2 - valorile proprii ale unei matrici' },
+    scrie: {
       ro: 'Pentru o matrice A de ordin 3: "(A − λ²I₂)c = 0".',
       en: 'For a matrix A of order 3: "(A − λ²I₂)c = 0".',
     },
@@ -110,6 +121,17 @@ export const FARA_LOC: Greseala[] = [
     corect: {
       ro: 'c_ij poate fi nenul doar dacă i + p ≥ j − q și i − p ≤ j + q, adică |i − j| ≤ p + q; lățimea lui C = AB este cel mult p + q. Pentru A = B = [1 1 0; 1 1 1; 0 1 1], cu p = q = 1, c_13 = 1.',
       en: 'c_ij can be nonzero only if i + p ≥ j − q and i − p ≤ j + q, that is |i − j| ≤ p + q; the width of C = AB is at most p + q. For A = B = [1 1 0; 1 1 1; 0 1 1], with p = q = 1, c_13 = 1.',
+    },
+  },
+  {
+    loc: { doc: 'carte', loc: 'Problema 1.21' },
+    scrie: {
+      ro: 'Pentru ‖x‖_A = √(xᵀAx), cu A simetrică pozitiv definită: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A".',
+      en: 'For ‖x‖_A = √(xᵀAx), with A symmetric positive definite: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A" (the proof of the inequality ‖x + y‖_A ≤ ‖x‖_A‖y‖_A).',
+    },
+    corect: {
+      ro: 'Inegalitatea triunghiului are o sumă: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. Cu produsul nu este adevărată: pentru A = [1] și x = y = 1 ar spune 2 ≤ 1.',
+      en: 'The triangle inequality has a sum: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. With the product it is not true: for A = [1] and x = y = 1 it would say 2 ≤ 1.',
     },
   },
   {
