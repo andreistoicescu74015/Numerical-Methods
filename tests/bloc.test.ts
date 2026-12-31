@@ -138,10 +138,11 @@ describe('cardul nu arată alt calcul decât urma', () => {
           for (const x of c.randuri) {
             if (x.schimb) continue
             // formula cu un interval gol este refăcută din părți, cu 0 în loc de tablouri fără elemente
-            expect(motor.has(x.tex) || x.parti!.numere.some((b) => b.gol), x.tex).toBe(true)
+            expect(motor.has(x.tex) || !!x.parti?.numere.some((b) => b.gol), x.tex).toBe(true)
             expect(x.tex).not.toContain('\\begin{bmatrix}  \\end{bmatrix}')
             // niciun tablou desfășurat nu rămâne fără nume
-            for (const b of x.parti!.numere) if (b.linii) expect(b.nume, x.tex).toBeTruthy()
+            // un apel nu are părți: formula lui numește doar tablourile
+            for (const b of x.parti?.numere ?? []) if (b.linii) expect(b.nume, x.tex).toBeTruthy()
           }
         })
       }
