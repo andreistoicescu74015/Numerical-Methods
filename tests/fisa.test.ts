@@ -64,6 +64,10 @@ describe('fișele algoritmilor', () => {
     expect(marimiDin(intrari, 7).finale).toBeUndefined()
   })
 
+  it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {
+    expect(TITLURI.IV.map(norma)).toContain(norma('Rezolvarea de sisteme liniare: m ≠ n'))
+  })
+
   describe.each(CU_FISA)('%s', (id, a, f) => {
     it('fiecare exemplu are toate intrările și se termină cum spune; cel de pornire respectă ipotezele', () => {
       expect(new Set(f.exemple.map((e) => e.id)).size).toBe(f.exemple.length)
