@@ -39,13 +39,13 @@ export const randuriSursa = (f: Fisa): Text[] => [
 
 export type Naturi = (id: string) => DefNatura | undefined
 
-// enuntul unei ipoteze, al naturii ei cand are una
+// Enuntul unei ipoteze, al naturii ei cand are una. O natura fara enunt, sau scrisa gresit, isi arata id-ul:
+// biblioteca se incarca, iar tests/fisa.test.ts opreste fisa care o numeste.
 export function enunt(h: Ipoteza, naturi: Naturi): Text {
   if (h.text) return h.text
-  const d = naturi(h.natura!)
-  const t = d?.enunt ?? d?.meniu?.titlu
-  if (!t) throw new Error(`natura "${h.natura}" nu are enunt`)
-  return t
+  const id = h.natura!
+  const d = naturi(id)
+  return d?.enunt ?? d?.meniu?.titlu ?? { ro: id, en: id }
 }
 
 // Ipotezele cerute pe care valorile nu le respecta, cu numele intrarii. O matrice care nu este patrata,

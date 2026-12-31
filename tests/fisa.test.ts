@@ -74,7 +74,8 @@ describe('fișele algoritmilor', () => {
       const rupte = new Set(f.exemple.flatMap((e) => incalcate(f, e.valori, natura).map((x) => x.ipoteza)))
       for (const i of f.intrari)
         for (const h of i.ipoteze ?? []) {
-          if (h.natura) expect(natura(h.natura)?.incalca, `${i.nume}: natura "${h.natura}"`).toBeTypeOf('function')
+          const d = h.natura ? natura(h.natura) : undefined
+          if (h.natura) expect([typeof d?.incalca, !!(d?.enunt ?? d?.meniu?.titlu)], `${i.nume}: natura "${h.natura}", cu verificare și cu enunț`).toEqual(['function', true])
           else expect(NATURI.filter((d) => d.incalca && [d.enunt?.ro, d.meniu?.titlu.ro].includes(h.text!.ro)).map((d) => d.id), `${i.nume}: "${h.text!.ro}"`).toEqual([])
           if (i.tip !== 'scalar' && h.natura && !h.suficienta) expect(rupte.has(h), `${i.nume}: ${h.natura}`).toBe(true)
         }
