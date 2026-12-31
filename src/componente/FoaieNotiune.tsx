@@ -63,7 +63,7 @@ export function FoaieNotiune({ drum, onDrum, inapoiLa, onInchide, pagina, onAlgo
         ) : (
           <span>{x('notiune')}</span>
         )}
-        <button type="button" className="foaie-inchide" onClick={onInchide}>
+        <button type="button" className="foaie-inchide" title={inapoiLa} onClick={onInchide}>
           <span className="foaie-spre">{inapoiLa}</span>
           <span aria-hidden="true">×</span>
         </button>

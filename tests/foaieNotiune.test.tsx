@@ -79,6 +79,8 @@ describe('foaia deschisă dintr-o etichetă', () => {
     expect(document.activeElement!.textContent).toBe('Eliminarea gaussiană')
     await apasa(gazda.querySelector('.foaie-inchide')!)
     expect(cereri).toEqual([['inchide']])
+    // un nume care nu încape se taie, dar se poate citi întreg
+    expect((gazda.querySelector('.foaie-inchide') as HTMLElement).title).toBe('înapoi la tactul 4')
     // eticheta este a paginii: la alt pas are alt număr, iar foaia rămâne deschisă
     await act(async () => peEticheta('înapoi la tactul 5'))
     expect(cap()).toEqual(['noțiune', 'înapoi la tactul 5×'])

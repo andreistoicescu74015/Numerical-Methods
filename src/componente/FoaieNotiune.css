@@ -26,7 +26,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem;
+  gap: 0.25rem;
   height: 2.75rem;
   padding: 0 0.75rem 0 var(--stanga);
   background: var(--fundal);
@@ -45,17 +45,26 @@
   font-size: inherit;
 }
 
-/* când cele două nume nu încap, al pasului se taie, iar semnul de închidere rămâne */
+/* Când cele două nume nu încap, se strâng întâi marginile butonului de la pas, apoi numele lui se taie, iar semnul de
+   închidere rămâne. */
 .foaie-cap .foaie-inchide {
   flex: 0 1 auto;
   min-width: 0;
-  gap: 0.6rem;
-  padding: 0 0.7rem;
+  gap: 0;
+  padding: 0 0.25rem;
   border-color: var(--titlu);
   color: var(--titlu);
 }
 
+.foaie-inchide::before,
+.foaie-inchide::after {
+  content: '';
+  flex: 0 1000000 auto;
+  width: 0.45rem;
+}
+
 .foaie-spre {
+  margin-right: 0.6rem;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
