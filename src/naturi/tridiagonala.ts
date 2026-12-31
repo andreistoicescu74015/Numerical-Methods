@@ -12,7 +12,7 @@ const natura: DefNatura = {
     en: 'random: tridiagonal, with every leading principal submatrix nonsingular, so that elimination without pivoting works',
   },
   meniu: { ordine: 90, titlu: { ro: 'tridiagonală', en: 'tridiagonal' } },
-  notiune: 'banda',
+  notiune: 'tridiagonala',
   implica: [{ id: 'hessenberg' }, { id: 'hessenbergInf' }],
   abateri: {
     naturaTridiagonala: {

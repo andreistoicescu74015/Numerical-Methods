@@ -818,6 +818,8 @@ describe('naturile din src/naturi', () => {
   it('o natură care se poate cere își spune proprietatea, ca un rând de ipoteză; noțiunea ei există', () => {
     for (const d of NATURI) {
       if (d.notiune !== undefined) expect(notiune(d.notiune), `${d.id}: ${d.notiune}`).toBeDefined()
+      // o noțiune cu numele naturii o definește chiar pe ea, deci natura nu trimite la una mai largă
+      if (d.notiune !== undefined && notiune(d.id)) expect(d.notiune, d.id).toBe(d.id)
       const t = d.enunt ?? d.meniu?.titlu
       // un fel doar de generat nu este o ipoteză
       expect(!!t, d.id).toBe(!!d.incalca)
