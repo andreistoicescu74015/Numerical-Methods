@@ -193,19 +193,6 @@ const grup: GrupNotiuni = {
         ro: 'A = [1 0 1; 1 5 0; −1 1 −1] are valorile proprii 5.0394 și −0.0197 ± 0.4450i, deci ρ(A) = 5.0394 și puterile ei nu tind la 0. Normele sunt mai mari: ‖A‖_F = 5.5678, iar norma 1 și norma ∞ sunt amândouă 6.',
         en: 'A = [1 0 1; 1 5 0; −1 1 −1] has the eigenvalues 5.0394 and −0.0197 ± 0.4450i, so ρ(A) = 5.0394 and its powers do not tend to 0. The norms are larger: ‖A‖_F = 5.5678, and the 1-norm and the ∞-norm are both 6.',
       },
-      greseli: [
-        {
-          loc: { doc: 'slide', curs: 'V', titlu: 'Stabilitatea sistemelor - cazul discret' },
-          scrie: {
-            ro: '"sistemul este stabil daca toate valorile proprii λ_i ale lui A sunt in discul unitate", pentru x_(t+1) = Ax_t.',
-            en: '"sistemul este stabil daca toate valorile proprii λ_i ale lui A sunt in discul unitate" (the system is stable if all the eigenvalues λ_i of A are in the unit disc), for x_(t+1) = Ax_t.',
-          },
-          corect: {
-            ro: 'Valorile proprii trebuie să fie în interiorul discului, |λ_i| < 1, cum spune și concluzia demonstrației. A = [1] are valoarea proprie 1, pe marginea discului, iar x_(t+1) = x_t nu tinde la 0.',
-            en: 'The eigenvalues must be inside the disc, |λ_i| < 1, as the conclusion of the proof says too. A = [1] has the eigenvalue 1, on the boundary of the disc, and x_(t+1) = x_t does not tend to 0.',
-          },
-        },
-      ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Valori si vectori proprii - generalitati' },
         { doc: 'slide', curs: 'V', titlu: 'Stabilitatea sistemelor - cazul discret' },
