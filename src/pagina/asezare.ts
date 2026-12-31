@@ -1,0 +1,86 @@
+// Cum stau grilele în scenă, după cât loc au: distanța dintre ele, mărimea celulelor, locul comutatoarelor și al
+// explicațiilor. Totul se hotărăște din toate tablourile rulării, deci nimic nu se mută de la un pas la altul. Lățimile
+// sunt în rem.
+import { latimeGrila } from '../componente/Grila'
+import type { Margini } from '../margini'
+
+export interface DeAsezat {
+  // cel mai lung text din fiecare coloană, pe toată rularea
+  latimi: number[]
+  loc?: Margini['loc']
+}
+
+const latime = ({ latimi, loc }: DeAsezat, compacta: boolean) => latimeGrila(latimi, loc, compacta)
+const suma = (l: number[]) => l.reduce((s, x) => s + x, 0)
+
+// cel mai mic loc dintre două grile de pe același rând
+const SPATIU_MINIM = 0.4
+// cel mai mare spațiu, de la `maxim` la `minim`, cu care ce este pe rând încape în `loc`; null când nu încape cu niciunul
+function spatiul(maxim: number, ocupat: (spatiu: number) => number, loc: number, minim = SPATIU_MINIM): number | null {
+  for (let x = maxim; x > minim - 0.001; x -= 0.05) if (ocupat(x) <= loc) return Number(x.toFixed(2))
+  return null
+}
+
+// între grile, obișnuit și cu celule mici; lângă comutatoare rămâne cel puțin al doilea
+const SPATIU = 1.25
+const SPATIU_MIC = 0.75
+// semnele "·" și "=" dintre grilele unei ecuații, și spațiul de lângă ele, când rândul are loc
+const SEMNE = 1.2
+export const SPATIU_ECUATIE = 0.6
+// sub atât, o matrice derulată în cutia ei nu mai are ce arăta
+const CUTIE_MINIMA = 12
+
+export interface AsezareaRularii {
+  compacta: boolean
+  spatiu: number
+  // Grila care se derulează în cutia ei, când nici celulele mici nu încap pe un rând. null: niciuna; dacă tot nu încap,
+  // trec pe mai multe rânduri.
+  derulata: string | null
+  // comutatoarele stau la dreapta grilelor, nu pe un rând al lor, deasupra
+  alaturi: boolean
+}
+
+// Grilele algoritmului: de mărime obișnuită cât încap pe un rând, fie și mai apropiate. `ecuatie`: trei dintre ele sunt
+// un sistem A · x = b; `comutatoare`: cât loc cer ele, unul sub altul.
+export function asazaRularea(grile: Map<string, DeAsezat>, ecuatie: boolean, comutatoare: number, loc: number): AsezareaRularii {
+  const intre = (x: number) => (ecuatie ? x * (grile.size - 3) + 4 * Math.min(SPATIU_ECUATIE, x) + SEMNE : x * (grile.size - 1))
+  const lat = (compacta: boolean) => [...grile].map(([nume, g]) => [nume, latime(g, compacta)] as const)
+  const ocupat = (compacta: boolean) => (x: number) => suma(lat(compacta).map(([, l]) => l)) + intre(x)
+  const langa = spatiul(SPATIU, ocupat(false), loc - SPATIU_MIC - comutatoare, SPATIU_MIC)
+  if (langa !== null) return { compacta: false, spatiu: langa, derulata: null, alaturi: true }
+  for (const compacta of [false, true]) {
+    const spatiu = spatiul(compacta ? SPATIU_MIC : SPATIU, ocupat(compacta), loc)
+    if (spatiu !== null) return { compacta, spatiu, derulata: null, alaturi: false }
+  }
+  const [cea, ...restul] = lat(true).sort((a, b) => b[1] - a[1])
+  const derulata = loc - suma(restul.map(([, l]) => l)) - intre(SPATIU_MINIM) >= CUTIE_MINIMA
+  return { compacta: true, spatiu: derulata ? SPATIU_MINIM : SPATIU_MIC, derulata: derulata ? cea[0] : null, alaturi: false }
+}
+
+export interface AsezareaFormulei {
+  compacta: boolean
+  spatiu: number
+  // unde stau explicațiile: fiecare sub grila ei; toate la dreapta grilelor; toate sub ele
+  texte: 'sub' | 'dreapta' | 'jos'
+}
+
+// între matricele din formulă, când au loc
+const SPATIU_FORMULA = 1.6
+// cea mai îngustă coloană de explicații și cea mai îngustă grilă sub care încape una
+const COLOANA_TEXTELOR = 14
+const GRILA_CU_TEXT = 8
+
+// Matricele din formulă: una lângă alta, cu celule mici când o cere lățimea.
+export function asazaFormula(grile: DeAsezat[], loc: number): AsezareaFormulei {
+  const nr = grile.length - 1
+  const lat = (compacta: boolean) => grile.map((g) => latime(g, compacta))
+  const obisnuite = lat(false)
+  const liber = loc - suma(obisnuite) - nr * SPATIU_FORMULA
+  if (liber >= 0) {
+    if (liber - SPATIU_FORMULA >= COLOANA_TEXTELOR) return { compacta: false, spatiu: SPATIU_FORMULA, texte: 'dreapta' }
+    // locul rămas se împarte între grile, ca textul de sub fiecare să fie mai lat decât ea
+    if (Math.min(...obisnuite) >= GRILA_CU_TEXT) return { compacta: false, spatiu: nr ? Math.min(3.5, SPATIU_FORMULA + liber / nr) : SPATIU_FORMULA, texte: 'sub' }
+    return { compacta: false, spatiu: SPATIU_FORMULA, texte: 'jos' }
+  }
+  return { compacta: true, spatiu: spatiul(SPATIU_FORMULA, (x) => suma(lat(true)) + nr * x, loc) ?? SPATIU_MIC, texte: 'jos' }
+}

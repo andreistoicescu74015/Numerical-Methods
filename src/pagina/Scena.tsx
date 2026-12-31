@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { Formula } from '../componente/Formula'
 import { Scris } from '../componente/Scris'
@@ -6,7 +6,7 @@ import { usePreferinte } from '../preferinte'
 import { film as filmul } from '../structura'
 import { vederi } from '../vederi'
 import { CardPas } from './CardPas'
-import type { Derivate } from './deriva'
+import { latimiFormula, type Derivate } from './deriva'
 import { Grile } from './Grile'
 import { Legenda } from './Legenda'
 import type { Parcurs } from './parcurs'
@@ -15,14 +15,30 @@ import type { Vedere } from './vedere'
 
 // peste atâtea celule, grilele se desenează fără animații
 const CELULE_ANIMATE = 150
-// peste atâtea celule, grilele trec în formatul compact
-const CELULE_COMPACT = 36
 
 interface Props {
   problema: Problema
   parcurs: Parcurs
   vedere: Vedere
   d: Derivate | null
+}
+
+// Lățimea scenei, în rem, fără marginile ei. Se ia lățimea întreagă a zonei, nu cea rămasă lângă bara de derulare: bara
+// poate apărea sau dispărea chiar din cauza așezării. Până la prima măsurare, și în jsdom, este cea de la 1440 px.
+function useLatimeaScenei() {
+  const [latime, setLatime] = useState(38)
+  const ref = useCallback((el: HTMLElement | null) => {
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const masoara = () => {
+      const s = getComputedStyle(el)
+      setLatime((el.offsetWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / parseFloat(getComputedStyle(document.documentElement).fontSize))
+    }
+    masoara()
+    const o = new ResizeObserver(masoara)
+    o.observe(el, { box: 'border-box' })
+    return () => o.disconnect()
+  }, [])
+  return [ref, latime] as const
 }
 
 // Pasul curent: ce trebuie știut despre rulare, cardul pasului, grilele și legenda lor.
@@ -49,8 +65,11 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
   const cuStructura = vedere.lentila === 'structura'
   const film = useMemo(() => (cuStructura && rulare ? filmul(rulare) : null), [cuStructura, rulare])
 
+  const [ref, latime] = useLatimeaScenei()
+  const formula = useMemo(() => (rulare && alg && dinBiblioteca && d ? latimiFormula(rulare, alg, d.opriri) : null), [rulare, alg, dinBiblioteca, d?.opriri])
+
   return (
-    <section className={`scena${invechit ? ' veche' : ''}`} aria-label={t('pasulCurent')}>
+    <section ref={ref} className={`scena${invechit ? ' veche' : ''}`} aria-label={t('pasulCurent')}>
       {invechit && (
         <p className="invechit" role="status">
           {t('invechit')}
@@ -88,7 +107,7 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
           </span>
         </p>
       )}
-      <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} film={film} animat={animat} compact={celule > CELULE_COMPACT} />
+      <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} latimiFormula={formula} film={film} latime={latime} animat={animat} />
       <Legenda lentila={vedere.lentila} proprii={film?.sursa === 'proprii'} zerouri={!!d?.zerouri} goale={(!!d?.sistem && !d.stare[d.sistem.x]) || (vedere.cuVederi && dinFormula.some((v) => !!v.necalculate?.size))} />
     </section>
   )

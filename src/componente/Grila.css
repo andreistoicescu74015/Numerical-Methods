@@ -18,11 +18,6 @@
   position: relative;
 }
 
-/* un vector nu are număr deasupra, dar îi ține locul: prima lui linie stă în dreptul primei linii a matricei */
-.celule.cu-margini .indice[role='columnheader'] {
-  min-height: 1lh;
-}
-
 /* lângă numele liniilor, coloana numerelor este mai îngustă: 12 px, cât două cifre */
 .celule.cu-nume-linii {
   --indice: 0.75rem;
@@ -103,6 +98,12 @@
    componentă a lui u: litera din colț stă, în culoarea textului, singura care se citește pe acest fond. */
 .celula.rol-citit.pastrat {
   padding-left: 0.65rem;
+}
+
+/* în celula mică, un număr de șapte caractere încape lângă literă doar cu margini mai înguste */
+.grila.compacta .rol-mult,
+.grila.compacta .rol-citit.pastrat {
+  padding: 0 0.1rem 0 0.5rem;
 }
 
 .celula.rol-citit.pastrat::after {

@@ -1291,6 +1291,27 @@ button.mic {
   flex: none;
 }
 
+/* comutatoarele stau deasupra grilelor algoritmului sau, cand este loc, la dreapta lor (src/pagina/asezare.ts) */
+.grilele-rularii {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  flex: none;
+}
+
+.grilele-rularii.alaturi {
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: flex-start;
+  column-gap: 0.75rem;
+}
+
+.alaturi .comutatoare {
+  flex-direction: column;
+  align-items: flex-end;
+  flex: none;
+}
+
 /* ce arata celulele si daca se vad matricele din formula */
 .comutatoare {
   display: flex;
@@ -1305,19 +1326,57 @@ button.mic {
   color: var(--text-sters);
 }
 
-.vedere .explicatie {
-  margin: 0.2rem 0 0;
-  max-width: 16rem;
+/* o matrice prea lata si cu celule mici se deruleaza in cutia ei, langa celelalte */
+.grile.pe-un-rand,
+.pe-un-rand .ecuatie {
+  flex-wrap: nowrap;
+  min-width: 0;
+}
+
+.cutie-grila {
+  flex: none;
+}
+
+.cutie-grila.derulata {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+/* numele matricei ramane la vedere oricat s-ar derula */
+.derulata figcaption {
+  position: sticky;
+  left: 0;
+  width: max-content;
+}
+
+.explicatie {
+  margin: 0;
   font-size: 0.75rem;
   line-height: 1.35;
   color: var(--text-sters);
 }
 
-.grile.compact {
-  --cel: 1.9rem;
-  --cel-min: 2.1rem;
-  --indice: 1.1rem;
-  gap: 1rem;
+.explicatie b {
+  font-family: var(--mono);
+  color: var(--titlu);
+}
+
+/* sub grila ei, explicatia nu ii schimba latimea */
+.vedere .explicatie {
+  margin-top: 0.2rem;
+  width: 0;
+}
+
+.explicatii.dreapta {
+  flex: 1 1 14rem;
+  align-self: flex-end;
+}
+
+.explicatii.jos {
+  flex: none;
+  columns: 14rem 2;
+  column-gap: 1rem;
 }
 
 .grila {
@@ -1347,8 +1406,9 @@ button.mic {
   font-size: 0.85rem;
 }
 
-.grile.compact .celule {
-  font-size: 0.75rem;
+/* un vector nu are numar deasupra, dar ii tine locul: liniile lui stau in dreptul celor ale matricei de langa el */
+.indice[role='columnheader'] {
+  min-height: 1lh;
 }
 
 /* un rand este un subgrid: coloanele raman ale grilei, iar randul ecuatiei curente poate avea contur */
@@ -1464,6 +1524,8 @@ button.mic {
   border-radius: 3px;
   color: var(--text);
   font-variant-numeric: tabular-nums;
+  /* un numar ca -3.6e-2 nu se rupe dupa minus */
+  white-space: nowrap;
   overflow: hidden;
 }
 
@@ -1560,8 +1622,16 @@ button.mic {
   padding: 0;
 }
 
+/* semnul schimbat acum este mai mare decat celelalte si trebuie sa incapa si el in mostra */
 .legenda.semne .celula {
   font-family: var(--mono);
+  font-size: 0.7rem;
+  line-height: 1;
+}
+
+.legenda.semne .celula.semn-umplut,
+.legenda.semne .celula.semn-nou {
+  font-size: 0.95rem;
 }
 
 .legenda .celula.rol-gata::after {

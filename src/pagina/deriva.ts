@@ -6,7 +6,7 @@ import type { Marcaj } from '../componente/Comenzi'
 import { fmtCelula } from '../componente/Grila'
 import type { Etapa } from '../componente/Operatii'
 import { ecuatia, linieEcuatie, type Ecuatie } from '../ecuatie'
-import { latimiColoane, marginiOpriri, type Margini } from '../margini'
+import { latimiColoane, latimiTablou, marginiOpriri, type Margini } from '../margini'
 import { moment } from '../moment'
 import { evaluari, operatiiPeLinii, variabilePeLinie, type Evaluare } from '../motor/analiza'
 import { stareLa, urma, type Pas, type Rezultat } from '../motor/interpretor'
@@ -17,6 +17,7 @@ import { verifica, type Verificare } from '../motor/verificare'
 import { opriri, oprireaLa, type Opriri } from '../niveluri'
 import { OPERATII } from '../operatii'
 import { baza } from '../relatii'
+import { vederi } from '../vederi'
 import { eSursa, type RulareCurenta } from './problema'
 
 // peste atâția pași, cursorul pe urmă păstrează doar crestăturile mari
@@ -38,6 +39,8 @@ interface DinRulare {
   latimi: Map<string, number[]>
   // opririle parcursului, la fiecare nivel
   opriri: Opriri
+  // sistemul algoritmului se vede pe grile, măcar de la un pas încolo
+  cuEcuatie: boolean
   // pozițiile care sunt zero știut dinainte, pentru o matrice bandă
   zerouri: Pozitii | null
   // variabilele de pe fiecare linie a pseudocodului
@@ -146,6 +149,7 @@ function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { inchei
   const dinBiblioteca = !!alg && eSursa(alg, r.din.sursa)
   const iteratii = evaluari(rez.pasi)
   const o = opriri(program, rez, dinBiblioteca ? alg.etape : null)
+  const e = dinBiblioteca ? alg.ecuatie : null
   // o metodă iterativă oprită de maxiter are și ea o stare de verificat: reziduul de la oprire
   const deVerificat = !!alg && (rez.final === 'gata' || (rez.final === 'stop' && alg.fel === 'iterativ'))
   return {
@@ -154,6 +158,7 @@ function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { inchei
     marcaje: crestaturi(rez, iteratii.length > 0),
     latimi: latimiColoane(rez),
     opriri: o,
+    cuEcuatie: !!e && rez.stare[e.A]?.tip === 'matrice' && rez.stare[e.b]?.tip === 'vector',
     marginile: marginiOpriri(program, rez, o, 'element'),
     zerouri: dinBiblioteca ? zerouriStiute(alg, intrari) : null,
     variabile: variabilePeLinie(program),
@@ -198,6 +203,18 @@ export function deriva(r: RulareCurenta, alg: Algoritm | null, k: number): Deriv
   }
 
   return { ...date, stare, pas, tablouri, ...terminate(rez, capete, k), margini: marginile[oprireaLa(date.opriri.element, k)], sistem, ecuatie, moment: alg ? moment(alg.fisa ?? {}, program, rez, intrari, k) : null }
+}
+
+// peste atâtea tacte, matricele din formulă se citesc doar la sfârșitul iterațiilor
+const TACTE_CITITE = 200
+
+// Matricele din formulă care apar pe parcurs, fiecare cu cel mai lung text din fiecare coloană a ei. Se citesc la
+// sfârșitul tactelor: la mijlocul unuia o valoare poate fi mai lungă, deci grila își ia și textele de acum.
+export function latimiFormula(r: RulareCurenta, alg: Algoritm, o: Opriri): Map<string, number[]> {
+  const m = new Map<string, number[]>()
+  for (const { pana } of o.tact.length > TACTE_CITITE ? o.iteratie : o.tact)
+    if (pana >= 0) for (const v of vederi(alg, r.program, r.rez, r.intrari, pana)) m.set(v.nume, latimiTablou(v.tablou).map((l, j) => Math.max(l, m.get(v.nume)?.[j] ?? 1)))
+  return m
 }
 
 // Lângă linia curentă stau valorile cu care se calculează, "k = 1, i = 2": scalarul scris apare cu valoarea

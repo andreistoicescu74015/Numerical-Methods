@@ -33,6 +33,14 @@ const latimeSir = (caractere: number, sir: number) => caractere * 0.45 + spatiuS
 const INALTIME_SIR = 0.875
 const suma = (l: number[]) => l.reduce((s, x) => s + x, 0)
 
+// Cât ține o grilă pe lățime, în rem, cu mărimile din index.css și din Grila.css; la litera de 0.85rem un caracter are
+// 0.51rem, la cea de 0.75rem, 0.45rem.
+export function latimeGrila(latimi: number[], loc: Margini['loc'] | undefined, compacta: boolean): number {
+  const [indice, minim, caracter, margine] = compacta ? [1.1, 2.1, 0.45, 0.8] : [1.25, 2.75, 0.51, 1.1]
+  const nume = loc?.linii ?? []
+  return suma(nume.map(latimeSir)) + (nume.length ? 0.75 : indice) + suma(latimi.map((l) => 0.125 + Math.max(minim, l * caracter + margine)))
+}
+
 // Un nume de pe margine, cu acoladă când ține mai multe linii sau coloane. Grila îl așază peste liniile lui
 // (grid-row), iar distanța până la numere vine din șirul lui. Cititorul de ecran îl are în eticheta liniei.
 function Nume({ x, axa, loc }: { x: NumeMargine; axa: 'linii' | 'coloane'; loc: Margini['loc'] }) {

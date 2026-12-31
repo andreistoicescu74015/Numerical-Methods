@@ -3,13 +3,14 @@
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { BIBLIOTECA } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { PALETA_MARIMI, lentilaDePornire } from '../src/straturi'
 import { parseaza } from '../src/motor/parser'
 import { SEMNE } from '../src/structura'
 import { TEXTE_STRUCTURA } from '../src/texte/structura'
 import { alege, apasa, comanda, faraIntrebari, intreaba, laPas, monteaza, pozitie } from './pagina'
 import { definitiiCu } from './rulare'
+import { cumSeVede } from './scris'
 
 const la = (adresa: string) => {
   window.history.replaceState(null, '', adresa)
@@ -118,5 +119,77 @@ describe('comutatorul grilelor', () => {
     expect(note()).toEqual([treapta('peste 1/10'), undefined])
     await comanda(gazda, 'pasInainte')
     expect(note()[0]).toBe(treapta('peste 1/1000'))
+  })
+})
+
+describe('așezarea grilelor', () => {
+  const nume = (gazda: HTMLElement, unde: string) => [...gazda.querySelectorAll(`${unde} figcaption`)].map((f) => f.firstChild!.textContent!.trim())
+  const texte = (gazda: HTMLElement) => [...gazda.querySelectorAll('.explicatie')].map((x) => x.textContent)
+
+  it('L, U și P, în ordinea aceasta, fiecare cu explicația ei o singură dată; P de la ROTG, care nu este a unor permutări, rămâne la locul ei', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    expect(nume(gazda, '.vederi-grile')).toEqual(['L', 'U', 'P'])
+    const dinFisa = new Map(algoritm('GPP')!.fisa!.vederi!.map((v) => [v.nume, cumSeVede(v.text.ro)]))
+    expect(texte(gazda)).toEqual(['L', 'U', 'P'].map((x) => dinFisa.get(x)))
+    await alege(gazda, 'ROTG')
+    // aici matricele apar abia pe parcurs, dar bifa lor este pe loc de la început
+    expect([nume(gazda, '.vederi-grile').length, !!gazda.querySelector('.comutatoare .bifa')]).toEqual([0, true])
+    await comanda(gazda, 'laSfarsit')
+    expect(nume(gazda, '.vederi-grile')).toEqual(algoritm('ROTG')!.fisa!.vederi!.map((v) => v.nume))
+  })
+
+  it('în lista de explicații numele grilei se scrie o singură dată, și când textul începe cu el', async () => {
+    const gazda = await la('/?algoritm=JACOBI')
+    await laPas(gazda, 20)
+    // "B = D⁻¹N, matricea de iterație..." și "c = D⁻¹b"
+    expect(gazda.querySelector('.explicatii.dreapta')).not.toBeNull()
+    expect(texte(gazda)[0]).toMatch(/^B = D−1N, /)
+    expect(texte(gazda)[1]).toBe('c = D−1b')
+  })
+
+  it('comutatoarele stau lângă grile când au loc, altfel deasupra lor, iar așezarea ține toată rularea', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    await faraIntrebari(gazda)
+    const alaturi = () => gazda.querySelector('.grilele-rularii')!.classList.contains('alaturi')
+    expect(alaturi()).toBe(true)
+    // x și p apar pe parcurs, dar locul lor este socotit de la început
+    await alege(gazda, 'S_GPP')
+    expect(alaturi()).toBe(false)
+    const spatiu = () => gazda.querySelector<HTMLElement>('.grile:not(.vederi-grile)')!.style.columnGap
+    const inceput = spatiu()
+    for (const capat of ['laSfarsit', 'pasInapoi'] as const) {
+      await comanda(gazda, capat)
+      expect([alaturi(), spatiu()]).toEqual([false, inceput])
+    }
+  })
+
+  it('o matrice prea lată se derulează în cutia ei, cu vectorii lângă ea', async () => {
+    const n = 12
+    const gazda = await propriu('s ← a_11', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))), b: Array(n).fill(1) })
+    const cutii = [...gazda.querySelectorAll('.cutie-grila')].map((c) => [c.querySelector('figcaption')!.firstChild!.textContent!.trim(), c.classList.contains('derulata'), c.querySelector('.grila')!.classList.contains('compacta')])
+    expect(cutii).toEqual([['A', true, true], ['b', false, true]])
+    expect(gazda.querySelector('.grile')!.classList.contains('pe-un-rand')).toBe(true)
+  })
+
+  it('cutia derulată urmează pasul: celula scrisă de el ajunge în vedere, la dreapta și înapoi la stânga', async () => {
+    // jsdom nu așază nimic: cutia are 200 px, iar coloana j a lui A stă la 60 (j - 1), minus cât s-a derulat
+    const spion = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const j = Number(/^A\(\d+,(\d+)\)/.exec(this.getAttribute('aria-label') ?? '')?.[1])
+      const x = j ? 60 * (j - 1) - this.closest('.cutie-grila')!.scrollLeft : 0
+      return new DOMRect(x, 0, j ? 60 : 200, 30)
+    })
+    try {
+      const n = 12
+      const gazda = await propriu('a_{1, 11} ← 1\na_{1, 2} ← 1', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))) })
+      await faraIntrebari(gazda)
+      const derulat = () => gazda.querySelector('.cutie-grila.derulata')!.scrollLeft
+      // coloana 11 se încheie la 660
+      expect(derulat()).toBe(460)
+      await comanda(gazda, 'pasInainte')
+      // coloana 2 începe la 60
+      expect(derulat()).toBe(60)
+    } finally {
+      spion.mockRestore()
+    }
   })
 })

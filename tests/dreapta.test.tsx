@@ -386,7 +386,7 @@ describe('fila Despre', () => {
   it('niciun indice nu rămâne scris cu "_" sau "^" în textele algoritmului, ale contraexemplelor, ale fazei și ale matricelor din formulă', { timeout: 60000 }, async () => {
     const gazda = await monteaza()
     // textele citite la fiecare algoritm; codul, câmpurile și noțiunile, care au testul lor, nu sunt între ele
-    const PARTI = '.panou.despre, .contraexemple, .faza .text, .vedere .explicatie'
+    const PARTI = '.panou.despre, .contraexemple, .faza .text, .explicatie'
     const vazute = new Set<string>()
     for (const { id } of BIBLIOTECA) {
       await alege(gazda, id)
