@@ -415,14 +415,20 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('hessenberg'), b)).toEqual([])
   })
 
-  it('un algoritm care primește u și v apare la I + uvᵀ, tipul spus de legătura lui', () => {
+  it('un algoritm care nu primește matricea apare la tipul scris în fișa lui, cu câștigul față de cel care nu are tipul', () => {
     const sgpp = fisa('S_GPP', 'A', [{ natura: 'nesingulara' }])
-    const cuVectori = (legaturi: Partial<Legatura>[]) => ({ id: 'S_UV', intrari: [{ nume: 'u', tip: 'vector' }, { nume: 'v', tip: 'vector' }], fisa: { intrari: [], legaturi } }) as unknown as Algoritm
-    const suv = cuVectori([{ cu: 'S_GPP', fel: 'structura', natura: 'unitatePlusRang1', intrari: (v) => v, castig }])
-    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, suv])).toEqual([{ id: 'S_UV', fel: 'cere', naturi: ['unitatePlusRang1'], prin: 'unitatePlusRang1', inPlus: [], baza: 'S_GPP', castig }])
+    const cuVectori = (id: string, naturi: string[], legaturi: Partial<Legatura>[] = []) => ({ id, intrari: [{ nume: 'u', tip: 'vector' }], fisa: { intrari: [], legaturi, matrice: { naturi, text } } }) as unknown as Algoritm
+    const suv = cuVectori('S_UV', ['unitatePlusRang1'], [{ cu: 'S_GPP', fel: 'structura', intrari: (v) => v, castig }])
+    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, suv])).toEqual([{ id: 'S_UV', fel: 'cere', matrice: text, naturi: ['unitatePlusRang1'], prin: 'unitatePlusRang1', inPlus: [], baza: 'S_GPP', castig }])
     expect(algoritmiiTipului(pagina('simetrica'), [sgpp, suv])).toEqual([])
-    // fără natura legăturii nu se știe al cui tip este
-    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, cuVectori([{ cu: 'S_GPP', fel: 'structura', intrari: (v) => v, castig }])])).toEqual([])
+    // tipul nu ține de legătură: fără bază în bibliotecă rândul rămâne, fără câștig
+    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [suv])).toMatchObject([{ id: 'S_UV', baza: undefined }])
+    // două tipuri: apare la amândouă, iar celălalt este ce mai cere
+    const pas = cuVectori('IT_QRSIM', ['tridiagonala', 'simetrica'])
+    expect(algoritmiiTipului(pagina('tridiagonala'), [pas])).toMatchObject([{ naturi: ['tridiagonala'], inPlus: ['simetrica'] }])
+    expect(algoritmiiTipului(pagina('simetrica'), [pas])).toMatchObject([{ naturi: ['simetrica'], inPlus: ['tridiagonala'] }])
+    // o rudă cu același tip nu dă câștigul lui
+    expect(algoritmiiTipului(pagina('tridiagonala'), [pas, cuVectori('ALTUL', ['tridiagonala'], [{ cu: 'IT_QRSIM', fel: 'metoda', castig }])])[1]).toMatchObject({ id: 'ALTUL', baza: undefined })
   })
 
   it('pe o matrice triunghiulară rămân doar algoritmii adaptați care cer și ei una triunghiulară', () => {

@@ -129,6 +129,9 @@ export function starileIpotezelor(alg: Algoritm, definitii: Definitie[]): StareI
 
 // matricea despre care vorbește tabelul: prima intrare matrice; fără ea, algoritmul nu are rând
 export const principala = <I extends { tip: string }>(intrari: I[]): I | undefined => intrari.find((i) => i.tip === 'matrice')
+// Algoritmul primește matricea problemei. Când o dau alte intrări (`matrice` din fișă), prima intrare matrice este altceva
+// (factorul lui Cholesky, U din descompunere), deci nu spune nimic despre un tip.
+export const primesteMatricea = (a: Algoritm): boolean => !!principala(a.intrari) && !a.fisa?.matrice
 
 // O ipoteză cerută, sau condiția suficientă a unei metode iterative, pe care o are sigur orice matrice a tipului.
 export interface Temei {
@@ -148,7 +151,7 @@ export interface Temei {
 // iterativă ipotezele cerute nu ajung, ele spun doar când se poate calcula o iterație: trebuie și o condiție suficientă.
 export function garantie(alg: Algoritm, tip: Structura): Temei[] | null {
   const i = principala(alg.fisa?.intrari ?? [])
-  if (!i) return null
+  if (!i || !primesteMatricea(alg)) return null
   const are = implicate(tip)
   const temei = ({ natura: id }: Ipoteza): Temei | null => {
     if (id === 'banda' && i.latimi) {
@@ -292,11 +295,11 @@ export function sumaCelulelor(celule: unknown): string {
   return h.toString(16)
 }
 
-// Toți algoritmii cu o intrare matrice, pe toate tipurile din meniu. O celulă care nu este în fișier este 'necalculat',
+// Toți algoritmii care primesc matricea problemei, pe toate tipurile din meniu. O celulă care nu este în fișier este 'necalculat',
 // deci un algoritm nou nu cere nicio schimbare aici sau în fișier.
 export const tabelDin = (celule: Record<string, Record<Structura, Scrisa>>): TabelTipuri =>
   Object.fromEntries(
-    BIBLIOTECA.filter((a) => principala(a.intrari)).map((a) => [
+    BIBLIOTECA.filter(primesteMatricea).map((a) => [
       a.id,
       Object.fromEntries(
         STRUCTURI.map((tip): [Structura, VerdictTip] => {
@@ -380,11 +383,13 @@ export interface Potrivire {
   // 'merge': tot ce se cere este respectat, iar rularea dă rezultatul promis; la o metodă iterativă, și cu o condiție
   // suficientă. 'faraGarantie': rularea îl dă, dar nu urma din ipoteze. 'laLimita': în dublă precizie nu se poate hotărî
   // dacă o ipoteză este respectată. 'ipotezaIncalcata' și 'nuAjunge': rularea nu îl dă, cu sau fără o ipoteză încălcată.
-  // 'nuPorneste': matricea nu are forma cerută sau algoritmul nu primește o matrice.
+  // 'nuPorneste': matricea nu are forma cerută sau algoritmul nu primește matricea problemei.
   fel: 'merge' | 'faraGarantie' | 'laLimita' | 'ipotezaIncalcata' | 'nuAjunge' | 'nuPorneste'
   // ipoteza încălcată sau la limită, ori forma nepotrivită
   intrare?: string
   abatere?: Abatere
+  // matricea problemei, când o dau alte intrări
+  matrice?: Text
   // rularea făcută: intrările ei, numele celor alese de aplicație și cum s-a încheiat
   intrari?: Intrari
   alese?: string[]
@@ -396,7 +401,7 @@ export interface Potrivire {
 function potrivire(alg: Algoritm, A: number[][], date: Intrari, cifre?: number): Potrivire {
   const { id } = alg
   const M = principala(alg.intrari)
-  if (!M) return { id, fel: 'nuPorneste' }
+  if (!M || !primesteMatricea(alg)) return { id, fel: 'nuPorneste', matrice: alg.fisa?.matrice?.text }
   const intrari = cuMatricea(alg, A, generator(1), 'genereaza', date)
   const definitii = definitiiPe(alg, intrari)
   const b = blocaj(definitii, alg.intrari)

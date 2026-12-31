@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { incalcate } from '../src/biblioteca/deduse'
 import type { Fisa, Ipoteza } from '../src/biblioteca/fisa'
-import { OPTIUNI, TABEL, capat, garantie, maiIeftin, potriviri, principala, remedii, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type Potrivire, type VerdictTip } from '../src/contract'
+import { OPTIUNI, TABEL, capat, garantie, maiIeftin, potriviri, primesteMatricea, principala, remedii, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type Potrivire, type VerdictTip } from '../src/contract'
 import SCRIS from '../src/contract-tabel.json'
 import { definitiiDin, type Definitie } from '../src/intrari'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -35,6 +35,24 @@ const cuA = (id: string, A: number[][], restul: Intrari = {}): Definitie[] => {
 }
 
 describe('tabelul scris', () => {
+  it('un algoritm care primește un factor al matricei, nu matricea, nu are garanții, nici rând, nici încercare pe matricea scrisă', () => {
+    // fișa lui CHOL, ca și cum A ar fi factorul: problema este atunci despre AAᵀ
+    const chol = al('CHOL')
+    const text = { ro: 'AAᵀ, dată prin A', en: 'AAᵀ, given by A' }
+    const a: Algoritm = { ...chol, id: 'PROBA', fisa: { ...chol.fisa!, matrice: { naturi: ['spd'], text, calcul: () => [] } } }
+    expect([garantie(chol, 'spd')?.length, primesteMatricea(chol)]).toEqual([1, true])
+    expect([garantie(a, 'spd'), primesteMatricea(a)]).toEqual([null, false])
+    BIBLIOTECA.push(a)
+    try {
+      expect(Object.keys(tabelDin({}))).not.toContain('PROBA')
+      const p = [...potriviri(cuA('CHOL', [[2, 1], [1, 2]]))].filter((x) => ['CHOL', 'PROBA'].includes(x.id))
+      expect(p.map((x) => [x.id, x.fel, x.matrice])).toEqual([['CHOL', 'merge', undefined], ['PROBA', 'nuPorneste', text]])
+      expect((['ro', 'en'] as const).map((l) => textPotrivire(l, p[1]))).toEqual(['Matricea problemei nu este o intrare: AAᵀ, dată prin A.', 'The matrix of the problem is not an input: AAᵀ, given by A.'])
+    } finally {
+      BIBLIOTECA.pop()
+    }
+  })
+
   it('fiecare rând numește un algoritm cu o intrare matrice și tipuri din meniu, iar o celulă are numere care se leagă', () => {
     expect(IDURI.length).toBeGreaterThan(0)
     for (const id of IDURI) {
@@ -81,7 +99,7 @@ describe('tabelul scris', () => {
 
   it('un algoritm din bibliotecă fără rând în fișier este "necalculat", cu textul lui', () => {
     const gol = tabelDin({})
-    for (const a of BIBLIOTECA) expect(new Set(Object.values(gol[a.id] ?? {}).map((v) => v.fel)), a.id).toEqual(new Set(principala(a.intrari) ? ['necalculat'] : []))
+    for (const a of BIBLIOTECA) expect(new Set(Object.values(gol[a.id] ?? {}).map((v) => v.fel)), a.id).toEqual(new Set(primesteMatricea(a) ? ['necalculat'] : []))
     for (const { id, tip, v } of toate) expect(v.fel === 'necalculat', `${id}/${tip}`).toBe(!CELULE[id]?.[tip])
     expect(textVerdict('ro', al('CHOL'), 'spd', { fel: 'necalculat' }, 4)).toEqual({ scurt: 'încă necalculat', randuri: ['Algoritmul nu a fost încercat încă pe matrice de tipul acesta.'] })
   })

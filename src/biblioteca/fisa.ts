@@ -132,10 +132,6 @@ export interface Legatura {
   // Cum se obtin intrarile celuilalt din cele de aici: numele care difera ({ T: 'A' }), sau o functie,
   // cand matricea celuilalt nu este o intrare de aici (A = I + uvᵀ, din u si v). Lipsa: aceleasi nume.
   intrari?: Record<string, string> | ((v: Valori) => Valori)
-  // Doar la 'structura': id-ul naturii matricei pentru care este adaptat algoritmul, cand nicio ipoteza a intrarilor
-  // nu o numeste, pentru ca matricea nu este o intrare: 'unitatePlusRang1' la sistemul cu I + uvᵀ, dat prin u si v.
-  // Cu ea, pagina tipului de matrice gaseste algoritmul.
-  natura?: string
 }
 
 // ---------------------------------------------------------------- ce se arata pe parcursul rularii
@@ -307,6 +303,19 @@ export type Problema =
 // Asezarea unui sistem ca ecuatie A · x = b.
 export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
 
+// Matricea problemei, cand nu este o intrare: o dau alte intrari (I + uvᵀ prin u si v, T prin diagonalele f si g, LLᵀ prin
+// factorul ei). Cu ea, pagina unui tip de matrice si tabelul "problema pe structura" gasesc algoritmul, iar contractul
+// (src/contract.ts) nu il incearca pe alta matrice pe care o primeste, L sau U.
+export interface MatriceData {
+  // Tipurile de forma pe care le are mereu, fara cele implicate de altul din lista: 'bidiagonalaSup' singura, dar
+  // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma.
+  naturi: [string, ...string[]]
+  // care matrice este si ce intrari o dau, fara punct la sfarsit: "I + uvᵀ, dată prin u și v"
+  text: Text
+  // matricea, calculata din intrari; toate, cand sunt mai multe: factorii unui produs
+  calcul: (v: Valori) => number[][][]
+}
+
 export interface Fisa {
   // cheia din catalog si din adresa, numele fisierului si numele cu care se apeleaza din pseudocod
   id: string
@@ -368,6 +377,8 @@ export interface Fisa {
   intrari: Intrare[]
   // primul este cel de pornire
   exemple: [Exemplu, ...Exemplu[]]
+  // lipsa: matricea problemei este prima intrare matrice, iar tipul ei se citeste din `ipoteze`
+  matrice?: MatriceData
   // numele iesirilor, in ordinea in care le intoarce un apel si functia Python
   iesiri: string[]
 

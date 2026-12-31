@@ -109,6 +109,8 @@ export const CONTRACT = {
   rularea: { ro: 'Rularea {0}.', en: 'The run {0}.' },
   nuUrma: { ro: 'Din ce se poate verifica aici nu urma că reușește.', en: 'What can be checked here did not imply that it would succeed.' },
   faraMatrice: { ro: 'Algoritmul nu primește o matrice.', en: 'The algorithm takes no matrix.' },
+  // {0}: care este matricea problemei și ce intrări o dau
+  matriceData: { ro: 'Matricea problemei nu este o intrare: {0}.', en: 'The matrix of the problem is not an input: {0}.' },
   // {0}: numele intrărilor care nu sunt scrise de student sau nu au mărimea potrivită
   alese: { ro: 'alese de aplicație: {0}', en: 'chosen by the app: {0}' },
 } satisfies Record<string, Text>
@@ -169,7 +171,7 @@ export function textVerdict(limba: Limba, alg: Pick<Algoritm, 'intrari'>, tip: S
 // De ce un algoritm merge sau nu merge pe matricea scrisă.
 export function textPotrivire(limba: Limba, p: Potrivire): string {
   const abatere = p.abatere ? textAbatere(limba, p.abatere, p.intrare!) : ''
-  if (!p.capat) return abatere || scrie(limba, 'faraMatrice')
+  if (!p.capat) return abatere || (p.matrice ? scrie(limba, 'matriceData', p.matrice[limba]) : scrie(limba, 'faraMatrice'))
   const inPlus = p.fel === 'laLimita' ? scrie(limba, 'laLimitaExplicat') : p.fel === 'faraGarantie' ? scrie(limba, 'nuUrma') : ''
   return [abatere, scrie(limba, 'rularea', textCapat(limba, p.capat)), inPlus].filter(Boolean).join(' ')
 }

@@ -1,5 +1,5 @@
 // Scrie src/contract-tabel.json, tabelul "algoritm pe tip de matrice" pe care îl citește src/contract.ts: pentru fiecare
-// algoritm cu o intrare matrice și fiecare tip din meniu, câte rulări dau rezultatul promis. Se rulează după o schimbare
+// algoritm care primește matricea problemei și fiecare tip din meniu, câte rulări dau rezultatul promis. Se rulează după o schimbare
 // a unei fișe, a unei naturi sau a interpretorului; tests/contract.test.ts spune când a rămas în urmă.
 //   node scripts/contract.mjs
 import { writeFileSync } from 'node:fs'
@@ -20,12 +20,12 @@ const server = await createServer({
   logLevel: 'error',
 })
 try {
-  const { principala, sumaCelulelor, verdict } = await server.ssrLoadModule('/src/contract.ts')
+  const { primesteMatricea, sumaCelulelor, verdict } = await server.ssrLoadModule('/src/contract.ts')
   const { BIBLIOTECA } = await server.ssrLoadModule('/src/biblioteca/index.ts')
   const { STRUCTURI } = await server.ssrLoadModule('/src/natura.ts')
   const { samanta, ordin, rulate } = OPTIUNI
   const celule = {}
-  for (const alg of BIBLIOTECA.filter((a) => principala(a.intrari))) {
+  for (const alg of BIBLIOTECA.filter(primesteMatricea)) {
     const start = performance.now()
     celule[alg.id] = Object.fromEntries(
       STRUCTURI.map((tip) => {
