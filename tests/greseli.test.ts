@@ -7,7 +7,6 @@ import { NOTIUNI } from '../src/notiuni'
 import type { Sursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { despreEvaluare, greseli, loculAratat } from '../src/toate-greselile'
-import { FARA_CITAT } from './greseli-fara-citat'
 import { TIPARE, autoriNumiti, greseliSursa, intreaga } from './tipare'
 
 // fiecare greseala asa cum este scrisa, cu locul din aplicatie de care tine
@@ -92,8 +91,7 @@ describe('forma unei greșeli', () => {
 
   it('"scrie" are fragmentul greșit între ghilimele sau, la o omisiune, spune ce lipsește', () => {
     const faraCitat = SCRISE.filter(([, g]) => !citate(g.scrie.ro).length && !omisiune(g)).map(([unde, g]) => `${unde} | ${loculAratat(g.loc).ro} | ${g.scrie.ro.slice(0, 60)}`)
-    expect(faraCitat.filter((x) => !FARA_CITAT.includes(x)), 'nu au citatul din sursă').toEqual([])
-    expect(FARA_CITAT.filter((x) => !faraCitat.includes(x)), 'au primit citatul sau nu mai sunt: se scot din tests/greseli-fara-citat.ts').toEqual([])
+    expect(faraCitat, 'nu au citatul din sursă').toEqual([])
   })
 
   it('este scrisă o singură dată, chiar dacă o ating mai mulți algoritmi sau mai multe noțiuni', () => {
