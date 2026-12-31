@@ -95,9 +95,6 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
   return B
 }
 
-// sigur strict diagonal dominanta pe linii, conditia suficienta de convergenta pentru Jacobi si Gauss-Seidel
-export const esteDominanta = (A: number[][]): boolean => are('dominanta', A)
-
 // Toate naturile pe care le are sigur o valoare cu natura `id`: ea însăși și cele din `implica`, din
 // aproape în aproape. `prin` numește naturile dintre `id` și cea găsită, pe unul dintre cele mai scurte
 // drumuri (niciuna, când implicația este scrisă la `id`), iar `sursa` este locul ultimei implicații de pe

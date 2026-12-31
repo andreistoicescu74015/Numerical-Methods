@@ -365,9 +365,17 @@ export const TEXTE = {
     ro: '{0} nu este strict diagonal dominantă. Cealaltă condiție din curs este raza spectrală a matricei de iterație D⁻¹N sub 1; aici ea este ≈ {1}, ',
     en: '{0} is not strictly diagonally dominant. The other condition of the course is the spectral radius of the iteration matrix D⁻¹N below 1; here it is ≈ {1}, ',
   },
+  garantieJacobiLaLimita: {
+    ro: 'În dublă precizie nu se poate hotărî dacă {0} este strict diagonal dominantă. Cealaltă condiție din curs este raza spectrală a matricei de iterație D⁻¹N sub 1; aici ea este ≈ {1}, ',
+    en: 'In double precision one cannot tell whether {0} is strictly diagonally dominant. The other condition of the course is the spectral radius of the iteration matrix D⁻¹N below 1; here it is ≈ {1}, ',
+  },
   garantieGS: {
     ro: '{0} nu este nici strict diagonal dominantă, nici pozitiv definită. Cealaltă condiție din curs este raza spectrală a matricei de iterație L⁻¹U sub 1; aici ea este ≈ {1}, ',
     en: '{0} is neither strictly diagonally dominant nor positive definite. The other condition of the course is the spectral radius of the iteration matrix L⁻¹U below 1; here it is ≈ {1}, ',
+  },
+  garantieGSLaLimita: {
+    ro: 'În dublă precizie nu se poate hotărî dacă {0} este strict diagonal dominantă sau pozitiv definită. Cealaltă condiție din curs este raza spectrală a matricei de iterație L⁻¹U sub 1; aici ea este ≈ {1}, ',
+    en: 'In double precision one cannot tell whether {0} is strictly diagonally dominant or positive definite. The other condition of the course is the spectral radius of the iteration matrix L⁻¹U below 1; here it is ≈ {1}, ',
   },
   garantieSub: { ro: 'deci metoda converge.', en: 'so the method converges.' },
   garantiePeste: { ro: 'deci nici această condiție nu este îndeplinită.', en: 'so this condition is not met either.' },

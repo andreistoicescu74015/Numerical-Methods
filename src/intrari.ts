@@ -4,7 +4,7 @@ import type { Algoritm, Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
 import { mesaj, type Limba } from './motor/mesaje'
 import { TEXTE, formateaza, type CheieText } from './i18n'
-import { TEXTE_ABATERI, esteDeForma, esteDominanta, esteMatrice, esteVector, genereaza, incalca, matriceIteratie, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
+import { TEXTE_ABATERI, esteDeForma, esteMatrice, esteVector, genereaza, incalca, matriceIteratie, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
 
 export type TipIntrare = Intrare['tip']
 
@@ -204,16 +204,18 @@ export function textAbatere(limba: Limba, a: Abatere, nume: string): string {
 
 // Nota pentru o matrice scrisa de mana care are natura ceruta, dar nu si conditia suficienta de
 // convergenta din curs, cu raza spectrala a matricei de iteratie: sub 1, metoda converge (cealalta
-// conditie din curs). null daca matricea are conditia sau daca nu se cere.
+// conditie din curs). null daca matricea are conditia sau daca nu se cere. La limita, nota spune ca nu se poate hotari.
 export function faraGarantie(definitii: Definitie[], k: number, cerute: Intrare[]): { cheie: CheieText; rho: number } | null {
   const c = cerinta(definitii[k], cerute)
   const v = valoare(definitii[k])
-  if (!c?.garantie || !esteMatrice(v) || v.length !== v[0].length || esteDominanta(v)) return null
-  if (c.garantie === 'dominantaSauSpd' && !incalca('spd', v)) return null
+  if (!c?.garantie || !esteMatrice(v) || v.length !== v[0].length) return null
+  const abateri = (c.garantie === 'dominanta' ? ['dominanta'] : ['dominanta', 'spd']).map((id) => incalca(id, v))
+  if (abateri.includes(null)) return null
   // natura (diagonala nenula) este semnalata separat
   if (v.some((l, i) => l[i] === 0)) return null
   const rho = razaSpectrala(matriceIteratie(v, c.garantie === 'dominanta' ? 'jacobi' : 'gs'))
-  return { cheie: c.garantie === 'dominanta' ? 'garantieJacobi' : 'garantieGS', rho }
+  const laLimita = abateri.some((a) => a?.laLimita)
+  return { cheie: c.garantie === 'dominanta' ? (laLimita ? 'garantieJacobiLaLimita' : 'garantieJacobi') : laLimita ? 'garantieGSLaLimita' : 'garantieGS', rho }
 }
 
 // Dimensiunea pe care trebuie sa o aiba intrarea: lungimea unui vector, numarul de linii al unei

@@ -499,7 +499,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     expect(stari.da).toBe(0)
     // nota despre convergență rămâne: condiția suficientă nu este sigură
     const jacobi = algoritm('JACOBI')!.intrari
-    expect(faraGarantie([{ nume: 'A', tip: 'matrice', text: '0.8 -0.7 -0.1\n-0.7 0.8 -0.1\n-0.1 -0.7 0.8' }], 0, jacobi)?.cheie).toBe('garantieJacobi')
+    expect(faraGarantie([{ nume: 'A', tip: 'matrice', text: '0.8 -0.7 -0.1\n-0.7 0.8 -0.1\n-0.1 -0.7 0.8' }], 0, jacobi)?.cheie).toBe('garantieJacobiLaLimita')
     // o egalitate păstrată exact este un nu, iar o diferență de o unitate la a zecea zecimală se vede
     expect(incalca('dominanta', [[0.5, 0.25, 0.25], [0, 1, 0], [0, 0, 1]])).toEqual({ cheie: 'naturaDominanta', args: [1, 0.5, 0.5] })
     expect(incalca('dominanta', [[0.8000000001, 0.7, 0.1], [0, 1, 0], [0, 0, 1]])).toBeNull()
@@ -744,6 +744,11 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // simetrica si pozitiv definita, fara dominanta: 2 nu e mai mare decat 1.5 + 1
     expect(faraGarantie(A('2 1.5 1\n1.5 2 1\n1 1 2'), 0, jacobi)!.cheie).toBe('garantieJacobi')
     expect(faraGarantie(A('2 1.5 1\n1.5 2 1\n1 1 2'), 0, gs)).toBeNull()
+    // la limită, nota nu spune că matricea nu are condiția: o linie cu suma modulelor egală cu diagonala până la rotunjiri
+    const laLimita = A('1 0.1 0.2 0.7\n0 2 0 0\n0 0 3 0\n1 0 0 4')
+    expect([faraGarantie(laLimita, 0, jacobi)!.cheie, faraGarantie(laLimita, 0, gs)!.cheie]).toEqual(['garantieJacobiLaLimita', 'garantieGSLaLimita'])
+    // simetrică și singulară doar cum este scrisă: nu se poate hotărî dacă este pozitiv definită, dar dominantă sigur nu este
+    expect([faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, jacobi)!.cheie, faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, gs)!.cheie]).toEqual(['garantieJacobi', 'garantieGSLaLimita'])
     // fara dominanta, dar cu ρ < 1, deci Jacobi converge totusi: [1 0.6; 0.7 0.5], ρ = √(0.6 · 0.7 / 0.5)
     expect(faraGarantie(A('1 0.6\n0.7 0.5'), 0, jacobi)!.rho).toBeCloseTo(Math.sqrt(0.84), 3)
     // alte intrari si alti algoritmi nu au o astfel de conditie
