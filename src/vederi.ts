@@ -40,7 +40,7 @@ const FELURI: Record<FelVederi, (alg: Alg) => VedereFisa[]> = {
   // t este al lui SQR; la QR nu se citeste
   qr: () => factoriQR('A', 'β', 't'),
   reflector: () => [matriceReflector('x', 'β', 'k')],
-  deplasare: () => [matriceDeplasata('A', 'μ')],
+  deplasare: () => [matriceDeplasata('A', 'μ', 'z', 'y')],
   jacobi: () => factoriIteratie('jacobi', 'A', 'b'),
   gs: () => factoriIteratie('gs', 'A', 'b'),
 }

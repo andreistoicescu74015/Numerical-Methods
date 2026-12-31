@@ -305,6 +305,11 @@ describe('matricele din formulă', () => {
     const mu = r.rez.scalari['μ']
     expect(B[0][0]).toBeCloseTo(mu - 2, 12)
     expect(B[1][0]).toBe(-1)
+    // textul numeste sistemul care se rezolva la iteratia curenta
+    expect(r.final.find((v) => v.nume === 'μI−A')!.text).toEqual({
+      ro: 'matricea sistemului (μI − A) z = y la iterația curentă, înainte de eliminare',
+      en: 'the matrix of the system (μI − A) z = y at the current iteration, before the elimination',
+    })
     const f = ruleaza('RFG', { x: [2, -1, 2], k: 1 })
     const U = mat(f.final, 'U')
     const Ux = U.map((l) => l.reduce((s, v, i) => s + v * [2, -1, 2][i], 0))
@@ -385,7 +390,7 @@ pentru k = 1 : 2
       ['QR', { A: inalta }, { A: 'H', β: 'γ' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β')), invariant: f.invariantQR(z('A'), z('β'), S) })],
       ['SQR', { A: inalta, b: [1, 2, 3] }, { A: 'H', β: 'γ', t: 'w' }, (z) => ({ vederi: f.factoriQR(z('A'), z('β'), z('t')), invariant: f.invariantQR(z('A'), z('β'), S) })],
       ['RFG', { x: [2, -1, 2, 1], k: 2 }, { x: 'y', β: 'γ', k: 'p' }, (z) => ({ vederi: [f.matriceReflector(z('x'), z('β'), z('k'))] })],
-      ['MPI', { A: [[2, 1], [1, 3]], y: [1, 0], tol: 1e-6, maxiter: 50 }, { A: 'H', μ: 'λ' }, (z) => ({ vederi: [f.matriceDeplasata(z('A'), z('μ'))] })],
+      ['MPI', { A: [[2, 1], [1, 3]], y: [1, 0], tol: 1e-6, maxiter: 50 }, { A: 'H', μ: 'λ', z: 'w', y: 'v' }, (z) => ({ vederi: [f.matriceDeplasata(z('A'), z('μ'), z('z'), z('y'))] })],
       ['JACOBI', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('jacobi', z('A'), z('b')) })],
       ['GS', iterativ, { A: 'H', b: 'd' }, (z) => ({ vederi: f.factoriIteratie('gs', z('A'), z('b')) })],
       ['LTRIS', { L: [[2, 0, 0], [1, 3, 0], [-1, 2, 4]], b: [2, 7, 9] }, { L: 'T', x: 'z', b: 'd' }, (z) => ({ invariant: f.invariantInainte(z('L'), z('x'), z('b'), S) })],
@@ -450,7 +455,7 @@ pentru k = 1 : 2
     it('un tablou care nu există încă, sau deloc, lasă vederea fără ce arăta, în loc să arunce', () => {
       const toate = [
         ...f.factoriEliminare('X', 'y'), ...f.factoriEliminare('X'), f.matricePk('X', 'y'), f.matriceMk('X'), ...f.factoriCrout('X'), ...f.factoriCholesky('X'),
-        ...f.factoriQR('X', 'y'), f.matriceReflector('y', 'β', 'k'), f.matriceDeplasata('X', 'μ'), ...f.factoriIteratie('jacobi', 'X', 'y'),
+        ...f.factoriQR('X', 'y'), f.matriceReflector('y', 'β', 'k'), f.matriceDeplasata('X', 'μ', 'z', 'y'), ...f.factoriIteratie('jacobi', 'X', 'y'),
       ]
       // GPP apelat se opreste la o coloana nula, deci U nu apare niciodata; U ← A il face abia la linia 2
       const cade = { A: [[0, 1], [0, 2]] }

@@ -466,10 +466,10 @@ export const matriceReflector = (x: string, beta: string, k: string): Vedere => 
 
 // ---------------------------------------------------------------- matrice care nu se factorizeaza
 
-// matricea sistemului dintr-un pas al metodei puterii inverse, din deplasarea curenta
-export const matriceDeplasata = (A: string, mu: string): Vedere => ({
+// matricea sistemului (μI − A) z = y dintr-un pas al metodei puterii inverse, din deplasarea curenta
+export const matriceDeplasata = (A: string, mu: string, z: string, y: string): Vedere => ({
   nume: `${mu}I−${A}`,
-  text: { ro: `matricea sistemului de la iterația curentă, ${mu}I − ${A}, înainte de eliminare`, en: `the matrix of the system of the current iteration, ${mu}I − ${A}, before the elimination` },
+  text: { ro: `matricea sistemului (${mu}I − ${A}) ${z} = ${y} la iterația curentă, înainte de eliminare`, en: `the matrix of the system (${mu}I − ${A}) ${z} = ${y} at the current iteration, before the elimination` },
   calcul: cuTablouri([A], (m) => {
     const S = matrice(m.stare, A)
     const x = m.scalari[mu]
