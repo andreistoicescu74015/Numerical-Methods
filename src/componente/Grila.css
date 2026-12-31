@@ -1,0 +1,127 @@
+/* Ce adaugă pe grilă proprietățile `margini`, `straturi` și `compacta`; restul grilei este în index.css. */
+
+/* a doua mărime de celulă, pentru matricele din formulă și pentru matricele mari */
+.grila.compacta {
+  --cel: 1.9rem;
+  --cel-min: 2.1rem;
+  --indice: 1.1rem;
+}
+
+.grila.compacta .celule {
+  font-size: 0.75rem;
+}
+
+/* Numele indicilor stau în afara numerelor liniilor și ale coloanelor, pe locul lăsat de grilă
+   (padding-left și padding-top, din `margini.loc`). Poziția lor vine tot de acolo, cu 0.45rem de caracter:
+   litera din IBM Plex Mono este lată cât 0.6 din mărimea ei. */
+.celule.cu-margini {
+  position: relative;
+}
+
+/* un vector nu are număr deasupra, dar îi ține locul: prima lui linie stă în dreptul primei linii a matricei */
+.celule.cu-margini .indice[role='columnheader'] {
+  min-height: 1lh;
+}
+
+/* lângă numele liniilor, coloana numerelor este mai îngustă: 12 px, cât două cifre */
+.celule.cu-nume-linii {
+  --indice: 0.75rem;
+}
+
+.margine {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* numele este scris de stil, din atribut: numărul liniei rămâne singurul text al marginii */
+.margine::before {
+  content: attr(data-nume);
+  order: 1;
+}
+
+.margine.linii {
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* acolada unui interval: două bucăți de linie, întrerupte la mijloc de nume */
+.margine span {
+  flex: 1;
+  border: 0 solid var(--contur-control);
+}
+
+.margine span:last-child {
+  order: 2;
+}
+
+.margine.linii.acolada {
+  gap: 0.15rem;
+  padding-block: 0.3rem;
+}
+
+/* linia pornește din dreptul mijlocului numelui, iar capetele ei merg spre numerele liniilor */
+.margine.linii span {
+  width: calc(var(--caractere) * 0.225rem + 0.25rem);
+  margin-right: -0.25rem;
+  border-left-width: 1px;
+}
+
+.margine.linii span:first-child {
+  border-top-width: 1px;
+}
+
+.margine.linii span:last-child {
+  border-bottom-width: 1px;
+}
+
+.margine.coloane.acolada {
+  gap: 0.35rem;
+  padding-inline: 0.3rem;
+}
+
+.margine.coloane span {
+  align-self: flex-end;
+  height: 50%;
+  border-top-width: 1px;
+}
+
+.margine.coloane span:first-child {
+  border-left-width: 1px;
+}
+
+.margine.coloane span:last-child {
+  border-right-width: 1px;
+}
+
+/* O valoare păstrată care se citește acum are conturul și fondul citirii, dar rămâne multiplicator sau
+   componentă a lui u: litera din colț stă, în culoarea textului, singura care se citește pe acest fond. */
+.celula.rol-citit.pastrat {
+  padding-left: 0.65rem;
+}
+
+.celula.rol-citit.pastrat::after {
+  content: 'μ';
+  position: absolute;
+  top: 1px;
+  left: 3px;
+  font-size: 0.62rem;
+  line-height: 1;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.celula.rol-citit.pastrat.householder::after {
+  content: 'u';
+}
+
+/* elementul pe care cardul pasului îl calculează cu numere: un inel în afara conturului rolului */
+.celula.exemplu {
+  outline: 2px solid var(--titlu);
+  z-index: 1;
+}

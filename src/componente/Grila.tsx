@@ -1,9 +1,14 @@
 import { motion } from 'motion/react'
+import type { CSSProperties } from 'react'
 import type { CheieText } from '../i18n'
+import type { Margini, NumeMargine } from '../margini'
 import type { Celula, FelPas, Rol } from '../motor/interpretor'
 import type { Tablou } from '../motor/valori'
 import { PALETA, type RolGrila } from '../paleta'
 import { usePreferinte } from '../preferinte'
+import { compune, esteZgomot, scara, type Strat } from '../straturi'
+import '../structura.css'
+import './Grila.css'
 
 export const TEXT_ROL: Record<RolGrila, CheieText | null> = { pivot: 'rolPivot', scris: 'rolScris', citit: 'rolCitit', gata: 'rolGata', mult: 'rolMult', neatins: null }
 
@@ -19,6 +24,32 @@ export function fmtCelula(x: number): string {
 
 // cate caractere incap intr-o celula; valoarea intreaga ramane in titlul ei
 const LATIME_CELULA = 7
+
+// Numele indicilor, scrise de Grila.css cu litera de 0.75rem: 0.45rem de caracter. După primul șir, până la
+// numere, sunt 0.25rem; între două șiruri, 0.4rem, ca "i_k" și "k" de pe aceeași linie să nu pară un singur nume.
+// Un șir de deasupra coloanelor are 0.875rem.
+const spatiuSir = (sir: number) => (sir ? 0.4 : 0.25)
+const latimeSir = (caractere: number, sir: number) => caractere * 0.45 + spatiuSir(sir)
+const INALTIME_SIR = 0.875
+const suma = (l: number[]) => l.reduce((s, x) => s + x, 0)
+
+// Un nume de pe margine, cu acoladă când ține mai multe linii sau coloane. Grila îl așază peste liniile lui
+// (grid-row), iar distanța până la numere vine din șirul lui. Cititorul de ecran îl are în eticheta liniei.
+function Nume({ x, axa, loc }: { x: NumeMargine; axa: 'linii' | 'coloane'; loc: Margini['loc'] }) {
+  const latimi = loc.linii.map(latimeSir)
+  const intinde = `${x.de + 1} / ${x.pana + 2}`
+  const style: CSSProperties =
+    axa === 'linii'
+      ? { gridRow: intinde, left: `${suma(latimi.slice(x.sir + 1))}rem`, width: `${latimi[x.sir]}rem`, height: '100%', paddingRight: `${spatiuSir(x.sir)}rem` }
+      : { gridColumn: intinde, top: `${(loc.coloane - 1 - x.sir) * INALTIME_SIR}rem`, height: `${INALTIME_SIR}rem`, width: '100%' }
+  const acolada = x.pana > x.de
+  return (
+    <div className={`margine ${axa}${acolada ? ' acolada' : ''}`} data-nume={x.nume} aria-hidden="true" style={{ ...style, '--caractere': x.nume.length } as CSSProperties}>
+      {acolada && <span />}
+      {acolada && <span />}
+    </div>
+  )
+}
 
 interface Props {
   nume: string
@@ -47,9 +78,19 @@ interface Props {
   durata: number
   // fara animatii la grile mari
   animat: boolean
+  // Ce se pune peste valori (src/straturi.ts), de jos în sus. Conturul rămâne al rolului, iar o celulă fără
+  // valoare sau ascunsă sub "?" nu primește nimic: nota și semnul ei ar da răspunsul. Cu straturi date, fie și
+  // fără niciunul, un multiplicator care se citește acum își păstrează litera din colț.
+  straturi?: readonly Strat[]
+  // numele indicilor, scrise în afara numerelor liniilor și ale coloanelor
+  margini?: Margini
+  // cum se scrie un număr; `latimi` se calculează cu aceeași funcție
+  scrie?: (x: number) => string
+  // celulele mai mici, de 30 px
+  compacta?: boolean
 }
 
-export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, necalculate, latimi, ecuatie, pasIdx, fel, intrebare, durata, animat }: Props) {
+export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, necalculate, latimi, ecuatie, pasIdx, fel, intrebare, durata, animat, straturi, margini, scrie = fmtCelula, compacta }: Props) {
   const { tema, t } = usePreferinte()
   const paleta = PALETA[tema]
   const roluri = new Map<string, Rol>()
@@ -58,14 +99,19 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
   // la o interschimbare, cele doua celule se apropie una de alta
   const schimbate = fel === 'schimb' ? ale.filter((c) => c.rol === 'scris') : []
   const m = tablou.tip === 'vector' ? tablou.n : tablou.m
-  const scara = Math.max(1, ...tablou.d.map((x) => (Number.isFinite(x) ? Math.abs(x) : 0)))
+  const mare = scara(tablou.d)
   const n = tablou.tip === 'vector' ? 1 : tablou.n
-  const coloane = `var(--indice) ${Array.from({ length: n }, (_, j) => `max(var(--cel-min), ${Math.max(latimi?.[j] ?? 1, 1)}ch + 1.1rem)`).join(' ')}`
+  const coloane = `var(--indice) ${Array.from({ length: n }, (_, j) => `max(var(--cel-min), ${Math.max(latimi?.[j] ?? 1, 1)}ch + ${compacta ? 0.8 : 1.1}rem)`).join(' ')}`
+  // "3: i, i_k", eticheta accesibilă a unui număr de linie sau de coloană; fără nume, numărul singur
+  const cuNume = (axa: 'linii' | 'coloane', nr: number) => {
+    const nume = margini?.[axa].filter((x) => x.de <= nr && nr <= x.pana).map((x) => x.nume)
+    return nume?.length ? `${nr}: ${nume.join(', ')}` : undefined
+  }
 
   const antet: React.ReactNode[] = [<div key="colt" className="indice" role="presentation" />]
   for (let j = 1; j <= n; j++)
     antet.push(
-      <div key={`c${j}`} className="indice" role="columnheader">
+      <div key={`c${j}`} className="indice" role="columnheader" aria-label={cuNume('coloane', j)}>
         {n > 1 ? j : ''}
       </div>,
     )
@@ -77,7 +123,7 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
   for (let i = 1; i <= m; i++) {
     const marcat = ecuatie === i
     const rand: React.ReactNode[] = [
-      <div key={`r${i}`} className={`indice${marcat ? ' ec' : ''}`} role="rowheader">
+      <div key={`r${i}`} className={`indice${marcat ? ' ec' : ''}`} role="rowheader" aria-label={cuNume('linii', i)}>
         {i}
       </div>,
     ]
@@ -92,19 +138,23 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
       const rol: RolGrila = roluri.get(cheie) ?? (mult?.has(cheie) ? 'mult' : gata?.has(cheie) ? 'gata' : 'neatins')
       const ascuns = intrebare && rol === 'scris'
       // un zero ratat de rotunjiri (1e-16 langa valori de ordinul 1) se arata ca ≈0; valoarea exacta ramane in titlu
-      const zgomot = v !== 0 && Math.abs(v) < 1e-13 * scara
-      const text = ascuns ? '?' : zgomot ? '≈0' : fmtCelula(v)
+      const text = ascuns ? '?' : esteZgomot(v, mare) ? '≈0' : scrie(v)
+      const strat = compune(ascuns ? [] : (straturi ?? []), i, j)
+      const pastrat = !!straturi && rol === 'citit' && !!mult?.has(cheie)
       const pozitie = `${nume}(${i}${n > 1 ? `,${j}` : ''})`
       const cheieRol = TEXT_ROL[rol]
       // o valoare nenula pe o pozitie declarata zero (o latime a benzii data prea mica) se arata ca oricare alta
       const zero = rol === 'neatins' && v === 0 && !!zerouri?.has(cheie)
-      const eticheta = `${pozitie} = ${text}${cheieRol ? `, ${t(cheieRol)}` : ''}${zero ? `, ${t('zeroStiut')}` : ''}`
-      const clasa = `celula rol-${rol}${zero ? ' zero-stiut' : ''}${rol === 'mult' && householder?.has(cheie) ? ' householder' : ''}`
-      const titlu = ascuns ? pozitie : `${pozitie} = ${v}`
+      // semnul unui strat se aude prin nota lui, deci eticheta spune și acolo numărul
+      const eticheta = [`${pozitie} = ${text}`, cheieRol && t(cheieRol), pastrat && t('rolMult'), zero && t('zeroStiut'), ...strat.note].filter(Boolean).join(', ')
+      const clasa = [`celula rol-${rol}`, zero && 'zero-stiut', pastrat && 'pastrat', (pastrat || rol === 'mult') && householder?.has(cheie) && 'householder', ...strat.clase].filter(Boolean).join(' ')
+      const titlu = [ascuns ? pozitie : `${pozitie} = ${v}`, ...strat.note].join('\n')
+      const fond = strat.fond ?? paleta[rol]
+      const semn = strat.text ?? text
       if (!animat) {
         rand.push(
-          <div key={cheie} className={`${clasa} static`} role="cell" aria-label={eticheta} title={titlu} style={{ backgroundColor: paleta[rol] }}>
-            {text}
+          <div key={cheie} className={`${clasa} static`} role="cell" aria-label={eticheta} title={titlu} style={{ backgroundColor: fond }}>
+            {semn}
           </div>,
         )
         continue
@@ -125,15 +175,15 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
           role="cell"
           aria-label={eticheta}
           title={titlu}
-          animate={{ backgroundColor: paleta[rol], x: dx ? [0, dx, 0] : 0, y: dy ? [0, dy, 0] : 0 }}
+          animate={{ backgroundColor: fond, x: dx ? [0, dx, 0] : 0, y: dy ? [0, dy, 0] : 0 }}
           transition={{ duration: durata }}
         >
           {rol === 'scris' ? (
-            <motion.span key={`${pasIdx}:${text}`} initial={{ scale: 1.35, opacity: 0.3 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: durata }}>
-              {text}
+            <motion.span key={`${pasIdx}:${semn}`} initial={{ scale: 1.35, opacity: 0.3 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: durata }}>
+              {semn}
             </motion.span>
           ) : (
-            <span>{text}</span>
+            <span>{semn}</span>
           )}
         </motion.div>,
       )
@@ -147,12 +197,18 @@ export function Grila({ nume, tablou, celule, gata, mult, householder, zerouri, 
 
   const forma = tablou.tip === 'vector' ? `${m}` : `${m} × ${n}`
   return (
-    <figure className="grila">
+    <figure className={`grila${compacta ? ' compacta' : ''}`}>
       <figcaption>
         {nume} <span>{forma}</span>
       </figcaption>
-      <div className="celule" role="table" aria-label={`${nume}, ${forma}`} style={{ gridTemplateColumns: coloane }}>
+      <div
+        className={`celule${margini ? ' cu-margini' : ''}${margini?.loc.linii.length ? ' cu-nume-linii' : ''}`}
+        role="table"
+        aria-label={`${nume}, ${forma}`}
+        style={{ gridTemplateColumns: coloane, ...(margini && { paddingLeft: `${suma(margini.loc.linii.map(latimeSir))}rem`, paddingTop: `${margini.loc.coloane * INALTIME_SIR}rem` }) }}
+      >
         {randuri}
+        {margini && (['linii', 'coloane'] as const).flatMap((axa) => margini[axa].map((x) => <Nume key={`${axa} ${x.nume} ${x.de}`} x={x} axa={axa} loc={margini.loc} />))}
       </div>
     </figure>
   )
