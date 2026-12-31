@@ -31,13 +31,16 @@ export type Rol = 'scris' | 'citit' | 'pivot'
 // cand o celula are mai multe roluri, se vede cel cu numarul mai mare
 export const PRIORITATE: Record<Rol, number> = { citit: 0, pivot: 1, scris: 2 }
 
+// Etichetele valorilor pastrate: multiplicatorii (μ, iar la eliminarea de la ultima coloana spre prima, ν) si
+// componentele vectorilor Householder (u, iar la reflectorii aplicati la dreapta, v).
+const PASTRATE = new Set(['μ', 'ν', 'u', 'v'])
+
 export interface Celula {
   nume: string
   i: number
   j?: number
   rol: Rol
-  // scriere etichetata cu μ (un multiplicator) sau cu u (o componenta a vectorului Householder):
-  // o valoare pastrata pentru mai tarziu; `litera` spune care dintre ele
+  // scriere cu o eticheta din PASTRATE: o valoare pastrata pentru mai tarziu; `litera` spune care dintre ele
   mult?: boolean
   litera?: string
 }
@@ -695,10 +698,11 @@ class Interpretor implements InfoLatex {
     const rezultat = valoareLatex(v, s.tinta.nume, this.numar)
     // eticheta (μ_ik) nu se evalueaza, dar indicii ei trebuie stiuti ca sa apara ca μ_21
     if (s.eticheta) this.indiciTinta(s.eticheta)
-    if (s.eticheta && (norm(s.eticheta.nume) === 'μ' || norm(s.eticheta.nume) === 'u')) {
+    const litera = s.eticheta && norm(s.eticheta.nume)
+    if (litera && PASTRATE.has(litera)) {
       for (const c of scrise) {
         c.mult = true
-        c.litera = norm(s.eticheta.nume)
+        c.litera = litera
       }
     }
     const eticheta = s.eticheta ? `${this.tintaLatex(s.eticheta)} = ` : ''

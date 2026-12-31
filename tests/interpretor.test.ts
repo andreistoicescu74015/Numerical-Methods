@@ -75,6 +75,27 @@ describe('indicii unui bloc apar în formulă cu valorile pasului', () => {
   })
 })
 
+describe('valorile păstrate pentru mai târziu', () => {
+  // celulele marcate la sfârșitul rulării, cu litera lor
+  const pastrate = (sursa: string, A: number[][]) => {
+    const ultime = new Map<string, string | undefined>()
+    const rez = urma(parseaza(sursa), { A })
+    expect(rez.final).toBe('gata')
+    for (const p of rez.pasi) for (const c of p.celule) if (c.nume === 'A' && c.rol === 'scris') ultime.set(`${c.i}${c.j}`, c.mult ? c.litera : undefined)
+    return Object.fromEntries([...ultime].filter(([, litera]) => litera))
+  }
+
+  it('multiplicatorii ν ai eliminării de la ultima coloană spre prima', () => {
+    const sursa = 'ν peste A\npentru k = n : -1 : 2\n    pentru i = 1 : k-1\n        a_ik ← ν_ik = a_ik / a_kk\n    pentru j = 1 : k-1\n        pentru i = 1 : k-1\n            a_ij ← a_ij - ν_ik a_kj'
+    expect(pastrate(sursa, [[5, 0, -3], [0, 3, 3], [-1, 2, 3]])).toEqual({ '13': 'ν', '23': 'ν', '12': 'ν' })
+  })
+
+  it('componentele v ale unui reflector aplicat la dreapta; o altă etichetă nu marchează nimic', () => {
+    const sursa = 'V peste A\nσ ← sgn(a_11) ‖A(1, 1:n)‖\na_1j ← v_1j = a_1j / σ, j = 1 : n\nβ ← v_11 = 1 + a_11\na_11 ← v_11 = β\na_21 ← l_21 = a_21 / 2'
+    expect(pastrate(sursa, [[3, 4], [2, 1]])).toEqual({ '11': 'v', '12': 'v' })
+  })
+})
+
 describe('un apel deschis singur, cu ce ține pasul lui', () => {
   const singur = (sursa: string, x: number[]) => {
     const { apel } = urma(parseaza(sursa), { x }).pasi.find((p) => p.apel)!
