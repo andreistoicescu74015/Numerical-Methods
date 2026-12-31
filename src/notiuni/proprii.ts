@@ -23,8 +23,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'II', titlu: 'Valori si vectori proprii' },
           scrie: {
-            ro: 'λ ∈ C este valoare proprie a lui A dacă există v ∈ Rⁿ, v ≠ 0, cu Av = λv.',
-            en: 'λ ∈ C is an eigenvalue of A when there is v ∈ Rⁿ, v ≠ 0, with Av = λv.',
+            ro: '"λ ∈ C valoare proprie a matricei A ∈ Rⁿˣⁿ daca exista v ∈ Rⁿ, v ≠ 0 a.i. Av = λv".',
+            en: '"λ ∈ C valoare proprie a matricei A ∈ Rⁿˣⁿ daca exista v ∈ Rⁿ, v ≠ 0 a.i. Av = λv" (λ ∈ C is an eigenvalue of the matrix A ∈ Rⁿˣⁿ if there is v ∈ Rⁿ, v ≠ 0, such that Av = λv).',
           },
           corect: {
             ro: 'v ∈ Cⁿ: vectorii proprii ai unei valori proprii care nu este reală au elemente complexe. A = [1 1; −1 1] are valorile proprii 1 ± i și niciun vector propriu real.',
@@ -76,19 +76,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.12' },
           scrie: {
-            ro: 'După înmulțirea cu (λ − λ_i), coeficientul lui λ este p_(i−1)⁽ⁱ⁾ − p_i⁽ⁱ⁻¹⁾λ_i.',
-            en: 'After the multiplication by (λ − λ_i), the coefficient of λ is p_(i−1)⁽ⁱ⁾ − p_i⁽ⁱ⁻¹⁾λ_i.',
+            ro: '"(p_(i−1)⁽ⁱ⁾ − p_i⁽ⁱ⁻¹⁾λ_i)λ", termenul în λ al polinomului după pasul i, adică după înmulțirea cu (λ − λ_i).',
+            en: '"(p_(i−1)⁽ⁱ⁾ − p_i⁽ⁱ⁻¹⁾λ_i)λ", the term in λ of the polynomial after step i, that is after the multiplication by (λ − λ_i).',
           },
           corect: {
-            ro: 'Este p_i⁽ⁱ⁻¹⁾ − p_(i−1)⁽ⁱ⁻¹⁾λ_i.',
-            en: 'It is p_i⁽ⁱ⁻¹⁾ − p_(i−1)⁽ⁱ⁻¹⁾λ_i.',
+            ro: 'Coeficientul lui λ este p_i⁽ⁱ⁻¹⁾ − p_(i−1)⁽ⁱ⁻¹⁾λ_i.',
+            en: 'The coefficient of λ is p_i⁽ⁱ⁻¹⁾ − p_(i−1)⁽ⁱ⁻¹⁾λ_i.',
           },
         },
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.12' },
           scrie: {
-            ro: 'p⁽ⁱ⁾(λ) = λⁱ⁻¹ + p_2⁽ⁱ⁾λⁱ⁻² + ... + p_i⁽ⁱ⁾λ + p_(i+1)⁽ⁱ⁾, cu p_j⁽ⁱ⁾ = p_j⁽ⁱ⁻¹⁾ − p_(j+1)⁽ⁱ⁻¹⁾λ_i.',
-            en: 'p⁽ⁱ⁾(λ) = λⁱ⁻¹ + p_2⁽ⁱ⁾λⁱ⁻² + ... + p_i⁽ⁱ⁾λ + p_(i+1)⁽ⁱ⁾, with p_j⁽ⁱ⁾ = p_j⁽ⁱ⁻¹⁾ − p_(j+1)⁽ⁱ⁻¹⁾λ_i.',
+            ro: '"λⁱ⁻¹ + p_2⁽ⁱ⁾λⁱ⁻² + ... + p_i⁽ⁱ⁾λ + p_(i+1)⁽ⁱ⁾", polinomul p⁽ⁱ⁾(λ) de după pasul i, cu "p_j⁽ⁱ⁾ = p_j⁽ⁱ⁻¹⁾ − p_(j+1)⁽ⁱ⁻¹⁾λ_i pentru j ≥ 2".',
+            en: '"λⁱ⁻¹ + p_2⁽ⁱ⁾λⁱ⁻² + ... + p_i⁽ⁱ⁾λ + p_(i+1)⁽ⁱ⁾", the polynomial p⁽ⁱ⁾(λ) after step i, with "p_j⁽ⁱ⁾ = p_j⁽ⁱ⁻¹⁾ − p_(j+1)⁽ⁱ⁻¹⁾λ_i pentru j ≥ 2" (for j ≥ 2).',
           },
           corect: {
             ro: 'Polinomul are gradul i: p⁽ⁱ⁾(λ) = λⁱ + p_2⁽ⁱ⁾λⁱ⁻¹ + ... + p_i⁽ⁱ⁾λ + p_(i+1)⁽ⁱ⁾, cu p_j⁽ⁱ⁾ = p_j⁽ⁱ⁻¹⁾ − p_(j−1)⁽ⁱ⁻¹⁾λ_i.',
@@ -164,8 +164,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.6' },
           scrie: {
-            ro: 'Pentru A = [1 −2; 2 −3], p(λ) = (λ − 1)(λ + 3) + 4 = (λ − 1)².',
-            en: 'For A = [1 −2; 2 −3], p(λ) = (λ − 1)(λ + 3) + 4 = (λ − 1)².',
+            ro: '"p(λ) = det(λI_2 − A) = (λ − 1)(λ + 3) + 4 = (λ − 1)²", pentru A = [1 −2; 2 −3].',
+            en: '"p(λ) = det(λI_2 − A) = (λ − 1)(λ + 3) + 4 = (λ − 1)²", for A = [1 −2; 2 −3].',
           },
           corect: {
             ro: 'p(λ) = (λ + 1)²: valorile proprii sunt amândouă −1.',
@@ -197,8 +197,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Stabilitatea sistemelor - cazul discret' },
           scrie: {
-            ro: 'Sistemul x_(t+1) = Ax_t este stabil dacă toate valorile proprii ale lui A sunt în discul unitate.',
-            en: 'The system x_(t+1) = Ax_t is stable when all the eigenvalues of A are in the unit disc.',
+            ro: '"sistemul este stabil daca toate valorile proprii λ_i ale lui A sunt in discul unitate", pentru x_(t+1) = Ax_t.',
+            en: '"sistemul este stabil daca toate valorile proprii λ_i ale lui A sunt in discul unitate" (the system is stable if all the eigenvalues λ_i of A are in the unit disc), for x_(t+1) = Ax_t.',
           },
           corect: {
             ro: 'Valorile proprii trebuie să fie în interiorul discului, |λ_i| < 1, cum spune și concluzia demonstrației. A = [1] are valoarea proprie 1, pe marginea discului, iar x_(t+1) = x_t nu tinde la 0.',
@@ -233,12 +233,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.4' },
           scrie: {
-            ro: 'Din zᵀB = λzᵀ, cu B = [λ bᵀ; 0 C], rezultă z(2 : n) = (λ̄I − Cᵀ)⁻¹bz_1. Un vector propriu la stânga este definit prin aceeași relație, scrisă de două ori: yᵀA = λyᵀ sau yᵀA = λyᵀ.',
-            en: 'From zᵀB = λzᵀ, with B = [λ bᵀ; 0 C], it follows that z(2 : n) = (λ̄I − Cᵀ)⁻¹bz_1. A left eigenvector is defined by the same relation, written twice: yᵀA = λyᵀ or yᵀA = λyᵀ.',
+            ro: 'Un vector propriu la stânga satisface "yᵀA = λyᵀ, sau yᵀA = λyᵀ". Mai jos, din zᵀB = λzᵀ, cu B = [λ bᵀ; 0 C], rezultă "z(2 : n) = (λ̄I_(n−1) − Cᵀ)⁻¹bz_1".',
+            en: 'A left eigenvector satisfies "yᵀA = λyᵀ, sau yᵀA = λyᵀ" (yᵀA = λyᵀ, or yᵀA = λyᵀ). Further on, from zᵀB = λzᵀ, with B = [λ bᵀ; 0 C], it follows that "z(2 : n) = (λ̄I_(n−1) − Cᵀ)⁻¹bz_1".',
           },
           corect: {
-            ro: 'z(2 : n) = (λI − Cᵀ)⁻¹bz_1, fără conjugarea lui λ. A doua relație trebuia să fie Aᵀy = λy.',
-            en: 'z(2 : n) = (λI − Cᵀ)⁻¹bz_1, without conjugating λ. The second relation should have been Aᵀy = λy.',
+            ro: 'A doua relație este Aᵀy = λy, iar z(2 : n) = (λI_(n−1) − Cᵀ)⁻¹bz_1, fără conjugarea lui λ.',
+            en: 'The second relation is Aᵀy = λy, and z(2 : n) = (λI_(n−1) − Cᵀ)⁻¹bz_1, without conjugating λ.',
           },
         },
       ],
@@ -279,8 +279,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Forma Schur reala' },
           scrie: {
-            ro: 'Pentru V = [v_1 v_2], AV = VB cu B = [α −β; β α].',
-            en: 'For V = [v_1 v_2], AV = VB with B = [α −β; β α].',
+            ro: '"AV = VB cu B = [α −β; β α]", pentru V = [v_1 v_2].',
+            en: '"AV = VB cu B = [α −β; β α]" (AV = VB with this B), for V = [v_1 v_2].',
           },
           corect: {
             ro: 'B = [α β; −β α], pentru că Av_1 = αv_1 − βv_2 și Av_2 = βv_1 + αv_2.',
@@ -290,8 +290,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Propoziția 4.1' },
           scrie: {
-            ro: 'Din Av_1 = αv_1 − βv_2 și Av_2 = βv_1 + αv_2 rezultă AV = VB cu B = [α −β; β α].',
-            en: 'From Av_1 = αv_1 − βv_2 and Av_2 = βv_1 + αv_2 it follows that AV = VB with B = [α −β; β α].',
+            ro: 'Din "Av_1 = αv_1 − βv_2" și "Av_2 = βv_1 + αv_2" rezultă "AV = VB cu B = [α −β; β α]".',
+            en: 'From "Av_1 = αv_1 − βv_2" and "Av_2 = βv_1 + αv_2" it follows that "AV = VB cu B = [α −β; β α]" (AV = VB with this B).',
           },
           corect: {
             ro: 'B = [α β; −β α]: coloanele lui B sunt coeficienții celor două egalități, (α, −β) și (β, α).',
@@ -348,12 +348,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.1' },
           scrie: {
-            ro: 'Spectrul lui A este {λ_i, λ_i, ..., λ_i}.',
-            en: 'The spectrum of A is {λ_i, λ_i, ..., λ_i}.',
+            ro: '"λ(A) = {λ_i, λ_i, ..., λ_i} este spectrul valorilor proprii ale lui A".',
+            en: '"λ(A) = {λ_i, λ_i, ..., λ_i} este spectrul valorilor proprii ale lui A" (it is the spectrum of the eigenvalues of A).',
           },
           corect: {
-            ro: 'Este {λ_1, λ_2, ..., λ_n}.',
-            en: 'It is {λ_1, λ_2, ..., λ_n}.',
+            ro: 'Spectrul este {λ_1, λ_2, ..., λ_n}.',
+            en: 'The spectrum is {λ_1, λ_2, ..., λ_n}.',
           },
         },
       ],
@@ -450,8 +450,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatia IV: eigenfaces + PCA' },
           scrie: {
-            ro: 'Dacă u_i este vector propriu al lui TᵀT, atunci v_i = Tu_i este vector propriu al lui S = TTᵀ.',
-            en: 'If u_i is an eigenvector of TᵀT, then v_i = Tu_i is an eigenvector of S = TTᵀ.',
+            ro: '"Daca u_i ∈ R³⁰⁰ este vector propriu al matricii TᵀT ∈ R³⁰⁰ˣ³⁰⁰, atunci v_i = Tu_i ∈ R^(10⁴) este vector propriu al matricii S", unde S = TTᵀ.',
+            en: '"Daca u_i ∈ R³⁰⁰ este vector propriu al matricii TᵀT ∈ R³⁰⁰ˣ³⁰⁰, atunci v_i = Tu_i ∈ R^(10⁴) este vector propriu al matricii S" (if u_i is an eigenvector of the matrix TᵀT, then v_i = Tu_i is an eigenvector of the matrix S), where S = TTᵀ.',
           },
           corect: {
             ro: 'Este adevărat numai pentru λ_i ≠ 0: ‖Tu_i‖² = λ_i‖u_i‖², deci pentru λ_i = 0 vectorul Tu_i este nul. Cazul apare mereu când datele sunt centrate, cu u_i = (1, ..., 1).',
@@ -461,19 +461,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Recunoastere faciala folosind PCA' },
           scrie: {
-            ro: 'Dacă u_i este vector propriu al lui XXᵀ, atunci v_i = Xᵀu_i este vector propriu al lui XᵀX.',
-            en: 'If u_i is an eigenvector of XXᵀ, then v_i = Xᵀu_i is an eigenvector of XᵀX.',
+            ro: '"Daca u_i ∈ R⁴⁰⁰ este vector propriu al matricii X̂X̂ᵀ ∈ R⁴⁰⁰ˣ⁴⁰⁰, atunci v_i = X̂ᵀu_i ∈ R⁴⁰⁹⁶ este vector propriu al matricii C = X̂ᵀX̂".',
+            en: '"Daca u_i ∈ R⁴⁰⁰ este vector propriu al matricii X̂X̂ᵀ ∈ R⁴⁰⁰ˣ⁴⁰⁰, atunci v_i = X̂ᵀu_i ∈ R⁴⁰⁹⁶ este vector propriu al matricii C = X̂ᵀX̂" (if u_i is an eigenvector of the matrix X̂X̂ᵀ, then v_i = X̂ᵀu_i is an eigenvector of the matrix C = X̂ᵀX̂).',
           },
           corect: {
-            ro: 'Este adevărat numai pentru λ_i ≠ 0. Datele fiind centrate, XXᵀu = 0 pentru u = (1, ..., 1), iar Xᵀu este vectorul nul.',
-            en: 'This is true only for λ_i ≠ 0. The data being centred, XXᵀu = 0 for u = (1, ..., 1), and Xᵀu is the zero vector.',
+            ro: 'Este adevărat numai pentru λ_i ≠ 0. Datele din X̂ fiind centrate, X̂X̂ᵀu = 0 pentru u = (1, ..., 1), iar X̂ᵀu este vectorul nul.',
+            en: 'This is true only for λ_i ≠ 0. Since the data in X̂ are centred, X̂X̂ᵀu = 0 for u = (1, ..., 1), and X̂ᵀu is the zero vector.',
           },
         },
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.3' },
           scrie: {
-            ro: 'Matricele C = [AB 0; B 0] și D = [0 0; B BA] sunt asemenea, pentru că D = TCT⁻¹ cu T = [I A; 0 I].',
-            en: 'The matrices C = [AB 0; B 0] and D = [0 0; B BA] are similar, because D = TCT⁻¹ with T = [I A; 0 I].',
+            ro: '"Matricele (m + n) × (m + n) C = [AB 0; B 0] și D = [0 0; B BA] sunt asemenea deoarece D = TCT⁻¹ cu T = [I_m A; 0 I_n]".',
+            en: '"Matricele (m + n) × (m + n) C = [AB 0; B 0] și D = [0 0; B BA] sunt asemenea deoarece D = TCT⁻¹ cu T = [I_m A; 0 I_n]" (the matrices C and D are similar because D = TCT⁻¹ with this T).',
           },
           corect: {
             ro: 'D = T⁻¹CT, cu același T; concluzia rămâne.',
@@ -506,8 +506,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 4, loc: 'Problema 4.10' },
           scrie: {
-            ro: '1 este valoare proprie a matricei I + uvᵀ cu ordinul de multiplicitate n − 1.',
-            en: '1 is an eigenvalue of the matrix I + uvᵀ with multiplicity n − 1.',
+            ro: '"λ_1 = 1 + vᵀu și λ_i = 1, i = 2 : n este o valoare proprie cu ordinul de multiplicitate n − 1", pentru matricea I_n + uvᵀ.',
+            en: '"λ_1 = 1 + vᵀu și λ_i = 1, i = 2 : n este o valoare proprie cu ordinul de multiplicitate n − 1" (λ_1 = 1 + vᵀu, and λ_i = 1, i = 2 : n, is an eigenvalue of multiplicity n − 1), for the matrix I_n + uvᵀ.',
           },
           corect: {
             ro: 'Multiplicitatea este n − 1 dacă vᵀu ≠ 0 și n dacă vᵀu = 0. Pentru u = (1, 2, −1) și v = (1, 1, 3) polinomul caracteristic este (λ − 1)³.',
@@ -537,8 +537,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' },
           scrie: {
-            ro: 'Valoarea proprie dominantă are modulul strict mai mare decât modulele tuturor celorlalte; dacă ea este multiplă, metoda puterii converge la un vector din subspațiul ei.',
-            en: 'The dominant eigenvalue has an absolute value strictly larger than those of all the others; if it is multiple, the power method converges to a vector of its subspace.',
+            ro: 'Valoarea dominantă este "o valoare proprie de modul strict superior modulelor tuturor celorlalte", cu "|λ_1| > |λ_2| ≥ ... ≥ |λ_n|". Mai departe, "Daca valoarea proprie dominanta este multipla, atunci MP converge la un vector din subspatiul generat de vectorii proprii asociati valorii proprii dominante (multipla)".',
+            en: 'The dominant eigenvalue is "o valoare proprie de modul strict superior modulelor tuturor celorlalte" (an eigenvalue with absolute value strictly larger than those of all the others), with "|λ_1| > |λ_2| ≥ ... ≥ |λ_n|". Further on, "Daca valoarea proprie dominanta este multipla, atunci MP converge la un vector din subspatiul generat de vectorii proprii asociati valorii proprii dominante (multipla)" (if the dominant eigenvalue is multiple, then MP converges to a vector of the subspace spanned by the eigenvectors of the dominant, multiple, eigenvalue).',
           },
           corect: {
             ro: 'O valoare care se repetă are |λ_1| = |λ_2|, deci după această definiție nu poate fi dominantă. Definiția care admite și valoarea repetată cere un modul strict mai mare decât al oricărei valori proprii diferite de ea.',
@@ -548,8 +548,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu MP' },
           scrie: {
-            ro: 'Matricea [α 1 1; 0 1 β; 0 1 1] are o valoare proprie dominantă, pentru β ≤ 0, dacă α > √(1 − β), iar pentru β > 0, dacă α ≠ 1 + √β.',
-            en: 'The matrix [α 1 1; 0 1 β; 0 1 1] has a dominant eigenvalue, for β ≤ 0, if α > √(1 − β), and for β > 0, if α ≠ 1 + √β.',
+            ro: 'Pentru matricea [α 1 1; 0 1 β; 0 1 1], "Daca β ≤ 0 atunci |1 − √β| = |1 + √β| = √(1 − β). Deci obtinem o valoare proprie dominanta daca α > √(1 − β)" și "Daca β > 0 atunci obtinem o valoare proprie dominanta cand α ≠ 1 + √β".',
+            en: 'For the matrix [α 1 1; 0 1 β; 0 1 1], "Daca β ≤ 0 atunci |1 − √β| = |1 + √β| = √(1 − β). Deci obtinem o valoare proprie dominanta daca α > √(1 − β)" (if β ≤ 0 then the two are equal, so there is a dominant eigenvalue if α > √(1 − β)) and "Daca β > 0 atunci obtinem o valoare proprie dominanta cand α ≠ 1 + √β" (if β > 0 then there is a dominant eigenvalue when α ≠ 1 + √β).',
           },
           corect: {
             ro: 'Pentru β < 0 condiția este |α| > √(1 − β). Pentru β ≥ 0 nu există o valoare dominantă numai când α = −(1 + √β); α = 1 + √β este o valoare dominantă care se repetă. Pentru α = −3 și β = 4 valorile proprii sunt −3, 3 și −1, fără una dominantă; pentru α = −2 și β = −1 sunt −2 și 1 ± i, iar −2 este dominantă.',
