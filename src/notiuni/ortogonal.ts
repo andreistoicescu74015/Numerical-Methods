@@ -383,6 +383,30 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 0; 0 0.01; 0 0]: ‖A‖ = 1, A⁺ = [1 0 0; 0 100 0] și ‖A⁺‖ = 100, deci κ(A) = 100 și κ(A)² = 10 000.',
         en: 'For A = [1 0; 0 0.01; 0 0]: ‖A‖ = 1, A⁺ = [1 0 0; 0 100 0] and ‖A⁺‖ = 100, so κ(A) = 100 and κ(A)² = 10 000.',
       },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 3.7' },
+          scrie: {
+            ro: '"iar b ∈ Rⁿ este un vector arbitrar".',
+            en: '"iar b ∈ Rⁿ este un vector arbitrar" (and b ∈ Rⁿ is an arbitrary vector).',
+          },
+          corect: {
+            ro: 'b este din Rᵐ: sistemul Ax = b, cu A de tip m × n, are m ecuații.',
+            en: 'b is in Rᵐ: the system Ax = b, with A of type m × n, has m equations.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 3.7' },
+          scrie: {
+            ro: '"P_1 = A⁺A și P_2 = I_m − P_1 sunt proiectorii pe subspațiile".',
+            en: '"P_1 = A⁺A și P_2 = I_m − P_1 sunt proiectorii pe subspațiile" (P_1 = A⁺A and P_2 = I_m − P_1 are the projectors onto the subspaces).',
+          },
+          corect: {
+            ro: 'Pentru A epică, de tip m × n, A⁺A este de ordin n, deci P_2 = I_n − A⁺A este proiectorul pe Ker A. Pentru A = [1 1]: A⁺A = [1/2 1/2; 1/2 1/2], de ordin 2, iar m = 1.',
+            en: 'For A epic, of type m × n, A⁺A is of order n, so P_2 = I_n − A⁺A is the projector onto Ker A. For A = [1 1]: A⁺A = [1/2 1/2; 1/2 1/2], of order 2, while m = 1.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Conditionarea problemelor CMMP' },
         { doc: 'carte', loc: 'secțiunea 3.7' },
