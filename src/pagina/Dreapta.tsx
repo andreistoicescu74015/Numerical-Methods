@@ -48,8 +48,11 @@ export function Dreapta({ fila, onFila, onLucru, continut }: Props) {
             aria-controls={`continut-${f}`}
             aria-selected={f === fila}
             tabIndex={f === fila ? 0 : -1}
-            // un clic nu mută focusul pe filă: săgețile merg mai departe prin pași
-            onMouseDown={(e) => e.preventDefault()}
+            // Un clic nu mută focusul pe filă și îl scoate din câmpul în care s-a scris: săgețile merg prin pași.
+            onMouseDown={(e) => {
+              e.preventDefault()
+              if (document.activeElement instanceof HTMLElement) document.activeElement.blur()
+            }}
             onClick={() => onFila(f)}
           >
             {t(titlu)}
@@ -66,7 +69,11 @@ export function Dreapta({ fila, onFila, onLucru, continut }: Props) {
           hidden={f !== fila}
           tabIndex={0}
           // Despre se citește înaintea rulării: ce se deschide în ea nu o ține în față la primul pas
-          onClick={() => f !== 'despre' && onLucru(f)}
+          onClick={(e) => {
+            if (f !== 'despre') onLucru(f)
+            // un clic pe text dă focusul filei întregi, iar prima săgeată i-ar desena conturul
+            e.currentTarget.blur()
+          }}
         >
           {continut[f]}
         </div>

@@ -66,15 +66,34 @@ describe('filele', () => {
     expect(filaInFata(gazda)).toBe('cod')
   })
 
-  it('un clic pe o filă nu îi dă focusul, deci săgețile merg mai departe prin pași', async () => {
+  it('după un clic pe o filă, săgețile merg prin pași, și când se scrisese într-un câmp', async () => {
     const gazda = await monteaza()
+    await faraIntrebari(gazda)
+    const camp = gazda.querySelector<HTMLTextAreaElement>('.intrare textarea')!
+    camp.focus()
     const apasare = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
     butonFila(gazda, 'cod').dispatchEvent(apasare)
+    // fila nu primește focusul de la mouse
     expect(apasare.defaultPrevented).toBe(true)
     await alegeFila(gazda, 'cod')
-    await tasta(document.body, 'ArrowRight')
+    await tasta(document.activeElement!, 'ArrowRight')
     expect(pozitie(gazda)?.pas).toBe(2)
     expect(filaInFata(gazda)).toBe('cod')
+  })
+
+  it('conținutul filei din față se ajunge cu Tab, iar un clic pe textul lui nu îi lasă focusul', async () => {
+    const gazda = await monteaza()
+    const continut = panou(gazda, 'despre').parentElement!
+    expect(continut.tabIndex).toBe(0)
+    continut.focus()
+    expect(document.activeElement).toBe(continut)
+    await act(async () => panou(gazda, 'despre').querySelector<HTMLElement>('.descriere')!.click())
+    expect(document.activeElement).toBe(document.body)
+    // un buton dinăuntru își păstrează focusul
+    const buton = panou(gazda, 'despre').querySelector<HTMLButtonElement>('.mai-mult')!
+    buton.focus()
+    await act(async () => buton.click())
+    expect(document.activeElement).toBe(buton)
   })
 
   it('cât timp studentul nu a ales: Despre la pasul de pornire, Pas de la primul pas înainte', async () => {
