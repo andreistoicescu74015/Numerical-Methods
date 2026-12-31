@@ -159,7 +159,17 @@ pentru i = n : -1 : 1
   ],
   notiuni: ['triunghiulara', 'sistem_liniar', 'flop', 'stabilitate_inversa'],
 
-  legaturi: [],
+  legaturi: [
+    {
+      cu: 'LTRIS',
+      fel: 'oglinda',
+      schimbare: {
+        ro: 'Ecuațiile se rezolvă de la ultima la prima, nu de la prima la ultima. Cu liniile și coloanele lui U și cu componentele lui b luate în ordine inversă, sistemul devine inferior triunghiular, iar LTRIS dă același x, scris de la coadă la cap.',
+        en: 'The equations are solved from the last to the first, not from the first to the last. With the rows and columns of U and the components of b taken in reverse order, the system becomes lower triangular, and LTRIS gives the same x, written from the end to the start.',
+      },
+      castig: { ro: 'Costul este același, n² flopi.', en: 'The cost is the same, n² flops.' },
+    },
+  ],
 
   invariant: invariantInapoi('U', 'x', 'b', ALGORITM),
   ecuatie: { A: 'U', x: 'x', b: 'b', linie: 'i' },

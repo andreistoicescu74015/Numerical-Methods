@@ -39,6 +39,7 @@ const cu = (a: Algoritm, ...legaturi: Legatura[]): Algoritm => ({ ...a, perechi:
 
 // Fiecare relație a bibliotecii, scrisă o singură dată, de varianta care vorbește despre bază.
 const SCRISE: Record<string, Legatura[]> = {
+  UTRIS: [legatura('LTRIS', 'oglinda')],
   UTRISb: [legatura('UTRIS', 'structura')],
   Gb: [legatura('G', 'structura'), legatura('GPP', 'metoda')],
   GPP: [legatura('G', 'metoda')],
@@ -52,7 +53,7 @@ const SCRISE: Record<string, Legatura[]> = {
   KACZMARZ: [legatura('GS', 'metoda'), legatura('JACOBI', 'metoda'), legatura('S_GPP', 'metoda')],
   MPI: [legatura('MP', 'metoda')],
 }
-const IDS = ['UTRIS', 'UTRISb', 'G', 'Gb', 'GPP', 'GPPb', 'LU', 'CHOL', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'QR', 'MP', 'MPI']
+const IDS = ['LTRIS', 'UTRIS', 'UTRISb', 'G', 'Gb', 'GPP', 'GPPb', 'LU', 'CHOL', 'S_G', 'S_GPP', 'JACOBI', 'GS', 'KACZMARZ', 'QR', 'MP', 'MPI']
 const PROBA = IDS.map((id) => cu(algoritm(id)!, ...(SCRISE[id] ?? [])))
 const deProba = leaga(PROBA)
 const idurile = (l: { alg: Algoritm }[]) => l.map((r) => r.alg.id)
@@ -103,7 +104,7 @@ describe('relațiile unui algoritm', () => {
         expect(deProba(l.cu).filter((r) => r.alg.id === id).map((r) => [r.fel, r.inversa]), `${l.cu} spre ${id}`).toEqual([[l.fel, true]])
         numar++
       }
-    expect(numar).toBe(20)
+    expect(numar).toBe(21)
     expect(IDS.reduce((s, id) => s + deProba(id).length, 0)).toBe(2 * numar)
     expect(deProba('NICIUNUL')).toEqual([])
   })
@@ -127,7 +128,7 @@ describe('relațiile unui algoritm', () => {
   })
 
   it('comparația fiecărui algoritm se deschide cu aceeași rudă, oricâte fișe sunt încă în forma veche', () => {
-    const PRIMA = { UTRIS: 'UTRISb', UTRISb: 'UTRIS', G: 'GPP', Gb: 'G', GPP: 'G', GPPb: 'GPP', LU: 'G', CHOL: 'G', S_G: 'S_GPP', S_GPP: 'S_G', JACOBI: 'GS', GS: 'JACOBI', KACZMARZ: 'GS', QR: 'G', MP: 'MPI', MPI: 'MP' }
+    const PRIMA = { LTRIS: 'UTRIS', UTRIS: 'LTRIS', UTRISb: 'UTRIS', G: 'GPP', Gb: 'G', GPP: 'G', GPPb: 'GPP', LU: 'G', CHOL: 'G', S_G: 'S_GPP', S_GPP: 'S_G', JACOBI: 'GS', GS: 'JACOBI', KACZMARZ: 'GS', QR: 'G', MP: 'MPI', MPI: 'MP' }
     const prima = (rude: typeof relatii) => Object.fromEntries(IDS.map((id) => [id, rude(id)[0].alg.id]))
     expect(prima(deProba)).toEqual(PRIMA)
     expect(prima(relatii)).toEqual(PRIMA)
