@@ -7,7 +7,7 @@
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
 import { N_EXACT, N_MARE, N_MIC, masoara, testeaza, type Masurat, type RaportTeste } from '../src/teste'
-import { aleatoare, generator, ruleaza } from './ajutor'
+import { aleatoare, banda, generator, ruleaza } from './ajutor'
 
 // partea de cost a bateriei, rulata o singura data pentru fiecare algoritm
 const rapoarte = new Map<string, RaportTeste>()
@@ -125,6 +125,15 @@ pentru k = 2 : r
     const alg = { ...deBaza, teste: { ...deBaza.teste, cost: { ...cost, intrari: (n: number, rnd: () => number) => ({ ...cost.intrari(n, rnd), x: Array<number>(n).fill(1) }) } } }
     expect(masoara(alg, 12)).toMatchObject({ flopi: 12 * 276, estimat: 12 * 276 })
     expect(picate(alg)).toEqual([])
+  })
+
+  it('Gb pe o matrice superior Hessenberg: n² − 1 flopi, cât spune câștigul față de G', () => {
+    for (const n of N_EXACT) {
+      const intrari = { A: banda(n, 1, n - 1, generator(n)), r: 1, q: n - 1 }
+      const { final, flopi } = ruleaza('Gb', intrari)
+      expect([final, flopi, algoritm('Gb')!.estimare(marimiDin(intrari))], `n = ${n}`).toEqual(['gata', n * n - 1, n * n - 1])
+    }
+    expect(algoritm('Gb')!.fisa!.legaturi.find((l) => l.cu === 'G')!.castig!.ro).toContain('n² − 1 flopi')
   })
 
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {

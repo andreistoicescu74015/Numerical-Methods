@@ -159,8 +159,8 @@ pentru k = 1 : n-1
         en: 'The loops stop at the edge of the band, at row min(k + r, n) and at column min(k + q, n), and the update goes through the matrix by rows, not by columns.',
       },
       castig: {
-        ro: 'G tratează zerourile din afara benzii ca pe orice element. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2rq + r) flopi, ≈ 3n la o matrice tridiagonală; este mult sub 2n³/3 și când doar una dintre lățimi este mult mai mică decât n.',
-        en: 'G treats the zeros outside the band like any entry. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2rq + r) flops, ≈ 3n for a tridiagonal matrix; it is far below 2n³/3 also when only one of the widths is much smaller than n.',
+        ro: 'G tratează zerourile din afara benzii ca pe orice element. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2rq + r) flopi, ≈ 3n la o matrice tridiagonală. Este mult sub 2n³/3 și când doar una dintre lățimi este mult mai mică decât n: la o matrice superior Hessenberg, cu r = 1 și q = n − 1, sunt n² − 1 flopi.',
+        en: 'G treats the zeros outside the band like any entry. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2rq + r) flops, ≈ 3n for a tridiagonal matrix. It is far below 2n³/3 also when only one of the widths is much smaller than n: for an upper Hessenberg matrix, with r = 1 and q = n − 1, there are n² − 1 flops.',
       },
     },
     {
