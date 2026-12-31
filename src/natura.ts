@@ -6,7 +6,7 @@
 import type { Text } from './biblioteca/tipuri'
 import type { CheieText } from './i18n'
 import type { Sursa } from './surse'
-import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, intregi, judecaRang, latimiBanda, liderSingular, matrice, oarecare, ori, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
+import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, intregi, judecaRang, latimiBanda, liderSingular, matrice, oarecare, ori, rang, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
 
 export { esteMatrice, esteVector, rang }
 export type { Abatere, DefNatura, Tip, Valoare }
@@ -91,8 +91,8 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
   return B
 }
 
-// strict diagonal dominanta pe linii: pe fiecare linie, |a_ii| mai mare decat suma modulelor celorlalte
-export const esteDominanta = (A: number[][]): boolean => A.length === A[0].length && A.every((l, i) => Math.abs(l[i]) > sumaCelorlalte(l, i))
+// sigur strict diagonal dominanta pe linii, conditia suficienta de convergenta pentru Jacobi si Gauss-Seidel
+export const esteDominanta = (A: number[][]): boolean => are('dominanta', A)
 
 // Toate naturile pe care le are sigur o valoare cu natura `id`: ea însăși și cele din `implica`, din
 // aproape în aproape. `prin` numește naturile dintre `id` și cea găsită, pe unul dintre cele mai scurte

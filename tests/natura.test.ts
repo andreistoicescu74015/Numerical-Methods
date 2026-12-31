@@ -316,6 +316,9 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['spd', HILBERT(9), undefined, 'naturaAproapeNedefinita', []],
     ['spd', HILBERT(12), undefined, 'naturaAproapeNedefinita', []],
     ['semidefinita', [[1, 0], [0, -1e-12]], undefined, 'naturaAproapeSemidefinita', []],
+    // 0.7 + 0.1 = 0.8 pe hârtie, dar 0.7999999999999999 în dublă precizie; 0.1 + 0.3 = 0.4 și acolo
+    ['dominanta', [[0.8, -0.7, -0.1], [-0.7, 0.8, -0.1], [-0.1, -0.7, 0.8]], undefined, 'naturaAproapeDominanta', [1, 0.8]],
+    ['dominanta', [[2, 1, 0], [0.1, 0.4, 0.3], [0, 0, 1]], undefined, 'naturaAproapeDominanta', [2, 0.4]],
     // A este nesingulară, deci sistemul are soluție, dar o matrice foarte apropiată de A nu îl mai are compatibil
     ['compatibil', [1, 2, 3], [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], 'naturaAproapeIncompatibil', []],
     ['unitatePlusRang1', [[1.1, 0.3], [0.7, 3.1]], undefined, 'naturaAproapeUnitatePlusRang1', []],
@@ -332,6 +335,25 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
         expect(scris).toMatch(sau)
         expect(scris).not.toMatch(natura === 'unitatePlusRang1' ? /[{}]/ : /[{}]|rang|rank/)
       }
+  })
+
+  it('dominanța pe o linie cu |a_ii| egal cu suma celorlalte nu iese dintr-o rotunjire', () => {
+    const stari = { da: 0, nu: 0, limita: 0 }
+    for (let b = 1; b <= 30; b++)
+      for (let c = 1; c <= 30; c++) {
+        const a = incalca('dominanta', [[(b + c) / 10, b / 10, -c / 10], [0, 1, 0], [0, 0, 1]])
+        stari[!a ? 'da' : a.laLimita ? 'limita' : 'nu']++
+      }
+    expect(stari.da).toBe(0)
+    // nota despre convergență rămâne: condiția suficientă nu este sigură
+    const jacobi = algoritm('JACOBI')!.intrari
+    expect(faraGarantie([{ nume: 'A', tip: 'matrice', text: '0.8 -0.7 -0.1\n-0.7 0.8 -0.1\n-0.1 -0.7 0.8' }], 0, jacobi)?.cheie).toBe('garantieJacobi')
+    // o egalitate păstrată exact este un nu, iar o diferență de o unitate la a zecea zecimală se vede
+    expect(incalca('dominanta', [[0.5, 0.25, 0.25], [0, 1, 0], [0, 0, 1]])).toEqual({ cheie: 'naturaDominanta', args: [1, 0.5, 0.5] })
+    expect(incalca('dominanta', [[0.8000000001, 0.7, 0.1], [0, 1, 0], [0, 0, 1]])).toBeNull()
+    expect(incalca('dominanta', [[0.7999999999, 0.7, 0.1], [0, 1, 0], [0, 0, 1]])?.cheie).toBe('naturaDominanta')
+    // o linie care sigur nu o are se spune înaintea uneia la limită
+    expect(incalca('dominanta', [[0.8, 0.7, 0.1], [2, 1, 0], [0, 0, 1]])?.args[0]).toBe(2)
   })
 
   it('răspunsul nu ține de mărimea elementelor: A și cA au aceleași naturi', () => {

@@ -3,7 +3,7 @@
 // fisierul nu este o natura.
 import type { Text } from '../biblioteca/tipuri'
 import type { Sursa } from '../surse'
-import { minorLider, rangExact } from './_exact'
+import { caIntregi, minorLider, rangExact } from './_exact'
 
 export type Valoare = number | number[] | number[][]
 export type Tip = 'matrice' | 'vector' | 'scalar'
@@ -233,6 +233,16 @@ export function asimetrie(A: number[][], cheie: string): Abatere | null {
 
 // suma modulelor elementelor de pe linia i, fără cel diagonal
 export const sumaCelorlalte = (l: number[], i: number): number => l.reduce((s, x, j) => s + (j === i ? 0 : Math.abs(x)), 0)
+
+// Este |a_ii| mai mare decât suma modulelor celorlalte elemente de pe linie: 1 da, -1 nu, 0 nu se poate spune, când
+// diferența este de mărimea rotunjirilor (0.7 + 0.1 față de 0.8). O egalitate exactă în dublă precizie este un nu.
+export function dominantaLiniei(l: number[], i: number): 1 | 0 | -1 {
+  const z = caIntregi([l])[0].map((x) => (x < 0n ? -x : x))
+  const suma = z.reduce((s, x) => s + x, 0n)
+  const diferenta = 2n * z[i] - suma
+  const mica = (diferenta < 0n ? -diferenta : diferenta) * BigInt(1 / ROTUNJIRI) <= suma
+  return diferenta && mica && !intregi([l]) ? 0 : diferenta > 0n ? 1 : -1
+}
 
 // un număr calculat, scurtat pentru textul unei abateri
 export const scurt = (x: number, cifre = 6): number => Number(x.toPrecision(cifre))
