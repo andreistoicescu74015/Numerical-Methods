@@ -1,4 +1,5 @@
 import { useMemo } from 'react'
+import { flushSync } from 'react-dom'
 import { Formula } from '../componente/Formula'
 import { usePreferinte } from '../preferinte'
 import { vederi } from '../vederi'
@@ -66,7 +67,8 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
         parcurs={parcurs}
         d={d}
         onVerificare={() => {
-          vedere.comutaPanoul('verificare', true)
+          // fila panoului trebuie să fie deja în față: la un element ascuns pagina nu derulează
+          flushSync(vedere.arataVerificarea)
           document.getElementById('panou-verificare')?.scrollIntoView({ block: 'start' })
         }}
       />

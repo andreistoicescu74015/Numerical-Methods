@@ -439,10 +439,12 @@ button.mic {
   padding: 0.75rem 1rem;
 }
 
+/* randul filelor sta pe loc; se deruleaza continutul celei din fata */
 .sertar {
   grid-area: sertar;
-  padding: 0.75rem 1rem 0.75rem 0.5rem;
-  gap: 0.5rem;
+  padding-top: 0.75rem;
+  gap: 0;
+  overflow: hidden;
   border-left: 1px solid var(--contur);
 }
 
@@ -1719,7 +1721,70 @@ button.mic {
   text-align: center;
 }
 
-/* ---------- sertarul de panouri ---------- */
+/* ---------- coloana din dreapta: filele si panourile lor ---------- */
+
+/* linia de sub file trece pe toata latimea panourilor; fila din fata o acopera */
+.file {
+  flex: none;
+  display: flex;
+  margin: 0 1rem 0.875rem 0.5rem;
+  border-bottom: 1px solid var(--contur-control);
+}
+
+.file button {
+  display: grid;
+  align-content: center;
+  height: 2.0625rem;
+  margin-bottom: -1px;
+  padding: 0 min(0.875rem, 4.4%);
+  border: 1px solid transparent;
+  border-bottom: none;
+  border-radius: 0.375rem 0.375rem 0 0;
+  background: none;
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* latimea textului ingrosat, tinuta si cand fila nu e in fata: filele nu se misca la o alegere */
+.file button::after {
+  content: attr(data-titlu);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: 600;
+}
+
+.file button[aria-selected='true'] {
+  background: var(--panou);
+  border-color: var(--contur-control);
+  font-weight: 600;
+}
+
+/* in modul prezentare, pe o fereastra ingusta, cele patru nume incap doar mai stranse */
+@media (max-width: 74.99em) {
+  html.prezentare .file button {
+    padding: 0 0.2rem;
+  }
+}
+
+.fila {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 1rem 0.75rem 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+}
+
+.fila[hidden] {
+  display: none;
+}
+
+/* conturul focusului ramane in fila: in afara ei ar fi taiat */
+.fila:focus-visible {
+  outline-offset: -2px;
+}
 
 .panou {
   background: var(--panou);
@@ -2326,6 +2391,15 @@ button.mic {
     border: none;
   }
 
+  .file {
+    margin-inline: 0;
+  }
+
+  .fila {
+    overflow: visible;
+    padding: 0;
+  }
+
   .editor .cm-editor {
     max-height: 14rem;
   }
@@ -2387,6 +2461,10 @@ button.mic {
   }
 
   /* tinte de atins cu degetul */
+  .file button {
+    height: 2.75rem;
+  }
+
   .forma-intrare .dim button,
   .intrare .actiuni button {
     min-width: 2.5rem;
@@ -2417,6 +2495,7 @@ button.mic {
 
   header button,
   header .taste,
+  .file,
   .comenzi,
   .adauga,
   .intrare .actiuni {
@@ -2425,12 +2504,20 @@ button.mic {
 
   .cod,
   .scena,
-  .sertar {
+  .sertar,
+  .fila {
     overflow: visible;
     border: none;
   }
 
-  .panou:not([open]) {
+  /* pe hartie filele stau una dupa alta, fiecare cu panourile ei deschise */
+  .fila[hidden] {
+    display: flex;
+  }
+
+  /* un panou care isi calculeaza continutul doar cat se vede ar iesi gol din alta fila */
+  .panou:not([open]),
+  .panou:has(> .continut:empty) {
     display: none;
   }
 

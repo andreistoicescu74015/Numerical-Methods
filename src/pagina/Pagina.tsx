@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Comenzi } from '../componente/Comenzi'
 import { usePreferinte } from '../preferinte'
 import { Antet } from './Antet'
 import { ColoanaCod } from './ColoanaCod'
 import { deriva } from './deriva'
 import { Dreapta } from './Dreapta'
+import { FilaCod } from './FilaCod'
+import { FilaDespre } from './FilaDespre'
+import { FilaIncearca } from './FilaIncearca'
+import { FilaPas } from './FilaPas'
 import { useParcurs, useTaste } from './parcurs'
 import { useProblema } from './problema'
 import { Scena } from './Scena'
@@ -19,17 +23,9 @@ export function Pagina() {
   const { alg, rulare } = problema
   const parcurs = useParcurs(rulare?.rez ?? null, inceput)
   const { k, ascuns, intrebari, total, trimite } = parcurs
-  const vedere = useVedere(inceput, problema, intrebari, limba, tema)
-  useTaste(parcurs, vedere.prezentare, vedere.setPrezentare)
-
   const d = useMemo(() => (rulare ? deriva(rulare, alg, k) : null), [rulare, alg, k])
-
-  // la sfârșit panoul de verificare se deschide singur
-  const deVerificat = !!alg && d?.pas?.final === 'gata'
-  useEffect(() => {
-    if (deVerificat) vedere.comutaPanoul('verificare', true)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [deVerificat])
+  const vedere = useVedere(inceput, problema, { laInceput: k === 0, deVerificat: !!alg && d?.pas?.final === 'gata', intrebari }, limba, tema)
+  useTaste(parcurs, vedere.prezentare, vedere.setPrezentare)
 
   return (
     <div className="aplicatie">
@@ -52,7 +48,16 @@ export function Pagina() {
         onRedare={parcurs.reda}
         onViteza={(pasiPeSecunda) => trimite({ fel: 'viteza', pasiPeSecunda })}
       />
-      <Dreapta problema={problema} parcurs={parcurs} vedere={vedere} d={d} />
+      <Dreapta
+        fila={vedere.fila}
+        onFila={vedere.alegeFila}
+        continut={{
+          despre: <FilaDespre problema={problema} vedere={vedere} d={d} />,
+          pas: <FilaPas problema={problema} parcurs={parcurs} vedere={vedere} d={d} />,
+          incearca: <FilaIncearca problema={problema} parcurs={parcurs} vedere={vedere} d={d} />,
+          cod: <FilaCod problema={problema} vedere={vedere} />,
+        }}
+      />
     </div>
   )
 }

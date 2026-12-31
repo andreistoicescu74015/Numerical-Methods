@@ -5,6 +5,7 @@ import { createRoot, type Root } from 'react-dom/client'
 import { afterEach } from 'vitest'
 import App from '../src/App'
 import { text, type CheieText } from '../src/i18n'
+import type { Fila } from '../src/stare-pagina'
 
 // jsdom nu măsoară text; CodeMirror cere aceste două metode pe Range la fiecare cadru.
 const dreptunghi = { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0, bottom: 0, toJSON: () => ({}) } as DOMRect
@@ -64,6 +65,16 @@ const meniu = (gazda: HTMLElement) => gazda.querySelector<HTMLSelectElement>('he
 export const alege = (gazda: HTMLElement, id: string) => scrieIn(meniu(gazda), id)
 export const algoritmAles = (gazda: HTMLElement) => meniu(gazda).value
 
+// ---------------------------------------------------------------- filele din dreapta
+
+export type { Fila }
+
+export const butonFila = (gazda: HTMLElement, fila: Fila) => gazda.querySelector<HTMLButtonElement>(`[role="tab"]#fila-${fila}`)!
+
+export const filaInFata = (gazda: HTMLElement) => gazda.querySelector('[role="tab"][aria-selected="true"]')!.id.replace('fila-', '') as Fila
+
+export const alegeFila = (gazda: HTMLElement, fila: Fila) => act(async () => butonFila(gazda, fila).click())
+
 // ---------------------------------------------------------------- panourile
 
 export type Panou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'cost-n' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
@@ -78,8 +89,11 @@ export function panou(gazda: HTMLElement, nume: Panou): HTMLDetailsElement {
   return p
 }
 
+// Un panou se deschide din fila lui, adusă în față dacă nu este deja.
 export async function comutaPanoul(gazda: HTMLElement, nume: Panou, deschis = true) {
   const p = panou(gazda, nume)
+  const fila = p.closest('[role="tabpanel"]')!.id.replace('continut-', '') as Fila
+  if (filaInFata(gazda) !== fila) await alegeFila(gazda, fila)
   await act(async () => {
     p.open = deschis
     p.dispatchEvent(new Event('toggle'))

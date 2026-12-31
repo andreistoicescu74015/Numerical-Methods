@@ -7,7 +7,7 @@ import type { Definitie } from '../intrari'
 import type { Limba } from '../motor/mesaje'
 import { notiune } from '../notiuni'
 import type { Tema } from '../preferinte'
-import { PRECIZII } from '../stare-pagina'
+import { PRECIZII, dinAdresa, type Fila } from '../stare-pagina'
 import { PROPRIU, esteProblema, type StareProblema } from './problema'
 
 const CHEIE_PROPRIU = 'mn.propriu'
@@ -24,24 +24,30 @@ export interface Inceput {
   pas: number
   // noțiunea cerută, dacă există
   notiune: string | null
+  // fila cerută; null: o alege pagina, după pasul la care se deschide
+  fila: Fila | null
   // modul exercițiu, ales data trecută
   intrebari: boolean
 }
 
 // ?algoritm=GPP, ?algoritm=propriu sau ?algoritm=adaptare:<id> deschide acel program, ?pas=12 sare la acel pas,
 // ?cifre=3 pornește cu aritmetica pe 3 cifre semnificative, iar ?cifre=0 cu dublă precizie; se primesc doar
-// preciziile din meniu, ca meniul să arate aritmetica folosită. ?notiune=pivot deschide acea noțiune.
+// preciziile din meniu, ca meniul să arate aritmetica folosită. ?notiune=pivot deschide acea noțiune, iar
+// ?fila=cod aduce în față acea filă din dreapta.
 export function citesteInceputul(): Inceput {
   const p = new URLSearchParams(window.location.search)
   const id = p.get('algoritm')
   const cifre = p.get('cifre')
   const pas = Number(p.get('pas'))
   const ceruta = p.get('notiune')
+  const cuNotiune = !!ceruta && !!notiune(ceruta)
   return {
     id: id && esteProblema(id) ? id : 'G',
     cifre: cifre && PRECIZII.includes(Number(cifre)) ? Number(cifre) : null,
     pas: Number.isInteger(pas) && pas >= 1 ? pas - 1 : 0,
-    notiune: ceruta && notiune(ceruta) ? ceruta : null,
+    notiune: cuNotiune ? ceruta : null,
+    // noțiunile stau în fila Despre, care la un pas din mijloc nu este cea aleasă de pagină
+    fila: dinAdresa(p).fila ?? (cuNotiune && pas > 1 ? 'despre' : null),
     intrebari: localStorage.getItem(CHEIE_INTREBARI) !== '0',
   }
 }
@@ -72,14 +78,28 @@ export function citestePropriu(limba: Limba): Propriu {
   }
 }
 
-// panourile din sertar; Convergența și Geometria pornesc deschise, restul închise
+// panourile din filele din dreapta; Convergența și Geometria pornesc deschise, restul închise
 export type NumePanou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'costN' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
 const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, despre: true, operatii: true, invariant: false, convergenta: true, geometrie: true, verificare: false, conditionare: false, costN: false, scalare: false, comparatie: false, python: false, notiuni: false }
 
 export type Vedere = ReturnType<typeof useVedere>
 
-export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: StareProblema, intrebari: boolean, limba: Limba, tema: Tema) {
+interface LocInUrma {
+  // rularea este la pasul de pornire
+  laInceput: boolean
+  // la pasul final, cu identitățile algoritmului de verificat
+  deVerificat: boolean
+  intrebari: boolean
+}
+
+export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: StareProblema, { laInceput, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
   const [panouri, setPanouri] = useState({ ...PANOURI_DESCHISE, notiuni: inceput.notiune !== null })
+  // Fila din față. Până când studentul alege una, o alege pagina: Despre la pasul de pornire, Pas după el.
+  const [aleasa, setAleasa] = useState(inceput.fila)
+  // La ultimul pas vine în față verificarea, oricare ar fi fila aleasă, și rămâne până când studentul alege alta
+  // sau pleacă de acolo. O adresă care numește fila se deschide la ea.
+  const [cuVerificarea, setCuVerificarea] = useState(inceput.fila === null)
+  const fila: Fila = deVerificat && cuVerificarea ? 'incearca' : (aleasa ?? (laInceput ? 'despre' : 'pas'))
   // intrările pornesc desfăcute pe ecranele late; pe cele înguste rămân la rezumat
   const [intrariDeschise, setIntrariDeschise] = useState(() => !window.matchMedia || window.matchMedia('(min-width: 90em)').matches)
   // `cerere` se schimbă la fiecare apăsare, ca aceeași noțiune să fie adusă din nou în față
@@ -91,7 +111,7 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
   // matricele din formulă (L, U, Q, R...), calculate din starea curentă și arătate sub grile
   const [cuVederi, setCuVederi] = useState(() => localStorage.getItem(CHEIE_VEDERI) !== '0')
 
-  // adresa ține algoritmul, limba, tema și precizia, ca o reîncărcare să păstreze ce s-a ales
+  // adresa ține algoritmul, limba, tema, precizia și fila aleasă, ca o reîncărcare să păstreze ce s-a ales
   useEffect(() => {
     const p = new URLSearchParams(window.location.search)
     p.set('algoritm', id)
@@ -100,10 +120,13 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
     // precizia se scrie când diferă de cea cu care pornește algoritmul: dubla precizie la S_G este cifre=0
     if (cifre !== (algoritm(id)?.cifre ?? 0)) p.set('cifre', String(cifre))
     else p.delete('cifre')
+    // fila aleasă de pagină nu se scrie: la deschidere ar trece drept alegerea studentului
+    if (aleasa) p.set('fila', aleasa)
+    else p.delete('fila')
     // pasul din adresă s-a folosit la prima rulare
     p.delete('pas')
     window.history.replaceState(null, '', `?${p}`)
-  }, [id, limba, tema, cifre])
+  }, [id, limba, tema, cifre, aleasa])
 
   useEffect(() => {
     if (id === PROPRIU) localStorage.setItem(CHEIE_PROPRIU, JSON.stringify({ sursa, definitii }))
@@ -117,9 +140,27 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
   }, [prezentare])
 
   const comutaPanoul = (p: NumePanou, deschis: boolean) => setPanouri((s) => ({ ...s, [p]: deschis }))
+  useEffect(() => {
+    // următoarea sosire la ultimul pas aduce din nou verificarea în față
+    if (deVerificat) comutaPanoul('verificare', true)
+    else setCuVerificarea(true)
+  }, [deVerificat])
+
   return {
-    panouri,
-    comutaPanoul,
+    fila,
+    alegeFila: (f: Fila) => {
+      setAleasa(f)
+      if (deVerificat) setCuVerificarea(false)
+    },
+    // Un panou din fila `f` se vede: este deschis, iar fila este în față. Ce costă la fiecare pas se calculează
+    // și se desenează doar atunci.
+    seVede: (f: Fila, p: NumePanou) => fila === f && panouri[p],
+    // proprietățile unui panou pliabil
+    panou: (p: NumePanou) => ({ deschis: panouri[p], onToggle: (deschis: boolean) => comutaPanoul(p, deschis) }),
+    arataVerificarea: () => {
+      comutaPanoul('verificare', true)
+      setCuVerificarea(true)
+    },
     notiuneAleasa,
     deschideNotiunea: (id: string) => {
       setNotiuneAleasa({ id, cerere: Date.now() })

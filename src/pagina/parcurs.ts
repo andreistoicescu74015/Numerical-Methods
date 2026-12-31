@@ -139,6 +139,8 @@ export function useTaste({ trimite, total, redare, intrebari }: Parcurs, prezent
       const telecomanda = prezentare && (e.key === 'PageDown' || e.key === 'PageUp')
       if (!meniu && tinta.closest(telecomanda ? '.editor, textarea, input:not([type="range"])' : '.editor, textarea, input, select')) return
       if (e.ctrlKey || e.metaKey || e.altKey) return
+      // pe o filă din dreapta, săgețile, Home și End trec la altă filă
+      if (tinta.getAttribute('role') === 'tab' && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return
       // spațiul pe un buton sau pe un titlu de panou îl apasă, nu pornește redarea
       if (e.key === ' ' && tinta.closest('button, summary, a, label')) return
       if (e.key === 'ArrowRight' || (telecomanda && e.key === 'PageDown')) trimite(e.shiftKey ? { fel: 'scriere', directie: 1 } : { fel: 'inainte' })

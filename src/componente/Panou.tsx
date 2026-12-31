@@ -11,9 +11,9 @@ interface Props {
   children: ReactNode
 }
 
-// Un rand pliabil din sertar: titlul, rezumatul si continutul. Continutul ramane in pagina si
+// Un rand pliabil dintr-o fila din dreapta: titlul, rezumatul si continutul. Continutul ramane in pagina si
 // cand panoul e inchis, ca graficele sa fie gata la deschidere. Face exceptie panoul "Notiuni":
-// Dreapta (src/pagina) ii da continutul doar cat e deschis, pentru ca formulele lui s-ar randa la
+// FilaDespre (src/pagina) ii da continutul doar cat se vede, pentru ca formulele lui s-ar randa la
 // fiecare pas.
 export function Panou({ clasa, titlu, rezumat, deschis, onToggle, children }: Props) {
   return (

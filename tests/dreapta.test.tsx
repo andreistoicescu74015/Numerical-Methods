@@ -1,8 +1,19 @@
 // @vitest-environment jsdom
-// Coloana din dreapta: ce se vede din ea și cine schimbă ce se vede.
+// Coloana din dreapta: filele, cine le aduce în față și ce se vede din ele.
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { comanda, monteaza, panou, seVede } from './pagina'
+import { alege, alegeFila, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, seVede, type Fila } from './pagina'
+
+const la = (adresa: string) => {
+  window.history.replaceState(null, '', adresa)
+  return monteaza()
+}
+const adresa = () => new URLSearchParams(window.location.search)
+const tasta = async (tinta: Element, key: string, altele: KeyboardEventInit = {}) => {
+  const e = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true, ...altele })
+  await act(async () => tinta.dispatchEvent(e))
+  return e.defaultPrevented
+}
 
 beforeEach(() => {
   localStorage.clear()
@@ -10,14 +21,152 @@ beforeEach(() => {
   window.history.replaceState(null, '', '/')
 })
 
+describe('filele', () => {
+  it('sunt patru, în ordine; una singură este în față, iar celelalte rămân în pagină, ascunse', async () => {
+    const gazda = await monteaza()
+    const file = [...gazda.querySelectorAll<HTMLElement>('[role="tablist"] [role="tab"]')]
+    expect(file.map((f) => f.textContent)).toEqual(['Despre', 'Pas', 'Încearcă', 'Cod'])
+    for (const fila of ['despre', 'pas', 'incearca', 'cod'] as const) {
+      await alegeFila(gazda, fila)
+      expect(file.map((f) => f.getAttribute('aria-selected'))).toEqual(file.map((f) => String(f.id === `fila-${fila}`)))
+      const continut = [...gazda.querySelectorAll<HTMLElement>('[role="tabpanel"]')]
+      // fiecare filă numește partea ei, iar partea numește fila
+      expect(continut.map((c) => [c.id, c.getAttribute('aria-labelledby')])).toEqual(file.map((f) => [f.getAttribute('aria-controls'), f.id]))
+      expect(continut.filter((c) => !c.hidden).map((c) => c.id)).toEqual([`continut-${fila}`])
+    }
+    // și cele ascunse au panourile lor
+    const panouri = (fila: Fila) => [...gazda.querySelectorAll(`#continut-${fila} > .panou`)].map((p) => p.className.replace('panou ', ''))
+    expect(panouri('despre')).toEqual(['despre', 'notiuni'])
+    expect(panouri('pas')).toEqual(['operatii', 'invariant'])
+    expect(panouri('incearca')).toEqual(['verificare', 'cost-n', 'scalare', 'comparatie'])
+    expect(panouri('cod')).toEqual(['python'])
+  })
+
+  it('tastatura: doar fila din față primește Tab; săgețile trec la vecina ei, în cerc, Home și End la capete, iar pasul rămâne', async () => {
+    const gazda = await monteaza()
+    const cuTab = () => [...gazda.querySelectorAll<HTMLElement>('[role="tab"]')].filter((f) => f.tabIndex === 0).map((f) => f.id)
+    expect(cuTab()).toEqual(['fila-despre'])
+    butonFila(gazda, 'despre').focus()
+    const drum: (Fila | string)[] = []
+    for (const t of ['ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowRight', 'ArrowLeft', 'Home', 'End']) {
+      expect(await tasta(document.activeElement!, t)).toBe(true)
+      expect(document.activeElement).toBe(butonFila(gazda, filaInFata(gazda)))
+      expect(cuTab()).toEqual([document.activeElement!.id])
+      drum.push(filaInFata(gazda))
+    }
+    expect(drum).toEqual(['pas', 'incearca', 'cod', 'despre', 'cod', 'despre', 'cod'])
+    expect(pozitie(gazda)?.pas).toBe(1)
+    // Alt + săgeată este a browserului: pagina dinainte
+    expect(await tasta(document.activeElement!, 'ArrowLeft', { altKey: true })).toBe(false)
+    expect(filaInFata(gazda)).toBe('cod')
+  })
+
+  it('un clic pe o filă nu îi dă focusul, deci săgețile merg mai departe prin pași', async () => {
+    const gazda = await monteaza()
+    const apasare = new MouseEvent('mousedown', { bubbles: true, cancelable: true })
+    butonFila(gazda, 'cod').dispatchEvent(apasare)
+    expect(apasare.defaultPrevented).toBe(true)
+    await alegeFila(gazda, 'cod')
+    await tasta(document.body, 'ArrowRight')
+    expect(pozitie(gazda)?.pas).toBe(2)
+    expect(filaInFata(gazda)).toBe('cod')
+  })
+
+  it('cât timp studentul nu a ales: Despre la pasul de pornire, Pas de la primul pas înainte', async () => {
+    const gazda = await monteaza()
+    await faraIntrebari(gazda)
+    expect(filaInFata(gazda)).toBe('despre')
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
+    await alege(gazda, 'GPP')
+    expect(filaInFata(gazda)).toBe('despre')
+    await laPas(gazda, 9)
+    expect(filaInFata(gazda)).toBe('pas')
+    // alegerea paginii nu trece în adresă: la deschidere ar fi luată drept a studentului
+    expect(adresa().get('fila')).toBeNull()
+  })
+
+  it('fila aleasă rămâne la alt pas, la o rulare nouă și la alt algoritm, iar adresa o ține', async () => {
+    const gazda = await monteaza()
+    await alegeFila(gazda, 'cod')
+    expect(adresa().get('fila')).toBe('cod')
+    for (const f of [() => comanda(gazda, 'pasInainte'), () => apasa(gazda, 'Rulează'), () => apasa(gazda, 'aleator'), () => alege(gazda, 'QR')]) {
+      await f()
+      expect(filaInFata(gazda)).toBe('cod')
+    }
+    expect(adresa().get('fila')).toBe('cod')
+
+    const alta = await la('/?algoritm=GPP&fila=incearca')
+    expect(filaInFata(alta)).toBe('incearca')
+    await comanda(alta, 'pasInainte')
+    expect(filaInFata(alta)).toBe('incearca')
+  })
+
+  it('ce s-a ales într-un panou rămâne și după ce fila lui a fost ascunsă, iar un experiment nu rulează cât nu se vede', async () => {
+    const gazda = await monteaza()
+    await comutaPanoul(gazda, 'comparatie')
+    await comutaPanoul(gazda, 'cost-n')
+    const alta = () => panou(gazda, 'comparatie').querySelector('select')!
+    await act(async () => {
+      alta().value = 'CHOL'
+      alta().dispatchEvent(new Event('change', { bubbles: true }))
+    })
+    expect(panou(gazda, 'cost-n').querySelector('.grafic')).not.toBeNull()
+    await alegeFila(gazda, 'pas')
+    expect(panou(gazda, 'cost-n').querySelector('.grafic')).toBeNull()
+    await alegeFila(gazda, 'incearca')
+    expect(panou(gazda, 'cost-n').querySelector('.grafic')).not.toBeNull()
+    expect(alta().value).toBe('CHOL')
+  })
+
+  it('un exercițiu de adaptare se deschide cu cerințele lui în față, și după fiecare rulare', async () => {
+    const gazda = await monteaza()
+    await alege(gazda, 'adaptare:G-tridiagonala')
+    expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
+    await apasa(gazda, 'Rulează')
+    expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
+  })
+
+  it('o noțiune cerută în adresă se vede și când adresa cere un pas din mijloc', async () => {
+    for (const a of ['/?notiune=pivot', '/?algoritm=GPP&pas=9&notiune=pivot']) {
+      const gazda = await la(a)
+      expect(filaInFata(gazda), a).toBe('despre')
+      const aleasa = panou(gazda, 'notiuni').querySelector('article.aleasa')!
+      expect([aleasa.id, seVede(aleasa)], a).toEqual(['notiune-pivot', true])
+    }
+  })
+})
+
 describe('verificarea de la ultimul pas', () => {
   const randuri = (gazda: HTMLElement) => [...panou(gazda, 'verificare').querySelectorAll('tbody tr')]
 
-  it('se vede singură la ultimul pas', async () => {
+  it('se vede singură la ultimul pas, oricare ar fi fila aleasă, iar la plecare revine fila dinainte', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'laSfarsit')
     expect(randuri(gazda).length).toBeGreaterThan(0)
     expect(randuri(gazda).every(seVede)).toBe(true)
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('despre')
+    await alegeFila(gazda, 'cod')
+    await comanda(gazda, 'laSfarsit')
+    expect(randuri(gazda).every(seVede)).toBe(true)
+    // la ultimul pas, studentul poate alege altă filă
+    await alegeFila(gazda, 'pas')
+    expect(filaInFata(gazda)).toBe('pas')
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('pas')
+    await comanda(gazda, 'laSfarsit')
+    expect(filaInFata(gazda)).toBe('incearca')
+    expect(adresa().get('fila')).toBe('pas')
+  })
+
+  it('nu ia locul filei numite de adresa cu care s-a deschis pagina', async () => {
+    const gazda = await la('/?algoritm=GPP&pas=9999&fila=cod')
+    expect(pozitie(gazda)).toEqual({ pas: 37, din: 37 })
+    expect(filaInFata(gazda)).toBe('cod')
+    expect(filaInFata(await la('/?algoritm=GPP&pas=9999'))).toBe('incearca')
   })
 
   describe('legătura din cardul final', () => {
@@ -33,6 +182,7 @@ describe('verificarea de la ultimul pas', () => {
       })
       const gazda = await monteaza()
       await comanda(gazda, 'laSfarsit')
+      await alegeFila(gazda, 'cod')
       await act(async () => gazda.querySelector<HTMLAnchorElement>('.catre-verificare a')!.click())
       expect(adus).toEqual([['panou-verificare', true]])
       expect(randuri(gazda).every(seVede)).toBe(true)

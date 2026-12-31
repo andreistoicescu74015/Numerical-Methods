@@ -404,8 +404,8 @@ export const TEXTE = {
     en: 'one row per line or ";" between rows, numbers separated by spaces; [1 2; 3 4], as in MATLAB, and [[1, 2], [3, 4]], as in NumPy, work too',
   },
   propriuAjutor: {
-    ro: 'Scrie pseudocodul în notația cursului și definește intrările de mai jos; m și n sunt dimensiunile primei matrice (fără matrice, n este lungimea primului vector). Poți scrie pe elemente (a_ij) sau direct între tablouri (A x - b, x^T y, ‖r‖); operațiile dintre tablouri apar, cu matricele scrise întregi, în formula pasului și în panoul "Operații pe matrice". Poți apela algoritmii din bibliotecă, cu intrările în ordinea lor: x ← S_GPP(A, b), [U, p] ← GPP(A); apelul este un pas al urmei, cu flopii algoritmului apelat, iar cardul îl deschide cu aceste intrări.',
-    en: 'Write the pseudocode in the course notation and define the inputs below; m and n are the sizes of the first matrix (with no matrix, n is the length of the first vector). You can write on elements (a_ij) or directly between arrays (A x - b, x^T y, ‖r‖); the operations between arrays appear, with the matrices written out, in the step formula and in the "Matrix operations" panel. You can call the library algorithms, with their inputs in their order: x ← S_GPP(A, b), [U, p] ← GPP(A); the call is one step of the trace, with the flops of the called algorithm, and the step card opens it with these inputs.',
+    ro: 'Scrie pseudocodul în notația cursului și definește intrările de mai jos; m și n sunt dimensiunile primei matrice (fără matrice, n este lungimea primului vector). Poți scrie pe elemente (a_ij) sau direct între tablouri (A x - b, x^T y, ‖r‖); operațiile dintre tablouri apar, cu matricele scrise întregi, în formula pasului și în fila "Pas", la "Operații pe matrice". Poți apela algoritmii din bibliotecă, cu intrările în ordinea lor: x ← S_GPP(A, b), [U, p] ← GPP(A); apelul este un pas al urmei, cu flopii algoritmului apelat, iar cardul îl deschide cu aceste intrări.',
+    en: 'Write the pseudocode in the course notation and define the inputs below; m and n are the sizes of the first matrix (with no matrix, n is the length of the first vector). You can write on elements (a_ij) or directly between arrays (A x - b, x^T y, ‖r‖); the operations between arrays appear, with the matrices written out, in the step formula and in the "Step" tab, under "Matrix operations". You can call the library algorithms, with their inputs in their order: x ← S_GPP(A, b), [U, p] ← GPP(A); the call is one step of the trace, with the flops of the called algorithm, and the step card opens it with these inputs.',
   },
   apelRezumat: { ro: 'apel {0}: {1}, {2}', en: 'call {0}: {1}, {2}' },
   apelDeschide: { ro: 'deschide {0} cu aceste intrări', en: 'open {0} with these inputs' },
@@ -467,6 +467,10 @@ export const TEXTE = {
   sariLaFinal: { ro: 'sari la final', en: 'jump to the end' },
   dublaScurt: { ro: 'dublă precizie', en: 'double precision' },
   panouri: { ro: 'panouri', en: 'panels' },
+  filaDespre: { ro: 'Despre', en: 'About' },
+  filaPas: { ro: 'Pas', en: 'Step' },
+  filaIncearca: { ro: 'Încearcă', en: 'Try' },
+  filaCod: { ro: 'Cod', en: 'Code' },
   cifreScurt: { ro: '{0} cifre', en: '{0} digits' },
   scalare: { ro: 'Complexitate la scară', en: 'Complexity at scale' },
   scalareAjutor: {
