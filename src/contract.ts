@@ -15,7 +15,7 @@ import { parseaza } from './motor/parser'
 import { inEngleza } from './motor/traducere'
 import { linii, type Tablou } from './motor/valori'
 import { PRAG, verifica } from './motor/verificare'
-import { STRUCTURI, esteDeForma, esteMatrice, genereaza, implicate, incalca, matriceIteratie, natura, oricare, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
+import { PRAG_RAZA, STRUCTURI, esteDeForma, esteMatrice, genereaza, implicate, incalca, matriceIteratie, natura, oricare, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
 import { latimiBanda } from './naturi/_comun'
 import { definitiiPe, relatii } from './relatii'
 import type { Sursa } from './surse'
@@ -82,9 +82,6 @@ const scrisa = (definitii: Definitie[], i: Pick<Intrare, 'nume' | 'tip'>): Valoa
     return undefined
   }
 }
-
-// ‖Bᵏ‖^(1/k) cu k = 2¹⁶ iese din rotunjiri și din puterile lui k cu cel mult 5 · 10⁻⁴ mai mare decât raza
-const PRAG_RAZA = 1e-3
 
 function starea(h: Ipoteza, i: Intrare, alg: Algoritm, definitii: Definitie[]): Pick<StareIpoteza, 'stare' | 'abatere' | 'blocheaza' | 'rho'> {
   const v = scrisa(definitii, i)

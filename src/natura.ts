@@ -75,6 +75,10 @@ export function razaSpectrala(B: number[][]): number {
   return n0
 }
 
+// Cât de aproape de 1 raza calculată nu mai spune dacă metoda converge: ‖Bᵏ‖^(1/k) cu k = 2¹⁶ iese din rotunjiri și din
+// puterile lui k cu cel mult 5 · 10⁻⁴ mai mare decât raza.
+export const PRAG_RAZA = 1e-3
+
 // Matricea de iteratie a metodei Jacobi, D⁻¹N = I - D⁻¹A, si a metodei Gauss-Seidel, L⁻¹U, cu
 // A = L - U: L este triunghiul inferior cu diagonala, U minus partea de deasupra diagonalei.
 export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[][] {

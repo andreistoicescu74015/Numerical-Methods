@@ -1,7 +1,7 @@
 import type { CheieText } from '../i18n'
 import { abatere, abatereDimensiune, aleatoare, definitieNoua, faraGarantie, forma, textAbatere, valoareDinText, type Definitie, type TipIntrare } from '../intrari'
 import type { Intrare } from '../biblioteca'
-import { STRUCTURI, cerePatrata, esteMatrice, natura, proprietati, type Structura } from '../natura'
+import { PRAG_RAZA, STRUCTURI, cerePatrata, esteMatrice, natura, proprietati, type Structura } from '../natura'
 import { usePreferinte } from '../preferinte'
 import { Scris } from './Scris'
 
@@ -18,8 +18,6 @@ interface Props {
 
 // cel mult atatea linii sau coloane din butoanele de dimensiune: grila ramane lizibila
 const MAX_DIM = 8
-// cât de aproape de 1 nu mai spune raza spectrală, care este măsurată, dacă metoda converge; același prag este în contract.ts
-const PRAG_RAZA = 1e-3
 
 export function Intrari({ definitii, cerute, onChange, onAleator, onExemplu }: Props) {
   const { t, limba } = usePreferinte()
