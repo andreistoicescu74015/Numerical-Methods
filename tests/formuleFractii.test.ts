@@ -83,7 +83,9 @@ describe('formulele cu fracții', () => {
     expect(formula('x_1 ↔ x_2', { x })).toBe('x_{1} \\leftrightarrow x_{2}: \\; \\tfrac{1}{3} \\leftrightarrow \\tfrac{1}{2}')
     expect(formula('k ← argmax_{i=1:2} |x_i|', { x })).toBe('k \\leftarrow \\operatorname{argmax}_{i=1:2} \\left|x_{i}\\right| = \\operatorname{argmax}\\{\\tfrac{1}{3},\\, \\tfrac{1}{2}\\} = 2')
     expect(formula('s ← Σ_{j=1}^{2} x_j', { x: [1 / 3, -0.5] })).toContain(' = (\\tfrac{1}{3} + \\left(-\\tfrac{1}{2}\\right)) = -\\tfrac{1}{6}')
-    expect(formula('y ← 2 x', { x })).toContain('= 2 \\cdot \\begin{bmatrix} \\tfrac{1}{3} \\\\ \\tfrac{1}{2} \\end{bmatrix} = \\begin{bmatrix} \\tfrac{2}{3} \\\\ 1 \\end{bmatrix}')
+    expect(formula('y ← 2 x', { x })).toContain('= 2 \\cdot \\begin{bmatrix} \\tfrac{1}{3} \\\\[0.4em] \\tfrac{1}{2} \\end{bmatrix} = \\begin{bmatrix} \\tfrac{2}{3} \\\\[0.4em] 1 \\end{bmatrix}')
+    // fără fracții, rândurile rămân cum erau
+    expect(formula('y ← 2 x', { x: [1, 2] })).toContain('\\begin{bmatrix} 2 \\\\ 4 \\end{bmatrix}')
     // partea simbolică rămâne cum este scrisă în pseudocod, iar o valoare dată direct nu cere un calcul
     expect(formula('y ← 0.5 x_1', { x })).toBe('y \\leftarrow 0.5 \\cdot x_{1} = \\tfrac{1}{2} \\cdot \\tfrac{1}{3} = \\tfrac{1}{6}')
     const [copie] = urma(parseaza('h ← 0.5'), {}, cuFractii).pasi

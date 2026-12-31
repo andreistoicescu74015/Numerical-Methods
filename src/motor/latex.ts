@@ -119,7 +119,9 @@ export function valoareLatex(v: Valoare | undefined, nume = '?', numar: Scriitor
   const n = v.tip === 'matrice' ? v.n : v.tip === 'rand' ? v.n : 1
   const linii: string[] = []
   for (let k = 0; k < v.d.length; k += n) linii.push(v.d.slice(k, k + n).map((x) => numar(x)).join(' & '))
-  return `\\begin{bmatrix} ${linii.join(' \\\\ ')} \\end{bmatrix}`
+  // randurile cu fractii sunt mai inalte: fara loc intre ele, numitorul unuia il atinge pe numaratorul celuilalt
+  const rand = linii.some((l) => l.includes('\\tfrac')) ? ' \\\\[0.4em] ' : ' \\\\ '
+  return `\\begin{bmatrix} ${linii.join(rand)} \\end{bmatrix}`
 }
 
 // Expresia asa cum e scrisa in program, fara valori: indicii raman litere.
