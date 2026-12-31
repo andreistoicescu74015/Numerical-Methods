@@ -515,7 +515,7 @@ describe('aplicația montată', () => {
     await alege(gazda, 'Gb')
     // 5 x 5 tridiagonala: 25 - 13 = 12 zerouri stiute
     expect(gazda.querySelectorAll('.celula.zero-stiut:not([aria-hidden])')).toHaveLength(12)
-    expect(gazda.querySelector('.legenda')?.textContent).toContain('zero știut dinainte')
+    expect(gazda.querySelector('.legenda-rand')?.textContent).toContain('zero știut dinainte')
     expect(panou(gazda, 'despre').querySelector('.cost-acum')?.textContent).toContain('Pe aceleași intrări, algoritmul G (eliminare gaussiană) numără 70 de flopi.')
     // pe tot parcursul, nicio celula hasurata nu e citita sau scrisa
     await faraIntrebari(gazda)
@@ -531,6 +531,8 @@ describe('aplicația montată', () => {
     // r = 1, dar a_31 = 2: Gb nu îl citește, deci rămâne 2 până la sfârșit
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1 0 0\n4 3 1 0\n2 3 4 1\n0 0 2 3')
     await apasa(gazda, 'Rulează')
+    // Gb pornește cu semnele structurii
+    await apasa(gazda, 'Valori')
     const celula = (i: number) => celule(gazda, `[aria-label^="A(${i},1)"]`)[0]
     for (const capat of ['laInceput', 'laSfarsit'] as const) {
       await comanda(gazda, capat)
@@ -1305,7 +1307,7 @@ describe('aplicația montată', () => {
       const explicatii = () => gazda.querySelector('.legenda-explicatii')!.textContent
       expect(legenda()).toContain('încă necalculat')
       expect(explicatii()).toContain('nu are încă valoare (celulă goală, contur întrerupt)')
-      const bifa = gazda.querySelector<HTMLInputElement>('.vederi .bifa input')!
+      const bifa = gazda.querySelector<HTMLInputElement>('.comutatoare .bifa input')!
       await act(async () => bifa.click())
       expect(legenda()).not.toContain('încă necalculat')
       await act(async () => bifa.click())

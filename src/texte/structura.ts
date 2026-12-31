@@ -13,6 +13,7 @@ export const TEXTE_STRUCTURA = {
   pastrat: { ro: 'locul lui ține o valoare păstrată pentru mai târziu', en: 'its place holds a value kept for later' },
   intamplator: { ro: 'valoarea de aici este 0, dar nu din cauza structurii', en: 'the value here is 0, but not because of the structure' },
 
+  semne: { ro: 'semnele structurii', en: 'the signs of the structure' },
   legenda: {
     ro: 'Semnele arată unde sunt zerourile și care s-au schimbat de la starea dinainte. Un element este socotit zero dacă rămâne zero și când numerele nenule din intrări se schimbă puțin, iar o matrice simetrică rămâne simetrică.',
     en: 'The signs show where the zeros are and which ones have changed since the previous state. An entry counts as zero if it stays zero when the nonzero numbers of the inputs change a little, with a symmetric matrix staying symmetric.',

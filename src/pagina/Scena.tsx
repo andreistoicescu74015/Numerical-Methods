@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { Formula } from '../componente/Formula'
 import { Scris } from '../componente/Scris'
 import { usePreferinte } from '../preferinte'
+import { film as filmul } from '../structura'
 import { vederi } from '../vederi'
 import { CardPas } from './CardPas'
 import type { Derivate } from './deriva'
@@ -44,6 +45,10 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
   const dinBiblioteca = !!d?.dinBiblioteca
   const dinFormula = useMemo(() => (rulare && alg && dinBiblioteca ? vederi(alg, rulare.program, rulare.rez, rulare.intrari, pasFormula) : []), [rulare, alg, dinBiblioteca, pasFormula])
 
+  // filmul rulează programul încă de două ori sau mai mult, deci se face doar cât se arată
+  const cuStructura = vedere.lentila === 'structura'
+  const film = useMemo(() => (cuStructura && rulare ? filmul(rulare) : null), [cuStructura, rulare])
+
   return (
     <section className={`scena${invechit ? ' veche' : ''}`} aria-label={t('pasulCurent')}>
       {invechit && (
@@ -83,8 +88,8 @@ export function Scena({ problema, parcurs, vedere, d }: Props) {
           </span>
         </p>
       )}
-      <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} animat={animat} compact={celule > CELULE_COMPACT} />
-      <Legenda zerouri={!!d?.zerouri} goale={(!!d?.sistem && !d.stare[d.sistem.x]) || (vedere.cuVederi && dinFormula.some((v) => !!v.necalculate?.size))} />
+      <Grile rulare={rulare} parcurs={parcurs} vedere={vedere} d={d} dinFormula={dinFormula} film={film} animat={animat} compact={celule > CELULE_COMPACT} />
+      <Legenda lentila={vedere.lentila} proprii={film?.sursa === 'proprii'} zerouri={!!d?.zerouri} goale={(!!d?.sistem && !d.stare[d.sistem.x]) || (vedere.cuVederi && dinFormula.some((v) => !!v.necalculate?.size))} />
     </section>
   )
 }

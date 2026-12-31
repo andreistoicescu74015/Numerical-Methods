@@ -1,6 +1,6 @@
 // Ce este deschis și ales pe pagină. Doar aici se citesc și se scriu adresa și localStorage; limba și tema
 // le ține `Preferinte`.
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { algoritm } from '../biblioteca'
 import type { Limbaj } from '../componente/CodTradus'
 import { text } from '../i18n'
@@ -9,7 +9,8 @@ import type { Limba } from '../motor/mesaje'
 import { notiune } from '../notiuni'
 import type { Tema } from '../preferinte'
 import { PRECIZII, dinAdresa, type Fila } from '../stare-pagina'
-import { PROPRIU, esteProblema, type Problema } from './problema'
+import { lentilaDePornire, type Lentila } from '../straturi'
+import { PROPRIU, eSursa, esteProblema, type Problema } from './problema'
 
 const CHEIE_PROPRIU = 'mn.propriu'
 const CHEIE_INTREBARI = 'mn.intrebari'
@@ -92,7 +93,7 @@ interface LocInUrma {
   intrebari: boolean
 }
 
-export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, rulare }: Problema, { k, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
+export function useVedere(inceput: Inceput, { id, alg, sursa, definitii, cifre, ex, rulare }: Problema, { k, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
   const [panouri, setPanouri] = useState({ ...PANOURI_DESCHISE, notiuni: inceput.notiune !== null })
   // Fila aleasă de student; null: o alege pagina. Alegerea ține până la alt algoritm, care se deschide la numele lui, iar
   // un exercițiu la enunțul lui.
@@ -103,6 +104,10 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
   // Fila ținută în față până la primul pas făcut, și peste o rulare nouă: cea în care lucrează studentul, sau Despre când
   // adresa cere o noțiune. Nu este o alegere a lui, deci nu trece în adresă.
   const [tinuta, setTinuta] = useState<Fila | null>(inceput.notiune === null ? null : 'despre')
+  // Cum se citesc grilele, ales de student; null: cu poziția care se potrivește algoritmului. Ține, ca fila, până la alt
+  // algoritm.
+  const [lentilaAleasa, setLentila] = useState<Lentila | null>(null)
+  const lentilaPornirii = useMemo(() => (rulare ? lentilaDePornire(alg && eSursa(alg, rulare.din.sursa) ? alg : null, rulare.program) : 'valori'), [alg, rulare])
   // la un exercițiu, fiecare rulare este o verificare: starea cerințelor stă în Despre
   const verificat = ex ? rulare : null
   const [loc, setLoc] = useState({ id, k, verificat, rulare })
@@ -110,6 +115,7 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
     setLoc({ id, k, verificat, rulare })
     const alta = loc.id !== id || loc.verificat !== verificat
     if (alta) setAleasa(null)
+    if (loc.id !== id) setLentila(null)
     // la o rulare nouă pasul se schimbă fără ca studentul să fi făcut unul
     if (alta || loc.rulare === rulare) setTinuta(null)
   }
@@ -199,6 +205,8 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
     setPrezentare,
     pastreaza,
     setPastreaza,
+    lentila: lentilaAleasa ?? lentilaPornirii,
+    setLentila,
     cuVederi,
     setCuVederi,
   }

@@ -1,11 +1,15 @@
 import type { ReactNode } from 'react'
 import { Formula } from '../componente/Formula'
 import { Grila } from '../componente/Grila'
+import { Lentile } from '../componente/Lentile'
 import { Scris } from '../componente/Scris'
 import { latimiTablou, type Margini } from '../margini'
-import { PRIORITATE } from '../motor/interpretor'
+import { PRIORITATE, stareLa } from '../motor/interpretor'
 import { vectorDin, type Tablou, type Vector } from '../motor/valori'
+import { oprireaLa, stareInitiala } from '../niveluri'
 import { usePreferinte } from '../preferinte'
+import { stratMarimi, type Strat } from '../straturi'
+import { stratStructura, type FilmStructura } from '../structura'
 import type { Vedere as MatriceDinFormula } from '../vederi'
 import type { Derivate } from './deriva'
 import type { Parcurs } from './parcurs'
@@ -19,14 +23,16 @@ interface Props {
   d: Derivate | null
   // matricele din formula algoritmului (L, U, Q, R...) la pasul curent
   dinFormula: MatriceDinFormula[]
+  // zerourile rulării, oprire cu oprire; doar în poziția Structură
+  film: FilmStructura | null
   // fără animații la grile mari, respectiv formatul compact
   animat: boolean
   compact: boolean
 }
 
 // Tablourile rulării, așezate ca ecuație când algoritmul rezolvă un sistem, iar sub ele matricele din formulă.
-export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact }: Props) {
-  const { t, limba } = usePreferinte()
+export function Grile({ rulare, parcurs, vedere, d, dinFormula, film, animat, compact }: Props) {
+  const { t, limba, tema } = usePreferinte()
   const { k, ascuns, viteza } = parcurs
   const durata = Math.min(0.35, 0.6 / viteza)
   const pas = d?.pas
@@ -41,6 +47,19 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
   // tablourile, ca primele lor linii să fie la aceeași înălțime.
   const deasupra = Math.max(0, ...[...(d?.margini.values() ?? [])].map((m) => m.loc.coloane))
   const margini = (nume: string): Margini => d?.margini.get(nume) ?? { linii: [], coloane: [], loc: { linii: [], coloane: deasupra } }
+  // Fondul mărimilor se socotește față de cel mai mare element al tabloului: cât rezultatul pasului este ascuns, cel de
+  // dinaintea lui, altfel culorile celorlalte celule l-ar trăda.
+  const inainte = vedere.lentila === 'marimi' && ascuns && rulare ? (k > 0 ? stareLa(rulare.rez, k - 1) : stareInitiala(rulare.rez)) : null
+  const straturi = (nume: string, tablou: Tablou): Strat[] => {
+    if (film && d) {
+      const s = film.la(d.opriri.element[oprireaLa(d.opriri.element, k)], nume)
+      return s ? [stratStructura(s)] : []
+    }
+    if (vedere.lentila !== 'marimi') return []
+    const x = inainte ? inainte[nume] : tablou
+    // un tablou făcut chiar de pasul ascuns nu are cu ce se măsura
+    return x?.tip === tablou.tip && x.n === tablou.n && x.d.length === tablou.d.length ? [stratMarimi(x, tema)] : []
+  }
   const grila = (nume: string, tablou: Tablou, necalculate?: ReadonlySet<string>): ReactNode => (
     <Grila
       key={nume}
@@ -54,6 +73,7 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
       latimi={d?.latimi.get(nume)}
       margini={margini(nume)}
       necalculate={necalculate}
+      straturi={straturi(nume, tablou)}
       ecuatie={inSistem(nume) ? d?.ecuatie?.linie : undefined}
       pasIdx={k}
       fel={pas?.fel}
@@ -69,6 +89,15 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
 
   return (
     <>
+      <div className="comutatoare">
+        <Lentile lentila={vedere.lentila} onLentila={vedere.setLentila} />
+        {dinFormula.length > 0 && (
+          <label className="bifa" title={t('vederiAjutor')}>
+            <input type="checkbox" checked={vedere.cuVederi} onChange={(e) => vedere.setCuVederi(e.target.checked)} />
+            {t('vederiArata')}
+          </label>
+        )}
+      </div>
       <div className={`grile${compact ? ' compact' : ''}`}>
         {d && sistem ? (
           <>
@@ -95,24 +124,28 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, animat, compact 
           grilele(() => true)
         )}
       </div>
-      {dinFormula.length > 0 && (
-        <div className="vederi">
-          <label className="bifa" title={t('vederiAjutor')}>
-            <input type="checkbox" checked={vedere.cuVederi} onChange={(e) => vedere.setCuVederi(e.target.checked)} />
-            {t('vederiArata')}
-          </label>
-          {vedere.cuVederi && (
-            <div className={`grile vederi-grile${compact ? ' compact' : ''}`}>
-              {dinFormula.map((v) => (
-                <div key={v.nume} className="vedere">
-                  <Grila nume={v.nume} tablou={v.tablou} celule={[]} necalculate={v.necalculate} latimi={latimiTablou(v.tablou)} pasIdx={k} intrebare={false} durata={0} animat={false} />
-                  <p className="explicatie">
-                    <Scris text={v.text[limba]} />
-                  </p>
-                </div>
-              ))}
+      {vedere.cuVederi && dinFormula.length > 0 && (
+        <div className={`grile vederi-grile${compact ? ' compact' : ''}`}>
+          {dinFormula.map((v) => (
+            <div key={v.nume} className="vedere">
+              <Grila
+                nume={v.nume}
+                tablou={v.tablou}
+                celule={[]}
+                necalculate={v.necalculate}
+                latimi={latimiTablou(v.tablou)}
+                // filmul are doar tablourile rulării, deci în poziția Structură o matrice din formulă își păstrează numerele
+                straturi={vedere.lentila === 'marimi' ? [stratMarimi(v.tablou, tema)] : []}
+                pasIdx={k}
+                intrebare={false}
+                durata={0}
+                animat={false}
+              />
+              <p className="explicatie">
+                <Scris text={v.text[limba]} />
+              </p>
             </div>
-          )}
+          ))}
         </div>
       )}
     </>

@@ -1291,20 +1291,18 @@ button.mic {
   flex: none;
 }
 
-/* matricele din formula, sub grilele algoritmului: doar de citit, cu explicatia sub fiecare */
-.vederi {
-  margin-top: 0.5rem;
-  padding-top: 0.4rem;
-  border-top: 1px dashed var(--contur);
+/* ce arata celulele si daca se vad matricele din formula */
+.comutatoare {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
 }
 
-.vederi .bifa {
+.comutatoare .bifa {
   font-size: 0.8rem;
   color: var(--text-sters);
-}
-
-.vederi-grile {
-  margin-top: 0.3rem;
 }
 
 .vedere .explicatie {
@@ -1560,6 +1558,10 @@ button.mic {
   width: 1.2rem;
   height: 1.2rem;
   padding: 0;
+}
+
+.legenda.semne .celula {
+  font-family: var(--mono);
 }
 
 .legenda .celula.rol-gata::after {
