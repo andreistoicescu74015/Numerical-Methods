@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm, type Algoritm } from '../src/biblioteca'
 import type { Ipoteza, Legatura } from '../src/biblioteca/fisa'
 import { bucatiFormula } from '../src/componente/Formula'
-import { STRUCTURI, TEXTE_ABATERI, are, genereaza, natura, oricare } from '../src/natura'
+import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, natura, oricare } from '../src/natura'
 import { NOTIUNI, notiune } from '../src/notiuni'
 import { randSursa } from '../src/notiuni/_sursa'
 import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
@@ -429,6 +429,34 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('simetrica'), [pas])).toMatchObject([{ naturi: ['simetrica'], inPlus: ['tridiagonala'] }])
     // o rudă cu același tip nu dă câștigul lui
     expect(algoritmiiTipului(pagina('tridiagonala'), [pas, cuVectori('ALTUL', ['tridiagonala'], [{ cu: 'IT_QRSIM', fel: 'metoda', castig }])])[1]).toMatchObject({ id: 'ALTUL', baza: undefined })
+  })
+
+  it('o natură care nu este în meniu duce algoritmul la tipul cu același desen', () => {
+    // superiorBanda nu este în meniu, iar fără lățimi date are zerourile unei superior triunghiulare
+    const g = fisa('G', 'A', [{ natura: 'lider' }])
+    const cuR = (id: string, ...naturi: string[]) => fisa(id, 'R', naturi.map((x) => ({ natura: x })), [{ cu: 'G', fel: 'metoda', intrari: { R: 'A' }, castig }])
+    const b = [g, cuR('PROBA', 'superiorBanda', 'diagonalaNenula')]
+    expect(algoritmiiTipului(pagina('inferior', 'superior', 'triunghiularaUnitate'), b)).toEqual([{ id: 'PROBA', fel: 'cere', intrare: 'R', naturi: ['superior'], prin: 'superiorBanda', inPlus: ['superiorBanda', 'diagonalaNenula'], baza: 'G', castig }])
+    // nu și la tipurile mai largi: la ele stă doar un algoritm care le cere sau care este adaptat la ele
+    for (const id of STRUCTURI.filter((x) => !['oarecare', 'superior'].includes(x))) expect(lista([id], b), id).not.toContain('PROBA cere')
+    // tipul cerut și cu numele lui trece înainte
+    expect(algoritmiiTipului(pagina('superior'), [cuR('DOUA', 'superiorBanda', 'superior')])).toMatchObject([{ prin: 'superior', inPlus: ['superiorBanda'] }])
+    // față de o bază care cere și ea tipul, prin altă natură, câștigul nu vine din el
+    expect(algoritmiiTipului(pagina('superior'), [fisa('G', 'A', [{ natura: 'superior' }]), cuR('PROBA', 'superiorBanda')])[1]).toMatchObject({ id: 'PROBA', fel: 'cere', baza: undefined })
+    // nici când matricea algoritmului o dau alte intrări
+    const dat = { id: 'DAT', intrari: [], fisa: { intrari: [], legaturi: [{ cu: 'PROBA', fel: 'metoda', castig }], matrice: { naturi: ['superior'], text } } } as unknown as Algoritm
+    expect(algoritmiiTipului(pagina('superior'), [...b, dat])[1]).toMatchObject({ id: 'DAT', fel: 'cere', baza: undefined })
+    // o condiție fără zerouri și fără simetrie nu este a niciunui tip cu pagină
+    const conditii = fisa('CONDITII', 'A', ['patrata', 'diagonalaNenula', 'liniiNenule', 'coloaneIndependente'].map((x) => ({ natura: x })))
+    for (const id of STRUCTURI.filter((x) => x !== 'oarecare')) expect(lista([id], [conditii]), id).toEqual([])
+  })
+
+  it('orice natură cu zerouri sau cu simetrie, cerută de un algoritm, îl duce pe pagina unui tip', () => {
+    for (const { id, tip: al, incalca } of NATURI) {
+      if (al !== 'matrice' || !incalca) continue
+      const { nenul, simetric } = desenTip(id, 5)!
+      if (simetric || nenul.flat().includes(false)) expect(STRUCTURI.filter((x) => lista([x], [fisa('PROBA', 'A', [{ natura: id }])]).includes('PROBA cere')), id).not.toEqual([])
+    }
   })
 
   it('pe o matrice triunghiulară rămân doar algoritmii adaptați care cer și ei una triunghiulară', () => {
