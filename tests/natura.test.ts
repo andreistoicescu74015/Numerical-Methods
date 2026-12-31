@@ -852,6 +852,10 @@ describe('valoarea proprie dominantă', () => {
       expect(incalca('cuValoareDominanta', A), JSON.stringify(A)).toEqual({ cheie: 'naturaAproapeValoareDominanta', args: [], laLimita: true })
       expect(are('cuValoareDominanta', A)).toBe(false)
     }
+    // un element de 2⁶¹ de ori mai mic decât altul nu se pierde: valorile proprii sunt ±3.2 · 10⁻¹⁰, apoi 1 și -1
+    for (const A of [[[0, 1], [1e-19, 0]], [[0, 1e15], [1e-15, 0]]]) expect(vd(A), JSON.stringify(A)).toBe('la limită')
+    // zerourile scrise rămân zerouri: aici toate valorile proprii sunt 0
+    for (const A of [[[0, 0.1], [0, 0]], [[0.1, -0.1], [0.1, -0.1]]]) expect(vd(A), JSON.stringify(A)).toBe('naturaToateNule')
     // egalitatea care vine din structura matricei rămâne sigură: urma este 0, oricum s-ar rotunji 0.6 și 0.8
     for (const A of [[[0.6, 0.8], [0.8, -0.6]], [[0, 0, 0.1], [0.1, 0, 0], [0, 0.1, 0]]]) expect(vd(A)).toBe('naturaValoareDominanta')
     // valorile ±2.83 au modulele diferite cu 10⁻¹⁰, de mii de ori peste rotunjiri

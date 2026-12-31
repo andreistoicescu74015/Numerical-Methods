@@ -158,8 +158,9 @@ function calculeaza(A: number[][]): Spectru {
   })
   const v = judeca(c, PASI)
   if (v !== 'nule' && c.every((x, k) => k === 0 || modul(x) <= schimbare[k])) return 'nesigur'
-  // o egalitate exactă vine din structura matricei, ca urma 0 la [0.6 0.8; 0.8 -0.6], nu din rotunjiri
-  if (v !== 'una' && v !== 'maiMulte') return v
+  // Că toate sunt 0 și o egalitate exactă vin din structura matricei, ca urma 0 la [0.6 0.8; 0.8 -0.6], nu din rotunjiri.
+  // Se confirmă pe elementele întregi, pentru că unul foarte mic față de celelalte nu are nicio cifră din cele 60.
+  if (v !== 'una' && v !== 'maiMulte') return judeca(caracteristic(caIntregi(A)), PASI) === v ? v : 'nesigur'
   // Răspunsul este sigur când rămâne același cu toți coeficienții la capătul schimbării lor care ridică sau coboară
   // cel mai mult polinomul, pe amândouă jumătățile axei reale: acolo s-ar uni sau s-ar despărți două valori apropiate.
   // Când valoarea dominantă își schimbă semnul, ea a trecut pe lângă una de același modul și de semn opus.
