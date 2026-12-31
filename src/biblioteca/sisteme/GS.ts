@@ -267,8 +267,8 @@ cât timp e > tol
         en: 'A new component is used in the very sweep in which it was computed, not only in the next one.',
       },
       castig: {
-        ro: 'O trecere costă la fel, dar nu mai este nevoie de un al doilea vector. Converge sigur și când A este simetrică și pozitiv definită, unde Jacobi poate să diveargă. La două necunoscute ρ(L⁻¹U) = ρ(D⁻¹N)², deci, când metodele converg, Gauss-Seidel ajunge la aceeași toleranță cu aproximativ jumătate din treceri; la mai multe necunoscute sunt și matrice pe care Jacobi converge și Gauss-Seidel nu.',
-        en: 'A sweep costs the same, but a second vector is no longer needed. It is also certain to converge when A is symmetric and positive definite, where Jacobi can diverge. With two unknowns ρ(L⁻¹U) = ρ(D⁻¹N)², so, when the methods converge, Gauss-Seidel reaches the same tolerance in about half the sweeps; with more unknowns there are also matrices on which Jacobi converges and Gauss-Seidel does not.',
+        ro: 'O trecere costă la fel și nu mai este nevoie de un al doilea vector, dar de la trei necunoscute în sus sunt și matrice pe care Jacobi converge și Gauss-Seidel nu. Gauss-Seidel converge sigur și când A este simetrică și pozitiv definită, unde Jacobi poate să diveargă. La două necunoscute ρ(L⁻¹U) = ρ(D⁻¹N)², deci, când metodele converg, Gauss-Seidel ajunge la aceeași toleranță cu aproximativ jumătate din treceri.',
+        en: 'A sweep costs the same and a second vector is no longer needed, but from three unknowns up there are also matrices on which Jacobi converges and Gauss-Seidel does not. Gauss-Seidel is also certain to converge when A is symmetric and positive definite, where Jacobi can diverge. With two unknowns ρ(L⁻¹U) = ρ(D⁻¹N)², so, when the methods converge, Gauss-Seidel reaches the same tolerance in about half the sweeps.',
       },
     },
     FATA_DE_S_GPP,

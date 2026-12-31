@@ -274,8 +274,8 @@ pentru k = 1 : n-1
         en: 'The pivot is searched only down to row min(k + r, n), and the swap and the update stop at column min(k + q + r, n); the update goes through the matrix by rows, not by columns.',
       },
       castig: {
-        ro: 'Interschimbările și factorii sunt aceiași. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2r(q + r) + r) flopi, ≈ 5n la o matrice tridiagonală. Lățimea r trebuie să fie mică: cu r apropiat de n, banda lărgită cuprinde aproape tot triunghiul superior oricât de mic ar fi q, iar costul este aproape cel al algoritmului GPP.',
-        en: 'The swaps and the factors are the same. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2r(q + r) + r) flops, ≈ 5n for a tridiagonal matrix. The width r has to be small: with r close to n, the widened band covers almost the whole upper triangle however small q is, and the cost is almost that of algorithm GPP.',
+        ro: 'Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2r(q + r) + r) flopi, ≈ 5n la o matrice tridiagonală. Interschimbările și factorii sunt aceiași. Lățimea r trebuie să fie mică: cu r apropiat de n, banda lărgită cuprinde aproape tot triunghiul superior oricât de mic ar fi q, iar costul este aproape cel al algoritmului GPP.',
+        en: 'When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2r(q + r) + r) flops, ≈ 5n for a tridiagonal matrix. The swaps and the factors are the same. The width r has to be small: with r close to n, the widened band covers almost the whole upper triangle however small q is, and the cost is almost that of algorithm GPP.',
       },
     },
     {
@@ -286,8 +286,8 @@ pentru k = 1 : n-1
         en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the band of column k is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, iar multiplicatorii rămân cel mult 1 în modul. În schimb, deasupra diagonalei lui U pot avea elemente nenule primele q + r diagonale, nu doar primele q, iar în PA = LU matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
-        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, and the multipliers stay at most 1 in absolute value. In exchange, above the diagonal of U the first q + r diagonals can hold nonzero entries, not only the first q, and in PA = LU the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, cu multiplicatori de cel mult 1 în modul, dar deasupra diagonalei lui U pot avea elemente nenule primele q + r diagonale, nu doar primele q. În PA = LU, matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, with multipliers of at most 1 in absolute value, but above the diagonal of U the first q + r diagonals can hold nonzero entries, not only the first q. In PA = LU, the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
       },
     },
   ],

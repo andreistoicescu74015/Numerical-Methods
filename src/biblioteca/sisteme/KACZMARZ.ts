@@ -180,8 +180,8 @@ cât timp e > tol
         en: 'At equation i, x moves perpendicularly to its line (plane), not parallel to the axis of x_i.',
       },
       castig: {
-        ro: 'În calcul exact converge din orice pornire pentru orice sistem care are soluție și nu are linii nule, spre soluția cea mai apropiată de pornire: matricea nu trebuie să fie pătrată, cu diagonala nenulă sau dominantă. Poate fi însă mult mai lentă: între două drepte aproape paralele x înaintează foarte puțin la o trecere, iar pe sistemul de ordinul 10 al labirintului, unul dintre exemplele de la Gauss-Seidel, îi trebuie 99 de treceri în loc de 18 ca reziduul relativ să ajungă sub 2 · 10⁻⁴.',
-        en: 'In exact arithmetic it converges from any start for every system that has a solution and no zero rows, to the solution nearest to the start: the matrix need not be square, with a nonzero diagonal or dominant. It can be much slower, however: between two nearly parallel lines x advances very little in a sweep, and on the system of order 10 of the maze, one of the examples of Gauss-Seidel, it needs 99 sweeps instead of 18 for the relative residual to get below 2 · 10⁻⁴.',
+        ro: 'În calcul exact converge din orice pornire pentru orice sistem care are soluție și nu are linii nule, dar poate fi mult mai lentă decât Gauss-Seidel. Limita este soluția cea mai apropiată de pornire, iar matricea nu trebuie să fie pătrată, cu diagonala nenulă sau dominantă. Între două drepte aproape paralele x înaintează foarte puțin la o trecere, iar pe sistemul de ordinul 10 al labirintului, unul dintre exemplele de la Gauss-Seidel, îi trebuie 99 de treceri în loc de 18 ca reziduul relativ să ajungă sub 2 · 10⁻⁴.',
+        en: 'In exact arithmetic it converges from any start for every system that has a solution and no zero rows, but it can be much slower than Gauss-Seidel. The limit is the solution nearest to the start, and the matrix need not be square, with a nonzero diagonal or dominant. Between two nearly parallel lines x advances very little in a sweep, and on the system of order 10 of the maze, one of the examples of Gauss-Seidel, it needs 99 sweeps instead of 18 for the relative residual to get below 2 · 10⁻⁴.',
       },
     },
     {
@@ -192,8 +192,8 @@ cât timp e > tol
         en: 'A step changes the whole vector x, so that equation i holds, instead of solving it only for x_i.',
       },
       castig: {
-        ro: 'Converge și pe sisteme pe care Jacobi diverge: pentru A = [1 2; 3 1] și b = (3, 4), din x = 0, reziduul relativ ajunge sub 10⁻⁶ în 18 treceri. O trecere costă însă, fără testul de oprire, ≈ 6mn flopi, pe o matrice pătrată de trei ori mai mult decât la Jacobi.',
-        en: 'It also converges on systems on which Jacobi diverges: for A = [1 2; 3 1] and b = (3, 4), from x = 0, the relative residual gets below 10⁻⁶ in 18 sweeps. Without the stopping test, a sweep costs ≈ 6mn flops though, on a square matrix three times as much as for Jacobi.',
+        ro: 'Converge și pe sisteme pe care Jacobi diverge, dar o trecere costă, fără testul de oprire, ≈ 6mn flopi, pe o matrice pătrată de trei ori mai mult decât la Jacobi. Pentru A = [1 2; 3 1] și b = (3, 4), din x = 0, unde Jacobi diverge, reziduul relativ ajunge sub 10⁻⁶ în 18 treceri.',
+        en: 'It also converges on systems on which Jacobi diverges, but without the stopping test a sweep costs ≈ 6mn flops, on a square matrix three times as much as for Jacobi. For A = [1 2; 3 1] and b = (3, 4), from x = 0, where Jacobi diverges, the relative residual gets below 10⁻⁶ in 18 sweeps.',
       },
     },
     {
@@ -201,8 +201,8 @@ cât timp e > tol
       fel: 'metoda',
       schimbare: DE_LA_APROXIMARE,
       castig: {
-        ro: 'Merge și când A nu este pătrată sau are coloane dependente, cât timp sistemul are soluție și nicio linie a lui A nu este nulă, iar un pas citește o singură linie a lui A. O trecere costă ≈ 8mn flopi cu tot cu testul de oprire, deci pe o matrice pătrată fără zerouri metoda este mai ieftină doar când ajunge la tol în mai puțin de n/12 treceri.',
-        en: 'It also works when A is not square or has dependent columns, as long as the system has a solution and no row of A is zero, and a step reads a single row of A. A sweep costs ≈ 8mn flops together with the stopping test, so on a square matrix without zeros the method is cheaper only when it reaches tol in fewer than n/12 sweeps.',
+        ro: 'Merge și când A nu este pătrată sau are coloane dependente, cât timp sistemul are soluție și nicio linie a lui A nu este nulă, dar pe o matrice pătrată fără zerouri metoda Kaczmarz este mai ieftină doar când ajunge la tol în mai puțin de n/12 treceri. Un pas citește o singură linie a lui A, iar o trecere costă ≈ 8mn flopi cu tot cu testul de oprire.',
+        en: 'It also works when A is not square or has dependent columns, as long as the system has a solution and no row of A is zero, but on a square matrix without zeros the Kaczmarz method is cheaper only when it reaches tol in fewer than n/12 sweeps. A step reads a single row of A, and a sweep costs ≈ 8mn flops together with the stopping test.',
       },
     },
   ],

@@ -170,8 +170,8 @@ const fisa: Fisa = {
         en: 'Column k is annihilated below the diagonal by a reflector, an orthogonal transformation, instead of multipliers; A = QR takes the place of A = LU.',
       },
       castig: {
-        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților. Pentru m = n costă însă ≈ 4n³/3 flopi, dublul eliminării gaussiene, de aceea pentru un sistem pătrat se preferă de obicei eliminarea; pentru o matrice cu o linie în plus, (n + 1) × n, raportul formulelor este 2 + 3/n, iar cel numărat este mai mare la n mic și se apropie de el când n crește.',
-        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots. For m = n, however, it costs ≈ 4n³/3 flops, twice as much as Gaussian elimination, which is why elimination is usually preferred for a square system; for a matrix with one more row, (n + 1) × n, the ratio of the formulas is 2 + 3/n, and the counted one is larger for small n and approaches it as n grows.',
+        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților, dar pentru m = n costă ≈ 4n³/3 flopi, dublul eliminării gaussiene. De aceea, pentru un sistem pătrat se preferă de obicei eliminarea. Pentru o matrice cu o linie în plus, (n + 1) × n, raportul formulelor este 2 + 3/n, iar cel numărat este mai mare la n mic și se apropie de el când n crește.',
+        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots, but for m = n it costs ≈ 4n³/3 flops, twice as much as Gaussian elimination. This is why elimination is usually preferred for a square system. For a matrix with one more row, (n + 1) × n, the ratio of the formulas is 2 + 3/n, and the counted one is larger for small n and approaches it as n grows.',
       },
     },
     {
@@ -182,8 +182,8 @@ const fisa: Fisa = {
         en: 'No rows are swapped: every step divides by the norm of column k from the diagonal down, not by a pivot chosen from it.',
       },
       castig: {
-        ro: 'Pentru m ≥ n, R calculată este factorul exact al unei matrice A + ΔA, cu ‖ΔA‖_F cel mult de ordinul m n ε_M ‖A‖_F, unde ε_M este precizia mașinii; la GPP, marginea corespunzătoare este proporțională cu factorul de creștere. Costul, pentru m = n, este dublu.',
-        en: 'For m ≥ n, the computed R is the exact factor of a matrix A + ΔA, with ‖ΔA‖_F at most of the order of m n ε_M ‖A‖_F, where ε_M is the machine precision; for GPP, the corresponding bound is proportional to the growth factor. The cost, for m = n, is double.',
+        ro: 'Marginea erorilor de rotunjire nu depinde de factorul de creștere, spre deosebire de cea de la GPP, dar pentru m = n costul este dublu. Pentru m ≥ n, R calculată este factorul exact al unei matrice A + ΔA, cu ‖ΔA‖_F cel mult de ordinul m n ε_M ‖A‖_F, unde ε_M este precizia mașinii; la GPP, marginea corespunzătoare este proporțională cu factorul de creștere.',
+        en: 'The bound on the rounding errors does not depend on the growth factor, unlike that of GPP, but for m = n the cost is double. For m ≥ n, the computed R is the exact factor of a matrix A + ΔA, with ‖ΔA‖_F at most of the order of m n ε_M ‖A‖_F, where ε_M is the machine precision; for GPP, the corresponding bound is proportional to the growth factor.',
       },
     },
   ],

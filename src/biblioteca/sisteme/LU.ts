@@ -200,8 +200,8 @@ pentru k = 1 : n
         en: 'It factorizes A itself, not PA: it swaps no rows. The ones are on the diagonal of U, not on that of L.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p. În schimb se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare, iar un l_kk mic îi poate strica rezultatul; în calcul exact, GPP merge pe orice matrice nesingulară.',
-        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p. In exchange it stops at a zero l_kk, with k < n, also on nonsingular matrices, and a small l_kk can spoil its result; in exact arithmetic, GPP runs on any nonsingular matrix.',
+        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p, dar LU se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare. Un l_kk mic față de restul liniei k poate strica factorii. În calcul exact, GPP merge până la capăt pe orice matrice nesingulară.',
+        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p, but LU stops at a zero l_kk, with k < n, also on nonsingular matrices. An l_kk that is small against the rest of row k can spoil the factors. In exact arithmetic, GPP runs to the end on any nonsingular matrix.',
       },
     },
   ],

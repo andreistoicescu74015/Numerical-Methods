@@ -159,8 +159,8 @@ pentru k = 1 : n-1
         en: 'The loops stop at the edge of the band, at row min(k + r, n) and at column min(k + q, n), and the update goes through the matrix by rows, not by columns.',
       },
       castig: {
-        ro: 'G tratează zerourile din afara benzii ca pe orice element. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2rq + r) flopi, ≈ 3n la o matrice tridiagonală. Este mult sub 2n³/3 și când doar una dintre lățimi este mult mai mică decât n: la o matrice superior Hessenberg, cu r = 1 și q = n − 1, sunt n² − 1 flopi.',
-        en: 'G treats the zeros outside the band like any entry. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2rq + r) flops, ≈ 3n for a tridiagonal matrix. It is far below 2n³/3 also when only one of the widths is much smaller than n: for an upper Hessenberg matrix, with r = 1 and q = n − 1, there are n² − 1 flops.',
+        ro: 'Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2rq + r) flopi, ≈ 3n la o matrice tridiagonală. G tratează zerourile din afara benzii ca pe orice element. Costul lui Gb este mult sub 2n³/3 și când doar una dintre lățimi este mult mai mică decât n: la o matrice superior Hessenberg, cu r = 1 și q = n − 1, sunt n² − 1 flopi.',
+        en: 'When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2rq + r) flops, ≈ 3n for a tridiagonal matrix. G treats the zeros outside the band like any entry. The cost of Gb is far below 2n³/3 also when only one of the widths is much smaller than n: for an upper Hessenberg matrix, with r = 1 and q = n − 1, there are n² − 1 flops.',
       },
     },
     {
@@ -171,8 +171,8 @@ pentru k = 1 : n-1
         en: 'The pivot is always a_kk, with no search and no row swaps, and only the band is computed.',
       },
       castig: {
-        ro: 'Banda se păstrează: sub diagonala lui L, doar primele r diagonale pot avea elemente nenule, iar deasupra diagonalei lui U, doar primele q. Fără pivotare însă, algoritmul se oprește la un pivot nul, iar un pivot mic față de elementele de sub el dă multiplicatori mari, care măresc erorile de rotunjire.',
-        en: 'The band is kept: below the diagonal of L, only the first r diagonals can hold nonzero entries, and above the diagonal of U, only the first q. Without pivoting, however, the algorithm stops at a zero pivot, and a pivot that is small against the entries below it gives large multipliers, which increase the rounding errors.',
+        ro: 'Banda se păstrează, dar Gb se poate opri la un pivot nul și pe o matrice nesingulară, iar un pivot mic față de elementele de sub el dă multiplicatori mari, care pot mări erorile de rotunjire. Sub diagonala lui L, doar primele r diagonale pot avea elemente nenule, iar deasupra diagonalei lui U, doar primele q.',
+        en: 'The band is kept, but Gb can stop at a zero pivot on a nonsingular matrix too, and a pivot that is small against the entries below it gives large multipliers, which can increase the rounding errors. Below the diagonal of L, only the first r diagonals can hold nonzero entries, and above the diagonal of U, only the first q.',
       },
     },
   ],

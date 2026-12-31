@@ -113,8 +113,8 @@ describe('blocul "De reținut"', () => {
     const lista = ['UTRISb/UTRIS', 'GPP/G', 'LU/G', 'CHOL/G', 'CHOL/LU', 'CHOL_TRID/CHOL', 'JACOBI/S_GPP', 'GS/S_GPP']
     // fiecare pereche de pe listă există și are ce scurta
     expect(Object.fromEntries(scurte)).toEqual(Object.fromEntries(lista.map((x) => [x, true])))
-    // LU și S_LU se opresc și pe matrice nesingulare: a doua propoziție o spune
-    for (const [id, cu] of [['LU', 'GPP'], ['S_LU', 'S_GPP']]) expect(deRetinut(alg(id), 'ro').fata.find((x) => x.ruda.id === cu)).toMatchObject({ scurt: false, castig: expect.stringContaining('În schimb se oprește') })
+    // LU și S_LU se opresc și pe matrice nesingulare
+    for (const [id, cu] of [['LU', 'GPP'], ['S_LU', 'S_GPP']]) expect(deRetinut(alg(id), 'ro').fata.find((x) => x.ruda.id === cu)).toMatchObject({ scurt: false, castig: expect.stringContaining(`dar ${id} se oprește`) })
   })
 
   it('un rând fără câmp lipsește, iar un algoritm fără fișă rămâne cu costul', () => {

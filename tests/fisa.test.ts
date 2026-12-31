@@ -111,6 +111,8 @@ const verificari = (a: Algoritm, f: Fisa): Text[] =>
     return rez.final === 'gata' ? verifica(a, e.valori, rez.stare, rez.scalari, e.cifre).map((r) => r.text) : []
   })
 const latex = (tex: string) => expect(() => katex.renderToString(tex, { throwOnError: true, strict: false }), tex).not.toThrow()
+// propozitiile unei relatii, cum le taie blocul "De reținut" (src/pagina/FilaDespre.tsx)
+const peBloc = (t: string) => t.split(/(?<=\.) (?=\p{Lu})/u)
 const norma = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
 
 describe('fișele algoritmilor', () => {
@@ -144,6 +146,13 @@ describe('fișele algoritmilor', () => {
     })
     expect(nota('iterativ', { natura: 'dominanta', suficienta: true })).toEqual({ ro: 'Condiție suficientă de convergență, dacă intrările respectă ce li se cere: A strict diagonal dominantă pe linii.', en: 'A sufficient condition for convergence, when the inputs meet their requirements: A strictly row diagonally dominant.' })
     expect([nota('iterativ').ro, nota('direct', { natura: 'dominanta', suficienta: true }).ro]).toEqual(['', ''])
+  })
+
+  it('prețul stă în prima propoziție și când nimic din text nu îl anunță', () => {
+    for (const [id, cu, ro, en] of [['QR', 'GPP', 'costul este dublu', 'the cost is double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
+      const { castig } = CU_FISA.find((x) => x[0] === id)![2].legaturi.find((x) => x.cu === cu)!
+      expect([peBloc(castig!.ro)[0], peBloc(castig!.en)[0]], `${id} și ${cu}`).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
+    }
   })
 
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {
@@ -399,6 +408,17 @@ describe('fișele algoritmilor', () => {
 
     it('ce se câștigă față de alt algoritm rămâne adevărat și pe pagina lui: textul nu spune "aici"', () => {
       for (const { cu, castig } of f.legaturi) for (const l of ['ro', 'en'] as const) expect(castig?.[l] ?? '', `${id} și ${cu}`).not.toMatch(/(?<!\p{L})(?:aici|here)(?!\p{L})/iu)
+    })
+
+    it('prima propoziție despre ce se câștigă spune și prețul; la o variantă pentru o matrice cu structură, câți flopi rămân', () => {
+      for (const { cu, fel, castig } of f.legaturi)
+        for (const [l, pret, flopi] of [['ro', /(?<!\p{L})(?:în schimb|însă)(?!\p{L})/iu, 'flopi'], ['en', /\b(?:in exchange|on the other hand|however,|though)(?!\w)|, however/i, 'flops']] as const) {
+          if (!castig || `${id}/${cu}` === 'UTRISb/UTRIS') continue
+          const [prima, ...restul] = peBloc(castig[l])
+          // ce matrice se cere nu este un preț: blocul "De reținut" o spune la "Merge pe"
+          expect(restul.filter((s) => pret.test(s) && !/^(?:Merge însă doar|It works, however, only)/.test(s)), `${id} și ${cu}`).toEqual([])
+          if (fel === 'structura') expect(prima, `${id} și ${cu}`).toContain(flopi)
+        }
     })
 
     it('noțiunile există, cel mult două la o etapă, iar una numită de o etapă nu se repetă în listă', () => {

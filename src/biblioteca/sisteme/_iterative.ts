@@ -47,8 +47,8 @@ export const FATA_DE_S_GPP: Legatura = {
   fel: 'metoda',
   schimbare: DE_LA_APROXIMARE,
   castig: {
-    ro: 'O trecere costă ≈ 4n² flopi cu tot cu testul de oprire, iar eliminarea ≈ 2n³/3, deci pe o matrice fără zerouri metoda este mai ieftină doar când ajunge la tol în mai puțin de n/6 treceri. Zerourile lui A rămân zerouri, iar o trecere care sare peste ele costă și mai puțin. În schimb, convergența nu este sigură pentru orice matrice nesingulară.',
-    en: 'One sweep costs ≈ 4n² flops together with the stopping test, and the elimination ≈ 2n³/3, so on a matrix without zeros the method is cheaper only when it reaches tol in fewer than n/6 sweeps. The zeros of A stay zeros, and a sweep that skips them costs even less. On the other hand, convergence is not certain for every nonsingular matrix.',
+    ro: 'Pe o matrice fără zerouri, metoda iterativă este mai ieftină doar când ajunge la tol în mai puțin de n/6 treceri, iar convergența ei nu este sigură pentru orice matrice nesingulară. O trecere costă ≈ 4n² flopi cu tot cu testul de oprire, iar eliminarea ≈ 2n³/3. Zerourile lui A rămân zerouri, iar o trecere care sare peste ele costă și mai puțin.',
+    en: 'On a matrix without zeros, the iterative method is cheaper only when it reaches tol in fewer than n/6 sweeps, and its convergence is not certain for every nonsingular matrix. One sweep costs ≈ 4n² flops together with the stopping test, and the elimination ≈ 2n³/3. The zeros of A stay zeros, and a sweep that skips them costs even less.',
   },
 }
 
