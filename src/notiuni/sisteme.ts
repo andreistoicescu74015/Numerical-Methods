@@ -16,9 +16,9 @@ const grup: GrupNotiuni = {
       },
       formula: 'Ax = b, \\qquad A \\in \\mathbb{R}^{n \\times n},\\ x, b \\in \\mathbb{R}^n',
       sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Sisteme liniare de ecuatii' },
         { doc: 'slide', curs: 'III', titlu: 'Sisteme liniare de ecuatii' },
         { doc: 'slide', curs: 'III', titlu: 'Metode de rezolvare a sistemelor liniare' },
-        { doc: 'slide', curs: 'II', titlu: 'Sisteme liniare de ecuatii' },
         { doc: 'seminar', nr: 2, loc: 'secțiunea 2.1' },
       ],
       cere: ['matrice', 'vector', 'matvec', 'identitate', 'nesingulara'],

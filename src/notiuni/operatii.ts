@@ -77,8 +77,8 @@ const grup: GrupNotiuni = {
         },
       ],
       sursa: [
-        { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
       ],
       cere: ['vector', 'norma'],
     },

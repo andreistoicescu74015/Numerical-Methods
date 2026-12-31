@@ -92,7 +92,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi - exemplu', pentru: EXEMPLUL },
       ],
-      cere: ['metode_iterative', 'valoare_proprie'],
+      cere: ['metode_iterative', 'valoare_proprie', 'jacobi'],
     },
     {
       id: 'gauss_seidel',

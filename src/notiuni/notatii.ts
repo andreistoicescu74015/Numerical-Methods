@@ -62,8 +62,8 @@ const grup: GrupNotiuni = {
       },
       formula: '(AB)^T = B^T A^T',
       sursa: [
-        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
       ],
       cere: ['matrice', 'vector'],
     },
@@ -76,6 +76,7 @@ const grup: GrupNotiuni = {
         en: 'I_n has 1 on the diagonal and 0 elsewhere; I A = A I = A. The inverse of a square matrix A is the matrix A⁻¹ for which A A⁻¹ = A⁻¹ A = I. Not every square matrix has an inverse; those that do are called nonsingular. Systems are not solved by computing the inverse: inversion costs about three times as much as solving a system of the same size, so it is replaced, wherever possible, by solving systems.',
       },
       sursa: [
+        { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' },
         { doc: 'slide', curs: 'III', titlu: 'Sisteme liniare de ecuatii' },
         { doc: 'slide', curs: 'III', titlu: 'Calculul inversei unei matrice' },
         { doc: 'seminar', nr: 2, loc: 'secțiunea 2.1' },
