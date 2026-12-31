@@ -61,7 +61,7 @@ describe('banda unui parametru', () => {
     expect(text(gazda, 'acum')).toBe('α = 1: se oprește la pasul 2.')
     // legenda are doar felurile care apar
     expect(gazda.querySelectorAll('.legenda-baleiaj li')).toHaveLength(2)
-    expect(text(gazda, 'ajutor')).toMatch(/^S-au încercat 111 valori, din 0\.02 în 0\.02;/)
+    expect(text(gazda, 'incercate')).toMatch(/^S-au încercat 111 valori, din 0\.02 în 0\.02;/)
   })
 
   it('cursorul și banda aleg o valoare, iar mutarea ei nu reia rulările', async () => {
@@ -117,6 +117,16 @@ describe('banda unui parametru', () => {
     expect([semne(gazda).length, text(gazda, 'rezultat')]).toEqual([0, 'Se încearcă: 0 din 111 valori.'])
     await toate()
     expect(text(gazda, 'rezultat')).toBe('Merge pentru α de la -1 la -0.02; de la 0.02 la 1.2.')
+  })
+
+  it('spune ce a citit ca parametru și ce nu se poate citi', async () => {
+    const { gazda, deseneaza } = await monteaza()
+    await deseneaza([alfa(1)], '1 α²\nα A')
+    expect([...gazda.querySelectorAll('.avertisment')].map((p) => p.textContent!.split(' nu ')[0])).toEqual(['"α²" din A', '"A" din A este numele unei intrări, deci'])
+    expect(text(gazda, 'baleiaj .ajutor')).toMatch(/^α este citit ca parametru: în locul lui se pune valoarea aleasă mai jos\./)
+    // fără niciun parametru rămâne doar mesajul
+    await deseneaza([], '1 2α\n3 4')
+    expect([gazda.querySelectorAll('.avertisment').length, gazda.querySelectorAll('.baleiaj').length]).toEqual([1, 0])
   })
 
   it('doi parametri au câte o bandă; în engleză, cu aceleași numere', async () => {

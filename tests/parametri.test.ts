@@ -5,7 +5,7 @@ import { algoritm } from '../src/biblioteca'
 import { intrariDinDefinitii, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { baleiaj, cuValori, felPunct, intervale, parametriDin, parametruNou, valoriDeIncercat, type Baleiaj, type PunctBaleiaj } from '../src/parametri'
+import { baleiaj, cuValori, felPunct, intervale, parametriDin, parametruNou, refuzate, valoriDeIncercat, type Baleiaj, type PunctBaleiaj } from '../src/parametri'
 import { BALEIAJ, LEGENDA_BALEIAJ } from '../src/texte/parametri'
 import { TIPARE } from './tipare'
 
@@ -23,6 +23,23 @@ describe('numele din intrări', () => {
 
   it('un număr, un text care începe cu o cifră și un număr care nu se poate folosi nu sunt nume', () => {
     expect(parametriDin([matrice('1 -2.5 1e5\n2a a_1 a+b'), vector('b', 'Infinity NaN inf 0,5')])).toEqual([])
+    // un exponent nu este o cifră: α² nu devine alt parametru, cu altă valoare decât pătratul lui α
+    expect(parametriDin([matrice('1 α²\nα 1')])).toEqual(['α'])
+    expect(() => citit(matrice('1 α²\nα 1'), { α: 0.5 })).toThrow('α²')
+    expect(parametriDin([matrice('α₁ α1 ½ α³')])).toEqual(['α₁', 'α1'])
+  })
+
+  it('numele unei intrări nu este un parametru, iar ce nu se poate citi se spune, cu locul lui', () => {
+    const definitii = [matrice('1 b -α²\n2α 1e5 o'), vector('b', '-1 α 1-α α'), scalar('tol', '1e')]
+    expect(parametriDin(definitii)).toEqual(['o', 'α'])
+    expect(refuzate(definitii)).toEqual([
+      { scris: 'b', intrare: 'A', fel: 'intrare' },
+      { scris: '-α²', intrare: 'A', fel: 'nume' },
+      { scris: '2α', intrare: 'A', fel: 'nume' },
+      { scris: '1-α', intrare: 'b', fel: 'nume' },
+      { scris: '1e', intrare: 'tol', fel: 'nume' },
+    ])
+    expect(refuzate([matrice('[[1, -α], [+α₁, 2.5e-3]]'), vector('b', 'inf 1')])).toEqual([])
   })
 
   it('se înlocuiesc cu valorile lor, cu semnul scris în fața numelui', () => {

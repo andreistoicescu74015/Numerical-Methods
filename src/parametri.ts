@@ -22,13 +22,41 @@ export interface Parametru {
 // cu ce începe un parametru abia scris
 export const parametruNou = (nume: string): Parametru => ({ nume, de: -1, la: 1, acum: 0.5 })
 
-// Un nume întreg, cu semnul lui, între două despărțitoare ale unei intrări. "2a" și "1e5" nu sunt nume.
-const NUME = /(?<![^\s,;[\]])([+-]?)(\p{L}[\p{L}\p{N}]*)(?![^\s,;[\]])/gu
+// Un nume este o literă urmată de litere și cifre (α, a1, α₁), cu un semn în față dacă este nevoie, între două
+// despărțitoare ale unei intrări. Un exponent nu este o cifră: "α²" nu este un nume, ca și "2α", "1-α" și "α^2".
+const NUME = /(?<![^\s,;[\]])([+-]?)(\p{L}[\p{L}\p{Nd}₀-₉]*)(?![^\s,;[\]])/gu
 // acestea nu sunt nume de parametri, ci numere care nu se pot folosi: intrarea le refuză cu mesajul ei
 const NU_SUNT_NUME = /^(infinity|inf|nan)$/i
 
-// numele scrise în locul unui număr, fiecare o dată, în ordinea apariției
-export const parametriDin = (definitii: Definitie[]): string[] => [...new Set(definitii.flatMap((d) => [...d.text.matchAll(NUME)].map((m) => m[2])))].filter((nume) => !NU_SUNT_NUME.test(nume))
+const numeIntrari = (definitii: Definitie[]): Set<string> => new Set(definitii.map((d) => d.nume.trim()))
+
+// Numele scrise în locul unui număr, fiecare o dată, în ordinea apariției. Numele unei intrări nu este un parametru:
+// pe aceeași pagină ar însemna două lucruri.
+export function parametriDin(definitii: Definitie[]): string[] {
+  const intrari = numeIntrari(definitii)
+  return [...new Set(definitii.flatMap((d) => [...d.text.matchAll(NUME)].map((m) => m[2])))].filter((nume) => !NU_SUNT_NUME.test(nume) && !intrari.has(nume))
+}
+
+export interface Refuzat {
+  // cum este scris, și în ce intrare
+  scris: string
+  intrare: string
+  // 'intrare': este numele unei intrări; 'nume': nu este nici număr, nici nume
+  fel: 'intrare' | 'nume'
+}
+
+// Ce este scris cu litere sau cu exponenți într-o intrare și nu se poate citi nici ca număr, nici ca parametru.
+export function refuzate(definitii: Definitie[]): Refuzat[] {
+  const intrari = numeIntrari(definitii)
+  const parametri = new Set(parametriDin(definitii))
+  return definitii.flatMap((d) =>
+    [...new Set(d.text.match(/[^\s,;[\]]+/g))].flatMap((scris): Refuzat[] => {
+      const nume = scris.replace(/^[+-]/, '')
+      if (!/[\p{L}\p{No}]/u.test(scris) || !Number.isNaN(Number(scris)) || NU_SUNT_NUME.test(nume) || parametri.has(nume)) return []
+      return [{ scris, intrare: d.nume.trim(), fel: intrari.has(nume) ? 'intrare' : 'nume' }]
+    }),
+  )
+}
 
 // Definițiile cu numere în locul numelor. Un nume fără valoare rămâne scris, iar intrarea îl refuză ca pe orice text
 // care nu este un număr.

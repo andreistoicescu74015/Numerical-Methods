@@ -6,6 +6,20 @@ import type { FelPunct } from '../parametri'
 // {0}: numele parametrului
 export const BALEIAJ = {
   titlu: { ro: 'Pentru ce valori ale lui {0} merge algoritmul', en: 'For which values of {0} the algorithm works' },
+  // Un cuvânt scris greșit este și el un nume, deci panoul spune ce a citit.
+  citit: {
+    ro: '{0} este citit ca parametru: în locul lui se pune valoarea aleasă mai jos. Dacă este o greșeală de scriere, corecteaz-o în intrare.',
+    en: '{0} is read as a parameter: the value chosen below is put in its place. If it is a typing mistake, correct it in the input.',
+  },
+  // {0}: ce este scris, {1}: numele intrării în care este scris
+  refuzatNume: {
+    ro: '"{0}" din {1} nu este nici număr, nici nume de parametru. Un nume este o literă urmată de litere sau cifre, cu un semn în față dacă este nevoie; puterile, produsele și sumele, ca α², 2α sau 1-α, nu se pot scrie.',
+    en: '"{0}" in {1} is neither a number nor the name of a parameter. A name is a letter followed by letters or digits, with a sign in front if needed; powers, products and sums, such as α², 2α or 1-α, cannot be written.',
+  },
+  refuzatIntrare: {
+    ro: '"{0}" din {1} este numele unei intrări, deci nu poate fi și parametru: alege alt nume.',
+    en: '"{0}" in {1} is the name of an input, so it cannot be a parameter too: choose another name.',
+  },
   deLa: { ro: 'de la', en: 'from' },
   la: { ro: 'la', en: 'to' },
   capatStang: { ro: 'cea mai mică valoare a lui {0}', en: 'the smallest value of {0}' },

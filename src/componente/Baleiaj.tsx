@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Algoritm } from '../biblioteca/tipuri'
 import type { Definitie } from '../intrari'
-import { baleiaj, felPunct, intervale, valoriDeIncercat, type FelPunct, type Parametru, type PunctBaleiaj } from '../parametri'
+import { baleiaj, felPunct, intervale, refuzate, valoriDeIncercat, type FelPunct, type Parametru, type PunctBaleiaj } from '../parametri'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { BALEIAJ, LEGENDA_BALEIAJ } from '../texte/parametri'
@@ -20,9 +20,22 @@ interface Props {
   onInterval: (nume: string, de: number, la: number) => void
 }
 
-// Câte o bandă pentru fiecare parametru: el se mută pe intervalul lui, ceilalți rămân la valoarea de acum.
+// Câte o bandă pentru fiecare parametru: el se mută pe intervalul lui, ceilalți rămân la valoarea de acum. Deasupra, ce
+// este scris în intrări și nu se poate citi, cu motivul.
 export function BaleiajPanou(p: Props) {
-  return p.parametri.map((x) => <Banda key={x.nume} {...p} parametru={x} />)
+  const text = useTexte(BALEIAJ)
+  return (
+    <>
+      {refuzate(p.definitii).map((r) => (
+        <p key={`${r.intrare}:${r.scris}`} className="avertisment">
+          {text(r.fel === 'nume' ? 'refuzatNume' : 'refuzatIntrare', r.scris, r.intrare)}
+        </p>
+      ))}
+      {p.parametri.map((x) => (
+        <Banda key={x.nume} {...p} parametru={x} />
+      ))}
+    </>
+  )
 }
 
 // cât se calculează fără întrerupere, în milisecunde: între două bucăți pagina răspunde
@@ -87,6 +100,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
   return (
     <section className="baleiaj" aria-label={text('titlu', nume)}>
       <h3>{text('titlu', nume)}</h3>
+      <p className="ajutor">{text('citit', nume)}</p>
       <Interval nume={nume} de={de} la={la} onInterval={onInterval} />
       {valori.length > 0 && (
         <>
@@ -117,7 +131,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
                   </li>
                 ))}
               </ul>
-              <p className="ajutor">
+              <p className="ajutor incercate">
                 {text('incercate', valori.length, Number((valori[1] - valori[0]).toPrecision(6)))}
                 {alg?.fel === 'iterativ' && ` ${text('iterativ')}`}
               </p>
