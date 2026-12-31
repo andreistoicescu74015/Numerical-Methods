@@ -312,6 +312,29 @@ describe('matricele din formulă', () => {
     expect(Math.abs(Ux[1]) + Math.abs(Ux[2])).toBeLessThan(TOL)
   })
 
+  it('la o matrice bandă, M_k se vede la fiecare pas k, de când sunt calculați multiplicatorii din bandă, iar U de după pas este M_k P_k ori U dinainte', () => {
+    const [r, q] = [1, 2]
+    const A = [[1, 2, 3, 0, 0], [4, 1, 2, 1, 0], [0, 3, 1, 2, 2], [0, 0, 5, 1, 1], [0, 0, 0, 2, 3]]
+    for (const id of ['Gb', 'GPPb']) {
+      const { program, rez } = ruleaza(id, { A, r, q })
+      const zero = [algoritm(id)!.zerouri!].flat()[0].zero
+      const p = id === 'GPPb' ? 'p' : undefined
+      const [M, U] = [f.matriceMk('A', zero), f.factoriEliminare('A', p, zero).find((v) => v.nume === 'U')!]
+      const la = (v: FisaVedere, k: number) => { const g = v.calcul(moment({}, program, rez, { A, r, q }, k)); return g && linii(('tablou' in g ? g.tablou : g) as Matrice) }
+      const g = granite(program, rez)
+      expect(g.at(-1)!.completi).toBe(4)
+      for (let k = 1; k < g.length; k++) {
+        const [inainte, dupa] = [g[k - 1].pas, g[k].pas]
+        const Mk = la(M, dupa - 1)
+        expect(Mk, `${id}, pasul ${k}`).not.toBeNull()
+        const Pk = p ? la(f.matricePk('A', p), dupa - 1)! : unitate(5)
+        expect(abatere(ori(Mk!, ori(Pk, la(U, inainte)!)), la(U, dupa)!), `${id}, pasul ${k}`).toBeLessThan(TOL)
+        // la inceputul pasului multiplicatorul din banda nu este inca impartit
+        expect(la(M, inainte), `${id}, începutul pasului ${k}`).toBeNull()
+      }
+    }
+  })
+
   it('GPP cu A dată ca scalar sau ca vector: rularea se oprește, iar vederile lipsesc, fără excepție', () => {
     const gpp = algoritm('GPP')!
     const program = parseaza(gpp.sursa)

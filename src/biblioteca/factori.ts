@@ -40,6 +40,9 @@ const cuTablouri =
   (m: Moment): T | null =>
     nume.every((n) => m.stare[n]) ? calcul(m) : null
 
+// scalarii de intrare, cu care o banda isi spune zerourile stiute
+const scalariiIntrarii = (m: Moment): Record<string, number> => Object.fromEntries(Object.entries(m.intrari).flatMap(([nume, v]) => (typeof v === 'number' ? [[nume, v]] : [])))
+
 // "prima coloana", "primele 3 coloane": forma cu numarul doar de la 2 in sus
 export const cate = (c: number, una: string, maiMulte: string): string => (c === 1 ? una : maiMulte.replaceAll('{0}', String(c)))
 
@@ -85,7 +88,7 @@ export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero'], 
       const n = S.n
       const mult = m.pastrate(A)
       const incheiata = m.dinApel(A)
-      const scalari = Object.fromEntries(Object.entries(m.intrari).flatMap(([nume, v]) => (typeof v === 'number' ? [[nume, v]] : [])))
+      const scalari = scalariiIntrarii(m)
       const stiut = (i: number, j: number) => p === undefined && !!zero?.(i, j, scalari)
       const coloane = Array.from({ length: n }, (_, k) => {
         const j = k + 1
@@ -178,16 +181,19 @@ export const matricePk = (A: string, p: string): Vedere => ({
   }),
 })
 
-// Matricea M_k a pasului curent, din multiplicatorii coloanei k; null pana cand sunt calculati toti.
-export const matriceMk = (A: string): Vedere => ({
+// Matricea M_k a pasului curent, din multiplicatorii coloanei k; null pana cand sunt calculati toti. `zero`:
+// zerourile stiute ale lui A, la o matrice banda sau Hessenberg: acolo nu este nimic de eliminat, nici cu
+// pivotare, pentru ca pana la pasul k liniile de sub banda coloanei k nu s-au schimbat.
+export const matriceMk = (A: string, zero?: Zerouri['zero']): Vedere => ({
   nume: 'M_k',
   text: { ro: 'matricea unitate cu multiplicatorii pasului k, cu semn schimbat, în coloana k', en: 'the identity matrix with the multipliers of step k, with the sign changed, in column k' },
   calcul: cuTablouri([A], (m) => {
     const k = m.scalari.k
     const S = matrice(m.stare, A)
     const mult = m.pastrate(A)
-    if (k === undefined || Array.from({ length: S.n - k }, (_, i) => `${k + 1 + i}:${k}`).some((c) => !mult.has(c))) return null
-    return grila(S.n, S.n, (i, j) => (i === j ? 1 : j === k && i > k ? -la(S, i, k) : 0)).tablou
+    const scalari = scalariiIntrarii(m)
+    if (k === undefined || Array.from({ length: S.n - k }, (_, r) => k + 1 + r).some((i) => !mult.has(`${i}:${k}`) && !zero?.(i, k, scalari))) return null
+    return grila(S.n, S.n, (i, j) => (i === j ? 1 : j === k && mult.has(`${i}:${k}`) ? -la(S, i, k) : 0)).tablou
   }),
 })
 
