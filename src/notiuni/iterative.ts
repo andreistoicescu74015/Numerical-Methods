@@ -74,6 +74,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru metoda Jacobi pe A = [2 1; 5 7], B = [0 −1/2; −5/7 0] are valorile proprii ±√(5/14) ≈ ±0.598, deci ρ(B) ≈ 0.598 < 1. După două iterații eroarea este înmulțită cu B² = (5/14) I, adică scade de 2.8 ori.',
         en: 'For the Jacobi method on A = [2 1; 5 7], B = [0 −1/2; −5/7 0] has the eigenvalues ±√(5/14) ≈ ±0.598, so ρ(B) ≈ 0.598 < 1. After two iterations the error is multiplied by B² = (5/14) I, that is it shrinks 2.8 times.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
+          scrie: {
+            ro: 'x* = D⁻¹Nx + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ(x⁽⁰⁾ − x*).',
+            en: 'x* = D⁻¹Nx + D⁻¹b, and x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ(x⁽⁰⁾ − x*).',
+          },
+          corect: {
+            ro: 'x* = D⁻¹Nx* + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*).',
+            en: 'x* = D⁻¹Nx* + D⁻¹b, and x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*).',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
@@ -223,6 +236,19 @@ const grup: GrupNotiuni = {
           text: {
             ro: 'Alegerile sunt independente, deci după k pași factorul apare la puterea k.',
             en: 'The choices are independent, so after k steps the factor appears to the power k.',
+          },
+        },
+      ],
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
+          scrie: {
+            ro: 'Metoda converge întotdeauna liniar, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖², cu liniile alese ciclic sau aleator și fără condiții asupra matricei A.',
+            en: 'The method always converges linearly, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖², with the rows chosen cyclically or at random and with no condition on the matrix A.',
+          },
+          corect: {
+            ro: 'Marginea este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge.',
+            en: 'The bound is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge.',
           },
         },
       ],

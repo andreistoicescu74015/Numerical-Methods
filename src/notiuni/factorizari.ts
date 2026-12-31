@@ -14,6 +14,30 @@ const grup: GrupNotiuni = {
         en: 'Gaussian elimination actually writes A = LU, with L unit lower triangular (ones on the diagonal, built from the multipliers) and U upper triangular; this is the Doolittle form. The Crout variant puts the ones on the diagonal of U. If all the entries u_ii of the Doolittle form are nonzero, that is if A is nonsingular, one passes to it with D = diag(u_11, ..., u_nn): L_Crout = L D and U_Crout = D⁻¹U, and with D kept apart A = L D U_Crout, with both triangular factors unit (the LDU factorization). Both forms are stored over A. Each exists and is unique exactly when the leading principal submatrices A[k], k = 1 : n-1, are nonsingular. A itself may also be singular: then u_nn = 0, D has no inverse, and the last row of U_Crout does not come from a division, but is (0, ..., 0, 1). With partial pivoting one factorizes PA = LU, for every nonsingular A. The point: the matrix is factorized once (≈ 2n³/3 flops), and then any number of systems with the same matrix can be solved, each with two substitutions (≈ 2n² flops).',
       },
       formula: 'A = LU, \\qquad Ax = b \\iff Ly = b,\\ Ux = y',
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
+          scrie: {
+            ro: 'O matrice are o unică factorizare LU și LDU dacă și numai dacă submatricele lider principale A[k], k = 1 : n − 1, sunt nesingulare.',
+            en: 'A matrix has a unique LU and LDU factorization if and only if the leading principal submatrices A[k], k = 1 : n − 1, are nonsingular.',
+          },
+          corect: {
+            ro: 'Unicitatea cere și 1 pe o diagonală: a lui L (Doolittle) sau a lui U (Crout), iar la LDU a amândurora. Altfel, din A = LU iese și A = (LD)(D⁻¹U), pentru orice D diagonală nesingulară.',
+            en: 'Uniqueness also needs ones on a diagonal: that of L (Doolittle) or of U (Crout), and for LDU both. Otherwise A = LU also gives A = (LD)(D⁻¹U), for every nonsingular diagonal D.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
+          scrie: {
+            ro: 'L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
+            en: 'L = I_n plus the sum over i = 1 : n − 1 of the terms m_k e_kᵀ.',
+          },
+          corect: {
+            ro: 'Indicele sumei este k: L = I_n plus suma după k = 1 : n − 1 a termenilor m_k e_kᵀ.',
+            en: 'The index of the sum is k: L = I_n plus the sum over k = 1 : n − 1 of the terms m_k e_kᵀ.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
         { doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' },
@@ -156,6 +180,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1], L = [1] și q = (0.6): v = 0.6 și α = √(1 − 0.36) = 0.8, deci [1 0.6; 0.6 1] = [1 0; 0.6 0.8] · [1 0.6; 0 0.8]. Un caz cu ‖q‖ < 1 care nu merge: L = [1 0; 0.9 1] și q = (0.7, −0.7) au ‖q‖ ≈ 0.99, dar v = (0.7, −1.33) are ‖v‖ ≈ 1.50, deci matricea bordată nu este pozitiv definită.',
         en: 'For A = [1], L = [1] and q = (0.6): v = 0.6 and α = √(1 − 0.36) = 0.8, so [1 0.6; 0.6 1] = [1 0; 0.6 0.8] · [1 0.6; 0 0.8]. A case with ‖q‖ < 1 that does not work: L = [1 0; 0.9 1] and q = (0.7, −0.7) have ‖q‖ ≈ 0.99, but v = (0.7, −1.33) has ‖v‖ ≈ 1.50, so the bordered matrix is not positive definite.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - I' },
+          scrie: {
+            ro: 'Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 și ‖L⁻¹‖ = 1, deci din ‖q‖ < 1 rezultă ‖L⁻¹q‖ < 1.',
+            en: 'For L lower triangular with ones on the diagonal, ‖L‖ = 1 and ‖L⁻¹‖ = 1, so ‖q‖ < 1 implies ‖L⁻¹q‖ < 1.',
+          },
+          corect: {
+            ro: 'Norma lui L nu se citește de pe diagonală: L = [1 0; 10 1] are ‖L‖ ≈ 10.1. Condiția trebuie să fie chiar ‖L⁻¹q‖ < 1.',
+            en: 'The norm of L cannot be read from the diagonal: L = [1 0; 10 1] has ‖L‖ ≈ 10.1. The condition must be ‖L⁻¹q‖ < 1 itself.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Cholesky pentru matrici cu structura - I' },
       ],

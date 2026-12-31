@@ -1,4 +1,5 @@
 // Tipurile notiunilor. Numele incepe cu "_", deci fisierul nu este un grup de notiuni.
+import type { Greseala } from '../greseli'
 import type { Limba } from '../motor/mesaje'
 import type { LocSursa } from '../surse'
 
@@ -19,6 +20,9 @@ export interface Notiune {
   // (src/notiuni/_sursa.ts); textul si exemplul nu le numesc. Un rezultat sau un exemplu care vine din alt loc
   // decat restul textului il numeste in `pentru`. Lista goala: o notiune despre aplicatie, nu despre materie.
   sursa: LocSursa[]
+  // Greselile surselor despre ce spune notiunea. Textul spune doar ce este corect; aici se vede, la cerere,
+  // ce scrie sursa. O greseala atinsa de mai multe notiuni sta la una singura.
+  greseli?: Greseala[]
   // id-urile notiunilor pe care se sprijina; graful lor nu are cicluri
   cere: string[]
 }

@@ -45,6 +45,15 @@ describe('panoul noțiunilor', () => {
     expect(notiune('vector').querySelector('details')).toBeNull()
   })
 
+  it('greșelile surselor se deschid la cerere, sub locul noțiunii, cu numărul lor', async () => {
+    const notiune = await monteaza()
+    const greseli = notiune('norma_p').querySelector<HTMLDetailsElement>('details.greseli')!
+    expect(greseli.open).toBe(false)
+    expect(greseli.querySelector('summary')?.textContent).toBe('Greșeli ale surselor (2)')
+    expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: ‖x‖₀.* este o seminormă\. Corect: Nu este nici seminormă/)
+    expect(notiune('vector').querySelector('.greseli')).toBeNull()
+  })
+
   it('rândul este în limba interfeței', async () => {
     window.history.replaceState(null, '', '/?limba=en')
     expect((await monteaza())('banda').querySelector('.sursa')?.textContent).toContain('Source: Course I; Seminar 1, section 1.1.2.')

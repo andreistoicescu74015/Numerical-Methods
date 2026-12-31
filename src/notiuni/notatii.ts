@@ -193,6 +193,52 @@ const grup: GrupNotiuni = {
           },
         },
       ],
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+          scrie: {
+            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru orice i < j + p și j < i + p.',
+            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for all i < j + p and j < i + p.',
+          },
+          corect: {
+            ro: 'Trebuie B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar lângă diagonală. În plus, q nu apare în ea.',
+            en: 'It must be B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 right next to the diagonal. Moreover, q does not appear in it.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+          scrie: {
+            ro: 'O matrice G se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
+            en: 'A matrix G is called tridiagonal when T(i, j) = 0 for |i − j| > 1.',
+          },
+          corect: {
+            ro: 'G și T sunt aceeași matrice: T se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
+            en: 'G and T are the same matrix: T is called tridiagonal when T(i, j) = 0 for |i − j| > 1.',
+          },
+        },
+        {
+          loc: { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+          scrie: {
+            ro: 'O matrice bandă de lățime (p, q) are B(i, j) = 0 pentru orice i < j + p și j < i + q.',
+            en: 'A banded matrix of width (p, q) has B(i, j) = 0 for all i < j + p and j < i + q.',
+          },
+          corect: {
+            ro: 'Trebuie B(i, j) = 0 pentru i > j + p sau j > i + q. Condiția scrisă cere 0 chiar lângă diagonală.',
+            en: 'It must be B(i, j) = 0 for i > j + p or j > i + q. The condition written asks for 0 right next to the diagonal.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Teorema 2.9' },
+          scrie: {
+            ro: 'În demonstrație, după pasul 1 matricea A este inferior triunghiulară în prima coloană.',
+            en: 'In the proof, after step 1 the matrix A is lower triangular in the first column.',
+          },
+          corect: {
+            ro: 'Este superior triunghiulară în prima coloană: zerourile create sunt sub diagonală.',
+            en: 'It is upper triangular in the first column: the zeros created are below the diagonal.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
@@ -231,6 +277,19 @@ const grup: GrupNotiuni = {
         en: 'A symmetric matrix A is positive definite when xᵀAx > 0 for every x ≠ 0. Equivalently, all its eigenvalues are strictly positive. A typical example is AᵀA for a matrix A with linearly independent columns. The Cholesky factorization, A = LLᵀ with L lower triangular with a positive diagonal, exists only for such matrices and also detects them: at every step it takes the square root of a number α, which gives a diagonal entry of L; if α ≤ 0 at some step, the matrix is not positive definite.',
       },
       formula: 'x^T A x > 0 \\quad \\forall x \\neq 0',
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 1.8' },
+          scrie: {
+            ro: 'Pentru A = [1 2; 2 1], xᵀAx = x_1² − 4x_1x_2 + x_2².',
+            en: 'For A = [1 2; 2 1], xᵀAx = x_1² − 4x_1x_2 + x_2².',
+          },
+          corect: {
+            ro: 'xᵀAx = x_1² + 4x_1x_2 + x_2². Concluzia rămâne, A nu este pozitiv definită: pentru x = (1, −1) valoarea este −2.',
+            en: 'xᵀAx = x_1² + 4x_1x_2 + x_2². The conclusion stays, A is not positive definite: for x = (1, −1) the value is −2.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
         { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice pozitiv definite' },

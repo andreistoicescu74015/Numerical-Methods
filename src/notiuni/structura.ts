@@ -98,6 +98,19 @@ const grup: GrupNotiuni = {
         ro: 'O matrice tridiagonală de ordin n are cel mult 3n − 2 elemente nenule. Pentru n = 30 sunt cel mult 88 din 900, deci zerourile trec de 90%: matricea este structurată și, după reper, rară. În aplicație se memorează totuși întreagă. Eliminarea gaussiană scrisă pentru matrice bandă (Gb), cu buclele oprite la marginea benzii, face pe ea 87 de flopi; cea obișnuită (G), care trece și prin zerouri, face 17 545. Pentru n = 4 pot fi nenule 10 elemente din 16, iar matricea este atunci structurată fără a fi rară.',
         en: 'A tridiagonal matrix of order n has at most 3n − 2 nonzero entries. For n = 30 they are at most 88 out of 900, so the zeros exceed 90%: the matrix is structured and, by the guide, sparse. In the app it is still stored whole. Gaussian elimination written for banded matrices (Gb), with its loops stopped at the edge of the band, takes 87 flops on it; the ordinary one (G), which goes through the zeros too, takes 17 545. For n = 4, 10 entries out of 16 can be nonzero, and the matrix is then structured without being sparse.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Aplicatie -soarecele si labirintul' },
+          scrie: {
+            ro: 'Matricea sistemului, de ordin 10, este foarte rară.',
+            en: 'The matrix of the system, of order 10, is very sparse.',
+          },
+          corect: {
+            ro: 'Are 54 de zerouri din 100, mult sub reperul de 90%.',
+            en: 'It has 54 zeros out of 100, far below the guide of 90%.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
         { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
@@ -173,6 +186,30 @@ const grup: GrupNotiuni = {
         ro: 'Pentru u = (1, 0), v = (1, 1) și b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 și x = b − αu = (3/2, 1). Verificare: I + uvᵀ = [2 1; 0 1], iar [2 1; 0 1] · (3/2, 1) = (4, 1).',
         en: 'For u = (1, 0), v = (1, 1) and b = (4, 1): 1 + vᵀu = 2, α = vᵀb/2 = 5/2 and x = b − αu = (3/2, 1). Check: I + uvᵀ = [2 1; 0 1], and [2 1; 0 1] · (3/2, 1) = (4, 1).',
       },
+      greseli: [
+        {
+          loc: { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },
+          scrie: {
+            ro: 'Rezolvarea sistemului (I + uvᵀ)x = b necesită aproximativ 4n flopi.',
+            en: 'Solving the system (I + uvᵀ)x = b takes about 4n flops.',
+          },
+          corect: {
+            ro: 'Necesită aproximativ 6n: câte 2n pentru vᵀb, pentru vᵀu și pentru b − αu.',
+            en: 'It takes about 6n: 2n each for vᵀb, for vᵀu and for b − αu.',
+          },
+        },
+        {
+          loc: { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },
+          scrie: {
+            ro: 'La calculul inversei, după X(i, j) = −αu_i se ia X(j, j) = 1 − X(j, j).',
+            en: 'When computing the inverse, after X(i, j) = −αu_i one takes X(j, j) = 1 − X(j, j).',
+          },
+          corect: {
+            ro: 'X(j, j) = 1 + X(j, j), pentru că inversa este I − uvᵀ/(1 + vᵀu).',
+            en: 'X(j, j) = 1 + X(j, j), because the inverse is I − uvᵀ/(1 + vᵀu).',
+          },
+        },
+      ],
       sursa: [
         { doc: 'seminar', nr: 1, loc: 'Problema 7' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },

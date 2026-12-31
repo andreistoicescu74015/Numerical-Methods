@@ -52,6 +52,30 @@ const grup: GrupNotiuni = {
         ro: 'Pentru x = (3, −4): ‖x‖₁ = 7, ‖x‖₂ = 5, ‖x‖_∞ = 4 și ‖x‖₀ = 2. Se verifică 5 ≤ 7 ≤ √2 · 5 ≈ 7.07 și 4 ≤ 7 ≤ 2 · 4.',
         en: 'For x = (3, −4): ‖x‖₁ = 7, ‖x‖₂ = 5, ‖x‖_∞ = 4 and ‖x‖₀ = 2. One checks 5 ≤ 7 ≤ √2 · 5 ≈ 7.07 and 4 ≤ 7 ≤ 2 · 4.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+          scrie: {
+            ro: '‖x‖₀, numărul de elemente nenule, este o seminormă.',
+            en: '‖x‖₀, the number of nonzero entries, is a seminorm.',
+          },
+          corect: {
+            ro: 'Nu este nici seminormă, pentru că ‖αx‖₀ = ‖x‖₀ pentru orice α ≠ 0, în loc de |α| ‖x‖₀.',
+            en: 'It is not a seminorm either, because ‖αx‖₀ = ‖x‖₀ for every α ≠ 0, instead of |α| ‖x‖₀.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
+          scrie: {
+            ro: 'O normă este o funcție cu ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ și ‖x + y‖ ≤ ‖x‖ + ‖y‖.',
+            en: 'A norm is a function with ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ and ‖x + y‖ ≤ ‖x‖ + ‖y‖.',
+          },
+          corect: {
+            ro: 'Lipsește condiția ca ‖x‖ = 0 doar pentru x = 0. Fără ea și |x_1| ar fi o normă pe R².',
+            en: 'The condition that ‖x‖ = 0 only for x = 0 is missing. Without it |x_1| would be a norm on R² too.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
@@ -122,6 +146,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [1 2; 3 4] și B = [0 1; 1 0]: tr(A) = 5, iar ⟨A, B⟩ = 1·0 + 2·1 + 3·1 + 4·0 = 5.',
         en: 'For A = [1 2; 3 4] and B = [0 1; 1 0]: tr(A) = 5, and ⟨A, B⟩ = 1·0 + 2·1 + 3·1 + 4·0 = 5.',
       },
+      greseli: [
+        {
+          loc: { doc: 'seminar', nr: 1, loc: 'Problema 1.1' },
+          scrie: {
+            ro: 'A și B sunt din R^(mn×n), iar produsul lor scalar este suma după i = 1 : m și j = 1 : n a produselor a_ij b_ij.',
+            en: 'A and B are in R^(mn×n), and their inner product is the sum over i = 1 : m and j = 1 : n of the products a_ij b_ij.',
+          },
+          corect: {
+            ro: 'A și B sunt din R^(m×n), cum arată limitele sumei.',
+            en: 'A and B are in R^(m×n), as the limits of the sum show.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
         { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },

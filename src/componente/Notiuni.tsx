@@ -1,11 +1,13 @@
 import { useEffect } from 'react'
 import { GRUPURI, NOTIUNI } from '../notiuni'
-import { randSursa } from '../notiuni/_sursa'
+import { numeSursa, randSursa } from '../notiuni/_sursa'
 import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
 
 const SURSA = { ro: 'Sursa', en: 'Source' }
 const DEMONSTRATIA = { ro: 'Demonstrația', en: 'The proof' }
+const GRESELI = { ro: 'Greșeli ale surselor', en: 'Mistakes of the sources' }
+const CORECT = { ro: 'Corect', en: 'Correct' }
 
 interface Props {
   // notiunea ceruta din etichetele algoritmului: panoul e deja deschis, aici se deruleaza la ea
@@ -51,6 +53,18 @@ export function Notiuni({ tinta, cerere }: Props) {
                 <p className="ajutor sursa">
                   {SURSA[limba]}: {randSursa(n.sursa)[limba]}
                 </p>
+              )}
+              {n.greseli && (
+                <details className="practic greseli">
+                  <summary>
+                    {GRESELI[limba]} ({n.greseli.length})
+                  </summary>
+                  {n.greseli.map((g, k) => (
+                    <p key={k}>
+                      {numeSursa(g.loc)[limba]}: {g.scrie[limba]} {CORECT[limba]}: {g.corect[limba]}
+                    </p>
+                  ))}
+                </details>
               )}
             </article>
           ))}

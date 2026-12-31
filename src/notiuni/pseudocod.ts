@@ -37,6 +37,30 @@ const grup: GrupNotiuni = {
         ro: 'Eliminarea gaussiană are N ≈ 2n³/3: pentru n = 100 sunt aproximativ 667 000 de flopi, pentru n = 200 de 8 ori mai mulți, aproximativ 5.3 milioane.',
         en: 'Gaussian elimination has N ≈ 2n³/3: for n = 100 this is about 667 000 flops, for n = 200 it is 8 times more, about 5.3 million.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Complexitatea algoritmilor' },
+          scrie: {
+            ro: 'Un algoritm de tip NP are complexitate nepolinomială.',
+            en: 'An algorithm of type NP has nonpolynomial complexity.',
+          },
+          corect: {
+            ro: 'NP vine de la "nedeterminist polinomial": o soluție propusă se verifică în timp polinomial. Orice problemă rezolvabilă în timp polinomial este și ea în NP.',
+            en: 'NP stands for "nondeterministic polynomial": a proposed solution is checked in polynomial time. Every problem solvable in polynomial time is in NP too.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Complexitatea algoritmilor' },
+          scrie: {
+            ro: 'Căutarea unui număr într-o listă neordonată este un exemplu de complexitate nepolinomială.',
+            en: 'Searching for a number in an unordered list is an example of nonpolynomial complexity.',
+          },
+          corect: {
+            ro: 'Căutarea face cel mult n comparații, deci are complexitatea O(n).',
+            en: 'The search makes at most n comparisons, so its complexity is O(n).',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Complexitatea algoritmilor' },
         { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
@@ -113,6 +137,19 @@ const grup: GrupNotiuni = {
         ro: 'SAXPY cu α = 2, x = (1, 2) și y = (3, 4) dă y = (5, 8).',
         en: 'SAXPY with α = 2, x = (1, 2) and y = (3, 4) gives y = (5, 8).',
       },
+      greseli: [
+        {
+          loc: { doc: 'seminar', nr: 1, loc: 'secțiunea 1.3' },
+          scrie: {
+            ro: 'La actualizările de rang k și 2k, matricea simetrică C este din R^(m×n).',
+            en: 'In the rank-k and rank-2k updates, the symmetric matrix C is in R^(m×n).',
+          },
+          corect: {
+            ro: 'C este din R^(n×n), ca A Aᵀ cu A de tip n × k.',
+            en: 'C is in R^(n×n), like A Aᵀ with A of type n × k.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.3' },
       ],

@@ -19,6 +19,41 @@ const grup: GrupNotiuni = {
         ro: 'Pe 32 de biți un număr normalizat este x = (−1)ˢ · f · 2^(e − 127), cu f = 1.f_1 f_2 ... f_23 în baza 2 și e între 1 și 254. Mantisa este scrisă aici altfel decât în formulă: prima cifră, mereu 1, este scoasă în fața virgulei, iar f_1, ..., f_23 sunt cei 23 de biți memorați. Numărul 0.15625 = 1.25 · 2⁻³ se memorează cu s = 0, f = 1.01 în baza 2 și e = 124.',
         en: 'On 32 bits a normalized number is x = (−1)ˢ · f · 2^(e − 127), with f = 1.f_1 f_2 ... f_23 in base 2 and e between 1 and 254. The mantissa is written here differently from the formula: the first digit, always 1, is taken out in front of the point, and f_1, ..., f_23 are the 23 stored bits. The number 0.15625 = 1.25 · 2⁻³ is stored with s = 0, f = 1.01 in base 2 and e = 124.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
+          scrie: {
+            ro: 'Primul bit al exponentului este bitul lui de semn: e = 10000001 reprezintă −1.',
+            en: 'The first bit of the exponent is its sign bit: e = 10000001 stands for −1.',
+          },
+          corect: {
+            ro: 'Exponentul se memorează deplasat cu 127, fără bit de semn: 10000001 este 129, adică exponentul 129 − 127 = 2.',
+            en: 'The exponent is stored shifted by 127, with no sign bit: 10000001 is 129, that is the exponent 129 − 127 = 2.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
+          scrie: {
+            ro: 'Cea mai mică valoare reprezentată este 2⁻¹²⁶, iar cea mai mare 2¹²⁷.',
+            en: 'The smallest value represented is 2⁻¹²⁶ and the largest 2¹²⁷.',
+          },
+          corect: {
+            ro: '2⁻¹²⁶ este cel mai mic număr normalizat; cel mai mic număr pozitiv este 2⁻¹⁴⁹. Cel mai mare număr este (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
+            en: '2⁻¹²⁶ is the smallest normalized number; the smallest positive number is 2⁻¹⁴⁹. The largest number is (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 0.1' },
+          scrie: {
+            ro: 'În dublă precizie exponentul are p = 10 biți și un bit suplimentar pentru semnul lui.',
+            en: 'In double precision the exponent has p = 10 bits and one more bit for its sign.',
+          },
+          corect: {
+            ro: 'Exponentul are 11 biți și se memorează deplasat cu 1023, fără bit de semn.',
+            en: 'The exponent has 11 bits and is stored shifted by 1023, with no sign bit.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Reprezentarea in virgula mobila' },
         { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
@@ -78,6 +113,19 @@ const grup: GrupNotiuni = {
         ro: 'În Python, 1 + 2⁻⁵² este primul număr mai mare decât 1 (2⁻⁵² este numpy.finfo(float).eps), iar 1 + 2⁻⁵³ se rotunjește înapoi la 1; 1 + 0.75 · 2⁻⁵² se rotunjește însă în sus, la 1 + 2⁻⁵².',
         en: 'In Python, 1 + 2⁻⁵² is the first number greater than 1 (2⁻⁵² is numpy.finfo(float).eps), and 1 + 2⁻⁵³ rounds back to 1; 1 + 0.75 · 2⁻⁵², however, rounds up, to 1 + 2⁻⁵².',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
+          scrie: {
+            ro: 'Precizia mașinii este cel mai mic ε cu fl(1 + ε) > 1, iar pentru t = 24 el este 2⁻²³.',
+            en: 'The machine precision is the smallest ε with fl(1 + ε) > 1, and for t = 24 it is 2⁻²³.',
+          },
+          corect: {
+            ro: 'Acesta este pragul de la trunchiere. La rotunjirea la cel mai apropiat număr, cea folosită de calculatoare, pragul este puțin peste 2⁻²⁴, iar 2⁻²³ este distanța de la 1 la următorul număr din format.',
+            en: 'This is the threshold with truncation. With rounding to nearest, the one computers use, the threshold is slightly above 2⁻²⁴, and 2⁻²³ is the distance from 1 to the next number of the format.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
         { doc: 'carte', loc: 'secțiunea 0.1' },

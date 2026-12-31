@@ -126,6 +126,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru 10⁻⁴x₁ + x₂ = 1, x₁ + x₂ = 2, cu precizia mașinii 10⁻³: cu pivotul 10⁻⁴ iese x₂ ≈ 1 și x₁ = 0, o soluție falsă; cu ecuațiile schimbate între ele iese x₂ ≈ 1 și x₁ = 1, soluția corectă (cea exactă este x₁ ≈ 1.0001, x₂ ≈ 0.9999).',
         en: 'For 10⁻⁴x₁ + x₂ = 1, x₁ + x₂ = 2, with machine precision 10⁻³: with the pivot 10⁻⁴ the result is x₂ ≈ 1 and x₁ = 0, a false solution; with the two equations swapped the result is x₂ ≈ 1 and x₁ = 1, the correct solution (the exact one is x₁ ≈ 1.0001, x₂ ≈ 0.9999).',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' },
+          scrie: {
+            ro: 'Soluția exactă are x_2 = 0.999990...',
+            en: 'The exact solution has x_2 = 0.999990...',
+          },
+          corect: {
+            ro: 'x_2 = 0.9998/0.9999 = 0.999899...',
+            en: 'x_2 = 0.9998/0.9999 = 0.999899...',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' },
         { doc: 'slide', curs: 'III', titlu: 'Strategii de pivotare' },
@@ -252,6 +265,52 @@ const grup: GrupNotiuni = {
         ro: 'Pentru ecuația ax = b cu a = b = 1, κ = 1. Dacă a scade cu 10% și b crește cu 10%, soluția devine 1.1/0.9 ≈ 1.222: crește cu 22.2%, puțin peste suma de 20% a schimbărilor, pentru că produsul lor nu mai este neglijabil. Cu schimbări de 0.1%, soluția crește cu 0.2002%, aproape exact suma lor.',
         en: 'For the equation ax = b with a = b = 1, κ = 1. If a decreases by 10% and b increases by 10%, the solution becomes 1.1/0.9 ≈ 1.222: it grows by 22.2%, slightly above the sum of 20% of the changes, because their product is no longer negligible. With changes of 0.1%, the solution grows by 0.2002%, almost exactly their sum.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Conditionarea sistemelor liniare' },
+          scrie: {
+            ro: '‖Δx‖/‖x‖ ≤ κ(A)(‖ΔA‖/‖A‖ + ‖Δb‖/‖b‖), fără nicio condiție asupra schimbărilor.',
+            en: '‖Δx‖/‖x‖ ≤ κ(A)(‖ΔA‖/‖A‖ + ‖Δb‖/‖b‖), with no condition on the changes.',
+          },
+          corect: {
+            ro: 'Marginea este adevărată la ordinul întâi, pentru schimbări mici: deducerea ei neglijează produsul ΔA·Δx. Pentru ax = b cu a = b = 1, a scăzut și b crescut cu 10% schimbă soluția cu 22.2%, peste 20%.',
+            en: 'The bound is true to first order, for small changes: its derivation neglects the product ΔA·Δx. For ax = b with a = b = 1, a decreased and b increased by 10% change the solution by 22.2%, more than 20%.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'III', titlu: 'Conditionarea sistemelor liniare' },
+          scrie: {
+            ro: 'În norma euclidiană, κ(A) = 1 dacă și numai dacă A este ortogonală.',
+            en: 'In the Euclidean norm, κ(A) = 1 if and only if A is orthogonal.',
+          },
+          corect: {
+            ro: 'Este 1 exact pentru multiplii nenuli ai matricelor ortogonale: κ(2I) = 1, iar 2I nu este ortogonală.',
+            en: 'It is 1 exactly for the nonzero multiples of orthogonal matrices: κ(2I) = 1, and 2I is not orthogonal.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 2.7' },
+          scrie: {
+            ro: 'κ_2(A) = 1 dacă și numai dacă A este ortogonală.',
+            en: 'κ_2(A) = 1 if and only if A is orthogonal.',
+          },
+          corect: {
+            ro: 'Este 1 exact pentru multiplii nenuli ai matricelor ortogonale: κ(2I) = 1, iar 2I nu este ortogonală.',
+            en: 'It is 1 exactly for the nonzero multiples of orthogonal matrices: κ(2I) = 1, and 2I is not orthogonal.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 2.7' },
+          scrie: {
+            ro: 'În marginea erorii după reziduu, ‖A⁻¹r‖/‖A⁻¹b‖ ≤ ‖A⁻¹‖ ‖r‖/‖A⁻¹r‖.',
+            en: 'In the bound of the error by the residual, ‖A⁻¹r‖/‖A⁻¹b‖ ≤ ‖A⁻¹‖ ‖r‖/‖A⁻¹r‖.',
+          },
+          corect: {
+            ro: 'Numitorul din dreapta este ‖A⁻¹b‖, norma soluției exacte: ‖A⁻¹r‖/‖A⁻¹b‖ ≤ ‖A⁻¹‖ ‖r‖/‖A⁻¹b‖.',
+            en: 'The denominator on the right is ‖A⁻¹b‖, the norm of the exact solution: ‖A⁻¹r‖/‖A⁻¹b‖ ≤ ‖A⁻¹‖ ‖r‖/‖A⁻¹b‖.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Conditionarea sistemelor liniare' },
         { doc: 'carte', loc: 'secțiunea 2.7', pentru: { ro: 'Deducerea și reziduul', en: 'The derivation and the residual' } },
@@ -294,6 +353,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [0 2; 3 4], GPP schimbă liniile 1 și 2 (s = 1) și dă U = [3 4; 0 2], deci det(A) = −(3 · 2) = −6.',
         en: 'For A = [0 2; 3 4], GPP swaps rows 1 and 2 (s = 1) and gives U = [3 4; 0 2], so det(A) = −(3 · 2) = −6.',
       },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'Exemplul 2.1' },
+          scrie: {
+            ro: 'Pentru T superior triunghiulară, cu 1 pe diagonală și −1 deasupra ei, T⁻¹ este inferior triunghiulară unitate, iar ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1.',
+            en: 'For T upper triangular, with 1 on the diagonal and −1 above it, T⁻¹ is unit lower triangular, and ‖T⁻¹‖_∞ = 1 + 2 + 2² + ... + 2ⁿ⁻² = 2ⁿ⁻¹ − 1.',
+          },
+          corect: {
+            ro: 'T⁻¹ este superior triunghiulară, iar în suma primei linii intră și elementul diagonal: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Numai așa iese κ_∞(T) = n · 2ⁿ⁻¹, valoarea dată tot acolo.',
+            en: 'T⁻¹ is upper triangular, and the sum of the first row also includes the diagonal entry: ‖T⁻¹‖_∞ = 1 + (1 + 2 + ... + 2ⁿ⁻²) = 2ⁿ⁻¹. Only this gives κ_∞(T) = n · 2ⁿ⁻¹, the value stated in the same place.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' },
         { doc: 'seminar', nr: 1, loc: 'Problema 2' },
@@ -315,6 +387,19 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [2 0; 0 1] și E = [0 0.5; 0.5 0], în norma spectrală: ‖A⁻¹‖ = 1 și ‖A⁻¹E‖ = 0.5, deci marginea este 2. Într-adevăr, A + E are determinantul 1.75 și ‖(A + E)⁻¹‖ ≈ 1.26.',
         en: 'For A = [2 0; 0 1] and E = [0 0.5; 0.5 0], in the spectral norm: ‖A⁻¹‖ = 1 and ‖A⁻¹E‖ = 0.5, so the bound is 2. Indeed, A + E has determinant 1.75 and ‖(A + E)⁻¹‖ ≈ 1.26.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'II', titlu: 'Tema - Banach inversion lemma' },
+          scrie: {
+            ro: 'Dacă ‖A⁻¹E‖ < 1, atunci ‖(A + E)⁻¹‖ este cel mult ‖A⁻¹‖ / (1 − ‖A⁻¹E‖), iar acesta cel mult ‖A⁻¹‖ / (1 − ‖A⁻¹‖ ‖E‖).',
+            en: 'If ‖A⁻¹E‖ < 1, then ‖(A + E)⁻¹‖ is at most ‖A⁻¹‖ / (1 − ‖A⁻¹E‖), and this at most ‖A⁻¹‖ / (1 − ‖A⁻¹‖ ‖E‖).',
+          },
+          corect: {
+            ro: 'A doua inegalitate cere în plus ‖A⁻¹‖ ‖E‖ < 1. Pentru A = diag(1, 0.01) și E = diag(0.5, 0), ‖A⁻¹E‖ = 0.5, dar ‖A⁻¹‖ ‖E‖ = 50, iar ultimul raport este negativ.',
+            en: 'The second inequality also needs ‖A⁻¹‖ ‖E‖ < 1. For A = diag(1, 0.01) and E = diag(0.5, 0), ‖A⁻¹E‖ = 0.5, but ‖A⁻¹‖ ‖E‖ = 50, and the last ratio is negative.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'II', titlu: 'Tema - Banach inversion lemma' },
       ],
@@ -333,6 +418,30 @@ const grup: GrupNotiuni = {
         ro: 'Pentru B = diag(2, 1), u = (1, 0), v = (1, 1): B⁻¹u = (1/2, 0), vᵀB⁻¹ = [1/2 1] și 1 + vᵀB⁻¹u = 3/2, deci (B + uvᵀ)⁻¹ = diag(1/2, 1) − (2/3) · [1/4 1/2; 0 0] = [1/3 −1/3; 0 1]. Verificare: B + uvᵀ = [3 1; 0 1], iar [3 1; 0 1] · [1/3 −1/3; 0 1] = I.',
         en: 'For B = diag(2, 1), u = (1, 0), v = (1, 1): B⁻¹u = (1/2, 0), vᵀB⁻¹ = [1/2 1] and 1 + vᵀB⁻¹u = 3/2, so (B + uvᵀ)⁻¹ = diag(1/2, 1) − (2/3) · [1/4 1/2; 0 0] = [1/3 −1/3; 0 1]. Check: B + uvᵀ = [3 1; 0 1], and [3 1; 0 1] · [1/3 −1/3; 0 1] = I.',
       },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman' },
+          scrie: {
+            ro: 'Formula Sherman-Morisson.',
+            en: 'The Sherman-Morisson formula.',
+          },
+          corect: {
+            ro: 'Formula Sherman-Morrison.',
+            en: 'The Sherman-Morrison formula.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman cont.' },
+          scrie: {
+            ro: 'Din AᵀAz = u rezultă z = (AᵀA)⁻¹Aᵀu.',
+            en: 'From AᵀAz = u it follows that z = (AᵀA)⁻¹Aᵀu.',
+          },
+          corect: {
+            ro: 'z = (AᵀA)⁻¹u. Vectorul u este din Rⁿ, iar produsul Aᵀu cere un vector din Rᵐ.',
+            en: 'z = (AᵀA)⁻¹u. The vector u is in Rⁿ, and the product Aᵀu needs a vector in Rᵐ.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman' },
         { doc: 'slide', curs: 'IV', titlu: 'Cmmp recursiv - filtru Kalman cont.' },

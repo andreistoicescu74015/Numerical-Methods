@@ -5,6 +5,7 @@ import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA } from '../src/biblioteca'
 import { bucatiFormula } from '../src/componente/Formula'
+import { FARA_LOC, type Greseala } from '../src/greseli'
 import { GRUPURI, NOTIUNI, notiune } from '../src/notiuni'
 import { EXEMPLUL, randSursa } from '../src/notiuni/_sursa'
 import { textSursa, type Sursa } from '../src/surse'
@@ -16,6 +17,9 @@ const norma = (t: string) => t.replace('6=', '≠').replace(/[ᵐ×ˣⁿ]/g, (c)
 const titluDinCurs = (s: Sursa) => s.doc !== 'slide' || (TITLURI as Record<string, string[]>)[s.curs].map(norma).includes(norma(s.titlu))
 // un cuvant din `loc` fara forma engleza ar ramane in romana in interfata engleza
 const ramasInRomana = (s: Sursa) => (textSursa(s).en.match(/[ăâîșț]\p{L}*|\p{L}*(?:ul|ele|iile)(?!\p{L})/giu) ?? [])
+
+// greselile de la notiuni si cele fara loc, cu id-ul notiunii
+const GRESELI: [string, Greseala][] = [...NOTIUNI.flatMap((n) => (n.greseli ?? []).map((g): [string, Greseala] => [n.id, g])), ...FARA_LOC.map((g): [string, Greseala] => ['fără loc', g])]
 
 describe('noțiunile', () => {
   it('fiecare fișier din src/notiuni este un grup, iar noțiunile stau grup după grup, în ordinea grupurilor', () => {
@@ -69,11 +73,10 @@ describe('noțiunile', () => {
   })
 
   it('titlul fiecărui slide numit este al unui slide din cursul lui, iar locul are forma engleză', () => {
-    for (const n of NOTIUNI)
-      for (const s of n.sursa) {
-        expect(titluDinCurs(s), `${n.id}: ${JSON.stringify(s)}`).toBe(true)
-        expect(ramasInRomana(s), `${n.id}: ${textSursa(s).en}`).toEqual([])
-      }
+    for (const [id, s] of [...NOTIUNI.flatMap((n) => n.sursa.map((x): [string, Sursa] => [n.id, x])), ...GRESELI.map(([id, g]): [string, Sursa] => [id, g.loc])]) {
+      expect(titluDinCurs(s), `${id}: ${JSON.stringify(s)}`).toBe(true)
+      expect(ramasInRomana(s), `${id}: ${textSursa(s).en}`).toEqual([])
+    }
   })
 
   it('un loc scris de două ori are alt "pentru"; exemplul din sursă cere un exemplu', () => {
@@ -122,6 +125,26 @@ describe('noțiunile', () => {
     const titluri = { ro: new Set(NOTIUNI.map((n) => n.titlu.ro)), en: new Set(NOTIUNI.map((n) => n.titlu.en)) }
     const numite = (t: string, l: 'ro' | 'en') => [...t.matchAll(l === 'ro' ? /noțiunea "([^"]+)"/g : /notion "([^"]+)"/g)].map((m) => m[1])
     for (const n of NOTIUNI) for (const l of ['ro', 'en'] as const) for (const titlu of numite(n.text[l], l)) expect(titluri[l].has(titlu), `${n.id}: ${titlu}`).toBe(true)
+  })
+
+  it('o greșeală a unei surse are locul, ce scrie și ce este corect, în ambele limbi, fără pagini și fără cuvântul "slide"', () => {
+    expect(FARA_LOC.length).toBeGreaterThan(0)
+    expect(NOTIUNI.some((n) => n.greseli)).toBe(true)
+    for (const n of NOTIUNI) if (n.greseli) expect(n.greseli.length, n.id).toBeGreaterThan(0)
+    for (const [id, g] of GRESELI) {
+      for (const t of [g.scrie, g.corect]) {
+        for (const l of ['ro', 'en'] as const) expect(greseliSursa(t[l], l), id).toEqual([])
+        expect([t.ro.trim() !== '', t.en.trim() !== ''], id).toEqual([true, true])
+        expect(`${t.ro} ${t.en}`, id).not.toMatch(TIPARE.stil)
+        expect(autoriNumiti(t.en, 'en'), `${id}: ${t.ro}`).toBe(autoriNumiti(t.ro, 'ro'))
+      }
+      expect(g.corect.ro, id).not.toBe(g.scrie.ro)
+    }
+  })
+
+  it('o greșeală este scrisă o singură dată, chiar dacă o ating mai multe noțiuni', () => {
+    const chei = GRESELI.map(([, g]) => JSON.stringify([g.loc, g.scrie.ro]))
+    expect(chei.filter((c, k) => chei.indexOf(c) !== k)).toEqual([])
   })
 
   it('formula fiecărei noțiuni rămâne LaTeX valid în bucățile în care o taie panoul', () => {
