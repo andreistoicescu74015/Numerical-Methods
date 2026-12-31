@@ -28,8 +28,8 @@ const fisa: Fisa = {
     {
       apel: 'numpy.linalg.qr(A)',
       diferenta: {
-        ro: 'Întoarce Q și R ca două matrice, cu Q de tip m × min(m, n), nu vectorii Householder și β. Linia k a lui R iese cu semnul opus când, la pasul k, coloana k este deja nulă sub diagonală, iar a_kk ≠ 0: funcția lasă coloana neschimbată, iar aici ea trece printr-un reflector.',
-        en: 'It returns Q and R as two matrices, with Q of type m × min(m, n), not the Householder vectors and β. Row k of R comes out with the opposite sign when, at step k, column k is already zero below the diagonal and a_kk ≠ 0: the function leaves the column unchanged, while here it goes through a reflector.',
+        ro: 'Întoarce Q și R ca două matrice, cu Q de tip m × min(m, n), nu vectorii Householder și β. Când primele min(m − 1, n) coloane sunt liniar independente, R este cea de aici până la semnul liniilor: linia k iese cu semnul opus când, la pasul k, coloana k este deja nulă sub diagonală, iar a_kk ≠ 0, pentru că funcția lasă coloana neschimbată, iar aici ea trece printr-un reflector. Când una dintre ele, coloana k, este combinație liniară a celor dinainte, reflectorul ei vine doar din rotunjiri, deci liniile lui R de la k în jos pot avea cu totul alte valori; RᵀR = AᵀA rămâne aceeași.',
+        en: 'It returns Q and R as two matrices, with Q of type m × min(m, n), not the Householder vectors and β. When the first min(m − 1, n) columns are linearly independent, R is the one here up to the sign of its rows: row k comes out with the opposite sign when, at step k, column k is already zero below the diagonal and a_kk ≠ 0, because the function leaves the column unchanged, while here it goes through a reflector. When one of them, column k, is a linear combination of the ones before it, its reflector comes only from the roundings, so the rows of R from k down can have entirely different values; RᵀR = AᵀA stays the same.',
       },
     },
   ],
@@ -45,23 +45,23 @@ const fisa: Fisa = {
     {
       linii: [3, 3],
       text: {
-        ro: 'În curs, β_k nu primește nicio valoare când σ = 0, deși algoritmul GQR, care pornește de la ieșirea lui QR, testează β_k ≠ 0; corect este ca β_k să fie atunci 0, adică U_k = I.',
-        en: 'In the course, β_k gets no value when σ = 0, although algorithm GQR, which starts from the output of QR, tests β_k ≠ 0; the correct value of β_k is then 0, that is U_k = I.',
+        ro: 'În curs, din algoritmul QR lipsește valoarea lui β_k pentru pașii cu σ = 0, deși algoritmul GQR, care pornește de la ieșirea lui QR, testează β_k ≠ 0. Corect este ca β_k să fie atunci 0, adică U_k = I.',
+        en: 'In the course, the value of β_k for the steps with σ = 0 is missing from algorithm QR, although algorithm GQR, which starts from the output of QR, tests β_k ≠ 0. The correct value of β_k is then 0, that is U_k = I.',
       },
       greseala: ALGORITM_QR,
     },
     {
       linii: [6, 6],
       text: {
-        ro: 'În curs, testul σ ≠ 0 este numerotat ca pasul 2 al algoritmului, în afara buclei după k; corect este al doilea pas din interiorul ei.',
-        en: 'In the course, the test σ ≠ 0 is numbered as step 2 of the algorithm, outside the loop over k; it is correctly the second step inside it.',
+        ro: 'În curs, linia "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" este numerotată ca al doilea pas al algoritmului, în afara buclei după k. Locul corect este al doilea pas din interiorul buclei.',
+        en: 'In the course, the line "2. Daca σ ≠ 0 atunci σ = sgn(a_kk)σ" (if σ ≠ 0 then σ = sgn(a_kk)σ) is numbered as the second step of the algorithm, outside the loop over k. The correct place is the second step inside the loop.',
       },
       greseala: ALGORITM_QR,
     },
     {
       text: {
-        ro: 'În curs, la pasul 1 al demonstrației, reflectorul U_1 dă (U_1 a_1)_i = 0 pentru i = 2 : n; corect este i = 2 : m, pentru că a_1 are m componente.',
-        en: 'In the course, at step 1 of the proof, the reflector U_1 gives (U_1 a_1)_i = 0 for i = 2 : n; the correct range is i = 2 : m, because a_1 has m components.',
+        ro: 'În curs, la pasul 1 al demonstrației, scrie "(U_1 a_1)_i = 0, pentru i = 2 : n". Corect este i = 2 : m, pentru că a_1 are m componente.',
+        en: 'The course writes, at step 1 of the proof, "(U_1 a_1)_i = 0, pentru i = 2 : n" (for i = 2 : n). The correct range is i = 2 : m, because a_1 has m components.',
       },
       greseala: TRIANGULARIZARE,
     },
@@ -109,6 +109,16 @@ const fisa: Fisa = {
       final: 'gata',
     },
     {
+      id: 'coloana-dependenta',
+      titlu: { ro: 'coloane dependente, urmate de alta', en: 'dependent columns, followed by another' },
+      explicatie: {
+        ro: 'A doua coloană este dublul primei, deci în calcul exact r_22 = 0; aici iese −1.26 · 10⁻¹⁵, iar reflectorul pasului 2 vine doar din rotunjiri. De aceea r_23 ≈ 1.244 și r_33 ≈ 6.822 nu au nicio cifră sigură: bine determinată este doar r_23² + r_33² = 529/11 ≈ 48.09. Cu NumPy 2.4.6, numpy.linalg.qr a dat 6.869 și 0.956, la fel de bune: A = QR și cu ele.',
+        en: 'The second column is twice the first, so in exact arithmetic r_22 = 0; here it comes out −1.26 · 10⁻¹⁵, and the reflector of step 2 comes only from the roundings. This is why r_23 ≈ 1.244 and r_33 ≈ 6.822 have no digit that is certain: only r_23² + r_33² = 529/11 ≈ 48.09 is well determined. With NumPy 2.4.6, numpy.linalg.qr gave 6.869 and 0.956, equally good: A = QR with them too.',
+      },
+      valori: { A: [[-3, -6, -1], [2, 4, -5], [3, 6, 5]] },
+      final: 'gata',
+    },
+    {
       id: 'lata',
       titlu: { ro: 'mai multe coloane decât linii', en: 'more columns than rows' },
       explicatie: {
@@ -137,16 +147,16 @@ const fisa: Fisa = {
         en: 'Column k is annihilated below the diagonal by a reflector, an orthogonal transformation, instead of multipliers; A = QR takes the place of A = LU.',
       },
       castig: {
-        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților. Pentru m = n costă însă ≈ 4n³/3 flopi, dublul eliminării gaussiene, de aceea pentru un sistem pătrat se preferă de obicei eliminarea; pentru m = n + 1, față de o matrice n × n, raportul formulelor este 2 + 3/n.',
-        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots. For m = n, however, it costs ≈ 4n³/3 flops, twice as much as Gaussian elimination, which is why elimination is usually preferred for a square system; for m = n + 1, against an n × n matrix, the ratio of the formulas is 2 + 3/n.',
+        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților. Pentru m = n costă însă ≈ 4n³/3 flopi, dublul eliminării gaussiene, de aceea pentru un sistem pătrat se preferă de obicei eliminarea; pentru o matrice cu o linie în plus, (n + 1) × n, raportul formulelor este 2 + 3/n, iar cel numărat este mai mare la n mic și se apropie de el când n crește.',
+        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots. For m = n, however, it costs ≈ 4n³/3 flops, twice as much as Gaussian elimination, which is why elimination is usually preferred for a square system; for a matrix with one more row, (n + 1) × n, the ratio of the formulas is 2 + 3/n, and the counted one is larger for small n and approaches it as n grows.',
       },
     },
     {
       cu: 'GPP',
       fel: 'metoda',
       schimbare: {
-        ro: 'Nu se interschimbă linii: fiecare pas împarte la norma coloanei, nu la un pivot ales din ea.',
-        en: 'No rows are swapped: every step divides by the norm of the column, not by a pivot chosen from it.',
+        ro: 'Nu se interschimbă linii: fiecare pas împarte la norma coloanei k de la diagonală în jos, nu la un pivot ales din ea.',
+        en: 'No rows are swapped: every step divides by the norm of column k from the diagonal down, not by a pivot chosen from it.',
       },
       castig: {
         ro: 'Pentru m ≥ n, R calculată este factorul exact al unei matrice A + ΔA, cu ‖ΔA‖_F cel mult de ordinul m n ε_M ‖A‖_F, unde ε_M este precizia mașinii; la GPP, marginea corespunzătoare este proporțională cu factorul de creștere. Costul, pentru m = n, este dublu.',
@@ -160,10 +170,12 @@ const fisa: Fisa = {
   liniaInPlus: true,
 
   numpy: [
-    '# R din rezultat fata de cel din np.linalg.qr; liniile pot avea semn opus',
+    '# liniile lui R pot avea semn opus fata de np.linalg.qr, iar pe coloane dependente, alte valori;',
+    '# R^T R = A^T A este aceeasi',
     'R = np.triu({A})[: min(A.shape)]',
-    'print("np.linalg.qr(A)[1] =", np.linalg.qr(A)[1], sep="\\n")',
-    dif('np.abs(R)', 'np.abs(np.linalg.qr(A)[1])'),
+    'R_np = np.linalg.qr(A)[1]',
+    'print("np.linalg.qr(A)[1] =", R_np, sep="\\n")',
+    dif('R.T @ R', 'R_np.T @ R_np'),
   ],
   verifica: (d) => verificaQR(d),
   teste: {
