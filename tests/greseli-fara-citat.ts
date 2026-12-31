@@ -60,12 +60,6 @@ export const FARA_CITAT: string[] = [
   'noțiunea solutie_rara | Cursul IV, "Aplicatie CMMP - 5" | Minimul lui ‖x‖_α cu Ax = b este o problemă de cele mai mici',
   'noțiunea solutie_rara | Cursul IV, "Compressed sensing cont." | Minimul normei 1 cu restricția Ax = b se numește lasso.',
   'noțiunea problema_combinata | Seminarul 3, Problema 3.12 | f(x) se scrie ca o singură sumă după i = 1 : m, care adună ș',
-  // src/notiuni/schur.ts
-  'noțiunea forma_schur | Cursul V, "Forma Schur complexa" | Primul pas al demonstrației dă S_1 = QᴴAQ = [λ_1 S_11⁽¹⁾; 0 ',
-  'noțiunea forma_schur | Cursul V, "Forma Schur complexa" | Triangularizarea produce matricea S după n pași.',
-  'noțiunea forma_schur | Cursul V, "Exemplu - forma Schur reala" | Spectrul blocului [1 √2; √2 1] este {1 + √2, √2 − 1}.',
-  'noțiunea forma_schur | Cursul V, "Exemplu - forma Schur reala" | Pentru λ̃_1 = 1 + √2, vectorul propriu normat este x̃_1 = (1',
-  'noțiunea forma_schur | Cursul V, "Exemplu - forma Schur reala" | S = Q_2ᵀA_1Q_2 = diag(1, 1 + √2, 1 − √2).',
   // src/notiuni/algoritm_qr.ts
   'noțiunea qr_metoda_puterii | Cursul V, "Algoritm QR cu deplasare explicita" | Alegerea μ_k = h_nn⁽ᵏ⁾ garantează o rată excelentă de conver',
   'noțiunea element_neglijabil | Cursul V, "Algoritm QR pentru matrici reale" | Când se anulează un element subdiagonal neglijabil are loc o',

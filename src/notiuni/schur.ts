@@ -162,8 +162,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Forma Schur complexa' },
           scrie: {
-            ro: 'Primul pas al demonstrației dă S_1 = QᴴAQ = [λ_1 S_11⁽¹⁾; 0 S_22⁽²⁾].',
-            en: 'The first step of the proof gives S_1 = QᴴAQ = [λ_1 S_11⁽¹⁾; 0 S_22⁽²⁾].',
+            ro: '"S_1 = QᴴAQ = [λ_1 S_11⁽¹⁾; 0 S_22⁽²⁾]", la primul pas al demonstrației.',
+            en: '"S_1 = QᴴAQ = [λ_1 S_11⁽¹⁾; 0 S_22⁽²⁾]", at the first step of the proof.',
           },
           corect: {
             ro: 'S_1 = Q_1ᴴAQ_1 = [λ_1 S_12⁽¹⁾; 0 S_22⁽¹⁾]: blocul de lângă λ_1 are tipul 1 × (n − 1), iar toate mărimile pasului 1 poartă indicele (1).',
@@ -173,8 +173,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Forma Schur complexa' },
           scrie: {
-            ro: 'Triangularizarea produce matricea S după n pași.',
-            en: 'The triangularization produces the matrix S after n steps.',
+            ro: 'Procesul de triangularizare "produce dupa n pasi matricea superior triunghiulara S = QᴴAQ, unde Q = Q_1Q_2 ... Q_(n−1) este unitara".',
+            en: 'The triangularization process "produce dupa n pasi matricea superior triunghiulara S = QᴴAQ, unde Q = Q_1Q_2 ... Q_(n−1) este unitara" (produces after n steps the upper triangular matrix S = QᴴAQ, where Q = Q_1Q_2 ... Q_(n−1) is unitary).',
           },
           corect: {
             ro: 'După n − 1 pași: Q = Q_1Q_2 ... Q_(n−1).',
@@ -184,19 +184,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu - forma Schur reala' },
           scrie: {
-            ro: 'Spectrul blocului [1 √2; √2 1] este {1 + √2, √2 − 1}.',
-            en: 'The spectrum of the block [1 √2; √2 1] is {1 + √2, √2 − 1}.',
+            ro: '"cu spectrul Λ(Ã) = {1 + √2, √2 − 1}", pentru blocul Ã = [1 √2; √2 1].',
+            en: '"cu spectrul Λ(Ã) = {1 + √2, √2 − 1}" (with this spectrum), for the block Ã = [1 √2; √2 1].',
           },
           corect: {
-            ro: 'Este {1 + √2, 1 − √2}: suma valorilor proprii este urma blocului, 2.',
-            en: 'It is {1 + √2, 1 − √2}: the sum of the eigenvalues is the trace of the block, 2.',
+            ro: 'Spectrul este {1 + √2, 1 − √2}: suma valorilor proprii este urma blocului, 2.',
+            en: 'The spectrum is {1 + √2, 1 − √2}: the sum of the eigenvalues is the trace of the block, 2.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu - forma Schur reala' },
           scrie: {
-            ro: 'Pentru λ̃_1 = 1 + √2, vectorul propriu normat este x̃_1 = (1/√2, −1/√2), iar baza ortonormată îl include pe x̃_2.',
-            en: 'For λ̃_1 = 1 + √2, the normalized eigenvector is x̃_1 = (1/√2, −1/√2), and the orthonormal basis includes x̃_2.',
+            ro: '"Alegem λ̃_1 = 1 + √2 si calculam vectorul propriu normat x̃_1 = [1/√2; −1/√2]" și "Calculam baza ortonormata din spatiul R² ce il include pe x̃_2", pentru blocul [1 √2; √2 1].',
+            en: '"Alegem λ̃_1 = 1 + √2 si calculam vectorul propriu normat x̃_1 = [1/√2; −1/√2]" (choose λ̃_1 = 1 + √2 and compute the normalized eigenvector x̃_1) and "Calculam baza ortonormata din spatiul R² ce il include pe x̃_2" (compute the orthonormal basis of the space R² that includes x̃_2), for the block [1 √2; √2 1].',
           },
           corect: {
             ro: '(1, −1)/√2 este vectorul propriu al valorii 1 − √2; al valorii 1 + √2 este (1, 1)/√2. Baza îl include pe x̃_1.',
@@ -206,8 +206,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Exemplu - forma Schur reala' },
           scrie: {
-            ro: 'S = Q_2ᵀA_1Q_2 = diag(1, 1 + √2, 1 − √2).',
-            en: 'S = Q_2ᵀA_1Q_2 = diag(1, 1 + √2, 1 − √2).',
+            ro: '"S = Q_2ᵀA_1Q_2 = Q_2ᵀQ_1ᵀAQ_1Q_2 = [1 0 0; 0 1+√2 0; 0 0 1−√2]".',
+            en: '"S = Q_2ᵀA_1Q_2 = Q_2ᵀQ_1ᵀAQ_1Q_2 = [1 0 0; 0 1+√2 0; 0 0 1−√2]".',
           },
           corect: {
             ro: 'Cu Q_2 folosită acolo, S = diag(1, 1 − √2, 1 + √2). Ordinea tipărită se obține dacă prima coloană a lui Q̃_2 este (1, 1)/√2.',
