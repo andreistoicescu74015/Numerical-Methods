@@ -44,12 +44,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Matrici normale - proprietati' },
           scrie: {
-            ro: 'La o matrice hermitică elementele simetrice față de diagonală sunt complex conjugate: a_ij este conjugatul lui a_ij.',
-            en: 'In a Hermitian matrix the entries symmetric about the diagonal are complex conjugate: a_ij is the conjugate of a_ij.',
+            ro: '"Matricile hermitice au proprietatea ca elementele simetrice fata de diagonala principala sunt complex conjugate a_ij = ā_ij, i, j ∈ 1 : n".',
+            en: '"Matricile hermitice au proprietatea ca elementele simetrice fata de diagonala principala sunt complex conjugate a_ij = ā_ij, i, j ∈ 1 : n" (Hermitian matrices have the property that the entries symmetric about the main diagonal are complex conjugate, a_ij = ā_ij, i, j ∈ 1 : n).',
           },
           corect: {
-            ro: 'a_ij este conjugatul lui a_ji. Relația tipărită ar spune că toate elementele sunt reale.',
-            en: 'a_ij is the conjugate of a_ji. The printed relation would say that all the entries are real.',
+            ro: 'La o matrice hermitică a_ij = ā_ji, conjugatul elementului simetric. Relația tipărită ar spune că toate elementele sunt reale.',
+            en: 'In a Hermitian matrix a_ij = ā_ji, the conjugate of the symmetric entry. The printed relation would say that all the entries are real.',
           },
         },
       ],
@@ -141,12 +141,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Aplicatie -soarecele si labirintul' },
           scrie: {
-            ro: 'Matricea sistemului, de ordin 10, este foarte rară.',
-            en: 'The matrix of the system, of order 10, is very sparse.',
+            ro: '"Obtinem sistemul patratic Ap = b, cu matricea A ∈ R¹⁰ˣ¹⁰ foarte rara".',
+            en: '"Obtinem sistemul patratic Ap = b, cu matricea A ∈ R¹⁰ˣ¹⁰ foarte rara" (we obtain the square system Ap = b, with the very sparse matrix A ∈ R¹⁰ˣ¹⁰).',
           },
           corect: {
-            ro: 'Are 54 de zerouri din 100, mult sub reperul de 90%.',
-            en: 'It has 54 zeros out of 100, far below the guide of 90%.',
+            ro: 'Matricea sistemului are 54 de zerouri din 100, mult sub reperul de 90% al unei matrice rare.',
+            en: 'The matrix of the system has 54 zeros out of 100, far below the guide of 90% for a sparse matrix.',
           },
         },
       ],
@@ -229,23 +229,23 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },
           scrie: {
-            ro: 'Rezolvarea sistemului (I + uvᵀ)x = b necesită aproximativ 4n flopi.',
-            en: 'Solving the system (I + uvᵀ)x = b takes about 4n flops.',
+            ro: 'Pentru rezolvarea sistemului (I + uvᵀ)x = b: "Un algoritm foarte eficient care necesită doar N_fl ≈ 4n flopi".',
+            en: 'For solving the system (I + uvᵀ)x = b: "Un algoritm foarte eficient care necesită doar N_fl ≈ 4n flopi" (a very efficient algorithm that needs only N_fl ≈ 4n flops).',
           },
           corect: {
-            ro: 'Necesită aproximativ 6n: câte 2n pentru vᵀb, pentru vᵀu și pentru b − αu.',
-            en: 'It takes about 6n: 2n each for vᵀb, for vᵀu and for b − αu.',
+            ro: 'Rezolvarea sistemului (I + uvᵀ)x = b necesită ≈ 6n flopi: câte 2n pentru vᵀb, pentru vᵀu și pentru b − αu.',
+            en: 'Solving the system (I + uvᵀ)x = b takes ≈ 6n flops: 2n each for vᵀb, for vᵀu and for b − αu.',
           },
         },
         {
           loc: { doc: 'seminar', nr: 2, loc: 'Problema 2.7' },
           scrie: {
-            ro: 'La calculul inversei, după X(i, j) = −αu_i se ia X(j, j) = 1 − X(j, j).',
-            en: 'When computing the inverse, after X(i, j) = −αu_i one takes X(j, j) = 1 − X(j, j).',
+            ro: 'La calculul inversei X a matricei I + uvᵀ, după "X(i, j) = −αu_i" urmează "X(j, j) = 1 − X(j, j)".',
+            en: 'When computing the inverse X of the matrix I + uvᵀ, "X(i, j) = −αu_i" is followed by "X(j, j) = 1 − X(j, j)".',
           },
           corect: {
-            ro: 'X(j, j) = 1 + X(j, j), pentru că inversa este I − uvᵀ/(1 + vᵀu).',
-            en: 'X(j, j) = 1 + X(j, j), because the inverse is I − uvᵀ/(1 + vᵀu).',
+            ro: 'Linia este X(j, j) = 1 + X(j, j): X(j, j) conține deja −αu_j, iar inversa este I − uvᵀ/(1 + vᵀu).',
+            en: 'The line is X(j, j) = 1 + X(j, j): X(j, j) already holds −αu_j, and the inverse is I − uvᵀ/(1 + vᵀu).',
           },
         },
       ],

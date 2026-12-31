@@ -2,11 +2,6 @@
 // primele 60 de caractere din `scrie`. Lista doar scade: cand o greseala isi primeste citatul, randul ei se sterge, iar
 // una noua nu se adauga aici, ci isi are citatul de la inceput. O citeste tests/greseli.test.ts; cand este goala, dispare.
 export const FARA_CITAT: string[] = [
-  // src/notiuni/structura.ts
-  'noțiunea transpusa_conjugata | Cursul V, "Matrici normale - proprietati" | La o matrice hermitică elementele simetrice față de diagonal',
-  'noțiunea matrice_structurata | Cursul III, "Aplicatie -soarecele si labirintul" | Matricea sistemului, de ordin 10, este foarte rară.',
-  'noțiunea unitate_plus_rang1 | Seminarul 2, Problema 2.7 | Rezolvarea sistemului (I + uvᵀ)x = b necesită aproximativ 4n',
-  'noțiunea unitate_plus_rang1 | Seminarul 2, Problema 2.7 | La calculul inversei, după X(i, j) = −αu_i se ia X(j, j) = 1',
   // src/notiuni/operatii.ts
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
   'noțiunea norma_p | Cursul II, "Spatiul vectorial Rⁿ" | O normă este o funcție cu ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ și ‖x + y‖',
