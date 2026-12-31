@@ -28,8 +28,8 @@ const fisa: Fisa = {
     en: 'Writes A = LU, with L lower triangular and U upper triangular with ones on the diagonal. At step k it computes column k of L, then row k of U, from the equality A = LU read entry by entry. L and U overwrite A; the unit diagonal of U is not stored.',
   },
   precizie: {
-    ro: 'Un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar erorile de rotunjire cresc odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
-    en: 'An entry l_kk that is small against the rest of row k makes the entries of U very large, and the rounding errors grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
+    ro: 'Un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar erorile de rotunjire pot crește odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
+    en: 'An entry l_kk that is small against the rest of row k makes the entries of U very large, and the rounding errors can grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
   echivalent: [
     {
@@ -57,15 +57,23 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'Cursul scrie factorizarea Crout și cu ajutorul celei Doolittle, L_Cr = L_Do D și U_Cr = D⁻¹U_Do, cu D diagonala lui U_Do, fără nicio condiție. Formula cere D inversabilă, adică A nesingulară; algoritmul de aici nu folosește D și merge și când doar A[1], ..., A[n−1] sunt nesingulare.',
-        en: 'The course also writes the Crout factorization with the help of the Doolittle one, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, with no condition. The formula needs D invertible, that is A nonsingular; the algorithm here does not use D and also works when only A[1], ..., A[n−1] are nonsingular.',
+        ro: 'În curs, la trecerea de la factorizarea Doolittle la Crout, L_Cr = L_Do D și U_Cr = D⁻¹U_Do, cu D diagonala lui U_Do, lipsește condiția ca A să fie nesingulară, fără de care D nu are inversă. Algoritmul de aici nu folosește D și merge și când doar A[1], ..., A[n−1] sunt nesingulare.',
+        en: 'In the course, at the passage from the Doolittle factorization to Crout, L_Cr = L_Do D and U_Cr = D⁻¹U_Do, with D the diagonal of U_Do, the condition that A is nonsingular is missing, without which D has no inverse. The algorithm here does not use D and also works when only A[1], ..., A[n−1] are nonsingular.',
       },
       greseala: ALGORITM,
     },
     {
       text: {
-        ro: 'Cartea cursului face aceeași trecere, tot fără condiția ca A să fie nesingulară, și scrie D = diag(u_11, u_12, ..., u_nn); al doilea element este u_22.',
-        en: 'The course book makes the same passage, also without the condition that A is nonsingular, and writes D = diag(u_11, u_12, ..., u_nn); the second entry is u_22.',
+        ro: 'La trecerea de la factorizarea Doolittle la Crout, cartea cursului scrie "D = diag(u_11, u_12, ..., u_nn)"; corect este D = diag(u_11, u_22, ..., u_nn).',
+        en: 'At the passage from the Doolittle factorization to Crout, the course book writes "D = diag(u_11, u_12, ..., u_nn)"; the correct form is D = diag(u_11, u_22, ..., u_nn).',
+      },
+      greseala: COMPACTE,
+    },
+    {
+      linii: [6, 6],
+      text: {
+        ro: 'Cartea cursului scrie "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0". Este adevărat doar pentru k < n: la l_nn nu se mai împarte, deci cu l_nn = 0 algoritmul ajunge la capăt.',
+        en: 'The course book writes "algoritmul CROUT eșuează pe parcurs dacă se obține un l_kk = 0" (algorithm CROUT fails along the way if some l_kk = 0 comes out). This is true only for k < n: nothing is divided by l_nn, so with l_nn = 0 the algorithm runs to the end.',
       },
       greseala: COMPACTE,
     },
@@ -105,16 +113,6 @@ pentru k = 1 : n
       final: 'gata',
     },
     {
-      id: 'pivot-mic',
-      titlu: { ro: 'l_11 foarte mic, dar nenul', en: 'l_11 very small, but nonzero' },
-      explicatie: {
-        ro: 'l_11 = 10⁻²⁰ dă u_12 = 10²⁰, iar l_22 = 1 − 10²⁰ se rotunjește la −10²⁰: elementul a_22 = 1 se pierde. Algoritmul ajunge la capăt, dar produsul LU iese [10⁻²⁰ 1; 1 0], nu A. GPP, care aduce pivotul 1 din linia 2, factorizează corect aceeași matrice.',
-        en: 'l_11 = 10⁻²⁰ gives u_12 = 10²⁰, and l_22 = 1 − 10²⁰ is rounded to −10²⁰: the entry a_22 = 1 is lost. The algorithm runs to the end, but the product LU comes out [10⁻²⁰ 1; 1 0], not A. GPP, which brings the pivot 1 from row 2, factorizes the same matrix correctly.',
-      },
-      valori: { A: [[1e-20, 1], [1, 1]] },
-      final: 'altRezultat',
-    },
-    {
       id: 'pivot-nul',
       titlu: { ro: 'pivot nul, deși A este nesingulară', en: 'zero pivot, although A is nonsingular' },
       explicatie: {
@@ -123,6 +121,16 @@ pentru k = 1 : n
       },
       valori: { A: PIVOT_NUL },
       final: 'eroare',
+    },
+    {
+      id: 'pivot-mic',
+      titlu: { ro: 'l_11 foarte mic, dar nenul', en: 'l_11 very small, but nonzero' },
+      explicatie: {
+        ro: 'l_11 = 10⁻²⁰ dă u_12 = 10²⁰, iar l_22 = 1 − 10²⁰ se rotunjește la −10²⁰: elementul a_22 = 1 se pierde. Algoritmul ajunge la capăt, dar produsul LU iese [10⁻²⁰ 1; 1 0], nu A. GPP, care aduce pivotul 1 din linia 2, factorizează corect aceeași matrice.',
+        en: 'l_11 = 10⁻²⁰ gives u_12 = 10²⁰, and l_22 = 1 − 10²⁰ is rounded to −10²⁰: the entry a_22 = 1 is lost. The algorithm runs to the end, but the product LU comes out [10⁻²⁰ 1; 1 0], not A. GPP, which brings the pivot 1 from row 2, factorizes the same matrix correctly.',
+      },
+      valori: { A: [[1e-20, 1], [1, 1]] },
+      final: 'altRezultat',
     },
   ],
   iesiri: ['A'],
@@ -145,7 +153,7 @@ pentru k = 1 : n
       notiuni: ['pivot'],
     },
   ],
-  notiuni: ['factorizare', 'lider', 'eliminare', 'triunghiulara'],
+  notiuni: ['factorizare', 'lider', 'eliminare', 'triunghiulara', 'conditionare'],
 
   legaturi: [
     {
@@ -168,8 +176,8 @@ pentru k = 1 : n
         en: 'It factorizes A itself, not PA: it swaps no rows. The ones are on the diagonal of U, not on that of L.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p. În schimb se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare, iar un l_kk mic îi strică rezultatul; în calcul exact, GPP merge pe orice matrice nesingulară.',
-        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p. In exchange it stops at a zero l_kk, with k < n, also on nonsingular matrices, and a small l_kk spoils its result; in exact arithmetic, GPP runs on any nonsingular matrix.',
+        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p. În schimb se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare, iar un l_kk mic îi poate strica rezultatul; în calcul exact, GPP merge pe orice matrice nesingulară.',
+        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p. In exchange it stops at a zero l_kk, with k < n, also on nonsingular matrices, and a small l_kk can spoil its result; in exact arithmetic, GPP runs on any nonsingular matrix.',
       },
     },
   ],
