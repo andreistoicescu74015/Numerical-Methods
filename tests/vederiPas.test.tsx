@@ -16,7 +16,7 @@ import { evaluari } from '../src/motor/analiza'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { Preferinte } from '../src/preferinte'
-import { incape, latimeProdus, produsCuNumere, type Egalitate, type MatriceScrisa } from '../src/produs'
+import { iese, incape, latimeProdus, produsCuNumere, type Egalitate, type MatriceScrisa } from '../src/produs'
 import { NUME_MARIMI } from '../src/texte/vederiPas'
 
 async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
@@ -231,6 +231,9 @@ describe('formula invariantului cu numere', () => {
     // LU are două egalități, cu blocurile gata; CHOL, factorul al doilea transpus
     expect(laPas(peExemplu('LU'), 2)!.map((e) => `${scris(e.stanga)} = ${scris(e.dreapta)}`)).toEqual(['[1 2; 2 1; 1 1] = [1 0; 2 -3; 1 -1] [1 2; 0 1]', '[1 2 1; 2 1 2] = [1 0; 2 -3] [1 2 1; 0 1 0]'])
     expect(scris(laPas(peExemplu('CHOL'), 2)![0].dreapta)).toBe('[2 0; 1 2; 1 1] [2 1; 0 2]')
+    // UTRIS merge de jos în sus: după doi pași, blocul n-1:n
+    const [u] = laPas(peExemplu('UTRIS'), 2)!
+    expect(`${scris(u.stanga)} = ${scris(u.dreapta)}`).toBe('[3 2; 0 4] [2.333; 2] = [11; 8]')
   })
 
   it('numerele arătate respectă egalitatea, la fiecare pas al fiecărui exemplu', () => {
@@ -245,15 +248,42 @@ describe('formula invariantului cu numere', () => {
           for (const e of produsCuNumere(a, r, g, x) ?? []) {
             cu.add(a.id)
             const [S, D] = [e.stanga, e.dreapta].map((p) => p.map(valori).reduce(ori))
-            const scara = Math.max(1, ...[...e.stanga, ...e.dreapta].flatMap((m) => valori(m).flat().map(Math.abs)))
-            // patru cifre în fiecare factor, iar la o rulare cu puține cifre și rotunjirile ei
-            const prag = scara * (r.cifre ? 10 ** (2 - r.cifre) : 3e-3)
+            // față de partea din stânga, nu de factori: aceștia pot fi oricât de mari
+            const prag = Math.max(...S.flat().map(Math.abs)) * (r.cifre ? 10 ** (1 - r.cifre) : 2e-3)
             S.forEach((l, i) => l.forEach((v, j) => expect(Math.abs(v - D[i][j]), `${a.id} ${ex.id}, ${x.completi}: ${scris(e.stanga)} = ${scris(e.dreapta)}`).toBeLessThanOrEqual(prag)))
           }
       }
     // la MP și MPI formula nu este un produs
     for (const id of ['LTRIS', 'UTRIS', 'UTRISb', 'G', 'Gb', 'GPP', 'GPPb', 'S_G', 'S_GPP', 'LU', 'CHOL', 'QR', 'SQR']) expect(cu.has(id), id).toBe(true)
     for (const id of ['MP', 'MPI']) expect(cu.has(id), id).toBe(false)
+  })
+
+  it('o egalitate falsă nu se arată, oricât de mari sunt factorii', () => {
+    const lu = (A: number[][], completi: number, cifre?: number) => laPas(ruleaza({ alg: algoritm('LU')!, intrari: { A }, cifre }), completi)
+    // LU cu un pivot foarte mic: produsul celor doi factori calculați are 0 pe poziția (2, 2), nu 1
+    for (const c of [1, 2]) expect(laPas(peExemplu('LU', 'pivot-mic'), c)).toBeNull()
+    expect(lu([[1e-4, 1], [1, 1]], 2, 3)).toBeNull()
+    // aici factorii calculați sunt buni, dar cele patru cifre scrise dau 10¹⁰ − 10¹⁰ = 0
+    expect(lu([[1e-10, 1], [1, 1]], 1)).not.toBeNull()
+    expect(lu([[1e-10, 1], [1, 1]], 2)).toBeNull()
+    // la fel când în stânga este matricea curentă: A_2 = M_1 A
+    const g = ruleaza({ alg: algoritm('G')!, intrari: { A: [[1e-10, 1.2345], [1, 12345678901]] } })
+    expect(laPas(g, 1)).toBeNull()
+  })
+
+  it('numerele scrise se pot abate cu 0.002 din cel mai mare din stânga, iar cu t cifre, cu 10^(1-t)', () => {
+    const m = (...linii: number[][]): MatriceScrisa => ({ linii: linii.map((l) => l.map(String)), zerouri: 0 })
+    const e = (stanga: number, dreapta: number): Egalitate => ({ stanga: [m([1000, stanga])], dreapta: [m([1]), m([1000, dreapta])] })
+    expect([iese(e(5, 6.9), 0), iese(e(5, 7.1), 0), iese(e(5, -7.1), 0)]).toEqual([true, false, false])
+    expect([iese(e(5, 14), 3), iese(e(5, 16), 3), iese(e(5, 7.1), 6)]).toEqual([true, false, false])
+    // factori care nu se potrivesc, sau o valoare care nu este un număr
+    expect(iese({ stanga: [m([1, 2])], dreapta: [m([1, 2]), m([1, 2])] }, 0)).toBe(false)
+    expect(iese({ stanga: [{ linii: [['∞']], zerouri: 0 }], dreapta: [m([1]), { linii: [['∞']], zerouri: 0 }] }, 0)).toBe(false)
+  })
+
+  it('un zero ratat de rotunjiri se scrie ca în grilă', () => {
+    const r = ruleaza({ alg: algoritm('G')!, intrari: { A: [[1, 1e-16], [1, 1]] } })
+    expect(scris(laPas(r, 1)![0].dreapta)).toBe('[1 0; -1 1] [1 ≈0; 1 1]')
   })
 
   it('apare doar cât încape: cel mult două rânduri și patru linii', () => {

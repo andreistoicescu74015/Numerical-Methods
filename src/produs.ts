@@ -9,8 +9,8 @@ import { moment } from './moment'
 import type { Program } from './motor/ast'
 import type { Intrari, Rezultat } from './motor/interpretor'
 import { normaMax, produs, transpusa } from './motor/numeric'
-import { citeste, linii, matriceNoua, scrie, type Matrice, type Tablou } from './motor/valori'
-import { PRAG, pragCifre } from './motor/verificare'
+import { citeste, linii, matriceDin, matriceNoua, scrie, type Matrice, type Tablou } from './motor/valori'
+import { esteZgomot, scara } from './straturi'
 
 export interface MatriceScrisa {
   // textele elementelor, linie cu linie
@@ -54,6 +54,21 @@ function randuri({ stanga, dreapta }: Egalitate): number {
 // mult patru linii într-o matrice. Nu depinde de fereastră, ca aceeași vedere să aibă același conținut peste tot.
 export const incape = (egalitati: Egalitate[]): boolean =>
   egalitati.every((e) => [...e.stanga, ...e.dreapta].every((f) => f.linii.length <= LINII)) && egalitati.reduce((s, e) => s + randuri(e), 0) <= RANDURI
+
+// Produsul numerelor de pe ecran; null când factorii nu se potrivesc.
+function inmultite(l: MatriceScrisa[]): Matrice | null {
+  const [prima, ...rest] = l.map((m) => matriceDin(m.linii.map((r) => r.map((x) => (x === '≈0' ? 0 : Number(x))))))
+  return rest.reduce<Matrice | null>((P, F) => (P && P.n === F.m ? produs(P, F) : null), prima)
+}
+
+// Numerele de pe ecran respectă ele însele egalitatea: partea din dreapta, înmulțită așa cum este scrisă, se abate de la
+// cea din stânga cu cel mult 0.002 din cel mai mare element al ei, cât lasă cele patru cifre scrise, iar într-o rulare cu
+// t cifre, cu cel mult 10^(1-t). Față de factori abaterea ar trece neobservată: când ei sunt de ordinul lui 10^20, orice
+// matrice cu elemente obișnuite pare produsul lor.
+export function iese({ stanga, dreapta }: Egalitate, cifre: number): boolean {
+  const [S, D] = [inmultite(stanga), inmultite(dreapta)]
+  return !!S && !!D && S.m === D.m && S.n === D.n && normaMax(S.d.map((x, k) => x - D.d[k])) <= Math.max(2e-3, cifre > 0 ? 10 ** (1 - cifre) : 0) * normaMax(S.d)
+}
 
 const caMatrice = (t: Tablou): Matrice => (t.tip === 'matrice' ? t : { ...matriceNoua(t.n, 1), d: [...t.d] })
 
@@ -126,13 +141,10 @@ export function produsCuNumere(alg: Pick<Algoritm, 'fisa'>, r: RulareScrisa, gra
     return f.transpus ? transpusa(B) : B
   }
 
-  const inmultite = (l: Matrice[]): Matrice | null => l.slice(1).reduce<Matrice | null>((P, F) => (P && P.n === F.m ? produs(P, F) : null), l[0])
-  const aproape = (S: Matrice, D: Matrice, toti: Matrice[]): boolean =>
-    S.m === D.m && S.n === D.n && normaMax(S.d.map((x, k) => x - D.d[k])) <= (r.cifre > 0 ? pragCifre(r.cifre) : PRAG) * Math.max(1, ...toti.map((F) => normaMax(F.d)))
   // un zero ratat de rotunjiri se scrie ca în grilă
   const scris = (M: Matrice, zerouri = 0): MatriceScrisa => {
-    const zgomot = 1e-13 * Math.max(1, normaMax(M.d))
-    return { linii: linii(M).map((l) => l.map((x) => (x !== 0 && Math.abs(x) < zgomot ? '≈0' : fmtCelula(x)))), zerouri }
+    const mare = scara(M.d)
+    return { linii: linii(M).map((l) => l.map((x) => (esteZgomot(x, mare) ? '≈0' : fmtCelula(x)))), zerouri }
   }
 
   const egalitate = (tex: string): Egalitate | null => {
@@ -140,8 +152,7 @@ export function produsCuNumere(alg: Pick<Algoritm, 'fisa'>, r: RulareScrisa, gra
     if (!st || !dr || rest !== undefined || st.length + dr.length < 3) return null
     const D = dr.map(valoare)
     if (!D.every((x) => x !== null)) return null
-    const P = inmultite(D)
-    if (!P) return null
+    const dreapta = D.map((x) => scris(x))
     // A_2, matricea curentă, se citește din tabloul ei: unde stau valorile păstrate, multiplicatorii sau vectorii
     // Householder, ea are zerouri
     if (st.length === 1 && st[0].indice === g.completi + 1) {
@@ -149,14 +160,13 @@ export function produsCuNumere(alg: Pick<Algoritm, 'fisa'>, r: RulareScrisa, gra
       if (T?.tip !== 'matrice') return null
       const C = { ...T, d: [...T.d] }
       for (const c of m.pastrate(st[0].nume)) scrie(C, 0, ...(c.split(':').map(Number) as [number, number]))
-      return aproape(C, P, D) ? { stanga: [scris(C, g.completi)], dreapta: D.map((x) => scris(x)) } : null
+      return { stanga: [scris(C, g.completi)], dreapta }
     }
     const S = st.map(valoare)
-    if (!S.every((x) => x !== null)) return null
-    const Q = inmultite(S)
-    return Q && aproape(Q, P, [...S, ...D]) ? { stanga: S.map((x) => scris(x)), dreapta: D.map((x) => scris(x)) } : null
+    return S.every((x) => x !== null) ? { stanga: S.map((x) => scris(x)), dreapta } : null
   }
 
   const lista = fisa.invariant.tex(m).split(/,?\s*\\q?quad\s*/).map(egalitate)
-  return lista.every((e) => e !== null) && incape(lista) ? lista : null
+  const bune = lista.filter((e) => e !== null && iese(e, r.cifre)) as Egalitate[]
+  return bune.length === lista.length && incape(bune) ? bune : null
 }
