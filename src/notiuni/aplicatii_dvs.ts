@@ -11,14 +11,57 @@ const grup: GrupNotiuni = {
       grup: 'aplicatii_dvs',
       titlu: { ro: 'Aproximarea de rang mic', en: 'Low rank approximation' },
       text: {
-        ro: 'Fie r rangul lui A și k < r. Trunchierea sumei DVS după primii k termeni dă matricea A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, de rang k. Teorema de aproximare spune că nicio matrice de rang k nu este mai aproape de A decât A_k, nici în norma spectrală, nici în norma Frobenius: în norma spectrală eroarea este prima valoare singulară lăsată deoparte, ‖A − A_k‖₂ = σ_(k+1), iar în norma Frobenius este √(σ_(k+1)² + ... + σ_r²). Altfel spus, σ_(k+1) este distanța, în norma spectrală, de la A la mulțimea matricelor de rang k. În norma Frobenius, A_k este singura matrice de rang k cu această eroare dacă σ_k > σ_(k+1); în norma spectrală mai sunt și altele. Din factorii descompunerii, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. Dacă valorile singulare scad repede, un k mic dă o aproximare bună, care se memorează prin k(m + n + 1) numere în loc de mn: este o compresie cu pierderi, care economisește memorie cât timp k(m + n + 1) < mn. Teorema se numește de obicei Eckart-Young, deși Schmidt a demonstrat-o cu aproximativ 30 de ani mai devreme.',
-        en: 'Let r be the rank of A and k < r. Truncating the SVD sum after the first k terms gives the matrix A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, of rank k. The approximation theorem says that no matrix of rank k is closer to A than A_k, neither in the spectral norm nor in the Frobenius norm: in the spectral norm the error is the first singular value left out, ‖A − A_k‖₂ = σ_(k+1), and in the Frobenius norm it is √(σ_(k+1)² + ... + σ_r²). In other words, σ_(k+1) is the distance, in the spectral norm, from A to the set of matrices of rank k. In the Frobenius norm, A_k is the only matrix of rank k with this error if σ_k > σ_(k+1); in the spectral norm there are others too. From the factors of the decomposition, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. If the singular values decrease quickly, a small k gives a good approximation, which is stored as k(m + n + 1) numbers instead of mn: it is a lossy compression, which saves memory as long as k(m + n + 1) < mn. The theorem is usually called Eckart-Young, although Schmidt proved it about 30 years earlier.',
+        ro: 'Fie r rangul lui A și k < r. Trunchierea sumei DVS după primii k termeni dă matricea A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, de rang k. Teorema de aproximare spune că nicio matrice de rang k nu este mai aproape de A decât A_k, nici în norma spectrală, nici în norma Frobenius: în norma spectrală eroarea este prima valoare singulară lăsată deoparte, ‖A − A_k‖₂ = σ_(k+1), iar în norma Frobenius este √(σ_(k+1)² + ... + σ_r²). Altfel spus, σ_(k+1) este distanța, în norma spectrală, de la A la mulțimea matricelor de rang k. În norma Frobenius, A_k este singura matrice de rang k cu această eroare dacă σ_k > σ_(k+1); în norma spectrală mai sunt și altele. Din factorii descompunerii, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. Dacă valorile singulare scad repede, un k mic dă o aproximare bună, care se memorează prin k(m + n + 1) numere în loc de mn. Așa se comprimă, cu pierderi, o imagine, în care fiecare element al lui A este intensitatea unui pixel; se economisește memorie cât timp k(m + n + 1) < mn. Tot așa se citește un tabel de date: pentru voturile dintr-un senat, cu câte o linie de fiecare senator, câte o coloană de fiecare lege și elementele 1 sau −1, aproximarea de rang 2 descrie fiecare senator prin două numere, care arată din ce partid este și cât de des votează cu majoritatea. Teorema se numește de obicei Eckart-Young, deși Schmidt a demonstrat-o cu aproximativ 30 de ani mai devreme.',
+        en: 'Let r be the rank of A and k < r. Truncating the SVD sum after the first k terms gives the matrix A_k = σ_1u_1v_1ᵀ + ... + σ_ku_kv_kᵀ, of rank k. The approximation theorem says that no matrix of rank k is closer to A than A_k, neither in the spectral norm nor in the Frobenius norm: in the spectral norm the error is the first singular value left out, ‖A − A_k‖₂ = σ_(k+1), and in the Frobenius norm it is √(σ_(k+1)² + ... + σ_r²). In other words, σ_(k+1) is the distance, in the spectral norm, from A to the set of matrices of rank k. In the Frobenius norm, A_k is the only matrix of rank k with this error if σ_k > σ_(k+1); in the spectral norm there are others too. From the factors of the decomposition, A_k = U(:, 1 : k) Σ(1 : k, 1 : k) V(:, 1 : k)ᵀ. If the singular values decrease quickly, a small k gives a good approximation, which is stored as k(m + n + 1) numbers instead of mn. This is how an image, in which every entry of A is the intensity of a pixel, is compressed, with losses; memory is saved as long as k(m + n + 1) < mn. A table of data is read in the same way: for the votes in a senate, with one row for each senator, one column for each law and the entries 1 or −1, the approximation of rank 2 describes each senator by two numbers, which show the party of the senator and how often he or she votes with the majority. The theorem is usually called Eckart-Young, although Schmidt proved it about 30 years earlier.',
       },
       formula: 'A_k = \\sum_{j=1}^{k} \\sigma_j\\, u_j v_j^T, \\quad k < r, \\qquad \\min_{\\mathrm{rang}\\,X = k} \\|A - X\\|_2 = \\|A - A_k\\|_2 = \\sigma_{k+1}, \\qquad \\min_{\\mathrm{rang}\\,X = k} \\|A - X\\|_F = \\|A - A_k\\|_F = \\sqrt{\\sum_{j=k+1}^{r} \\sigma_j^2}',
       exemplu: {
         ro: 'Matricea A = [1.6 0.36 0.48; −1.2 0.48 0.64] are valorile singulare 2 și 1, cu u_1 = (0.8, −0.6) și v_1 = (1, 0, 0). Atunci A_1 = 2u_1v_1ᵀ = [1.6 0 0; −1.2 0 0], iar A − A_1 = [0 0.36 0.48; 0 0.48 0.64] are norma spectrală 1 = σ_2. O imagine de 359 × 371 de pixeli, aproximată cu k = 20, cere 20 · (359 + 371 + 1) = 14620 de numere în loc de 133189, adică 11% din memorie.',
         en: 'The matrix A = [1.6 0.36 0.48; −1.2 0.48 0.64] has the singular values 2 and 1, with u_1 = (0.8, −0.6) and v_1 = (1, 0, 0). Then A_1 = 2u_1v_1ᵀ = [1.6 0 0; −1.2 0 0], and A − A_1 = [0 0.36 0.48; 0 0.48 0.64] has the spectral norm 1 = σ_2. An image of 359 × 371 pixels, approximated with k = 20, takes 20 · (359 + 371 + 1) = 14620 numbers instead of 133189, that is 11% of the memory.',
       },
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: fie A = UΣVᵀ de tip m × n și de rang r, k < r și A_k suma primilor k termeni σ_ju_jv_jᵀ. Pentru orice matrice X de tip m × n și de rang k, ‖A − X‖₂ ≥ σ_(k+1) și ‖A − X‖_F² ≥ σ_(k+1)² + ... + σ_r², cu egalitate în amândouă pentru X = A_k.',
+            en: 'To prove: let A = UΣVᵀ be of type m × n and of rank r, k < r and A_k the sum of the first k terms σ_ju_jv_jᵀ. For every matrix X of type m × n and of rank k, ‖A − X‖₂ ≥ σ_(k+1) and ‖A − X‖_F² ≥ σ_(k+1)² + ... + σ_r², with equality in both for X = A_k.',
+          },
+        },
+        {
+          text: {
+            ro: 'Egalitatea pentru X = A_k se citește din descompunere: A − A_k este suma termenilor rămași, deci are valorile singulare nenule σ_(k+1), ..., σ_r, iar cele două norme se scriu cu ele.',
+            en: 'The equality for X = A_k is read from the decomposition: A − A_k is the sum of the remaining terms, so its nonzero singular values are σ_(k+1), ..., σ_r, and the two norms are written with them.',
+          },
+          formula: 'A - A_k = \\sum_{j=k+1}^{r} \\sigma_j\\, u_j v_j^T, \\qquad \\|A - A_k\\|_2 = \\sigma_{k+1}, \\qquad \\|A - A_k\\|_F^2 = \\sum_{j=k+1}^{r} \\sigma_j^2',
+        },
+        {
+          text: {
+            ro: 'Fie acum X de rang k oarecare. Ker X are dimensiunea n − k, iar subspațiul generat de v_1, ..., v_(k+1) are dimensiunea k + 1. Împreună fac n + 1, mai mult decât n, deci cele două subspații au în comun un vector z de normă 1.',
+            en: 'Now let X be any matrix of rank k. Ker X has dimension n − k, and the subspace generated by v_1, ..., v_(k+1) has dimension k + 1. Together they make n + 1, more than n, so the two subspaces have a vector z of norm 1 in common.',
+          },
+          formula: 'X z = 0, \\qquad z = \\sum_{i=1}^{k+1} (v_i^T z)\\, v_i, \\qquad \\sum_{i=1}^{k+1} (v_i^T z)^2 = 1',
+        },
+        {
+          text: {
+            ro: 'Pentru el (A − X)z = Az, iar Az este suma vectorilor σ_i(v_iᵀz)u_i, perpendiculari doi câte doi. Toți σ_i din sumă sunt cel puțin σ_(k+1), deci A − X lungește vectorul z de cel puțin σ_(k+1) ori: prima inegalitate este demonstrată.',
+            en: 'For it (A − X)z = Az, and Az is the sum of the vectors σ_i(v_iᵀz)u_i, perpendicular two by two. All the σ_i in the sum are at least σ_(k+1), so A − X stretches the vector z at least σ_(k+1) times: the first inequality is proved.',
+          },
+          formula: '\\|A - X\\|_2^2 \\ge \\|(A - X) z\\|^2 = \\|A z\\|^2 = \\sum_{i=1}^{k+1} \\sigma_i^2 (v_i^T z)^2 \\ge \\sigma_{k+1}^2',
+        },
+        {
+          text: {
+            ro: 'Pentru norma Frobenius se compară, una câte una, valorile singulare ale lui A și cele ale lui B = A − X, notate τ_1, τ_2, ..., tot în ordine descrescătoare. Fie j între 1 și r − k. Se iau trei subspații: Ker X, de dimensiune n − k, cel generat de v_1, ..., v_(j+k), de dimensiune j + k, și cel generat de vectorii singulari la dreapta ai lui B cu indicii j, ..., n, de dimensiune n − j + 1. Dimensiunile lor fac împreună 2n + 1, mai mult decât 2n, deci și ele au în comun un vector z de normă 1.',
+            en: 'For the Frobenius norm the singular values of A are compared, one by one, with those of B = A − X, written τ_1, τ_2, ..., in decreasing order too. Let j be between 1 and r − k. Three subspaces are taken: Ker X, of dimension n − k, the one generated by v_1, ..., v_(j+k), of dimension j + k, and the one generated by the right singular vectors of B with the indices j, ..., n, of dimension n − j + 1. Their dimensions make 2n + 1 together, more than 2n, so they too have a vector z of norm 1 in common.',
+          },
+          formula: '(n - k) + (j + k) + (n - j + 1) = 2n + 1',
+        },
+        {
+          text: {
+            ro: 'Ca mai sus, Az = Bz. Pe al doilea subspațiu A lungește de cel puțin σ_(j+k) ori, iar pe al treilea B lungește de cel mult τ_j ori, deci σ_(j+k) ≤ τ_j. Se ridică la pătrat și se adună după j.',
+            en: 'As above, Az = Bz. On the second subspace A stretches at least σ_(j+k) times, and on the third one B stretches at most τ_j times, so σ_(j+k) ≤ τ_j. One squares and adds over j.',
+          },
+          formula: '\\sigma_{j+k} \\le \\|A z\\| = \\|B z\\| \\le \\tau_j, \\qquad \\|A - X\\|_F^2 \\ge \\sum_{j=1}^{r-k} \\tau_j^2 \\ge \\sum_{j=1}^{r-k} \\sigma_{j+k}^2 = \\sum_{i=k+1}^{r} \\sigma_i^2',
+        },
+      ],
       greseli: [
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Istoric - DVS' },
@@ -93,13 +136,14 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia semnalelor' },
         { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
         { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - codul Matlab pt. compresie tigru' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatia III - votul parlamentarilor' },
         { doc: 'slide', curs: 'I', titlu: 'Aplicatia DVS 1 - descompunerea valorilor singulare' },
         { doc: 'carte', loc: 'Teorema 5.14' },
         { doc: 'carte', loc: 'Teorema 5.15' },
         { doc: 'laborator', nr: 6, loc: 'relația (6.11)' },
         { doc: 'slide', curs: 'VI', titlu: 'DVS', pentru: EXEMPLUL },
       ],
-      cere: ['suma_rang1_dvs', 'norme_dvs', 'rang', 'dvs'],
+      cere: ['suma_rang1_dvs', 'norme_dvs', 'rang', 'dvs', 'vectori_singulari', 'imagine_nucleu', 'baza'],
     },
     {
       id: 'procent_informatie',
