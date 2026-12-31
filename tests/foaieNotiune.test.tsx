@@ -179,7 +179,7 @@ describe('foaia deschisă din altă noțiune', () => {
     }
   })
 
-  it('o legătură apăsată cu Ctrl rămâne a browserului: se deschide în altă filă, la adresa ei', async () => {
+  it('o legătură apăsată cu Ctrl sau cu Shift rămâne a browserului: se deschide în altă filă sau fereastră, la adresa ei', async () => {
     await deschide(['eliminare'])
     const a = legatura('Sistem liniar')
     expect(a.getAttribute('href')).toBe('?notiune=sistem_liniar')
@@ -189,13 +189,13 @@ describe('foaia deschisă din altă noțiune', () => {
       e.preventDefault()
     }
     window.addEventListener('click', laSfarsit)
-    await act(async () => void a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ctrlKey: true })))
+    for (const tasta of ['ctrlKey', 'shiftKey', 'metaKey']) await act(async () => void a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, [tasta]: true })))
     expect(inFata().querySelector('h2')!.textContent).toBe('Eliminarea gaussiană')
     await apasa(a)
     expect(inFata().querySelector('h2')!.textContent).toBe('Sistem liniar')
     window.removeEventListener('click', laSfarsit)
     // apăsată simplu, nu încarcă pagina din nou
-    expect(opriri).toEqual([false, true])
+    expect(opriri).toEqual([false, false, false, true])
   })
 })
 

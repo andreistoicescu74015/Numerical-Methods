@@ -157,10 +157,10 @@ function Continut({ id, ascuns, titlu, din, onInapoi, onNotiune, onAlgoritm, onC
 }
 
 // Un text pe care se apasă, rupt pe rânduri ca restul rândului: un <button> nu se poate rupe. Adresa lui este cea la care
-// se deschide aplicația în altă filă.
+// se deschide aplicația în altă filă sau în altă fereastră.
 function Legatura({ catre, titlu, onDeschide, children }: { catre: string; titlu?: string; onDeschide: (a: HTMLElement) => void; children: ReactNode }) {
   const apasat = (e: MouseEvent<HTMLElement>) => {
-    if (e.ctrlKey || e.metaKey) return
+    if (e.ctrlKey || e.metaKey || e.shiftKey) return
     e.preventDefault()
     onDeschide(e.currentTarget)
   }
