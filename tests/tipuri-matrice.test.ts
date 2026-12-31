@@ -16,7 +16,8 @@ import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrd
 import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { cuSpectru, det, generator, maxim } from './ajutor'
-import { LIMBI, formulaCade, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, numeleConditiei, type Spus } from './pagina-tip'
+import { formulaCade, greseliFactori, greseliIncercare, greseliIpoteze, greseliLitereFactori, greseliMotiv, greseliNotatie, greseliOrdine, greseliPerechi, greseliSemn, tineDoarPeValori, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, numeleConditiei, type Spus } from './pagina-tip'
+import { LIMBI } from './nume-naturi'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText, intreaga, netradus } from './tipare'
 
 const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ≠]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n', '≠': '6=' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
@@ -116,6 +117,18 @@ describe('paginile tipurilor de matrice', () => {
       for (const [unde, a] of afirmatii(t)) expect(greseliOperatie(a), unde).toEqual([])
     })
 
+    it('un text spune despre fiecare nume ce se încearcă despre el: semnul, factorul, natura din care iese, ordinea', () => {
+      expect(greseliNotatie(t), id).toEqual([])
+      expect(greseliLitereFactori(t), id).toEqual([])
+      for (const [unde, s] of spuse(t)) expect(greseliSemn(t, s), unde).toEqual([])
+      for (const [unde, a] of afirmatii(t)) expect([...greseliFactori(a), ...greseliPerechi(t, a), ...greseliOrdine(t, a)], unde).toEqual([])
+      for (const [unde, f] of spuse(t).slice(t.afirmatii.length) as [string, Fapt][]) expect(greseliIpoteze(t, f), unde).toEqual([])
+    })
+
+    it('`proba`, `formula` și `valori` încearcă ce spune textul, iar motivul nu spune ceva fals despre o matrice', () => {
+      for (const [unde, s] of spuse(t)) expect([...greseliIncercare(t, s), tineDoarPeValori(t, s), ...greseliMotiv(t, s)].filter(Boolean), unde).toEqual([])
+    })
+
     it('fiecare număr spus este socotit, iar fiecare fapt se încearcă', () => {
       for (const [unde, s] of spuse(t)) expect([...greseliNumere(s), ...greseliIntregi(intregiDeLegat(s))], unde).toEqual([])
       for (const [unde, f] of spuse(t).slice(t.afirmatii.length) as [string, Fapt][]) {
@@ -148,6 +161,13 @@ describe('paginile tipurilor de matrice', () => {
     it('are afirmațiile în ordinea operațiilor, iar o demonstrație spune întâi ce demonstrează', () => {
       const locuri = t.afirmatii.map((a) => Object.keys(OPERATII).indexOf(a.operatie))
       expect(locuri).toEqual([...locuri].sort((x, y) => x - y))
+      // la aceeași operație, întâi ce are rezultatul, apoi ce nu are
+      const nu = new Set<string>()
+      for (const [unde, a] of afirmatii(t)) {
+        const operatia = `${a.operatie} ${a.cu?.natura ?? ''}`
+        if (a.nuAre || a.nuMerge) nu.add(operatia)
+        else expect(nu.has(operatia), `${unde}: după una care spune ce nu are rezultatul`).toBe(false)
+      }
       for (const [unde, { demonstratie }] of spuse(t)) {
         if (!demonstratie) continue
         expect(demonstratie[0].text.ro, unde).toMatch(/^De demonstrat: /)

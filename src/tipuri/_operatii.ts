@@ -245,15 +245,21 @@ export function* incercari(t: Pick<TipMatrice, 'naturi'>, s: Spus, { n, cate, sa
 }
 
 export interface Contra extends Incercare {
-  // ce lipsește: rezultatul însuși, o natură a lui, sau ce spune `proba`
-  lipseste: 'rezultatul' | 'proba' | Rezultat
+  // ce lipsește: rezultatul însuși, o natură a lui, ce spune `proba` sau, la `nuMerge`, oprirea
+  lipseste: 'rezultatul' | 'proba' | 'oprirea' | Rezultat
 }
 
 // Primul contraexemplu al unei afirmații sau al unui fapt, sau null dacă nu l-a găsit. La `nuAre` se încearcă doar că
-// rezultatul există și `proba`; că nu are natura o arată exemplul.
+// rezultatul există și `proba`; că nu are natura o arată exemplul. La `nuMerge` cu ipoteze, operația se oprește pe toate
+// matricele cu ele; fără ipoteze, exemplul arată una pe care se oprește.
 export function incearca(t: Pick<TipMatrice, 'naturi'>, s: Afirmatie | Fapt, o: Masura): Contra | null {
-  if ('nuMerge' in s && s.nuMerge) return null
+  const oprire = 'nuMerge' in s && s.nuMerge
+  if (oprire && !s.daca?.length) return null
   for (const x of incercari(t, s, o)) {
+    if (oprire) {
+      if (x.rezultat) return { ...x, lipseste: 'oprirea' }
+      continue
+    }
     if (!('operatie' in s)) {
       if (s.proba && !s.proba(x.A)) return { ...x, lipseste: 'proba' }
       continue

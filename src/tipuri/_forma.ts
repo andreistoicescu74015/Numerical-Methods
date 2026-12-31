@@ -58,7 +58,8 @@ interface Spus {
   // Una sau două propoziții adevărate singure: numesc tipul și toate ipotezele, și cele din `daca`.
   text: Text
   // LaTeX pe care testul îl calculează pe matricele încercate, la toți indicii: tests/calcul-latex.ts spune ce poate
-  // conține. Domeniul indicilor se scrie la sfârșit, în paranteză: `\quad (k = 1 : n - 1)`.
+  // conține. Domeniul indicilor se scrie la sfârșit, în paranteză: `\quad (k = 1 : n - 1)`. La o afirmație numește
+  // rezultatul: un factor, (TS), T^T, T^{-1}. Un factor egal cu matricea unitate se spune aici: 'L = I'.
   formula?: string
   // Ce înseamnă literele formulelor care nu sunt nici matricele operației, nici n, nici indici.
   semne?: (c: Calculat) => Record<string, Semn>
@@ -70,13 +71,16 @@ interface Spus {
   notiune?: string
   // Pe o pagină cu mai multe naturi: cea despre care vorbește. Lipsa: toate.
   din?: string
-  // Ce trebuie să aibă matricea, pe lângă tip; la o sumă sau la un produs, fiecare dintre cele două, în afară de cea
-  // din `cu`. O condiție fără natură le primește pe amândouă. Fiecare trebuie să fie necesară.
+  // Ce trebuie să aibă matricea, pe lângă tip, și la un fapt; la o sumă sau la un produs, fiecare dintre cele două, în afară de cea
+  // din `cu`. O condiție fără natură le primește pe amândouă, deci așa se cere ceva și de la cea din `cu`: U cu diagonala
+  // nenulă. Fiecare trebuie să fie necesară.
   daca?: Conditie[]
-  // Matricele de încercat, când cele generate au prea rar ipotezele (două matrice simetrice cu AB = BA).
+  // Matricele de încercat, când cele generate au prea rar ipotezele (două matrice simetrice cu AB = BA). Textul și `daca`
+  // spun care sunt: ce ține numai pe ele, spus despre toate, este refuzat.
   valori?: (n: number, rnd: Rnd) => [Matrice] | [Matrice, Matrice]
   // Numerele spuse în text sau în motiv, scrise ca acolo ('8n − 7', '539'), fiecare cu socoteala lui: o numărătoare,
-  // nu încă o dată formula. Orice cost și orice număr de elemente este aici.
+  // nu încă o dată formula. Orice cost și orice număr de elemente este aici și ține de la n = 1; altfel textul spune
+  // "pentru n ≥ 2".
   numere?: Record<string, (n: number) => number>
   // De unde este; lipsa: demonstrat aici, în `motiv` sau în `demonstratie`.
   sursa?: LocSursa[]
@@ -111,16 +115,18 @@ export type Afirmatie = Spus & {
   // B. `doar`: singura ordine în care ține afirmația, la un produs; lipsa: ține și pentru AB, și pentru BA.
   cu?: { natura: string; litera: string; doar?: 'AB' | 'BA' }
   // Ce spune textul și nu are o natură: un singur element pe coloană, pivoți pozitivi, un rang. Se încearcă pe fiecare
-  // rezultat, la orice fel de afirmație.
+  // rezultat, la orice fel de afirmație, și trebuie să poată cădea: pe un rezultat cu un element schimbat.
   proba?: (c: Calculat) => boolean
 } & (
     | // Rezultatul există și are toate acestea, pentru orice matrice cu ipotezele scrise.
     { are: Rezultat[]; exemplu?: Exemplu; nuAre?: never; nuMerge?: never; seFace?: never }
-    // Operația se poate face pe orice matrice cu ipotezele scrise, iar rezultatul trece de `proba`.
+    // Operația se poate face pe orice matrice cu ipotezele scrise, iar rezultatul trece de `proba` sau de `formula`: cel
+    // puțin una este scrisă.
     | { seFace: true; exemplu?: Exemplu; are?: never; nuAre?: never; nuMerge?: never }
     // Rezultatul există, dar în general nu are asta: exemplul o arată.
     | { nuAre: Rezultat; exemplu: Exemplu; are?: never; nuMerge?: never; seFace?: never }
-    // Operația nu se poate face pe orice matrice a tipului: exemplul este una pe care se oprește.
+    // Operația nu se poate face pe orice matrice a tipului: exemplul este una pe care se oprește. Fără `daca`, textul spune
+    // "se poate opri"; cu `daca`, "se oprește", iar testul o încearcă pe toate.
     | { nuMerge: true; exemplu: Omit<Exemplu, 'rezultat'>; are?: never; nuAre?: never; seFace?: never }
   )
 
@@ -140,10 +146,12 @@ export interface TipMatrice {
   titlu: Text
   // Naturile paginii: triunghiulara are și `inferior`, și `superior`. O natură stă pe o singură pagină.
   naturi: string[]
-  // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij.
+  // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij. Nu
+  // sunt literele unui factor dintr-o afirmație a paginii: într-o formulă, factorul le-ar lua locul.
   litere: { A: string; B: string }
   // Literele, spuse o singură dată, la începutul paginii, împreună cu definiția scurtă: "T și S sunt tridiagonale,
-  // adică t_ij = 0 ...". O literă care nu este aici, nici factor al operației, se spune în textul care o folosește.
+  // adică t_ij = 0 pentru |i − j| > 1". Zerourile se spun chiar așa, pentru fiecare natură care are un tipar, iar testul
+  // le compară cu desenul. O literă care nu este aici, nici factor al operației, se spune în textul care o folosește.
   notatie: Text
   // De ce contează tipul, în câteva rânduri: unde apare, ce algoritm îl dă și ce se câștigă cu el.
   rost: Text

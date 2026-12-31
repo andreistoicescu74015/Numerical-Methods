@@ -2,7 +2,8 @@
 import { describe, expect, it } from 'vitest'
 import type { Afirmatie, Fapt, TipMatrice } from '../src/tipuri/_forma'
 import tridiagonala from '../src/tipuri/tridiagonala'
-import { formulaCade, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, naturiNumite, numereSpuse, valoare } from './pagina-tip'
+import { naturiNumite } from './nume-naturi'
+import { costDupa, formulaCade, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, greseliTextului, ipotezaInPlus, numereSpuse, valoare } from './pagina-tip'
 
 const T = (x: object = {}): TipMatrice => ({ ...tridiagonala, ...x })
 const motiv = { ro: 'Motiv.', en: 'Reason.' }
@@ -11,7 +12,7 @@ const fapt = (ro: string, en: string, rest: object = {}) => ({ ce: 'altul', text
 const U = [{ factor: 'U', natura: 'banda', latimi: [0, 2] }]
 const DOUA = ['Dacă T este tridiagonală și nesingulară, U din PT = LU, cu pivotare parțială, are cel mult două diagonale nenule deasupra celei principale.', 'If T is tridiagonal and nonsingular, U of PT = LU, with partial pivoting, has at most two nonzero diagonals above the main one.'] as const
 const gpp = (ro: string = DOUA[0], en: string = DOUA[1], rest: object = {}) => afirma('GPP', ro, en, { daca: ['nesingulara'], are: U, ...rest })
-const toate = (s: Afirmatie | Fapt) => [...greseliNaturi(T(), s), ...('operatie' in s ? greseliOperatie(s) : []), ...greseliNumere(s), ...greseliIntregi(intregiDeLegat(s)), ...greseliLimbi(s.text)].join('\n')
+const toate = (s: Afirmatie | Fapt) => greseliTextului(T(), s).join('\n')
 
 describe('textul față de ce se încearcă', () => {
   it('un text care spune tipul, ipoteza, operația și rezultatul trece', () => expect(toate(gpp())).toBe(''))
@@ -58,11 +59,21 @@ describe('numerele', () => {
   it('un cost nesocotit, unul socotit altfel și unul aproximativ', () => {
     const cost = (rest: object, x = '5n − 4') => greseliNumere(fapt(`O tridiagonală costă ${x} flopi.`, `A tridiagonal one takes ${x} flops.`, rest)).join()
     expect(cost({})).toContain('nu este socotit')
-    expect(cost({ numere: { '5n − 4': (n: number) => 5 * n - 3 } })).toContain('la n = 2, 6 față de 7')
-    expect(cost({ numere: { '5n − 4': (n: number) => 5 * n - 4 } })).toBe('')
-    expect(cost({ numere: { '2n³/3': (n: number) => (2 * n ** 3) / 3 + n } }, '≈ 2n³/3')).toBe('')
-    expect(cost({ numere: { '2n³/3': (n: number) => n ** 3 / 3 } }, '≈ 2n³/3')).toContain('nu este ce iese')
-    expect(cost({ numere: { '5n − 4': (n: number) => 5 * n - 4, '7n': (n: number) => 7 * n } })).toContain('dar nu în text')
+    expect(cost({ numere: { '5n − 4': (n: number) => 5 * n - 3 } })).toContain('la n = 1, 1 față de 2')
+    const numarate = (f: (n: number) => number) => (n: number) => Number(f(n))
+    expect(cost({ numere: { '5n − 4': numarate((n) => 5 * n - 4) } })).toBe('')
+    expect(cost({ numere: { '2n³/3': numarate((n) => Math.round((2 * n ** 3) / 3) + n) } }, '≈ 2n³/3')).toBe('')
+    expect(cost({ numere: { '2n³/3': numarate((n) => Math.round(n ** 3 / 3)) } }, '≈ 2n³/3')).toContain('nu este ce iese')
+    expect(cost({ numere: { '5n − 4': numarate((n) => 5 * n - 4), '7n': numarate((n) => 7 * n) } })).toContain('dar nu în text')
+    // formula scrisă încă o dată nu numără nimic, iar un cost ține de la n = 1, dacă textul nu spune altceva
+    expect(cost({ numere: { '5n − 4': (n: number) => 5 * n - 4 } })).toContain('repetă formula')
+    const dela2 = numarate((n) => (n === 1 ? 0 : 4 * n - 5))
+    expect(cost({ numere: { '4n − 5': dela2 } }, '4n − 5')).toContain('"pentru n ≥ 2"')
+    const cu2 = fapt('O tridiagonală costă 4n − 5 flopi, pentru n ≥ 2.', 'A tridiagonal one takes 4n − 5 flops, for n ≥ 2.', { numere: { '4n − 5': dela2 } })
+    expect(greseliNumere(cu2)).toEqual([])
+    // costul scris după numele unui algoritm, pentru testul unei pagini
+    expect(costDupa('Algoritmul Gb dă T = LU în 3n − 3, iar UTRISb cere 3n − 2.', 'UTRISb', 'ro')).toBe('3n−2')
+    expect(() => costDupa('Algoritmul Gb.', 'UTRISb', 'ro')).toThrow('UTRISb')
   })
 })
 
