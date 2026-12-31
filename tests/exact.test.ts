@@ -1,4 +1,4 @@
-// Soluția exactă a unui sistem mic, verifică ecuațiile fără nicio rotunjire, spune
+// Soluția exactă a unui sistem mic, cu numerele așa cum sunt scrise: verifică ecuațiile fără nicio rotunjire, spune
 // când matricea este singulară și când nu se calculează. Etaloanele de la matricea Hilbert sunt calculate separat, cu fracțiile din Python.
 import { describe, expect, it } from 'vitest'
 import { eroareRelativa, inDubla, rezolvaExact, type RezultatExact } from '../src/motor/exact'
@@ -16,10 +16,10 @@ const inNumere = (r: Extract<RezultatExact, { fel: 'solutie' }>) => r.numaratori
 const hilbert = (n: number): M => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
 // b cu soluția (1, ..., 1), adunat în dublă precizie de la stânga la dreapta
 const sume = (A: M) => A.map((l) => l.reduce((s, x) => s + x, 0))
-// x · 2⁶⁰, întreg pentru numerele de mai jos
+// numărul scris, înmulțit cu 10³⁰: întreg pentru numerele de mai jos, care se scriu fără exponent
 const intreg = (x: number) => {
-  expect(Number.isInteger(x * 2 ** 60)).toBe(true)
-  return BigInt(x * 2 ** 60)
+  const [inainte, dupa = ''] = String(x).split('.')
+  return BigInt(inainte + dupa.padEnd(30, '0'))
 }
 const verificaEcuatiile = (A: M, b: number[]) => {
   const { numaratori, numitor } = solutie(A, b)
@@ -51,18 +51,30 @@ describe('soluția exactă', () => {
   })
 
   it('pe matricea Hilbert arată eroarea pe care eliminarea cu pivotare nu o vede la ea însăși', () => {
-    for (const [n, etalon] of [[8, 3.765998768472759e-7], [10, 0.00022792751502756067], [12, 0.2275168674849463]]) {
+    for (const [n, etalon] of [[8, 6.759563616790237e-07], [10, 0.00011738935121467424], [12, 0.41426934621595796]]) {
       const [A, b] = [hilbert(n), sume(hilbert(n))]
       expect(eroareRelativa(rezolva(matriceDin(A), vectorDin(b))!.d, solutie(A, b)) / etalon, `n = ${n}`).toBeCloseTo(1, 12)
     }
   })
 
-  it('spune când matricea este singulară, și dacă sistemul are soluții', () => {
+  it('spune când matricea este singulară, pentru numerele scrise, și dacă sistemul are soluții', () => {
     const [cu, fara] = [{ fel: 'singulara', compatibil: true }, { fel: 'singulara', compatibil: false }]
     expect([exact([[1, 2], [2, 4]], [3, 6]), exact([[1, 2], [2, 4]], [3, 7])]).toEqual([cu, fara])
     expect([exact([[0]], [0]), exact([[0]], [1])]).toEqual([cu, fara])
     // coloana fără pivot este prima, din mijloc sau ultima
     expect([exact([[0, 1], [0, 2]], [1, 2]), exact([[1, 1, 0], [1, 1, 1], [2, 2, 1]], [1, 2, 3]), exact([[1, 2, 3], [4, 5, 6], [7, 8, 9]], [6, 15, 25])]).toEqual([cu, cu, fara])
+    // 0.1 · 0.9 = 0.3 · 0.3: singulară, deși numerele vecine păstrate în dublă precizie nu sunt proporționale
+    expect(0.3 / 0.1).not.toBe(0.9 / 0.3)
+    expect([exact([[0.1, 0.3], [0.3, 0.9]], [0.4, 1.2]), exact([[0.1, 0.7], [0.3, 2.1]], [0.8, 2.4])]).toEqual([cu, cu])
+    const N = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]
+    expect([exact(N, [0.6, 1.5, 2.4]), exact(N, [1, 0, 0])]).toEqual([cu, fara])
+    expect(inNumere(solutie([[0.1]], [0.3]))).toEqual([3])
+  })
+
+  it('citește și numerele scrise cu exponent', () => {
+    expect(inNumere(solutie([[1e-20, 1], [1, 1]], [1, 2]))).toEqual([1, 1])
+    expect(inNumere(solutie([[1.5e-7, 0], [0, -2.5e22]], [3e-7, 5e21]))).toEqual([2, -0.2])
+    expect(inNumere(solutie([[5e-324]], [1e-323]))).toEqual([2])
   })
 
   it('nu calculează un sistem prea mare, unul care nu este pătrat sau unul cu un element infinit', () => {

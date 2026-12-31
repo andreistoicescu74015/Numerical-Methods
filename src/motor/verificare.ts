@@ -63,19 +63,26 @@ export const sistem = (A: Matrice, x: Vector, b: Vector, nume = 'A'): Verificare
   valoare: normaMax(diferenta(b, matvec(A, x))) / (normaMax(b.d) || 1),
 })
 
-// Pentru un algoritm care rezolva Ax = b direct: reziduul si, langa el, distanta de la x la solutia exacta a
-// sistemului cu numerele din intrari. Solutia exacta nu are rotunjiri: una calculata tot prin eliminare ar fi gresita
-// la fel ca x cand A este rau conditionata, iar eroarea ar iesi 0. Un sistem prea mare are doar randul reziduului.
+// Distanta de la x la solutia lui Ax = b, calculata fara rotunjiri: o solutie calculata tot prin eliminare ar fi gresita
+// la fel ca x cand A este rau conditionata, iar eroarea ar iesi 0. Sistemul este cel cu numerele scrise in intrari (0.1
+// este 1/10), pe care le vede studentul, nu cel cu vecinele lor din dubla precizie. Cand A este singulara, nu exista o
+// solutie fata de care sa se masoare, iar randul o spune. Pentru un sistem prea mare nu este niciun rand.
+function randEroare(A: Matrice, x: Vector, b: Vector): Verificare[] {
+  const exact = rezolvaExact(A, b)
+  if (exact.fel === 'necalculata') return []
+  if (exact.fel === 'solutie') {
+    return [{ text: { ro: '‖x - x*‖∞ / ‖x*‖∞, eroarea față de x*, soluția exactă a sistemului cu numerele scrise în intrări', en: '‖x - x*‖∞ / ‖x*‖∞, the error against x*, the exact solution of the system with the numbers written in the inputs' }, fel: 'eroare', valoare: eroareRelativa(x.d, exact) }]
+  }
+  const text = exact.compatibil
+    ? { ro: 'A este singulară: sistemul cu numerele scrise în intrări are o infinitate de soluții, deci nu există una singură față de care să se măsoare eroarea lui x', en: 'A is singular: the system with the numbers written in the inputs has infinitely many solutions, so there is no single one against which to measure the error of x' }
+    : { ro: 'A este singulară: sistemul cu numerele scrise în intrări nu are nicio soluție, deci nu există una față de care să se măsoare eroarea lui x', en: 'A is singular: the system with the numbers written in the inputs has no solution, so there is none against which to measure the error of x' }
+  return [{ text, fel: 'eroare', valoare: Number.NaN }]
+}
+
+// Pentru un algoritm care rezolva Ax = b direct: reziduul si, langa el, eroarea lui x.
 export function rezolvareDirecta(d: DateVerificare): Verificare[] {
   const [A, x, b] = [matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari')]
-  const exact = rezolvaExact(A, b)
-  const eroare: Verificare[] =
-    exact.fel === 'solutie'
-      ? [{ text: { ro: '‖x - x*‖∞ / ‖x*‖∞, eroarea față de soluția exactă x*, calculată fără rotunjiri', en: '‖x - x*‖∞ / ‖x*‖∞, the error against the exact solution x*, computed without rounding' }, fel: 'eroare', valoare: eroareRelativa(x.d, exact) }]
-      : exact.fel === 'singulara'
-        ? [{ text: { ro: 'A este singulară, calculat fără rotunjiri: Ax = b nu are soluție unică, deci x nu are cu ce să fie comparat', en: 'A is singular, computed without rounding: Ax = b has no unique solution, so there is nothing to compare x with' }, fel: 'eroare', valoare: Number.NaN }]
-        : []
-  return [sistem(A, x, b), ...eroare]
+  return [sistem(A, x, b), ...randEroare(A, x, b)]
 }
 
 // Valoarea proprie de modul maxim, prin iteratiile metodei puterii pornite dintr-un vector fara

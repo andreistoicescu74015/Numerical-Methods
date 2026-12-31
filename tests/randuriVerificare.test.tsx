@@ -48,10 +48,10 @@ describe('eroarea față de soluția exactă', () => {
     const r = randuri('S_GPP', hilbert(10))
     expect(r.map((x) => x.fel)).toEqual(['reziduu', 'eroare'])
     expect(r[0].valoare).toBeLessThan(1e-15)
-    expect(r[1].valoare).toBeCloseTo(2.279e-4, 7)
+    expect(r[1].valoare).toBeCloseTo(1.1739e-4, 8)
     const [reziduul, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
     expect([reziduul[0], reziduul[1], reziduul[4]]).toEqual(['ok', 'reziduu', 'ok'])
-    expect([eroarea[0], eroarea[1], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', 'eroare', '2.28e-4', 'depinde și de condiționare'])
+    expect([eroarea[0], eroarea[1], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', 'eroare', '1.17e-4', 'depinde și de condiționare'])
   })
 
   it('exemplul cu reziduul 0 și soluția greșită își arată eroarea, și în titlul panoului', async () => {
@@ -69,11 +69,18 @@ describe('eroarea față de soluția exactă', () => {
   })
 
   it('o matrice singulară, pe care rotunjirile o lasă să ajungă la capăt, nu are față de ce să fie comparată', async () => {
-    const r = randuri('S_GPP', { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]], b: [6, 15, 24] })
+    const N = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    const r = randuri('S_GPP', { A: N, b: [6, 15, 24] })
     const [, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
-    expect(eroarea[2]).toMatch(/^A este singulară/)
+    expect(eroarea[2]).toMatch(/^A este singulară: .* o infinitate de soluții/)
     expect([eroarea[0], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', '', ''])
     expect(rezumatVerificare(r, 'ro')).toBe('reziduu ok')
+    // Aceleași numere împărțite la 10: pe hârtie singulară, dar nu și cu numerele vecine păstrate în dublă precizie, a
+    // căror soluție, (2, -1, 2), ar da o eroare de 100% la un x care verifică sistemul scris.
+    const zecimi = randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [0.6, 1.5, 2.4] })
+    expect(zecimi[0].valoare).toBeLessThan(1e-15)
+    expect([zecimi[1].valoare, zecimi[1].text.ro]).toEqual([NaN, r[1].text.ro])
+    expect(randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [1, 0, 0] })[1].text.ro).toContain('nu are nicio soluție')
   })
 
   it('un sistem prea mare pentru calculul exact rămâne cu reziduul', () => {

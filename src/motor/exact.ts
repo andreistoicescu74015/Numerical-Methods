@@ -1,7 +1,8 @@
 // Soluția lui Ax = b fără nicio rotunjire: referința față de care se măsoară eroarea unei soluții calculate.
 // `rezolva` din numeric.ts nu poate ține locul ei, fiindcă este tot o eliminare cu rotunjiri, greșită la fel.
-// Orice număr în dublă precizie este un întreg împărțit la o putere a lui 2. O ecuație înmulțită cu o putere a lui
-// 2 are deci coeficienți întregi și aceeași soluție, iar eliminarea pe întregi, cu BigInt, este exactă.
+// Numerele se iau așa cum sunt scrise în intrări: 0.1 este 1/10, nu numărul vecin păstrat în dublă precizie, deci o
+// matrice singulară pe hârtie este singulară și aici. O ecuație înmulțită cu o putere a lui 10 are coeficienți
+// întregi și aceeași soluție, iar eliminarea pe întregi, cu BigInt, este exactă.
 import { normaMax } from './numeric'
 import type { Matrice, Vector } from './valori'
 
@@ -22,6 +23,18 @@ const modul = (x: bigint): bigint => (x < 0n ? -x : x)
 const biti = (x: bigint): number => modul(x).toString(2).length
 const maxim = (d: bigint[]): bigint => d.reduce((m, x) => (modul(x) > m ? modul(x) : m), 0n)
 
+// Numerele înmulțite cu cea mai mică putere 10ᵖ, p ≥ 0, care le face pe toate întregi, după scrierea lor zecimală: cea
+// mai scurtă care dă acel număr în dublă precizie, adică textul din intrare când are cel mult 15 cifre.
+function dinZecimale(d: number[]): bigint[] {
+  const desfacute = d.map((x) => {
+    const [cifre, putere = '0'] = String(x).split('e')
+    const [intreg, zecimale = ''] = cifre.split('.')
+    return { m: BigInt(intreg + zecimale), e: Number(putere) - zecimale.length }
+  })
+  const p = Math.min(0, ...desfacute.map(({ e }) => e))
+  return desfacute.map(({ m, e }) => m * 10n ** BigInt(e - p))
+}
+
 // Numerele păstrate în dublă precizie, înmulțite cu cea mai mică putere 2ᵖ, p ≥ 0, care le face pe toate întregi.
 function dinBinare(d: number[]): { intregi: bigint[]; p: number } {
   const desfacute = d.map((x) => {
@@ -37,7 +50,7 @@ export function rezolvaExact(A: Matrice, b: Vector): RezultatExact {
   const n = A.n
   if (A.m !== n || b.n !== n || ![...A.d, ...b.d].every(Number.isFinite)) return { fel: 'necalculata' }
   // [A | b], cu fiecare linie adusă la numere întregi
-  const T = b.d.map((x, i) => dinBinare([...A.d.slice(i * n, (i + 1) * n), x]).intregi)
+  const T = b.d.map((x, i) => dinZecimale([...A.d.slice(i * n, (i + 1) * n), x]))
   if (n ** 3 * (((n * biti(maxim(T.flat()))) / 64) ** 2 + 2500) > LUCRU_MAXIM) return { fel: 'necalculata' }
   // Eliminarea fără fracții, și deasupra pivotului, nu numai sub el. Elementele rămân minori ai matricei întregi, iar
   // împărțirea la pivotul dinainte este exactă. După ultimul pas, ultimul pivot este determinantul ei, până la semn,
