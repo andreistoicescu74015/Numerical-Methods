@@ -23,8 +23,8 @@ const fisa: Fisa = {
   nume: { ro: 'Gb', en: 'Gb' },
   rezumat: { ro: 'A = LU pe o matrice bandă, cu calcule doar în bandă', en: 'A = LU for a banded matrix, computing only inside the band' },
   descriere: {
-    ro: 'Algoritmul G adaptat la o matrice bandă, cu cel mult r diagonale nenule sub diagonala principală și cel mult q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar fiecare linie de sub pivot se actualizează pe cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
-    en: 'Algorithm G adapted to a banded matrix, with at most r nonzero diagonals below the main diagonal and at most q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and each row below the pivot is updated on at most q columns. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
+    ro: 'Algoritmul G adaptat la o matrice bandă, cu cel mult r diagonale nenule sub diagonala principală și cel mult q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar pe linia fiecăruia se actualizează cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
+    en: 'Algorithm G adapted to a banded matrix, with at most r nonzero diagonals below the main diagonal and at most q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and on the row of each one at most q columns are updated. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
   },
 
   surse: [
@@ -66,7 +66,7 @@ pentru k = 1 : n-1
     {
       nume: 'A',
       tip: 'matrice',
-      descriere: { ro: 'n × n', en: 'n × n' },
+      descriere: { ro: 'n × n, cu lățimile r și q', en: 'n × n, with widths r and q' },
       ipoteze: [
         { natura: 'banda', sursa: ALGORITM },
         { natura: 'lider', sursa: ALGORITM },
@@ -94,8 +94,8 @@ pentru k = 1 : n-1
       id: 'tridiagonala',
       titlu: { ro: 'tridiagonală, cu multiplicatori întregi', en: 'tridiagonal, with integer multipliers' },
       explicatie: {
-        ro: 'Fiecare pas are un singur multiplicator, pe rând 2, 3, 2 și 1, și schimbă un singur element, cel de pe diagonala liniei următoare. U iese cu 2, 1, 1, 1, 1 pe diagonală și 1 deasupra ei: 12 flopi, față de 70 la G pe aceeași matrice.',
-        en: 'Each step has a single multiplier, in turn 2, 3, 2 and 1, and changes a single entry, the diagonal one of the next row. U comes out with 2, 1, 1, 1, 1 on the diagonal and 1 above it: 12 flops, against 70 for G on the same matrix.',
+        ro: 'Fiecare pas are un singur multiplicator, pe rând 2, 3, 2 și 1, iar actualizarea schimbă un singur element, cel de pe diagonala liniei următoare. U iese cu 2, 1, 1, 1, 1 pe diagonală și 1 deasupra ei: 12 flopi, față de 70 la G pe aceeași matrice.',
+        en: 'Each step has a single multiplier, in turn 2, 3, 2 and 1, and the update changes a single entry, the diagonal one of the next row. U comes out with 2, 1, 1, 1, 1 on the diagonal and 1 above it: 12 flops, against 70 for G on the same matrix.',
       },
       valori: { A: [[2, 1, 0, 0, 0], [4, 3, 1, 0, 0], [0, 3, 4, 1, 0], [0, 0, 2, 3, 1], [0, 0, 0, 1, 2]], r: 1, q: 1 },
       final: 'gata',
@@ -112,7 +112,7 @@ pentru k = 1 : n-1
     },
     {
       id: 'r-prea-mic',
-      titlu: { ro: 'r mai mic decât lățimea matricei', en: 'r smaller than the width of the matrix' },
+      titlu: { ro: 'r mai mic decât lățimea inferioară a benzii', en: 'r smaller than the lower width of the band' },
       explicatie: {
         ro: 'Matricea are două diagonale nenule sub cea principală, dar r este 1. Elementul a_31 = 2 nu este citit, deci rămâne neanulat pe poziția (3, 1), iar matricea obținută nu este superior triunghiulară. Rularea se termină fără niciun semnal; cu r = 2, A = LU.',
         en: 'The matrix has two nonzero diagonals below the main one, but r is 1. The entry a_31 = 2 is never read, so it stays, not annihilated, in position (3, 1), and the matrix obtained is not upper triangular. The run ends without any signal; with r = 2, A = LU.',
@@ -129,7 +129,7 @@ pentru k = 1 : n-1
   },
   estimare: (x) => banda(x.forme.A[0], x.scalari.r, x.scalari.q),
 
-  forma: 'M_{n-1} \\cdots M_1 A = U, \\qquad a_{ij} = 0 \\;\\text{pentru}\\; i - j > r \\;\\text{sau}\\; j - i > q',
+  forma: 'M_{n-1} \\cdots M_1 A = U, \\qquad a_{ij} = 0 \\;\\; (i - j > r), \\qquad a_{ij} = 0 \\;\\; (j - i > q)',
   etape: [
     {
       linii: [3, 4],
@@ -141,8 +141,8 @@ pentru k = 1 : n-1
       linii: [5, 7],
       tex: 'A(i,\\; k+1\\!:\\!q_1) \\leftarrow A(i,\\; k+1\\!:\\!q_1) - \\mu_{ik}\\, A(k,\\; k+1\\!:\\!q_1), \\quad i = k+1 : \\min(k+r,\\, n),\\ q_1 = \\min(k+q,\\, n)',
       text: {
-        ro: 'actualizarea, A ← M_k A, schimbă doar blocul de cel mult r × q de sub și din dreapta pivotului; elementele din afara benzii nu se citesc și nu se scriu',
-        en: 'the update, A ← M_k A, changes only the block of at most r × q below and to the right of the pivot; the entries outside the band are neither read nor written',
+        ro: 'actualizarea schimbă doar blocul de cel mult r × q de sub și din dreapta pivotului; împreună cu zerourile din coloana k, pasul face A ← M_k A; elementele din afara benzii nu se citesc și nu se scriu',
+        en: 'the update changes only the block of at most r × q below and to the right of the pivot; together with the zeros in column k, the step does A ← M_k A; the entries outside the band are neither read nor written',
       },
       notiuni: ['eliminare'],
       matrice: matriceMk('A', zero),
