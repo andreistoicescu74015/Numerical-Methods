@@ -31,6 +31,14 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.cm-linie-curenta')).not.toBeNull()
   })
 
+  it('pagina unui test se închide odată cu el: cea a testului dinainte nu mai ascultă tastele și nu mai scrie nimic', async () => {
+    // tasta E schimbă modul exercițiu, pe care pagina îl păstrează în localStorage
+    await act(async () => {
+      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'e', bubbles: true }))
+    })
+    expect(localStorage).toHaveLength(0)
+  })
+
   it('un calcul apare întâi cu "?" în formulă și în celulă, iar pasul următor îl arată', async () => {
     const gazda = await monteaza()
     await comanda(gazda, 'pasInainte')

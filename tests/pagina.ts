@@ -1,7 +1,8 @@
 // Părțile paginii, așa cum le găsesc testele de interfață: algoritmul ales, un panou, pasul curent,
 // întrebarea. Când așezarea se schimbă, se schimbă ajutorul de aici, nu fiecare test.
 import { act, createElement } from 'react'
-import { createRoot } from 'react-dom/client'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach } from 'vitest'
 import App from '../src/App'
 import { text, type CheieText } from '../src/i18n'
 
@@ -10,14 +11,24 @@ const dreptunghi = { x: 0, y: 0, width: 0, height: 0, top: 0, left: 0, right: 0,
 Range.prototype.getBoundingClientRect = () => dreptunghi
 Range.prototype.getClientRects = () => ({ length: 0, item: () => null, [Symbol.iterator]: [][Symbol.iterator] }) as unknown as DOMRectList
 
+const montate: Root[] = []
+
 export async function monteaza() {
   const gazda = document.createElement('div')
   document.body.appendChild(gazda)
   await act(async () => {
-    createRoot(gazda).render(createElement(App))
+    const radacina = createRoot(gazda)
+    montate.push(radacina)
+    radacina.render(createElement(App))
   })
   return gazda
 }
+
+// Pagina se demontează după fiecare test. Altfel ar asculta mai departe tastele și ar scrie în adresă și în
+// localStorage în timpul testului următor.
+afterEach(async () => {
+  await act(async () => montate.splice(0).forEach((r) => r.unmount()))
+})
 
 // React ascultă setter-ul nativ, nu proprietatea suprascrisă de el pe element.
 export async function scrieIn(el: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement, valoare: string) {
