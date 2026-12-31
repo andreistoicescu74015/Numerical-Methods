@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Etapa } from '../src/biblioteca/fisa'
-import { carduri, peBlocuri, rulareaPeBlocuri, type Card, type RandCard } from '../src/bloc'
+import { cardIteratie, carduri, peBlocuri, rulareaPeBlocuri, type Card, type RandCard } from '../src/bloc'
 import type { Instr } from '../src/motor/ast'
 import { urma, type Intrari, type Optiuni } from '../src/motor/interpretor'
 import { latexScris } from '../src/motor/latex'
@@ -256,5 +256,55 @@ describe('opțiunile rulării', () => {
     const r = alLui('GPP', { A: [[0, 1, 1], [0, 2, 1], [0, 1, 3]] })
     expect(r.rez.final).toBe('eroare')
     expect(r.carduri).toHaveLength(r.tacte.length)
+  })
+})
+
+describe('cardul unei iterații', () => {
+  const iteratie = (id: string, k: number, intrari?: Intrari) => {
+    const r = alLui(id, intrari)
+    return cardIteratie(r, r.iteratie[k])
+  }
+
+  it('GPP: câte un rând pe etapă, cu rezultatul ei', () => {
+    const { randuri, bucla } = iteratie('GPP', 1)
+    expect(randuri.map((r) => [r.etapa, ...r.linii])).toEqual([[0, 4, 5], [1, 6, 7], [2, 8, 9], [3, 10, 12]])
+    expect(randuri.map((r) => r.schimbare)).toEqual([
+      { fel: 'numar', tex: 'i_{k}', dupa: [3] },
+      { fel: 'schimb', schimb: { nume: 'A', pe: 'linii', unu: 1, doi: 3, de: 1, la: 3 } },
+      { fel: 'tablou', nume: 'A', i: 2, j: 1, m: 2, n: 1, dupa: [0.5, 0.005] },
+      { fel: 'tablou', nume: 'A', i: 2, j: 2, m: 2, n: 2, dupa: [2, -0.5, 1, 0.995] },
+    ])
+    expect(bucla).toBeNull()
+  })
+
+  it('JACOBI: valorile dinainte și de după, apoi condiția buclei', () => {
+    // a șasea trecere, după oprirea dinaintea buclei
+    const { randuri, bucla } = iteratie('JACOBI', 7)
+    const cifre = (d?: number | number[]) => [d ?? []].flat().map((x) => Number(x.toPrecision(4)))
+    expect(randuri.map(({ schimbare: s }) => (s && 'dupa' in s ? [cifre(s.inainte), cifre(s.dupa)] : s))).toEqual([
+      [[], [6.833, -3.03]],
+      [[6.842, -2.665], [6.833, -3.03]],
+      [[0.1498], [0.02157]],
+    ])
+    expect(bucla).toMatchObject({ linie: 3, tex: 'e > \\mathit{tol}', op: '>', dreapta: 0.001, continua: true })
+    expect(cifre(bucla!.stanga)).toEqual([0.02157])
+    expect(iteratie('JACOBI', 13).bucla).toMatchObject({ continua: false })
+    // oprirea dinaintea buclei nu are condiție de încheiat
+    expect(iteratie('JACOBI', 1).bucla).toBeNull()
+  })
+
+  it('arată rezultatul etapei, nu o copiere, o componentă sau un contor', () => {
+    const rezultate = (id: string, k: number) =>
+      iteratie(id, k).randuri.map(({ schimbare: s }) => (s === null ? null : s.fel === 'tablou' ? `${s.nume} ${s.m}x${s.n}` : s.fel === 'numar' ? `${s.tex}: ${s.dupa.length}` : s.fel))
+    // σ ← ‖x‖; σ ← sgn σ este o singură valoare; β_k ← u_kk este o componentă a lui u
+    expect(rezultate('QR', 1)).toEqual(['\\sigma: 1', 'A 3x1', 'A 3x1', 'a_{11}: 1'])
+    expect(rezultate('QR', 2)[2]).toBe('gol')
+    // t ← a_kk și a_kk ← t doar pun deoparte elementul lui R
+    expect(rezultate('SQR', 3)).toEqual(['b 3x1'])
+    expect(rezultate('CHOL', 1)[0]).toBe('a_{11}: 1')
+    // α se calculează la fiecare linie a lui A
+    expect(rezultate('KACZMARZ', 2)[0]).toBe('\\alpha: 2')
+    expect(rezultate('MPI', 2)).toEqual(['\\mu: 1', 'B 4x4', 'z 4x1', 'e: 1'])
+    expect(rezultate('matmul', 2)).toEqual([null, 'C 3x1'])
   })
 })

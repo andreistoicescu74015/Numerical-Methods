@@ -4,7 +4,7 @@
 // dacă la sfârșitul fiecărui tact se află aceleași valori ca în urmă. Formulele cardului sunt cele scrise de
 // motor la rularea aceasta, desfăcute în operanzi, ca fiecare să-și poată purta numele.
 import type { Etapa, Vedere } from './biblioteca/fisa'
-import { moment } from './moment'
+import { buclaPrincipala, moment } from './moment'
 import type { Expr, Instr, Interval, Program } from './motor/ast'
 import { stareLa, urma, type Intrari, type Optiuni, type Pas, type Rezultat } from './motor/interpretor'
 import { contine, fmt, numeLatex } from './motor/latex'
@@ -687,4 +687,139 @@ export function carduri(date: DateCarduri): Card[] {
       matrice: !x ? null : { nume: vedere!.nume.replace(/_([a-z])$/, (_, k: string) => `_{${m!.scalari[k] ?? k}}`), vedere: vedere!, ...('tablou' in x ? x : { tablou: x, necalculate: new Set<string>() }) },
     }
   })
+}
+
+// ---------------------------------------------------------------- cardul unei iterații
+
+// Ce a schimbat o etapă într-o iterație: valorile de după și, unde comparația spune ceva, cele dinainte.
+export type Schimbare =
+  // un bloc m x n scris întreg; `nume` este al tabloului, iar (i, j) primul lui element (la un vector, fără j)
+  | { fel: 'tablou'; nume: string; i: number; j?: number; m: number; n: number; inainte?: number[]; dupa: number[] }
+  // elemente care nu umplu un bloc
+  | { fel: 'elemente'; nume: string; cate: number }
+  // un scalar, sau un singur element; mai multe valori când etapa se repetă în iterație (α la KACZMARZ)
+  | { fel: 'numar'; tex: string; inainte?: number; dupa: number[] }
+  | { fel: 'schimb'; schimb: Schimb }
+  | { fel: 'gol'; tex: string }
+
+export interface RandIteratie {
+  // indicele etapei din fișă; null la pseudocodul propriu
+  etapa: number | null
+  linii: [number, number]
+  // null: etapa doar trece la altă valoare a buclei
+  schimbare: Schimbare | null
+}
+
+export interface CardIteratie {
+  randuri: RandIteratie[]
+  // evaluarea condiției "cât timp" de după iterație: 0.02157 > 0.001, deci mai urmează una
+  bucla: { linie: number; tex: string; stanga: number; op: string; dreapta: number; continua: boolean } | null
+}
+
+const OPERATORI: Record<string, string> = { '≤': '\\le', '≥': '\\ge', '≠': '\\ne' }
+
+// un scalar poate avea indicele în nume, i_k
+const numeScalar = (nume: string): string => nume.replace(/^([^_]+)(?:_(.+))?$/, (_, litera: string, k?: string) => `${numeLatex(litera)}${k ? `_{${k}}` : ''}`)
+
+interface CelulaScrisa {
+  i: number
+  j?: number
+  vechi?: number
+  nou: number
+}
+
+// Celulele scrise ale unui tablou, ca un singur element, ca bloc sau, când nu umplu un dreptunghi, doar numărate.
+function schimbareaTabloului(nume: string, celule: CelulaScrisa[], cuVechi: boolean): Schimbare {
+  const w = [...celule].sort((a, b) => a.i - b.i || (a.j ?? 0) - (b.j ?? 0))
+  const [prima, ultima] = [w[0], w.at(-1)!]
+  if (w.length === 1) {
+    const indici = [prima.i, prima.j].filter((x) => x !== undefined)
+    return { fel: 'numar', tex: `${numeLatex(nume.length === 1 ? nume.toLowerCase() : nume)}_{${indici.join(indici.some((x) => x > 9) ? ',' : '')}}`, dupa: [prima.nou] }
+  }
+  const [m, n] = [ultima.i - prima.i + 1, (ultima.j ?? 1) - (prima.j ?? 1) + 1]
+  if (w.length !== m * n || w.some((x, k) => x.i !== prima.i + Math.floor(k / n) || (x.j ?? 1) !== (prima.j ?? 1) + (k % n))) return { fel: 'elemente', nume, cate: w.length }
+  const vechi = w.flatMap((x) => x.vechi ?? [])
+  return { fel: 'tablou', nume, i: prima.i, j: prima.j, m, n, ...(cuVechi && vechi.length === w.length ? { inainte: vechi } : {}), dupa: w.map((x) => x.nou) }
+}
+
+// Rezultatul unei etape: mărimea din condiția buclei "cât timp", dacă o calculează; altfel ultimul lucru calculat,
+// fără copieri (p_k ← i_k), valori de pornire și contoare. `aproximari`: tablourile pe care metoda le îmbunătățește
+// la fiecare trecere, la care valorile dinainte spun ceva.
+function schimbareaEtapei(pasi: Pas[], program: Map<number, Instr[]>, testate: Set<string>, aproximari: Set<string>, date: Set<string>): Schimbare | null {
+  const lucreaza = pasi.filter((p) => p.fel === 'atrib' || p.fel === 'apel' || p.fel === 'schimb')
+  if (lucreaza.length && lucreaza.every((p) => p.fel === 'schimb')) {
+    const [r] = randuri(pasi, pasi, program, program).sort((a, b) => b.scrise - a.scrise)
+    if (r.schimb) return { fel: 'schimb', schimb: r.schimb }
+  }
+  const scalari = new Map<string, { inainte?: number; dupa: number[] }>()
+  const tablouri = new Map<string, Map<string, CelulaScrisa>>()
+  const noteaza = (nume: string, w: CelulaScrisa) => {
+    if (!tablouri.has(nume)) tablouri.set(nume, new Map())
+    const ale = tablouri.get(nume)!
+    const loc = celula({ nume, ...w })
+    ale.set(loc, { i: w.i, j: w.j, vechi: ale.has(loc) ? ale.get(loc)!.vechi : w.vechi, nou: w.nou })
+  }
+  // ce s-a calculat, în ordine; o valoare cu etichetă, β_k ← u_kk = 1 + a_kk, este o componentă a altui rezultat
+  const calculate: { nume: string; componenta: boolean }[] = []
+  for (const p of lucreaza) {
+    const { s } = desfaPasul(p, program)
+    const copiere = !!s && eFrunza(s.expr)
+    const nume = p.scalarScris?.nume
+    if (nume !== undefined) {
+      if (copiere || (!date.has(nume) && s?.expr.tip !== 'extrem')) continue
+      const v = scalari.get(nume) ?? { inainte: p.scalarScris!.vechi, dupa: [] }
+      // σ ← sgn(x_k) σ schimbă valoarea dinainte, nu mai adaugă una
+      if (s && depinde(s.expr, nume)) v.dupa.pop()
+      v.dupa.push(p.scalari[nume])
+      scalari.set(nume, v)
+      calculate.push({ nume, componenta: !!s?.eticheta })
+      continue
+    }
+    for (const [tablou, { nou }] of Object.entries(p.noi ?? {})) nou.d.forEach((x, k) => noteaza(tablou, nou.tip === 'matrice' ? { i: Math.floor(k / nou.n) + 1, j: (k % nou.n) + 1, nou: x } : { i: k + 1, nou: x }))
+    for (const w of p.scrieri) noteaza(w.nume, w)
+    const unde = p.scrieri[0]?.nume ?? Object.keys(p.noi ?? {})[0]
+    if (unde !== undefined && !(copiere && p.scrieri.length === 1)) calculate.push({ nume: unde, componenta: !!s?.eticheta })
+  }
+  const numar = (nume: string, cuVechi: boolean): Schimbare => {
+    const { inainte, dupa } = scalari.get(nume)!
+    return { fel: 'numar', tex: numeScalar(nume), ...(cuVechi && inainte !== undefined ? { inainte } : {}), dupa }
+  }
+  const testat = calculate.filter((c) => scalari.has(c.nume) && testate.has(c.nume)).at(-1)
+  if (testat) return numar(testat.nume, true)
+  const eBloc = (nume: string) => (tablouri.get(nume)?.size ?? 0) > 1
+  const cuBloc = calculate.some((c) => eBloc(c.nume))
+  const rezultat = calculate.filter((c) => !(c.componenta && cuBloc && !eBloc(c.nume))).at(-1)
+  if (rezultat) return scalari.has(rezultat.nume) ? numar(rezultat.nume, false) : schimbareaTabloului(rezultat.nume, [...tablouri.get(rezultat.nume)!.values()], aproximari.has(rezultat.nume))
+  const gol = pasi.find((p) => p.fel === 'gol')
+  return gol ? { fel: 'gol', tex: gol.formula! } : null
+}
+
+// Ce a făcut o iterație, câte un rând pe etapă, în ordinea etapelor. `iteratie`: o oprire de la nivelul iterație
+// a aceleiași rulări.
+export function cardIteratie({ program, intrari, rez, tacte, bucla }: Pick<DateCarduri, 'program' | 'intrari' | 'rez' | 'tacte' | 'bucla'>, iteratie: Oprire): CardIteratie {
+  const principala = program.instr.find((s) => s.linie === iteratie.bucle[0]?.linie) ?? buclaPrincipala(program, bucla)
+  const testate = new Set<string>()
+  if (principala?.tip === 'cattimp')
+    peInstructiuni(principala.corp, (s) => {
+      if (s.tip === 'atrib' && s.tinta.tip === 'var' && depinde(principala.cond, s.tinta.nume)) testate.add(s.tinta.nume)
+      return s
+    })
+  const cu = peLinii(program)
+  const grupuri = new Map<string, { etapa: number | null; linii: [number, number]; pasi: Pas[] }>()
+  for (const o of tacte) {
+    if (o.fel === 'inceput' || o.de < iteratie.de || o.pana > iteratie.pana) continue
+    const cheie = o.etapa === null ? o.linii.join() : `etapa ${o.etapa}`
+    const g = grupuri.get(cheie) ?? { etapa: o.etapa, linii: o.linii, pasi: [] }
+    g.linii = [Math.min(g.linii[0], o.linii[0]), Math.max(g.linii[1], o.linii[1])]
+    g.pasi.push(...rez.pasi.slice(o.de, o.pana + 1))
+    grupuri.set(cheie, g)
+  }
+  const urmator = iteratie.bucle.length && principala?.tip === 'cattimp' ? rez.pasi[iteratie.pana + 1] : undefined
+  const test = urmator?.linie === principala?.linie ? urmator?.iteratie : undefined
+  return {
+    randuri: [...grupuri.values()]
+      .sort((a, b) => a.linii[0] - b.linii[0])
+      .map(({ etapa, linii, pasi }) => ({ etapa, linii, schimbare: schimbareaEtapei(pasi, cu, testate, new Set(testate.size ? Object.keys(intrari) : []), rez.date) })),
+    bucla: test ? { linie: test.linie, tex: `${test.texStanga} ${OPERATORI[test.op] ?? test.op} ${test.texDreapta}`, stanga: test.stanga, op: test.op, dreapta: test.dreapta, continua: !!urmator!.adevarat } : null,
+  }
 }
