@@ -1,14 +1,14 @@
 // Matrice reală cu cel puțin o valoare proprie reală: numai atunci are și un vector propriu real, pe care îl poate găsi un
 // algoritm care lucrează cu numere reale.
 import { abatere, asimetrie, laLimita, latimiBanda, matrice, oarecare, pana, type Abatere, type DefNatura } from './_comun'
-import { rangExact } from './_exact'
+import { rangExact, rangExactFaraI } from './_exact'
 import { areValoareReala } from './_spectru'
 
-// Un motiv pentru care o valoare proprie este reală oricum s-ar rotunji elementele: polinomul caracteristic are gradul
-// impar, matricea este simetrică, este triunghiulară (valorile proprii sunt pe diagonală), are valoarea proprie 0 sau
-// este I + uvᵀ (are valoarea proprie 1 sau, la ordinul 1, singurul ei element).
+// Un motiv sigur, care vine din structura matricei, așa cum este păstrată: polinomul caracteristic are gradul impar,
+// matricea este simetrică, este triunghiulară (valorile proprii sunt pe diagonală), are valoarea proprie 0 sau este
+// I + uvᵀ (are valoarea proprie 1 sau, la ordinul 1, singurul ei element).
 const sigurReala = (A: number[][]): boolean =>
-  A.length % 2 === 1 || !asimetrie(A, '') || latimiBanda(A).includes(0) || rangExact(A) < A.length || rangExact(A.map((l, i) => l.map((x, j) => (i === j ? x - 1 : x)))) <= 1
+  A.length % 2 === 1 || !asimetrie(A, '') || latimiBanda(A).includes(0) || rangExact(A) < A.length || rangExactFaraI(A) <= 1
 
 export function verifica(A: number[][]): Abatere | null {
   if (sigurReala(A)) return null
@@ -30,8 +30,8 @@ const natura: DefNatura = {
       en: '{0} has no real eigenvalue: its eigenvalues are pairs of complex conjugate numbers.',
     },
     naturaAproapeFaraValoriReale: {
-      ro: '{0} nu are nicio valoare proprie reală sau este foarte aproape de o matrice care nu are: două valori proprii sunt atât de apropiate, încât numai rotunjirile ar putea face din două numere reale o pereche complexă, sau invers. În dublă precizie nu se poate spune care dintre cele două este cazul.',
-      en: '{0} has no real eigenvalue or is very close to a matrix that has none: two eigenvalues are so close that rounding errors alone could turn two real numbers into a complex pair, or the other way round. In double precision one cannot tell which is the case.',
+      ro: 'Nu se poate hotărî aici dacă {0} are o valoare proprie reală: ținând seama de rotunjirile elementelor păstrate în dublă precizie, calculul nu dă un răspuns sigur. Se întâmplă, de exemplu, când două valori proprii sunt egale sau aproape egale.',
+      en: 'It cannot be decided here whether {0} has a real eigenvalue: with the rounding of the entries stored in double precision taken into account, the computation gives no certain answer. This happens, for example, when two eigenvalues are equal or almost equal.',
     },
   },
   incalca: verifica,

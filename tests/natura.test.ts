@@ -934,7 +934,22 @@ describe('cel puțin o valoare proprie reală', () => {
     // valoarea dublă 0.2, apoi 1
     for (const A of [[[0.1, -0.1], [0.1, 0.3]], [[1.1, 0.1], [-0.1, 0.9]]]) expect(vr(A), JSON.stringify(A)).toBe('la limită')
     expect([vr([[0.1, -0.1001], [0.1, 0.3]]), vr([[0.1, -0.0999], [0.1, 0.3]])]).toEqual([NICIUNA, 'da'])
-    for (const l of ['ro', 'en'] as const) for (const A of [[[0, -1], [1, 0]], [[0.1, -0.1], [0.1, 0.3]]]) expect(textAbatere(l, incalca('cuValoareReala', A)!, 'A')).toMatch(/^A (?:nu are nicio valoare proprie reală|has no real eigenvalue)/)
+    const text = (l: 'ro' | 'en', A: number[][]) => textAbatere(l, incalca('cuValoareReala', A)!, 'A')
+    expect([text('ro', [[0, -1], [1, 0]]), text('en', [[0, -1], [1, 0]])]).toEqual([expect.stringMatching(/^A nu are nicio valoare proprie reală:/), expect.stringMatching(/^A has no real eigenvalue:/)])
+    // textul spune doar că nu se știe; că două valori sunt apropiate este un exemplu
+    expect([text('ro', [[0.1, -0.1], [0.1, 0.3]]), text('en', [[0.1, -0.1], [0.1, 0.3]])]).toEqual([expect.stringMatching(/^Nu se poate hotărî aici dacă A .*Se întâmplă, de exemplu, când/), expect.stringMatching(/^It cannot be decided here whether A .*This happens, for example, when/)])
+    // cu elemente de mărimi foarte diferite, valorile proprii nu sunt neapărat apropiate: aici sunt -0.8 și 1.2
+    expect(vr([[0.1, 1e10], [1e-10, 0.3]])).toBe('la limită')
+  })
+
+  it('10⁻²⁰ - 1 nu este -1: [10⁻²⁰ -1; 1 2], cu valorile proprii 1 ± 10⁻¹⁰ i, nu trece drept I + uvᵀ', () => {
+    for (const x of [1e-15, 1e-16, 1e-17, 1e-20, 1e-30]) {
+      const A = [[x, -1], [1, 2]]
+      expect(vr(A), String(x)).toBe('la limită')
+      expect(incalca('unitatePlusRang1', A)?.laLimita, String(x)).toBe(true)
+    }
+    // cu 0, valoarea 1 este dublă, iar A - I are rangul 1
+    expect([vr([[0, -1], [1, 2]]), incalca('unitatePlusRang1', [[0, -1], [1, 2]])]).toEqual(['da', null])
   })
 
   it('la ordine mari, cu zecimale oarecare, răspunsul nu este la limită', () => {

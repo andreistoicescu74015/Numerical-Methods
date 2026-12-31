@@ -22,8 +22,17 @@ const pas = (l: bigint[], lp: bigint[], cp: number, dinainte: bigint): bigint[] 
   return l.map((x, c) => (x * d - m * lp[c]) / dinainte)
 }
 
-export function rangExact(A: number[][]): number {
-  const T = caIntregi(A)
+export const rangExact = (A: number[][]): number => rangul(caIntregi(A))
+
+// Rangul lui A - I, cu scăderea făcută și ea fără rotunjiri: în dublă precizie, 10⁻²⁰ - 1 dă -1.
+export function rangExactFaraI(A: number[][]): number {
+  // linia adăugată ține pe 1 la scara elementelor
+  const T = caIntregi([...A, A[0].map(() => 1)])
+  const [unu] = T.pop()!
+  return rangul(T.map((l, i) => l.map((x, j) => (i === j ? x - unu : x))))
+}
+
+function rangul(T: bigint[][]): number {
   let r = 0
   let dinainte = 1n
   for (let j = 0; j < T[0].length && r < T.length; j++) {

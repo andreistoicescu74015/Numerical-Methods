@@ -1,6 +1,6 @@
 // Matricea unitate plus una de rang cel mult 1: A = I + uvᵀ, adică A - I are rangul cel mult 1.
 import { abatere, intregi, laLimita, matrice, nenul, oarecare, pana, rangCuPrag, type DefNatura } from './_comun'
-import { rangExact } from './_exact'
+import { rangExactFaraI } from './_exact'
 
 const unitate = (i: number, j: number): number => (i === j ? 1 : 0)
 
@@ -25,8 +25,8 @@ const natura: DefNatura = {
   // sunt mici, dar au rotunjirile celor din care se scad.
   incalca(v) {
     const B = v.map((l, i) => l.map((x, j) => x - unitate(i, j)))
-    const exact = rangExact(B)
-    const r = intregi(B) ? exact : rangCuPrag(B, 1e-9 * Math.max(1, ...v.flat().map(Math.abs)))
+    const exact = rangExactFaraI(v)
+    const r = intregi(v) ? exact : rangCuPrag(B, 1e-9 * Math.max(1, ...v.flat().map(Math.abs)))
     return r > 1 ? abatere('naturaUnitatePlusRang1', r) : exact > 1 ? laLimita('naturaAproapeUnitatePlusRang1') : null
   },
   genereaza({ forma: [m, n] }, rnd) {
