@@ -213,7 +213,8 @@ function peCost(alg: Algoritm): { randuri: RandTeste[]; masurari: Masurat[] } {
   if (abMic > 0) randuri.push(un('costScade', { ro: `abaterea la n = ${N_MARE}, față de ${PRAG_SCADERE} din abaterea la n = ${N_MIC}`, en: `the deviation at n = ${N_MARE}, against ${PRAG_SCADERE} of the deviation at n = ${N_MIC}` }, abMare, PRAG_SCADERE * abMic, abMare < PRAG_SCADERE * abMic))
   // la metodele iterative ordinul este al unei iteratii
   const peIteratie = (x: Masurat) => x.flopi / Math.max(x.iteratii, 1)
-  const masurat = Math.log2(peIteratie(mare) / peIteratie(mic))
+  // un cost care nu creste are ordinul 0, si cand este nul: 0/0 nu ar da nimic
+  const masurat = peIteratie(mic) === peIteratie(mare) ? 0 : Math.log2(peIteratie(mare) / peIteratie(mic))
   randuri.push(un('costOrdin', { ro: `ordinul măsurat prin dublarea lui n, față de ${ordin}`, en: `the order measured by doubling n, against ${ordin}` }, masurat, [ordin - PRAG_ORDIN, ordin + PRAG_ORDIN], masurat > ordin - PRAG_ORDIN && masurat < ordin + PRAG_ORDIN))
   return { randuri, masurari: [...masurari.values()].sort((a, b) => a.n - b.n) }
 }

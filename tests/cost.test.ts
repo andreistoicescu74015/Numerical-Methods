@@ -104,6 +104,14 @@ cât timp k < 3
     expect(picate(alg)).toEqual([])
   })
 
+  it('un algoritm care doar compară are costul 0 și ordinul 0', () => {
+    const alg = alTestului('p ← 1\npentru i = 2 : n\n    dacă x_i > x_p atunci p ← i\ny ← A(:, p)', { ordin: 0, exact: true }, () => 0)
+    const raport = testeaza(alg, { parti: ['cost'] })
+    expect(raport.randuri.map((x) => [x.fel, x.valoare, x.trece])).toEqual([['costExact', 0, true], ['costAproape', 0, true], ['costOrdin', 0, true]])
+    // un ordin declarat mai mare decat cel masurat nu trece
+    expect(testeaza({ ...alg, teste: { ...alg.teste, cost: { ...alg.teste.cost, ordin: 1 } } }, { parti: ['cost'] }).trece).toBe(false)
+  })
+
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {
     const A = aleatoare(12, 24, generator(5))
     const flopi = ruleaza('QR', { A }).flopi
