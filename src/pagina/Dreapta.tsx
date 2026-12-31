@@ -117,7 +117,7 @@ export function Dreapta({ problema, parcurs, vedere, d }: Props) {
               <span>{t('inCurs')}</span> {locCurs}
             </p>
           ))}
-        {alg && (
+        {alg?.practic[limba] && (
           <details className="practic">
             <summary>{t('inPractica')}</summary>
             <p>{alg.practic[limba]}</p>

@@ -17,7 +17,7 @@ import { PRECIZII } from '../src/stare-pagina'
 import { cuvinteFaraEngleza, textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
-import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText, netradus } from './tipare'
+import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText, intreaga, netradus, propozitii } from './tipare'
 
 const CU_FISA: [string, Algoritm, Fisa][] = BIBLIOTECA.flatMap((a) => (a.fisa ? [[a.id, a, a.fisa] as [string, Algoritm, Fisa]] : []))
 const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
@@ -40,7 +40,7 @@ const abateri = (f: Fisa, sursa: string, v: Valori) => {
 }
 // toate textele aratate, in afara de partea "Sursa"
 const texte = (f: Fisa): Text[] => [
-  f.titlu, f.nume, f.rezumat, f.descriere, f.practic, f.cost, ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
+  f.titlu, f.nume, f.rezumat, f.descriere, f.cost, ...(f.precizie ? [f.precizie] : []), ...(f.echivalent ?? []).flatMap((e) => e.diferenta ?? []), ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
   ...f.exemple.flatMap((e) => [e.titlu, e.explicatie]), ...f.legaturi.flatMap((l) => [l.schimbare, ...(l.castig ? [l.castig] : [])]),
   ...f.intrari.flatMap((i) => [i.descriere, ...(i.ipoteze ?? []).map((h) => enunt(h, natura))]),
   ...(f.vederi ?? []).map((v) => v.text), ...(f.scene ?? []).flatMap((s) => [s.titlu, s.text]), ...(f.urmarite ?? []).map((u) => u.text),
@@ -199,9 +199,13 @@ describe('fișele algoritmilor', () => {
       for (const x of [f.rezumat.ro, f.rezumat.en]) expect([x.length <= 70, x.endsWith('.')], x).toEqual([true, false])
     })
 
-    it('fiecare funcție echivalentă are propoziția ei în "practic"', () => {
-      // numele intregi din text: "scipy.linalg.lu" nu este in "scipy.linalg.lu_factor"
-      for (const nume of f.echivalent ?? []) for (const t of [f.practic.ro, f.practic.en]) expect(t.match(/[\w.]*\w/g)).toContain(nume)
+    it('precizia are cel mult două propoziții; o funcție echivalentă este un apel cu numele întreg, iar deosebirea ei este scrisă în propoziții întregi', () => {
+      for (const l of ['ro', 'en'] as const) {
+        const spuse = f.precizie ? propozitii(f.precizie[l]) : []
+        expect(spuse.length, f.precizie?.[l]).toBeLessThanOrEqual(2)
+        for (const s of [...spuse, ...(f.echivalent ?? []).flatMap((e) => (e.diferenta ? propozitii(e.diferenta[l]) : []))]) expect(intreaga(s), s).toBe(true)
+      }
+      for (const { apel } of f.echivalent ?? []) expect(apel).toMatch(/^(?:numpy|scipy)(?:\.\w+)+\(.+\)$/)
     })
 
     it('un singur loc pentru pseudocod, primul; titlul fiecărui slide numit este al unui slide din cursul lui, iar alt loc are forma engleză', () => {

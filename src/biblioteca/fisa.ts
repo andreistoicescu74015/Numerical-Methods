@@ -93,6 +93,15 @@ export interface Exemplu {
   final: 'gata' | 'altRezultat' | 'stop' | 'eroare'
 }
 
+// ---------------------------------------------------------------- functiile de biblioteca
+
+export interface Echivalent {
+  // apelul, cu numele intreg al functiei: 'scipy.linalg.lu_factor(A)'
+  apel: string
+  // cu ce difera de algoritm ce intoarce functia sau cum lucreaza, in propozitii intregi; lipsa: nimic
+  diferenta?: Text
+}
+
 // ---------------------------------------------------------------- relatiile cu alti algoritmi
 
 // 'structura': aceeasi problema, pe o matrice cu o forma anume (zerouri, simetrie, rang 1);
@@ -275,11 +284,11 @@ export interface Fisa {
   rezumat: Text
   // ce calculeaza si cum, pentru cineva care il vede prima data
   descriere: Text
-  // ce trebuie stiut cand se foloseste pe date reale: cand se alege, ce face biblioteca standard
-  practic: Text
-  // Functiile de biblioteca ce calculeaza acelasi lucru, cu numele intreg: 'scipy.linalg.lu'. Propozitia
-  // despre fiecare este in `practic`. Lipsa: nu se stie niciuna.
-  echivalent?: string[]
+  // Comportarea numerica proprie algoritmului: cand se opreste mai devreme, cand pierde cifre. Cel mult doua
+  // propozitii, fiecare adevarata singura. Ce tine de mai multi algoritmi este intr-o notiune.
+  precizie?: Text
+  // functiile de biblioteca ce calculeaza acelasi lucru; lipsa: nu se stie niciuna
+  echivalent?: Echivalent[]
 
   // ---- sursele
   // Prima este cea urmata de pseudocod, singura cu 'pseudocod'. Daca nici ea nu il are, algoritmul este

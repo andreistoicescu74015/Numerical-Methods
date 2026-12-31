@@ -40,8 +40,8 @@ const alg: Algoritm = {
     },
   ],
   practic: {
-    ro: 'Efortul principal este triangularizarea. Pentru mai multe sisteme cu aceeași matrice, ea se face o singură dată și se refac doar pașii pe b. Un reziduu ‖Ax − b‖ mic nu garantează un x precis: cartea cursului notează că testul "reziduul este mic" este valid doar dacă A este bine condiționată.',
-    en: 'The main effort is the triangularization. For several systems with the same matrix it is done once, and only the steps on b are redone. A small residual ‖Ax − b‖ does not guarantee an accurate x: the book of the course notes that the "small residual" test is valid only when A is well conditioned.',
+    ro: 'Efortul principal este triangularizarea. Pentru mai multe sisteme cu aceeași matrice, ea se face o singură dată și se refac doar pașii pe b. Un reziduu ‖Ax − b‖ mic nu garantează un x precis: cartea cursului notează că testul "reziduul este mic" este valid doar dacă A este bine condiționată. numpy.linalg.solve(A, b) rezolvă sistemul tot prin eliminare cu pivotare parțială.',
+    en: 'The main effort is the triangularization. For several systems with the same matrix it is done once, and only the steps on b are redone. A small residual ‖Ax − b‖ does not guarantee an accurate x: the book of the course notes that the "small residual" test is valid only when A is well conditioned. numpy.linalg.solve(A, b) also solves the system by elimination with partial pivoting.',
   },
   iesiri: ['x'],
   numpy: fataDeSolve('A', '{x}'),

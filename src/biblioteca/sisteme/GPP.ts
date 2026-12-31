@@ -30,11 +30,19 @@ const fisa: Fisa = {
     ro: 'Eliminare gaussiană în care, la pasul k, pivotul este elementul cu cel mai mare modul din coloana k, de la diagonală în jos. Linia lui se interschimbă cu linia k, apoi eliminarea continuă ca în algoritmul G. Vectorul p reține ce linie a fost adusă la fiecare pas.',
     en: 'Gaussian elimination in which, at step k, the pivot is the entry with the largest absolute value in column k, on or below the diagonal. Its row is swapped with row k, then elimination goes on as in algorithm G. The vector p records which row was brought up at each step.',
   },
-  practic: {
-    ro: 'Pivotul fiind cel mai mare din coloană, toți multiplicatorii au modulul cel mult 1. Algoritmul este practic stabil: L și U calculate sunt factorii exacți ai unei matrice PA + E, cu elementele lui E cel mult de ordinul n γ ε_M ori cel mai mare element al lui A, unde ε_M este precizia mașinii, iar γ arată de câte ori cresc elementele în timpul eliminării. Cu pivotare parțială γ ≤ 2ⁿ⁻¹, iar marginea se atinge doar pe matrice construite anume; de aceea GPP este alegerea obișnuită pentru o matrice fără structură. În calcul exact, dacă A este nesingulară, algoritmul se termină mereu, iar U iese nesingulară. scipy.linalg.lu_factor(A) întoarce aceeași factorizare: L și U într-un singur tablou, cu multiplicatorii mutați odată cu liniile, și liniile aduse la pivot, numerotate de la 0. numpy.linalg.solve rezolvă sistemul tot prin eliminare cu pivotare parțială.',
-    en: 'Since the pivot is the largest in its column, all multipliers have absolute value at most 1. The algorithm is stable in practice: the computed L and U are the exact factors of a matrix PA + E, with the entries of E at most of the order of n γ ε_M times the largest entry of A, where ε_M is the machine precision and γ says how many times the entries grow during the elimination. With partial pivoting γ ≤ 2ⁿ⁻¹, and the bound is reached only on matrices built for it; this is why GPP is the usual choice for a matrix with no structure. In exact arithmetic, if A is nonsingular, the algorithm always finishes, and U comes out nonsingular. scipy.linalg.lu_factor(A) returns the same factorization: L and U in a single array, with the multipliers moved together with their rows, and the rows brought to the pivot, numbered from 0. numpy.linalg.solve also solves the system by elimination with partial pivoting.',
+  precizie: {
+    ro: 'În dublă precizie, un pivot calculat poate ieși 0 și la o matrice nesingulară foarte apropiată de una singulară, iar algoritmul se oprește la împărțire. Elementele cresc de cel mult 2ⁿ⁻¹ ori, margine atinsă doar pe matrice construite anume; în cele mai multe cazuri uzuale cresc puțin (de cel mult 22 de ori la 60 de matrice de ordinul 100 cu elemente uniforme în [−1, 1]).',
+    en: 'In double precision a computed pivot can come out 0 also for a nonsingular matrix very close to a singular one, and the algorithm stops at the division. The entries grow at most 2ⁿ⁻¹ times, a bound reached only on matrices built for it; in most usual cases they grow little (at most 22 times on 60 matrices of order 100 with uniform entries in [−1, 1]).',
   },
-  echivalent: ['scipy.linalg.lu_factor'],
+  echivalent: [
+    {
+      apel: 'scipy.linalg.lu_factor(A)',
+      diferenta: {
+        ro: 'L și U stau tot într-un singur tablou, dar multiplicatorii sunt mutați odată cu liniile lor, iar liniile aduse la pivot sunt numerotate de la 0.',
+        en: 'L and U also share a single array, but the multipliers are moved together with their rows, and the rows brought to the pivot are numbered from 0.',
+      },
+    },
+  ],
 
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },
@@ -111,6 +119,16 @@ ${SURSA_GPP}`,
       valori: { A: [[0, 1, 1], [0, 2, 1], [0, 1, 3]] },
       final: 'eroare',
     },
+    {
+      id: 'aproape-singulara',
+      titlu: { ro: 'nesingulară, foarte aproape de una singulară', en: 'nonsingular, very close to a singular one' },
+      explicatie: {
+        ro: 'În dublă precizie 1/3 se păstrează rotunjit, puțin mai mic, deci determinantul este −2⁻⁵⁴, nu 0. La pasul 1, scăderea lasă două zerouri în coloana 2 (1/3 − 1/3 · 1), așa că la pasul 2 nu mai există un pivot nenul, iar algoritmul se oprește la împărțire. În calcul exact ar ajunge la capăt.',
+        en: 'In double precision 1/3 is stored rounded, slightly smaller, so the determinant is −2⁻⁵⁴, not 0. At step 1 the subtraction leaves two zeros in column 2 (1/3 − 1/3 · 1), so at step 2 there is no nonzero pivot left and the algorithm stops at the division. In exact arithmetic it would run to the end.',
+      },
+      valori: { A: [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]] },
+      final: 'eroare',
+    },
   ],
   iesiri: ['A', 'p'],
 
@@ -151,7 +169,7 @@ ${SURSA_GPP}`,
       matrice: matriceMk('A'),
     },
   ],
-  notiuni: ['indici'],
+  notiuni: ['indici', 'stabilitate_inversa'],
 
   legaturi: [
     {
@@ -162,8 +180,8 @@ ${SURSA_GPP}`,
         en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the column is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'În calcul exact merge până la capăt pe orice matrice nesingulară, iar multiplicatorii rămân cel mult 1 în modul. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
-        en: 'In exact arithmetic it runs to the end on any nonsingular matrix, and the multipliers stay at most 1 in absolute value. The flops are the same; ≈ n²/2 comparisons are added.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice nesingulară, cu U nesingulară, iar multiplicatorii rămân cel mult 1 în modul; este alegerea obișnuită pentru o matrice fără structură. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular matrix, with U nonsingular, and the multipliers stay at most 1 in absolute value; it is the usual choice for a matrix with no structure. The flops are the same; ≈ n²/2 comparisons are added.',
       },
     },
   ],

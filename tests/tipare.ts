@@ -74,6 +74,8 @@ export const greseliText = (text: string, l: Limba): string[] =>
   ])
 // Ce nu are voie nici in partea "Sursa".
 export const greseliSursa = (text: string, l: Limba): string[] => propozitii(text).filter((s) => TIPARE.pagina[l].test(s) || TIPARE.slide[l].test(s))
+// O propozitie intreaga: incepe cu majuscula, cu un numar sau cu o notatie (γ, ‖A‖) si se incheie cu punct.
+export const intreaga = (s: string): boolean => s.endsWith('.') && !/^\p{Ll}{2}/u.test(s)
 // Un text cu mai mult de trei cuvinte, la fel in cele doua limbi: a ramas netradus.
 export const netradus = (t: { ro: string; en: string }): boolean => t.ro === t.en && (t.ro.match(/\p{L}{2,}/gu) ?? []).length > 3
 // Cate propozitii numesc un autor: acelasi numar in cele doua limbi, altfel una spune altceva.

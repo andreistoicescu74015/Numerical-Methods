@@ -87,6 +87,20 @@ function metodaDirecta(f: Fisa, naturi: Naturi, altul: Altul): Algoritm['direct'
   return { nume: numeLung(a), flopi: (n) => Math.round(a.estimare({ forme: forme(n), scalari: {}, iteratii: 0 })) }
 }
 
+// Nota "În practică" a paginii, din campurile fisei: precizia, ce se castiga fata de rude, functiile de
+// biblioteca. Goala, cand fisa nu are nimic din ele.
+function practic(f: Fisa, altul: Altul): Text {
+  const numeLui = (id: string): Text => altul(id)?.nume ?? { ro: id, en: id }
+  return lipite(
+    ...(f.precizie ? [f.precizie] : []),
+    ...f.legaturi.map((l) => {
+      const [nume, t] = [numeLui(l.cu), l.castig ?? l.schimbare]
+      return { ro: `Față de ${nume.ro}: ${t.ro}`, en: `Compared with ${nume.en}: ${t.en}` }
+    }),
+    ...(f.echivalent ?? []).flatMap((e) => [{ ro: `${e.apel} calculează același lucru.`, en: `${e.apel} computes the same thing.` }, ...(e.diferenta ? [e.diferenta] : [])]),
+  )
+}
+
 // Fisa in forma pe care o citesc interfata si testele. Relatiile, vazute din amandoua partile, sunt in
 // src/relatii.ts; aici raman doar campurile pe care le citeste pagina.
 export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
@@ -116,6 +130,7 @@ export function dinFisa(f: Fisa, naturi: Naturi, altul: Altul): Algoritm {
     ...f,
     fisa: f,
     origine: origine(f),
+    practic: practic(f, altul),
     // pagina nu arata explicatia exemplului de pornire in alta parte
     curs: lipite(...randuriSursa(f), pornire.explicatie, ...f.fataDeSursa.map((d) => d.text)),
     // nici matricea unei etape: textul etapei spune care este

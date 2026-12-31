@@ -169,7 +169,8 @@ export interface Algoritm {
   // ce calculeaza, in forma matriceala (LaTeX)
   forma: string
   etape: Etapa[]
-  // ce trebuie stiut cand algoritmul se foloseste pe date reale
+  // ce trebuie stiut cand algoritmul se foloseste pe date reale; la o fisa, montat din `precizie`, `legaturi` si
+  // `echivalent`
   practic: Text
   // ce intoarce functia Python generata, in ordine
   iesiri: string[]
