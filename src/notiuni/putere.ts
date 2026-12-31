@@ -64,6 +64,28 @@ const grup: GrupNotiuni = {
             en: 'The limit exists only for λ_1 > 0; for λ_1 < 0 only the direction of the vector converges.',
           },
         },
+        {
+          loc: { doc: 'carte', loc: 'relația (4.94)' },
+          scrie: {
+            ro: '"y⁽ᵏ⁾ = ρ̃_k Σ_(i=1:n) Aᵏx_i".',
+            en: '"y⁽ᵏ⁾ = ρ̃_k Σ_(i=1:n) Aᵏx_i".',
+          },
+          corect: {
+            ro: 'Lipsește coeficientul γ_i: y⁽ᵏ⁾ = ρ̃_k Σ_(i=1:n) γ_iAᵏx_i, pentru că y⁽⁰⁾ = Σ_(i=1:n) γ_ix_i. Restul relației îl are.',
+            en: 'The coefficient γ_i is missing: y⁽ᵏ⁾ = ρ̃_k Σ_(i=1:n) γ_iAᵏx_i, because y⁽⁰⁾ = Σ_(i=1:n) γ_ix_i. The rest of the relation has it.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'secțiunea 4.3.1' },
+          scrie: {
+            ro: '"este convergent către vectorul propriu (4.95) asociat valorii proprii dominante".',
+            en: '"este convergent către vectorul propriu (4.95) asociat valorii proprii dominante" (it converges to the eigenvector (4.95) of the dominant eigenvalue).',
+          },
+          corect: {
+            ro: 'Vectorul propriu este în relația (4.96), limita γx_1; în (4.95) este limita lui (λ_i/λ_1)ᵏ, care este 0.',
+            en: 'The eigenvector is in relation (4.96), the limit γx_1; (4.95) holds the limit of (λ_i/λ_1)ᵏ, which is 0.',
+          },
+        },
       ],
       sursa: [
         { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' },
