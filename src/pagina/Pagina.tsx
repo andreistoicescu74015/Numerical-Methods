@@ -24,7 +24,7 @@ export function Pagina() {
   const parcurs = useParcurs(rulare?.rez ?? null, inceput)
   const { k, ascuns, intrebari, total, trimite } = parcurs
   const d = useMemo(() => (rulare ? deriva(rulare, alg, k) : null), [rulare, alg, k])
-  const vedere = useVedere(inceput, problema, { laInceput: k === 0, deVerificat: !!alg && d?.pas?.final === 'gata', intrebari }, limba, tema)
+  const vedere = useVedere(inceput, problema, { k, deVerificat: !!alg && d?.pas?.final === 'gata', intrebari }, limba, tema)
   useTaste(parcurs, vedere.prezentare, vedere.setPrezentare)
 
   return (

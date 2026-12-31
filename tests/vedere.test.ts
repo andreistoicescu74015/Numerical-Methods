@@ -25,10 +25,6 @@ describe('adresa', () => {
     expect(la('/?algoritm=Nimic&cifre=7&pas=-3&notiune=nimic&fila=nimic')).toEqual({ id: 'G', cifre: null, pas: 0, notiune: null, fila: null, intrebari: true })
     expect(la('/?pas=2.5').pas).toBe(0)
   })
-
-  it('la un pas din mijloc, o noțiune cere fila în care stă; la primul pas este deja în față', () => {
-    expect(['/?notiune=pivot', '/?pas=1&notiune=pivot', '/?pas=2&notiune=pivot', '/?pas=2&notiune=nimic'].map((a) => la(a).fila)).toEqual([null, null, 'despre', null])
-  })
 })
 
 it('modul fără întrebări rămâne de data trecută', () => {

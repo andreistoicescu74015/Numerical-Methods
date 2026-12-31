@@ -90,20 +90,50 @@ describe('filele', () => {
     expect(adresa().get('fila')).toBeNull()
   })
 
-  it('fila aleasă rămâne la alt pas, la o rulare nouă și la alt algoritm, iar adresa o ține', async () => {
+  it('fila aleasă rămâne la alt pas și la o rulare nouă, iar adresa o ține; alt algoritm se deschide iar la Despre', async () => {
     const gazda = await monteaza()
+    await faraIntrebari(gazda)
     await alegeFila(gazda, 'cod')
     expect(adresa().get('fila')).toBe('cod')
-    for (const f of [() => comanda(gazda, 'pasInainte'), () => apasa(gazda, 'Rulează'), () => apasa(gazda, 'aleator'), () => alege(gazda, 'QR')]) {
+    for (const f of [() => comanda(gazda, 'pasInainte'), () => apasa(gazda, 'Rulează'), () => apasa(gazda, 'aleator')]) {
       await f()
       expect(filaInFata(gazda)).toBe('cod')
     }
     expect(adresa().get('fila')).toBe('cod')
+    await alege(gazda, 'QR')
+    expect([filaInFata(gazda), adresa().get('fila')]).toEqual(['despre', null])
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
 
     const alta = await la('/?algoritm=GPP&fila=incearca')
     expect(filaInFata(alta)).toBe('incearca')
     await comanda(alta, 'pasInainte')
     expect(filaInFata(alta)).toBe('incearca')
+  })
+
+  it('fila pe care ar arăta-o și pagina îi dă înapoi alegerea, iar un clic pe cea din față nu alege nimic', async () => {
+    const gazda = await monteaza()
+    await faraIntrebari(gazda)
+    await alegeFila(gazda, 'despre')
+    expect(adresa().get('fila')).toBeNull()
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('pas')
+    await alegeFila(gazda, 'cod')
+    await alegeFila(gazda, 'pas')
+    expect(adresa().get('fila')).toBeNull()
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('despre')
+    // la ultimul pas, un clic pe verificarea adusă de pagină lasă alegerea dinainte; după altă filă, o anulează
+    await alegeFila(gazda, 'cod')
+    await comanda(gazda, 'laSfarsit')
+    await alegeFila(gazda, 'incearca')
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('cod')
+    await comanda(gazda, 'laSfarsit')
+    await alegeFila(gazda, 'pas')
+    await alegeFila(gazda, 'incearca')
+    await comanda(gazda, 'laInceput')
+    expect(filaInFata(gazda)).toBe('despre')
   })
 
   it('ce s-a ales într-un panou rămâne și după ce fila lui a fost ascunsă, iar un experiment nu rulează cât nu se vede', async () => {
@@ -123,8 +153,9 @@ describe('filele', () => {
     expect(alta().value).toBe('CHOL')
   })
 
-  it('un exercițiu de adaptare se deschide cu cerințele lui în față, și după fiecare rulare', async () => {
+  it('un exercițiu de adaptare se deschide cu cerințele lui în față, orice filă ar fi fost aleasă, și după fiecare rulare', async () => {
     const gazda = await monteaza()
+    await alegeFila(gazda, 'pas')
     await alege(gazda, 'adaptare:G-tridiagonala')
     expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
     await comanda(gazda, 'pasInainte')
@@ -133,12 +164,14 @@ describe('filele', () => {
     expect(seVede(panou(gazda, 'adaptare').querySelector('.cerinte')!)).toBe(true)
   })
 
-  it('o noțiune cerută în adresă se vede și când adresa cere un pas din mijloc', async () => {
-    for (const a of ['/?notiune=pivot', '/?algoritm=GPP&pas=9&notiune=pivot']) {
+  it('o noțiune cerută în adresă se vede la orice pas s-ar deschide pagina, fără să treacă drept alegerea studentului', { timeout: 60_000 }, async () => {
+    for (const a of ['/?notiune=pivot', '/?algoritm=GPP&pas=9&notiune=pivot', '/?algoritm=GPP&pas=9999&notiune=pivot']) {
       const gazda = await la(a)
-      expect(filaInFata(gazda), a).toBe('despre')
       const aleasa = panou(gazda, 'notiuni').querySelector('article.aleasa')!
-      expect([aleasa.id, seVede(aleasa)], a).toEqual(['notiune-pivot', true])
+      expect([filaInFata(gazda), aleasa.id, seVede(aleasa), adresa().get('fila')], a).toEqual(['despre', 'notiune-pivot', true, null])
+      await faraIntrebari(gazda)
+      await comanda(gazda, 'pasInapoi')
+      expect(filaInFata(gazda), a).toBe(a.includes('pas') ? 'pas' : 'despre')
     }
   })
 })

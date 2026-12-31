@@ -25,16 +25,12 @@ interface Props {
 export function FilaDespre({ problema, vedere, d }: Props) {
   const { t } = usePreferinte()
   const { id, alg, ex, rulare } = problema
-  // Alt algoritm se citește de la început, oricât s-ar fi derulat la cel dinainte. O filă ascunsă nu se poate derula,
-  // deci se așteaptă să fie în față.
+  // Alt algoritm se citește de la început, oricât s-ar fi derulat la cel dinainte. Fila este atunci în față: una ascunsă
+  // nu s-ar putea derula.
   const despre = useRef<HTMLElement>(null)
-  const citit = useRef(id)
-  const inFata = vedere.fila === 'despre'
   useEffect(() => {
-    if (!inFata || citit.current === id) return
-    citit.current = id
     despre.current!.parentElement!.scrollTop = 0
-  }, [id, inFata])
+  }, [id])
   const notiuneAdusa = useRef(0)
   return (
     <>

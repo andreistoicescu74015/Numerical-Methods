@@ -11,7 +11,7 @@ import { NOTIUNI } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
 import * as relatii from '../src/relatii'
 import { PRECIZII } from '../src/stare-pagina'
-import { alege, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
+import { alege, alegeFila, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
 
 // celulele grilelor algoritmului, fara matricele din formula (L, U, Q...) de sub ele
 const celule = (gazda: HTMLElement, clasa = '') => gazda.querySelectorAll(`.grile:not(.vederi-grile) .grila .celula${clasa}`)
@@ -1077,6 +1077,7 @@ describe('aplicația montată', () => {
     expect(p.textContent).toContain('de două ori mai puține decât eliminarea gaussiană')
     // G nu are pereche: graficul ramane cu o serie si patru coloane
     await alege(gazda, 'G')
+    await alegeFila(gazda, 'incearca')
     expect(panou(gazda, 'cost-n').querySelectorAll('.grafic svg rect.punct.a-doua')).toHaveLength(0)
     expect(panou(gazda, 'cost-n').querySelectorAll('thead th')).toHaveLength(4)
   })

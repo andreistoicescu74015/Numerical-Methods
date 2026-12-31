@@ -24,7 +24,7 @@ export interface Inceput {
   pas: number
   // noțiunea cerută, dacă există
   notiune: string | null
-  // fila cerută; null: o alege pagina, după pasul la care se deschide
+  // fila cerută; null: o alege pagina
   fila: Fila | null
   // modul exercițiu, ales data trecută
   intrebari: boolean
@@ -40,14 +40,12 @@ export function citesteInceputul(): Inceput {
   const cifre = p.get('cifre')
   const pas = Number(p.get('pas'))
   const ceruta = p.get('notiune')
-  const cuNotiune = !!ceruta && !!notiune(ceruta)
   return {
     id: id && esteProblema(id) ? id : 'G',
     cifre: cifre && PRECIZII.includes(Number(cifre)) ? Number(cifre) : null,
     pas: Number.isInteger(pas) && pas >= 1 ? pas - 1 : 0,
-    notiune: cuNotiune ? ceruta : null,
-    // noțiunile stau în fila Despre, care la un pas din mijloc nu este cea aleasă de pagină
-    fila: dinAdresa(p).fila ?? (cuNotiune && pas > 1 ? 'despre' : null),
+    notiune: ceruta && notiune(ceruta) ? ceruta : null,
+    fila: dinAdresa(p).fila ?? null,
     intrebari: localStorage.getItem(CHEIE_INTREBARI) !== '0',
   }
 }
@@ -85,21 +83,31 @@ const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, operatii:
 export type Vedere = ReturnType<typeof useVedere>
 
 interface LocInUrma {
-  // rularea este la pasul de pornire
-  laInceput: boolean
+  k: number
   // la pasul final, cu identitățile algoritmului de verificat
   deVerificat: boolean
   intrebari: boolean
 }
 
-export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: StareProblema, { laInceput, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
+export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: StareProblema, { k, deVerificat, intrebari }: LocInUrma, limba: Limba, tema: Tema) {
   const [panouri, setPanouri] = useState({ ...PANOURI_DESCHISE, notiuni: inceput.notiune !== null })
-  // Fila din față. Până când studentul alege una, o alege pagina: Despre la pasul de pornire, Pas după el.
+  // Fila aleasă de student; null: o alege pagina. Alegerea ține până la alt algoritm, care se deschide la numele lui, iar
+  // un exercițiu la enunțul lui.
   const [aleasa, setAleasa] = useState(inceput.fila)
   // La ultimul pas vine în față verificarea, oricare ar fi fila aleasă, și rămâne până când studentul alege alta
   // sau pleacă de acolo. O adresă care numește fila se deschide la ea.
   const [cuVerificarea, setCuVerificarea] = useState(inceput.fila === null)
-  const fila: Fila = deVerificat && cuVerificarea ? 'incearca' : (aleasa ?? (laInceput ? 'despre' : 'pas'))
+  // noțiunea din adresă stă în Despre: fila rămâne în față, la orice pas s-ar deschide pagina, până la primul pas făcut
+  const [cuNotiunea, setCuNotiunea] = useState(inceput.notiune !== null)
+  const [loc, setLoc] = useState({ id, k })
+  if (loc.id !== id || loc.k !== k) {
+    setLoc({ id, k })
+    setCuNotiunea(false)
+    if (loc.id !== id) setAleasa(null)
+  }
+  // Ce alege pagina: Despre la pasul de pornire, verificarea la ultimul, Pas între ele.
+  const aPaginii: Fila = k === 0 || cuNotiunea ? 'despre' : deVerificat ? 'incearca' : 'pas'
+  const fila = deVerificat && cuVerificarea && !cuNotiunea ? 'incearca' : (aleasa ?? aPaginii)
   // intrările pornesc desfăcute pe ecranele late; pe cele înguste rămân la rezumat
   const [intrariDeschise, setIntrariDeschise] = useState(() => !window.matchMedia || window.matchMedia('(min-width: 90em)').matches)
   // `cerere` se schimbă la fiecare apăsare, ca aceeași noțiune să fie adusă din nou în față
@@ -148,8 +156,10 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre }: Sta
 
   return {
     fila,
+    // Fila pe care ar arăta-o și pagina îi dă înapoi alegerea; cea care este deja în față nu schimbă nimic.
     alegeFila: (f: Fila) => {
-      setAleasa(f)
+      if (f === fila) return
+      setAleasa(f === aPaginii ? null : f)
       if (deVerificat) setCuVerificarea(false)
     },
     // Un panou din fila `f` se vede: este deschis, iar fila este în față. Ce costă la fiecare pas se calculează
