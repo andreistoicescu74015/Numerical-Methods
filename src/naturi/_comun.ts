@@ -3,6 +3,7 @@
 // fisierul nu este o natura.
 import type { Text } from '../biblioteca/tipuri'
 import type { Sursa } from '../surse'
+import { minorLider, rangExact } from './_exact'
 
 export type Valoare = number | number[] | number[][]
 export type Tip = 'matrice' | 'vector' | 'scalar'
@@ -13,6 +14,9 @@ export interface Abatere {
   cheie: string
   // argumentele mesajului, dupa numele intrarii
   args: (string | number)[]
+  // Dubla precizie nu poate hotărî dacă valoarea are natura: este prea aproape de granița dintre cele care o au și
+  // cele care nu o au. `are` răspunde nu și abaterea se arată, dar natura nu se socotește încălcată.
+  laLimita?: true
 }
 
 // Ce primeste o natura pe langa valoare.
@@ -73,42 +77,32 @@ interface Def<T extends Tip, V extends Valoare> {
 export type DefNatura = Def<'scalar', number> | Def<'vector', number[]> | Def<'matrice', number[][]>
 
 export const abatere = (cheie: string, ...args: (string | number)[]): Abatere => ({ cheie, args })
+export const laLimita = (cheie: string, ...args: (string | number)[]): Abatere => ({ cheie, args, laLimita: true })
 
 export const esteMatrice = (v: Valoare | undefined): v is number[][] => Array.isArray(v) && Array.isArray(v[0])
 export const esteVector = (v: Valoare | undefined): v is number[] => Array.isArray(v) && !Array.isArray(v[0])
 
-// sub acest prag, fata de cel mai mare element, un pivot se socoteste nul
-const PRAG = 1e-9
-
-const scara = (A: number[][]): number => Math.max(1, ...A.flat().map(Math.abs))
+// Un pivot de cel mult atât, 10⁻⁹ din cel mai mare element, nu se deosebește sigur de 0 în dublă precizie. Rotunjirile
+// unei eliminări rămân mult sub prag, deci ce trece de el este sigur nenul. Ce rămâne sub el se judecă exact
+// (_exact.ts); dacă nici exact nu este 0, răspunsul este `laLimita`.
+export const prag = (A: number[][]): number => 1e-9 * Math.max(...A.flat().map(Math.abs))
+// Elementele sunt numere întregi păstrate exact, deci matricea scrisă și cea păstrată sunt aceeași și răspunsul
+// exact este categoric. La 0.1 sau 1/3 nu sunt: [0.1 0.7; 0.3 2.1] este singulară doar așa cum e scrisă.
+export const intregi = (A: number[][]): boolean => A.every((l) => l.every(Number.isSafeInteger))
 export const matrice = (m: number, n: number, f: (i: number, j: number) => number): number[][] => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)))
 export const ori = (A: number[][], B: number[][]): number[][] => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
 
-// Primul pas k ≤ pana la care eliminarea fara pivotare da un pivot nul, adica det A[k] = 0; 0 daca niciunul.
-export function pivotNul(A: number[][], pana: number): number {
-  const T = A.map((l) => [...l])
-  const prag = PRAG * scara(A)
-  for (let k = 0; k < pana; k++) {
-    if (Math.abs(T[k][k]) <= prag) return k + 1
-    for (let i = k + 1; i < T.length; i++) {
-      const mu = T[i][k] / T[k][k]
-      for (let j = k; j < T.length; j++) T[i][j] -= mu * T[k][j]
-    }
-  }
-  return 0
-}
-
-// Rangul, prin eliminare cu pivotare partiala pe o copie.
-export function rang(A: number[][]): number {
+// Rangul, prin eliminare cu pivotare partiala pe o copie, cu pivotii de cel mult `sub` socotiti nuli. Rangul
+// adevărat nu este mai mic, iar o matrice la cel mult `sub` de A, element cu element, are chiar rangul acesta.
+function rangCuPrag(A: number[][], sub: number): number {
   const T = A.map((l) => [...l])
   const m = T.length
   const n = T[0].length
-  const prag = PRAG * scara(A)
   let r = 0
   for (let j = 0; j < n && r < m; j++) {
     let p = r
     for (let i = r + 1; i < m; i++) if (Math.abs(T[i][j]) > Math.abs(T[p][j])) p = i
-    if (Math.abs(T[p][j]) <= prag) continue
+    if (Math.abs(T[p][j]) <= sub) continue
     ;[T[r], T[p]] = [T[p], T[r]]
     for (let i = r + 1; i < m; i++) {
       const mu = T[i][j] / T[r][j]
@@ -119,24 +113,13 @@ export function rang(A: number[][]): number {
   return r
 }
 
-// Pasul la care factorizarea Cholesky da α ≤ 0; 0 daca reuseste. Citeste doar triunghiul inferior.
-export function pasNepozitiv(A: number[][]): number {
-  const n = A.length
-  const prag = PRAG * scara(A)
-  const L = A.map((l) => l.map(() => 0))
-  for (let k = 0; k < n; k++) {
-    let alfa = A[k][k]
-    for (let j = 0; j < k; j++) alfa -= L[k][j] ** 2
-    if (!(alfa > prag)) return k + 1
-    L[k][k] = Math.sqrt(alfa)
-    for (let i = k + 1; i < n; i++) {
-      let s = A[i][k]
-      for (let j = 0; j < k; j++) s -= L[i][j] * L[k][j]
-      L[i][k] = s / L[k][k]
-    }
-  }
-  return 0
+// Rangul lui A. Cu `sigur` false, r este doar rangul unei matrice foarte apropiate: al lui A este cel puțin r.
+export function judecaRang(A: number[][]): { r: number; sigur: boolean } {
+  if (intregi(A)) return { r: rangExact(A), sigur: true }
+  const r = rangCuPrag(A, prag(A))
+  return { r, sigur: r === Math.min(A.length, A[0].length) || r === rangExact(A) }
 }
+export const rang = (A: number[][]): number => judecaRang(A).r
 
 // Ce poziții pot fi nenule; celelalte sunt 0 prin definiția tipului.
 export type Tipar = (i: number, j: number) => boolean
@@ -163,12 +146,20 @@ export function latimiBanda(A: number[][]): [number, number] {
 export const ABATERI_COMUNE: Record<string, Text> = {
   naturaDiagonala: { ro: 'Elementul ({1}, {1}) de pe diagonala lui {0} este 0, iar algoritmul împarte la el.', en: 'Diagonal entry ({1}, {1}) of {0} is 0, and the algorithm divides by it.' },
   naturaLider: {
-    ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară sau aproape: pivotul de la pasul {1} iese 0 sau practic 0 (sub 10⁻⁹ față de cel mai mare element al lui {0}), iar algoritmul împarte la el.',
-    en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular or nearly so: the pivot of step {1} comes out 0 or practically 0 (below 10⁻⁹ relative to the largest entry of {0}), and the algorithm divides by it.',
+    ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară: determinantul ei este 0.',
+    en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular: its determinant is 0.',
+  },
+  naturaAproapeLider: {
+    ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare element al lui {0} ca să devină singulară.',
+    en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest entry of {0} is enough to make it singular.',
   },
   naturaSingulara: {
-    ro: '{0} este singulară sau aproape: chiar și cu pivotare, un pivot iese 0 sau practic 0 (sub 10⁻⁹ față de cel mai mare element al lui {0}). Dacă este singulară, Ax = b nu are soluție unică.',
-    en: '{0} is singular or nearly so: even with pivoting, a pivot comes out 0 or practically 0 (below 10⁻⁹ relative to the largest entry of {0}). If it is singular, Ax = b has no unique solution.',
+    ro: '{0} este singulară: rangul ei este {1}, mai mic decât ordinul {2}. Un sistem cu {0} nu are soluție unică.',
+    en: '{0} is singular: its rank is {1}, smaller than its order {2}. A system with {0} has no unique solution.',
+  },
+  naturaAproapeSingulara: {
+    ro: '{0} este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să devină singulară. În dublă precizie, eliminarea se poate opri la un pivot 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
+    en: '{0} is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest one is enough to make it singular. In double precision the elimination may stop at a pivot 0, and the solution of a system with {0} may have many wrong digits.',
   },
   naturaNenul: { ro: '{0} nu poate fi vectorul nul: algoritmul împarte la norma lui.', en: '{0} cannot be the zero vector: the algorithm divides by its norm.' },
   naturaNesimetrica: { ro: '{0} nu este simetrică: elementul ({1}, {2}) este {3}, iar ({2}, {1}) este {4}.', en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}.' },
@@ -184,13 +175,20 @@ export function diagonalaNula(A: number[][]): Abatere | null {
   return i < 0 ? null : abatere('naturaDiagonala', i + 1)
 }
 
-// o submatrice lider principala A[k], k = 1 : n-1, singulara
-export function liderSingular(A: number[][]): Abatere | null {
-  const k = pivotNul(A, A[0].length - 1)
-  return k ? abatere('naturaLider', k) : null
+// O submatrice lider principala A[k], k = 1 : pana, singulara; la limită, prima care nu se deosebește de una singulară.
+export function liderSingular(A: number[][], pana = A[0].length - 1): Abatere | null {
+  const k = minorLider(A, pana)
+  if (k) return abatere('naturaLider', k)
+  if (intregi(A)) return null
+  const colt = (i: number) => A.slice(0, i).map((l) => l.slice(0, i))
+  for (let i = 1; i <= pana; i++) if (rangCuPrag(colt(i), prag(A)) < i) return laLimita('naturaAproapeLider', i)
+  return null
 }
 
-export const matriceSingulara = (A: number[][]): Abatere | null => (rang(A) < A[0].length ? abatere('naturaSingulara') : null)
+export function matriceSingulara(A: number[][]): Abatere | null {
+  const { r, sigur } = judecaRang(A)
+  return r === A[0].length ? null : sigur ? abatere('naturaSingulara', r, A[0].length) : laLimita('naturaAproapeSingulara')
+}
 
 export const vectorNul = (v: number[]): Abatere | null => (v.every((x) => x === 0) ? abatere('naturaNenul') : null)
 

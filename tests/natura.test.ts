@@ -10,7 +10,7 @@ import { NATURI, STRUCTURI, are, genereaza, incalca, natura as naturaDupaId, ori
 import { latimiBanda } from '../src/naturi/_comun'
 import { notiune } from '../src/notiuni'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
-import { cuVectoriProprii, generator, peVector } from './ajutor'
+import { cuVectoriProprii, det, generator, peVector } from './ajutor'
 import { TIPARE, greseliText } from './tipare'
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
@@ -197,7 +197,10 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['superior', [[1, 2, 3], [0, 1, 2]], undefined, 'naturaPatrata', [2, 3]],
     ['lider', [[0, 1], [1, 0]], undefined, 'naturaLider', [1]],
     ['lider', [[1, 2, 3], [2, 4, 5], [1, 1, 1]], undefined, 'naturaLider', [2]],
-    ['nesingulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined, 'naturaSingulara', []],
+    ['nesingulara', [[1, 2, 3], [4, 5, 6], [7, 8, 9]], undefined, 'naturaSingulara', [2, 3]],
+    // zecimale scurte: nu sunt întregi, dar matricea este singulară exact
+    ['nesingulara', [[0.5, 1], [1, 2]], undefined, 'naturaSingulara', [1, 2]],
+    ['lider', [[0, 0.1], [0.1, 0.3]], undefined, 'naturaLider', [1]],
     ['patrata', [[1, 2, 3], [4, 5, 6]], undefined, 'naturaPatrata', [2, 3]],
     ['spd', [[4, 1], [2, 3]], undefined, 'naturaSimetrica', [2, 1, 2, 1]],
     ['spd', [[1, 2], [2, 1]], undefined, 'naturaPozitivDefinita', [2]],
@@ -256,6 +259,95 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
   ]
   it.each(CAZURI)('%s: %j', (natura, v, cu, cheie, args) => {
     expect(incalca(natura, v, cu)).toEqual({ cheie, args })
+  })
+
+  // 1/3 și 0.1 nu se păstrează exact, deci dubla precizie nu poate spune de ce parte a graniței este matricea
+  const HILBERT = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
+  const LA_LIMITA: [Natura, Valoare, Valoare | undefined, string, (string | number)[]][] = [
+    ...['nesingulara', 'singulara'].flatMap((id) =>
+      [[[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], [[1, 0], [0, 1e-10]], [[0.1, 0.7], [0.3, 2.1]], HILBERT(9), HILBERT(12)].map((A): [Natura, Valoare, undefined, string, []] => [id, A, undefined, 'naturaAproapeSingulara', []]),
+    ),
+    // pivotul 10⁻²⁰ nu este 0, dar nici nu se deosebește de 0 lângă 1
+    ['lider', [[1e-20, 1], [1, 1]], undefined, 'naturaAproapeLider', [1]],
+    ['lider', [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], undefined, 'naturaAproapeLider', [2]],
+    ['coloaneIndependente', [[3, 1], [1, 1 / 3], [1, 1 / 3]], undefined, 'naturaAproapeColoane', []],
+    ['spd', [[1, 0], [0, 1e-10]], undefined, 'naturaAproapeNedefinita', []],
+    ['spd', HILBERT(9), undefined, 'naturaAproapeNedefinita', []],
+    ['spd', HILBERT(12), undefined, 'naturaAproapeNedefinita', []],
+    ['semidefinita', [[1, 0], [0, -1e-12]], undefined, 'naturaAproapeSemidefinita', []],
+    // A este nesingulară, deci sistemul are soluție, dar o matrice foarte apropiată de A nu îl mai are compatibil
+    ['compatibil', [1, 2, 3], [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], 'naturaAproapeIncompatibil', []],
+    ['unitatePlusRang1', [[1.1, 0.3], [0.7, 3.1]], undefined, 'naturaAproapeUnitatePlusRang1', []],
+  ]
+  it.each(LA_LIMITA)('la limită, %s nu se socotește încălcată: %j', (natura, v, cu, cheie, args) => {
+    expect(incalca(natura, v, cu)).toEqual({ cheie, args, laLimita: true })
+    expect(are(natura, v, { cu: cu === undefined ? [] : [cu] })).toBe(false)
+  })
+
+  it('la limită, textul nu spune un rang și nici că matricea ar fi sigur singulară sau nedefinită', () => {
+    for (const [natura, v, cu] of LA_LIMITA)
+      for (const [limba, sau] of [['ro', /sau (este )?foarte aproape/], ['en', /or (is )?very close/]] as const) {
+        const scris = textAbatere(limba, incalca(natura, v, cu)!, 'A')
+        expect(scris).toMatch(sau)
+        expect(scris).not.toMatch(natura === 'unitatePlusRang1' ? /[{}]/ : /[{}]|rang|rank/)
+      }
+  })
+
+  it('răspunsul nu ține de mărimea elementelor: A și cA au aceleași naturi', () => {
+    const rnd = generator(41)
+    for (const [A, id] of [[[[2, 1], [1, 3]], 'spd'], [[[2, 1], [1, 3]], 'nesingulara'], [[[2, 1], [1, 3]], 'lider']] as const) for (const c of [1e-10, 1e-5, 1e12]) expect(incalca(id, A.map((l) => l.map((x) => c * x))), `${id}, ${c}`).toBeNull()
+    for (let k = 0; k < 200; k++) {
+      const n = 2 + (k % 4)
+      const A = oricare(['spd', 'semidefinita', 'singulara', 'nesingulara', 'lider'][k % 5], [n, n], rnd) as number[][]
+      // 10⁻⁹ nu este o putere a lui 2, deci elementele nu mai sunt păstrate exact
+      const mica = A.map((l) => l.map((x) => x * 1e-9))
+      for (const id of ['nesingulara', 'lider', 'spd']) expect(are(id, mica), `${id} ${JSON.stringify(A)}`).toBe(are(id, A))
+    }
+    // termenul liber, mult mai mic sau mult mai mare decât A
+    for (const c of [1e-12, 0.1, 1e12]) {
+      expect(incalca('compatibil', [1 * c, 2 * c, 3 * c], [[1, 0], [0, 1], [1, 1]])).toBeNull()
+      expect(incalca('compatibil', [1 * c, 2 * c, 4 * c], [[1, 0], [0, 1], [1, 1]])).toEqual({ cheie: 'naturaCompatibil', args: [] })
+    }
+  })
+
+  it('o matrice întreagă primește un răspuns categoric, oricât de aproape este de cealaltă parte', () => {
+    // determinantul este -1, iar elementele au opt cifre
+    const A = [[80000001, 80000000], [80000000, 79999999]]
+    expect(incalca('nesingulara', A)).toBeNull()
+    expect(incalca('singulara', A)).toEqual({ cheie: 'naturaNesingulara', args: [2] })
+    expect(incalca('spd', A)).toEqual({ cheie: 'naturaPozitivDefinita', args: [2] })
+    // x întreg: 80000001 · 80000000² - 2 · 80000000² · 80000001 + 79999999 · 80000001² = -80000001
+    expect(incalca('semidefinita', A)).toEqual({ cheie: 'naturaSemidefinita', args: ['-80000000, 80000001', -80000001] })
+    expect(incalca('nesingulara', [[1, 0], [0, 1e10]])).toBeNull()
+    expect(incalca('semidefinita', [[1e10, 0], [0, -1]])).toEqual({ cheie: 'naturaSemidefinita', args: ['0, 1', -1] })
+    expect(incalca('compatibil', [1, 1], [[1, 0], [0, 1e10]])).toBeNull()
+  })
+
+  it('pe matrice întregi, rangul și minorii lideri sunt cei din algebră', () => {
+    const rnd = generator(43)
+    const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))
+    for (let k = 0; k < 300; k++) {
+      const [m, n] = [intre(1, 5), intre(1, 5)]
+      const r = intre(0, Math.min(m, n))
+      // B are pe primele r linii o matrice inferior triunghiulară unitate, C pe primele r coloane una superior: BC are rangul r
+      const B = Array.from({ length: m }, (_, i) => Array.from({ length: r }, (_, j) => (i === j ? 1 : i > j ? intre(-900, 900) : 0)))
+      const C = Array.from({ length: r }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : i < j ? intre(-900, 900) : 0)))
+      const A = Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => B[i].reduce((s, x, p) => s + x * C[p][j], 0)))
+      expect(rang(A), JSON.stringify(A)).toBe(r)
+      const S = Array.from({ length: n }, () => Array(n).fill(0) as number[])
+      for (let i = 0; i < n; i++) for (let j = 0; j <= i; j++) S[i][j] = S[j][i] = intre(i === j ? 0 : -3, 6)
+      const minori = S.map((_, i) => det(S.slice(0, i + 1).map((l) => l.slice(0, i + 1))))
+      const primul = (rau: (d: number) => boolean, pana: number) => minori.slice(0, pana).findIndex(rau) + 1
+      expect(incalca('lider', S)?.args ?? [0], JSON.stringify(S)).toEqual([primul((d) => d === 0, n - 1)])
+      expect(incalca('spd', S)?.args ?? [0], JSON.stringify(S)).toEqual([primul((d) => d <= 0, n)])
+      // semidefinită înseamnă toți minorii principali cel puțin 0, nu doar cei lideri
+      const principali = Array.from({ length: 2 ** n - 1 }, (_, b) => S.map((_, i) => i).filter((i) => ((b + 1) >> i) & 1)).map((ales) => det(ales.map((i) => ales.map((j) => S[i][j]))))
+      const semi = incalca('semidefinita', S)
+      expect(!semi, JSON.stringify(S)).toBe(principali.every((d) => d >= 0))
+      if (!semi) continue
+      const x = String(semi.args[0]).split(', ').map(Number)
+      expect([semi.args[1], (semi.args[1] as number) < 0]).toEqual([peVector(S, x).reduce((s, e, i) => s + e * x[i], 0), true])
+    }
   })
 
   // la naturile de tip banda, al patrulea este perechea latimilor [r, q]
@@ -345,6 +437,13 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // tridiagonală, dar nu pozitiv definită: cade doar a doua
     expect(cu('1 2 0\n2 1 0\n0 0 1')).toEqual({ cheie: 'naturaPozitivDefinita', args: [2] })
     expect(cu('1 2 0\n0 1 0\n0 0 1')).toEqual({ cheie: 'naturaSimetrica', args: [2, 1, 0, 2] })
+  })
+
+  it('o natură sigur încălcată se spune înaintea uneia la limită, oricare ar fi ordinea lor', () => {
+    const cerute = (naturi: string[]): Intrare[] => [{ nume: 'A', tip: 'matrice', exemplu: [[1, 0], [0, 1]], descriere: { ro: '', en: '' }, natura: naturi[0], naturi }]
+    const cu = (naturi: string[]) => abatere([{ nume: 'A', tip: 'matrice', text: '1 0.5\n0 1e-12' }], 0, cerute(naturi))?.cheie
+    for (const naturi of [['nesingulara', 'simetrica'], ['simetrica', 'nesingulara']]) expect(cu(naturi)).toBe('naturaNesimetrica')
+    expect(cu(['nesingulara', 'lider'])).toBe('naturaAproapeSingulara')
   })
 
   it('metoda puterii și cea inversă nu pornesc pe o matrice care nu e pătrată', () => {

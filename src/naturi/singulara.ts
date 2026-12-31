@@ -1,5 +1,5 @@
 // Tipul din meniu: matrice singulară, un contraexemplu.
-import { abatere, alege, intre, matrice, pana, rang, type DefNatura, type Rnd } from './_comun'
+import { abatere, alege, intre, judecaRang, laLimita, matrice, pana, rang, type DefNatura, type Rnd } from './_comun'
 
 // O matrice de rang n - 1: ultima linie este o combinatie a primelor doua (sau un multiplu al primei).
 function singulara(n: number, rnd: Rnd): number[][] {
@@ -27,7 +27,10 @@ const natura: DefNatura = {
   abateri: {
     naturaNesingulara: { ro: '{0} nu este singulară: rangul ei este {1}, egal cu ordinul.', en: '{0} is not singular: its rank is {1}, equal to its order.' },
   },
-  incalca: (v) => (rang(v) === v.length ? abatere('naturaNesingulara', v.length) : null),
+  incalca(v) {
+    const { r, sigur } = judecaRang(v)
+    return r === v.length ? abatere('naturaNesingulara', r) : sigur ? null : laLimita('naturaAproapeSingulara')
+  },
   genereaza: ({ forma: [, n] }, rnd) => singulara(n, rnd),
   // orice rang de la 0 la n - 1: produsul unei matrice n × r cu una r × n
   oricare({ forma: [m, n] }, rnd) {

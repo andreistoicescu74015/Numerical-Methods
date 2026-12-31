@@ -1,5 +1,5 @@
 // Matrice patrata cu submatricele lider principale A[k], k = 1 : n-1, nesingulare.
-import { dominanta, intre, liderSingular, matrice, oarecare, pana, pivotNul, type DefNatura } from './_comun'
+import { dominanta, intre, liderSingular, matrice, oarecare, pana, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'lider',
@@ -16,7 +16,7 @@ const natura: DefNatura = {
   genereaza: ({ forma: [m, n] }, rnd) =>
     pana(
       () => matrice(m, n, () => oarecare(rnd)),
-      (A) => pivotNul(A, n) === 0,
+      (A) => !liderSingular(A, n),
       () => dominanta(m, n, rnd),
     ),
   // `genereaza` o dă și pe A nesingulară; aici, cam o dată din patru ultima linie este o combinație a

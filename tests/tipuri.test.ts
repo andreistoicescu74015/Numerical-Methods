@@ -74,6 +74,19 @@ describe('tipurile de matrice din meniu', () => {
     expect(proprietati([[1, 2], [2, 4], [3, 6]])).toEqual([{ cheie: 'propRang', args: [1] }])
   })
 
+  it('la limită, rândul de proprietăți nu scrie un rang și nici că matricea ar fi singulară sau nedefinită', () => {
+    const hilbert = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1)))
+    // nesingulară: determinantul valorilor păstrate este -2⁻⁵⁴
+    expect(chei([[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]])).toEqual(['propHessenbergInf', 'propLiderNu'])
+    expect(chei([[1, 0], [0, 1e-10]])).toEqual(['propDiagonala', 'propSimetrica', 'propDominanta', 'propLider'])
+    for (const n of [9, 10, 12]) expect(chei(hilbert(n))).toEqual(['propSimetrica', expect.stringMatching(/^propLider/)])
+    // sub 1, pragul se ia tot după cel mai mare element
+    expect(chei([[2e-10, 1e-10], [1e-10, 3e-10]])).toEqual(['propSimetrica', 'propDominanta', 'propNesingulara', 'propLider', 'propSpd'])
+    expect(chei([[3, 1], [1, 1 / 3], [1, 1 / 3]])).toEqual([])
+    // singulară chiar și exact: rangul se spune
+    expect(proprietati([[0.5, 1], [1, 2]]).find((p) => p.cheie === 'propSingulara')?.args).toEqual([1])
+  })
+
   it('raza spectrală a matricei de iterație, pe exemplele din curs pentru Jacobi și Gauss-Seidel', () => {
     // Jacobi, A = [2 1; 5 7]: D⁻¹N = [0 -1/2; -5/7 0], ρ = √(5/14)
     const j = proprietati([[2, 1], [5, 7]], 'jacobi').find((p) => p.cheie === 'propRhoJacobi')!

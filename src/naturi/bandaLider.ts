@@ -1,6 +1,6 @@
 // Matrice banda de latime inferioara r si superioara q (`latimi`), cu submatricele lider
 // principale A[k] nesingulare.
-import { afaraBenzii, dominanta, inBanda, liderSingular, matrice, oarecare, pana, pivotNul, type DefNatura } from './_comun'
+import { afaraBenzii, dominanta, inBanda, liderSingular, matrice, oarecare, pana, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'bandaLider',
@@ -20,7 +20,7 @@ const natura: DefNatura = {
     const inauntru = inBanda(r, q)
     return pana(
       () => matrice(m, n, (i, j) => (inauntru(i, j) ? oarecare(rnd) : 0)),
-      (A) => pivotNul(A, n) === 0,
+      (A) => !liderSingular(A, n),
       () => dominanta(m, n, rnd, inauntru),
     )
   },

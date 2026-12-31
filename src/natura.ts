@@ -6,7 +6,7 @@
 import type { Text } from './biblioteca/tipuri'
 import type { CheieText } from './i18n'
 import type { Sursa } from './surse'
-import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, latimiBanda, matrice, oarecare, ori, pasNepozitiv, pivotNul, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
+import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, judecaRang, latimiBanda, liderSingular, matrice, oarecare, ori, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
 
 export { esteMatrice, esteVector, rang }
 export type { Abatere, DefNatura, Tip, Valoare }
@@ -109,6 +109,7 @@ export function implicate(id: Natura): Map<Natura, { prin: Natura[]; sursa?: Sur
 
 // Valoarea are natura `id`. `l` sunt valorile de care depinde verificarea, ca la `incalca`. O valoare de alt
 // tip nu o are; o natură fără `incalca` nu se poate verifica, deci întrebarea este o greșeală a celui care o pune.
+// La limită răspunsul este nu și pentru o natură, și pentru opusa ei: matricea nu este nici nesingulară, nici singulară.
 export function are(id: Natura, v: Valoare, l: Partial<Legaturi> = {}): boolean {
   const d = natura(id)
   if (!d?.incalca) throw new Error(`natura "${id}" nu se poate verifica`)
@@ -202,10 +203,10 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   const p = (cheie: CheieText, ...args: (string | number)[]): Proprietate => ({ cheie, args })
   const m = A.length
   const n = A[0].length
-  if (m !== n) {
-    const r = rang(A)
-    return [m > n && r === n ? p('propColoane') : p('propRang', r)]
-  }
+  // La limită nu se spune nimic: rangul scris, "singulară" și "nu e pozitiv definită" ar putea fi false. Abaterea
+  // naturii cerute, arătată sub intrare, spune atunci ce se știe.
+  const { r, sigur } = judecaRang(A)
+  if (m !== n) return m > n && r === n ? [p('propColoane')] : sigur ? [p('propRang', r)] : []
   const rez: Proprietate[] = []
   const [jos, sus] = latimiBanda(A)
   if (n > 1) {
@@ -226,15 +227,14 @@ export function proprietati(A: number[][], iteratie?: 'jacobi' | 'gs'): Propriet
   const QtQ = A[0].map((_, i) => A[0].map((_, j) => A.reduce((s, l) => s + l[i] * l[j], 0)))
   if (QtQ.every((l, i) => l.every((x, j) => Math.abs(x - (i === j ? 1 : 0)) <= 1e-9))) rez.push(p('propOrtogonala'))
   if (esteDominanta(A)) rez.push(p('propDominanta'))
-  const r = rang(A)
-  rez.push(r === n ? p('propNesingulara') : p('propSingulara', r))
+  if (sigur) rez.push(r === n ? p('propNesingulara') : p('propSingulara', r))
   if (n > 1) {
-    const k = pivotNul(A, n - 1)
-    rez.push(k ? p('propLiderNu', k) : p('propLider'))
+    const a = liderSingular(A)
+    rez.push(a ? p('propLiderNu', ...a.args) : p('propLider'))
   }
   if (simetrica) {
-    const k = pasNepozitiv(A)
-    rez.push(k ? p('propNuSpd', k) : p('propSpd'))
+    const a = incalca('spd', A)
+    if (!a?.laLimita) rez.push(a ? p('propNuSpd', ...a.args) : p('propSpd'))
   }
   if (iteratie && A.every((l, i) => l[i] !== 0)) {
     const rho = Number(razaSpectrala(matriceIteratie(A, iteratie)).toPrecision(3))

@@ -1,5 +1,16 @@
 // Matrice simetrica si pozitiv definita.
-import { OGLINDA, abatere, asimetrie, intre, matrice, pana, pasNepozitiv, type DefNatura } from './_comun'
+import { OGLINDA, abatere, asimetrie, intre, intregi, laLimita, matrice, pana, prag, type Abatere, type DefNatura } from './_comun'
+import { minorLider } from './_exact'
+
+// O matrice simetrică este pozitiv definită exact când toți minorii ei lideri sunt pozitivi (criteriul lui
+// Sylvester). Primul care nu este arată și pasul la care factorizarea Cholesky dă α ≤ 0, pentru că α este câtul
+// dintre el și cel dinainte. La limită: scăzând pragul din diagonală, matricea nu mai este pozitiv definită.
+function verifica(A: number[][]): Abatere | null {
+  const k = minorLider(A, A.length, true)
+  if (k) return abatere('naturaPozitivDefinita', k)
+  const scazuta = A.map((l, i) => l.map((x, j) => (i === j ? x - prag(A) : x)))
+  return !intregi(A) && minorLider(scazuta, A.length, true) ? laLimita('naturaAproapeNedefinita') : null
+}
 
 const natura: DefNatura = {
   id: 'spd',
@@ -25,16 +36,15 @@ const natura: DefNatura = {
       en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}. The algorithm reads only the lower triangle.',
     },
     naturaPozitivDefinita: {
-      ro: '{0} nu este pozitiv definită sau este la limită: la pasul {1} al factorizării iese α ≤ 0 sau practic 0 (sub 10⁻⁹ față de cel mai mare element al lui {0}).',
-      en: '{0} is not positive definite or is borderline: step {1} of the factorization gives α ≤ 0 or practically 0 (below 10⁻⁹ relative to the largest entry of {0}).',
+      ro: '{0} nu este pozitiv definită: determinantul submatricei lider principale {0}[{1}] (colțul din stânga sus, de {1} x {1}) nu este pozitiv, iar la o matrice pozitiv definită toți acești determinanți sunt.',
+      en: '{0} is not positive definite: the determinant of the leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is not positive, and for a positive definite matrix all these determinants are.',
+    },
+    naturaAproapeNedefinita: {
+      ro: '{0} nu este pozitiv definită sau este foarte aproape de una care nu este: ajunge ca elementele de pe diagonala ei să scadă cu cel mult 10⁻⁹ din cel mai mare element ca să nu fie. În dublă precizie, factorizarea Cholesky se poate opri la un α ≤ 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
+      en: '{0} is not positive definite or is very close to a matrix that is not: lowering its diagonal entries by at most 10⁻⁹ of the largest entry is enough for it not to be. In double precision the Cholesky factorization may stop at an α ≤ 0, and the solution of a system with {0} may have many wrong digits.',
     },
   },
-  incalca(v) {
-    const stramba = asimetrie(v, 'naturaSimetrica')
-    if (stramba) return stramba
-    const k = pasNepozitiv(v)
-    return k ? abatere('naturaPozitivDefinita', k) : null
-  },
+  incalca: (v) => asimetrie(v, 'naturaSimetrica') ?? verifica(v),
   repara: OGLINDA,
   genereaza({ forma: [m, n] }, rnd) {
     // A = L Lᵀ cu L intreaga si diagonala pozitiva: factorul Cholesky iese exact L
@@ -48,7 +58,7 @@ const natura: DefNatura = {
         const B = matrice(m, n + 1, () => intre(rnd, -2, 2))
         return B.map((l) => B.map((c) => l.reduce((s, x, k) => s + x * c[k], 0)))
       },
-      (A) => pasNepozitiv(A) === 0,
+      (A) => !verifica(A),
       () => matrice(m, n, (i, j) => (i === j ? 2 : Math.abs(i - j) === 1 ? 1 : 0)),
     ),
 }

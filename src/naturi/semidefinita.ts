@@ -1,36 +1,24 @@
 // Matrice simetrică și pozitiv semidefinită: xᵀAx ≥ 0 pentru orice x.
-import { OGLINDA, abatere, asimetrie, intre, matrice, scurt, type DefNatura, type Rnd } from './_comun'
+import { OGLINDA, abatere, asimetrie, intre, intregi, laLimita, matrice, prag, scurt, type Abatere, type DefNatura, type Rnd } from './_comun'
+import { directieNegativa } from './_exact'
 
-const forma2 = (A: number[][], x: number[]): number => A.reduce((s, l, i) => s + x[i] * l.reduce((t, a, j) => t + a * x[j], 0), 0)
+const forma2 = (A: bigint[][], x: bigint[]): bigint => A.reduce((s, l, i) => s + x[i] * l.reduce((t, a, j) => t + a * x[j], 0n), 0n)
 
-// Un vector x cu xᵀAx < 0, sau null dacă nu există. Matricea S pornește de la A și se elimină simetric, cu
-// cel mai mare element diagonal ca pivot; coloanele lui W țin schimbarea de variabilă, S = WᵀAW, deci
-// s_jj = xᵀAx pentru x = coloana j a lui W. Un s_jj negativ este vectorul căutat. Dacă toate cele rămase sunt
-// 0, dar un s_ij nu este, atunci w_i ∓ w_j dă -2|s_ij|. Altfel S rămas este 0, iar A este semidefinită.
-function directieNegativa(A: number[][]): number[] | null {
-  const n = A.length
-  // sub acest prag un element rămas se socotește nul
-  const prag = 1e-9 * Math.max(...A.flat().map(Math.abs))
-  const S = A.map((l) => [...l])
-  const W = matrice(n, n, (i, j) => (i === j ? 1 : 0))
-  const col = (j: number) => W.map((l) => l[j])
-  const ramase = new Set(S.keys())
-  while (ramase.size) {
-    const jos = [...ramase].find((j) => S[j][j] < -prag)
-    if (jos !== undefined) return col(jos)
-    const p = [...ramase].reduce((a, b) => (S[b][b] > S[a][a] ? b : a))
-    if (S[p][p] <= prag) {
-      for (const i of ramase) for (const j of ramase) if (Math.abs(S[i][j]) > prag && i !== j) return W.map((l) => l[i] - Math.sign(S[i][j]) * l[j])
-      return null
-    }
-    ramase.delete(p)
-    for (const j of ramase) {
-      const mu = S[p][j] / S[p][p]
-      for (const l of W) l[j] -= mu * l[p]
-      for (const i of ramase) S[i][j] -= mu * S[i][p]
-    }
-  }
-  return null
+// Un vector x cu xᵀAx < 0, scris cu puține cifre, și valoarea aceasta: A nu este semidefinită. La limită: A nu este
+// semidefinită, dar cu pragul adunat pe diagonală devine. La o matrice întreagă x este întreg, deci valoarea se poate
+// verifica de mână; la una cu zecimale, pragul lasă valoarea destul sub 0 ca rotunjirile să nu o schimbe.
+function verifica(A: number[][]): Abatere | null {
+  const x = directieNegativa(A)
+  if (!x) return null
+  if (intregi(A)) return abatere('naturaSemidefinita', x.join(', '), Number(forma2(A.map((l) => l.map(BigInt)), x)))
+  const y = directieNegativa(A.map((l, i) => l.map((e, j) => (i === j ? e + prag(A) : e))))
+  if (!y) return laLimita('naturaAproapeSemidefinita')
+  // cel mai mare element devine 1 sau -1
+  const mare = y.reduce((m, e) => (e > m ? e : -e > m ? -e : m), 0n)
+  const [scris, deplin] = [4, 15].map((cifre) => y.map((e) => scurt(Number((e * 10n ** 17n) / mare) / 1e17, cifre)))
+  const valoare = (v: number[]): number => v.reduce((s, xi, i) => s + xi * A[i].reduce((u, a, j) => u + a * v[j], 0), 0)
+  const bun = valoare(scris) < -prag(A) ? scris : deplin
+  return abatere('naturaSemidefinita', bun.join(', '), scurt(valoare(bun)))
 }
 
 // BBᵀ, cu B întreagă, n × r
@@ -49,17 +37,12 @@ const natura: DefNatura = {
   implica: [{ id: 'simetrica' }],
   abateri: {
     naturaSemidefinita: { ro: '{0} nu este pozitiv semidefinită: pentru x = ({1}), xᵀ{0}x = {2}, care este sub 0.', en: '{0} is not positive semidefinite: for x = ({1}), xᵀ{0}x = {2}, which is below 0.' },
+    naturaAproapeSemidefinita: {
+      ro: '{0} este pozitiv semidefinită sau foarte aproape de una care este: ajunge ca elementele de pe diagonala ei să crească cu cel mult 10⁻⁹ din cel mai mare element ca să fie.',
+      en: '{0} is positive semidefinite or very close to a matrix that is: raising its diagonal entries by at most 10⁻⁹ of the largest entry is enough for it to be.',
+    },
   },
-  incalca(v) {
-    const stramba = asimetrie(v, 'naturaNesimetrica')
-    if (stramba) return stramba
-    const x = directieNegativa(v)
-    if (!x) return null
-    // vectorul scris cu puține cifre trebuie să arate același lucru: valoarea se calculează pe el
-    const rotunjit = x.map((e) => scurt(e, 4))
-    const bun = forma2(v, rotunjit) < 0 ? rotunjit : x
-    return abatere('naturaSemidefinita', bun.join(', '), scurt(forma2(v, bun)))
-  },
+  incalca: (v) => asimetrie(v, 'naturaNesimetrica') ?? verifica(v),
   repara: OGLINDA,
   genereaza: ({ forma: [m, n] }, rnd) => gram(m, n - 1, rnd),
   // orice rang de la 0 la n, deci uneori și pozitiv definită

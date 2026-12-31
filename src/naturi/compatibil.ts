@@ -1,5 +1,18 @@
 // Vector nenul b pentru care Ax = b are solutie; A este intrarea `cu`.
-import { abatere, esteMatrice, intre, nenul, pana, rang, vectorNul, type DefNatura } from './_comun'
+import { abatere, esteMatrice, intre, intregi, judecaRang, laLimita, nenul, pana, rang, vectorNul, type Abatere, type DefNatura } from './_comun'
+
+const mare = (v: number[]): number => Math.max(...v.map(Math.abs))
+
+// Sistemul are soluție exact când [A | b] are același rang ca A. Asta nu ține de mărimea lui b, deci, când elementele
+// nu sunt toate întregi, b se aduce întâi la mărimea lui A: altfel pragul s-ar lua după cel mai mare dintre ei. Un b
+// aflat sub prag de unul cu soluție este primit: cu zecimale, nici b = Ax calculat nu iese mai exact.
+function verifica(A: number[][], b: number[]): Abatere | null {
+  const cu = (f: number) => A.map((l, i) => [...l, b[i] * f])
+  const { r, sigur } = judecaRang(A)
+  if (rang(intregi(cu(1)) ? cu(1) : cu((mare(A.flat()) || 1) / mare(b))) <= r) return null
+  // fără rangul sigur al lui A, sistemul poate avea soluție: doar o matrice foarte apropiată sigur nu o are
+  return sigur ? abatere('naturaCompatibil') : laLimita('naturaAproapeIncompatibil')
+}
 
 const natura: DefNatura = {
   id: 'compatibil',
@@ -13,13 +26,16 @@ const natura: DefNatura = {
       ro: 'Sistemul nu este compatibil: niciun x nu dă Ax = {0}, deci reziduul nu poate ajunge la 0.',
       en: 'The system is not consistent: no x gives Ax = {0}, so the residual cannot reach 0.',
     },
+    naturaAproapeIncompatibil: {
+      ro: 'Sistemul Ax = {0} este incompatibil sau foarte aproape de unul incompatibil: ajunge ca elementele lui A să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca niciun x să nu mai dea Ax = {0}.',
+      en: 'The system Ax = {0} is inconsistent or very close to an inconsistent one: changing the entries of A by at most 10⁻⁹ of the largest one is enough for no x to give Ax = {0}.',
+    },
   },
   incalca(v, { cu: [A] }) {
     const nul = vectorNul(v)
     if (nul) return nul
     // un termen liber de alta lungime decat numarul de linii e semnalat de interpretor
-    if (esteMatrice(A) && A.length === v.length && rang(A.map((l, i) => [...l, v[i]])) !== rang(A)) return abatere('naturaCompatibil')
-    return null
+    return esteMatrice(A) && A.length === v.length ? verifica(A, v) : null
   },
   genereaza({ forma: [n], cu: [A] }, rnd) {
     if (!esteMatrice(A)) return nenul(n, rnd)

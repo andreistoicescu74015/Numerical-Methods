@@ -1,5 +1,5 @@
 // Matricea unitate plus una de rang cel mult 1: A = I + uvᵀ, adică A - I are rangul cel mult 1.
-import { abatere, matrice, nenul, oarecare, pana, rang, type DefNatura } from './_comun'
+import { abatere, judecaRang, laLimita, matrice, nenul, oarecare, pana, type DefNatura } from './_comun'
 
 const unitate = (i: number, j: number): number => (i === j ? 1 : 0)
 
@@ -11,11 +11,15 @@ const natura: DefNatura = {
   enunt: { ro: 'de forma I + uvᵀ', en: 'of the form I + uvᵀ' },
   notiune: 'unitate_plus_rang1',
   abateri: {
-    naturaUnitatePlusRang1: { ro: '{0} nu se poate scrie ca I + uvᵀ: {0} − I are rangul {1}, iar uvᵀ are rangul cel mult 1.', en: '{0} cannot be written as I + uvᵀ: {0} − I has rank {1}, and uvᵀ has rank at most 1.' },
+    naturaUnitatePlusRang1: { ro: '{0} nu se poate scrie ca I + uvᵀ: {0} − I are rangul cel puțin {1}, iar uvᵀ are rangul cel mult 1.', en: '{0} cannot be written as I + uvᵀ: {0} − I has rank at least {1}, and uvᵀ has rank at most 1.' },
+    naturaAproapeUnitatePlusRang1: {
+      ro: '{0} este de forma I + uvᵀ sau foarte aproape de una de forma aceasta: ajunge ca elementele lui {0} − I să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să aibă rangul 1.',
+      en: '{0} is of the form I + uvᵀ or very close to a matrix of this form: changing the entries of {0} − I by at most 10⁻⁹ of the largest one is enough to give it rank 1.',
+    },
   },
   incalca(v) {
-    const r = rang(v.map((l, i) => l.map((x, j) => x - unitate(i, j))))
-    return r > 1 ? abatere('naturaUnitatePlusRang1', r) : null
+    const { r, sigur } = judecaRang(v.map((l, i) => l.map((x, j) => x - unitate(i, j))))
+    return r > 1 ? abatere('naturaUnitatePlusRang1', r) : sigur ? null : laLimita('naturaAproapeUnitatePlusRang1')
   },
   genereaza({ forma: [m, n] }, rnd) {
     // det(I + uvᵀ) = 1 + vᵀu
