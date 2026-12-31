@@ -186,6 +186,8 @@ const grup: GrupNotiuni = {
       sursa: [
         { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'slide', curs: 'II', titlu: 'Sisteme liniare de ecuatii' },
+        { doc: 'slide', curs: 'VI', titlu: 'Descompunerea valorilor singulare (DVS) si rang' },
+        { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 1', pentru: { ro: 'Rangul ca număr al valorilor singulare nenule', en: 'The rank as the number of nonzero singular values' } },
       ],
       cere: ['imagine_nucleu', 'independenta_liniara', 'baza', 'nesingulara'],
     },

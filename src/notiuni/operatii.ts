@@ -130,6 +130,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
         { doc: 'seminar', nr: 1, loc: 'Problema 2' },
         { doc: 'carte', loc: 'secțiunea 1.5' },
+        { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 1', pentru: { ro: 'Normele scrise cu valorile singulare', en: 'The norms written with the singular values' } },
       ],
       cere: ['norma', 'norma_p', 'matvec', 'valoare_proprie'],
     },

@@ -366,6 +366,7 @@ const grup: GrupNotiuni = {
         { doc: 'slide', curs: 'IV', titlu: 'Rezolvarea problemei CMMP: m ≤ n' },
         { doc: 'slide', curs: 'IV', titlu: 'Patru metode de a rezolva cmmp - recapitulare' },
         { doc: 'seminar', nr: 3, loc: 'secțiunea 3.1' },
+        { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 2', pentru: { ro: 'Condițiile Moore-Penrose', en: 'The Moore-Penrose conditions' } },
       ],
       cere: ['cmmp', 'monica_epica', 'solutie_normala', 'proiector', 'factorizare_qr', 'identitate', 'nesingulara'],
     },
@@ -441,8 +442,8 @@ const grup: GrupNotiuni = {
       grup: 'ortogonal',
       titlu: { ro: 'Problema generală a celor mai mici pătrate', en: 'The general least squares problem' },
       text: {
-        ro: 'Dacă A nu are rang maxim, adică rang A = r < min(m, n), nici soluția în sensul celor mai mici pătrate nu mai este unică: o infinitate de vectori x dau același reziduu minim. Problema generală îl alege dintre ei pe cel de normă minimă, numit tot soluție normală; el este unic și egal cu A⁺b. Se calculează cu triangularizarea ortogonală completă: există Q și Z ortogonale și o matrice de permutare Π cu QᵀAΠZ = [S′ 0; 0 0], unde S′ este superior triunghiulară inversabilă, de ordin r. O altă cale pentru acest caz este descompunerea valorilor singulare.',
-        en: 'If A does not have full rank, that is rank A = r < min(m, n), the least squares solution is no longer unique either: infinitely many vectors x give the same minimal residual. The general problem picks among them the one of minimal norm, also called the normal solution; it is unique and equal to A⁺b. It is computed with the complete orthogonal triangularization: there are orthogonal Q and Z and a permutation matrix Π with QᵀAΠZ = [S′ 0; 0 0], where S′ is upper triangular and invertible, of order r. Another path for this case is the singular value decomposition.',
+        ro: 'Dacă A nu are rang maxim, adică rang A = r < min(m, n), nici soluția în sensul celor mai mici pătrate nu mai este unică: o infinitate de vectori x dau același reziduu minim. Problema generală îl alege dintre ei pe cel de normă minimă, numit tot soluție normală; el este unic și egal cu A⁺b. Se calculează cu triangularizarea ortogonală completă: există Q și Z ortogonale și o matrice de permutare Π cu QᵀAΠZ = [S′ 0; 0 0], unde S′ este superior triunghiulară inversabilă, de ordin r. Aceeași soluție se obține și din descompunerea valorilor singulare a lui A.',
+        en: 'If A does not have full rank, that is rank A = r < min(m, n), the least squares solution is no longer unique either: infinitely many vectors x give the same minimal residual. The general problem picks among them the one of minimal norm, also called the normal solution; it is unique and equal to A⁺b. It is computed with the complete orthogonal triangularization: there are orthogonal Q and Z and a permutation matrix Π with QᵀAΠZ = [S′ 0; 0 0], where S′ is upper triangular and invertible, of order r. The same solution is also obtained from the singular value decomposition of A.',
       },
       formula: "Q^T A\\, \\Pi\\, Z = \\begin{bmatrix} S' & 0 \\\\ 0 & 0 \\end{bmatrix}, \\qquad x^* = \\Pi Z \\begin{bmatrix} S'^{-1} & 0 \\\\ 0 & 0 \\end{bmatrix} Q^T b",
       exemplu: {
@@ -464,6 +465,7 @@ const grup: GrupNotiuni = {
       ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Triangularizarea ortogonala completa' },
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - problema generala CMMP', pentru: { ro: 'Soluția din descompunerea valorilor singulare', en: 'The solution from the singular value decomposition' } },
       ],
       cere: ['cmmp', 'rang', 'solutie_normala', 'pseudoinversa', 'qr', 'permutare_elementara', 'nesingulara'],
     },

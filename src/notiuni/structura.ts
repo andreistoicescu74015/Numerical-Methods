@@ -262,8 +262,8 @@ const grup: GrupNotiuni = {
       grup: 'structura',
       titlu: { ro: 'Matrice bidiagonală', en: 'Bidiagonal matrix' },
       text: {
-        ro: 'O matrice superior bidiagonală are elemente nenule doar pe diagonală și pe prima supradiagonală: b_ij = 0 pentru i > j sau i < j − 1. Una inferior bidiagonală le are pe diagonală și pe prima subdiagonală. Este o matrice triunghiulară bandă, deci un sistem cu ea se rezolvă prin substituție cu ≈ 3n flopi în loc de n². Apare ca factor: factorul L al unei matrice superior Hessenberg și factorul Cholesky al unei matrice tridiagonale pozitiv definite sunt inferior bidiagonale. Inversa ei este, în general, o matrice triunghiulară plină.',
-        en: 'An upper bidiagonal matrix has nonzero entries only on the diagonal and on the first superdiagonal: b_ij = 0 for i > j or i < j − 1. A lower bidiagonal one has them on the diagonal and on the first subdiagonal. It is a banded triangular matrix, so a system with it is solved by substitution with ≈ 3n flops instead of n². It appears as a factor: the factor L of an upper Hessenberg matrix and the Cholesky factor of a positive definite tridiagonal matrix are lower bidiagonal. Its inverse is, in general, a full triangular matrix.',
+        ro: 'O matrice superior bidiagonală are elemente nenule doar pe diagonală și pe prima supradiagonală: b_ij = 0 pentru i > j sau i < j − 1. Una inferior bidiagonală le are pe diagonală și pe prima subdiagonală. Este o matrice triunghiulară bandă, deci un sistem cu ea se rezolvă prin substituție cu ≈ 3n flopi în loc de n². Apare ca factor: factorul L al unei matrice superior Hessenberg și factorul Cholesky al unei matrice tridiagonale pozitiv definite sunt inferior bidiagonale. Orice matrice se poate aduce la forma superior bidiagonală într-un număr finit de operații, prin înmulțiri la stânga și la dreapta cu matrice ortogonale: este prima etapă a calculului valorilor singulare. Inversa unei matrice bidiagonale este, în general, o matrice triunghiulară plină.',
+        en: 'An upper bidiagonal matrix has nonzero entries only on the diagonal and on the first superdiagonal: b_ij = 0 for i > j or i < j − 1. A lower bidiagonal one has them on the diagonal and on the first subdiagonal. It is a banded triangular matrix, so a system with it is solved by substitution with ≈ 3n flops instead of n². It appears as a factor: the factor L of an upper Hessenberg matrix and the Cholesky factor of a positive definite tridiagonal matrix are lower bidiagonal. Every matrix can be brought to upper bidiagonal form in a finite number of operations, through multiplications on the left and on the right by orthogonal matrices: this is the first stage in computing the singular values. The inverse of a bidiagonal matrix is, in general, a full triangular matrix.',
       },
       formula: 'B = \\begin{bmatrix} \\times & \\times & 0 & 0 \\\\ 0 & \\times & \\times & 0 \\\\ 0 & 0 & \\times & \\times \\\\ 0 & 0 & 0 & \\times \\end{bmatrix}, \\qquad x_n = \\frac{d_n}{b_{nn}}, \\quad x_i = \\frac{d_i - b_{i,i+1}\\, x_{i+1}}{b_{ii}}',
       exemplu: {
@@ -271,11 +271,12 @@ const grup: GrupNotiuni = {
         en: 'For B = [2 1; 0 4] and d = (4, 8): x_2 = 8/4 = 2 and x_1 = (4 − 1 · 2)/2 = 1.',
       },
       sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - reducerea la forma bidiagonala' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.1' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.3' },
         { doc: 'seminar', nr: 2, loc: 'Problema 2.8' },
       ],
-      cere: ['triunghiulara', 'banda', 'substitutie', 'hessenberg', 'cholesky'],
+      cere: ['triunghiulara', 'banda', 'substitutie', 'hessenberg', 'cholesky', 'ortogonala'],
     },
   ],
 }
