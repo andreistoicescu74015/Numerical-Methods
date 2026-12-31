@@ -6,14 +6,4 @@ export const FARA_CITAT: string[] = [
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
   // src/notiuni/ortogonal.ts
   'noțiunea lq | Cursul IV, "Sisteme liniare subdeterminate: m ≤ n" | Factorizarea LQ este A = LV, cu L de tip m × m și V de tip m',
-  // src/greseli.ts
-  'fără loc | Cursul I, "Aplicatia 2 - valorile proprii ale unei matrici" | Pentru o matrice A de ordin 3, (A − λ²I₂)c = 0.',
-  'fără loc | Cursul I, "Aplicatia 3 - valorile proprii ale unei matrici cont." | eˣ = 1 + x + x² + ..., de unde e^(At) = I + At + A²t² + ...',
-  'fără loc | Cursul I, "Aplicatia 3 - valorile proprii ale unei matrici cont." | Pentru λ = α + jβ, e^(λt) = e^(αt)(cos β + j sin β).',
-  'fără loc | Cursul I, "Aplicatia 3 - valorile proprii ale unei matrici cont." | e^(αt) tinde la 0 când t crește dacă și numai dacă α ≤ 0.',
-  'fără loc | Cursul IV, "Regresie & Predictie cont." | Populația planetei prezisă pentru 1990 este de 5.32 milioane',
-  'fără loc | Cursul IV, "Compressed sensing" | Shanon, Candez.',
-  'fără loc | Seminarul 2, Problema 2.5 | Pentru un sistem de ordin 2n, algoritmul GPP necesită ≈ (2n)',
-  'fără loc | Seminarul 3, Problema 3.13 | Reflectorul dat de vectorul u este I₂ − 2uuᵀ/‖u‖.',
-  'fără loc | Cartea cursului, Problema 1.15 | Produsul C = AB a două matrice bandă, de lățimi p și q, poat',
 ]
