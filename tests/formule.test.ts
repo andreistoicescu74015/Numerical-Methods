@@ -2,7 +2,7 @@ import katex from 'katex'
 import { describe, expect, it } from 'vitest'
 import { bucatiFormula, grupuriRupt, rupturi } from '../src/componente/Formula'
 import { TEXTE } from '../src/i18n'
-import { BIBLIOTECA, type Algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, type Algoritm, type Text } from '../src/biblioteca'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NOTIUNI } from '../src/notiuni'
@@ -11,6 +11,12 @@ import { OPERATII } from '../src/operatii'
 function intrariExemplu(alg: Algoritm) {
   return Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu]))
 }
+
+// Textele din src/texte, cate un fisier de pachet al paginii: toate perechile { ro, en } exportate, oricat
+// de adanc stau (un dictionar, sau un text pentru fiecare fel de rand).
+const FISIERE_TEXTE = Object.entries(import.meta.glob<Record<string, unknown>>('../src/texte/*.ts', { eager: true })).filter(([cale]) => !cale.endsWith('/_comun.ts'))
+const esteText = (x: object): x is Text => 'ro' in x && 'en' in x && typeof x.ro === 'string' && typeof x.en === 'string'
+const textele = (x: unknown): Text[] => (typeof x !== 'object' || x === null ? [] : esteText(x) ? [x] : Object.values(x).flatMap(textele))
 
 describe('formulele scrise de mână sunt LaTeX valid pentru KaTeX', () => {
   const valid = (tex: string, unde: string) => expect(() => katex.renderToString(tex, { throwOnError: true, strict: false }), `${unde}: ${tex}`).not.toThrow()
@@ -53,8 +59,15 @@ describe('formulele scrise de mână sunt LaTeX valid pentru KaTeX', () => {
       ...BIBLIOTECA.flatMap((a) => [a.titlu, a.descriere, a.curs, a.cost, a.practic, ...a.etape.map((e) => e.text), ...a.intrari.map((i) => i.descriere)]),
       ...NOTIUNI.flatMap((n) => [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), n.sursa]),
       ...Object.values(TEXTE),
+      ...FISIERE_TEXTE.flatMap(([, m]) => textele(m)),
     ]
     for (const t of texte) for (const s of [t.ro, t.en]) expect(s).not.toMatch(/[„”“’‘–—→]/)
+  })
+
+  it('textele unui fișier din src/texte se găsesc toate, oricum ar fi așezate, și fiecare fișier are', () => {
+    const [a, b, c] = ['a', 'b', 'c'].map((x) => ({ ro: x, en: x }))
+    expect(textele({ TEXTE: { a, b }, EXPLICATII: { reziduu: { titlu: c } }, FERESTRE: 3, functie: () => a })).toEqual([a, b, c])
+    for (const [cale, m] of FISIERE_TEXTE) expect(textele(m).length, cale).toBeGreaterThan(0)
   })
 })
 
