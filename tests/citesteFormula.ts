@@ -113,9 +113,19 @@ export function citeste(tex: string): Citit {
     }
     return a
   }
+  // Partea întreagă a radicalului, prin metoda lui Newton pe întregi: pătratul lui 10²⁰⁰ nu încape în dublă precizie.
+  function radacina(y: bigint): bigint {
+    if (y < 2n) return y
+    let a = 1n << BigInt(Math.floor(y.toString(2).length / 2) + 1)
+    for (;;) {
+      const b = (a + y / a) / 2n
+      if (b >= a) return a
+      a = b
+    }
+  }
   function radical(x: Q, patrat: boolean): Tabel {
     if (patrat) return numar(x)
-    const r = x.map((y) => BigInt(Math.round(Math.sqrt(Number(y))))) as Q
+    const r = x.map(radacina) as Q
     if (r[0] * r[0] !== x[0] || r[1] * r[1] !== x[1]) throw new Oprit('irational')
     return numar(r)
   }
