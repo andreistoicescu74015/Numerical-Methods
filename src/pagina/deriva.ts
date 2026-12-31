@@ -233,7 +233,7 @@ export function etapele(r: RulareCurenta, alg: Algoritm | null, limba: Limba): E
 // Formula de cost a algoritmului, evaluată pentru intrările rulate, lângă flopii numărați; `evaluari` sunt
 // cele ale condiției "cât timp", cu una mai multe decât iterațiile.
 export const costEstimat = (r: RulareCurenta, alg: Algoritm, evaluari: number): number | null =>
-  r.rez.final === 'eroare' ? null : alg.estimare(marimiDin(r.intrari, Math.max(evaluari - 1, 0)))
+  r.rez.final === 'eroare' ? null : alg.estimare(marimiDin(r.intrari, Math.max(evaluari - 1, 0), r.rez.scalari))
 
 // Flopii algoritmului pentru matrice oarecare din care este adaptat acesta, pe aceleași intrări; null când
 // nu este o adaptare, când din intrările lui nu se pot obține cele ale bazei sau când unul dintre ei nu ajunge

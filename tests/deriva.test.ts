@@ -168,6 +168,11 @@ describe('restul paginii', () => {
     expect(costEstimat(rulata(problema('G', { A: [[0, 1], [1, 0]] })), algoritm('G')!, 0)).toBeNull()
   })
 
+  it('formula costului poate citi scalarii de la sfârșitul rulării', () => {
+    const r = rulata(propriu('r ← 2\nr ← r + 1'))
+    expect(costEstimat(r, { ...algoritm('G')!, estimare: (x) => 10 * (x.finale?.r ?? 0) }, 0)).toBe(30)
+  })
+
   it('costul bazei se numără și când intrările ei se calculează din cele ale variantei', () => {
     // y = A x ca produs de matrice, cu x drept matrice cu o coloană; relația o dă testul
     const alg = algoritm('matvec')!
