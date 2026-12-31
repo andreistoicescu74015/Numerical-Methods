@@ -164,12 +164,16 @@ describe('fișele algoritmilor', () => {
             if (rez.final === 'gata') expect(('tablou' in g ? g.tablou : g).d.every(Number.isFinite), `${e.id}, pasul ${k + 1}, ${v.nume}`).toBe(true)
           }
           f.scene?.forEach((s, i) => { const d = s.forme(x); if (d) { vazute.add(`scena ${i}`); expect(JSON.stringify(d)).not.toContain('null') } })
-          for (const u of f.urmarite ?? [])
-            for (const [fel, v] of [['mărimea', u.valoare(x)], ['pragul', u.prag?.(x) ?? null]] as const) {
-              if (v === null) continue
+          for (const u of f.urmarite ?? []) {
+            // un numar sau o lista, cate unul pentru fiecare curba; o lista goala nu arata nimic
+            const [v, prag] = [u.valoare(x), u.prag?.valoare(x) ?? null]
+            for (const [fel, numere] of [['mărimea', v], ['pragul', prag]] as const) {
+              if (numere === null || [numere].flat().length === 0) continue
               vazute.add(`${fel} ${u.nume}`)
-              if (rez.final === 'gata') expect(Number.isFinite(v), `${e.id}, pasul ${k + 1}, ${fel} ${u.nume}`).toBe(true)
+              if (rez.final === 'gata') expect([numere].flat().every(Number.isFinite), `${e.id}, pasul ${k + 1}, ${fel} ${u.nume}`).toBe(true)
             }
+            if (Array.isArray(prag) && v !== null) expect(prag.length, `${e.id}, pasul ${k + 1}: câte un prag pentru fiecare curbă ${u.nume}`).toBe([v].flat().length)
+          }
         }
       }
       expect([...vazute].sort()).toEqual([...declarate].sort())
@@ -180,6 +184,8 @@ describe('fișele algoritmilor', () => {
       if (f.bucla !== undefined) expect(bucla, `linia ${f.bucla} nu este o buclă de pe primul nivel`).toBeDefined()
       // numarul de pasi ai buclei se verifica in tests/invarianti.test.ts, pe intrarile din `teste.invariant`
       if (f.invariant && bucla?.tip === 'pentru') expect(f.teste.invariant).toBeDefined()
+      // fara un loc care sa il enunte, un invariant isi spune singur motivul
+      if (f.invariant && !f.invariant.sursa) expect(f.invariant.seMentine, 'un invariant fără sursă spune de ce se menține').toBeDefined()
       const [bun, rau] = f.teste.stricat
       expect(f.sursa.split(bun)).toHaveLength(2)
       const stricata = f.sursa.replace(bun, rau)
@@ -207,7 +213,7 @@ describe('fișele algoritmilor', () => {
             })
           })
         : []
-      f.urmarite?.forEach((u) => latex(u.nume))
+      f.urmarite?.forEach((u) => [u.nume, ...(u.prag ? [u.prag.nume] : [])].forEach(latex))
       if (f.invariant?.seMentine?.formula) latex(f.invariant.seMentine.formula)
       for (const t of enunturi) expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.plural)
       const parteaSursa = [...randuriSursa(f), ...surseFisa(f).map(textSursa), ...f.fataDeSursa.map((d) => d.text)]

@@ -189,7 +189,7 @@ export interface Invariant {
   // trecerea, cu linia de pseudocod care o face, si se ajunge la cel de la k + 1. Aceeasi forma ca un pas din
   // `demonstratie` a unei notiuni; `formula` este LaTeX.
   seMentine?: { text: Text; formula?: string }
-  // locul care il enunta; lipsa: gasit si verificat aici
+  // locul care il enunta; lipsa: gasit si verificat aici, iar atunci `seMentine` ii tine locul
   sursa?: Sursa
 }
 
@@ -227,10 +227,12 @@ export interface Marime {
   // LaTeX
   nume: string
   text: Text
-  // null: nu are sens la acest pas
-  valoare: (m: Moment) => number | null
-  // pragul cu care se compara marimea (tol), desenat ca o linie langa curba; null: nu are sens la acest pas
-  prag?: (m: Moment) => number | null
+  // null: nu are sens la acest pas; o lista: cate o curba pentru fiecare element (|h_21|, |h_32|, ...), in aceeasi
+  // ordine la fiecare pas
+  valoare: (m: Moment) => number | number[] | null
+  // Pragul cu care se compara marimea (tol), desenat ca o linie langa curba: numele lui (LaTeX) si valoarea la
+  // pasul acesta, una pentru toate curbele sau o lista, cate una pentru fiecare; null: nu are sens la acest pas
+  prag?: { nume: string; valoare: (m: Moment) => number | number[] | null }
   // curba se deseneaza pe scara logaritmica
   logaritmic?: true
   sursa?: Sursa
