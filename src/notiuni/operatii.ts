@@ -67,12 +67,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'II', titlu: 'Spatiul vectorial Rⁿ' },
           scrie: {
-            ro: 'O normă este o funcție cu ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ și ‖x + y‖ ≤ ‖x‖ + ‖y‖.',
-            en: 'A norm is a function with ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ and ‖x + y‖ ≤ ‖x‖ + ‖y‖.',
+            ro: 'Dintre condițiile care definesc o normă lipsește aceea ca ‖x‖ = 0 doar pentru x = 0.',
+            en: 'Of the conditions that define a norm, the one that ‖x‖ = 0 only for x = 0 is missing.',
           },
           corect: {
-            ro: 'Lipsește condiția ca ‖x‖ = 0 doar pentru x = 0. Fără ea și |x_1| ar fi o normă pe R².',
-            en: 'The condition that ‖x‖ = 0 only for x = 0 is missing. Without it |x_1| would be a norm on R² too.',
+            ro: 'O normă este 0 doar pentru x = 0. Fără această condiție, și |x_1| ar fi o normă pe R².',
+            en: 'A norm is 0 only for x = 0. Without this condition, |x_1| would be a norm on R² too.',
           },
         },
       ],
@@ -151,12 +151,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 1, loc: 'Problema 1.1' },
           scrie: {
-            ro: 'A și B sunt din R^(mn×n), iar produsul lor scalar este suma după i = 1 : m și j = 1 : n a produselor a_ij b_ij.',
-            en: 'A and B are in R^(mn×n), and their inner product is the sum over i = 1 : m and j = 1 : n of the products a_ij b_ij.',
+            ro: '"Fie două matrice A, B ∈ Rᵐⁿˣⁿ", iar produsul lor scalar este "σ = Σ_(i=1:m) Σ_(j=1:n) a_ijb_ij".',
+            en: '"Fie două matrice A, B ∈ Rᵐⁿˣⁿ" (let A, B ∈ Rᵐⁿˣⁿ be two matrices), and their inner product is "σ = Σ_(i=1:m) Σ_(j=1:n) a_ijb_ij".',
           },
           corect: {
-            ro: 'A și B sunt din R^(m×n), cum arată limitele sumei.',
-            en: 'A and B are in R^(m×n), as the limits of the sum show.',
+            ro: 'A și B sunt din Rᵐˣⁿ, cum arată limitele sumei care dă produsul lor scalar: i = 1 : m și j = 1 : n.',
+            en: 'A and B are in Rᵐˣⁿ, as the limits of the sum that gives their inner product show: i = 1 : m and j = 1 : n.',
           },
         },
       ],

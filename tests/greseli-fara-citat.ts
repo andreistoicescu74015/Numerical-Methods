@@ -4,8 +4,6 @@
 export const FARA_CITAT: string[] = [
   // src/notiuni/operatii.ts
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
-  'noțiunea norma_p | Cursul II, "Spatiul vectorial Rⁿ" | O normă este o funcție cu ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ și ‖x + y‖',
-  'noțiunea urma | Seminarul 1, Problema 1.1 | A și B sunt din R^(mn×n), iar produsul lor scalar este suma ',
   // src/notiuni/spatii.ts
   'noțiunea independenta_liniara | Cursul II, "Spatiul vectorial Rⁿ" | Vectorii u_1, ..., u_p sunt liniar independenți dacă nu exis',
   'noțiunea imagine_nucleu | Cursul II, "Matrice in R^(m×n)" | Ker A = {x ∈ Rˣ : Ax = 0}.',
