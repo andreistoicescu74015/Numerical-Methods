@@ -192,13 +192,22 @@ function Rand({ titlu, lista, intre = '; ', celMult = Infinity }: { titlu: strin
   )
 }
 
-// Părțile unei formule, despărțite prin \quad, trec una sub alta când nu încap, iar una mai lată decât foaia trece pe rândul
-// următor după un semn de relație: rupturile și golul dintre părți sunt în stilul clasei `parte`.
-const peParti = (tex: string | undefined): string | undefined =>
-  tex &&
-  taie(tex, /\s*\\q?quad\b\s*/)
-    .bucati.map((parte) => `\\htmlClass{parte}{${parte}}`)
-    .join('\\allowbreak ')
+// Locurile în care se rupe o formulă care nu încape, de la cel mai bun: între părțile despărțite prin \qquad, prin \quad,
+// între egalitățile despărțite prin ", \;\;", apoi după un semn de relație. ":" și "∈" nu sunt aici, pentru că "1 : n" și
+// "x ∈ V" se citesc dintr-o bucată.
+const PARTI = [/\s*\\qquad\b\s*/, /\s*\\quad\b\s*/, /(?<=,)\s+\\;\s*\\;\s*/]
+const RELATIE = /\s*(?:\\;\s*)?(?:[=<>]|\\(?:le|ge|neq?|approx|preceq|succeq|iff|Longrightarrow|leftarrow|leftrightarrow|to)\b)(?:\\;)?\s*/
+
+// Formula în cutii, una în alta, pe care stilul le așază pe rânduri: `parte` pentru fiecare despărțitură, `bucata` pentru ce
+// nu se mai rupe, `gol` între părți.
+function peBucati(tex: string, [desparte, ...restul] = PARTI): string {
+  if (desparte)
+    return taie(tex, desparte)
+      .bucati.map((parte) => `\\htmlClass{parte}{${peBucati(parte, restul)}}`)
+      .join('\\htmlClass{gol}{}')
+  const { bucati, separatori } = taie(tex, RELATIE)
+  return bucati.map((b, k) => `\\htmlClass{bucata}{${b} ${separatori[k] ?? ''}}`).join('')
+}
 
 // Ce scrie `CorpNotiune` până la demonstrație; sursa și greșelile vin în foaie după legături. Motivul este un paragraf al
 // lui. Componenta nu primește nimic din pagină, ca formulele să nu se deseneze din nou la fiecare pas al rulării.
@@ -209,8 +218,8 @@ const Corp = memo(function Corp({ n }: { n: Notiune }) {
   const corp: Notiune = {
     ...n,
     text: { ...n.text, [limba]: paragrafe.at(-1) },
-    formula: peParti(n.formula),
-    demonstratie: n.demonstratie?.map((p) => ({ ...p, formula: peParti(p.formula) })),
+    formula: n.formula && peBucati(n.formula),
+    demonstratie: n.demonstratie?.map((p) => ({ ...p, formula: p.formula && peBucati(p.formula) })),
     sursa: [],
     greseli: undefined,
   }

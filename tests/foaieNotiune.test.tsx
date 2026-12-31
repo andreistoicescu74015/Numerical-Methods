@@ -6,7 +6,6 @@ import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { FoaieNotiune } from '../src/componente/FoaieNotiune'
-import { taie } from '../src/componente/Formula'
 import type { Greseala } from '../src/greseli'
 import { TEXTE, formateaza } from '../src/i18n'
 import { legaturi } from '../src/legaturi-notiuni'
@@ -309,8 +308,16 @@ describe('regulile care țin pe toate noțiunile', () => {
     }
   })
 
-  it('fiecare formulă rămâne LaTeX valid, cu o cutie pentru fiecare parte a ei', async () => {
-    let parti = 0
+  // o formulă cum o scrie foaia: cutiile ei, de la cele mari la bucățile care nu se mai rup, și textul care se vede
+  const cutii = (tex: string) => {
+    const e = document.createElement('div')
+    e.innerHTML = katex.renderToString(tex, { throwOnError: true, trust: true, strict: false, displayMode: true })
+    const vazut = e.querySelector('.katex-html')!
+    return { vazut: vazut.textContent!, bucati: [...vazut.querySelectorAll('.bucata')].map((b) => b.textContent!), parti: [...vazut.querySelectorAll('.parte')].map((p) => p.textContent!) }
+  }
+
+  it('fiecare formulă rămâne LaTeX valid și întreagă, tăiată doar după un semn de relație sau între părțile ei', async () => {
+    let bucati = 0
     for (const n of NOTIUNI) {
       const scrise = [n.formula, ...(n.demonstratie ?? []).map((p) => p.formula)].filter((f) => f !== undefined)
       if (!scrise.length) continue
@@ -318,15 +325,28 @@ describe('regulile care țin pe toate noțiunile', () => {
       const aratate = texte(inFata(), '.formula')
       expect(aratate.length, n.id).toBe(scrise.length)
       scrise.forEach((tex, k) => {
-        const ale = taie(tex, /\s*\\q?quad\b\s*/).bucati
-        const html = katex.renderToString(aratate[k]!, { throwOnError: true, trust: true, strict: false, displayMode: true })
-        expect(html.match(/class="enclosing parte"/g)?.length, `${n.id}: ${tex}`).toBe(ale.length)
-        // fiecare într-o cutie a ei, ca rândul să se poată rupe între ele
-        expect(html.match(/class="katex-base"/g)?.length, `${n.id}: ${tex}`).toBe(ale.length)
-        parti += ale.length
+        const c = cutii(aratate[k]!)
+        expect(c.vazut, `${n.id}: ${tex}`).toBe(cutii(tex).vazut)
+        // toate bucățile la un loc sunt formula, deci nimic nu rămâne în afara lor
+        expect(c.bucati.join(''), `${n.id}: ${tex}`).toBe(c.vazut)
+        // un interval (1 : n) și o apartenență (x ∈ V) nu se rup
+        for (const b of c.bucati.slice(0, -1)) expect(b.at(-1), `${n.id}: ${b}`).not.toMatch(/[∈+−([]/)
+        bucati += c.bucati.length
       })
     }
-    expect(parti).toBeGreaterThan(NOTIUNI.length)
+    expect(bucati).toBeGreaterThan(NOTIUNI.length)
+  })
+
+  it('o parte lată se rupe întâi între egalitățile ei, iar o condiție rămâne cu ce urmează din ea', async () => {
+    const parti = async (id: string) => {
+      await deschide([id])
+      return cutii(texte(inFata(), '.formula')[0]!).parti
+    }
+    expect(await parti('pseudoinversa_dvs')).toEqual(expect.arrayContaining(['AXA=A,', 'XAX=X,', '(AX)T=AX,', '(XA)T=XA']))
+    expect(await parti('ordonare_dvs')).toEqual(expect.arrayContaining(['U(:,j)↔U(:,j+1),', 'V(:,j)↔V(:,j+1)']))
+    expect(await parti('comutativitate_simetrice')).toEqual(expect.arrayContaining(['B=UΛB\u200bUT,']))
+    // \\quad desparte ce este în aceeași parte, \\qquad părțile: "A = VΣVᵀ" ține de A = Aᵀ ⪰ 0
+    expect(await parti('simetrica_dvs')).toEqual(expect.arrayContaining(['A=AT⪰0:σi\u200b=λi\u200b,A=VΣVT']))
   })
 
   it('se deschide la oricare noțiune, în ambele limbi', async () => {

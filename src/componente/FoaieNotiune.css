@@ -146,8 +146,9 @@
   font-weight: 600;
 }
 
-/* Formula pornește de la marginea textului. Părțile ei (.parte) trec una sub alta când nu încap, iar una mai lată decât
-   foaia trece pe rândul următor după un semn de relație; ce nu încape nici așa se derulează în locul lui. */
+/* Formula pornește de la marginea textului. Este făcută din cutii (peBucati din FoaieNotiune.tsx): o parte care nu încape
+   lângă cea dinainte trece întreagă pe rândul următor, iar una mai lată decât foaia se rupe în părțile din ea, apoi
+   între bucăți. Ce nu încape nici așa se derulează în locul lui. */
 .foaie-notiune .formula {
   min-height: 0;
   padding: 0.25rem 0 0.1rem;
@@ -160,38 +161,42 @@
 
 .foaie-notiune .katex-display > .katex {
   text-align: left;
-  white-space: normal;
 }
 
-/* KaTeX face din fiecare parte o cutie; golul de după ea este un spațiu, care dispare la capătul rândului */
+/* KaTeX pune totul într-o cutie care nu se rupe, cu înălțimea celei mai înalte părți */
 .foaie-notiune .katex-base {
   display: inline;
-}
-
-.foaie-notiune .katex-base > .mspace {
-  display: none;
-}
-
-.foaie-notiune .katex-base::after {
-  content: ' ';
   white-space: normal;
-  word-spacing: 1.6em;
+}
+
+.foaie-notiune .katex-strut {
+  display: none;
 }
 
 .foaie-notiune .parte {
   display: inline-block;
   max-width: 100%;
+}
+
+/* marginile țin rândurile unei formule departe unul de altul, oricât de înalte sunt */
+.foaie-notiune .bucata {
+  display: inline-block;
   margin: 0.2rem 0;
+  white-space: nowrap;
 }
 
-/* singurul loc în care o parte se poate rupe */
-.foaie-notiune .parte > .mrel + .mspace {
-  display: inline;
-  white-space: normal;
+/* golul dintre două părți este un spațiu, care dispare la capătul rândului */
+.foaie-notiune .gol::before {
+  content: ' ';
+  word-spacing: 1.6em;
 }
 
-.foaie-notiune .parte > .mrel + .mspace::before {
-  content: '\200B';
+.foaie-notiune .parte > .gol::before {
+  word-spacing: 0.8em;
+}
+
+.foaie-notiune .parte .parte > .gol::before {
+  word-spacing: 0.35em;
 }
 
 .foaie-corp .foaie-rand {
