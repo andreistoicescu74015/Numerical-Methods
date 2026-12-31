@@ -1,0 +1,80 @@
+{
+ "sursa": "python/mn/alg/RF.py",
+ "cazuri": [
+  {
+   "algoritm": "RF",
+   "descriere": "a doua coloana a exemplului de triangularizare din curs",
+   "intrari": {
+    "u": [
+     -3.0,
+     -0.3333333333333333,
+     0.6666666666666666
+    ],
+    "β": 1.6666666666666667,
+    "y": [
+     3.0,
+     1.0,
+     -1.0
+    ]
+   },
+   "iesiri": {
+    "y": [
+     -1.0,
+     1.7999999999999998,
+     -2.5999999999999996
+    ]
+   }
+  },
+  {
+   "algoritm": "RF",
+   "descriere": "vectorul din care a fost generat reflectorul",
+   "intrari": {
+    "u": [
+     -3.0,
+     0.6666666666666666,
+     0.0,
+     0.3333333333333333
+    ],
+    "β": 1.6666666666666667,
+    "y": [
+     2.0,
+     2.0,
+     0.0,
+     1.0
+    ]
+   },
+   "iesiri": {
+    "y": [
+     -3.0,
+     0.0,
+     0.0,
+     0.0
+    ]
+   }
+  },
+  {
+   "algoritm": "RF",
+   "descriere": "beta nul",
+   "intrari": {
+    "u": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "β": 0.0,
+    "y": [
+     1.0,
+     2.0,
+     3.0
+    ]
+   },
+   "iesiri": {
+    "y": [
+     1.0,
+     2.0,
+     3.0
+    ]
+   }
+  }
+ ]
+}
