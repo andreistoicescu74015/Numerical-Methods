@@ -257,21 +257,40 @@ export interface Teste extends TesteAzi {
 
 // ---------------------------------------------------------------- fisa
 
-// Problema pe care o rezolva: randul din tabelul "problema pe structura" al catalogului.
+// Problema pe care o rezolva: randul din tabelul "problema pe structura" al catalogului. Un algoritm sta la ce
+// calculeaza, nu la mijlocul prin care ajunge acolo: rangul aflat din DVS este la 'rang'.
 export type Problema =
+  // produse de vectori si de matrice: scalar, exterior, matrice cu vector, matrice cu matrice
   | 'produs'
+  // norma unui vector sau a unei matrice
   | 'norma'
+  // un sistem cu matricea triunghiulara, prin substitutie
   | 'sistemTriunghiular'
+  // aducerea unei matrice la forma superior triunghiulara prin eliminare gaussiana, cu sau fara pivotare
   | 'triangularizare'
+  // scrierea unei matrice ca produs de factori triunghiulari sau diagonali: LU, LDLᵀ, LLᵀ
   | 'factorizare'
+  // solutia unui sistem Ax = b, cu o metoda directa sau prin iteratii
   | 'sistem'
+  // A⁻¹ sau, cand A nu este inversabila, A⁺
   | 'inversa'
+  // determinantul unei matrice patrate
   | 'determinant'
+  // o singura transformare ortogonala, reflector sau rotatie: constructia si aplicarea ei
   | 'transformare'
+  // aducerea unei matrice la forma triunghiulara prin transformari ortogonale (QR, QL, LQ) si ortogonalizarea
+  // coloanelor ei
   | 'ortogonalizare'
+  // solutia in sensul celor mai mici patrate sau de norma minima si marimile ei: reziduul, scorurile leverage
   | 'cmmp'
+  // valorile si vectorii proprii, formele prin care se ajunge la ele (Hessenberg, Schur) si polinomul caracteristic
   | 'valoriProprii'
+  // valorile si vectorii singulari si formele prin care se ajunge la ele (bidiagonala)
   | 'dvs'
+  // cate linii sau coloane liniar independente are o matrice, in calcul exact sau peste o toleranta
+  | 'rang'
+  // o matrice de rang dat, cat mai aproape de una data sau de elementele ei cunoscute
+  | 'aproximareRang'
 
 // Asezarea unui sistem ca ecuatie A · x = b.
 export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
