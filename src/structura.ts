@@ -12,7 +12,6 @@ import { getLimba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
 import { stareInitiala, type Oprire } from './niveluri'
 import { TEXTE_STRUCTURA } from './texte/structura'
-import './structura.css'
 
 // 'umplut': era zero și a devenit nenul; 'nou': era nenul și a devenit zero
 export type Semn = 'nenul' | 'zero' | 'umplut' | 'nou'
