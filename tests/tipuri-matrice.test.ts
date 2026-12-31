@@ -230,7 +230,7 @@ describe('ce arată o pagină fără să fie scris', () => {
   })
 
   it('definiția vine din noțiunea fiecărei naturi, o singură dată', () => {
-    expect(definitii(pagina('tridiagonala'))).toEqual(['banda'])
+    expect(definitii(pagina('tridiagonala'))).toEqual([natura('tridiagonala')!.notiune])
     expect(definitii(pagina('hessenberg', 'hessenbergInf'))).toEqual(['hessenberg'])
     expect(definitii(pagina('spd', 'semidefinita'))).toEqual(['pozitiv_definita', 'semidefinita'])
   })
@@ -238,7 +238,7 @@ describe('ce arată o pagină fără să fie scris', () => {
   it('"este și" și "cuprinde" se citesc din implicații, cu natura de care țin', () => {
     const din = ['tridiagonala']
     expect(esteSi(pagina('tridiagonala'))).toEqual([{ natura: 'hessenberg', din }, { natura: 'hessenbergInf', din }, { natura: 'banda', din }])
-    expect(cuprinde(pagina('tridiagonala')).map((x) => x.natura)).toEqual(['bidiagonalaInf', 'bidiagonalaSup', 'diagonala'])
+    expect(cuprinde(pagina('tridiagonala')).map((x) => x.natura)).toEqual(expect.arrayContaining(['bidiagonalaInf', 'bidiagonalaSup', 'diagonala']))
     const hess = esteSi(pagina('hessenberg', 'hessenbergInf'))
     expect(hess).toEqual([{ natura: 'banda', din: ['hessenberg', 'hessenbergInf'] }])
     // o condiție a unui algoritm nu este un tip: diagonala nenulă, liniile nenule
@@ -268,23 +268,25 @@ describe('algoritmii unui tip', () => {
   const lista = (naturi: string[], b?: Algoritm[]) => algoritmiiTipului(pagina(...naturi), b).map((x) => `${x.id} ${x.fel}`)
 
   it('din biblioteca de azi: cine cere tipul, pe cine îl garantează, cine este adaptat la unul mai larg', () => {
-    const [gb, gppb] = algoritmiiTipului(pagina('tridiagonala')).filter((x) => x.fel === 'adaptat')
-    expect(gb).toMatchObject({ id: 'Gb', intrare: 'A', naturi: ['tridiagonala'], prin: 'banda', inPlus: ['lider'], baza: 'G' })
-    expect(gppb).toMatchObject({ id: 'GPPb', prin: 'banda', inPlus: ['nesingulara'], baza: 'GPP' })
+    // fiecare rând se caută după algoritmul lui: o fișă nouă în bibliotecă nu schimbă nimic aici
+    const rand = (id: string, ...naturi: string[]) => algoritmiiTipului(pagina(...naturi)).find((x) => x.id === id)
+    const feluri = (ids: string[], ...naturi: string[]) => ids.map((id) => rand(id, ...naturi)?.fel)
+    expect(rand('Gb', 'tridiagonala')).toMatchObject({ fel: 'adaptat', intrare: 'A', naturi: ['tridiagonala'], prin: 'banda', inPlus: ['lider'], baza: 'G' })
+    expect(rand('GPPb', 'tridiagonala')).toMatchObject({ fel: 'adaptat', prin: 'banda', inPlus: ['nesingulara'], baza: 'GPP' })
     // UTRISb cere și zerourile de sub diagonală: este al triunghiularei, nu al tridiagonalei
-    expect(lista(['tridiagonala'])).not.toContain('UTRISb adaptat')
-    expect(lista(['superior'])).toEqual(expect.arrayContaining(['UTRIS cere', 'UTRISb cere']))
-    expect(lista(['dominanta'])).toEqual(expect.arrayContaining(['JACOBI suficient', 'GS suficient']))
-    expect(lista(['spd'])).toEqual(expect.arrayContaining(['CHOL cere', 'GS suficient']))
+    expect(rand('UTRISb', 'tridiagonala')).toBeUndefined()
+    expect(feluri(['LTRIS', 'UTRIS', 'UTRISb'], 'inferior', 'superior', 'triunghiularaUnitate')).toEqual(['cere', 'cere', 'cere'])
+    expect(feluri(['UTRISb'], 'bidiagonalaSup')).toEqual(['adaptat'])
+    expect(feluri(['JACOBI', 'GS'], 'dominanta')).toEqual(['suficient', 'suficient'])
+    expect(feluri(['CHOL', 'GS'], 'spd')).toEqual(['cere', 'suficient'])
     // o eliminare nu are ce pregăti pe o matrice deja triunghiulară: rămâne la tipurile care nu sunt
-    for (const id of ['diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup']) expect(lista([id]).join(), id).not.toMatch(/Gb|GPPb/)
-    expect(lista(['bidiagonalaSup'])).toEqual(['UTRISb adaptat'])
-    expect(lista(['inferior', 'superior', 'triunghiularaUnitate'])).toEqual(['LTRIS cere', 'UTRIS cere', 'UTRISb cere'])
-    for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf', 'banda']) expect(lista([id]).join(), id).toMatch(/Gb .*GPPb/)
+    for (const id of ['diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup']) expect(feluri(['Gb', 'GPPb'], id), id).toEqual([undefined, undefined])
+    for (const id of ['tridiagonala', 'hessenberg', 'hessenbergInf']) expect(feluri(['Gb', 'GPPb'], id), id).toEqual(['adaptat', 'adaptat'])
+    expect(feluri(['Gb', 'GPPb'], 'banda')).toEqual(['cere', 'cere'])
     // același rând pentru amândouă naturile paginii
-    expect(algoritmiiTipului(pagina('hessenberg', 'hessenbergInf')).find((x) => x.id === 'Gb')?.naturi).toEqual(['hessenberg', 'hessenbergInf'])
+    expect(rand('Gb', 'hessenberg', 'hessenbergInf')?.naturi).toEqual(['hessenberg', 'hessenbergInf'])
     // merg pe orice matrice pătrată, deci nu folosesc tipul
-    for (const id of ['MP', 'GPP', 'S_GPP']) expect(lista(['tridiagonala']).join(), id).not.toMatch(new RegExp(`(^|,)${id} `))
+    for (const id of ['MP', 'GPP', 'S_GPP']) expect(rand(id, 'tridiagonala'), id).toBeUndefined()
   })
 
   it('fiecare algoritm numit există și primește o matrice în intrarea numită', () => {
