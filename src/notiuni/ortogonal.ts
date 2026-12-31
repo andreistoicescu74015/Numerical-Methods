@@ -159,6 +159,17 @@ const grup: GrupNotiuni = {
             en: 'That Q(:, 1 : n) and Q(:, n + 1 : m) give orthonormal bases of Im A and Ker Aᵀ is proved in solved problem 3.8.',
           },
         },
+        {
+          loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.8' },
+          scrie: {
+            ro: 'Despre coloanele lui Q″: "vom arăta că Ker Aᵀ = Im Q′ arătând că Ker Aᵀ ⊂ Im Q″ și Im Q″ ⊂ Ker Aᵀ".',
+            en: 'About the columns of Q″: "vom arăta că Ker Aᵀ = Im Q′ arătând că Ker Aᵀ ⊂ Im Q″ și Im Q″ ⊂ Ker Aᵀ" (we will show that Ker Aᵀ = Im Q′ by showing that Ker Aᵀ ⊂ Im Q″ and Im Q″ ⊂ Ker Aᵀ).',
+          },
+          corect: {
+            ro: 'Ker Aᵀ = Im Q″, cum spun și cele două incluziuni. Im Q′ este Im A, complementul ortogonal al lui Ker Aᵀ.',
+            en: 'Ker Aᵀ = Im Q″, as the two inclusions also say. Im Q′ is Im A, the orthogonal complement of Ker Aᵀ.',
+          },
+        },
       ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Interpretarea geometrica a factorizarii QR' },
@@ -626,12 +637,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.12' },
           scrie: {
-            ro: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", iar derivata după x_k este "Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
-            en: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", and the derivative with respect to x_k is "Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
+            ro: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", iar "∂f(x)/∂x_k = Σ_(i=1:n) 2[∂f(x)/∂x_k (Σ_(j=1:n) a_ijx_j − b_i)](Σ_(j=1:n) a_ijx_j − b_i) + 2x_k = Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
+            en: '"f(x) = ‖b − Ax‖² + ‖x‖² = Σ_(i=1:m) [(Σ_(j=1:n) a_ijx_j − b_i)² + x_i²]", and "∂f(x)/∂x_k = Σ_(i=1:n) 2[∂f(x)/∂x_k (Σ_(j=1:n) a_ijx_j − b_i)](Σ_(j=1:n) a_ijx_j − b_i) + 2x_k = Σ_(i=1:n) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k".',
           },
           corect: {
-            ro: 'Sunt două sume: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². Derivata după x_k este Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, cu i de la 1 la m, câte ecuații sunt.',
-            en: 'There are two sums: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². The derivative with respect to x_k is Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, with i from 1 to m, the number of equations.',
+            ro: 'Sunt două sume: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². Derivata după x_k este Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, cu i de la 1 la m, câte ecuații sunt, iar între parantezele drepte stă ∂/∂x_k, derivata sumei de acolo, nu ∂f(x)/∂x_k.',
+            en: 'There are two sums: f(x) = Σ_(i=1:m) (Σ_(j=1:n) a_ijx_j − b_i)² + Σ_(j=1:n) x_j². The derivative with respect to x_k is Σ_(i=1:m) 2a_ik(Σ_(j=1:n) a_ijx_j − b_i) + 2x_k, with i from 1 to m, the number of equations, and the square brackets hold ∂/∂x_k, the derivative of the sum there, not ∂f(x)/∂x_k.',
           },
         },
       ],
