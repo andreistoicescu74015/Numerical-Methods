@@ -6,6 +6,7 @@ import { dif, MAXITER } from '../comun'
 import { matrice as tablou, matriceDeplasata, vector as sir } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
+import { vectorPeCerc } from '../plan'
 
 const CURS: Sursa = { doc: 'slide', curs: 'V', titlu: 'Metoda puterii inverse' }
 const EXEMPLE: Sursa = { doc: 'slide', curs: 'V', titlu: 'Exemple numerice MP/MPI' }
@@ -384,6 +385,33 @@ cât timp e > tol
       return ab
     },
   },
+  scene: [
+    {
+      titlu: { ro: 'y pe cercul unitate', en: 'y on the unit circle' },
+      text: {
+        ro: 'După prima linie, y are norma 1, deci vârful lui stă pe cercul de rază 1. Liniile sunt direcțiile vectorilor proprii; când A are o valoare proprie dominantă, linia plină este a ei. Dacă iterația converge, y se apropie de o linie; când sunt două, pornirea hotărăște de care. Dacă nu se vede nicio linie, orice vector este vector propriu.',
+        en: 'After the first line, y has norm 1, so its tip sits on the circle of radius 1. The lines are the directions of the eigenvectors; when A has a dominant eigenvalue, the solid line is the one of that eigenvalue. If the iteration converges, y approaches a line; when there are two, the start decides which. If no line is shown, every vector is an eigenvector.',
+      },
+      legenda: {
+        rezultat: { ro: 'direcțiile vectorilor proprii', en: 'the directions of the eigenvectors' },
+        curent: { ro: 'y la pasul curent este', en: 'y at the current step is' },
+        vechi: { ro: 'y la pașii dinainte', en: 'y at the earlier steps' },
+      },
+      forme: vectorPeCerc('A', 'y', 'propriiReale'),
+    },
+    {
+      titlu: { ro: 'y pe cercul unitate, cu valori proprii complexe', en: 'y on the unit circle, with complex eigenvalues' },
+      text: {
+        ro: 'După prima linie, y are norma 1, deci vârful lui stă pe cercul de rază 1. A nu are valori proprii reale, deci nu există vectori proprii reali spre care y să se întoarcă, iar iterația nu converge.',
+        en: 'After the first line, y has norm 1, so its tip sits on the circle of radius 1. A has no real eigenvalues, so there are no real eigenvectors for y to turn towards, and the iteration does not converge.',
+      },
+      legenda: {
+        curent: { ro: 'y la pasul curent este', en: 'y at the current step is' },
+        vechi: { ro: 'y la pașii dinainte', en: 'y at the earlier steps' },
+      },
+      forme: vectorPeCerc('A', 'y', 'propriiComplexe'),
+    },
+  ],
   urmarite: [
     {
       nume: 'y^T A y',

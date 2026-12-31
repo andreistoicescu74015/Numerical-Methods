@@ -6,6 +6,7 @@ import { dif, MAXITER } from '../comun'
 import { matrice as tablou, vector as sir } from '../factori'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
+import { vectorPeCerc } from '../plan'
 
 const CURS: Sursa = { doc: 'slide', curs: 'V', titlu: 'Metoda puterii' }
 const EXEMPLE: Sursa = { doc: 'slide', curs: 'V', titlu: 'Exemple numerice MP/MPI' }
@@ -273,6 +274,33 @@ cât timp e > tol
       return ab
     },
   },
+  scene: [
+    {
+      titlu: { ro: 'y pe cercul unitate', en: 'y on the unit circle' },
+      text: {
+        ro: 'După prima linie, y are norma 1, deci vârful lui stă pe cercul de rază 1. Linia plină este direcția vectorilor proprii ai valorii dominante, iar cea întreruptă, când există, a celeilalte valori proprii. y se apropie de linia plină, în afară de cazul în care pornește chiar de pe cea întreruptă; când valoarea dominantă este negativă, y își schimbă și sensul la fiecare iterație. Dacă nu se vede nicio linie, orice vector este vector propriu.',
+        en: 'After the first line, y has norm 1, so its tip sits on the circle of radius 1. The solid line is the direction of the eigenvectors of the dominant value, and the dashed one, when there is one, that of the other eigenvalue. y approaches the solid line, unless it starts exactly on the dashed one; when the dominant value is negative, the sense of y also flips at every iteration. If no line is shown, every vector is an eigenvector.',
+      },
+      legenda: {
+        rezultat: { ro: 'direcția vectorilor proprii ai valorii dominante', en: 'the direction of the eigenvectors of the dominant value' },
+        curent: { ro: 'y la pasul curent este', en: 'y at the current step is' },
+        vechi: { ro: 'y la pașii dinainte', en: 'y at the earlier steps' },
+      },
+      forme: vectorPeCerc('A', 'y', 'cuDominanta'),
+    },
+    {
+      titlu: { ro: 'y pe cercul unitate, fără valoare proprie dominantă', en: 'y on the unit circle, with no dominant eigenvalue' },
+      text: {
+        ro: 'După prima linie, y are norma 1, deci vârful lui stă pe cercul de rază 1. A nu are o valoare proprie dominantă, deci ipoteza metodei puterii nu este îndeplinită: y poate să nu se apropie de nicio direcție.',
+        en: 'After the first line, y has norm 1, so its tip sits on the circle of radius 1. A has no dominant eigenvalue, so the hypothesis of the power method does not hold: y may not approach any direction.',
+      },
+      legenda: {
+        curent: { ro: 'y la pasul curent este', en: 'y at the current step is' },
+        vechi: { ro: 'y la pașii dinainte', en: 'y at the earlier steps' },
+      },
+      forme: vectorPeCerc('A', 'y', 'faraDominanta'),
+    },
+  ],
   urmarite: [
     {
       nume: 'y^T A y',
