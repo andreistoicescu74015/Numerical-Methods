@@ -6,7 +6,7 @@ import { moment } from '../src/moment'
 import { stareLa, urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { verifica } from '../src/motor/verificare'
-import { matriceIteratie, razaSpectrala } from '../src/natura'
+import { matriceIteratie, proprietati, razaSpectrala } from '../src/natura'
 import { vederi } from '../src/vederi'
 
 const ruleaza = (id: string, valori: Valori) => {
@@ -115,17 +115,27 @@ describe('numerele din explicațiile exemplelor', () => {
     expect(rez.scalari.k).toBe(7)
     expect([x[1], x[2], x[7]].map((l) => l.map((v) => cifre(v, 4)))).toEqual([[0.5, -0.8636], [0.8494, -0.6413], [0.8122, -0.665]])
     for (let k = 2; k < e.length; k++) expect(cifre(e[k - 1] / e[k], 2)).toBe(8.4)
-    expect(treceri('GS', exemplu('GS', 'pozitiv-definita')).rez.scalari.k).toBe(70)
+    const spd = exemplu('GS', 'pozitiv-definita')
+    const { rez: lent } = treceri('GS', spd)
+    expect([lent.scalari.k, lent.scalari.e < 1e-6, cifre(razaSpectrala(matriceIteratie(spd.A as number[][], 'gs')))]).toEqual([70, true, 0.854])
+    const d = distante(treceri('GS', exemplu('GS', 'raza-peste-1')).x, [1, 1])
+    for (let k = 2; k < 9; k++) expect(d[k] / d[k - 1]).toBeCloseTo(6, 9)
     const v = exemplu('GS', 'zero-pe-diagonala') as { A: number[][]; b: number[] }
     expect(treceri('GS', { ...v, A: [...v.A].reverse(), b: [...v.b].reverse() }).rez.scalari.k).toBe(1)
   })
 
   it('labirintul: 18 treceri; chiar sărind peste zerouri, ele costă mai mult decât S_GPP', () => {
     const v = exemplu('GS', 'labirint')
-    const { rez, x } = treceri('GS', v)
+    const { rez, x, e } = treceri('GS', v)
     const A = v.A as number[][]
     const direct = ruleaza('S_GPP', v).rez
     expect([rez.scalari.k, rez.flopi, direct.flopi]).toEqual([18, 7961, 805])
+    // toleranța 2 · 10⁻⁴ stă între reziduurile relative de după 17 și după 18 treceri
+    expect([e[17], e[18]].map((t) => cifre(t, 2))).toEqual([2.6e-4, 1.6e-4])
+    expect([direct.stare.x.d[3], direct.stare.x.d[5]].map((t) => t.toFixed(3))).toEqual(['0.298', '0.298'])
+    // converge pentru că este pozitiv definită: pe linia 5, 6 este egal cu suma celorlalte module
+    expect(proprietati(A).map((t) => t.cheie)).toEqual(expect.arrayContaining(['propSimetrica', 'propSpd']))
+    expect(A.flatMap((l, i) => (l[i] > l.reduce((t, v, j) => t + (j === i ? 0 : Math.abs(v)), 0) ? [] : [i + 1]))).toEqual([5])
     expect(Math.max(...x[18].map((t, i) => Math.abs(t - direct.stare.x.d[i])))).toBeLessThan(1.2e-4)
     expect([x[18][0], x[18][7], x[18][8]].map((t) => t.toFixed(2))).toEqual(['0.09', '0.52', '0.52'])
     // o trecere care sare peste zerouri: o înmulțire și o scădere de element nenul, o împărțire pe linie

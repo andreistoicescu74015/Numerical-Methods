@@ -4,7 +4,7 @@ import type { Sursa } from '../../surse'
 import { fataDeSolve, MAXITER } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
+import { COMUNE, desen, FATA_DE_S_GPP, iteratie, MESAJ_ITERATII, NUMAI_ATUNCI, OPRIRE_CURS, PORNIRE, REPETARE, REZIDUU_ADAUGAT, REZIDUU_PORNIRE, TEST_OPRIRE, TOLERANTA } from './_iterative'
 
 const METODA: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel' }
 const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu' }
@@ -50,17 +50,44 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În curs, valorile exemplului sunt trunchiate la două zecimale, nu rotunjite: −0.18 și −0.11 în L⁻¹U, 0.68 în L⁻¹b, 0.84 în x⁽²⁾. Rotunjite, ele sunt −0.19, −0.12, 0.69 și 0.85.',
-        en: 'In the course, the values of the example are truncated to two decimals, not rounded: −0.18 and −0.11 in L⁻¹U, 0.68 in L⁻¹b, 0.84 in x⁽²⁾. Rounded, they are −0.19, −0.12, 0.69 and 0.85.',
+        ro: 'În curs, valorile exemplului sunt trunchiate la două zecimale, nu rotunjite: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" și, la a doua aproximare, "x² = [0.84; −0.64]". Rotunjite, −0.18, −0.11, 0.68 și 0.84 sunt −0.19, −0.12, 0.69 și 0.85.',
+        en: 'In the course, the values of the example are truncated to two decimals, not rounded: "L⁻¹U = [0 −0.18; 0 −0.11]", "L⁻¹b = [0.68; −0.74]" and, for the second approximation, "x² = [0.84; −0.64]". Rounded, −0.18, −0.11, 0.68 and 0.84 are −0.19, −0.12, 0.69 and 0.85.',
       },
       greseala: EXEMPLU,
     },
     {
       text: {
-        ro: 'În curs scrie că la sistemul de ordinul 10 al labirintului, datorită zerourilor lui A, Gauss-Seidel este mai avantajoasă decât GPP. Nu este așa: și dacă ar sări peste zerouri, cele 18 treceri ar costa 18 · 82 = 1476 de flopi, fără testul de oprire, iar S_GPP rezolvă sistemul cu 805, trecând și prin zerouri.',
-        en: 'The course writes that for the system of order 10 of the maze, owing to the zeros of A, Gauss-Seidel is more advantageous than GPP. This is not so: even skipping the zeros, the 18 sweeps would cost 18 · 82 = 1476 flops, without the stopping test, while S_GPP solves the system with 805, going through the zeros too.',
+        ro: 'În curs scrie, la sistemul de ordinul 10 al labirintului, "datorita raritatii A, G-S este mai avantajoasa decat GPP". La numărul de operații, pe sistemul acesta nu este așa: și dacă ar sări peste zerouri, cele 18 treceri ar costa 18 · 82 = 1476 de flopi, fără testul de oprire, iar S_GPP rezolvă sistemul cu 805, trecând și prin zerouri.',
+        en: 'The course writes, for the system of order 10 of the maze, "datorita raritatii A, G-S este mai avantajoasa decat GPP" (owing to the sparsity of A, G-S is more advantageous than GPP). In the number of operations, on this system it is not so: even skipping the zeros, the 18 sweeps would cost 18 · 82 = 1476 flops, without the stopping test, while S_GPP solves the system with 805, going through the zeros too.',
       },
       greseala: LABIRINT,
+    },
+    {
+      text: {
+        ro: 'În curs, linia 2 a matricei labirintului este "−1 5 −1 −1 −1 −1 0 0 0 0"; corect, elementul de pe coloana 6 este 0, ca aici. Din intersecția 2 niciun drum nu duce direct la 6, iar soluția dată este a matricei cu 0 acolo.',
+        en: 'In the course, row 2 of the matrix of the maze is "−1 5 −1 −1 −1 −1 0 0 0 0"; the correct entry in column 6 is 0, as here. No path leads from intersection 2 straight to 6, and the solution given is that of the matrix with 0 there.',
+      },
+      greseala: LABIRINT,
+    },
+    {
+      text: {
+        ro: 'În curs, a noua componentă a soluției labirintului este notată p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45"; corect este p_9 = 0.52.',
+        en: 'In the course, the ninth component of the solution of the maze is labelled p_4: "p_8 = 0.52, p_4 = 0.52, p_10 = 0.45"; the correct label is p_9 = 0.52.',
+      },
+      greseala: LABIRINT,
+    },
+    {
+      text: {
+        ro: 'În curs, soluția labirintului este trunchiată la două zecimale: "p_4 = 0.29" și "p_6 = 0.29". Amândouă sunt ≈ 0.298, deci rotunjite sunt 0.30.',
+        en: 'In the course, the solution of the maze is truncated to two decimals: "p_4 = 0.29" and "p_6 = 0.29". Both are ≈ 0.298, so rounded they are 0.30.',
+      },
+      greseala: LABIRINT,
+    },
+    {
+      text: {
+        ro: 'La exemplul cu labirintul, tol = 2 · 10⁻⁴ este ales aici, ca să iasă cele 18 treceri din curs: reziduul relativ este ≈ 2.6 · 10⁻⁴ după 17 treceri și ≈ 1.6 · 10⁻⁴ după 18.',
+        en: 'In the example of the maze, tol = 2 · 10⁻⁴ is chosen here, so that the 18 sweeps of the course come out: the relative residual is ≈ 2.6 · 10⁻⁴ after 17 sweeps and ≈ 1.6 · 10⁻⁴ after 18.',
+      },
     },
   ],
 
@@ -84,8 +111,8 @@ cât timp e > tol
         { natura: 'spd', suficienta: true, sursa: METODA },
         {
           text: {
-            ro: 'cu raza spectrală ρ(L⁻¹U) sub 1, unde L este triunghiul inferior al lui A, cu tot cu diagonală, iar U = L − A',
-            en: 'with the spectral radius ρ(L⁻¹U) below 1, where L is the lower triangle of A, including the diagonal, and U = L − A',
+            ro: `cu raza spectrală ρ(L⁻¹U) sub 1, unde L este triunghiul inferior al lui A, cu tot cu diagonală, iar U = L − A; ${NUMAI_ATUNCI.ro}`,
+            en: `with the spectral radius ρ(L⁻¹U) below 1, where L is the lower triangle of A, including the diagonal, and U = L − A; ${NUMAI_ATUNCI.en}`,
           },
           suficienta: true,
           sursa: METODA,
@@ -124,8 +151,8 @@ cât timp e > tol
       id: 'pozitiv-definita',
       titlu: { ro: 'pozitiv definită, nu dominantă: converge', en: 'positive definite, not dominant: converges' },
       explicatie: {
-        ro: 'A este simetrică și pozitiv definită, o condiție care ajunge, deși nu este strict diagonal dominantă. Metoda converge, dar încet: ρ(L⁻¹U) ≈ 0.854, iar reziduul ajunge sub 10⁻⁶ după 70 de treceri. Jacobi pe aceeași matrice diverge.',
-        en: 'A is symmetric and positive definite, a condition that is enough, although it is not strictly diagonally dominant. The method converges, but slowly: ρ(L⁻¹U) ≈ 0.854, and the residual gets below 10⁻⁶ after 70 sweeps. Jacobi on the same matrix diverges.',
+        ro: 'A este simetrică și pozitiv definită, o condiție care ajunge, deși nu este strict diagonal dominantă. Metoda converge, dar încet: ρ(L⁻¹U) ≈ 0.854, iar reziduul relativ ajunge sub 10⁻⁶ după 70 de treceri. Jacobi pe aceeași matrice diverge.',
+        en: 'A is symmetric and positive definite, a condition that is enough, although it is not strictly diagonally dominant. The method converges, but slowly: ρ(L⁻¹U) ≈ 0.854, and the relative residual gets below 10⁻⁶ after 70 sweeps. Jacobi on the same matrix diverges.',
       },
       valori: { A: SPD_NEDOMINANTA, b: [1, 1, 1], x: [0, 0, 0], tol: 1e-6, maxiter: 500 },
       final: 'gata',
@@ -134,8 +161,8 @@ cât timp e > tol
       id: 'labirint',
       titlu: { ro: 'șoarecele și labirintul: ordinul 10, cu 54 de zerouri', en: 'the mouse and the maze: order 10, with 54 zeros' },
       explicatie: {
-        ro: 'Un șoarece pornește din intersecția i a unui labirint și își alege drumurile la întâmplare; x_i este probabilitatea să ajungă la hrană. Ecuația i spune că x_i este media valorilor de la capătul drumurilor ei: 1 la hrană, 0 la o ieșire fără hrană, x_j la intersecția j. Din x = 0, după 18 treceri fiecare componentă are o eroare sub 1.2 · 10⁻⁴: șansa este ≈ 0.09 din intersecția 1 și ≈ 0.52 din 8 și din 9. La un ordin atât de mic, S_GPP este mai ieftină: 805 flopi, față de 7961 aici.',
-        en: 'A mouse starts from intersection i of a maze and chooses its paths at random; x_i is the probability that it reaches the food. Equation i says that x_i is the mean of the values at the ends of its paths: 1 at the food, 0 at an exit without food, x_j at intersection j. From x = 0, after 18 sweeps every component has an error below 1.2 · 10⁻⁴: the chance is ≈ 0.09 from intersection 1 and ≈ 0.52 from 8 and from 9. At such a small order S_GPP is cheaper: 805 flops, against 7961 here.',
+        ro: 'Un șoarece pornește din intersecția i a unui labirint și alege de fiecare dată unul dintre drumuri, toate cu aceeași probabilitate; x_i este probabilitatea să ajungă la hrană. Ecuația i spune că x_i este media valorilor de la capătul drumurilor din intersecția i: 1 la hrană, 0 la o ieșire fără hrană, x_j la intersecția j. A nu este strict diagonal dominantă (pe linia 5, 6 este egal cu suma celorlalte module), dar este simetrică și pozitiv definită, deci metoda converge. Toleranța 2 · 10⁻⁴ este aleasă ca să iasă 18 treceri. Din x = 0, după ele fiecare componentă are o eroare sub 1.2 · 10⁻⁴: șansa este ≈ 0.09 din intersecția 1 și ≈ 0.52 din 8 și din 9. La un ordin atât de mic, S_GPP este mai ieftină: 805 flopi, față de 7961 aici.',
+        en: 'A mouse starts from intersection i of a maze and chooses one of the paths each time, all with the same probability; x_i is the probability that it reaches the food. Equation i says that x_i is the mean of the values at the ends of the paths from intersection i: 1 at the food, 0 at an exit without food, x_j at intersection j. A is not strictly diagonally dominant (in row 5, 6 equals the sum of the other absolute values), but it is symmetric and positive definite, so the method converges. The tolerance 2 · 10⁻⁴ is chosen so that 18 sweeps come out. From x = 0, after them every component has an error below 1.2 · 10⁻⁴: the chance is ≈ 0.09 from intersection 1 and ≈ 0.52 from 8 and from 9. At such a small order S_GPP is cheaper: 805 flops, against 7961 here.',
       },
       valori: {
         A: [
@@ -162,8 +189,8 @@ cât timp e > tol
       id: 'zero-pe-diagonala',
       titlu: { ro: 'un zero pe diagonală', en: 'a zero on the diagonal' },
       explicatie: {
-        ro: 'Ecuația 2 nu îl conține pe x_2, deci nu se poate rezolva pentru el: algoritmul se oprește la împărțirea la a_22 = 0. A este totuși nesingulară, cu soluția (1, 1). Cu cele două ecuații schimbate între ele, diagonala devine (1, 1), iar metoda ajunge la soluție într-o singură trecere.',
-        en: 'Equation 2 does not contain x_2, so it cannot be solved for it: the algorithm stops at the division by a_22 = 0. A is nonsingular nonetheless, with the solution (1, 1). With the two equations swapped, the diagonal becomes (1, 1) and the method reaches the solution in a single sweep.',
+        ro: 'Ecuația 2 nu îl conține pe x_2, deci nu se poate rezolva pentru el: algoritmul se oprește la împărțirea la a_22 = 0. A este totuși nesingulară, cu soluția (1, 1). Cu cele două ecuații schimbate între ele, diagonala devine (1, 1), iar metoda ajunge la soluție într-o singură trecere. Fără această schimbare L nu are inversă, deci matricea de iterație L⁻¹U nu există.',
+        en: 'Equation 2 does not contain x_2, so it cannot be solved for it: the algorithm stops at the division by a_22 = 0. A is nonsingular nonetheless, with the solution (1, 1). With the two equations swapped, the diagonal becomes (1, 1) and the method reaches the solution in a single sweep. Without this swap L has no inverse, so the iteration matrix L⁻¹U does not exist.',
       },
       valori: { A: [[2, 1], [1, 0]], b: [3, 1], x: [0, 0], tol: 1e-6, maxiter: 30 },
       final: 'eroare',
