@@ -6,8 +6,10 @@ import { join } from 'node:path'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, expect, it } from 'vitest'
+import { TEXTE as INTERFATA } from '../src/i18n'
 import { Preferinte, usePreferinte } from '../src/preferinte'
 import { useTexte } from '../src/texte/_comun'
+import { TIPARE } from './tipare'
 
 const TEXTE = {
   salut: { ro: 'bună, {0}', en: 'hello, {0}' },
@@ -43,6 +45,11 @@ it('useTexte dă textele unui dicționar în limba aleasă, cu argumentele și a
     gazda.querySelector('button')!.click()
   })
   expect(gazda.textContent).toBe('hello, Ana; 1 step; 20 steps')
+})
+
+it('niciun text al interfeței nu numește un slide sau o pagină: spune faptul', () => {
+  const gresite = Object.entries(INTERFATA).flatMap(([cheie, t]) => (['ro', 'en'] as const).filter((l) => TIPARE.slide[l].test(t[l]) || TIPARE.pagina[l].test(t[l])).map((l) => `${cheie}, ${l}`))
+  expect(gresite).toEqual([])
 })
 
 it('foaia comună se încarcă înaintea paginii, deci stilul unei componente, importat de ea, vine după', () => {
