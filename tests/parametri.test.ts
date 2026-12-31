@@ -79,8 +79,8 @@ describe('valorile încercate', () => {
     }
   })
 
-  it('un interval gol, întors sau fără capăt nu are nicio valoare', () => {
-    for (const [de, la] of [[1, 1], [1, 0], [0, Infinity], [NaN, 1], [-1e308, 1e308]]) expect(valoriDeIncercat(de, la), `${de} ${la}`).toEqual([])
+  it('un interval gol, întors, fără capăt, prea lung sau prea scurt nu are nicio valoare', () => {
+    for (const [de, la] of [[1, 1], [1, 0], [0, Infinity], [NaN, 1], [-1e308, 1e308], [1, 1 + 1e-15]]) expect(valoriDeIncercat(de, la), `${de} ${la}`).toEqual([])
   })
 })
 
@@ -101,12 +101,12 @@ describe('baleiajul pe A(α) = [1 α α; α 1 α; α α 1], α de la -1 la 1.2',
     expect(intervale(puncte)).toEqual([[-0.48, 0.98]])
     for (const p of puncte) expect(felPunct(p) === 'merge', `α = ${p.valoare}`).toBe(pozitivDefinita(p.valoare))
     // la α = -1/2 cad primii doi pivoți, 1 și 3/4, și se oprește la al treilea, 0
-    expect(la(puncte, -0.5)).toMatchObject({ final: 'stop', pas: 3, iteratii: 0, reziduu: null })
+    expect(la(puncte, -0.5)).toMatchObject({ final: 'stop', oprit: { variabila: 'k', valoare: 3 }, iteratii: 0, reziduu: null })
   })
 
   it('G merge peste tot în afară de -1 și 1, unde al doilea pivot, 1 - α², este 0', () => {
     const puncte = baleiajul('G', [ALFA])
-    expect(puncte.filter((p) => felPunct(p) !== 'merge').map((p) => [p.valoare, p.pas]).sort()).toEqual([[-1, 2], [1, 2]])
+    expect(puncte.filter((p) => felPunct(p) !== 'merge').map((p) => [p.valoare, p.oprit]).sort()).toEqual([-1, 1].map((a) => [a, { variabila: 'k', valoare: 2 }]))
     expect(intervale(puncte)).toEqual([[-0.98, 0.98], [1.02, 1.2]])
   })
 
@@ -114,7 +114,7 @@ describe('baleiajul pe A(α) = [1 α α; α 1 α; α α 1], α de la -1 la 1.2',
     const jacobi = baleiajul('JACOBI', ITERATIV)
     expect(intervale(jacobi)).toEqual([[-0.46, 0.46]])
     expect(la(jacobi, 0.48)).toMatchObject({ final: 'stop', iteratii: 200 })
-    expect(la(jacobi, 0.48).pas).toBeUndefined()
+    expect(la(jacobi, 0.48).oprit).toBeUndefined()
     expect(la(jacobi, 0.46).iteratii).toBe(165)
     expect(la(jacobi, 0.46).reziduu).toBeLessThanOrEqual(1)
     expect(intervale(baleiajul('GS', ITERATIV))).toEqual([[-0.48, 0.94]])
@@ -143,6 +143,45 @@ describe('baleiajul pe A(α) = [1 α α; α 1 α; α α 1], α de la -1 la 1.2',
     const k = baleiajul('G', [ALFA]).map((p) => p.k)
     expect([...k].sort((a, b) => a - b)).toEqual(Array.from({ length: 111 }, (_, i) => i))
     expect(k.slice(0, 7)).toEqual([0, 64, 32, 96, 16, 48, 80])
+  })
+})
+
+describe('ce este arătat ca reușită', () => {
+  const pe = (id: string, linii: string, b: string, de: number, la: number, cifre = 0) => baleiajul(id, [matrice(linii), vector('b', b)], { parametri: [{ nume: 'α', de, la, acum: 1 }], cifre })
+
+  it('nu este o matrice singulară, deși rularea ajunge la capăt: [1 2 3; 4 5 6; 7 8 α] la α = 9', () => {
+    const puncte = pe('S_GPP', '1 2 3\n4 5 6\n7 8 α', '6 15 24', 8, 10)
+    expect(la(puncte, 9)).toMatchObject({ final: 'gata', eroare: NaN })
+    expect(la(puncte, 9).reziduu).toBeLessThanOrEqual(1)
+    expect(intervale(puncte, 'singulara')).toEqual([[9, 9]])
+    expect(intervale(puncte)).toEqual([[8, 8.98], [9.02, 10]])
+    // la fel cu numerele împărțite la 10, care nu se păstrează exact
+    expect(intervale(pe('S_GPP', '0.1 0.2 0.3\n0.4 0.5 0.6\n0.7 0.8 α', '0.6 1.5 2.4', 0, 1), 'singulara')).toEqual([[0.9, 0.9]])
+  })
+
+  it('nu este un x cu eroarea mare, deși reziduul este sub prag', () => {
+    const puncte = pe('S_GPP', '80000001 80000000\n80000000 α', '160000001 159999999', 79999998, 80000000)
+    expect(la(puncte, 79999999)).toMatchObject({ final: 'gata', reziduu: 0, eroare: 1 })
+    expect(felPunct(la(puncte, 79999999))).toBe('eroareMare')
+    // cu 3 cifre, S_G pierde o ecuație la un pivot mic; reziduul rămâne sub pragul celor 3 cifre
+    expect(felPunct(la(pe('S_G', 'α 7\n-1 0', '42.016 -4', 0, 0.01, 3), 0.004))).toBe('eroareMare')
+  })
+
+  it('oprirea la limita de pași a aplicației nu este a metodei', () => {
+    const definitii = [...ITERATIV.slice(0, 4), scalar('maxiter', '5000')]
+    const alg = algoritm('JACOBI')!
+    // doar prima valoare: fiecare rulare are 20000 de pași
+    const prima = baleiaj({ alg, sursa: alg.sursa, definitii, parametri: [{ nume: 'α', de: 0.496, la: 0.5, acum: 1 }], dupa: 'α', cifre: 0 }).next().value as PunctBaleiaj
+    expect(prima).toMatchObject({ valoare: 0.496, final: 'limita', iteratii: 1666 })
+    expect(felPunct(prima)).toBe('limita')
+    // fără limită, metoda ajunge la toleranță
+    const intrari = intrariDinDefinitii(cuValori(definitii, { α: 0.496 }))
+    expect(urma(parseaza(alg.sursa), intrari, { maxPasi: 100_000 }).final).toBe('gata')
+  })
+
+  it('JACOBI cu un termen liber potrivit merge și unde nu converge în general', () => {
+    const puncte = baleiajul('JACOBI', [ALFA, vector('b', '1 0 -1'), ...ITERATIV.slice(2)])
+    expect(intervale(puncte)).toEqual([[-0.92, 0.92]])
   })
 })
 

@@ -1,11 +1,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { Algoritm } from '../biblioteca/tipuri'
 import type { Definitie } from '../intrari'
-import { baleiaj, felPunct, intervale, refuzate, valoriDeIncercat, type FelPunct, type Parametru, type PunctBaleiaj } from '../parametri'
+import { PASI_MAXIM, baleiaj, felPunct, intervale, refuzate, valoriDeIncercat, type FelPunct, type Parametru, type PunctBaleiaj } from '../parametri'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { BALEIAJ, LEGENDA_BALEIAJ } from '../texte/parametri'
 import './Baleiaj.css'
+import { fmtValoare } from './Verificare'
 
 interface Props {
   // algoritmul din bibliotecă, când pseudocodul este al lui; altfel null
@@ -38,10 +39,31 @@ export function BaleiajPanou(p: Props) {
   )
 }
 
-// cât se calculează fără întrerupere, în milisecunde: între două bucăți pagina răspunde
+// Cât se calculează fără întrerupere, în milisecunde: între două bucăți pagina răspunde. O rulare nu se poate întrerupe,
+// deci o bucată ține cel puțin cât ea.
 const BUCATA = 12
-// înălțimea unui semn, din 100: felul rulării se vede și fără culoare
-const INALTIMI: Record<FelPunct, number> = { merge: 100, altRezultat: 60, seOpreste: 25, nuPorneste: 0 }
+// Semnul fiecărui fel, ca bucăți [de unde, cât] din înălțime, de sus în jos: se deosebesc și fără culoare.
+const SEMNE: Record<FelPunct, [number, number][]> = {
+  merge: [[0, 100]],
+  eroareMare: [[30, 70]],
+  altRezultat: [[55, 45]],
+  singulara: [[0, 25], [75, 25]],
+  seOpreste: [[80, 20]],
+  limita: [[0, 20]],
+  nuPorneste: [],
+}
+const FELURI = Object.keys(SEMNE) as FelPunct[]
+
+// un semn de lățime `lat`, la locul `x`
+const Semn = ({ fel, x, lat }: { fel: FelPunct; x: number; lat: number }) => (
+  <g className={`semn ${fel}`}>
+    {SEMNE[fel].map(([y, h]) => (
+      <rect key={y} x={x} width={lat} y={y} height={h} />
+    ))}
+  </g>
+)
+// cel mult atâtea intervale se scriu pe rând
+const INTERVALE_SCRISE = 5
 
 function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, onInterval }: Props & { parametru: Parametru }) {
   const { nume, de, la, acum } = parametru
@@ -75,27 +97,39 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
   // punctele unei alte probleme nu se arată pe axa acesteia
   const puncte = facut.cheie === cheie ? facut.puncte : []
   const gata = valori.length > 0 && puncte.length === valori.length
-  const unde = intervale(puncte)
+  // intervalele unui fel, scrise; prea multe se rezumă la câte valori cuprind
+  const scrise = (fel: FelPunct): string => {
+    const lista = intervale(puncte, fel)
+    if (lista.length > INTERVALE_SCRISE) return text('catValori', puncte.filter((p) => felPunct(p) === fel).length)
+    return lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')
+  }
+  const reusite = puncte.filter((p) => felPunct(p) === 'merge').length
   const rezultat = !gata
     ? text('progres', puncte.length, valori.length)
-    : unde.length === 0
+    : reusite === 0
       ? text('nicaieri', nume)
-      : puncte.every((p) => felPunct(p) === 'merge')
+      : reusite === puncte.length
         ? text('pesteTot', nume)
-        : text('undeMerge', nume, unde.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; '))
+        : intervale(puncte).length > INTERVALE_SCRISE
+          ? text('catMerge', nume, reusite, puncte.length)
+          : text('undeMerge', nume, scrise('merge'))
 
   const descrie = (valoare: number): string => {
     const aici = `${nume} = ${valoare}`
     const p = puncte.find((x) => x.valoare === valoare)
     if (!p) return aici
     const fel = felPunct(p)
-    if (fel === 'merge') return text(p.iteratii ? 'lucreazaIteratii' : 'lucreaza', aici, p.flopi, p.iteratii)
+    if (fel === 'merge') return text(p.iteratii ? 'lucreazaIteratii' : 'lucreaza', aici, p.flopi, p.iteratii) + (p.eroare === undefined ? '' : ` ${text('cuEroare', fmtValoare(p.eroare))}`)
+    if (fel === 'eroareMare') return text('eroareMare', aici, fmtValoare(p.eroare!))
+    if (fel === 'limita') return text(p.iteratii ? 'limitaIteratii' : 'limita', aici, PASI_MAXIM, p.iteratii)
     if (fel !== 'seOpreste') return text(fel, aici)
-    return p.iteratii ? text('opritIteratii', aici, p.iteratii) : p.pas ? text('opritPas', aici, p.pas) : text('oprit', aici)
+    return p.iteratii ? text('opritIteratii', aici, p.iteratii) : p.oprit ? text('opritLa', aici, p.oprit.variabila, p.oprit.valoare) : text('oprit', aici)
   }
   // locul valorii de acum; o valoare scrisă de mână poate cădea între două încercate
   const loc = valori.reduce((ales, v, k) => (Math.abs(v - acum) < Math.abs(valori[ales] - acum) ? k : ales), 0)
-  const feluri = (['merge', 'altRezultat', 'seOpreste', 'nuPorneste'] as const).filter((f) => puncte.some((p) => felPunct(p) === f))
+  const feluri = FELURI.filter((f) => puncte.some((p) => felPunct(p) === f))
+  // ce înseamnă "merge" ține de ce s-a putut verifica
+  const cuvinte = (f: FelPunct) => (f !== 'merge' ? f : !alg ? 'capat' : puncte.some((p) => p.eroare !== undefined) ? 'merge' : 'mergeReziduu')
 
   return (
     <section className="baleiaj" aria-label={text('titlu', nume)}>
@@ -106,7 +140,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
         <>
           <svg viewBox={`0 0 ${valori.length} 100`} preserveAspectRatio="none" role="img" aria-label={rezultat} onPointerLeave={() => setVizat(null)}>
             {puncte.map((p) => (
-              <rect key={p.k} className={`semn ${felPunct(p)}`} x={p.k} width={1} y={100 - INALTIMI[felPunct(p)]} height={INALTIMI[felPunct(p)]} />
+              <Semn key={p.k} fel={felPunct(p)} x={p.k} lat={1} />
             ))}
             {valori.map((v, k) => (
               <rect key={k} className="lovire" x={k} width={1} y={0} height={100} onPointerEnter={() => setVizat(v)} onClick={() => onValoare(nume, v)} />
@@ -125,9 +159,12 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
                 {feluri.map((f) => (
                   <li key={f}>
                     <svg className="mostra" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true">
-                      <rect className={`semn ${f}`} x={0} width={10} y={100 - INALTIMI[f]} height={INALTIMI[f]} />
+                      <Semn fel={f} x={0} lat={10} />
                     </svg>
-                    {LEGENDA_BALEIAJ[f === 'merge' && !alg ? 'capat' : f][limba]}
+                    <span>
+                      {LEGENDA_BALEIAJ[cuvinte(f)][limba]}
+                      {f !== 'merge' && ` (${nume} ${scrise(f)})`}
+                    </span>
                   </li>
                 ))}
               </ul>

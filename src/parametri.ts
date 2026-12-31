@@ -3,12 +3,12 @@
 // algoritmul pentru fiecare valoare dintr-un interval și spune cum s-a încheiat fiecare rulare.
 import type { Algoritm } from './biblioteca/tipuri'
 import { nrIteratii } from './comparatie'
-import { blocaj, intrariDinDefinitii, type Definitie } from './intrari'
-import { granite } from './moment'
+import { EroareIntrare, blocaj, intrariDinDefinitii, type Definitie } from './intrari'
+import { buclaPrincipala, granite } from './moment'
 import type { Program } from './motor/ast'
-import { urma, type Intrari, type Rezultat } from './motor/interpretor'
+import { urma, type Rezultat } from './motor/interpretor'
 import { parseaza } from './motor/parser'
-import { PRAG, verifica } from './motor/verificare'
+import { PRAG, verifica, type Verificare } from './motor/verificare'
 
 export interface Parametru {
   nume: string
@@ -77,30 +77,38 @@ const INTERVALE = 150
 
 // Valorile încercate de la `de` la `la`: din 1, 2 sau 5 ori o putere a lui 10, cel mai mic pas care nu trece de 150 de
 // intervale. Când `de` este un multiplu al pasului, zero și valorile rotunde se încearcă exact, iar la multe matrice
-// tocmai acolo se oprește algoritmul. Fără `de` < `la` nu este nicio valoare.
+// tocmai acolo se oprește algoritmul. Nu este nicio valoare fără `de` < `la`, nici când distanța dintre ele iese din
+// dubla precizie sau este prea mică pentru valori diferite.
 export function valoriDeIncercat(de: number, la: number): number[] {
   const minim = (la - de) / INTERVALE
   const putere = 10 ** Math.floor(Math.log10(minim))
   const pas = [1, 2, 5, 10].map((x) => x * putere).find((x) => x >= minim * (1 - 1e-9))!
   // fără rotunjire, -0.7 + 35 · 0.02 dă 10⁻¹⁶, nu 0
   const zecimale = Math.min(100, Math.max(0, 12 - Math.floor(Math.log10(la - de))))
-  return Array.from({ length: Math.floor((la - de) / pas + 1e-9) + 1 }, (_, k) => Number(Math.min(la, de + k * pas).toFixed(zecimale)))
+  const valori = Array.from({ length: Math.floor((la - de) / pas + 1e-9) + 1 }, (_, k) => Number(Math.min(la, de + k * pas).toFixed(zecimale)))
+  return new Set(valori).size === valori.length ? valori : []
 }
+
+// limita de pași cu care rulează și pagina: o urmă mai lungă nu se poate parcurge
+export const PASI_MAXIM = 20000
 
 export interface PunctBaleiaj {
   // locul în `valoriDeIncercat` și valoarea parametrului
   k: number
   valoare: number
-  // 'nuPorneste': intrarea nu este un număr, are altă formă sau pseudocodul are o greșeală
-  final: Rezultat['final'] | 'nuPorneste'
+  // 'nuPorneste': intrarea nu este un număr, are altă formă sau pseudocodul are o greșeală. 'limita': a oprit-o
+  // aplicația, la PASI_MAXIM pași, nu algoritmul
+  final: Rezultat['final'] | 'nuPorneste' | 'limita'
   // trecerile prin bucla "cât timp"; 0 la un algoritm fără ea
   iteratii: number
-  // La un algoritm fără "cât timp", pasul buclei principale în care s-a oprit, de la 1; lipsește când s-a oprit
-  // în afara ei.
-  pas?: number
+  // La un algoritm fără "cât timp", unde s-a oprit bucla principală: k = 3. Lipsește când s-a oprit în afara ei.
+  oprit?: { variabila: string; valoare: number }
   flopi: number
   // cel mai mare raport reziduu / prag; null când rularea nu a ajuns la capăt sau nu este ce verifica
   reziduu: number | null
+  // Eroarea față de răspunsul de referință, când algoritmul are una; NaN: nu există un singur răspuns, pentru că
+  // matricea este singulară.
+  eroare?: number
 }
 
 export interface Baleiaj {
@@ -115,13 +123,15 @@ export interface Baleiaj {
   cifre: number
 }
 
-function raportReziduu(alg: Algoritm, intrari: Intrari, rez: Rezultat, cifre: number): number | null {
-  const rapoarte = verifica(alg, intrari, rez.stare, rez.scalari, cifre || undefined).flatMap((r) => {
+// Cel mai mare raport reziduu / prag și cea mai mare eroare dintre rândurile de verificare.
+function dinVerificare(randuri: Verificare[]): Pick<PunctBaleiaj, 'reziduu' | 'eroare'> {
+  const rapoarte = randuri.flatMap((r) => {
     if (r.fel !== 'reziduu') return []
     const prag = r.prag ?? PRAG
-    return r.valoare <= prag ? (prag > 0 ? r.valoare / prag : 0) : r.valoare > prag ? r.valoare / prag : Infinity
+    return prag > 0 ? r.valoare / prag : r.valoare <= prag ? 0 : Infinity
   })
-  return rapoarte.length ? Math.max(...rapoarte) : null
+  const erori = randuri.flatMap((r) => (r.fel === 'eroare' ? [r.valoare] : []))
+  return { reziduu: rapoarte.length ? Math.max(...rapoarte) : null, ...(erori.length ? { eroare: Math.max(...erori) } : {}) }
 }
 
 function incearca(b: Baleiaj, program: Program | null, k: number, valoare: number): PunctBaleiaj {
@@ -129,23 +139,26 @@ function incearca(b: Baleiaj, program: Program | null, k: number, valoare: numbe
   const valori = Object.fromEntries(b.parametri.map((p) => [p.nume, p.nume === b.dupa ? valoare : p.acum]))
   const definitii = cuValori(b.definitii, valori)
   if (!program || (b.alg && blocaj(definitii, b.alg.intrari))) return nuPorneste
-  let intrari: Intrari
   try {
-    intrari = intrariDinDefinitii(definitii)
-  } catch {
-    return nuPorneste
-  }
-  const rez = urma(program, intrari, { cifre: b.cifre || undefined })
-  const iteratii = nrIteratii(rez)
-  const oprita = rez.final === 'gata' || iteratii > 0 ? undefined : granite(program, rez, b.alg?.fisa?.bucla).at(-1)
-  return {
-    k,
-    valoare,
-    final: rez.final,
-    iteratii,
-    ...(oprita && !oprita.final ? { pas: oprita.completi + 1 } : {}),
-    flopi: rez.flopi,
-    reziduu: rez.final === 'gata' && b.alg ? raportReziduu(b.alg, intrari, rez, b.cifre) : null,
+    const intrari = intrariDinDefinitii(definitii)
+    const rez = urma(program, intrari, { cifre: b.cifre || undefined, maxPasi: PASI_MAXIM })
+    const iteratii = nrIteratii(rez)
+    // la limită, urma are toți pașii și încă unul, cu mesajul
+    const final = rez.final === 'eroare' && rez.pasi.length > PASI_MAXIM ? 'limita' : rez.final
+    const bucla = buclaPrincipala(program, b.alg?.fisa?.bucla)
+    const oprita = final === 'gata' || iteratii > 0 ? undefined : granite(program, rez, b.alg?.fisa?.bucla).at(-1)
+    return {
+      k,
+      valoare,
+      final,
+      iteratii,
+      ...(oprita && !oprita.final && bucla?.tip === 'pentru' ? { oprit: { variabila: bucla.var, valoare: rez.pasi[oprita.pas].scalari[bucla.var] } } : {}),
+      flopi: rez.flopi,
+      ...(final === 'gata' && b.alg ? dinVerificare(verifica(b.alg, intrari, rez.stare, rez.scalari, b.cifre || undefined)) : { reziduu: null }),
+    }
+  } catch (e) {
+    if (e instanceof EroareIntrare) return nuPorneste
+    throw e
   }
 }
 
@@ -166,17 +179,27 @@ export function* baleiaj(b: Baleiaj): Generator<PunctBaleiaj> {
   }
 }
 
-export type FelPunct = 'merge' | 'altRezultat' | 'seOpreste' | 'nuPorneste'
+// Cum s-a încheiat o rulare. Doar 'merge' este un succes: ajunge la capăt, reziduurile sunt sub prag, iar eroarea, când
+// se poate măsura, este sub EROARE_MARE.
+export type FelPunct = 'merge' | 'eroareMare' | 'singulara' | 'altRezultat' | 'seOpreste' | 'limita' | 'nuPorneste'
 
-// 'altRezultat': ajunge la capăt, dar un reziduu este peste pragul lui
-export const felPunct = (p: PunctBaleiaj): FelPunct => (p.final === 'nuPorneste' ? 'nuPorneste' : p.final !== 'gata' ? 'seOpreste' : p.reziduu !== null && !(p.reziduu <= 1) ? 'altRezultat' : 'merge')
+// de la o zecime, nici prima cifră a rezultatului nu mai este sigură
+export const EROARE_MARE = 0.1
 
-// Intervalele de valori vecine pentru care algoritmul merge, cu capetele lor, în ordine.
-export function intervale(puncte: PunctBaleiaj[]): [number, number][] {
+export function felPunct({ final, reziduu, eroare }: PunctBaleiaj): FelPunct {
+  if (final === 'nuPorneste' || final === 'limita') return final
+  if (final !== 'gata') return 'seOpreste'
+  if (Number.isNaN(eroare)) return 'singulara'
+  if (reziduu !== null && !(reziduu <= 1)) return 'altRezultat'
+  return eroare !== undefined && eroare >= EROARE_MARE ? 'eroareMare' : 'merge'
+}
+
+// Intervalele de valori vecine pentru care rularea s-a încheiat la fel, cu capetele lor, în ordine.
+export function intervale(puncte: PunctBaleiaj[], fel: FelPunct = 'merge'): [number, number][] {
   const rez: [number, number][] = []
   let dinainte = -2
   for (const p of [...puncte].sort((a, b) => a.k - b.k)) {
-    if (felPunct(p) !== 'merge') continue
+    if (felPunct(p) !== fel) continue
     if (p.k === dinainte + 1) rez.at(-1)![1] = p.valoare
     else rez.push([p.valoare, p.valoare])
     dinainte = p.k

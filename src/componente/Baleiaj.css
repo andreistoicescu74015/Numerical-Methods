@@ -52,7 +52,8 @@
   accent-color: var(--titlu);
 }
 
-/* înălțimea semnului (din componentă) spune felul și fără culoare */
+/* Trei culori: merge, ajunge la capăt cu un rezultat pe care nu te poți baza, se oprește. Felurile de aceeași culoare
+   se deosebesc prin formă, dată în componentă. */
 .baleiaj .semn {
   shape-rendering: crispEdges;
 }
@@ -61,11 +62,14 @@
   fill: var(--c-gata);
 }
 
-.baleiaj .semn.altRezultat {
+.baleiaj .semn.eroareMare,
+.baleiaj .semn.altRezultat,
+.baleiaj .semn.singulara {
   fill: var(--c-scris);
 }
 
-.baleiaj .semn.seOpreste {
+.baleiaj .semn.seOpreste,
+.baleiaj .semn.limita {
   fill: var(--c-pivot);
 }
 
@@ -106,7 +110,7 @@
 
 .legenda-baleiaj li {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 0.45rem;
 }
 
