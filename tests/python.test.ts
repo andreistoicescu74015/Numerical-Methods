@@ -303,6 +303,21 @@ la ← linii(M(1, :)); ca ← coloane(M(1, :)); cd ← coloane(d); ld ← linii(
     iesiri: ['I', 'd', 't', 'la', 'ca', 'cd', 'ld'],
   },
   {
+    // atribuiri care nu incap in 79 de coloane: pe blocuri, un apel, o norma Frobenius, un termen de suma
+    nume: 'linii_lungi',
+    sursa: `fie γ[3]
+pentru k = 1 : 2
+    γ_{k+1} ← v(k+1:n)^T v(k+1:n)
+    A(k+1:m, k+1:n) ← A(k+1:m, k+1:n) - (A(k+1:m, k+1:n) v(k+1:n)) (v(k+1:n)^T / γ_{k+1})
+C ← A(1:n, 1:n)
+x ← UTRIS(C(1:n, 1:n)^T C(1:n, 1:n) + 2 C(1:n, 1:n), v(1:n) - 3 b(1:n) / (1 + ‖v(1:n)‖))
+δ ← 1 / (1 + ‖C(1:n, 1:n)^T C(1:n, 1:n) - 2 C(1:n, 1:n)‖_F) + (v(1:n)^T b(1:n)) / (2 + ‖b(1:n)‖)
+s ← Σ_{i=1}^{n} (c_ii^2 - v_i b_i) / (1 + |c_ii| + |v_i| + |b_i| + |c_{i,1}| + |c_{1,i}|)
+dacă s ≠ s atunci stop 'mesajul unui stop ramane intreg, si cand are semnul = in el: s = NaN'`,
+    intrari: { A: [[4, 1, 2], [1, 5, 1], [0, 2, 6], [1, 1, 1]], v: [1, 2, 2], b: [1, -1, 3] },
+    iesiri: ['A', 'x', 'δ', 's'],
+  },
+  {
     // z se citeste in bucla inainte de locul unde i se da o valoare
     nume: 'tablou_folosit_inainte',
     sursa: `s ← 0
@@ -432,6 +447,26 @@ describe('codul Python emis din pseudocod', () => {
       const functia = emite(alg.id).split('if __name__')[0]
       for (const linie of functia.split('\n')) expect(linie.length, `${alg.id}: ${linie}`).toBeLessThanOrEqual(79)
     }
+  })
+
+  it('o atribuire mai lungă de 79 de coloane se rupe înaintea unui operator sau după o virgulă, între paranteze; un mesaj rămâne întreg', () => {
+    const p = PROPRII.find((x) => x.nume === 'linii_lungi')!
+    const cod = emitePython(parseaza(p.sursa), optiuni(p.nume, p.intrari, p.iesiri)).cod.split('if __name__')[0]
+    expect(cod).toContain(`
+        A[k + 1:m, k + 1:n] = (
+            A[k + 1:m, k + 1:n]
+            - np.outer(A[k + 1:m, k + 1:n] @ v[k + 1:n],
+                v[k + 1:n] / gamma[k + 1])
+        )
+`)
+    // un apel are deja parantezele: argumentele trec pe liniile lor
+    expect(cod).toContain(`
+    x = UTRIS(
+        C[:n, :n].T @ C[:n, :n] + 2 * C[:n, :n],
+        v[:n] - 3 * b[:n] / (1 + np.linalg.norm(v[:n]))
+    )
+`)
+    expect(cod.split('\n').filter((l) => l.length > 79)).toEqual(['        raise RuntimeError("mesajul unui stop ramane intreg, si cand are semnul = in el: s = NaN")'])
   })
 
   it('un scalar dat se face întreg doar când este folosit ca indice, nu când valoarea lui se scrie într-un tablou', () => {

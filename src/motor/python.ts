@@ -148,6 +148,45 @@ function scrieAfin(a: Afin, delta = 0): string {
   return s
 }
 
+// lungimea unei linii de cod, cum o cere PEP 8
+const COLOANE = 79
+
+// pozitia parantezei care o inchide pe cea de la `de`
+function perechea(text: string, de: number): number {
+  for (let k = de, adancime = 0; k < text.length; k++) {
+    if ('(['.includes(text[k])) adancime++
+    else if (')]'.includes(text[k]) && --adancime === 0) return k
+  }
+  return -1
+}
+
+// O expresie Python rupta in bucati de cel mult `latime` coloane, la un spatiu aflat inaintea unui operator
+// sau dupa o virgula: cat mai in afara parantezelor, iar la aceeasi adancime intai la virgula, apoi la + si -.
+// O bucata care incepe intr-o paranteza deschisa este impinsa cu un nivel.
+function rupe(text: string, latime: number): string[] {
+  const bucati: string[] = []
+  let rest = text
+  let adancime = 0
+  for (;;) {
+    const alineat = '    '.repeat(adancime)
+    if (alineat.length + rest.length <= latime) return [...bucati, alineat + rest]
+    let loc = { k: -1, adancime: 0, scor: Infinity }
+    for (let k = 0, d = adancime; k < rest.length && alineat.length + k <= latime; k++) {
+      if ('(['.includes(rest[k])) d++
+      else if (')]'.includes(rest[k])) d--
+      else if (rest[k] === ' ' && !/(^| )[-+*/@]+$/.test(rest.slice(0, k))) {
+        const scor = 3 * d + (rest[k - 1] === ',' ? 0 : /^ [-+] /.test(rest.slice(k, k + 3)) ? 1 : 2)
+        if (scor <= loc.scor) loc = { k, adancime: d, scor }
+      }
+    }
+    // un singur nume sau numar mai lat decat linia ramane asa
+    if (loc.k < 0) return [...bucati, alineat + rest]
+    bucati.push(alineat + rest.slice(0, loc.k))
+    rest = rest.slice(loc.k + 1)
+    adancime = loc.adancime
+  }
+}
+
 // Ce se stie despre nume inaintea unei treceri. Multimile de pozitii si de intregi doar scad
 // de la o trecere la alta, deci trecerile se opresc.
 interface Stare {
@@ -766,8 +805,21 @@ class Emitator {
 
   // ---- instructiuni ----
 
+  // O atribuire mai lunga de 79 de coloane isi scrie membrul drept intre paranteze, unde Python lasa o
+  // linie noua la orice spatiu; un apel le are deja pe ale lui. Restul liniilor raman intregi.
   private linie(nivel: number, text: string): void {
-    this.linii.push(`${'    '.repeat(nivel)}${text}`)
+    const alineat = '    '.repeat(nivel)
+    // " = " dintr-un mesaj sau dintr-un comentariu nu este o atribuire
+    const stanga = alineat.length + text.length > COLOANE ? /^[^"'#]*? = /.exec(text)?.[0] : undefined
+    if (!stanga) {
+      this.linii.push(`${alineat}${text}`)
+      return
+    }
+    const dreapta = text.slice(stanga.length)
+    const apel = /^[\p{L}\p{N}_.]+\(/u.exec(dreapta)?.[0]
+    const totApel = apel && perechea(dreapta, apel.length - 1) === dreapta.length - 1
+    const bucati = totApel ? rupe(dreapta.slice(apel.length, -1), COLOANE - alineat.length - 4) : rupe(dreapta, COLOANE - alineat.length - 4)
+    this.linii.push(`${alineat}${stanga}${totApel ? apel : '('}`, ...bucati.map((x) => `${alineat}    ${x}`), `${alineat})`)
   }
 
   private noteazaScris(nume: string): void {
@@ -1277,7 +1329,7 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   if ([...apelate.keys()].some((id) => functiePython(id) === functie)) functie = `${functie}_program`
   const prolog: string[] = [`def ${functie}(${opt.intrari.map((i) => em.nume(i.nume)).join(', ')}):`]
   // comentariul sta la capatul liniei cat incape in 79 de coloane; altfel, pe linia de deasupra
-  const cuNota = (cod: string, nota: string) => (cod.length + nota.length + 4 <= 79 ? [`${cod}  # ${nota}`] : [`    # ${nota}`, cod])
+  const cuNota = (cod: string, nota: string) => (cod.length + nota.length + 4 <= COLOANE ? [`${cod}  # ${nota}`] : [`    # ${nota}`, cod])
   let cuComentariu = false
   for (const i of opt.intrari) {
     const py = em.nume(i.nume)
