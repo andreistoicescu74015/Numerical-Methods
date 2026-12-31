@@ -351,7 +351,7 @@ export const TEXTE = {
   propAproapeNedefinita: { ro: 'nu e pozitiv definită sau e foarte aproape de una care nu e', en: 'not positive definite or very close to a matrix that is not' },
   propAproapeDominanta: { ro: 'strict diagonal dominantă pe linii sau foarte aproape', en: 'strictly row diagonally dominant or very nearly so' },
   propAproapeOrtogonala: { ro: 'ortogonală sau foarte aproape', en: 'orthogonal or very nearly so' },
-  propAproapeValoareDominanta: { ro: 'fără o valoare proprie dominantă sau foarte aproape', en: 'without a dominant eigenvalue or very nearly so' },
+  propAproapeValoareDominanta: { ro: 'nu are o valoare proprie dominantă sau e foarte aproape de una care nu are', en: 'no dominant eigenvalue or very close to a matrix that has none' },
   propRhoJacobi: { ro: 'ρ(D⁻¹N) ≈ {0}', en: 'ρ(D⁻¹N) ≈ {0}' },
   propRhoGS: { ro: 'ρ(L⁻¹U) ≈ {0}', en: 'ρ(L⁻¹U) ≈ {0}' },
   propColoane: { ro: 'coloane liniar independente', en: 'linearly independent columns' },

@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { aleatoare, forma, valoareDinText, type Definitie } from '../src/intrari'
 import { algoritm } from '../src/biblioteca'
+import { TEXTE } from '../src/i18n'
 import { STRUCTURI, are, cerePatrata, fataDeUnu, genereaza, proprietati, scrieRaza, type Structura } from '../src/natura'
 import { generator } from './ajutor'
 
@@ -114,6 +115,9 @@ describe('tipurile de matrice din meniu', () => {
     expect(ortogonala).not.toContain('propOrtogonala')
     // pe hârtie, 0.1 este valoare proprie dublă, deci dominantă; 0.4 și 0.3 se păstrează rotunjite, iar două valori apropiate nu se deosebesc
     expect(chei([[0.5, 0.4], [-0.4, -0.3]])).toContain('propAproapeValoareDominanta')
+    // rândul începe cu "are:" și "has:", deci textul se citește după ele
+    expect([TEXTE.proprietati.ro, TEXTE.propAproapeValoareDominanta.ro].join(' ')).toMatch(/^are: nu are o valoare proprie dominantă sau e foarte aproape de una care nu are$/)
+    expect([TEXTE.proprietati.en, TEXTE.propAproapeValoareDominanta.en].join(' ')).toMatch(/^has: no dominant eigenvalue or very close to a matrix that has none$/)
     // un nu sigur nu se scrie deloc
     expect(chei([[1, 2], [3, 4]]).filter((c) => /Dominanta|Ortogonala/.test(c))).toEqual(['propValoareDominanta'])
     expect(chei([[0, 1], [1, 0]]).filter((c) => /ValoareDominanta/.test(c))).toEqual([])
