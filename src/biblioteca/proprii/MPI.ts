@@ -477,7 +477,7 @@ cât timp e > tol
       { text: { ro: 'μ = yᵀAy, câtul Rayleigh al lui y la oprire', en: 'μ = yᵀAy, the Rayleigh quotient of y at the stop' }, fel: 'valoare', valoare: mu, precis: true },
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: d.scalari.e ?? Number.NaN, prag: tol },
       {
-        text: { ro: '‖Ay - μy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de 4 tol / (1 - tol)', en: '‖Ay - μy‖₂ / ‖A‖_F, how well y is an eigenvector, against 4 tol / (1 - tol)' },
+        text: { ro: '‖Ay - μy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de 4 tol / (1 - tol), dar cel puțin 10⁻⁹', en: '‖Ay - μy‖₂ / ‖A‖_F, how well y is an eigenvector, against 4 tol / (1 - tol), but at least 10⁻⁹' },
         fel: 'reziduu',
         valoare: norma2(diferenta(Ay, vectorDin(y.d.map((v) => mu * v)))) / (norma2(A.d) || 1),
         // (μ_k I - A) y este iteratul dinainte impartit la ‖z‖. Partea lui de-a lungul lui y este

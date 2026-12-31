@@ -342,11 +342,11 @@ r ← ‖b(n+1:m)‖`,
     const b = vector(d, 'b', 'intrari')
     const x = vector(d, 'x', 'stare')
     const rez = vectorDin(diferenta(b, matvec(A, x)))
-    const ortogonal = normaMax(matvec(transpusa(A), rez).d) / scara(b.d)
+    const ortogonal = normaMax(matvec(transpusa(A), rez).d) / (scara(A.d) * scara(b.d))
     const r = d.scalari.r ?? Number.NaN
     return [
       ...verificaQR(d),
-      { text: { ro: 'Aᵀ(b - Ax), reziduul e ortogonal pe Im A', en: 'Aᵀ(b - Ax), the residual is orthogonal to Im A' }, fel: 'reziduu', valoare: ortogonal },
+      { text: { ro: 'Aᵀ(b - Ax), vectorul b - Ax este ortogonal pe Im A', en: 'Aᵀ(b - Ax), the vector b - Ax is orthogonal to Im A' }, fel: 'reziduu', valoare: ortogonal },
       { text: { ro: '‖b - Ax‖ față de r', en: '‖b - Ax‖ against r' }, fel: 'reziduu', valoare: Math.abs(norma2(rez.d) - r) / scara(b.d) },
     ]
   },

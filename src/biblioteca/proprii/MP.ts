@@ -381,7 +381,7 @@ cât timp e > tol
           ]),
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: d.scalari.e ?? Number.NaN, prag: tol },
       {
-        text: { ro: '‖Ay - λy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de √(2 tol)', en: '‖Ay - λy‖₂ / ‖A‖_F, how well y is an eigenvector, against √(2 tol)' },
+        text: { ro: '‖Ay - λy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de √(2 (tol + rotunjirea lui e))', en: '‖Ay - λy‖₂ / ‖A‖_F, how well y is an eigenvector, against √(2 (tol + the rounding of e))' },
         fel: 'reziduu',
         valoare: norma2(diferenta(Ay, vectorDin(y.d.map((v) => lambda * v)))) / (norma2(A.d) || 1),
         // y = Ap / ‖Ap‖ cu p iteratul dinainte, deci ‖Ay - λy‖ ≤ ‖A‖ sin θ, cu θ unghiul dintre p si

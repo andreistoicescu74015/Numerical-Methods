@@ -88,6 +88,20 @@ describe('verificările numerice', () => {
     expect(reziduul('QR', [[0, 0], [0, 0]])).toBe(0)
   })
 
+  it('SQR: o soluție corectă rămâne sub prag oricât de mare ar fi A, iar una greșită nu trece oricât de mică ar fi', () => {
+    const alg = algoritm('SQR')!
+    const randul = (s: number, gresit = 0) => {
+      const intrari = { A: [[1, 2], [3, 4], [5, 7]].map((l) => l.map((x) => x * s)), b: [1, 2, 4] }
+      const rez = urma(parseaza(alg.sursa), intrari)
+      rez.stare.x.d[0] *= 1 + gresit
+      return verifica(alg, intrari, rez.stare, rez.scalari).find((r) => r.text.ro.startsWith('Aᵀ(b - Ax)'))!.valoare
+    }
+    for (const s of [1, 1e8, 1e-8]) {
+      expect(randul(s), `A de ${s} ori`).toBeLessThan(1e-14)
+      expect(randul(s, 1e-3), `A de ${s} ori, x greșit`).toBeGreaterThan(PRAG)
+    }
+  })
+
   it('un produs corect rămâne sub prag și după o anulare, unde este mult mai mic decât factorii lui', () => {
     const reziduul = (id: string, intrari: Intrari, cifre?: number) => {
       const alg = algoritm(id)!
