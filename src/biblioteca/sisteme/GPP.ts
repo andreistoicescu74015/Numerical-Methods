@@ -60,8 +60,8 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În curs, la pasul 1 al exemplului, elementul cu modulul maxim din coloana 1 este numit a_13 = 2; corect este a_31 = 2.',
-        en: 'In the course, at step 1 of the example, the entry with the largest absolute value in column 1 is called a_13 = 2; the correct name is a_31 = 2.',
+        ro: 'În curs, la pasul 1 al exemplului, scrie "Se determina elementul cu modul maxim din coloana 1, i.e. a_13⁽¹⁾ = 2"; corect este a_31⁽¹⁾ = 2.',
+        en: 'In the course, at step 1 of the example, it says "Se determina elementul cu modul maxim din coloana 1, i.e. a_13⁽¹⁾ = 2" (the entry with the largest absolute value in column 1 is found); the correct name is a_31⁽¹⁾ = 2.',
       },
       greseala: EXEMPLU,
     },
