@@ -1,0 +1,58 @@
+/* Formula invariantului cu numere. Mărimile de aici sunt cele din regula după care se arată (src/produs.ts). */
+.produs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: safe center;
+  row-gap: 0.4rem;
+  font-family: KaTeX_Main, serif;
+  font-size: 0.75rem;
+  line-height: 1.5;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.produs-parte {
+  display: flex;
+  align-items: center;
+  gap: 0.25em;
+}
+
+.produs-semn {
+  padding: 0 0.3em;
+  color: var(--text-sters);
+}
+
+.produs-matrice {
+  position: relative;
+  display: grid;
+  column-gap: 0.9em;
+  padding: 0 0.45em;
+  text-align: center;
+  white-space: nowrap;
+}
+
+/* parantezele drepte */
+.produs-matrice::before,
+.produs-matrice::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  width: 0.3em;
+  border: 1px solid var(--text);
+}
+
+.produs-matrice::before {
+  left: 0;
+  border-right: none;
+}
+
+.produs-matrice::after {
+  right: 0;
+  border-left: none;
+}
+
+.produs-zerouri {
+  margin: 1px -0.2em;
+  border: 1px solid var(--text-sters);
+  border-radius: 3px;
+}

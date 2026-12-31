@@ -1,17 +1,20 @@
 // @vitest-environment jsdom
-// Vederile filei "Pas": pragul convergenței; numele dreptelor suprapuse din desenul în plan.
+// Vederile filei "Pas": formula invariantului cu numere; pragul convergenței; numele dreptelor
+// suprapuse din desenul în plan.
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Forma, Scena } from '../src/biblioteca/fisa'
 import type { Algoritm } from '../src/biblioteca/tipuri'
 import { Convergenta } from '../src/componente/Convergenta'
 import { ScenaPlana } from '../src/componente/ScenaPlana'
+import { granite } from '../src/moment'
 import { evaluari } from '../src/motor/analiza'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { Preferinte } from '../src/preferinte'
+import { incape, latimeProdus, produsCuNumere, type Egalitate, type MatriceScrisa } from '../src/produs'
 
 async function deseneaza(ce: ReactNode): Promise<HTMLElement> {
   const gazda = document.createElement('div')
@@ -43,6 +46,62 @@ beforeEach(() => {
   ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
   localStorage.clear()
   window.history.replaceState(null, '', '/')
+})
+
+describe('formula invariantului cu numere', () => {
+  const scris = (l: MatriceScrisa[]) => l.map((m) => `[${m.linii.map((r) => r.join(' ')).join('; ')}]`).join(' ')
+  const laPas = (r: Rulat, completi: number) => {
+    const g = granite(r.program, r.rez, r.alg!.fisa!.bucla)
+    return produsCuNumere(r.alg!, r, g, g.find((x) => x.completi === completi)!)
+  }
+
+  it('la al doilea pas, fiecare etapă are matricea ei', () => {
+    const [g] = laPas(peExemplu('G'), 2)!
+    expect(scris(g.stanga)).toBe('[1 2 1; 0 -3 0; 0 0 1]')
+    expect(scris(g.dreapta)).toBe('[1 0 0; 0 1 0; 0 -0.3333 1] [1 0 0; -2 1 0; -1 0 1] [1 2 1; 2 1 2; 1 1 2]')
+    // LU are două egalități, cu blocurile gata; CHOL, factorul al doilea transpus
+    expect(laPas(peExemplu('LU'), 2)!.map((e) => `${scris(e.stanga)} = ${scris(e.dreapta)}`)).toEqual(['[1 2; 2 1; 1 1] = [1 0; 2 -3; 1 -1] [1 2; 0 1]', '[1 2 1; 2 1 2] = [1 0; 2 -3] [1 2 1; 0 1 0]'])
+    expect(scris(laPas(peExemplu('CHOL'), 2)![0].dreapta)).toBe('[2 0; 1 2; 1 1] [2 1; 0 2]')
+  })
+
+  it('numerele arătate respectă egalitatea, la fiecare pas al fiecărui exemplu', () => {
+    const ori = (A: number[][], B: number[][]) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
+    const valori = (m: MatriceScrisa) => m.linii.map((l) => l.map((x) => Number(x.replace('≈0', '0'))))
+    const cu = new Set<string>()
+    for (const a of BIBLIOTECA)
+      for (const ex of a.fisa?.invariant ? a.fisa.exemple : []) {
+        const r = peExemplu(a.id, ex.id)
+        const g = granite(r.program, r.rez, a.fisa!.bucla)
+        for (const x of g.slice(0, 12))
+          for (const e of produsCuNumere(a, r, g, x) ?? []) {
+            cu.add(a.id)
+            const [S, D] = [e.stanga, e.dreapta].map((p) => p.map(valori).reduce(ori))
+            const scara = Math.max(1, ...[...e.stanga, ...e.dreapta].flatMap((m) => valori(m).flat().map(Math.abs)))
+            // patru cifre în fiecare factor, iar la o rulare cu puține cifre și rotunjirile ei
+            const prag = scara * (r.cifre ? 10 ** (2 - r.cifre) : 3e-3)
+            S.forEach((l, i) => l.forEach((v, j) => expect(Math.abs(v - D[i][j]), `${a.id} ${ex.id}, ${x.completi}: ${scris(e.stanga)} = ${scris(e.dreapta)}`).toBeLessThanOrEqual(prag)))
+          }
+      }
+    // la MP și MPI formula nu este un produs
+    expect(BIBLIOTECA.filter((a) => a.fisa?.invariant && !cu.has(a.id)).map((a) => a.id)).toEqual(['MP', 'MPI'])
+  })
+
+  it('apare doar cât încape: cel mult două rânduri și patru linii', () => {
+    // al doilea pas al lui GPP are cinci factori
+    expect(laPas(peExemplu('GPP'), 2)).toBeNull()
+    expect(laPas(peExemplu('GPP'), 0)).toBeNull()
+    const gpp = (n: number) => ruleaza({ alg: algoritm('GPP')!, intrari: { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 4 : 1))) } })
+    expect(laPas(gpp(5), 1)).toBeNull()
+    const m = (n: number, x = '1'): MatriceScrisa => ({ linii: Array.from({ length: n }, () => Array(n).fill(x)), zerouri: 0 })
+    const e = (stanga: MatriceScrisa[], dreapta: MatriceScrisa[]): Egalitate => ({ stanga, dreapta })
+    expect(incape([e([m(4)], [m(4), m(4)])])).toBe(true)
+    expect(incape([e([m(5)], [m(5), m(5)])])).toBe(false)
+    expect(incape([e([m(3)], [m(3, '-0.3333'), m(3, '-0.3333')])])).toBe(false)
+    // două egalități au câte un rând fiecare
+    expect(incape([e([m(2)], [m(2), m(2)]), e([m(2)], [m(2), m(2)])])).toBe(true)
+    expect(incape([e([m(2)], [m(2), m(2)]), e([m(3, '-0.25')], [m(3, '-0.25'), m(3)])])).toBe(false)
+    expect(latimeProdus([m(1, '-0.5')])).toBeCloseTo(0.9 + 0.78 + 0.28 + 1, 10)
+  })
 })
 
 describe('convergența', () => {
