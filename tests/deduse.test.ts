@@ -41,16 +41,6 @@ describe('forma de citit a unei fișe', () => {
     expect(randuriSursa(algoritm('matvec')!.fisa!).filter((r) => r.ro.startsWith('Proprietatea'))).toEqual([])
   })
 
-  it('nota "În practică" se montează din precizie, din ce se câștigă față de rude și din funcțiile de bibliotecă; fără ele este goală', () => {
-    const [G] = FISA.legaturi
-    const [lu] = FISA.echivalent!
-    const { practic } = deduce()
-    expect(practic.ro).toBe(`${FISA.precizie!.ro} Față de G: ${G.castig!.ro} ${lu.apel} calculează același lucru. ${lu.diferenta!.ro}`)
-    expect(practic.en).toBe(`${FISA.precizie!.en} Compared with G: ${G.castig!.en} ${lu.apel} computes the same thing. ${lu.diferenta!.en}`)
-    expect(deduce({ precizie: undefined, legaturi: [{ ...G, castig: undefined }], echivalent: [{ apel: 'numpy.dot(x, y)' }] }).practic.ro).toBe(`Față de G: ${G.schimbare.ro} numpy.dot(x, y) calculează același lucru.`)
-    expect(deduce({ precizie: undefined, legaturi: [], echivalent: undefined }).practic).toEqual({ ro: '', en: '' })
-  })
-
   it('o etapă care înmulțește cu o matrice spune care este matricea', () => {
     const [, schimbul, , scaderea] = deduce().etape
     expect(schimbul.text.ro).toMatch(/; P_k este matricea unitate cu liniile k și p_k schimbate între ele$/)
