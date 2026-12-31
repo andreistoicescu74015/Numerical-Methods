@@ -1,8 +1,8 @@
-// Soluția exactă a unui sistem mic: verifică ecuațiile fără nicio rotunjire, spune când matricea este singulară
-// și când nu se calculează. Etaloanele de la matricea Hilbert sunt calculate separat, cu fracțiile din Python.
+// Soluția exactă a unui sistem mic, verifică ecuațiile fără nicio rotunjire, spune
+// când matricea este singulară și când nu se calculează. Etaloanele de la matricea Hilbert sunt calculate separat, cu fracțiile din Python.
 import { describe, expect, it } from 'vitest'
 import { eroareRelativa, inDubla, rezolvaExact, type RezultatExact } from '../src/motor/exact'
-import { rezolva } from '../src/motor/numeric'
+import { norma2, rezolva } from '../src/motor/numeric'
 import { matriceDin, vectorDin } from '../src/motor/valori'
 import { generator, type M } from './ajutor'
 
@@ -57,19 +57,20 @@ describe('soluția exactă', () => {
     }
   })
 
-  it('spune când matricea este singulară, pentru numerele păstrate, nu pentru cele scrise', () => {
-    expect(exact([[1, 2], [2, 4]], [3, 6]).fel).toBe('singulara')
-    expect(exact([[1, 2, 3], [4, 5, 6], [7, 8, 9]], [6, 15, 24]).fel).toBe('singulara')
-    expect(exact([[0]], [1]).fel).toBe('singulara')
-    // 0.1 · 0.9 = 0.3 · 0.3 pe hârtie, dar nu și pentru cele mai apropiate numere în dublă precizie
-    expect(exact([[0.1, 0.3], [0.3, 0.9]], [1, 1]).fel).toBe('solutie')
+  it('spune când matricea este singulară, și dacă sistemul are soluții', () => {
+    const [cu, fara] = [{ fel: 'singulara', compatibil: true }, { fel: 'singulara', compatibil: false }]
+    expect([exact([[1, 2], [2, 4]], [3, 6]), exact([[1, 2], [2, 4]], [3, 7])]).toEqual([cu, fara])
+    expect([exact([[0]], [0]), exact([[0]], [1])]).toEqual([cu, fara])
+    // coloana fără pivot este prima, din mijloc sau ultima
+    expect([exact([[0, 1], [0, 2]], [1, 2]), exact([[1, 1, 0], [1, 1, 1], [2, 2, 1]], [1, 2, 3]), exact([[1, 2, 3], [4, 5, 6], [7, 8, 9]], [6, 15, 25])]).toEqual([cu, cu, fara])
   })
 
   it('nu calculează un sistem prea mare, unul care nu este pătrat sau unul cu un element infinit', () => {
     const unitate = (n: number, x = 1) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? x : 0)))
     const unu = (n: number) => Array<number>(n).fill(1)
     expect(exact(unitate(20), unu(20)).fel).toBe('solutie')
-    expect(exact(unitate(400), unu(400)).fel).toBe('necalculata')
+    // prea multe numere, oricât de scurte
+    expect(exact(unitate(100), unu(100)).fel).toBe('necalculata')
     // ordin mic, dar numere cu mii de cifre binare
     const intins = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => ((i + j) % 2 ? 1e-300 : 1e300)))
     expect(exact(intins(20), unu(20)).fel).toBe('necalculata')
@@ -86,10 +87,17 @@ describe('eroarea față de soluția exactă', () => {
     expect(eroareRelativa([1, -1], solutie([[-1, 0], [0, 1]], [2, 0]))).toBe(1.5)
   })
 
-  it('cu soluția nulă rămâne mărimea lui x; un x care nu este finit nu are eroare', () => {
+  it('se poate lua și în altă normă: x = (3, 4), x* = (3, 0)', () => {
+    const s = solutie([[1, 0], [0, 1]], [3, 0])
+    expect([eroareRelativa([3, 4], s), eroareRelativa([3, 5], s, norma2)]).toEqual([4 / 3, 5 / 3])
+    expect(eroareRelativa([2, 2], s, norma2)).toBeCloseTo(Math.sqrt(5) / 3, 15)
+  })
+
+  it('cu soluția nulă rămâne mărimea lui x; un x care nu este finit are eroarea infinită', () => {
     expect(eroareRelativa([0, 0], solutie([[2, 1], [1, 3]], [0, 0]))).toBe(0)
     expect(eroareRelativa([0, -0.25], solutie([[2, 1], [1, 3]], [0, 0]))).toBe(0.25)
-    expect(eroareRelativa([Infinity], solutie([[2]], [1]))).toBeNaN()
+    expect(eroareRelativa([Infinity], solutie([[2]], [1]))).toBe(Infinity)
+    expect(eroareRelativa([1, NaN], solutie([[2, 1], [1, 3]], [1, 1]))).toBe(Infinity)
   })
 })
 
@@ -109,6 +117,12 @@ describe('un raport de întregi în dublă precizie', () => {
     expect(inDubla(1n, 10n ** 300n)).toBe(1e-300)
     expect(inDubla(1n, 2n ** 1074n)).toBe(5e-324)
     expect(inDubla(0n, 7n)).toBe(0)
+    // cel mai mare număr finit, mijlocul de după el și două rapoarte aproape de el
+    const mare = BigInt(Number.MAX_VALUE)
+    expect([inDubla(mare, 1n), inDubla(mare + 2n ** 970n - 1n, 1n), inDubla(mare + 2n ** 970n, 1n)]).toEqual([Number.MAX_VALUE, Number.MAX_VALUE, Infinity])
+    expect(inDubla(-(10n ** 309n), 6n)).toBe(Number('-1.666666666666666666666666e308'))
+    // sub 2⁻¹⁰²² se rotunjește o singură dată: 2.5 · 2⁻¹⁰⁷⁴ este la mijloc, iar restul îl duce în sus
+    expect([inDubla(5n, 2n ** 1075n), inDubla(5n * 2n ** 90n + 1n, 2n ** 1165n)]).toEqual([1e-323, 1.5e-323])
     // 2⁵³ + 1 este la mijloc între două numere în dublă precizie; restul cât de mic îl duce la cel de sus
     expect(inDubla(2n ** 53n + 1n, 1n)).toBe(2 ** 53)
     expect(inDubla((2n ** 53n + 1n) * 2n ** 200n + 1n, 2n ** 200n)).toBe(2 ** 53 + 2)

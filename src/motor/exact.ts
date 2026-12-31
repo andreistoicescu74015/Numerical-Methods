@@ -2,28 +2,28 @@
 // `rezolva` din numeric.ts nu poate ține locul ei, fiindcă este tot o eliminare cu rotunjiri, greșită la fel.
 // Orice număr în dublă precizie este un întreg împărțit la o putere a lui 2. O ecuație înmulțită cu o putere a lui
 // 2 are deci coeficienți întregi și aceeași soluție, iar eliminarea pe întregi, cu BigInt, este exactă.
+import { normaMax } from './numeric'
 import type { Matrice, Vector } from './valori'
 
 export type RezultatExact =
   // x_i = numaratori[i] / numitor
   | { fel: 'solutie'; numaratori: bigint[]; numitor: bigint }
-  // det A = 0 pentru numerele scrise: sistemul nu are soluție unică
-  | { fel: 'singulara' }
+  // det A = 0; `compatibil`: sistemul are o infinitate de soluții, altfel nu are niciuna
+  | { fel: 'singulara'; compatibil: boolean }
   // sistemul este prea mare, nu este pătrat sau are un element care nu este un număr finit
   | { fel: 'necalculata' }
 
-// Cât se calculează fără ca pagina să înghețe. Eliminarea face cam n³ înmulțiri, iar la sfârșit numerele au până la
-// de n ori mai multe cifre binare decât la început; o înmulțire de numere cu w cuvinte de 64 de biți face cel mult w²
-// înmulțiri de cuvinte. La 4 · 10⁸, cât are un sistem de ordinul 40 cu elemente între 10⁻¹⁰ și 10¹⁰, timpul măsurat
-// este între 120 și 200 ms.
-export const LUCRU_MAXIM = 4e8
+// Cât se calculează fără ca pagina să înghețe. Eliminarea face cam n³ pași. La sfârșit numerele au până la de n ori
+// mai multe cifre binare decât la început; un pas pe numere cu w cuvinte de 64 de biți costă cam cât w² + 2500
+// înmulțiri de cuvinte, unde 2500 ține locul alocărilor. La limită, timpul măsurat este sub un sfert de secundă.
+export const LUCRU_MAXIM = 5e8
 
 const modul = (x: bigint): bigint => (x < 0n ? -x : x)
 const biti = (x: bigint): number => modul(x).toString(2).length
 const maxim = (d: bigint[]): bigint => d.reduce((m, x) => (modul(x) > m ? modul(x) : m), 0n)
 
-// Numerele înmulțite cu cea mai mică putere 2ᵖ, p ≥ 0, care le face pe toate întregi.
-function caIntregi(d: number[]): { intregi: bigint[]; p: number } {
+// Numerele păstrate în dublă precizie, înmulțite cu cea mai mică putere 2ᵖ, p ≥ 0, care le face pe toate întregi.
+function dinBinare(d: number[]): { intregi: bigint[]; p: number } {
   const desfacute = d.map((x) => {
     let [m, e] = [x, 0]
     for (; !Number.isInteger(m); e++) m *= 2
@@ -37,46 +37,56 @@ export function rezolvaExact(A: Matrice, b: Vector): RezultatExact {
   const n = A.n
   if (A.m !== n || b.n !== n || ![...A.d, ...b.d].every(Number.isFinite)) return { fel: 'necalculata' }
   // [A | b], cu fiecare linie adusă la numere întregi
-  const T = b.d.map((x, i) => caIntregi([...A.d.slice(i * n, (i + 1) * n), x]).intregi)
-  if (n ** 3 * ((n * biti(maxim(T.flat()))) / 64) ** 2 > LUCRU_MAXIM) return { fel: 'necalculata' }
-  // Eliminarea fără fracții, și deasupra pivotului, nu numai sub el: după pasul k, pe diagonala primelor k linii stă
-  // peste tot același număr, iar împărțirea la cel de la pasul dinainte este exactă. La sfârșit diagonala este
-  // determinantul matricei întregi, până la semn, iar coloana lui b, determinanții din regula lui Cramer, cu același semn.
+  const T = b.d.map((x, i) => dinBinare([...A.d.slice(i * n, (i + 1) * n), x]).intregi)
+  if (n ** 3 * (((n * biti(maxim(T.flat()))) / 64) ** 2 + 2500) > LUCRU_MAXIM) return { fel: 'necalculata' }
+  // Eliminarea fără fracții, și deasupra pivotului, nu numai sub el. Elementele rămân minori ai matricei întregi, iar
+  // împărțirea la pivotul dinainte este exactă. După ultimul pas, ultimul pivot este determinantul ei, până la semn,
+  // iar coloana lui b ține determinanții din regula lui Cramer, cu același semn.
   let dinainte = 1n
+  let r = 0
   for (let k = 0; k < n; k++) {
-    const r = T.findIndex((l, i) => i >= k && l[k] !== 0n)
-    if (r < 0) return { fel: 'singulara' }
-    ;[T[k], T[r]] = [T[r], T[k]]
-    const pivot = T[k][k]
+    const p = T.findIndex((l, i) => i >= r && l[k] !== 0n)
+    // o coloană fără pivot: A este singulară, dar eliminarea continuă, ca să se vadă dacă sistemul are soluții
+    if (p < 0) continue
+    ;[T[r], T[p]] = [T[p], T[r]]
+    const pivot = T[r][k]
     for (let i = 0; i < n; i++) {
-      if (i === k) continue
+      if (i === r) continue
       const m = T[i][k]
-      for (let j = k; j <= n; j++) T[i][j] = (pivot * T[i][j] - m * T[k][j]) / dinainte
+      for (let j = k; j <= n; j++) T[i][j] = (pivot * T[i][j] - m * T[r][j]) / dinainte
     }
     dinainte = pivot
+    r++
   }
+  if (r < n) return { fel: 'singulara', compatibil: T.slice(r).every((l) => l[n] === 0n) }
   return { fel: 'solutie', numaratori: T.map((l) => l[n]), numitor: dinainte }
 }
 
-// p / q în dublă precizie, pentru întregi oricât de lungi. Câtul se ia cu cel puțin 64 de cifre binare, iar ultima
-// spune și dacă împărțirea are rest, deci rotunjirea este cea la numărul cel mai apropiat.
+// p / q rotunjit la cel mai apropiat număr în dublă precizie (la egalitate, la cel cu ultima cifră binară 0), pentru
+// întregi oricât de lungi: câtul întreg cu 53 de cifre binare, mai puține sub 2⁻¹⁰²², se rotunjește după rest.
 export function inDubla(p: bigint, q: bigint): number {
   const [a, c] = [modul(p), modul(q)]
   if (a === 0n) return 0
-  const s = Math.max(0, 65 + biti(c) - biti(a))
-  const cat = (a << BigInt(s)) / c
-  const rest = (a << BigInt(s)) % c === 0n ? 0n : 1n
-  // înmulțirea în două părți: 2⁻ˢ singur poate ieși din dubla precizie, deși rezultatul încape
-  const x = Number((cat << 1n) | rest) * 2 ** -Math.floor((s + 1) / 2) * 2 ** -Math.ceil((s + 1) / 2)
-  return p < 0n !== q < 0n ? -x : x
+  // câtul întreg al lui p / (q 2ᵉ), dublul restului și împărțitorul
+  const catul = (e: number) => {
+    const [sus, jos] = e < 0 ? [a << BigInt(-e), c] : [a, c << BigInt(e)]
+    return { cat: sus / jos, rest: 2n * (sus % jos), jos }
+  }
+  let e = Math.max(biti(a) - biti(c) - 53, -1074)
+  if (catul(e).cat >= 1n << 53n) e++
+  const { cat, rest, jos } = catul(e)
+  const rotunjit = rest > jos || (rest === jos && cat % 2n === 1n) ? cat + 1n : cat
+  // produsul este exact: câtul are cel mult 53 de cifre binare; peste cel mai mare număr finit iese Infinity
+  return (p < 0n !== q < 0n ? -1 : 1) * Number(rotunjit) * 2 ** e
 }
 
-// ‖x - x*‖∞ / ‖x*‖∞, cu x* soluția exactă. Diferența se face pe întregi, deci arată și o eroare cât rotunjirea lui
-// x* la dubla precizie. Când x* = 0, împărțirea nu are sens și rămâne ‖x‖∞.
-export function eroareRelativa(x: number[], { numaratori, numitor }: Extract<RezultatExact, { fel: 'solutie' }>): number {
-  if (!x.every(Number.isFinite)) return Number.NaN
-  const { intregi, p } = caIntregi(x)
+// ‖x - x*‖ / ‖x*‖, cu x* soluția exactă și cu norma dată. Diferențele se fac pe întregi, deci arată și o eroare cât
+// rotunjirea lui x* la dubla precizie. Când x* = 0, împărțirea nu are sens și rămâne ‖x‖.
+export function eroareRelativa(x: number[], { numaratori, numitor }: Extract<RezultatExact, { fel: 'solutie' }>, norma: (d: number[]) => number = normaMax): number {
+  if (!x.every(Number.isFinite)) return Infinity
+  const { intregi, p } = dinBinare(x)
   const marime = maxim(numaratori)
-  const abatere = maxim(intregi.map((v, i) => v * numitor - (numaratori[i] << BigInt(p))))
-  return inDubla(abatere, (marime || modul(numitor)) << BigInt(p))
+  // vectorii împărțiți amândoi la cel mai mare |x*_i|, ca să încapă în dubla precizie
+  const abateri = intregi.map((v, i) => inDubla(v * numitor - (numaratori[i] << BigInt(p)), (marime || modul(numitor)) << BigInt(p)))
+  return marime === 0n ? norma(abateri) : norma(abateri) / norma(numaratori.map((v) => inDubla(v, marime)))
 }
