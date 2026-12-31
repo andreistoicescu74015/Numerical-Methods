@@ -3,12 +3,11 @@
 import { algoritm, type Algoritm } from '../biblioteca'
 import { enunt, incalcate } from '../biblioteca/deduse'
 import type { Echivalent, Exemplu } from '../biblioteca/fisa'
-import { capat } from '../contract'
+import { capat, type Capat } from '../contract'
 import { formateaza } from '../i18n'
 import type { Limba } from '../motor/mesaje'
 import { natura } from '../natura'
 import { relatii } from '../relatii'
-import { textCapat } from '../texte/contract'
 import { DESPRE, FELURI } from '../texte/despre'
 
 export interface DeRetinut {
@@ -24,20 +23,21 @@ export interface DeRetinut {
 
 const cuPunct = (t: string) => (t.endsWith('.') ? t : `${t}.`)
 
+// Cum se încheie un exemplu, pe scurt. Unul care ajunge la capăt nu primește "corect": verificarea poate trece și pe
+// alt răspuns decât cel căutat, cum trece la metoda puterii pornită fără componentă dominantă.
+const sfarsit = (c: Capat, limba: Limba) => (c.final === 'gata' ? DESPRE.faraSemnal[limba] : c.final === 'altRezultat' ? DESPRE.gresit[limba] : formateaza(limba, DESPRE.oprit[limba], c.linie!, c.mesaj!))
+
+// Algoritmii cu o cerință scrisă doar ca text ale căror exemple au fost citite: la MPI, matricele pe care se oprește cu
+// toate cerințele respectate, [2 1; 1 2] și [14 −8; 16 −10], au valori proprii reale.
+const CITITE = ['MPI']
+
 // Pe ce intrări merge: fiecare cerință, cu ce se întâmplă fără ea pe exemplele fișei. Matricele apar toate, un vector
 // doar când i se cere ceva; limitele scalarilor (lățimile benzii, toleranța) stau lângă câmpurile lor.
 function mergePe(a: Algoritm, limba: Limba): string[] {
   const f = a.fisa!
   const incalca = f.exemple.map((e) => ({ e, cerinte: incalcate(f, e.valori, natura).map((x) => x.ipoteza) }))
-  // cum se încheie fiecare exemplu, aflat rulându-l; cele care se încheie la fel stau împreună
-  const urmari = (exemple: Exemplu[]) => {
-    const titluri = new Map<string, string[]>()
-    for (const e of exemple) {
-      const sfarsit = textCapat(limba, capat(a, e.valori, e.cifre))
-      titluri.set(sfarsit, [...(titluri.get(sfarsit) ?? []), `"${e.titlu[limba]}"`])
-    }
-    return [...titluri].map(([sfarsit, t]) => `${sfarsit} (${t.join(', ')})`).join(DESPRE.sau[limba])
-  }
+  // cum se încheie exemplele, aflat rulându-le; cele care se încheie la fel dau un singur text
+  const urmari = (exemple: Exemplu[]) => [...new Set(exemple.map((e) => sfarsit(capat(a, e.valori, e.cifre), limba)))].join(DESPRE.sau[limba])
   const randuri = f.intrari
     .filter((i) => i.tip !== 'scalar')
     .flatMap((i) => {
@@ -54,7 +54,13 @@ function mergePe(a: Algoritm, limba: Limba): string[] {
     })
   // la un algoritm direct, o condiție suficientă spune altceva decât convergența
   const suficiente = f.fel !== 'iterativ' ? [] : f.intrari.flatMap((i) => (i.ipoteze ?? []).filter((h) => h.suficienta).map((h) => `${i.nume} ${enunt(h, natura)[limba]}`))
-  return suficiente.length ? [...randuri, formateaza(limba, DESPRE[suficiente.length === 1 ? 'oConditie' : 'conditii'][limba], suficiente.join('; '))] : randuri
+  if (suficiente.length) return [...randuri, formateaza(limba, DESPRE[suficiente.length === 1 ? 'oConditie' : 'conditii'][limba], suficiente.join('; '))]
+  // Fără o astfel de condiție, cerințele unei metode iterative spun doar când se poate calcula o iterație: dacă un
+  // exemplu le respectă pe toate și tot se oprește, blocul o spune. O cerință scrisă doar ca text nu se poate verifica
+  // aici: fără o citire a exemplelor (CITITE), rândul lipsește.
+  const verificate = CITITE.includes(a.id) || f.intrari.every((i) => (i.ipoteze ?? []).every((h) => h.natura))
+  const oprite = f.fel === 'iterativ' && verificate ? incalca.filter((x) => !x.cerinte.length && x.e.final !== 'gata').map((x) => x.e) : []
+  return oprite.length ? [...randuri, formateaza(limba, DESPRE.nuAjung[limba], urmari(oprite))] : randuri
 }
 
 export function deRetinut(a: Algoritm, limba: Limba): DeRetinut {

@@ -23,38 +23,42 @@ describe('blocul "De reținut"', () => {
 
   it('"Merge pe" spune fiecare cerință și ce se întâmplă pe exemplele fișei care nu o respectă', () => {
     expect(deRetinut(alg('GPP'), 'ro').mergePe).toEqual([
-      'A, n × n, nesingulară; altfel, de exemplu, ajunge la capăt, iar rezultatul trece verificarea ("matrice singulară") sau se oprește la linia 9: împărțire la zero ("singulară, cu o coloană nulă").',
+      'A, n × n, nesingulară; altfel, de exemplu, se termină fără niciun semnal sau se oprește la linia 9 (împărțire la zero).',
     ])
     setLimba('en')
     expect(deRetinut(alg('GPP'), 'en').mergePe).toEqual([
-      'A, n × n, nonsingular; otherwise, for example, it reaches the end, and the result passes the check ("singular matrix") or stops at line 9: division by zero ("singular, with a zero column").',
+      'A, n × n, nonsingular; otherwise, for example, it finishes with no signal or stops at line 9 (division by zero).',
     ])
     setLimba('ro')
     // forma se scrie o singură dată, la prima cerință a intrării; un vector apare doar când i se cere ceva
     expect(deRetinut(alg('S_G'), 'ro').mergePe).toEqual([
-      'A, n × n, nesingulară; altfel, de exemplu, se oprește la linia 15: împărțire la zero ("matrice singulară").',
-      'A, cu submatricele lider principale A[k] nesingulare (A[k] = primele k linii și coloane, k = 1 : n-1); altfel, de exemplu, se oprește la linia 4: împărțire la zero ("pivot nul").',
+      'A, n × n, nesingulară; altfel, de exemplu, se oprește la linia 15 (împărțire la zero).',
+      'A, cu submatricele lider principale A[k] nesingulare (A[k] = primele k linii și coloane, k = 1 : n-1); altfel, de exemplu, se oprește la linia 4 (împărțire la zero).',
     ])
     expect(deRetinut(alg('KACZMARZ'), 'ro').mergePe[1]).toBe(
-      'b, lungime m, nenul, pentru care Ax = b are soluție; altfel, de exemplu, se oprește la linia 3: nu a convers în maxiter treceri ("sistem fără soluție") sau se oprește la linia 1: împărțire la zero ("termen liber nul").',
+      'b, lungime m, nenul, pentru care Ax = b are soluție; altfel, de exemplu, se oprește la linia 3 (nu a convers în maxiter treceri) sau se oprește la linia 1 (împărțire la zero).',
     )
-    // exemplele care se încheie la fel stau împreună, iar unul cu cifrele lui rulează cu ele: cu 3 cifre, 1.001 este 1
+    // două exemple care se încheie la fel dau un singur text, iar unul cu cifrele lui rulează cu ele: cu 3 cifre, 1.001 este 1
     const { exemple } = alg('GPP').fisa!
     const singulara = exemple.find((e) => e.id === 'singulara')!
-    const alta = { ...singulara, titlu: { ro: 'două linii egale', en: '' }, valori: { A: [[1, 1, 0], [1, 1.001, 1], [1, 1.001, 1]] } }
-    const cuTrei = { ...alta, titlu: { ro: 'cu 3 cifre', en: '' }, cifre: 3 }
-    expect(deRetinut(cu('GPP', { exemple: [exemple[0], singulara, alta, cuTrei] }), 'ro').mergePe[0]).toMatch(/trece verificarea \("matrice singulară", "două linii egale"\) sau se oprește la linia 9: împărțire la zero \("cu 3 cifre"\)\.$/)
+    const alta = { ...singulara, valori: { A: [[1, 1, 0], [1, 1.001, 1], [1, 1.001, 1]] } }
+    const fara = (...e: typeof exemple[number][]) => deRetinut(cu('GPP', { exemple: [exemple[0], ...e] }), 'ro').mergePe[0].split('de exemplu, ')[1]
+    expect(fara(singulara, alta)).toBe('se termină fără niciun semnal.')
+    expect(fara(singulara, { ...alta, cifre: 3 })).toBe('se termină fără niciun semnal sau se oprește la linia 9 (împărțire la zero).')
     // o matrice fără nicio cerință rămâne cu forma ei
     expect(deRetinut(alg('matmul'), 'ro').mergePe).toEqual(['A, m × l.', 'B, l × n, cu atâtea linii câte coloane are A.'])
   })
 
   it('un exemplu care nu respectă două cerințe stă la prima, cât timp a doua are unul al ei', () => {
-    // "element nenul sub diagonală" strică și triunghiul, și banda
-    const [superior, , banda] = deRetinut(alg('UTRISb'), 'ro').mergePe
-    expect(superior).toContain('superior triunghiulară; altfel, de exemplu, ajunge la capăt fără niciun semnal, dar rezultatul nu trece verificarea ("element nenul sub diagonală").')
-    expect(banda).toBe('U, bandă; altfel, de exemplu, ajunge la capăt fără niciun semnal, dar rezultatul nu trece verificarea ("element nenul deasupra benzii").')
-    const doarUnul = cu('UTRISb', { exemple: alg('UTRISb').fisa!.exemple.filter((e) => e.id !== 'element-in-afara-benzii') as Fisa['exemple'] })
-    expect(deRetinut(doarUnul, 'ro').mergePe[2]).toContain('("element nenul sub diagonală")')
+    // "element nenul sub diagonală" strică și triunghiul, și banda; "element nul pe diagonală", doar diagonala
+    const { exemple } = alg('UTRISb').fisa!
+    const fara = (...scoase: string[]) => deRetinut(cu('UTRISb', { exemple: exemple.filter((e) => !scoase.includes(e.id)) as Fisa['exemple'] }), 'ro').mergePe
+    const gresit = 'dă fără semnal un rezultat greșit.'
+    expect(fara()).toEqual([`U, n × n, superior triunghiulară; altfel, de exemplu, ${gresit}`, 'U, cu diagonala nenulă; altfel, de exemplu, se oprește la linia 5 (împărțire la zero).', `U, bandă; altfel, de exemplu, ${gresit}`])
+    expect(fara('element-in-afara-benzii')[2]).toBe(`U, bandă; altfel, de exemplu, ${gresit}`)
+    // elementul din afara benzii se înmulțește aici cu x_3 = 0, deci rezultatul iese bun: banda spune doar de exemplul ei
+    const faraUrmare = exemple.map((e) => (e.id === 'element-in-afara-benzii' ? { ...e, valori: { U: [[2, 1, 5], [0, 3, 1], [0, 0, 4]], b: [3, 3, 0], q: 1 } } : e)) as Fisa['exemple']
+    expect(deRetinut(cu('UTRISb', { exemple: faraUrmare }), 'ro').mergePe[2]).toBe('U, bandă; altfel, de exemplu, se termină fără niciun semnal.')
   })
 
   it('condițiile suficiente se spun doar la o metodă iterativă, unde sunt despre convergență', () => {
@@ -63,6 +67,22 @@ describe('blocul "De reținut"', () => {
     const una = cu('JACOBI', { intrari: [{ ...A, ipoteze: A.ipoteze!.slice(0, 2) }, ...restul] })
     expect(deRetinut(una, 'en').mergePe.at(-1)).toBe('A sufficient condition for convergence, when the inputs meet their requirements: A strictly row diagonally dominant.')
     expect(deRetinut({ ...una, fisa: { ...una.fisa!, fel: 'direct' } }, 'ro').mergePe.at(-1)).toMatch(/^b, /)
+  })
+
+  it('la o metodă iterativă fără condiții de convergență spune când cerințele nu ajung', () => {
+    // cele trei opriri respectă tot ce se cere: y (1, 0) sare între (1, 0) și (0, −1), iar μ poate cădea chiar pe o valoare proprie
+    expect(deRetinut(alg('MPI'), 'ro').mergePe.at(-1)).toMatch(/^Cerințele nu garantează convergența: și când sunt respectate toate, algoritmul, de exemplu, se oprește la linia 23 \(.+\) sau se oprește la linia 4 \(nu a convers în maxiter iterații\)\.$/)
+    // o cerință scrisă doar ca text nu se poate verifica: rândul apare doar unde ea a fost citită, altfel ar putea fi fals
+    const [A, ...restul] = alg('MP').fisa!.intrari
+    const { exemple } = alg('MP').fisa!
+    const cuOprire = [exemple[0], { ...exemple[0], valori: { ...exemple[0].valori, maxiter: 1 }, final: 'stop' as const }] as Fisa['exemple']
+    const rand = (ipoteze: typeof A.ipoteze) => deRetinut(cu('MP', { exemple: cuOprire, intrari: [{ ...A, ipoteze }, ...restul] }), 'ro').mergePe.at(-1)
+    expect(rand(A.ipoteze)).toBe('Cerințele nu garantează convergența: și când sunt respectate toate, algoritmul, de exemplu, se oprește la linia 3 (nu a convers în maxiter iterații).')
+    expect(rand([...A.ipoteze!, { text: { ro: 'cu elemente reale', en: 'with real entries' } }])).toMatch(/^y, /)
+  })
+
+  it('la metoda puterii, pornirea fără componentă dominantă nu trece drept bună: se termină, dar la alt vector propriu', () => {
+    expect(deRetinut(alg('MP'), 'ro').mergePe.at(-1)).toMatch(/; altfel, de exemplu, se termină fără niciun semnal\.$/)
   })
 
   it('rudele: întâi cele din fișă, cu ce se câștigă, apoi cele ale căror fișe vorbesc despre el, după fel', () => {

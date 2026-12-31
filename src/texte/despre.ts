@@ -11,6 +11,11 @@ export const DESPRE = {
   cost: { ro: 'Cost', en: 'Cost' },
   rude: { ro: 'Rude', en: 'Relatives' },
   biblioteci: { ro: 'În biblioteci', en: 'In libraries' },
+  // cum se încheie un exemplu care nu respectă o cerință
+  faraSemnal: { ro: 'se termină fără niciun semnal', en: 'finishes with no signal' },
+  // {0}: linia, {1}: mesajul
+  oprit: { ro: 'se oprește la linia {0} ({1})', en: 'stops at line {0} ({1})' },
+  gresit: { ro: 'dă fără semnal un rezultat greșit', en: 'gives a wrong result with no signal' },
   // {0}: ce se întâmplă pe exemplele care nu respectă cerința
   altfel: { ro: '; altfel, de exemplu, {0}', en: '; otherwise, for example, it {0}' },
   sau: { ro: ' sau ', en: ' or ' },
@@ -18,6 +23,11 @@ export const DESPRE = {
   conditii: {
     ro: 'Condiții suficiente de convergență, fiecare de ajuns singură dacă intrările respectă ce li se cere: {0}.',
     en: 'Sufficient conditions for convergence, each enough by itself when the inputs meet their requirements: {0}.',
+  },
+  // {0}: cum se încheie exemplele care respectă tot ce se cere
+  nuAjung: {
+    ro: 'Cerințele nu garantează convergența: și când sunt respectate toate, algoritmul, de exemplu, {0}.',
+    en: 'The requirements do not guarantee convergence: even when all of them are met, the algorithm, for example, {0}.',
   },
   fataDe: { ro: 'Față de', en: 'Compared with' },
   maiMult: { ro: 'mai mult', en: 'more' },
