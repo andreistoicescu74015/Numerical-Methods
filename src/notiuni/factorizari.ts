@@ -18,8 +18,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
           scrie: {
-            ro: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′". La fel scrie cartea cursului.',
-            en: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′" (if we define D = diag(u_11 ... u_nn) and U′ = D⁻¹U, then we have the decomposition A = LDU′). The course book writes the same.',
+            ro: '"O matrice A ∈ Rⁿˣⁿ are o unica factorizare LU si LDU daca si numai daca submatricele lider principale A^[k] k = 1 : n − 1 sunt nesingulare".',
+            en: '"O matrice A ∈ Rⁿˣⁿ are o unica factorizare LU si LDU daca si numai daca submatricele lider principale A^[k] k = 1 : n − 1 sunt nesingulare" (a matrix A ∈ Rⁿˣⁿ has a unique LU and LDU factorization if and only if the leading principal submatrices A^[k], k = 1 : n − 1, are nonsingular).',
           },
           corect: {
             ro: 'Unicitatea cere și 1 pe o diagonală: a lui L (Doolittle) sau a lui U (Crout), iar la LDU a amândurora. Altfel, din A = LU iese și A = (LD)(D⁻¹U), pentru orice D diagonală nesingulară.',
@@ -29,8 +29,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
           scrie: {
-            ro: 'În demonstrație, din A = LU, cu D = diag(u_11, ..., u_nn) și U′ = D⁻¹U, rezultă A = LDU′. La fel scrie cartea cursului.',
-            en: 'In the proof, from A = LU, with D = diag(u_11, ..., u_nn) and U′ = D⁻¹U, it follows that A = LDU′. The course book writes the same.',
+            ro: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′". La fel scrie cartea cursului.',
+            en: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′" (if we define D = diag(u_11 ... u_nn) and U′ = D⁻¹U, then we have the decomposition A = LDU′). The course book writes the same.',
           },
           corect: {
             ro: 'D are inversă doar dacă A este nesingulară, iar teorema admite și A singulară. Atunci u_nn = 0, iar ultima linie a lui U′ se ia (0, ..., 0, 1): [1 1; 1 1] = [1 0; 1 1] · diag(1, 0) · [1 1; 0 1].',
