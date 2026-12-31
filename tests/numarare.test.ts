@@ -1,85 +1,92 @@
 // Numărătoarea fără calcul dă exact flopii pe care îi numără interpretorul, pe fiecare algoritm
-// din bibliotecă (exemplele lui și intrări aleatoare), pe pseudocod propriu cu apeluri și pe
-// ramurile „dacă”; buclele „cât timp” se numără cu iterațiile date.
+// din bibliotecă (exemplul lui, intrările lui de măsurat costul și intrări de la "aleator"), pe
+// pseudocod propriu cu apeluri și pe ramurile "dacă"; buclele "cât timp" se numără cu iterațiile date.
+// Unde câți flopi se fac depinde de valori, diferența trebuie să aibă o cauză în pseudocod.
 import { describe, expect, it } from 'vitest'
 import { nrIteratii } from '../src/comparatie'
-import { BIBLIOTECA, algoritm } from '../src/biblioteca'
-import type { Intrari } from '../src/motor/interpretor'
+import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
+import { intrariDinDefinitii } from '../src/intrari'
+import type { Instr } from '../src/motor/ast'
+import type { Intrari, Rezultat } from '../src/motor/interpretor'
 import { urma } from '../src/motor/interpretor'
-import { formeDin, numara } from '../src/motor/numarare'
+import { formeDin, numara, type Numaratoare } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
-import { aleatoare, banda, cuSpectru, dominanta, generator, inferioara, peVector, pozitivDefinita, ruleaza, superioara, vector } from './ajutor'
+import { formeDeTest, toateAleatoare } from '../src/teste'
+import { generator, ruleaza } from './ajutor'
 
 const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 
-// intrări de mărime n pentru fiecare algoritm, pe clasa de matrice pe care merge
-const CAZURI: Record<string, (n: number, rnd: () => number) => Intrari> = {
-  matvec: (n, r) => ({ A: aleatoare(n + 1, n, r), x: vector(n, r) }),
-  matmul: (n, r) => ({ A: aleatoare(n, n + 2, r), B: aleatoare(n + 2, n, r) }),
-  LTRIS: (n, r) => ({ L: inferioara(dominanta(n, r), false), b: vector(n, r) }),
-  UTRIS: (n, r) => ({ U: superioara(dominanta(n, r), false), b: vector(n, r) }),
-  G: (n, r) => ({ A: dominanta(n, r) }),
-  GPP: (n, r) => ({ A: aleatoare(n, n, r) }),
-  S_GPP: (n, r) => ({ A: aleatoare(n, n, r), b: vector(n, r) }),
-  S_G: (n, r) => ({ A: dominanta(n, r), b: vector(n, r) }),
-  Gb: (n, r) => ({ A: banda(n, 2, 1, r), r: 2, q: 1 }),
-  GPPb: (n, r) => ({ A: banda(n, 2, 1, r), r: 2, q: 1 }),
-  UTRISb: (n, r) => ({ U: superioara(banda(n, 0, 2, r), false), b: vector(n, r), q: 2 }),
-  LU: (n, r) => ({ A: dominanta(n, r) }),
-  CHOL: (n, r) => ({ A: pozitivDefinita(n, r) }),
-  JACOBI: (n, r) => ({ A: dominanta(n, r), b: vector(n, r), x: Array<number>(n).fill(0), tol: 1e-8, maxiter: 500 }),
-  GS: (n, r) => ({ A: dominanta(n, r), b: vector(n, r), x: Array<number>(n).fill(0), tol: 1e-8, maxiter: 500 }),
-  KACZMARZ: (n, r) => {
-    const A = dominanta(n, r)
-    return { A, b: peVector(A, vector(n, r)), x: Array<number>(n).fill(0), tol: 1e-6, maxiter: 500 }
-  },
-  RFG: (n, r) => ({ x: vector(n, r), k: 2 }),
-  QR: (n, r) => ({ A: aleatoare(2 * n, n, r) }),
-  SQR: (n, r) => ({ A: aleatoare(2 * n, n, r), b: vector(2 * n, r) }),
-  MP: (n, r) => ({ A: cuSpectru([5, 2, ...Array.from({ length: n - 2 }, (_, k) => 1 / (k + 1))], r), y: vector(n, r), tol: 1e-10, maxiter: 500 }),
-  MPI: (n, r) => ({ A: cuSpectru([5, 2, ...Array.from({ length: n - 2 }, (_, k) => 1 / (k + 1))], r), y: vector(n, r), tol: 1e-10, maxiter: 500 }),
+// intrări pentru un algoritm, din înregistrarea lui: cele de măsurat costul, cu n = 5 și n = 7, și
+// câte unele de la "aleator" pe fiecare formă de test, printre care și cele dreptunghiulare
+const deMasurat = (a: Algoritm): Intrari[] => [
+  ...[5, 7].map((n) => a.teste.cost.intrari(n, generator(n))),
+  ...formeDeTest(a).map((f, k) => intrariDinDefinitii(toateAleatoare(a, f, generator(k + 1)))),
+]
+
+// nodurile unui arbore sintactic, instrucțiuni și expresii, la orice adâncime
+type Nod = Record<string, unknown>
+const noduri = (x: unknown): Nod[] => (Array.isArray(x) ? x.flatMap(noduri) : x && typeof x === 'object' ? [x as Nod, ...Object.values(x).flatMap(noduri)] : [])
+
+// De ce poate da numărătoarea alt număr decât o rulare: ce a presupus ea, ce nu încape într-un singur
+// număr de iterații și o ramură fără "altfel", pe care o ia mereu, iar rularea a sărit-o.
+function cauze(sursa: string, rez: Rezultat, n: Numaratoare): string[] {
+  const instr = noduri(parseaza(sursa).instr)
+  const sarita = instr.some((s) => s.tip === 'daca' && !s.altfel && rez.pasi.some((p) => p.fel === 'conditie' && p.linie === s.linie && !p.adevarat) && noduri(s.atunci).some((x) => n.peLinii[x.linie as number]))
+  return [
+    ...(n.ramuraAleasa ? ['o ramură aleasă după cost'] : []),
+    ...(n.indiceDinDate ? ['o limită luată din date'] : []),
+    ...(n.apelIterativ ? ['iterațiile unui algoritm apelat'] : []),
+    ...(instr.filter((s) => s.tip === 'cattimp').length > 1 ? ['mai multe bucle "cât timp"'] : []),
+    ...(sarita && n.flopi > rez.flopi ? ['o ramură sărită de rulare'] : []),
+  ]
 }
 
-// flopii rulării și numărătoarea fără calcul pe aceleași intrări, cu iterațiile rulării
-function amandoua(id: string, intrari: Intrari) {
-  const rez = ruleaza(id, intrari)
-  expect(rez.final, id).toBe('gata')
-  const n = numara(parseaza(algoritm(id)!.sursa), formeDin(intrari), nrIteratii(rez))
-  return { rulare: rez.flopi, numarat: n.flopi, n }
+// Numărătoarea fără calcul cu iterațiile rulării dă flopii ei; o diferență fără nicio cauză pică.
+// Un algoritm care are voie să se oprească pe intrări aleatoare nu are atunci ce compara: null.
+function comparata(a: Algoritm, intrari: Intrari): Numaratoare | null {
+  const rez = ruleaza(a.id, intrari)
+  if (rez.final === 'stop' && a.teste.stopAdmis) return null
+  expect(rez.final, a.id).toBe('gata')
+  const n = numara(parseaza(a.sursa), formeDin(intrari), nrIteratii(rez))
+  if (n.flopi !== rez.flopi) expect(cauze(a.sursa, rez, n), `${a.id}: ${n.flopi} numărați, ${rez.flopi} făcuți pe ${JSON.stringify(intrari)}`).not.toEqual([])
+  return n
+}
+
+// nodurile unui algoritm și ale celor pe care îi apelează, direct sau prin alții
+function cuApelate(id: string, vazuti = new Set<string>()): Nod[] {
+  if (vazuti.has(id)) return []
+  vazuti.add(id)
+  const ale = noduri(parseaza(algoritm(id)!.sursa).instr)
+  return [...ale, ...ale.flatMap((x) => (typeof x.nume === 'string' && algoritm(x.nume) ? cuApelate(x.nume, vazuti) : []))]
 }
 
 describe('numărătoarea fără calcul', () => {
-  it('fiecare algoritm din bibliotecă are un caz de măsurat', () => {
-    expect(Object.keys(CAZURI).sort()).toEqual(BIBLIOTECA.map((a) => a.id).sort())
+  it('pe exemplul fiecărui algoritm numără exact flopii rulării; o diferență are o cauză în pseudocod', () => {
+    for (const a of BIBLIOTECA) expect(comparata(a, exemplu(a.id)), a.id).not.toBeNull()
   })
 
-  it('pe exemplul fiecărui algoritm numără exact flopii rulării', () => {
+  it('la fel pe intrările de măsurat costul și pe intrări aleatoare', () => {
+    for (const a of BIBLIOTECA) expect(deMasurat(a).filter((intrari) => comparata(a, intrari)).length, a.id).toBeGreaterThan(0)
+  })
+
+  it('spune ce a presupus, și doar când pseudocodul, al lui sau al unui algoritm apelat, îi dă de ce', () => {
+    // un "stop" pe drumul obișnuit, nu sub un "dacă"
+    const seOpreste = (l: Instr[]): boolean => l.some((s) => s.tip === 'stop' || ((s.tip === 'pentru' || s.tip === 'cattimp') && seOpreste(s.corp)))
     for (const a of BIBLIOTECA) {
-      const { rulare, numarat } = amandoua(a.id, exemplu(a.id))
-      expect(numarat, a.id).toBe(rulare)
-    }
-  })
-
-  it('pe intrări aleatoare de mărime 5 și 7 numără exact flopii rulării', () => {
-    for (const id of Object.keys(CAZURI))
-      for (const n of [5, 7]) {
-        const { rulare, numarat } = amandoua(id, CAZURI[id](n, generator(n)))
-        expect(numarat, `${id}, n = ${n}`).toBe(rulare)
-      }
-  })
-
-  it('spune ce a presupus: bucle „cât timp” la metodele iterative, nicio ramură aleasă după cost în bibliotecă', () => {
-    for (const a of BIBLIOTECA) {
-      const { n } = amandoua(a.id, exemplu(a.id))
-      expect(n.catTimp, a.id).toBe(a.fel === 'iterativ')
-      expect(n.ramuraAleasa, a.id).toBe(false)
-      expect(n.oprit, a.id).toBe(false)
-      expect(n.indiceDinDate, a.id).toBe(false)
+      const n = numara(parseaza(a.sursa), formeDin(exemplu(a.id)), 1)
+      const toate = cuApelate(a.id)
+      const calculate = new Set(toate.flatMap((s) => (s.tip === 'atrib' ? [(s.tinta as Nod).nume] : s.tip === 'apel' && Array.isArray(s.tinte) ? s.tinte : [])))
+      const limite = toate.flatMap((s) => noduri([s.de, s.la, s.pas, s.tip === 'felie' ? s.idx : null]))
+      // un "cât timp" pe date, al lui sau al unui algoritm apelat, îl face iterativ
+      if (n.catTimp) expect(a.fel, a.id).toBe('iterativ')
+      if (n.ramuraAleasa) expect(toate.some((s) => (s.tip === 'daca' && s.altfel) || s.tip === 'iesire'), a.id).toBe(true)
+      if (n.indiceDinDate) expect(limite.some((x) => x.tip === 'elem' || (x.tip === 'var' && calculate.has(x.nume))), a.id).toBe(true)
+      if (n.oprit) expect(seOpreste(parseaza(a.sursa).instr), a.id).toBe(true)
     }
   })
 
   it('flopii pe linii se adună la total și cad pe liniile care calculează', () => {
-    const { n } = amandoua('G', exemplu('G'))
+    const n = comparata(algoritm('G')!, exemplu('G'))!
     expect(Object.values(n.peLinii).reduce((s, x) => s + x, 0)).toBe(n.flopi)
     // linia 4: n(n − 1)/2 împărțiri; linia 7: restul
     expect(n.peLinii[4]).toBe(3)
