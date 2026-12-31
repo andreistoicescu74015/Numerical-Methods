@@ -1,0 +1,417 @@
+/* Pagina greșelilor surselor: rândul de sus, cuprinsul la stânga, lista la dreapta. Ocupă tot locul care i se dă, iar
+   lista și grupa deschisă a cuprinsului se derulează în interiorul lor. Măsurile sunt cele de la 1280 px; cele de la
+   1440 px stau în @media de mai jos. */
+.pagina-greseli {
+  --cuprins: 16.5rem;
+  --rand-grupa: 1.40625rem;
+  --rand-lung: 1.03125rem;
+  --rand-scurt: 1.28125rem;
+  --lista: 59.125rem;
+  --eticheta: 3.875rem;
+  --col-text: 35.625fr;
+  --col-loc: 19.625fr;
+  --rand: 1.225rem;
+  display: grid;
+  grid-template-columns: var(--cuprins) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  height: 100%;
+  min-height: 0;
+  background: var(--panou);
+  font-size: 0.844rem;
+}
+
+.pagina-greseli :is(h2, h3, p, ul) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ---------- rândul de sus ---------- */
+
+.greseli-sus {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem 1.8rem;
+  min-height: 2.625rem;
+  padding: 0.35rem 1rem;
+  border-bottom: 1px solid var(--contur);
+  background: var(--fundal);
+}
+
+.greseli-sus strong {
+  flex: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--titlu);
+}
+
+.greseli-sus p {
+  flex: 1;
+  min-width: 0;
+  font-size: 0.8125rem;
+  color: var(--text-sters);
+}
+
+.greseli-sus button {
+  flex: none;
+  height: 1.75rem;
+  padding: 0 0.6rem;
+  border-color: var(--titlu);
+  color: var(--titlu);
+  font-size: 0.8125rem;
+}
+
+.greseli-sus button span {
+  margin-left: 0.3rem;
+}
+
+/* ---------- cuprinsul ---------- */
+
+.greseli-cuprins {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0.875rem 0.5rem 0.875rem 0.625rem;
+  overflow-y: auto;
+  border-right: 1px solid var(--contur);
+  background: var(--fundal);
+  font-size: 0.775rem;
+}
+
+.greseli-cuprins section {
+  flex: none;
+}
+
+/* se strâng doar rândurile grupei deschise, și nu sub câteva, oricât de scundă ar fi fereastra */
+.greseli-cuprins .grupa-deschisa {
+  display: flex;
+  flex-direction: column;
+  flex: 0 1 auto;
+  min-height: 9rem;
+}
+
+.greseli-cuprins ul {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--contur-control) transparent;
+}
+
+.greseli-cuprins button {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  flex: none;
+  width: 100%;
+  padding: calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.5rem calc((var(--rand-grupa) - var(--rand-lung)) / 2) 0.375rem;
+  border: none;
+  border-radius: 0.25rem;
+  background: none;
+  font-size: inherit;
+  line-height: var(--rand-lung);
+  text-align: left;
+}
+
+.greseli-cuprins li {
+  padding-left: 0.375rem;
+}
+
+.greseli-cuprins li button {
+  padding: calc((var(--rand-scurt) - var(--rand-lung)) / 2) 0.5rem;
+}
+
+.greseli-cuprins button > :last-child {
+  font-variant-numeric: tabular-nums;
+}
+
+.greseli-cuprins :is(button > :last-child, .fara-loc) {
+  color: var(--text-sters);
+}
+
+.greseli-cuprins button:hover {
+  background: var(--rigla);
+}
+
+.greseli-cuprins button:focus-visible {
+  outline-offset: -2px;
+}
+
+.greseli-cuprins :is(.grupa-deschisa > button, [aria-current]) {
+  font-weight: 600;
+  color: var(--c-info);
+}
+
+.greseli-cuprins :is(.grupa-deschisa > button, [aria-current]) > * {
+  color: inherit;
+}
+
+.greseli-cuprins button[aria-current] {
+  background: var(--f-info);
+}
+
+/* ---------- lista ---------- */
+
+.greseli-lista {
+  position: relative;
+  overflow-y: auto;
+  padding: 0 1.5rem 0 1.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--contur-control) transparent;
+  container-type: size;
+}
+
+/* golul de la sfârșit lasă și ultima intrare să ajungă sus, deci cuprinsul duce la oricare */
+.greseli-lista > div {
+  max-width: var(--lista);
+  padding-bottom: calc(100cqh - 4rem);
+  line-height: var(--rand);
+  overflow-wrap: break-word;
+}
+
+.greseli-lista h2 {
+  padding-top: 1.175rem;
+  font-size: 1.3125rem;
+  line-height: 1.2;
+}
+
+.greseli-lista .introducere {
+  max-width: 36.75rem;
+  margin-top: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+}
+
+.greseli-lista section {
+  padding-top: 1rem;
+}
+
+.greseli-lista section + section {
+  margin-top: 0.8rem;
+}
+
+.greseli-lista .introducere + section {
+  margin-top: 0.7rem;
+}
+
+.greseli-lista .cap {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.3rem;
+  border-bottom: 2px solid var(--titlu);
+}
+
+.greseli-lista h3 {
+  font-size: 1.025rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--titlu);
+}
+
+.greseli-lista .cap span {
+  font-size: 0.775rem;
+  line-height: 1;
+  color: var(--text-sters);
+}
+
+.greseli-lista li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--eticheta) minmax(0, var(--col-text)) minmax(0, var(--col-loc));
+  align-items: baseline;
+  row-gap: 0.3rem;
+  padding: 0.625rem 0 0.5rem;
+  border-bottom: 1px solid var(--contur);
+}
+
+.greseli-lista p {
+  padding-right: 1.875rem;
+}
+
+.greseli-lista p strong {
+  font-weight: 600;
+}
+
+/* ghilimelele de după o matrice nu trec singure pe rândul următor; matricea se rupe mai departe doar dacă nu încape */
+.greseli-lista .lipit {
+  white-space: nowrap;
+}
+
+.greseli-lista .lipit > * {
+  white-space: normal;
+}
+
+.greseli-lista span.eticheta {
+  color: var(--text-sters);
+}
+
+.greseli-lista strong.eticheta {
+  font-weight: 600;
+}
+
+.greseli-lista .loc {
+  padding: 0;
+  font-size: 0.775rem;
+  line-height: 1.125rem;
+  color: var(--text-sters);
+}
+
+.greseli-lista button.loc {
+  border: none;
+  background: none;
+  text-align: left;
+}
+
+.greseli-lista button.loc span {
+  color: var(--c-info);
+  text-decoration: underline;
+}
+
+/* chenarul focusului stă pe legătură, nu pe tot rândul */
+.greseli-lista button.loc:focus-visible {
+  outline: none;
+}
+
+.greseli-lista button.loc:focus-visible span {
+  outline: 2px solid var(--titlu);
+  outline-offset: 2px;
+  border-radius: 0.125rem;
+}
+
+/* titlul și intrarea la care s-a întors cititorul primesc focusul de la pagină, nu din Tab */
+.greseli-lista :is(h2, li):focus {
+  outline: none;
+}
+
+/* chenarul stă între liniile intrării și iese puțin în lături */
+.greseli-lista .intoarsa::before {
+  content: '';
+  position: absolute;
+  inset: 3px -0.625rem -1px;
+  border: 2px solid var(--titlu);
+  border-radius: 0.375rem;
+  pointer-events: none;
+}
+
+@media (min-width: 90em) {
+  .pagina-greseli {
+    --cuprins: 18.75rem;
+    --rand-grupa: 1.5rem;
+    --rand-lung: 1.125rem;
+    --rand-scurt: 1.375rem;
+    --lista: 63.75rem;
+    --eticheta: 4.125rem;
+    --col-text: 39.625fr;
+    --col-loc: 20fr;
+    --rand: 1.3125rem;
+    font-size: 0.87rem;
+  }
+
+  .greseli-sus {
+    min-height: 2.8125rem;
+  }
+
+  .greseli-cuprins {
+    font-size: 0.8125rem;
+  }
+
+  .greseli-lista {
+    padding-left: 3rem;
+  }
+
+  .greseli-lista h2 {
+    padding-top: 1.4rem;
+    font-size: 1.5rem;
+  }
+
+  .greseli-lista .introducere {
+    max-width: 40.5rem;
+    font-size: 0.875rem;
+    line-height: 1.3125rem;
+  }
+
+  .greseli-lista section {
+    padding-top: 1.05rem;
+  }
+
+  .greseli-lista section + section {
+    margin-top: 1.05rem;
+  }
+
+  .greseli-lista .introducere + section {
+    margin-top: 0.925rem;
+  }
+
+  .greseli-lista h3 {
+    font-size: 1.1125rem;
+  }
+
+  .greseli-lista .cap span {
+    font-size: 0.80625rem;
+  }
+
+  .greseli-lista li {
+    padding-block: 0.8125rem 0.6875rem;
+  }
+
+  .greseli-lista p {
+    padding-right: 2.25rem;
+  }
+
+  .greseli-lista .loc {
+    padding: 0;
+    font-size: 0.8125rem;
+    line-height: 1.1875rem;
+  }
+}
+
+/* ecran îngust: sursele stau pe rânduri deasupra listei, iar o intrare are textele unul sub altul */
+@media (max-width: 56.24em) {
+  .pagina-greseli {
+    --lista: none;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+  }
+
+  .greseli-sus {
+    flex-wrap: wrap;
+  }
+
+  .greseli-sus p {
+    flex-basis: 100%;
+    order: 1;
+  }
+
+  .greseli-cuprins {
+    flex-flow: row wrap;
+    padding-block: 0.4rem;
+    border-right: none;
+    border-bottom: 1px solid var(--contur);
+  }
+
+  .greseli-cuprins .grupa-deschisa {
+    min-height: 0;
+  }
+
+  .greseli-cuprins ul {
+    display: none;
+  }
+
+  .greseli-lista {
+    padding-inline: 1rem;
+  }
+
+  .greseli-lista li {
+    grid-template-columns: var(--eticheta) minmax(0, 1fr);
+  }
+
+  .greseli-lista .loc {
+    grid-column: 2;
+  }
+
+  .greseli-lista p {
+    padding-right: 0;
+  }
+}

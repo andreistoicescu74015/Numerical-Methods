@@ -1,0 +1,255 @@
+// @vitest-environment jsdom
+// Pagina care strânge greșelile surselor, pe toate greșelile de azi, în amândouă limbile: ce arată, stările ei și
+// drumul la un algoritm sau la o noțiune și înapoi.
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { PaginaGreseli, randuriCuprins, type PropsPaginaGreseli } from '../src/componente/PaginaGreseli'
+import { formateaza } from '../src/i18n'
+import { notiune } from '../src/notiuni'
+import { Preferinte } from '../src/preferinte'
+import { TEXTE_GRESELI } from '../src/texte/greseli'
+import { despreEvaluare, greseli, type GresealaAratata, type GresealaSursei } from '../src/toate-greselile'
+import { cumSeVede } from './scris'
+import { TIPARE, greseliSursa } from './tipare'
+
+type Limba = 'ro' | 'en'
+const LIMBI = ['ro', 'en'] as const
+const SURSE = greseli()
+const TOATE = SURSE.flatMap((s) => s.greseli)
+const t = (l: Limba, cheie: keyof typeof TEXTE_GRESELI, ...args: (string | number)[]) => formateaza(l, TEXTE_GRESELI[cheie][l], ...args)
+// textul unei părți, fără semnul care ține ghilimelele lipite de citat
+const citit = (e: Element) => e.textContent!.replaceAll('\u2060', '')
+const numele = (la: NonNullable<GresealaAratata['la']>, l: Limba) => (la.fel === 'algoritm' ? t(l, 'algoritmul', la.id) : t(l, 'notiunea', cumSeVede(notiune(la.id)!.titlu[l])))
+
+// jsdom nu așază nimic. Aici introducerea are 100 px, numele unei surse 40 și o intrare `inalt`.
+let inalt = 90
+beforeAll(() => {
+  Object.defineProperty(HTMLElement.prototype, 'offsetTop', {
+    configurable: true,
+    get(this: HTMLElement) {
+      let sus = 100
+      for (const e of this.closest('.greseli-lista')?.querySelectorAll('section, li') ?? []) {
+        if (e === this) return sus
+        sus += e.matches('li') ? inalt : 40
+      }
+      return 0
+    },
+  })
+})
+
+let montata: Root | null = null
+const demonteaza = () => act(async () => montata?.unmount())
+async function monteaza(limba: Limba, props: Partial<PropsPaginaGreseli> = {}) {
+  window.history.replaceState(null, '', `/?limba=${limba}`)
+  const gazda = document.body.appendChild(document.createElement('div'))
+  await act(async () => {
+    montata = createRoot(gazda)
+    montata.render(
+      <Preferinte>
+        <PaginaGreseli surse={SURSE} inapoi={{ nume: 'GPP, tactul 4', mergi: () => {} }} onLa={() => {}} {...props} />
+      </Preferinte>,
+    )
+  })
+  const lista = gazda.querySelector<HTMLElement>('.greseli-lista')!
+  return {
+    lista,
+    intrarea: (id: string) => lista.querySelector<HTMLElement>(`#greseala-${id}`)!,
+    grupa: (id: string) => lista.querySelector<HTMLElement>(`#greseli-${id}`)!,
+    sus: () => gazda.querySelector('.greseli-sus p')!.textContent,
+    inapoi: gazda.querySelector<HTMLButtonElement>('.greseli-sus button')!,
+    cuprins: () => [...gazda.querySelectorAll<HTMLButtonElement>('nav button')],
+    // rândul marcat în cuprins: numele, apoi câte intrări are
+    marcat: () => [...gazda.querySelectorAll('nav [aria-current]')].map((b) => [...b.children].map((x) => x.textContent)),
+    deruleaza: (la: number) =>
+      act(async () => {
+        lista.scrollTop = la
+        lista.dispatchEvent(new Event('scroll'))
+      }),
+    // un clic în cuprins; browserul anunță singur derularea, aici o anunță testul
+    apasa: (b: HTMLElement) =>
+      act(async () => {
+        b.click()
+        lista.dispatchEvent(new Event('scroll'))
+      }),
+  }
+}
+
+beforeEach(() => {
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  localStorage.clear()
+  inalt = 90
+})
+afterEach(async () => {
+  await demonteaza()
+  document.body.innerHTML = ''
+})
+
+describe('ce arată pagina, pe toate greșelile', () => {
+  it.each(LIMBI)('fiecare apare o dată, în grupa sursei ei, cu locul la care se vede (%s)', async (l) => {
+    const { lista } = await monteaza(l)
+    expect(lista.querySelectorAll('li').length).toBe(TOATE.length)
+    expect([...lista.querySelectorAll('section')].map((s) => s.querySelector('h3')!.textContent)).toEqual(SURSE.map((s) => s.titlu[l]))
+    for (const s of SURSE) {
+      const aratate = [...lista.querySelectorAll(`#greseli-${s.sursa} li`)].map((li) => [...li.children].map(citit))
+      expect(aratate, s.titlu.ro).toEqual(
+        s.greseli.map((g) => [
+          t(l, g.scrie.ro.includes('"') ? 'scrie' : 'lipseste'),
+          cumSeVede(g.scrie[l]),
+          cumSeVede(g.loc[l]),
+          t(l, 'corect'),
+          cumSeVede(g.corect[l]),
+          g.la ? `${t(l, 'seVede')} ${numele(g.la, l)}\u00a0›` : t(l, 'nicaieri'),
+        ]),
+      )
+    }
+  })
+
+  it.each(LIMBI)('citatul sursei este îngroșat, cu ghilimelele lui; o intrare fără citat spune ce lipsește (%s)', async (l) => {
+    const { lista } = await monteaza(l)
+    const ingrosate = [...lista.querySelectorAll('li')].map((li) => [...li.children[1].querySelectorAll('strong')].map(citit))
+    expect(ingrosate).toEqual(TOATE.map((g) => [...g.scrie[l].matchAll(/"[^"]+"/g)].map((m) => cumSeVede(m[0]))))
+    const fara = TOATE.filter((_, k) => !ingrosate[k].length)
+    expect(fara.length).toBeGreaterThan(0)
+    for (const g of fara) expect(g.scrie[l]).toMatch(l === 'ro' ? /(?<!\p{L})lipse(?:ște|sc)(?!\p{L})/u : /(?:is|are) missing/)
+  })
+
+  it.each(LIMBI)('numerele se socotesc: rândul de sus, capul fiecărei grupe, cuprinsul (%s)', async (l) => {
+    const p = await monteaza(l)
+    expect(p.sus()).toBe(t(l, 'toate', TOATE.length, SURSE.length))
+    expect([...p.lista.querySelectorAll('.cap span')].map((x) => x.textContent)).toEqual(SURSE.map((s) => t(l, 'cate', s.greseli.length)))
+    for (const s of SURSE) {
+      await p.apasa(p.cuprins().find((b) => b.firstChild!.textContent === s.titlu[l])!)
+      expect(p.sus()).toBe(t(l, 'aici', s.titlu[l], 1, s.greseli.length))
+      // toate sursele, iar sub cea deschisă fiecare algoritm și fiecare noțiune o dată, cu intrările lui
+      const ale = [...new Set(s.greseli.map((g) => (!g.la ? t(l, 'nicaieri') : g.la.fel === 'algoritm' ? g.la.id : cumSeVede(notiune(g.la.id)!.titlu[l]))))]
+      const cate = ale.map((nume) => s.greseli.filter((g) => (!g.la ? t(l, 'nicaieri') : g.la.fel === 'algoritm' ? g.la.id : cumSeVede(notiune(g.la.id)!.titlu[l])) === nume).length)
+      expect(p.cuprins().map((b) => [...b.children].map((x) => x.textContent))).toEqual(SURSE.flatMap((x) => [[x.titlu[l], String(x.greseli.length)], ...(x === s ? ale.map((nume, k) => [nume, String(cate[k])]) : [])]))
+    }
+  })
+
+  it('niciun text nu vorbește despre evaluare, nu numește o pagină sau un slide', async () => {
+    for (const l of LIMBI) {
+      const { lista } = await monteaza(l)
+      for (const e of document.querySelectorAll('.greseli-sus > *, nav button, h2, h3, .introducere, .cap span, li > *')) {
+        // "nota 11 din capitolul 4" este o notă a cărții
+        const text = lista.querySelector('#greseli-carte')!.contains(e) && l === 'ro' ? citit(e).replace(/(?<!\p{L})nota(?!\p{L})/giu, '') : citit(e)
+        expect(despreEvaluare(text), text).toBe(false)
+        expect(greseliSursa(text, l), text).toEqual([])
+      }
+      await demonteaza()
+    }
+    for (const x of Object.values(TEXTE_GRESELI)) for (const l of LIMBI) expect([despreEvaluare(x[l]), greseliSursa(x[l], l), TIPARE.stil.test(x[l])], x[l]).toEqual([false, [], false])
+  })
+})
+
+describe('stările paginii', () => {
+  it('la deschidere: câte greșeli sunt, prima sursă marcată și deschisă în cuprins, tastele pornesc din listă', async () => {
+    const p = await monteaza('ro')
+    expect(p.sus()).toBe(`${TOATE.length} de greșeli din ${SURSE.length} surse`)
+    expect(p.marcat()).toEqual([[SURSE[0].titlu.ro, String(SURSE[0].greseli.length)]])
+    expect(p.lista.contains(document.activeElement)).toBe(true)
+    // introducerea încă se vede
+    await p.deruleaza(p.grupa(SURSE[0].sursa).offsetTop - 5)
+    expect(p.marcat()).toEqual([[SURSE[0].titlu.ro, String(SURSE[0].greseli.length)]])
+  })
+
+  it('în listă: numărul primei intrări care se vede întreagă și algoritmul sau noțiunea ei, marcată în cuprins', async () => {
+    const p = await monteaza('ro')
+    const III = SURSE.find((s) => s.sursa === 'III')!
+    await p.apasa(p.cuprins().find((b) => b.textContent === `Cursul III${III.greseli.length}`)!)
+    expect(p.lista.scrollTop).toBe(p.grupa('III').offsetTop)
+    expect([p.sus(), p.marcat()]).toEqual([`Cursul III, greșeala 1 din ${III.greseli.length}`, [['GPP', '1']]])
+
+    // un rând al unui algoritm duce la prima lui intrare; cel dintâi, la numele sursei, de deasupra ei
+    await p.apasa(p.cuprins().find((b) => b.textContent === 'GPP1')!)
+    expect(p.lista.scrollTop).toBe(p.grupa('III').offsetTop)
+    const gs = randuriCuprins(III.greseli).find((r) => r.la?.id === 'GS')!
+    await p.apasa(p.cuprins().find((b) => b.textContent === `GS${gs.cate}`)!)
+    expect(p.lista.scrollTop).toBe(p.intrarea(`III-${gs.prima + 1}`).offsetTop)
+    expect([p.sus(), p.marcat()]).toEqual([`Cursul III, greșeala ${gs.prima + 1} din ${III.greseli.length}`, [['GS', String(gs.cate)]]])
+
+    // o intrare tăiată de marginea de sus nu este cea la care se citește
+    await p.deruleaza(p.lista.scrollTop + 10)
+    expect([p.sus(), p.marcat()]).toEqual([`Cursul III, greșeala ${gs.prima + 2} din ${III.greseli.length}`, [['GS', String(gs.cate)]]])
+    // nici un rest de pixel, la o scară a ecranului, nu o taie
+    await p.deruleaza(p.intrarea(`III-${gs.prima + 1}`).offsetTop + 0.4)
+    expect(p.sus()).toBe(`Cursul III, greșeala ${gs.prima + 1} din ${III.greseli.length}`)
+  })
+
+  it('rândul marcat în cuprins este adus la vedere când grupa deschisă nu încape', async () => {
+    const aduse: string[] = []
+    HTMLElement.prototype.scrollIntoView = function () {
+      aduse.push(this.textContent!)
+    }
+    try {
+      const p = await monteaza('ro')
+      await p.deruleaza(p.intrarea('carte-79').offsetTop)
+      expect(aduse.at(-1)).toBe(p.marcat()[0].join(''))
+    } finally {
+      Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
+    }
+  })
+
+  it('la întoarcerea de la un algoritm sau de la o noțiune, lista este unde era, iar intrarea are chenar', async () => {
+    for (const fel of ['algoritm', 'notiune'] as const) {
+      const s = SURSE.find((x) => x.sursa === 'III')!
+      const nr = s.greseli.findIndex((g) => g.la?.fel === fel) + 1
+      const { la } = s.greseli[nr - 1]
+      const onLa = vi.fn<PropsPaginaGreseli['onLa']>()
+      const p = await monteaza('ro', { onLa })
+      const derulat = p.intrarea(`III-${nr}`).offsetTop - 130
+      await p.deruleaza(derulat)
+      const [marcat, sus] = [p.marcat(), p.sus()]
+      await act(async () => p.intrarea(`III-${nr}`).querySelector('button')!.click())
+      expect(onLa.mock.calls).toEqual([[la, { sursa: 'III', nr, sus: 130 }]])
+      await demonteaza()
+
+      const q = await monteaza('ro', { intors: onLa.mock.calls[0][1] })
+      expect(q.lista.scrollTop).toBe(derulat)
+      expect(q.marcat()).toEqual(marcat)
+      expect(q.sus()).toBe(`${sus} · te-ai întors de la ${numele(la!, 'ro')}`)
+      expect([...q.lista.querySelectorAll('.intoarsa')]).toEqual([q.intrarea(`III-${nr}`)])
+      expect(document.activeElement).toBe(q.intrarea(`III-${nr}`))
+      await demonteaza()
+    }
+  })
+
+  it('când textele ocupă alte rânduri, în altă limbă sau în altă fereastră, locul din listă rămâne', async () => {
+    let schimbata = () => {}
+    vi.stubGlobal('ResizeObserver', class { constructor(f: () => void) { schimbata = f } observe() {} disconnect() {} })
+    try {
+      const p = await monteaza('ro')
+      await p.deruleaza(p.intrarea('carte-20').offsetTop - 30)
+      const sus = p.sus()
+      inalt = 120
+      await act(async () => schimbata())
+      expect([p.lista.scrollTop, p.sus()]).toEqual([p.intrarea('carte-20').offsetTop - 30, sus])
+      // la început nu este nimic de ținut
+      await p.deruleaza(0)
+      inalt = 90
+      await act(async () => schimbata())
+      expect(p.lista.scrollTop).toBe(0)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+})
+
+describe('drumurile din pagină', () => {
+  it('butonul de sus duce înapoi și spune unde', async () => {
+    const mergi = vi.fn()
+    const p = await monteaza('en', { inapoi: { nume: 'the catalogue', mergi } })
+    expect(p.inapoi.textContent).toBe('back to the catalogue ×')
+    await act(async () => p.inapoi.click())
+    expect(mergi).toHaveBeenCalledOnce()
+  })
+
+  it('o intrare fără loc în aplicație și una al cărei algoritm nu are pagină nu au legătură', async () => {
+    const text = { ro: 'Scrie "x".', en: 'It says "x".' }
+    const una: GresealaSursei = { sursa: 'seminar', titlu: { ro: 'Seminarul', en: 'The seminar' }, greseli: [null, { fel: 'algoritm', id: 'NUEXISTA' } as const].map((la) => ({ loc: text, scrie: text, corect: text, la })) }
+    const { lista } = await monteaza('ro', { surse: [una] })
+    expect(lista.querySelectorAll('li button').length).toBe(0)
+    expect([...lista.querySelectorAll('li > :last-child')].map((x) => x.textContent)).toEqual(['nicăieri în aplicație', 'algoritmul NUEXISTA: pagina nu este încă în aplicație'])
+  })
+})

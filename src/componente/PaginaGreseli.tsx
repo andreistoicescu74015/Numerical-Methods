@@ -1,0 +1,268 @@
+import { memo, useLayoutEffect, useRef, useState } from 'react'
+import { algoritm } from '../biblioteca'
+import { notiune } from '../notiuni'
+import { usePreferinte } from '../preferinte'
+import { useTexte } from '../texte/_comun'
+import { TEXTE_GRESELI } from '../texte/greseli'
+import type { GresealaAratata, GresealaSursei, IdSursa } from '../toate-greselile'
+import { Scris } from './Scris'
+import './PaginaGreseli.css'
+
+type La = NonNullable<GresealaAratata['la']>
+
+// O intrare, după sursa și numărul ei, de la 1, și cât de jos stă față de marginea de sus a listei. Cine deschide un
+// algoritm sau o noțiune din listă păstrează locul, iar lista se așază la întoarcere cum era.
+export interface LocGreseala {
+  sursa: IdSursa
+  nr: number
+  sus: number
+}
+
+export interface PropsPaginaGreseli {
+  // ce dă greseli() din src/toate-greselile.ts
+  surse: GresealaSursei[]
+  // drumul înapoi: numele locului din care s-a deschis pagina, "GPP, tactul 4", și ce face butonul
+  inapoi: { nume: string; mergi: () => void }
+  // intrarea de la care s-a plecat, cum a dat-o onLa: lista se așază la ea, iar ea primește un chenar
+  intors?: LocGreseala
+  onLa: (la: La, loc: LocGreseala) => void
+}
+
+// Din ce este făcut cuprinsul unei surse: algoritmii și noțiunile de care țin intrările ei, fiecare o dată, cu prima
+// lui intrare și cu numărul lor. Intrările vin deja strânse după locul lor.
+export interface RandCuprins {
+  la: GresealaAratata['la']
+  prima: number
+  cate: number
+}
+export function randuriCuprins(greseli: GresealaAratata[]): RandCuprins[] {
+  const randuri: RandCuprins[] = []
+  greseli.forEach(({ la }, prima) => {
+    const ultimul = randuri.at(-1)
+    if (ultimul && ultimul.la?.fel === la?.fel && ultimul.la?.id === la?.id) ultimul.cate++
+    else randuri.push({ la, prima, cate: 1 })
+  })
+  return randuri
+}
+
+// "algoritmul GPP", "noțiunea Factorizarea LU"
+function useNume() {
+  const { limba } = usePreferinte()
+  const t = useTexte(TEXTE_GRESELI)
+  return ({ fel, id }: La) => (fel === 'algoritm' ? t('algoritmul', id) : t('notiunea', notiune(id)!.titlu[limba]))
+}
+
+// Pagina care strânge greșelile surselor: rândul de sus, cuprinsul pe surse și lista, în care intrările nu se pliază.
+export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGreseli) {
+  const { limba } = usePreferinte()
+  const t = useTexte(TEXTE_GRESELI)
+  const nume = useNume()
+  const lista = useRef<HTMLDivElement>(null)
+  const titlu = useRef<HTMLHeadingElement>(null)
+  // locul de acum din listă: prima intrare care se vede întreagă; null cât timp pagina este la început, cu introducerea
+  const [curent, setCurent] = useState<{ sursa: IdSursa; nr: number } | null>(null)
+  const loc = useRef<LocGreseala | null>(null)
+
+  const element = (sursa: IdSursa, nr?: number) => lista.current!.querySelector<HTMLElement>(nr ? `#greseala-${sursa}-${nr}` : `#greseli-${sursa}`)!
+  const mergiLa = (sursa: IdSursa, nr?: number) => {
+    lista.current!.scrollTop = element(sursa, nr).offsetTop
+  }
+
+  // Citește locul din cât s-a derulat. O intrare încape în fereastra listei, deci prima care începe în ea se vede
+  // întreagă. offsetTop este rotunjit, de aceea un pixel nu contează.
+  const citeste = () => {
+    const l = lista.current!
+    if (l.scrollTop + 1 < element(surse[0].sursa).offsetTop) loc.current = null
+    else {
+      const toate = surse.flatMap(({ sursa, greseli }) => greseli.map((_, k) => ({ sursa, nr: k + 1, e: element(sursa, k + 1) })))
+      const { e, ...aici } = toate.find((x) => x.e.offsetTop + 1 > l.scrollTop) ?? toate.at(-1)!
+      loc.current = { ...aici, sus: e.offsetTop - l.scrollTop }
+    }
+    const acum = loc.current
+    setCurent((c) => (c?.sursa === acum?.sursa && c?.nr === acum?.nr ? c : acum && { sursa: acum.sursa, nr: acum.nr }))
+  }
+
+  useLayoutEffect(() => {
+    const l = lista.current!
+    const aseaza = ({ sursa, nr, sus }: LocGreseala) => {
+      l.scrollTop = element(sursa, nr).offsetTop - sus
+    }
+    if (intors) aseaza(intors)
+    // tastele care derulează și Tab pornesc din listă: de la titlu sau, la întoarcere, chiar de la intrare
+    ;(intors ? element(intors.sursa, intors.nr) : titlu.current!).focus({ preventScroll: true })
+    citeste()
+    if (typeof ResizeObserver === 'undefined') return
+    // alt rând la capătul textului, din cauza ferestrei sau a limbii, nu mută locul la care se citește
+    const o = new ResizeObserver(() => {
+      if (loc.current) aseaza(loc.current)
+      citeste()
+    })
+    o.observe(l.firstElementChild!)
+    return () => o.disconnect()
+  }, [intors])
+
+  const aleLui = curent && surse.find((s) => s.sursa === curent.sursa)!
+  const deLa = intors && surse.find((s) => s.sursa === intors.sursa)!.greseli[intors.nr - 1].la
+  const total = surse.reduce((n, s) => n + s.greseli.length, 0)
+  return (
+    <div className="pagina-greseli">
+      <div className="greseli-sus">
+        <strong>{t('titlu')}</strong>
+        <p>
+          {aleLui ? t('aici', aleLui.titlu[limba], curent.nr, aleLui.greseli.length) : t('toate', total, surse.length)}
+          {deLa && (
+            <>
+              {' · '}
+              <Scris text={t('intors', nume(deLa))} />
+            </>
+          )}
+        </p>
+        <button type="button" onClick={inapoi.mergi}>
+          {t('inapoi', inapoi.nume)} <span aria-hidden="true">×</span>
+        </button>
+      </div>
+      <Cuprins surse={surse} curent={curent} onMergi={mergiLa} />
+      <div className="greseli-lista" ref={lista} onScroll={citeste}>
+        <div>
+          <h2 ref={titlu} tabIndex={-1}>
+            {t('titlu')}
+          </h2>
+          <p className="introducere">{t('introducere')}</p>
+          {surse.map((s) => (
+            <Grupa key={s.sursa} grupa={s} intoarsa={intors?.sursa === s.sursa ? intors.nr : undefined} onLa={onLa} />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+interface PropsCuprins {
+  surse: GresealaSursei[]
+  curent: { sursa: IdSursa; nr: number } | null
+  onMergi: (sursa: IdSursa, nr?: number) => void
+}
+
+// Sursele, cu grupa la care se citește deschisă. Titlul unei noțiuni se scrie întreg, pe două rânduri când este lung;
+// când grupa deschisă nu încape, se derulează doar rândurile ei, deci toate sursele rămân la un clic.
+function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
+  const { limba } = usePreferinte()
+  const t = useTexte(TEXTE_GRESELI)
+  const cuprins = useRef<HTMLElement>(null)
+  const deschisa = curent?.sursa ?? surse[0].sursa
+  useLayoutEffect(() => {
+    cuprins.current!.querySelector('[aria-current]')!.scrollIntoView?.({ block: 'nearest' })
+  }, [curent])
+  return (
+    <nav className="greseli-cuprins" aria-label={t('cuprins')} ref={cuprins}>
+      {surse.map(({ sursa, titlu, greseli }) => (
+        <section key={sursa} className={sursa === deschisa ? 'grupa-deschisa' : undefined}>
+          <button type="button" aria-current={sursa === deschisa && !curent ? 'true' : undefined} onClick={() => onMergi(sursa)}>
+            <span>{titlu[limba]}</span>
+            <span>{greseli.length}</span>
+          </button>
+          {sursa === deschisa && (
+            <ul>
+              {randuriCuprins(greseli).map(({ la, prima, cate }) => (
+                <li key={prima}>
+                  <button
+                    type="button"
+                    aria-current={curent && curent.nr > prima && curent.nr <= prima + cate ? 'true' : undefined}
+                    // la prima intrare a unei surse se vede și numele sursei
+                    onClick={() => onMergi(sursa, prima ? prima + 1 : undefined)}
+                  >
+                    <span className={!la ? 'fara-loc' : la.fel === 'algoritm' ? 'mono' : undefined}>
+                      {!la ? t('nicaieri') : la.fel === 'algoritm' ? la.id : <Scris text={notiune(la.id)!.titlu[limba]} />}
+                    </span>
+                    <span>{cate}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      ))}
+    </nav>
+  )
+}
+
+interface PropsGrupa {
+  grupa: GresealaSursei
+  // numărul intrării la care s-a întors cititorul
+  intoarsa?: number
+  onLa: PropsPaginaGreseli['onLa']
+}
+
+// Cuvintele sursei, între ghilimelele lor. Un rând nu se rupe între ghilimele și citat: la deschidere îl ține un semn
+// fără lățime (U+2060), căci altfel s-ar rupe înaintea unei paranteze, iar la închidere, după o matrice, stilul.
+function Citat({ text }: { text: string }) {
+  const [, inceput, matrice] = /^(.*?)(\[[^[\]]*;[^[\]]*\])?$/s.exec(text)!
+  return (
+    <strong>
+      <Scris text={`"\u2060${inceput}`} />
+      {matrice ? (
+        <span className="lipit">
+          <Scris text={matrice} />"
+        </span>
+      ) : (
+        '"'
+      )}
+    </strong>
+  )
+}
+
+// O sursă cu intrările ei. Nu depinde de locul la care se citește, deci derularea nu o desenează din nou.
+const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, onLa }: PropsGrupa) {
+  const { limba } = usePreferinte()
+  const t = useTexte(TEXTE_GRESELI)
+  return (
+    <section id={`greseli-${sursa}`}>
+      <div className="cap">
+        <h3>{titlu[limba]}</h3>
+        <span>{t('cate', greseli.length)}</span>
+      </div>
+      <ul>
+        {greseli.map(({ loc, scrie, corect, la }, k) => (
+          <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === intoarsa ? 'intoarsa' : undefined} tabIndex={k + 1 === intoarsa ? -1 : undefined}>
+            {/* fără niciun citat, sursa omite ceva, iar textul spune ce */}
+            <span className="eticheta">{t(scrie[limba].includes('"') ? 'scrie' : 'lipseste')}</span>
+            <p>
+              {scrie[limba].split(/"([^"]+)"/).map((bucata, i) => (i % 2 ? <Citat key={i} text={bucata} /> : <Scris key={i} text={bucata} />))}
+            </p>
+            <p className="loc">
+              <Scris text={loc[limba]} />
+            </p>
+            <strong className="eticheta">{t('corect')}</strong>
+            <p>
+              <Scris text={corect[limba]} />
+            </p>
+            <Unde
+              la={la}
+              onClick={(e) => {
+                const intrare = e.closest('li')!
+                onLa(la!, { sursa, nr: k + 1, sus: intrare.offsetTop - intrare.closest('.greseli-lista')!.scrollTop })
+              }}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+})
+
+// Locul din aplicație la care se vede o intrare. Numai un algoritm din bibliotecă are o pagină care se deschide.
+function Unde({ la, onClick }: { la: GresealaAratata['la']; onClick: (e: HTMLElement) => void }) {
+  const t = useTexte(TEXTE_GRESELI)
+  const nume = useNume()
+  if (!la) return <p className="loc">{t('nicaieri')}</p>
+  if (la.fel === 'algoritm' && !algoritm(la.id)) return <p className="loc">{t('faraPagina', la.id)}</p>
+  return (
+    <button type="button" className="loc" onClick={(e) => onClick(e.currentTarget)}>
+      {t('seVede')}{' '}
+      <span>
+        <Scris text={nume(la)} />
+        {'\u00a0›'}
+      </span>
+    </button>
+  )
+}
