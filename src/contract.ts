@@ -1,16 +1,23 @@
 // Contractul intrărilor: ce cere un algoritm de la fiecare intrare, dacă valorile de acum au ce cere și ce se întâmplă
-// fără o ipoteză. Ce se întâmplă nu este scris de mână: iese din rularea exemplelor fișei.
-import type { Algoritm, Intrare, Text } from './biblioteca'
+// fără o ipoteză; apoi același lucru pe tipuri de matrice (TABEL), pentru toată biblioteca.
+// Nimic din ce se întâmplă nu este scris de mână: exemplele și numerele tabelului ies din rulări. "Garantat"
+// iese doar din ipotezele fișei și din `implica` al naturilor, oricâte rulări ar reuși.
+import { BIBLIOTECA, type Algoritm, type Intrare, type Text } from './biblioteca'
 import { enunt, incalcate } from './biblioteca/deduse'
 import type { Exemplu, Ipoteza } from './biblioteca/fisa'
-import { incalcaIn, valoareDinText, type Definitie } from './intrari'
+import { generator } from './biblioteca/generatoare'
+import CELULE from './contract-tabel.json'
+import { blocaj, incalcaIn, valoareDinText, type Definitie } from './intrari'
 import { urma, type Intrari } from './motor/interpretor'
 import { getLimba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
 import { inEngleza } from './motor/traducere'
+import { linii, type Tablou } from './motor/valori'
 import { PRAG, verifica } from './motor/verificare'
-import { esteDeForma, esteMatrice, matriceIteratie, natura, razaSpectrala, type Abatere, type Valoare } from './natura'
-import { definitiiPe } from './relatii'
+import { STRUCTURI, esteDeForma, esteMatrice, genereaza, implicate, incalca, matriceIteratie, natura, oricare, razaSpectrala, type Abatere, type Natura, type Structura, type Valoare } from './natura'
+import { latimiBanda } from './naturi/_comun'
+import { definitiiPe, relatii } from './relatii'
+import type { Sursa } from './surse'
 
 // ---------------------------------------------------------------- cum se încheie o rulare
 
@@ -117,4 +124,206 @@ export function starileIpotezelor(alg: Algoritm, definitii: Definitie[]): StareI
       fara: faraIpoteza(h, i, alg, `${alg.id}/${nume}/${k}/${getLimba()}`),
     }))
   })
+}
+
+// ---------------------------------------------------------------- tabelul "algoritm pe tip de matrice"
+
+// matricea despre care vorbește tabelul: prima intrare matrice; fără ea, algoritmul nu are rând
+export const principala = <I extends { tip: string }>(intrari: I[]): I | undefined => intrari.find((i) => i.tip === 'matrice')
+
+// O ipoteză cerută, sau condiția suficientă a unei metode iterative, pe care o are sigur orice matrice a tipului.
+export interface Temei {
+  natura: Natura
+  // naturile dintre tip și ea; niciuna când este chiar tipul sau când implicația este scrisă la el
+  prin: Natura[]
+  // teorema care dă implicația; lipsa: decurge din definiție
+  sursa?: Sursa
+  // ipoteza despre bandă: lățimile se citesc din matrice, deci orice matrice o are
+  citita?: true
+  // condiția suficientă de convergență, nu o ipoteză cerută
+  suficienta?: true
+}
+
+// Temeiurile pentru care `alg` merge pe orice matrice de tipul `tip`, când celelalte intrări respectă ce li se cere;
+// null când din fișă și din naturi nu urmează. O ipoteză scrisă doar ca text nu urmează din niciun tip. La o metodă
+// iterativă ipotezele cerute nu ajung, ele spun doar când se poate calcula o iterație: trebuie și o condiție suficientă.
+export function garantie(alg: Algoritm, tip: Structura): Temei[] | null {
+  const i = principala(alg.fisa?.intrari ?? [])
+  if (!i) return null
+  const are = implicate(tip)
+  const temei = ({ natura: id }: Ipoteza): Temei | null => {
+    if (id === 'banda' && i.latimi) {
+      // o lățime dată ca 0, nu citită, cere ca partea aceea să fie nulă la orice matrice a tipului
+      const fixe = [i.latimi[0] === 0 && 'superior', i.latimi[1] === 0 && 'inferior'].filter((x) => x !== false)
+      return fixe.every((x) => are.has(x)) ? { natura: id, prin: [], citita: true } : null
+    }
+    const drum = id && are.get(id)
+    return id && drum ? { natura: id, prin: drum.prin, ...(drum.sursa && { sursa: drum.sursa }) } : null
+  }
+  const cerute = (i.ipoteze ?? []).filter((h) => !h.suficienta).map(temei)
+  if (!cerute.every((t) => t !== null)) return null
+  if (alg.fel === 'direct') return cerute
+  const suficienta = (i.ipoteze ?? []).filter((h) => h.suficienta).map(temei).find((t) => t !== null)
+  return suficienta ? [...cerute, { ...suficienta, suficienta: true }] : null
+}
+
+export interface Masura {
+  // pe câte matrice s-a încercat, câte rulări ajung la capăt și câte dintre ele dau și rezultatul promis. La o metodă
+  // iterativă garantată, cu o limită foarte mare de iterații, iar `inLimita` spune câte ajung în cea din exemplul fișei.
+  rulate: number
+  laCapat: number
+  trec: number
+  inLimita?: number
+  // mărimea matricelor, când nu sunt pătrate, de ordinul tabelului
+  forma?: [number, number]
+  // câte dintre matrice sunt la limita unei ipoteze cerute, deci nu se știe dacă o au; lipsa: niciuna
+  laLimita?: number
+  // la un algoritm direct, cei mai mulți flopi ai unei rulări care a dat rezultatul promis
+  flopi?: number
+  // prima încercare care nu a dat rezultatul promis, gata de încărcat
+  prima?: { valori: Intrari; final: Exclude<Capat['final'], 'gata'>; linie?: number }
+}
+
+export type VerdictTip =
+  | ({ fel: 'garantat'; temei: Temei[] } & Masura)
+  | ({ fel: 'incercat' } & Masura)
+  | { fel: 'nuPorneste'; intrare: string; abatere: Abatere }
+  // algoritmul sau tipul este mai nou decât fișierul tabelului; scriptul îl calculează la următoarea rulare
+  | { fel: 'necalculat' }
+// algoritm, apoi tipul din meniu
+export type TabelTipuri = Record<string, Record<Structura, VerdictTip>>
+
+export interface OptiuniTabel {
+  rulate: number
+  samanta: number
+  ordin: number
+}
+
+// Intrările lui `alg` cu matricea A: lățimile benzii se citesc din ea, ce este în `date` și se potrivește rămâne, un
+// scalar are valoarea din exemplu, iar un vector sau altă matrice se generează cu natura cerută. `fel` alege între
+// valorile care au doar definiția naturii și cele ale butonului "aleator", cu care o metodă iterativă pornește din 0.
+function cuMatricea(alg: Algoritm, A: number[][], rnd: () => number, fel: 'oricare' | 'genereaza', date: Intrari = {}): Intrari {
+  const M = principala(alg.intrari)!
+  const latimi = latimiBanda(A)
+  const v: Intrari = { [M.nume]: A, ...Object.fromEntries((M.latimi ?? []).flatMap((x, k) => (typeof x === 'string' ? [[x, latimi[k]]] : []))) }
+  for (const i of alg.intrari) {
+    if (i.nume in v) continue
+    // dimensiunea luată de la altă intrare; fără ea, câte coloane are A
+    const [deLa, dim] = i.dimensiune ?? [M.nume, 'coloane']
+    const sursa = v[deLa] as number[] | number[][]
+    const cat = dim === 'coloane' ? (sursa as number[][])[0].length : sursa.length
+    const data = date[i.nume]
+    if (i.tip === 'scalar' ? typeof data === 'number' : Array.isArray(data) && Array.isArray(data[0]) === (i.tip === 'matrice') && data.length === cat) v[i.nume] = data
+    else if (i.tip === 'scalar') v[i.nume] = i.exemplu
+    else if (fel === 'genereaza' && i.nume === alg.ecuatie?.x) v[i.nume] = Array<number>(cat).fill(0)
+    else {
+      const [cu, ...siCu] = [i.cu ?? []].flat().map((nume) => v[nume])
+      const forma: [number, number] = [cat, i.tip === 'matrice' ? cat : 1]
+      v[i.nume] = fel === 'oricare' && i.natura ? oricare(i.natura, forma, rnd, { cu: [cu, ...siCu] }) : genereaza({ tip: i.tip, natura: i.aleator ?? i.natura, forma, cu, siCu }, rnd)
+    }
+  }
+  return v
+}
+
+// cel mult atâtea iterații la o metodă pentru care o teoremă promite convergența
+const MULTE = 100_000
+
+// Rularea dusă mai departe de unde s-a oprit la limita de iterații: ieșirile care sunt și intrări (aproximarea x) devin
+// noua pornire. Este aceeași rulare ca una cu limita mai mare, fără o urmă de sute de mii de pași în memorie.
+function panaConverge(alg: Algoritm, valori: Intrari, r: ReturnType<typeof ruleaza>): Capat {
+  const limita = valori[alg.intrari.find((i) => i.natura === 'iteratii')!.nume] as number
+  let v = valori
+  for (let facute = limita; r.final === 'stop' && facute < MULTE; facute += limita) {
+    const ajunsa = (t: Tablou) => (t.tip === 'matrice' ? linii(t) : [...t.d])
+    v = { ...v, ...Object.fromEntries(alg.iesiri.filter((nume) => nume in v).map((nume) => [nume, ajunsa(r.stare[nume])])) }
+    r = ruleaza(alg, v)
+  }
+  return r
+}
+
+// Mărimea cu care se încearcă un tip: pătrată, în afară de cel oarecare, care ia forma cerută de algoritm (m > n la
+// cele mai mici pătrate). O matrice pătrată de altă formă decât cea cerută nu pornește.
+function formaPentru(alg: Algoritm, tip: Structura, n: number): [number, number] {
+  const merge = (forma: [number, number]) => !blocaj(definitiiPe(alg, cuMatricea(alg, oricare(tip, forma, generator(0)) as number[][], generator(0), 'oricare')), alg.intrari)
+  const forme: [number, number][] = [[n, n], [n + 1, n], [n, n + 1]]
+  return natura(tip)?.patrata ? forme[0] : (forme.find(merge) ?? forme[0])
+}
+
+// felul unei celule vine din temeiuri, nu din câte încercări au reușit
+function cuFelul(alg: Algoritm, tip: Structura, m: Masura): Extract<VerdictTip, Masura> {
+  const temei = garantie(alg, tip)
+  return temei ? { fel: 'garantat', temei, ...m } : { fel: 'incercat', ...m }
+}
+
+// O celulă a tabelului. O cheamă scriptul pentru toate și testul pentru câteva: aceeași sămânță dă aceleași matrice.
+export function verdict(alg: Algoritm, tip: Structura, o: OptiuniTabel): Exclude<VerdictTip, { fel: 'necalculat' }> {
+  const rnd = generator(o.samanta)
+  const forma = formaPentru(alg, tip, o.ordin)
+  const cerute = (principala(alg.fisa?.intrari ?? [])?.ipoteze ?? []).flatMap((h) => (h.suficienta ? [] : (h.natura ?? [])))
+  const m: Masura = { rulate: o.rulate, laCapat: 0, trec: 0, ...(forma[0] !== forma[1] && { forma }) }
+  if (alg.fel === 'iterativ' && garantie(alg, tip)) m.inLimita = 0
+  for (let k = 0; k < o.rulate; k++) {
+    const A = oricare(tip, forma, rnd) as number[][]
+    const valori = cuMatricea(alg, A, rnd, 'oricare')
+    const b = k === 0 && blocaj(definitiiPe(alg, valori), alg.intrari)
+    if (b) return { fel: 'nuPorneste', intrare: b.nume, abatere: b.abatere }
+    if (cerute.some((id) => incalca(id, A)?.laLimita)) m.laLimita = (m.laLimita ?? 0) + 1
+    const inLimita = ruleaza(alg, valori)
+    if (m.inLimita !== undefined && inLimita.final === 'gata') m.inLimita++
+    const r = m.inLimita === undefined ? inLimita : panaConverge(alg, valori, inLimita)
+    if (r.final === 'gata' || r.final === 'altRezultat') m.laCapat++
+    if (r.final === 'gata') {
+      m.trec++
+      if (alg.fel === 'direct') m.flopi = Math.max(m.flopi ?? 0, r.flopi)
+    } else m.prima ??= { valori, final: r.final, ...(r.linie && { linie: r.linie }) }
+  }
+  return cuFelul(alg, tip, m)
+}
+
+// Numerele tabelului, scrise de scripts/contract.mjs: `optiuni` sunt cele cu care s-au făcut rulările, iar `suma` este a
+// celulelor, ca o schimbare de mână să se vadă. Temeiurile nu sunt în fișier: ies din fișe și din naturi.
+type Scrisa = Masura | Extract<VerdictTip, { fel: 'nuPorneste' }>
+const SCRIS = CELULE as unknown as { optiuni: { samanta: number; ordin: number; rulate: Record<Algoritm['fel'], number> }; suma: string; celule: Record<string, Record<Structura, Scrisa>> }
+export const OPTIUNI = SCRIS.optiuni
+
+// FNV-1a pe 32 de biți
+export function sumaCelulelor(celule: unknown): string {
+  let h = 0x811c9dc5
+  for (const c of JSON.stringify(celule)) h = Math.imul(h ^ c.codePointAt(0)!, 0x01000193) >>> 0
+  return h.toString(16)
+}
+
+// Toți algoritmii cu o intrare matrice, pe toate tipurile din meniu. O celulă care nu este în fișier este 'necalculat',
+// deci un algoritm nou nu cere nicio schimbare aici sau în fișier.
+export const tabelDin = (celule: Record<string, Record<Structura, Scrisa>>): TabelTipuri =>
+  Object.fromEntries(
+    BIBLIOTECA.filter((a) => principala(a.intrari)).map((a) => [
+      a.id,
+      Object.fromEntries(
+        STRUCTURI.map((tip): [Structura, VerdictTip] => {
+          const c = celule[a.id]?.[tip]
+          return [tip, !c ? { fel: 'necalculat' } : 'abatere' in c ? c : cuFelul(a, tip, c)]
+        }),
+      ),
+    ]),
+  )
+export const TABEL = tabelDin(SCRIS.celule)
+
+// variantele lui `id` pentru o matrice cu structură
+const variante = (id: string): Algoritm[] => relatii(id).flatMap((r) => (r.fel === 'structura' && r.inversa ? [r.alg] : []))
+
+// Varianta lui `id` mai ieftină pe un tip: orice matrice a tipului are zerourile cerute de ea, a dat rezultatul promis
+// cel puțin de atâtea ori ca `id`, iar cei mai mulți flopi ai ei sunt mai puțini decât ai lui.
+export function maiIeftin(id: string, tip: Structura): string | undefined {
+  const masura = (a: string): Partial<Masura> => {
+    const v = TABEL[a]?.[tip]
+    return v?.fel === 'garantat' || v?.fel === 'incercat' ? v : {}
+  }
+  const { flopi = 0, trec = 0 } = masura(id)
+  // un tipar de zerouri este o natură care implică banda
+  const areTiparul = (a: Algoritm) => (principala(a.fisa?.intrari ?? [])?.ipoteze ?? []).every(({ natura: h }) => !h || !implicate(h).has('banda') || implicate(tip).has(h))
+  return variante(id).find((a) => {
+    const v = masura(a.id)
+    return v.trec! >= trec && v.flopi! < flopi && areTiparul(a)
+  })?.id
 }

@@ -1,22 +1,141 @@
-// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise și ce se întâmplă fără ele.
+// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise, și tabelul "algoritm pe tip de
+// matrice". Tabelul îl scrie scripts/contract.mjs; aici se verifică ce este în el, nu se cere un rând
+// pentru fiecare algoritm: unul nou este 'necalculat' până la următoarea rulare a scriptului.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { incalcate } from '../src/biblioteca/deduse'
 import type { Fisa, Ipoteza } from '../src/biblioteca/fisa'
-import { starileIpotezelor } from '../src/contract'
+import { OPTIUNI, TABEL, capat, garantie, maiIeftin, principala, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type VerdictTip } from '../src/contract'
+import SCRIS from '../src/contract-tabel.json'
 import { definitiiDin, type Definitie } from '../src/intrari'
 import type { Intrari } from '../src/motor/interpretor'
-import { natura } from '../src/natura'
+import { STRUCTURI, are, natura } from '../src/natura'
 import { definitiiPe } from '../src/relatii'
-import { CONTRACT, textCapat } from '../src/texte/contract'
+import { CONTRACT, textCapat, textVerdict } from '../src/texte/contract'
 import { greseliText } from './tipare'
 
 const al = (id: string): Algoritm => algoritm(id)!
+const CELULE = SCRIS.celule as unknown as Record<string, Record<string, Partial<Masura> & { fel?: string }>>
+const IDURI = Object.keys(CELULE)
+const toate = Object.entries(TABEL).flatMap(([id, r]) => Object.entries(r).map(([tip, v]) => ({ id, tip, v })))
+type Masurat = Extract<VerdictTip, { rulate: number }>
+const masurate = toate.filter((c): c is { id: string; tip: string; v: Masurat } => 'rulate' in c.v)
 const cuA = (id: string, A: number[][], restul: Intrari = {}): Definitie[] => {
   const a = al(id)
   const exemplu = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))
-  return definitiiPe(a, { ...exemplu, [a.intrari.find((i) => i.tip === 'matrice')!.nume]: A, ...restul })
+  return definitiiPe(a, { ...exemplu, [principala(a.intrari)!.nume]: A, ...restul })
 }
+
+describe('tabelul scris', () => {
+  it('fiecare rând numește un algoritm cu o intrare matrice și tipuri din meniu, iar o celulă are numere care se leagă', () => {
+    expect(IDURI.length).toBeGreaterThan(0)
+    for (const id of IDURI) {
+      expect(principala(algoritm(id)?.intrari ?? []), id).toBeDefined()
+      expect(Object.keys(CELULE[id]).filter((tip) => !STRUCTURI.includes(tip)), id).toEqual([])
+    }
+    for (const { id, tip, v } of masurate) {
+      const unde = `${id}/${tip}`
+      expect([v.laCapat <= v.rulate, v.trec <= v.laCapat, (v.inLimita ?? 0) <= v.laCapat], unde).toEqual([true, true, true])
+      expect(v.rulate, unde).toBe(OPTIUNI.rulate[al(id).fel])
+      expect(!!v.prima, unde).toBe(v.trec < v.rulate)
+    }
+  })
+
+  it('nicio celulă garantată nu are un eșec', () => {
+    const garantate = masurate.filter((c) => c.v.fel === 'garantat')
+    expect(garantate.length).toBeGreaterThan(0)
+    expect(garantate.filter(({ v }) => v.laCapat < v.rulate || v.trec < v.rulate).map(({ id, tip, v }) => `${id}/${tip}: ${v.trec} din ${v.rulate}`)).toEqual([])
+  })
+
+  it('prima încercare care nu a mers are tipul celulei și se încheie cum scrie', () => {
+    for (const { id, tip, v } of masurate) {
+      if (!v.prima) continue
+      const { valori, final, linie } = v.prima
+      expect(are(tip, valori[principala(al(id).intrari)!.nume]), `${id}/${tip}`).toBe(true)
+      const c = capat(al(id), valori)
+      expect([c.final, c.linie], `${id}/${tip}`).toEqual([final, linie])
+    }
+  })
+
+  // câte o celulă pentru fiecare tip, din rânduri diferite; numărul lor nu crește cu biblioteca
+  const alese = STRUCTURI.map((tip, k): [string, string] => [IDURI[(7 * k + 1) % IDURI.length], tip])
+  it.each(alese)('%s pe %s, calculată din nou cu aceeași sămânță, este cea din tabel', (id, tip) => {
+    const o = { ...OPTIUNI, rulate: OPTIUNI.rulate[al(id).fel] }
+    expect(verdict(al(id), tip, o)).toEqual(TABEL[id][tip])
+  })
+
+  it('o celulă schimbată de mână se vede', () => {
+    expect(sumaCelulelor(SCRIS.celule), 'rulează node scripts/contract.mjs').toBe(SCRIS.suma)
+    const alta = structuredClone(CELULE)
+    alta.GPP.oarecare.trec!--
+    expect(sumaCelulelor(alta)).not.toBe(SCRIS.suma)
+  })
+
+  it('un algoritm din bibliotecă fără rând în fișier este "necalculat", cu textul lui', () => {
+    const gol = tabelDin({})
+    for (const a of BIBLIOTECA) expect(new Set(Object.values(gol[a.id] ?? {}).map((v) => v.fel)), a.id).toEqual(new Set(principala(a.intrari) ? ['necalculat'] : []))
+    for (const { id, tip, v } of toate) expect(v.fel === 'necalculat', `${id}/${tip}`).toBe(!CELULE[id]?.[tip])
+    expect(textVerdict('ro', al('CHOL'), 'spd', { fel: 'necalculat' }, 4)).toEqual({ scurt: 'încă necalculat', randuri: ['Algoritmul nu a fost încercat încă pe matrice de tipul acesta.'] })
+  })
+
+  it('pe matrice singulare, GPP se oprește sau dă un rezultat bun, iar S_GPP dă și rezultate greșite, fără niciun semnal', () => {
+    const { laCapat, trec, rulate } = TABEL.GPP.singulara as Masurat
+    expect([trec, laCapat < rulate, laCapat > 0]).toEqual([laCapat, true, true])
+    const s = TABEL.S_GPP.singulara as Masurat
+    expect(s.trec).toBeLessThan(s.laCapat)
+  })
+
+  it('varianta mai ieftină cere ca tipul să aibă zerourile ei', () => {
+    for (const [id, tip] of [['G', 'tridiagonala'], ['GPP', 'hessenberg'], ['UTRIS', 'bidiagonalaSup']]) expect((TABEL[maiIeftin(id, tip)!][tip] as Masurat).flopi, `${id}/${tip}`).toBeLessThan((TABEL[id][tip] as Masurat).flopi!)
+    // o matrice de permutare este uneori bandă, iar una inferior triunghiulară este uneori diagonală
+    expect([maiIeftin('G', 'permutare'), maiIeftin('UTRIS', 'inferior'), maiIeftin('UTRIS', 'superior')]).toEqual([undefined, undefined, undefined])
+  })
+})
+
+describe('"garantat" iese din fișă și din naturi, nu din numărul de reușite', () => {
+  const garantate = (id: string) => STRUCTURI.filter((tip) => garantie(al(id), tip))
+
+  it.each([
+    ['QR', STRUCTURI],
+    ['CHOL', ['spd']],
+    ['G', ['spd', 'triunghiularaUnitate', 'dominanta', 'lider']],
+    ['S_G', ['spd', 'triunghiularaUnitate', 'dominanta']],
+    ['GPP', ['spd', 'triunghiularaUnitate', 'dominanta', 'ortogonala', 'permutare', 'nesingulara']],
+    // lățimile se citesc din matrice, deci rămâne cealaltă ipoteză
+    ['Gb', ['spd', 'triunghiularaUnitate', 'dominanta', 'lider']],
+    // un zero pe diagonală este permis de orice tip triunghiular
+    ['LTRIS', []],
+    ['UTRISb', []],
+    ['JACOBI', ['dominanta']],
+    ['GS', ['spd', 'dominanta']],
+    // fără o condiție suficientă în fișă, sau cu o ipoteză care are doar text
+    ['MP', []],
+    ['MPI', []],
+  ])('%s: %j', (id, tipuri) => expect(garantate(id).sort()).toEqual([...tipuri].sort()))
+
+  it('o celulă în care merg toate încercările rămâne fără garanție', () => {
+    for (const v of [TABEL.GPP.oarecare as Masurat, verdict(al('GPP'), 'oarecare', { samanta: 7, ordin: 4, rulate: 20 }) as Masurat]) expect([v.fel, v.trec]).toEqual(['incercat', v.rulate])
+  })
+
+  it('temeiul spune drumul și teorema', () => {
+    expect(garantie(al('GPP'), 'dominanta')).toEqual([{ natura: 'nesingulara', prin: [], sursa: { doc: 'carte', loc: 'Problema 4.38' } }])
+    expect(garantie(al('GPP'), 'permutare')).toEqual([{ natura: 'nesingulara', prin: ['ortogonala'] }])
+    expect(garantie(al('GS'), 'spd')).toEqual([{ natura: 'diagonalaNenula', prin: [], sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } }, { natura: 'spd', prin: [], suficienta: true }])
+    expect(garantie(al('Gb'), 'lider')).toEqual([{ natura: 'banda', prin: [], citita: true }, { natura: 'lider', prin: [] }])
+  })
+
+  it('lățimea fixată la 0 cere tipul triunghiular, nu se citește din matrice', () => {
+    // de probă: UTRISb fără celelalte două ipoteze
+    const a = al('UTRISb')
+    const doarBanda = { ...a, fisa: { ...a.fisa!, intrari: a.fisa!.intrari.map((i) => (i.latimi ? { ...i, ipoteze: [{ natura: 'banda' }] } : i)) } }
+    expect(STRUCTURI.filter((tip) => garantie(doarBanda, tip)).sort()).toEqual(['bidiagonalaSup', 'diagonala', 'superior'])
+  })
+
+  it('o garanție de convergență se judecă dincolo de limita din exemplu', () => {
+    const v = verdict(al('GS'), 'spd', { samanta: 7, ordin: 4, rulate: 12 }) as Masurat
+    expect([v.trec, v.inLimita! < v.rulate, v.prima]).toEqual([12, true, undefined])
+  })
+})
 
 describe('starea ipotezelor pe valorile scrise', () => {
   const stari = (id: string, d: Definitie[]) => Object.fromEntries(starileIpotezelor(al(id), d).map((s) => [`${s.intrare} ${s.ipoteza.natura ?? 'text'}`, s.stare]))
@@ -93,5 +212,22 @@ describe('textele', () => {
       const args = (s: string) => [...new Set(s.match(/\{\d+/g))].sort()
       expect(args(t.en), cheie).toEqual(args(t.ro))
     }
+  })
+
+  it('o garanție spune ce o dă și că este în calcul exact, iar o încercare spune că este încercare', () => {
+    const rand = (id: string, tip: string, l: 'ro' | 'en' = 'ro') => textVerdict(l, al(id), tip, TABEL[id][tip], OPTIUNI.ordin)
+    expect(rand('GPP', 'dominanta')).toMatchObject({ scurt: 'garantat', randuri: [expect.stringContaining('"nesingulară"'), expect.stringContaining('în calcul exact'), expect.stringContaining('4 × 4')] })
+    expect(rand('GS', 'spd', 'en').randuri).toMatchObject([
+      expect.stringContaining('"with a nonzero diagonal"'),
+      'This type is a sufficient condition for the method to converge.',
+      expect.stringContaining('How many iterations it needs depends on the matrix'),
+      expect.stringContaining('100 results passed the check'),
+      expect.stringContaining('out of 100 get below the tolerance'),
+    ])
+    expect(rand('GPP', 'oarecare').scurt).toContain('fără garanție')
+    expect(rand('JACOBI', 'nesingulara').randuri.join(' ')).toContain('o rulare oprită la ea poate și să conveargă')
+    expect(rand('SQR', 'spd').scurt).toBe('nu pornește')
+    expect(rand('SQR', 'oarecare').randuri.join(' ')).toContain('5 × 4')
+    for (const { id, tip, v } of toate) for (const l of limbi) for (const r of textVerdict(l, al(id), tip, v, OPTIUNI.ordin).randuri) expect(r).not.toMatch(/undefined|NaN|\{\d/)
   })
 })
