@@ -214,6 +214,13 @@ describe('textul unei intrări', () => {
     expect(() => A('0,5 1,a')).toThrow('A: "a" nu este număr')
   })
 
+  it('semnul minus tipărit, cu care sunt scrise matricele din texte, este un minus', () => {
+    expect(A('[2 \u22121; \u22121 2]')).toEqual([[2, -1], [-1, 2]])
+    expect(A('\u22120,5 1e\u22123')).toEqual([[-0.5, 0.001]])
+    expect(valoareDinText('scalar', 't', '\u22124')).toBe(-4)
+    expect(() => A('1 \u2212a')).toThrow('A: "\u2212a" nu este număr')
+  })
+
   it('un vector se citește din aceleași forme, pe linie sau pe coloană', () => {
     for (const text of ['1 2 3', '1; 2; 3', '1\n2\n3', '[1, 2, 3]', '[1; 2; 3]', '[1,2,3]', '[[1], [2], [3]]']) {
       expect(valoareDinText('vector', 'b', text), text).toEqual([1, 2, 3])

@@ -51,7 +51,8 @@ function numere(linie: string, nume: string): number[] {
   // bucata din linie care a dat `p`, dinainte ca virgula ei sa devina punct
   const scris = (p: string) => linie.split(/\s+/).find((x) => virgulaZecimala(`0 ${x}`) === `0 ${p}`) ?? p
   return parti.map((p) => {
-    const x = Number(p)
+    // minusul tiparit, U+2212, este cel din matricele scrise in textele aplicatiei
+    const x = Number(p.replaceAll('\u2212', '-'))
     // Infinity si 1e400 nu sunt numere cu care sa se poata calcula sau desena
     if (!Number.isFinite(x)) throw new EroareIntrare(mesaj('nuEsteNumar', nume, linie.includes(p) ? p : scris(p)))
     return x
