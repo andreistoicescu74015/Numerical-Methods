@@ -9,13 +9,14 @@ import { Scris } from '../src/componente/Scris'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import { surseFisa } from '../src/biblioteca/deduse'
-import { invariantCholesky, invariantEliminare, invariantInainte, invariantInapoi } from '../src/biblioteca/factori'
+import { factoriCholesky, invariantCholesky, invariantEliminare, invariantInainte, invariantInapoi } from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { granite } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { genereaza, type Aleator } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
+import { vederi } from '../src/vederi'
 import { generator } from './ajutor'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText, netradus } from './tipare'
 
@@ -372,6 +373,46 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     // L = [2 0; 1 2], deci LLᵀ = [4 2; 2 5]: difera de A doar in a_12, din a doua coloana
     expect([inceput.abatere, unu.abatere, doi.abatere]).toEqual([0, 0, 1 / 5])
     expect(doi.text).toEqual({ ro: 'Toate coloanele lui L sunt gata: dacă A este simetrică, A = LLᵀ.', en: 'All columns of L are done: if A is symmetric, A = LLᵀ.' })
+  })
+
+  it('la Cholesky cu bandă, textele spun doar ce se calculează: elementele din bandă, zerourile lui L din afara ei, apoi încheierea', () => {
+    // CHOL cu suma si coloana taiate la banda de latime r
+    const cuLatimea = (r: number) => algoritm('CHOL')!.sursa.replace('pentru i = k+1 : n', `pentru i = k+1 : min(k+${r}, n)`)
+    // plina si simetrica: in afara benzii are 1, deci "zerouri, ca A" ar fi fals
+    const A = [[9, 3, 1, 1, 1], [3, 9, 3, 1, 1], [1, 3, 9, 3, 1], [1, 1, 3, 9, 3], [1, 1, 1, 3, 9]]
+    const n = A.length
+    for (const r of [1, 2]) {
+      const program = parseaza(cuLatimea(r))
+      const rez = urma(program, { A })
+      const fisa = { vederi: factoriCholesky('A', r), invariant: invariantCholesky('A', LOC, r) } as Fisa
+      const inv = invariant({ fisa }, program, rez, { A }, rez.pasi.length - 1)!
+      const { ro, en } = inv.seMentine!.text
+      // (1) in afara benzii L are zerouri, iar A nu
+      const L = vederi({ fisa }, program, rez, { A }, rez.pasi.length - 1).find((v) => v.nume === 'L')!.tablou
+      if (L.tip !== 'matrice') throw new Error('L nu este o matrice')
+      const inAfara = A.flatMap((l, i) => l.map((a, j) => [a, L.d[i * n + j], i - j])).filter(([, , d]) => d > r)
+      expect(inAfara.map(([a, l]) => [a, l])).toEqual(inAfara.map(() => [1, 0]))
+      expect(inv.text.ro).toMatch(/În afara benzii, L are zerouri\.$/)
+      expect(inv.text.en).toMatch(/Outside the band, L has zeros\.$/)
+      // (2) sub diagonala, pasul k scrie exact liniile k < i ≤ k + r
+      for (let k = 1; k <= n; k++) {
+        const scrise = new Set(rez.pasi.flatMap((p) => p.celule.filter((c) => c.rol === 'scris' && c.nume === 'A' && c.j === k && c.i > k).map((c) => c.i)))
+        expect([...scrise].sort(), `r = ${r}, k = ${k}`).toEqual(Array.from({ length: n }, (_, i) => i + 1).filter((i) => i > k && i <= k + r))
+      }
+      expect(ro).toContain(`apoi, pentru i > k din bandă, adică i ≤ k + ${r}, cea a lui a_ik îl dă pe l_ik`)
+      expect(en).toContain(`then, for i > k inside the band, that is i ≤ k + ${r}, that of a_ik gives l_ik`)
+      // (3) incheierea despre primele k coloane vine dupa toate cele trei feluri de elemente ale coloanei k
+      for (const [text, bucati] of [[ro, ['pentru i > k din bandă', 'În afara benzii, la i >', 'Pentru i < k,', 'este deci egală cu LLᵀ în primele k coloane.']], [en, ['for i > k inside the band', 'Outside the band, at i >', 'For i < k,', 'equals LLᵀ in the first k columns.']]] as const) {
+        const locuri = bucati.map((b) => text.indexOf(b))
+        expect(locuri).not.toContain(-1)
+        expect(locuri).toEqual([...locuri].sort((a, b) => a - b))
+        expect(text.endsWith(bucati[3])).toBe(true)
+      }
+    }
+    // fara banda, motivul ramane cel despre toata coloana
+    const intreg = invariantCholesky('A', LOC).seMentine!.text
+    expect(intreg.ro).toContain('apoi, pentru i > k, cea a lui a_ik')
+    expect(`${intreg.ro} ${intreg.en}`).not.toMatch(/band/)
   })
 
   it('la ieșirea dintr-o buclă scurtată enunțul nu spune că totul este gata: numără pașii, nu ieșirea', () => {
