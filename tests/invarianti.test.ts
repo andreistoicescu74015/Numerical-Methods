@@ -185,6 +185,23 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(locuri(fara)).not.toContain(undefined)
   })
 
+  it('o buclă fără niciun pas are doar ieșirea, iar un pas întrerupt cu "ieși" nu se numără ca încheiat', () => {
+    const limite = (sursa: string) => {
+      const program = parseaza(sursa)
+      const rez = urma(program, { x: [1, 2, 3, 4, 5] })
+      expect(rez.final, sursa).toBe('gata')
+      return granite(program, rez).map((g) => [rez.pasi[g.pas].linie, g.completi, g.final])
+    }
+    expect(limite('s ← 0\npentru k = 1 : 0\n    s ← s + 1\ns ← 2')).toEqual([[2, 0, true]])
+    expect(limite('s ← 0\npentru k = 1 : 0\n    s ← s + 1')).toEqual([[2, 0, true]])
+    expect(limite('s ← 9\ncât timp s < 5\n    s ← s + 1')).toEqual([[2, 0, true]])
+    // al treilea pas este intrerupt, la "pentru" ca la "cât timp"
+    expect(limite('s ← 0\npentru k = 1 : 5\n    s ← s + x_k\n    dacă s > 5 atunci ieși\ns ← 0')).toEqual([[2, 0, false], [2, 1, false], [2, 2, false]])
+    expect(limite('s ← 0\nk ← 0\ncât timp k < 5\n    k ← k + 1\n    s ← s + x_k\n    dacă s > 5 atunci ieși\ns ← 0')).toEqual([[3, 0, false], [3, 1, false], [3, 2, false]])
+    // "ieși" de dupa bucla o lasa incheiata, ca si capatul programului
+    for (const dupa of ['', '\nieși\ns ← 0']) expect(limite(`s ← 0\npentru k = 1 : 2\n    s ← s + x_k${dupa}`)).toEqual([[2, 0, false], [2, 1, false], [dupa ? 4 : 0, 2, true]])
+  })
+
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
     for (const c of cazuri(5)) {
       const alg = algoritm(c.id)!

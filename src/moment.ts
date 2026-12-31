@@ -26,8 +26,8 @@ export function ultimaLinie(s: Instr): number {
 }
 
 // Granitele buclei principale. La "pentru", inceputul fiecarui pas si iesirea; la "cat timp",
-// evaluarile conditiei, ultima fiind iesirea. O rulare oprita in bucla ramane la inceputul pasului la
-// care s-a oprit.
+// evaluarile conditiei, ultima fiind iesirea. O bucla fara niciun pas (k = 1 : 0) are doar iesirea. O rulare
+// oprita in bucla, sau incheiata acolo cu "ieși", ramane la inceputul pasului intrerupt.
 export function granite(program: Program, rez: Rezultat, linie?: number): Granita[] {
   const b = buclaPrincipala(program, linie)
   if (!b) return []
@@ -44,7 +44,11 @@ export function granite(program: Program, rez: Rezultat, linie?: number): Granit
     } else if (p.fel === 'antet' && p.linie === b.linie) {
       lista.push({ pas: k, completi, final: false })
       completi++
-    } else if (completi > 0 && (p.fel === 'final' ? rez.final === 'gata' : p.linie < b.linie || p.linie > ultima)) {
+    } else if (p.fel === 'gol' && p.linie === b.linie) {
+      lista.push({ pas: k, completi, final: true })
+      break
+    } else if (completi > 0 && (p.linie < b.linie || p.linie > ultima) && (p.fel !== 'final' || rez.final === 'gata')) {
+      // pasul final are linia 0 dupa ultima linie a programului si linia lui "ieși" cand se incheie acolo
       lista.push({ pas: k, completi, final: true })
       break
     }

@@ -142,7 +142,8 @@ export interface Moment {
   // pasii incheiati ai buclei principale, "pentru" sau "cat timp"; 0 cat timp nu s-a incheiat niciunul
   // si la un algoritm fara bucla
   completi: number
-  // bucla principala s-a incheiat; la un algoritm fara bucla, rularea a ajuns la capat
+  // bucla principala s-a incheiat sau nu a avut niciun pas; ramane false cand rularea se opreste ori se incheie
+  // cu "ieși" in mijlocul unui pas. La un algoritm fara bucla: rularea a ajuns la capat
   final: boolean
   // pozitiile "i:j" ale unui tablou calculate pana acum (un vector are j = 1); o declaratie, "fie L[n,n]", nu
   // calculeaza niciuna
@@ -338,7 +339,7 @@ export interface Fisa {
   // algoritmi sunt in src/motor/traducere.ts
   traduceri?: Record<string, string>
   // Linia antetului buclei principale: cea ai carei pasi ii numara invariantul, marimile urmarite si
-  // treapta "iteratie". Lipsa: prima bucla de pe primul nivel.
+  // treapta "iteratie". Este o bucla de pe primul nivel, nu una din alta bucla. Lipsa: prima dintre ele.
   bucla?: number
   // Ce tine fiecare iesire la sfarsit si fiecare scalar sau tablou pe care il face algoritmul, dupa
   // nume. Intrarile au `descriere`, iar indicii de bucla se citesc din grila.
