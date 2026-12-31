@@ -61,8 +61,10 @@ function numere(linie: string, nume: string): number[] {
 
 // Liniile unui text. O matrice lipită din MATLAB, [1 2; 3 4], sau din NumPy, [[1, 2], [3, 4]], are aceleași linii ca
 // una scrisă pe rânduri: între ele stă ";" sau "], [", iar parantezele de la capete se scot. În paranteze, o linie fără
-// spații are numerele despărțite prin virgule, deci [1,2;3,4] este tot 2 × 2; fără paranteze, "1,2" este 1.2.
-function liniile(text: string): string[] {
+// spații are numerele despărțite prin virgule, deci [1,2;3,4] este tot 2 × 2; fără paranteze, "1,2" este 1.2. Numele
+// de la început, "A = [1 2; 3 4]", se sare.
+function liniile(scris: string): string[] {
+  const text = scris.replace(/^\s*\p{L}[\p{L}\p{N}_]*\s*=/u, '')
   const inParanteze = /^\s*\[/.test(text)
   const deschis = inParanteze ? text.replace(/\]\s*,?\s*\[/g, '\n').replace(/^[\s[]+|[\s\];]+$/g, '') : text
   const linii = deschis.split(/[\n;]/).flatMap((l) => l.trim() || [])

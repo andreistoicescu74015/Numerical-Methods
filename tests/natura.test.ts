@@ -221,6 +221,18 @@ describe('textul unei intrări', () => {
     expect(() => A('1 \u2212a')).toThrow('A: "\u2212a" nu este număr')
   })
 
+  it('numele dinaintea semnului egal, ca în MATLAB, se sare', () => {
+    // și cum afișează MATLAB o matrice, cu numele pe linia lui
+    for (const text of ['A = [1 2; 3 4]', 'A=[1,2;3,4];', 'A_1 = 1 2; 3 4', 'A =\n\n     1     2\n     3     4\n']) {
+      expect(A(text), text).toEqual([[1, 2], [3, 4]])
+      expect(forma({ nume: 'A', tip: 'matrice', text }), text).toEqual([2, 2])
+    }
+    expect(valoareDinText('vector', 'b', 'b = [1; 2]')).toEqual([1, 2])
+    expect(valoareDinText('scalar', 'tol', 'tol = 1e-3')).toBe(0.001)
+    expect(() => A('A = ')).toThrow('A: matricea este goală')
+    expect(() => A('A [1 2]')).toThrow('A: "A" nu este număr')
+  })
+
   it('un vector se citește din aceleași forme, pe linie sau pe coloană', () => {
     for (const text of ['1 2 3', '1; 2; 3', '1\n2\n3', '[1, 2, 3]', '[1; 2; 3]', '[1,2,3]', '[[1], [2], [3]]']) {
       expect(valoareDinText('vector', 'b', text), text).toEqual([1, 2, 3])

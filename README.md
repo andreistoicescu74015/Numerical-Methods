@@ -71,7 +71,8 @@ the one from the image.
   fails, what the convergence conditions are, which NumPy or SciPy function does the same), and
   the "Prerequisites" tags open the "Fundamentals" panel at the requested explanation.
 - Inputs have a name, a type (matrix, vector or scalar) and values, one row per line or with `;`
-  between rows; a matrix pasted as `[1 2; 3 4]` (MATLAB) or `[[1, 2], [3, 4]]` (NumPy) is read too. `m` and
+  between rows; a matrix pasted as `[1 2; 3 4]` (MATLAB, also with `A =` before it) or
+  `[[1, 2], [3, 4]]` (NumPy) is read too. `m` and
   `n` are the sizes of the first matrix; with no matrix, `n` is the length of the first vector.
   A comma between two digits is a decimal comma when the row has spaces (`0,5 1,5`) or nothing else in it
   (`0,5`); otherwise it separates the numbers (`1,2,3`, `1.5,2.5`, and between brackets also `[1,2; 3,4]`).
