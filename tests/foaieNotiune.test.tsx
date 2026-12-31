@@ -97,16 +97,16 @@ describe('foaia deschisă dintr-o etichetă', () => {
     await deschide(['culori'])
     expect(notiune('culori')!.sursa).toEqual([])
     expect(rand('Sursa')).toBeUndefined()
-    for (const [titlu, lista] of [['Se sprijină pe', legaturi('culori').sprijina], ['Duce la', legaturi('culori').duceLa], ['Algoritmii care o folosesc', legaturi('culori').algoritmi]] as const) expect(!!rand(titlu), titlu).toBe(lista.length > 0)
+    for (const [titlu, lista] of [['Se sprijină pe', legaturi('culori').sprijina], ['Duce la', legaturi('culori').duceLa], ['Apare la algoritmii', legaturi('culori').algoritmi]] as const) expect(!!rand(titlu), titlu).toBe(lista.length > 0)
     expect(inFata().querySelector('details')).toBeNull()
   })
 
-  it('duce la locul ei din capitol și la algoritmii care o folosesc', async () => {
+  it('duce la locul ei din capitol și la algoritmii la care apare', async () => {
     await deschide(['banda'])
     const loc = inFata().querySelector('.foaie-loc a')!
     expect(loc.textContent).toBe('Cursul I, Matrice cu zerouri în locuri știute\u00a0›')
     await apasa(loc)
-    expect(texte(rand('Algoritmii care o folosesc'), 'a')).toEqual(legaturi('banda').algoritmi)
+    expect(texte(rand('Apare la algoritmii'), 'a')).toEqual(legaturi('banda').algoritmi)
     expect(legatura('Gb').title).toBe(algoritm('Gb')!.titlu.ro)
     await apasa(legatura('Gb'))
     expect(cereri).toEqual([['capitol', 'I', 'zerouri'], ['algoritm', 'Gb']])
