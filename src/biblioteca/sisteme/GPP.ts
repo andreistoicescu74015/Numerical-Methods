@@ -163,7 +163,7 @@ ${SURSA_GPP}`,
       tex: 'A \\leftarrow M_k A',
       text: {
         ro: 'din fiecare linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei',
-        en: 'the pivot row times its multiplier is subtracted from every row below the pivot',
+        en: 'from every row below the pivot, the pivot row times the multiplier of that row is subtracted',
       },
       notiuni: ['eliminare'],
       matrice: matriceMk('A'),
