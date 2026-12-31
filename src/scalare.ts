@@ -385,8 +385,8 @@ export const FORMULE_CURS: (Serie & { sursa: Text })[] = [
     deLa: 2,
     iterativ: false,
     sursa: {
-      ro: 'Curs III, slide-ul "Inversarea matricelor triunghiulare": n³/3 operații.',
-      en: 'Course III, slide "Inversarea matricelor triunghiulare": n³/3 operations.',
+      ro: 'Curs II, slide-ul "Inversarea matricelor triunghiulare": n³/3 operații.',
+      en: 'Course II, slide "Inversarea matricelor triunghiulare": n³/3 operations.',
     },
   },
 ]

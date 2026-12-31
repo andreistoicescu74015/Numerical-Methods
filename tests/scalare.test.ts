@@ -9,6 +9,7 @@ import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import type { Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { formeDin, numara } from '../src/motor/numarare'
+import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 
 const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
@@ -159,6 +160,16 @@ describe('pseudocodul propriu', () => {
   it('o numărătoare imposibilă spune de ce', () => {
     const c = costLaScara(parseaza('y ← A z'), scalatPropriu({ A: [[1, 2], [3, 4]] })!, 0)
     expect(areEroare(c) && c.eroare).toContain('z')
+  })
+})
+
+describe('formulele din curs', () => {
+  it('fiecare slide numit este al cursului lui, în amândouă limbile', () => {
+    for (const f of FORMULE_CURS) {
+      const [, curs, titlu] = f.sursa.ro.match(/^Curs (\w+), slide-ul "([^"]+)"/)!
+      expect((TITLURI as Record<string, string[]>)[curs].map((t) => t.trim()), `${f.id}: Curs ${curs}`).toContain(titlu)
+      expect(f.sursa.en, f.id).toMatch(new RegExp(`^Course ${curs}, slide "${titlu}"`))
+    }
   })
 })
 
