@@ -145,6 +145,19 @@ const fisa: Fisa = {
         },
       },
     },
+    {
+      greseala: {
+        loc: { doc: 'slide', curs: 'IV', titlu: 'Teme colocviu - cerinta' },
+        scrie: {
+          ro: 'În curs scrie "pentru CMMP aveti in Matlab A/b".',
+          en: 'The course writes "pentru CMMP aveti in Matlab A/b" (for the least squares problem you have A/b in MATLAB).',
+        },
+        corect: {
+          ro: 'Este A\\b, care pentru m > n dă o soluție în sensul celor mai mici pătrate. A/b înseamnă soluția X a ecuației Xb = A; cu b vector coloană, dă eroare de dimensiuni când A are cel puțin două coloane.',
+          en: 'It is A\\b, which for m > n gives a least squares solution. A/b means the solution X of the equation Xb = A; with b a column vector, it gives a dimension error when A has at least two columns.',
+        },
+      },
+    },
   ],
 
   sursa: `${SURSA_QR}
