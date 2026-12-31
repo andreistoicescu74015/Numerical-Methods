@@ -12,8 +12,8 @@ import { textSursa, type Sursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
-// Titlul scris aici si cel scos din PDF difera prin exponenti, semne si spatii; "≠" iese din PDF "6=".
-const norma = (t: string) => t.replace('6=', '≠').replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
+// Titlul scris aici si cel scos din PDF difera prin exponenti, semne si spatii.
+const norma = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
 const titluDinCurs = (s: Sursa) => s.doc !== 'slide' || (TITLURI as Record<string, string[]>)[s.curs].map(norma).includes(norma(s.titlu))
 // un cuvant din `loc` fara forma engleza ar ramane in romana in interfata engleza
 const ramasInRomana = (s: Sursa) => (textSursa(s).en.match(/[ăâîșț]\p{L}*|\p{L}*(?:ul|ele|iile)(?!\p{L})/giu) ?? [])
