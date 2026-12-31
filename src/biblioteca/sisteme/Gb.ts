@@ -23,8 +23,8 @@ const fisa: Fisa = {
   nume: { ro: 'Gb', en: 'Gb' },
   rezumat: { ro: 'A = LU pe o matrice bandă, cu calcule doar în bandă', en: 'A = LU for a banded matrix, computing only inside the band' },
   descriere: {
-    ro: 'Algoritmul G adaptat la o matrice bandă, cu cel mult r diagonale nenule sub diagonala principală și cel mult q deasupra ei. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar pe linia fiecăruia se actualizează cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
-    en: 'Algorithm G adapted to a banded matrix, with at most r nonzero diagonals below the main diagonal and at most q above it. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and on the row of each one at most q columns are updated. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
+    ro: 'Algoritmul G adaptat la o matrice bandă: sub diagonala principală, doar primele r diagonale pot avea elemente nenule, iar deasupra ei, doar primele q. Elementele din afara benzii sunt zero, iar eliminarea nu le schimbă, deci buclele se opresc la marginea benzii: la pasul k se calculează cel mult r multiplicatori, iar pe linia fiecăruia se actualizează cel mult q coloane. Cu r = q = 1 matricea este tridiagonală, iar cu r = 1 și q = n − 1 este superior Hessenberg.',
+    en: 'Algorithm G adapted to a banded matrix: below the main diagonal, only the first r diagonals can hold nonzero entries, and above it, only the first q. The entries outside the band are zero and elimination does not change them, so the loops stop at the edge of the band: at step k at most r multipliers are computed, and on the row of each one at most q columns are updated. With r = q = 1 the matrix is tridiagonal, and with r = 1 and q = n − 1 it is upper Hessenberg.',
   },
 
   surse: [
@@ -77,14 +77,14 @@ pentru k = 1 : n-1
     {
       nume: 'r',
       tip: 'scalar',
-      descriere: { ro: 'lățimea inferioară a benzii: câte diagonale de sub cea principală pot avea elemente nenule', en: 'the lower width of the band: how many diagonals below the main one can hold nonzero entries' },
+      descriere: { ro: 'lățimea inferioară a benzii: sub diagonala principală, doar primele r diagonale pot avea elemente nenule (a_ij = 0 pentru i − j > r)', en: 'the lower width of the band: below the main diagonal, only the first r diagonals can hold nonzero entries (a_ij = 0 for i − j > r)' },
       ipoteze: [{ natura: 'latime' }],
       cu: 'A',
     },
     {
       nume: 'q',
       tip: 'scalar',
-      descriere: { ro: 'lățimea superioară a benzii: câte diagonale de deasupra celei principale pot avea elemente nenule', en: 'the upper width of the band: how many diagonals above the main one can hold nonzero entries' },
+      descriere: { ro: 'lățimea superioară a benzii: deasupra diagonalei principale, doar primele q diagonale pot avea elemente nenule (a_ij = 0 pentru j − i > q)', en: 'the upper width of the band: above the main diagonal, only the first q diagonals can hold nonzero entries (a_ij = 0 for j − i > q)' },
       ipoteze: [{ natura: 'latime' }],
       cu: 'A',
     },
@@ -171,8 +171,8 @@ pentru k = 1 : n-1
         en: 'The pivot is always a_kk, with no search and no row swaps, and only the band is computed.',
       },
       castig: {
-        ro: 'Banda se păstrează: L are cel mult r diagonale nenule sub cea principală, iar U cel mult q deasupra ei. Fără pivotare însă, algoritmul se oprește la un pivot nul, iar un pivot mic față de elementele de sub el dă multiplicatori mari, care măresc erorile de rotunjire.',
-        en: 'The band is kept: L has at most r nonzero diagonals below the main one, and U at most q above it. Without pivoting, however, the algorithm stops at a zero pivot, and a pivot that is small against the entries below it gives large multipliers, which increase the rounding errors.',
+        ro: 'Banda se păstrează: sub diagonala lui L, doar primele r diagonale pot avea elemente nenule, iar deasupra diagonalei lui U, doar primele q. Fără pivotare însă, algoritmul se oprește la un pivot nul, iar un pivot mic față de elementele de sub el dă multiplicatori mari, care măresc erorile de rotunjire.',
+        en: 'The band is kept: below the diagonal of L, only the first r diagonals can hold nonzero entries, and above the diagonal of U, only the first q. Without pivoting, however, the algorithm stops at a zero pivot, and a pivot that is small against the entries below it gives large multipliers, which increase the rounding errors.',
       },
     },
   ],

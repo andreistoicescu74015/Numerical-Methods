@@ -136,14 +136,14 @@ pentru k = 1 : n-1
     {
       nume: 'r',
       tip: 'scalar',
-      descriere: { ro: 'lățimea inferioară a benzii: câte diagonale de sub cea principală pot avea elemente nenule', en: 'the lower width of the band: how many diagonals below the main one can hold nonzero entries' },
+      descriere: { ro: 'lățimea inferioară a benzii: sub diagonala principală, doar primele r diagonale pot avea elemente nenule (a_ij = 0 pentru i − j > r)', en: 'the lower width of the band: below the main diagonal, only the first r diagonals can hold nonzero entries (a_ij = 0 for i − j > r)' },
       ipoteze: [{ natura: 'latime' }],
       cu: 'A',
     },
     {
       nume: 'q',
       tip: 'scalar',
-      descriere: { ro: 'lățimea superioară a benzii: câte diagonale de deasupra celei principale pot avea elemente nenule', en: 'the upper width of the band: how many diagonals above the main one can hold nonzero entries' },
+      descriere: { ro: 'lățimea superioară a benzii: deasupra diagonalei principale, doar primele q diagonale pot avea elemente nenule (a_ij = 0 pentru j − i > q)', en: 'the upper width of the band: above the main diagonal, only the first q diagonals can hold nonzero entries (a_ij = 0 for j − i > q)' },
       ipoteze: [{ natura: 'latime' }],
       cu: 'A',
     },
@@ -262,8 +262,8 @@ pentru k = 1 : n-1
         en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the band of column k is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, iar multiplicatorii rămân cel mult 1 în modul. În schimb, U are până la q + r diagonale nenule deasupra celei principale, nu q, iar în PA = LU matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
-        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, and the multipliers stay at most 1 in absolute value. In exchange, U has up to q + r nonzero diagonals above the main one, not q, and in PA = LU the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, iar multiplicatorii rămân cel mult 1 în modul. În schimb, deasupra diagonalei lui U pot avea elemente nenule primele q + r diagonale, nu doar primele q, iar în PA = LU matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, and the multipliers stay at most 1 in absolute value. In exchange, above the diagonal of U the first q + r diagonals can hold nonzero entries, not only the first q, and in PA = LU the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
       },
     },
   ],
