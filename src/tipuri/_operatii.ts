@@ -3,7 +3,7 @@
 import { generator, transpusa, unitate } from '../biblioteca/generatoare'
 import { are, natura, oricare, rang } from '../natura'
 import { latimiBanda, matrice, ori, type Rnd } from '../naturi/_comun'
-import type { Afirmatie, Conditie, Fapt, Matrice, Matrici, OperatieTip, Rezultat, TipMatrice } from './_forma'
+import type { Afirmatie, Calculat, Conditie, Fapt, Matrice, Matrici, OperatieTip, Rezultat, TipMatrice } from './_forma'
 
 // sub acest prag, față de cel mai mare element, o valoare este o urmă de rotunjire; același ca la naturi
 const PRAG = 1e-9
@@ -52,6 +52,12 @@ function inversa(A: Matrice): Matrice | null {
   return X
 }
 
+// A = LDLᵀ: factorii eliminării fără pivotare, cu pivoții în D
+function ldlt(A: Matrice): { L: Matrice; D: Matrice } | null {
+  const f = are('simetrica', A) ? eliminare(A, false) : null
+  return f && { L: f.L, D: f.U.map((l, i) => l.map((x, j) => (i === j ? x : 0))) }
+}
+
 function cholesky(A: Matrice): { L: Matrice } | null {
   if (!are('spd', A)) return null
   const L = matrice(A.length, A.length, () => 0)
@@ -84,9 +90,9 @@ function qr(A: Matrice): { Q: Matrice; R: Matrice } | null {
   return { Q: transpusa(q), R }
 }
 
-const pasQR = (A: Matrice): Matrice | null => {
+const pasQR = (A: Matrice): Matrici | null => {
   const f = qr(A)
-  return f && ori(f.R, f.Q)
+  return f && { X: ori(f.R, f.Q), ...f }
 }
 
 const CALCUL: Record<OperatieTip, (A: Matrice, B: Matrice) => Matrici | Matrice | null> = {
@@ -99,6 +105,7 @@ const CALCUL: Record<OperatieTip, (A: Matrice, B: Matrice) => Matrici | Matrice 
     return f && { L: f.L, U: f.U }
   },
   GPP: (A) => eliminare(A, true),
+  ldlt,
   cholesky,
   qr,
   pasQR,
@@ -143,22 +150,30 @@ export function valoriProprii(A: Matrice): number[] {
 
 // În ce ordine intră operanzii în operație: la un produs cu o matrice de altă natură, în amândouă, dacă afirmația nu
 // alege una.
-export function inOrdine(a: Pick<Afirmatie, 'cu' | 'doar'>, A: Matrice, B?: Matrice): [Matrice, Matrice?][] {
-  if (!B || !a.cu) return [[A, B]]
-  return a.doar === 'AB' ? [[A, B]] : a.doar === 'BA' ? [[B, A]] : [[A, B], [B, A]]
+export function inOrdine(cu: Afirmatie['cu'], A: Matrice, B?: Matrice): [Matrice, Matrice?][] {
+  if (!B || !cu) return [[A, B]]
+  return cu.doar === 'AB' ? [[A, B]] : cu.doar === 'BA' ? [[B, A]] : [[A, B], [B, A]]
 }
 
-// Are matricea `M`, ieșită din A și B, ce spune `r`? Lățimile unei benzi pot veni din ale operanzilor.
+// Are matricea ieșită din A și B ce spune `r`? Lățimile unei benzi pot veni din ale operanzilor.
 export function areRezultatul(r: Rezultat, da: Matrici, A: Matrice, B: Matrice = A): boolean {
   const M = da[r.factor ?? 'X']
   return !!M && are(r.natura, M, { latimi: typeof r.latimi === 'function' ? r.latimi(latimiBanda(A), latimiBanda(B)) : r.latimi })
 }
 
+type Spus = Pick<Afirmatie, 'din' | 'daca' | 'valori'> & Partial<Pick<Afirmatie, 'operatie' | 'cu' | 'are'>>
+
+// Naturile paginii despre care vorbește o afirmație sau un fapt.
+export function naturiSpuse(t: Pick<TipMatrice, 'naturi'>, s: Pick<Spus, 'din' | 'are'>): string[] {
+  const dinRezultat = (s.are ?? []).flatMap((r) => r.din ?? [])
+  return s.din ? [s.din] : s.are?.length && dinRezultat.length === s.are.length ? t.naturi.filter((id) => dinRezultat.includes(id)) : t.naturi
+}
+
 const tine = (c: Conditie, A: Matrice, B?: Matrice): boolean => (typeof c === 'string' ? are(c, A) && (!B || are(c, B)) : c.tine(A, B))
-// Au operanzii natura paginii și ipotezele din `daca`? Cu un al doilea operand de altă natură, ipotezele sunt ale
-// primului.
-export function auIpotezele(id: string, a: Pick<Afirmatie, 'cu' | 'daca'>, A: Matrice, B?: Matrice): boolean {
-  return are(id, A) && (!B || are(a.cu ?? id, B)) && (a.daca ?? []).every((c) => tine(c, A, typeof c === 'string' && a.cu ? undefined : B))
+// Au operanzii natura paginii și ipotezele din `daca`? Cu un al doilea operand de altă natură, ipotezele care sunt
+// naturi sunt ale primului.
+export function auIpotezele(id: string, s: Pick<Spus, 'cu' | 'daca'>, A: Matrice, B?: Matrice): boolean {
+  return are(id, A) && (!B || are(s.cu?.natura ?? id, B)) && (s.daca ?? []).every((c) => tine(c, A, typeof c === 'string' && s.cu ? undefined : B))
 }
 
 // O matrice care are doar definițiile naturilor numite, fără să le verifice pe toate: pornește de la o valoare a
@@ -171,66 +186,81 @@ function aproape(ids: string[], k: number, n: number, rnd: Rnd): Matrice {
   }, A)
 }
 
+// Nicio matrice de ordinul cerut cu ipotezele scrise: la ordinele mici poate să nu existe (orice matrice de ordin 1 este
+// simetrică).
+export class FaraMatrice extends Error {}
+
 const INCERCARI = 2000
-// Operanzii unei încercări, cu natura paginii și cu ipotezele afirmației. O afirmație ale cărei ipoteze nu se
-// întâlnesc pe valorile generate ar trece neîncercată, deci oprește testul: ea își scrie operanzii în `valori`.
-function operanzi(id: string, a: Pick<Afirmatie, 'operatie' | 'cu' | 'daca' | 'valori'>, n: number, rnd: Rnd): [Matrice, Matrice?] {
-  const ids = [id, ...(a.daca ?? []).filter((c) => typeof c === 'string')]
+// Operanzii unei încercări, cu natura paginii și cu ipotezele scrise. Ce are ipoteze care nu se întâlnesc pe valorile
+// generate ar trece neîncercat, deci oprește testul: își scrie matricele în `valori`.
+function operanzi(id: string, s: Spus, n: number, rnd: Rnd): [Matrice, Matrice?] {
+  const ids = [id, ...(s.daca ?? []).filter((c) => typeof c === 'string')]
   // al doilea operand pornește de la altă natură decât primul abia după ce primul le-a încercat pe toate
-  const alDoilea = (k: number) => (a.cu ? (oricare(a.cu, [n, n], rnd) as Matrice) : aproape(ids, Math.floor(k / ids.length), n, rnd))
-  const doi = a.operatie === 'suma' || a.operatie === 'produs'
+  const alDoilea = (k: number) => (s.cu ? (oricare(s.cu.natura, [n, n], rnd) as Matrice) : aproape(ids, Math.floor(k / ids.length), n, rnd))
+  const doi = s.operatie === 'suma' || s.operatie === 'produs'
   for (let k = 0; k < INCERCARI; k++) {
-    const [A, B] = a.valori ? a.valori(n, rnd) : [aproape(ids, k, n, rnd), doi ? alDoilea(k) : undefined]
-    if (auIpotezele(id, a, A, B)) return [A, B]
+    const [A, B] = s.valori ? s.valori(n, rnd) : [aproape(ids, k, n, rnd), doi ? alDoilea(k) : undefined]
+    if (auIpotezele(id, s, A, B)) return [A, B]
   }
-  throw new Error(`nicio matrice "${id}" de ordin ${n} cu ipotezele afirmației, din ${INCERCARI}: scrie operanzii în \`valori\``)
+  throw new FaraMatrice(`nicio matrice "${id}" de ordin ${n} cu ipotezele scrise, din ${INCERCARI}: pune \`din\`, dacă nu este vorba despre toate naturile paginii, sau scrie matricele în \`valori\``)
 }
 
 // Semnele liniilor lui R se pot alege oricum: o afirmație nu are voie să țină de alegerea făcută aici.
 function cuAlteSemne(operatie: OperatieTip, da: Matrici, rnd: Rnd): Matrici {
   if (operatie !== 'qr' && operatie !== 'pasQR') return da
-  const n = (da.X ?? da.Q!).length
-  const s = Array.from({ length: n }, () => (rnd() < 0.5 ? -1 : 1))
+  const s = da.Q!.map(() => (rnd() < 0.5 ? -1 : 1))
   const linii = (M: Matrice): Matrice => M.map((l, i) => l.map((x) => s[i] * x + 0))
   const coloane = (M: Matrice): Matrice => M.map((l) => l.map((x, j) => s[j] * x + 0))
-  return operatie === 'qr' ? { Q: coloane(da.Q!), R: linii(da.R!) } : { X: linii(coloane(da.X!)) }
+  return { Q: coloane(da.Q!), R: linii(da.R!), ...(da.X && { X: linii(coloane(da.X)) }) }
 }
 
-export interface Contra {
-  // operanzii, în ordinea în care au intrat în operație
-  A: Matrice
-  B?: Matrice
-  // null: operația nu s-a putut face, deși afirmația spune că rezultatul există
-  da: Matrici | null
-  lipseste: Rezultat
+export interface Incercare extends Calculat {
+  // natura paginii din care este A
+  natura: string
+  // null: operația nu s-a putut face
+  rezultat: Matrici | null
+}
+export interface Masura {
+  n: number
+  cate: number
+  samanta: number
 }
 
-// Încearcă o afirmație cu `are` pe câte `cate` matrice de ordin n, pentru fiecare natură a paginii despre care
-// vorbește: primul contraexemplu, sau null dacă nu l-a găsit.
-export function incearca(t: Pick<TipMatrice, 'naturi'>, a: Afirmatie, o: { n: number; cate: number; samanta: number }): Contra | null {
-  const rnd = generator(o.samanta)
-  for (const id of t.naturi) {
-    const cerute = (a.are ?? []).filter((r) => (r.din ?? id) === id)
-    for (let k = 0; cerute.length && k < o.cate; k++) {
-      const [A, B] = operanzi(id, a, o.n, rnd)
-      for (const [S, D] of inOrdine(a, A, B)) {
-        const calculat = calculeaza(a.operatie, S, D)
-        const da = calculat && cuAlteSemne(a.operatie, calculat, rnd)
-        const lipseste = da ? cerute.find((r) => !areRezultatul(r, da, A, B)) : cerute[0]
-        if (lipseste) return { A: S, B: D, da, lipseste }
-      }
+// Matricele pe care se încearcă o afirmație sau un fapt: câte `cate` de ordin n, pentru fiecare natură despre care
+// vorbește, cu ce dă operația pe ele. Un produs cu o matrice de altă natură apare în fiecare ordine în care ține.
+export function* incercari(t: Pick<TipMatrice, 'naturi'>, s: Spus, { n, cate, samanta }: Masura): Generator<Incercare> {
+  const rnd = generator(samanta)
+  for (const id of naturiSpuse(t, s))
+    for (let k = 0; k < cate; k++) {
+      const [A, B] = operanzi(id, s, n, rnd)
+      if (!s.operatie) yield { n, A, da: {}, natura: id, rezultat: {} }
+      else
+        for (const [stanga, dreapta] of inOrdine(s.cu, A, B)) {
+          const da = calculeaza(s.operatie, stanga, dreapta)
+          const rezultat = da && cuAlteSemne(s.operatie, da, rnd)
+          yield { n, A, B, da: rezultat ?? {}, natura: id, rezultat }
+        }
     }
+}
+
+export interface Contra extends Incercare {
+  // ce lipsește: rezultatul însuși, o natură a lui, sau ce spune `proba`
+  lipseste: 'rezultatul' | 'proba' | Rezultat
+}
+
+// Primul contraexemplu al unei afirmații sau al unui fapt, sau null dacă nu l-a găsit. La `nuAre` se încearcă doar că
+// rezultatul există și `proba`; că nu are natura o arată exemplul.
+export function incearca(t: Pick<TipMatrice, 'naturi'>, s: Afirmatie | Fapt, o: Masura): Contra | null {
+  if ('nuMerge' in s && s.nuMerge) return null
+  for (const x of incercari(t, s, o)) {
+    if (!('operatie' in s)) {
+      if (s.proba && !s.proba(x.A)) return { ...x, lipseste: 'proba' }
+      continue
+    }
+    if (!x.rezultat) return { ...x, lipseste: 'rezultatul' }
+    const natura = (s.are ?? []).find((r) => (r.din ?? x.natura) === x.natura && !areRezultatul(r, x.da, x.A, x.B))
+    if (natura) return { ...x, lipseste: natura }
+    if (s.proba && !s.proba(x)) return { ...x, lipseste: 'proba' }
   }
-  return null
-}
-
-// La fel pentru un fapt care are `proba`: prima matrice pe care nu ține, sau null.
-export function incearcaFapt(t: Pick<TipMatrice, 'naturi'>, f: Fapt, o: { n: number; cate: number; samanta: number }): Matrice | null {
-  const rnd = generator(o.samanta)
-  for (const id of t.naturi)
-    for (let k = 0; f.proba && k < o.cate; k++) {
-      const [A] = operanzi(id, { operatie: 'transpusa', daca: f.daca }, o.n, rnd)
-      if (!f.proba(A)) return A
-    }
   return null
 }
