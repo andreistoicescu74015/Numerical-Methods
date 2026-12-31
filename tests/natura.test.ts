@@ -129,6 +129,30 @@ describe('valorile aleatoare respectă natura cerută de algoritm', () => {
     }
   })
 
+  it('natura pornire deosebește o componentă nulă de una foarte mică, și la o valoare dominantă multiplă', () => {
+    const D = [[2, 0], [0, 1]]
+    // γ₁ = 1, dar foarte mică față de y; în calcul exact direcția tinde totuși la e₁
+    for (const y of [[1, 2000000], [1e-7, 1]]) expect(incalca('pornire', y, D), String(y)).toEqual({ cheie: 'naturaAproapePornire', args: [], laLimita: true })
+    expect(incalca('pornire', [0, 1], D)).toEqual({ cheie: 'naturaPornire', args: [] })
+    // orice vector nenul este în subspațiul propriu al lui 2I, iar e₁ este chiar un vector propriu al blocurilor Jordan
+    for (const y of [[-1464, 1049], [-1957, 2731], [1, 0]]) expect(incalca('pornire', y, [[2, 0], [0, 2]]), String(y)).toBeNull()
+    const bloc = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 2 : j === i + 1 ? 1 : 0)))
+    for (let n = 2; n <= 8; n++) expect(incalca('pornire', [1, ...Array(n - 1).fill(0)], bloc(n)), `ordinul ${n}`).toBeNull()
+    // același bloc, lângă valoarea proprie 1: doar e₄ nu are nicio componentă pentru 2
+    const cuBloc = [[2, 1, 0, 0], [0, 2, 1, 0], [0, 0, 2, 0], [0, 0, 0, 1]]
+    expect([[1, 0, 0, 0], [0, 0, 1, 5], [0, 0, 0, 1]].map((y) => incalca('pornire', y, cuBloc)?.cheie)).toEqual([undefined, undefined, 'naturaPornire'])
+    // cu zecimale, zeroul de pe hârtie poate ieși nenul, dar tot nu trece drept o componentă
+    const rnd = generator(71)
+    for (let k = 0; k < 60; k++) {
+      const n = 2 + (k % 5)
+      const { A, T } = cuVectoriProprii([6, ...Array.from({ length: n - 1 }, () => Math.floor(rnd() * 9) - 4)], rnd)
+      const y = peVector(T, [0, ...Array.from({ length: n - 1 }, () => 1 + Math.floor(rnd() * 3))])
+      expect(['naturaPornire', 'naturaAproapePornire'], JSON.stringify([A, y])).toContain(incalca('pornire', y, A.map((l) => l.map((x) => x / 7)))?.cheie)
+    }
+    expect(incalca('pornire', [0, 1], [[0.3, 0], [0, 0.1]])?.cheie).toBe('naturaPornire')
+    for (const l of ['ro', 'en'] as const) expect(textAbatere(l, incalca('pornire', [1, 2000000], D)!, 'y')).toMatch(/este nulă sau foarte mică|is zero or very small/)
+  })
+
   it('natura pornire pe A = T D T⁻¹ cu T întreagă: y = T c este semnalat exact când c₁ = 0', () => {
     const rnd = generator(17)
     const intre = (a: number, b: number) => a + Math.floor(rnd() * (b - a + 1))

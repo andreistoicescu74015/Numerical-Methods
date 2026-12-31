@@ -1,6 +1,6 @@
 // Câte valori proprii au cel mai mare modul, judecat pe polinomul caracteristic. Un polinom este aici lista
 // coeficienților lui, întregi (BigInt), de la cel al puterii celei mai mari.
-import { cmmdc } from './_exact'
+import { caIntregi, cmmdc } from './_exact'
 
 type Polinom = bigint[]
 
@@ -166,4 +166,34 @@ function calculeaza(A: number[][]): Spectru {
   const semn = (p: Polinom) => (v === 'una' ? alCuiEste(p, [opuse(p)], PASI) : 0)
   const capete = [1n, -1n].flatMap((s) => [1n, -1n].map((t) => c.map((x, k) => x + s * t ** BigInt(k) * schimbare[k])))
   return capete.every((p) => alCuiEsteRo(p, PASI) === (v === 'una' ? 1 : -1) && semn(p) === semn(c)) ? v : 'nesigur'
+}
+
+// Polinomul m de cel mai mic grad, cu primul coeficient 1, pentru care m(A)y = 0: linia j este [Aʲy | e_j], din care se
+// scad cele dinainte, până când prima parte iese 0.
+function anulator(A: bigint[][], y: bigint[]): Polinom {
+  const n = A.length
+  const linii: bigint[][] = []
+  for (let v = y; ; v = A.map((l) => l.reduce((s, x, i) => s + x * v[i], 0n))) {
+    let l = [...v, ...Array.from({ length: n + 1 }, (_, k) => (k === linii.length ? 1n : 0n))]
+    for (const sus of linii) {
+      const p = sus.findIndex((x) => x !== 0n)
+      l = l.map((x, k) => x * sus[p] - l[p] * sus[k])
+    }
+    const d = l.reduce(cmmdc, 0n)
+    l = l.map((x) => x / d)
+    if (l.every((x, k) => k >= n || x === 0n)) {
+      const m = l.slice(n, n + linii.length + 1).reverse()
+      return m.map((x) => x / m[0])
+    }
+    linii.push(l)
+  }
+}
+
+// Vectorul nenul y nu are nicio componentă pentru valoarea proprie dominantă λ a lui A (care trebuie să existe): λ nu
+// este o rădăcină a lui m, deci este una dintre cele pe care polinomul caracteristic le are în plus.
+export function faraComponentaDominanta(A: number[][], y: number[]): boolean {
+  const Z = caIntregi(A)
+  const m = anulator(Z, caIntregi([y])[0])
+  const inPlus = faraCele(caracteristic(Z), m)
+  return inPlus.length > 1 && alCuiEste(patrate(inPlus), [patrate(m)], Infinity) > 0
 }
