@@ -1,56 +1,66 @@
 import { matrice, sistem, vector } from '../../motor/verificare'
+import type { Sursa } from '../../surse'
 import { fataDeSolve } from '../comun'
+import { factoriEliminare, invariantEliminare, matriceMk } from '../factori'
+import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { eliminare, LIDER } from './_comun'
+import { eliminare } from './_comun'
 
-const alg: Algoritm = {
+const PASII: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare utilizand G' }
+const ALGORITMUL_G: Sursa = { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' }
+const ALGORITMUL_UTRIS: Sursa = { doc: 'slide', curs: 'II', titlu: 'Rezolvarea sistemelor triunghiulare' }
+const SISTEM: Sursa = { doc: 'slide', curs: 'III', titlu: 'Sisteme liniare de ecuatii' }
+const EXEMPLU: Sursa = { doc: 'slide', curs: 'III', titlu: 'Rezolvarea sistemelor liniare - exemplu 2' }
+
+const fisa: Fisa = {
   id: 'S_G',
   capitol: 'sisteme',
   grup: 'rezolvare',
   ordine: 10,
   fel: 'direct',
-  notiuni: ['sistem_liniar', 'eliminare', 'pivot', 'stabilitate', 'substitutie'],
+  problema: 'sistem',
   titlu: { ro: 'S_G, rezolvarea lui Ax = b cu G, fără pivotare', en: 'S_G, solving Ax = b with G, without pivoting' },
   nume: { ro: 'S_G', en: 'S_G' },
+  rezumat: { ro: 'x din Ax = b, prin eliminare gaussiană fără pivotare', en: 'x from Ax = b, by Gaussian elimination without pivoting' },
   descriere: {
-    ro: 'Rezolvă Ax = b în trei pași, ca S_GPP, dar fără pivotare: triangularizează A cu algoritmul G, aplică aceiași multiplicatori pe b (d = Mb), apoi rezolvă Ux = d prin substituție înapoi. Exemplul este cel din curs cu pivotul 10⁻⁴, calculat cu 3 cifre semnificative: iese x_1 = 0 în loc de 1.',
-    en: 'Solves Ax = b in three steps, like S_GPP but without pivoting: it triangularizes A with algorithm G, applies the same multipliers to b (d = Mb), then solves Ux = d by back substitution. The example is the course one with the pivot 10⁻⁴, computed with 3 significant digits: it gives x_1 = 0 instead of 1.',
+    ro: 'Rezolvă Ax = b în trei pași: triangularizează A cu algoritmul G, fără interschimbări de linii, aplică aceiași multiplicatori pe b, din care iese d, apoi rezolvă Ux = d prin substituție înapoi. Multiplicatorii și U se scriu peste A, iar d peste b.',
+    en: 'Solves Ax = b in three steps: it triangularizes A with algorithm G, without row swaps, applies the same multipliers to b, which gives d, then solves Ux = d by back substitution. The multipliers and U overwrite A, and d overwrites b.',
   },
-  origine: 'slide',
-  curs: {
-    ro: 'Curs III, slide-ul "Rezolvarea sistemelor liniare utilizand G", care descrie pașii (d = Mb, apoi UTRIS) fără pseudocod; aici sunt scriși ca la S_GPP, fără interschimbări. Exemplul este de pe slide-ul "Rezolvarea sistemelor liniare - exemplu 2". Slide-ul presupune precizia mașinii 10⁻³ și rotunjește 9998/9999 la 1. Aici fiecare operație se rotunjește la 3 cifre semnificative, pentru că așa iese rezultatul de pe slide (drumul diferă puțin: slide-ul păstrează fracția 9998/9999 și rotunjește doar câtul, aici −9999 și −9998 se rotunjesc întâi la −10000); formula de pe slide-ul "Reprezentarea numerelor" (precizia de ordinul 10^-(t-1)) ar da 4 cifre, iar cu 4 cifre 9998/9999 iese 0.9999 și x_1 iese 1.',
-    en: 'Course III, slide "Rezolvarea sistemelor liniare utilizand G", which describes the steps (d = Mb, then UTRIS) without pseudocode; here they are written as in S_GPP, without swaps. The example is from the slide "Rezolvarea sistemelor liniare - exemplu 2". The slide assumes the machine precision 10⁻³ and rounds 9998/9999 to 1. Here every operation is rounded to 3 significant digits, because that gives the result on the slide (the path differs a little: the slide keeps the fraction 9998/9999 and rounds only the quotient, here −9999 and −9998 are first rounded to −10000); the formula on the slide "Reprezentarea numerelor" (precision of order 10^-(t-1)) would give 4 digits, and with 4 digits 9998/9999 comes out as 0.9999 and x_1 as 1.',
+  precizie: {
+    ro: 'Fără pivotare, un pivot mic față de elementele de sub el dă multiplicatori mari, iar la scădere numerele din liniile de dedesubt se pierd prin rotunjire: x poate ieși complet greșit, deși sistemul este bine condiționat, iar algoritmul ajunge la capăt. Pentru A = [δ 1; 1 1] și b = (1, 2), cu 3 cifre ajunge δ = 10⁻⁴, iar în dublă precizie, δ = 10⁻²⁰.',
+    en: 'Without pivoting, a pivot that is small against the entries below it gives large multipliers, and at the subtraction the numbers in the rows below are lost in rounding: x can come out completely wrong, although the system is well conditioned and the algorithm runs to the end. For A = [δ 1; 1 1] and b = (1, 2), with 3 digits δ = 10⁻⁴ is enough, and in double precision, δ = 10⁻²⁰.',
   },
-  cost: { ro: '≈ 2n³/3 flopi pentru triangularizare, plus ≈ 2n² pentru b și substituție', en: '≈ 2n³/3 flops for the triangularization, plus ≈ 2n² for b and the substitution' },
-  estimare: (x) => eliminare('A')(x) + 2 * x.forme.A[0] ** 2,
-  forma: 'Ax = b \\;\\Longleftrightarrow\\; Ux = M_{n-1} \\cdots M_1\\, b',
-  etape: [
+
+  surse: [
+    { ...PASII, ce: 'teorie', pentru: { ro: 'Pașii', en: 'The steps' } },
+    { ...ALGORITMUL_G, ce: 'teorie', pentru: { ro: 'Triangularizarea', en: 'The triangularization' } },
+    { ...ALGORITMUL_UTRIS, ce: 'teorie', pentru: { ro: 'Substituția înapoi', en: 'Back substitution' } },
+    { ...ALGORITMUL_G, ce: 'cost', pentru: { ro: 'Costul triangularizării', en: 'The cost of the triangularization' } },
+  ],
+  fataDeSursa: [
     {
-      linii: [2, 7],
-      tex: 'M_{n-1} \\cdots M_1 A = U',
-      text: { ro: 'triangularizarea fără pivotare, ca în algoritmul G', en: 'the triangularization without pivoting, as in algorithm G' },
+      linii: [1, 15],
+      text: {
+        ro: 'Cursul dă pașii în cuvinte: algoritmul G, apoi d = Mb, apoi algoritmul UTRIS pentru perechea (U, d). Aici sunt scriși linie cu linie: liniile 2-7 sunt algoritmul G, liniile 8-10 aplică multiplicatorii pe b ca în S_GPP, fără interschimbări, iar liniile 11-15 sunt algoritmul UTRIS. Linia 1 declară că multiplicatorii și U stau peste A.',
+        en: 'The course gives the steps in words: algorithm G, then d = Mb, then algorithm UTRIS for the pair (U, d). Here they are written line by line: lines 2-7 are algorithm G, lines 8-10 apply the multipliers to b as in S_GPP, without swaps, and lines 11-15 are algorithm UTRIS. Line 1 declares that the multipliers and U are stored over A.',
+      },
     },
     {
-      linii: [8, 10],
-      tex: 'd = M_{n-1} \\cdots M_1\\, b',
-      text: { ro: 'aceiași multiplicatori se aplică termenului liber; d se scrie peste b, ca în pseudocod', en: 'the same multipliers are applied to the right-hand side; d is written over b, as in the pseudocode' },
+      linii: [15, 15],
+      text: {
+        ro: 'Cursul cere pentru rezolvare doar submatricele A[k] nesingulare, k = 1 : n-1, și observă că A poate fi singulară. Pentru triangularizare ajunge, dar atunci u_nn = 0, iar UTRIS împarte la el: rezolvarea cere și A nesingulară.',
+        en: 'For solving the system the course asks only for nonsingular submatrices A[k], k = 1 : n-1, and remarks that A may be singular. This is enough for the triangularization, but then u_nn = 0, and UTRIS divides by it: solving the system also needs A nonsingular.',
+      },
+      greseala: PASII,
     },
     {
-      linii: [11, 15],
-      tex: 'U x = d',
-      text: { ro: 'sistemul superior triunghiular se rezolvă prin substituție înapoi (UTRIS)', en: 'the upper triangular system is solved by back substitution (UTRIS)' },
+      text: {
+        ro: 'În curs, exemplul se calculează cu precizia mașinii 10⁻³: fracția 9998/9999 se păstrează și se rotunjește doar câtul, la 1. Aici fiecare operație se rotunjește la 3 cifre semnificative, deci −9999 și −9998 devin întâi −10000, iar câtul este tot 1. Cu 4 cifre, distanța de la 1 la următorul număr este chiar 10⁻³, dar câtul iese 0.9999, iar x_1 iese 1.',
+        en: 'In the course the example is computed with the machine precision 10⁻³: the fraction 9998/9999 is kept and only the quotient is rounded, to 1. Here every operation is rounded to 3 significant digits, so −9999 and −9998 first become −10000, and the quotient is again 1. With 4 digits the distance from 1 to the next number is exactly 10⁻³, but the quotient comes out 0.9999 and x_1 comes out 1.',
+      },
     },
   ],
-  practic: {
-    ro: 'Cu pivotare parțială (S_GPP), aceleași date și aceeași precizie dau x_1 = 1: panoul "Comparație" arată cele două rulări una lângă alta. Fără pivotare, pivotul mic dă un multiplicator mare (10⁴), iar rotunjirea la 3 cifre pierde informația din ecuații. Slide-ul de după exemplu propune remediul: strategiile de pivotare. În dublă precizie (aritmetica implicită a vizualizatorului, cu circa 16 cifre semnificative după cartea cursului) exemplul dă soluția corectă, pentru că 16 cifre ajung aici; un pivot mai mic ar strica și acolo rezultatul. Slide-ul observă că pentru G ajunge ca A[1], ..., A[n−1] să fie nesingulare, A putând fi chiar singulară; S_G are însă nevoie și de A nesingulară, altfel u_nn iese 0 și substituția înapoi nu poate împărți la el (contraexemplul "matrice singulară").',
-    en: 'With partial pivoting (S_GPP), the same data and the same precision give x_1 = 1: the "Comparison" panel shows the two runs side by side. Without pivoting, the small pivot gives a large multiplier (10⁴), and rounding to 3 digits loses the information in the equations. The slide after the example proposes the remedy: pivoting strategies. In double precision (the default arithmetic of the visualizer, with about 16 significant digits according to the book of the course) the example gives the correct solution, because 16 digits are enough here; a smaller pivot would spoil the result there too. The slide remarks that G only needs A[1], ..., A[n−1] nonsingular, A itself may even be singular; S_G, however, also needs A nonsingular, otherwise u_nn comes out 0 and back substitution cannot divide by it (the counterexample "singular matrix").',
-  },
-  iesiri: ['x'],
-  numpy: fataDeSolve('A', '{x}'),
-  // dupa x ← b (linia 11) sistemul este U x = d, cu U in triunghiul superior al lui A
-  ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i', deLaLinia: 11, triunghi: 'superior' },
-  cifre: 3,
+
   sursa: `μ, U peste A
 pentru k = 1 : n-1
     pentru i = k+1 : n
@@ -66,39 +76,119 @@ pentru i = n : -1 : 1
     pentru j = i+1 : n
         x_i ← x_i - u_ij x_j
     x_i ← x_i / u_ii`,
+  variabile: {
+    x: { ro: 'soluția; pornește ca o copie a lui d și se calculează de la ultima componentă la prima', en: 'the solution; it starts as a copy of d and is computed from the last component to the first' },
+  },
+
   intrari: [
-    { nume: 'A', tip: 'matrice', exemplu: [[0.0001, 1], [1, 1]], descriere: LIDER, natura: 'lider' },
-    { nume: 'b', tip: 'vector', exemplu: [1, 2], descriere: { ro: 'lungime n', en: 'length n' }, dimensiune: ['A', 'linii'] },
-  ],
-  invariant: 'eliminare',
-  vederi: 'eliminare',
-  conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
-  perechi: ['S_GPP'],
-  contraexemple: [
     {
+      nume: 'A',
+      tip: 'matrice',
+      descriere: { ro: 'n × n', en: 'n × n' },
+      ipoteze: [{ natura: 'nesingulara', sursa: SISTEM }, { natura: 'lider', sursa: PASII }],
+      // generatorul ei da si A nesingulara
+      aleator: 'lider',
+    },
+    { nume: 'b', tip: 'vector', descriere: { ro: 'lungime n', en: 'length n' }, dimensiune: ['A', 'linii'] },
+  ],
+  exemple: [
+    {
+      id: 'pivot-mic-3-cifre',
+      titlu: { ro: 'pivotul 10⁻⁴, cu 3 cifre', en: 'the pivot 10⁻⁴, with 3 digits' },
+      explicatie: {
+        ro: 'Multiplicatorul este 10⁴. Cu 3 cifre, u_22 = 1 − 10⁴ și d_2 = 2 − 10⁴ ies amândouă −10⁴: numerele 1 și 2 din a doua ecuație se pierd. De aici x_2 = 1 și x_1 = (1 − 1)/10⁻⁴ = 0, deși soluția exactă este x_1 ≈ 1.0001, x_2 ≈ 0.9999.',
+        en: 'The multiplier is 10⁴. With 3 digits, u_22 = 1 − 10⁴ and d_2 = 2 − 10⁴ both come out −10⁴: the numbers 1 and 2 of the second equation are lost. Hence x_2 = 1 and x_1 = (1 − 1)/10⁻⁴ = 0, although the exact solution is x_1 ≈ 1.0001, x_2 ≈ 0.9999.',
+      },
+      valori: { A: [[0.0001, 1], [1, 1]], b: [1, 2] },
+      cifre: 3,
+      sursa: EXEMPLU,
+      final: 'altRezultat',
+    },
+    {
+      id: 'pivot-mic-dubla-precizie',
+      titlu: { ro: 'aceleași date, în dublă precizie', en: 'the same data, in double precision' },
+      explicatie: {
+        ro: 'Dubla precizie are aproximativ 16 cifre, deci u_22 = −9999 și d_2 = −9998 se păstrează, iar x iese ≈ (1.0001, 0.9999), corect. Multiplicatorul 10⁴ se simte totuși: eroarea lui x_1 este ≈ 3 · 10⁻¹³, de o mie de ori mai mare decât precizia mașinii.',
+        en: 'Double precision has about 16 digits, so u_22 = −9999 and d_2 = −9998 are kept, and x comes out ≈ (1.0001, 0.9999), correct. The multiplier 10⁴ still shows: the error of x_1 is ≈ 3 · 10⁻¹³, a thousand times larger than the machine precision.',
+      },
+      valori: { A: [[0.0001, 1], [1, 1]], b: [1, 2] },
+      final: 'gata',
+    },
+    {
+      id: 'pivot-foarte-mic',
+      titlu: { ro: 'pivotul 10⁻²⁰, în dublă precizie', en: 'the pivot 10⁻²⁰, in double precision' },
+      explicatie: {
+        ro: 'Acum multiplicatorul este 10²⁰, iar 1 − 10²⁰ și 2 − 10²⁰ se rotunjesc amândouă la −10²⁰ chiar și cu 16 cifre. x iese (0, 1), pe când soluția exactă diferă de (1, 1) cu aproximativ 10⁻²⁰.',
+        en: 'Now the multiplier is 10²⁰, and 1 − 10²⁰ and 2 − 10²⁰ are both rounded to −10²⁰ even with 16 digits. x comes out (0, 1), while the exact solution differs from (1, 1) by about 10⁻²⁰.',
+      },
+      valori: { A: [[1e-20, 1], [1, 1]], b: [1, 2] },
+      final: 'altRezultat',
+    },
+    {
+      id: 'pivot-nul',
       titlu: { ro: 'pivot nul', en: 'zero pivot' },
       explicatie: {
-        ro: 'a_11 = 0: fără pivotare, algoritmul nu poate împărți la primul pivot, deși sistemul are soluție unică. Cu S_GPP pe aceleași date, ecuațiile se schimbă între ele și rezolvarea merge.',
-        en: 'a_11 = 0: without pivoting, the algorithm cannot divide by the first pivot, although the system has a unique solution. With S_GPP on the same data, the equations are swapped and the solve works.',
+        ro: 'a_11 = 0, deci submatricea lider A[1] este singulară: algoritmul nu poate împărți la primul pivot, deși sistemul are soluție unică, x = (1, 1). S_GPP schimbă cele două ecuații între ele și o găsește.',
+        en: 'a_11 = 0, so the leading submatrix A[1] is singular: the algorithm cannot divide by the first pivot, although the system has a unique solution, x = (1, 1). S_GPP swaps the two equations and finds it.',
       },
       valori: { A: [[0, 1], [1, 1]], b: [1, 2] },
       final: 'eroare',
     },
     {
+      id: 'singulara',
       titlu: { ro: 'matrice singulară', en: 'singular matrix' },
       explicatie: {
-        ro: 'A[1] = 1 este nesingulară, deci G merge până la capăt, dar A este singulară (linia 2 este dublul liniei 1) și u_22 iese 0: substituția înapoi nu poate împărți la el. Slide-ul "Rezolvarea sistemelor liniare utilizand G" observă că pentru G matricea poate fi singulară; rezolvarea sistemului are nevoie și de A nesingulară.',
-        en: 'A[1] = 1 is nonsingular, so G runs to the end, but A is singular (row 2 is twice row 1) and u_22 comes out 0: back substitution cannot divide by it. The slide "Rezolvarea sistemelor liniare utilizand G" remarks that for G the matrix may be singular; solving the system also needs A nonsingular.',
+        ro: 'A[1] = 1 este nesingulară, deci triangularizarea ajunge la capăt, dar linia 2 este dublul liniei 1 și iese u_22 = 0: substituția înapoi nu poate împărți la el. Sistemul nu are soluție unică: orice x cu x_1 + 2x_2 = 3 îl verifică.',
+        en: 'A[1] = 1 is nonsingular, so the triangularization runs to the end, but row 2 is twice row 1 and u_22 = 0 comes out: back substitution cannot divide by it. The system has no unique solution: any x with x_1 + 2x_2 = 3 satisfies it.',
       },
       valori: { A: [[1, 2], [2, 4]], b: [3, 6] },
       final: 'eroare',
     },
   ],
+  iesiri: ['x'],
+
+  cost: { ro: '≈ 2n³/3 flopi pentru triangularizare, plus ≈ 2n² pentru b și substituție', en: '≈ 2n³/3 flops for the triangularization, plus ≈ 2n² for b and the substitution' },
+  estimare: (x) => eliminare('A')(x) + 2 * x.forme.A[0] ** 2,
+
+  forma: 'Ax = b \\;\\Longleftrightarrow\\; Ux = M_{n-1} \\cdots M_1\\, b',
+  etape: [
+    {
+      linii: [2, 7],
+      tex: 'M_{n-1} \\cdots M_1 A = U',
+      text: { ro: 'triangularizarea fără pivotare, ca în algoritmul G', en: 'the triangularization without pivoting, as in algorithm G' },
+      notiuni: ['eliminare', 'pivot'],
+      matrice: matriceMk('A'),
+    },
+    {
+      linii: [8, 10],
+      tex: 'd = M_{n-1} \\cdots M_1\\, b',
+      text: { ro: 'aceiași multiplicatori se aplică termenului liber; d se scrie peste b, ca în pseudocod', en: 'the same multipliers are applied to the right-hand side; d is written over b, as in the pseudocode' },
+    },
+    {
+      linii: [11, 15],
+      tex: 'U x = d',
+      text: { ro: 'sistemul superior triunghiular se rezolvă prin substituție înapoi (UTRIS)', en: 'the upper triangular system is solved by back substitution (UTRIS)' },
+      notiuni: ['substitutie'],
+    },
+  ],
+  notiuni: ['sistem_liniar', 'stabilitate', 'rotunjire', 'conditionare'],
+
+  // cu S_GPP: scrisa in fisa lui
+  legaturi: [],
+
+  vederi: factoriEliminare('A'),
+  invariant: invariantEliminare('A', ALGORITMUL_G),
+  // dupa x ← b (linia 11) sistemul este U x = d, cu U in triunghiul superior al lui A
+  ecuatie: { A: 'A', x: 'x', b: 'b', linie: 'i', deLaLinia: 11, triunghi: 'superior' },
+  conditionare: { matrice: 'A', exemple: ['D', 'T', 'H3'] },
+
+  numpy: fataDeSolve('A', '{x}'),
   verifica: (d) => [sistem(matrice(d, 'A', 'intrari'), vector(d, 'x', 'stare'), vector(d, 'b', 'intrari'))],
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.dominanta(n, r), b: gen.vector(n, r) }), ordin: 3 },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('lider', [5, 5], r), b: gen.nenul(5, r) }), pasi: 4 },
+    stricat: ['a_ij - μ_ik a_kj', 'a_ij + μ_ik a_kj'],
   },
 }
 
-export default alg
+export default fisa
