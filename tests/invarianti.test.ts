@@ -223,6 +223,9 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(inv).toMatchObject({ complete: 0, final: true, abatere: 0, tex: 'A_{1} = A' })
     expect(panou(inv)).toContain('Bucla nu are niciun pas de făcut:')
     expect(panou(inv)).toContain('<p>Niciun pas nu s-a încheiat: matricea curentă este chiar A.</p>')
+    // nimic nu promite un pas care nu mai vine
+    expect(inv.text.en).toBe('No step is complete: the current matrix is A itself.')
+    expect(panou(inv)).not.toContain('De ce se menține')
     expect(panou({ ...inv, final: false, variabila: 'k = 1' })).toContain('La începutul pasului k = 1, după 0 pași compleți:')
   })
 
@@ -237,8 +240,8 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     }
     const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
     expect(inceput.complete).toBe(0)
-    expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: dacă T este simetrică, în prima coloană este deja egală')
-    expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0')
+    expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: dacă T este simetrică și are zerouri în afara benzii (|i − j| &gt; 1), în prima coloană este deja egală')
+    expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0, iar în sumă l_ij = 0 pentru fiecare j < k')
   })
 
   it('fiecare ajutor spune de ce se menține enunțul, în ambele limbi, și citează instrucțiuni care sunt chiar în pseudocod', () => {
@@ -248,7 +251,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const REFLECTOR = ['a_ij ← a_ij - ν u_ik', 'a_kk ← -σ']
     const CITATE: Record<string, string[]> = {
       G: ELIMINARE, Gb: ELIMINARE, S_G: ELIMINARE, GPP: ELIMINARE, GPPb: ELIMINARE, S_GPP: ELIMINARE,
-      LU: ['a_ik ← l_ik', 'a_kj ← u_kj'], QR: REFLECTOR, SQR: REFLECTOR, LTRIS: [scade('l'), imparte('l')], UTRIS: [scade('u'), imparte('u')], UTRISb: [scade('u'), imparte('u')],
+      LU: ['a_ik ← l_ik', 'a_kj ← u_kj'], QR: REFLECTOR, SQR: REFLECTOR, LTRIS: ['x ← b', scade('l'), imparte('l')], UTRIS: ['x ← b', scade('u'), imparte('u')], UTRISb: ['x ← b', scade('u'), imparte('u')],
     }
     const banda: Record<string, Fisa['invariant']> = { Gb: invariantEliminare('A', LOC, undefined, ['r', 'q']), GPPb: invariantEliminare('A', LOC, 'p', ['r', 'q']), UTRISb: invariantInapoi('U', 'x', 'b', LOC, 'q') }
     for (const c of cazuri(8)) {
@@ -309,9 +312,9 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     const [gb, gppb] = ['Gb', 'GPPb'].map((id) => algoritm(id)!.sursa)
     // pivotarea lungeste liniile chiar pana la k + q + r: cu o margine mai mica enuntul cade
     expect(Math.max(...laGranite(cu('GPPb', ['r', 0]), gppb, { A, r, q }).map((x) => x.abatere))).toBeGreaterThan(1e-3)
-    expect(laGranite(cu('GPPb', ['r', 'q']), gppb, { A, r, q })[1].text.ro).toMatch(/Liniile de la r \+ 2 în jos sunt încă cele ale matricei inițiale, iar cele de deasupra lor au zerouri după coloana q \+ r \+ 1\.$/)
-    expect(laGranite(cu('GPPb', [1, 1]), gppb, { A: mat('bandaLider', [4, 4], rnd, [1, 1]), r: 1, q: 1 })[1].text.en).toMatch(/The rows from 3 down are .* after column 3\.$/)
-    expect(laGranite(cu('Gb', ['r', 'q']), gb, { A, r, q })[1].text.ro).toMatch(/Zerourile din afara benzii au rămas zerouri\.$/)
+    expect(laGranite(cu('GPPb', ['r', 'q']), gppb, { A, r, q })[1].text.ro).toMatch(/^Dacă A are zerouri în afara benzii \(i − j > r sau j − i > q\), matricea curentă .* Linia i a lui U, terminată la pasul i, are zerouri după coloana i \+ q \+ r; liniile următoare, până la r \+ 1, au zerouri după coloana q \+ r \+ 1, iar cele de sub ele sunt încă cele ale matricei inițiale\.$/)
+    expect(laGranite(cu('GPPb', [1, 1]), gppb, { A: mat('bandaLider', [4, 4], rnd, [1, 1]), r: 1, q: 1 })[1].text.en).toMatch(/^If A has zeros outside the band \(i − j > 1 or j − i > 1\), the current matrix .* after column i \+ 2; the next rows, down to 2, have zeros after column 3, and the ones below them are still those of the initial matrix\.$/)
+    expect(laGranite(cu('Gb', ['r', 'q']), gb, { A, r, q })[1].text.ro).toMatch(/^Dacă A are zerouri în afara benzii \(i − j > r sau j − i > q\), matricea curentă .* Zerourile din afara benzii au rămas zerouri\.$/)
   })
 
   it('pe o matrice care nu este triunghiulară, sau care iese din bandă, abaterea substituției este a sistemului scris, iar enunțul spune condiția', () => {
@@ -329,8 +332,9 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       expect(ultima.abatere, id).toBeCloseTo(abatere, 12)
       expect(invariantOk(ultima, 0), id).toBe(false)
       expect([ultima.text.ro.includes('; dacă '), ultima.text.en.includes('; if ')], id).toEqual([true, true])
+      expect(`${ultima.text.ro} ${ultima.text.en}`, id).not.toMatch(/soluția|solution/)
     }
-    expect(laGranite(cuBanda, algoritm('UTRISb')!.sursa, cazuri[2][2]).at(-1)!.text.ro).toBe('Toate necunoscutele sunt aflate; dacă U este superior triunghiulară, cu banda de lățime q, ele verifică toate ecuațiile, deci x este soluția.')
+    expect(laGranite(cuBanda, algoritm('UTRISb')!.sursa, cazuri[2][2]).at(-1)!.text.ro).toBe('Toate necunoscutele sunt aflate; dacă U este superior triunghiulară, cu lățimea superioară a benzii q, ele verifică toate ecuațiile sistemului.')
     // cu forma ceruta, la toate granitele
     expect(Math.max(...laGranite(inainte, algoritm('LTRIS')!.sursa, { L: [[2, 0], [1, 3]], b: [4, 5] }).map((x) => x.abatere))).toBe(0)
   })
@@ -340,6 +344,24 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     // L = [2 0; 1 2], deci LLᵀ = [4 2; 2 5]: difera de A doar in a_12, din a doua coloana
     expect([inceput.abatere, unu.abatere, doi.abatere]).toEqual([0, 0, 1 / 5])
     expect(doi.text).toEqual({ ro: 'Toate coloanele lui L sunt gata: dacă A este simetrică, A = LLᵀ.', en: 'All columns of L are done: if A is symmetric, A = LLᵀ.' })
+  })
+
+  it('la ieșirea dintr-o buclă scurtată enunțul nu spune că totul este gata: numără pașii, nu ieșirea', () => {
+    const A = [[4, 2, 1], [2, 5, 3], [1, 3, 6]]
+    const cazuri: [string, string, string, Intrari, string, string][] = [
+      ['UTRIS', 'i = n : -1 : 1', 'i = n : -1 : 2', { U: [[2, 1], [0, 3]], b: [5, 3] }, 'Ultima necunoscută este aflată și,', 'U(n\\!:\\!n,\\, n\\!:\\!n)\\, x(n\\!:\\!n) = b(n\\!:\\!n)'],
+      ['LTRIS', 'i = 1 : n', 'i = 1 : n-1', { L: [[2, 0], [1, 3]], b: [4, 5] }, 'Prima necunoscută este aflată și,', 'L(1\\!:\\!1, 1\\!:\\!1)\\, x(1\\!:\\!1) = b(1\\!:\\!1)'],
+      ['LU', 'k = 1 : n', 'k = 1 : n-1', { A }, 'Primele 2 coloane ale lui L și primele 2 linii ale lui U sunt gata:', 'A(:, 1\\!:\\!2) = L(:, 1\\!:\\!2)'],
+      ['CHOL', 'k = 1 : n', 'k = 1 : n-1', { A }, 'Primele 2 coloane ale lui L sunt gata:', 'A(:, 1\\!:\\!2) = L(:, 1\\!:\\!2)'],
+    ]
+    for (const [id, bucla, scurtata, intrari, enunt, tex] of cazuri) {
+      const alg = algoritm(id)!
+      expect(alg.sursa, id).toContain(bucla)
+      const la = (sursa: string) => { const p = parseaza(sursa); const rez = urma(p, intrari); return invariant(alg, p, rez, intrari, rez.pasi.length - 1)! }
+      const [scurt, intreg] = [la(alg.sursa.replace(bucla, scurtata)), la(alg.sursa)]
+      expect([scurt.final, scurt.text.ro.startsWith(enunt), scurt.tex.startsWith(tex)], `${id}: ${scurt.text.ro} ${scurt.tex}`).toEqual([true, true, true])
+      expect([intreg.final, intreg.text.ro.startsWith('Toate ')], id).toEqual([true, true])
+    }
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {

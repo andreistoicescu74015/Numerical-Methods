@@ -34,7 +34,8 @@ export function Invariant({ inv, cifre, onPas }: Props) {
       </p>
       <Formula tex={inv.tex} rupt />
       <p>{inv.text[limba]}</p>
-      {inv.seMentine && (
+      {/* o bucla fara niciun pas nu are la ce sa raspunda */}
+      {inv.seMentine && !(inv.final && inv.complete === 0) && (
         <details className="practic">
           <summary>{tx('seMentine')}</summary>
           <p>{inv.seMentine.text[limba]}</p>

@@ -67,11 +67,17 @@ function suma(...termeni: (string | number)[]): string {
 // un text urmat de altul, cand exista
 const siApoi = (t: Text, apoi?: Text): Text => (apoi ? { ro: `${t.ro} ${apoi.ro}`, en: `${t.en} ${apoi.en}` } : t)
 
+// un enunt care este adevarat doar cu conditia dinaintea lui
+const cuConditie = (conditie: Text, t: Text): Text => {
+  const mic = (x: string) => `${x[0].toLowerCase()}${x.slice(1)}`
+  return { ro: `${conditie.ro}, ${mic(t.ro)}`, en: `${conditie.en}, ${mic(t.en)}` }
+}
+
 // Motivele din `seMentine` pleaca doar de la enuntul de la inceputul pasului k si citeaza instructiunile din
 // pseudocod asa cum sunt scrise acolo; elementele unei matrice au litera ei mica.
 
 // enuntul de dinaintea primului pas, cand algoritmul inlocuieste matricea A pas cu pas
-const neschimbata = (A: string): Text => ({ ro: `Niciun pas nu s-a încheiat: matricea curentă este chiar ${A}.`, en: `No step is complete yet: the current matrix is ${A} itself.` })
+const neschimbata = (A: string): Text => ({ ro: `Niciun pas nu s-a încheiat: matricea curentă este chiar ${A}.`, en: `No step is complete: the current matrix is ${A} itself.` })
 
 // Abaterea dintre W, refacuta din A initial cu primii c pasi, si matricea curenta S, in care pozitiile
 // anulate, unde stau valorile pastrate, se citesc ca zerouri.
@@ -145,23 +151,25 @@ export function factoriEliminare(A: string, p?: string, zero?: Zerouri['zero'], 
 }
 
 // Ce ramane din banda [r, q] a lui A in matricea curenta, dupa c pasi. Fara pivotare, toata. Cu pivotare, un pas
-// atinge doar liniile pana la k + r, iar linia adusa la pivot le poate lungi pana la coloana k + q + r.
+// atinge doar liniile pana la k + r, iar linia adusa la pivot le poate lungi pana la coloana k + q + r; linia k nu se
+// mai schimba dupa el, deci U are latimea superioara q + r.
+const conditiaBenzii = (A: string, [r, q]: Latimi): Text => ({ ro: `Dacă ${A} are zerouri în afara benzii (i − j > ${r} sau j − i > ${q})`, en: `If ${A} has zeros outside the band (i − j > ${r} or j − i > ${q})` })
 const enuntBanda = ([r, q]: Latimi, pivotare: boolean, c: number): Text =>
   pivotare
     ? {
-        ro: `Liniile de la ${suma(r, c + 1)} în jos sunt încă cele ale matricei inițiale, iar cele de deasupra lor au zerouri după coloana ${suma(q, r, c)}.`,
-        en: `The rows from ${suma(r, c + 1)} down are still those of the initial matrix, and the rows above them have zeros after column ${suma(q, r, c)}.`,
+        ro: `Linia i a lui U, terminată la pasul i, are zerouri după coloana ${suma('i', q, r)}; liniile următoare, până la ${suma(r, c)}, au zerouri după coloana ${suma(q, r, c)}, iar cele de sub ele sunt încă cele ale matricei inițiale.`,
+        en: `Row i of U, finished at step i, has zeros after column ${suma('i', q, r)}; the next rows, down to ${suma(r, c)}, have zeros after column ${suma(q, r, c)}, and the ones below them are still those of the initial matrix.`,
       }
     : { ro: 'Zerourile din afara benzii au rămas zerouri.', en: 'The zeros outside the band are still zeros.' }
-const motivBanda = ([r, q]: Latimi, a: string, pivotare: boolean): Text =>
+const motivBanda = ([r, q]: Latimi, A: string, a: string, pivotare: boolean): Text =>
   pivotare
     ? {
-        ro: `Buclele se opresc la linia ${suma('k', r)}, sub care liniile sunt încă cele inițiale și au zero în coloana k, și la coloana ${suma('k', q, r)}, după care liniile de la k la ${suma('k', r)} au zerouri. După pas, liniile de sub ${suma('k', r)} sunt deci tot cele inițiale, iar cele de deasupra lor au zerouri după coloana ${suma('k', q, r)}.`,
-        en: `The loops stop at row ${suma('k', r)}, below which the rows are still the initial ones and have a zero in column k, and at column ${suma('k', q, r)}, after which rows k to ${suma('k', r)} have zeros. After the step, the rows below ${suma('k', r)} are therefore still the initial ones, and the rows above them have zeros after column ${suma('k', q, r)}.`,
+        ro: `Căutarea pivotului și buclele se opresc cel târziu la linia ${suma('k', r)}: sub ea liniile sunt încă cele inițiale și, ${A} fiind matrice bandă, au zero în coloana k. Se opresc și la coloana ${suma('k', q, r)}: liniile de deasupra liniei ${suma('k', r)} au zerouri încă dinaintea ei, iar linia ${suma('k', r)}, tot una inițială, se termină cel târziu acolo. După pas, linia k nu se mai schimbă și are zerouri după coloana ${suma('k', q, r)}, ca și liniile următoare, până la ${suma('k', r)}, iar cele de sub ele sunt tot cele inițiale.`,
+        en: `The search for the pivot and the loops stop at the latest at row ${suma('k', r)}: below it the rows are still the initial ones and, since ${A} is banded, have a zero in column k. They also stop at column ${suma('k', q, r)}: the rows above row ${suma('k', r)} have zeros even before it, and row ${suma('k', r)}, still an initial one, ends there at the latest. After the step, row k no longer changes and has zeros after column ${suma('k', q, r)}, like the next rows, down to ${suma('k', r)}, and the ones below them are still the initial ones.`,
       }
     : {
-        ro: `Banda rămâne: buclele se opresc la linia ${suma('k', r)}, sub care ${a}_ik = 0, și la coloana ${suma('k', q)}, după care ${a}_kj = 0, iar elementele pe care le schimbă sunt toate în bandă.`,
-        en: `The band stays: the loops stop at row ${suma('k', r)}, below which ${a}_ik = 0, and at column ${suma('k', q)}, after which ${a}_kj = 0, and all the entries they change are inside the band.`,
+        ro: `Banda rămâne: buclele se opresc cel târziu la linia ${suma('k', r)}, sub care ${a}_ik = 0, și la coloana ${suma('k', q)}, după care ${a}_kj = 0, iar elementele pe care le schimbă sunt toate în bandă.`,
+        en: `The band stays: the loops stop at the latest at row ${suma('k', r)}, below which ${a}_ik = 0, and at column ${suma('k', q)}, after which ${a}_kj = 0, and all the entries they change are inside the band.`,
       }
 // cel mai mare element care contrazice `enuntBanda`
 function inAfaraBenzii(m: Moment, latimi: Latimi, pivotare: boolean, S: Matrice, A0: Matrice): number {
@@ -172,7 +180,7 @@ function inAfaraBenzii(m: Moment, latimi: Latimi, pivotare: boolean, S: Matrice,
     for (let j = 1; j <= S.n; j++) {
       const x = la(S, i, j)
       if (!pivotare) ab = Math.max(ab, i - j > r || j - i > q ? Math.abs(x) : 0)
-      else ab = Math.max(ab, i > r + c ? Math.abs(x - la(A0, i, j)) : j > q + r + c ? Math.abs(x) : 0)
+      else ab = Math.max(ab, i > r + c ? Math.abs(x - la(A0, i, j)) : j > q + r + Math.min(i, c) ? Math.abs(x) : 0)
     }
   return ab
 }
@@ -190,14 +198,14 @@ export function invariantEliminare(A: string, sursa: Sursa, p?: string, banda?: 
       text: siApoi(
         cuPivotare
           ? {
-              ro: `La pasul k, instrucțiunea cu ↔ schimbă între ele liniile k și i_k ≥ k ale matricei curente, adică o înmulțește la stânga cu P_k, iar ${p}_k reține linia adusă; în primele k − 1 coloane amândouă liniile au zerouri, de aceea schimbul începe din coloana k. Apoi din fiecare linie i de sub linia pivotului (linia k) se scade linia pivotului înmulțită cu μ_ik = ${a}_ik / ${a}_kk (împărțirea cere ${a}_kk ≠ 0), adică se înmulțește la stânga cu M_k. Instrucțiunea ${a}_ij ← ${a}_ij − μ_ik ${a}_kj scade doar de la coloana k + 1 încolo: în coloana k iese ${a}_ik − μ_ik ${a}_kk = 0, iar în primele k − 1 coloane linia pivotului are deja zerouri. Zerourile de sub diagonală ocupă astfel primele k coloane.`,
-              en: `At step k, the instruction with ↔ swaps rows k and i_k ≥ k of the current matrix, that is, it multiplies it on the left by P_k, and ${p}_k records the row brought up; in the first k − 1 columns both rows have zeros, which is why the swap starts at column k. Then the pivot row times μ_ik = ${a}_ik / ${a}_kk is subtracted from every row i below the pivot row, row k (the division needs ${a}_kk ≠ 0), that is, the matrix is multiplied on the left by M_k. The instruction ${a}_ij ← ${a}_ij − μ_ik ${a}_kj subtracts only from column k + 1 on: column k comes out ${a}_ik − μ_ik ${a}_kk = 0, and in the first k − 1 columns the pivot row already has zeros. The zeros below the diagonal thus fill the first k columns.`,
+              ro: `La pasul k, instrucțiunea cu ↔ schimbă între ele linia k și linia i_k ≥ k, în care s-a găsit pivotul, adică înmulțește matricea curentă la stânga cu P_k, iar ${p}_k reține linia adusă; în primele k − 1 coloane amândouă liniile au zerouri (în grilă, acolo stau multiplicatorii pașilor dinainte, care rămân pe loc), de aceea schimbul începe din coloana k. Apoi din fiecare linie i de sub linia pivotului (linia k) se scade linia pivotului înmulțită cu μ_ik = ${a}_ik / ${a}_kk (împărțirea cere ${a}_kk ≠ 0), adică se înmulțește la stânga cu M_k. Instrucțiunea ${a}_ij ← ${a}_ij − μ_ik ${a}_kj scade doar de la coloana k + 1 încolo: în coloana k iese ${a}_ik − μ_ik ${a}_kk = 0, iar în primele k − 1 coloane linia pivotului are deja zerouri. Zerourile de sub diagonală ocupă astfel primele k coloane.`,
+              en: `At step k, the instruction with ↔ swaps row k and row i_k ≥ k, where the pivot was found, that is, it multiplies the current matrix on the left by P_k, and ${p}_k records the row brought up; in the first k − 1 columns both rows have zeros (in the grid, the multipliers of the earlier steps sit there and stay in place), which is why the swap starts at column k. Then the pivot row times μ_ik = ${a}_ik / ${a}_kk is subtracted from every row i below the pivot row, row k (the division needs ${a}_kk ≠ 0), that is, the matrix is multiplied on the left by M_k. The instruction ${a}_ij ← ${a}_ij − μ_ik ${a}_kj subtracts only from column k + 1 on: column k comes out ${a}_ik − μ_ik ${a}_kk = 0, and in the first k − 1 columns the pivot row already has zeros. The zeros below the diagonal thus fill the first k columns.`,
             }
           : {
-              ro: `La pasul k, din fiecare linie i de sub linia pivotului (linia k) se scade linia pivotului înmulțită cu μ_ik = ${a}_ik / ${a}_kk (împărțirea cere ${a}_kk ≠ 0), adică matricea curentă se înmulțește la stânga cu M_k. Instrucțiunea ${a}_ij ← ${a}_ij − μ_ik ${a}_kj scade doar de la coloana k + 1 încolo: în coloana k iese ${a}_ik − μ_ik ${a}_kk = 0, iar în primele k − 1 coloane linia pivotului are deja zerouri. Zerourile de sub diagonală ocupă astfel primele k coloane. Multiplicatorii noi intră în coloana k a lui L, adică L se înmulțește la dreapta cu M_k⁻¹, deci L înmulțită cu noua matrice curentă dă tot ${A}.`,
-              en: `At step k, the pivot row (row k) times μ_ik = ${a}_ik / ${a}_kk is subtracted from every row i below it (the division needs ${a}_kk ≠ 0), that is, the current matrix is multiplied on the left by M_k. The instruction ${a}_ij ← ${a}_ij − μ_ik ${a}_kj subtracts only from column k + 1 on: column k comes out ${a}_ik − μ_ik ${a}_kk = 0, and in the first k − 1 columns the pivot row already has zeros. The zeros below the diagonal thus fill the first k columns. The new multipliers go into column k of L, that is, L is multiplied on the right by M_k⁻¹, so L times the new current matrix still gives ${A}.`,
+              ro: `La pasul k, din fiecare linie i de sub linia pivotului (linia k) se scade linia pivotului înmulțită cu μ_ik = ${a}_ik / ${a}_kk (împărțirea cere ${a}_kk ≠ 0), adică matricea curentă se înmulțește la stânga cu M_k (în formulă, μ_k este vectorul cu multiplicatorii μ_ik pe pozițiile i > k și zero în rest, iar e_k este coloana k a matricei unitate). Instrucțiunea ${a}_ij ← ${a}_ij − μ_ik ${a}_kj scade doar de la coloana k + 1 încolo: în coloana k iese ${a}_ik − μ_ik ${a}_kk = 0, iar în primele k − 1 coloane linia pivotului are deja zerouri. Zerourile de sub diagonală ocupă astfel primele k coloane. Multiplicatorii noi intră în coloana k a lui L. Coloanele lui L de la k încolo erau încă cele ale matricei unitate, deci noul L este cel vechi înmulțit la dreapta cu M_k⁻¹, iar L înmulțită cu noua matrice curentă dă tot ${A}.`,
+              en: `At step k, the pivot row (row k) times μ_ik = ${a}_ik / ${a}_kk is subtracted from every row i below it (the division needs ${a}_kk ≠ 0), that is, the current matrix is multiplied on the left by M_k (in the formula, μ_k is the vector with the multipliers μ_ik in positions i > k and zero elsewhere, and e_k is column k of the identity matrix). The instruction ${a}_ij ← ${a}_ij − μ_ik ${a}_kj subtracts only from column k + 1 on: column k comes out ${a}_ik − μ_ik ${a}_kk = 0, and in the first k − 1 columns the pivot row already has zeros. The zeros below the diagonal thus fill the first k columns. The new multipliers go into column k of L. The columns of L from k on were still those of the identity matrix, so the new L is the old one multiplied on the right by M_k⁻¹, and L times the new current matrix still gives ${A}.`,
             },
-        banda && motivBanda(banda, a, cuPivotare),
+        banda && motivBanda(banda, A, a, cuPivotare),
       ),
       formula: cuPivotare ? `${A}_{k+1} = M_k P_k ${A}_k = M_k P_k \\cdots M_1 P_1\\, ${A}` : `${A}_{k+1} = M_k ${A}_k = M_k \\cdots M_1\\, ${A}, \\qquad M_k = I - \\mu_k e_k^T`,
     },
@@ -214,7 +222,7 @@ export function invariantEliminare(A: string, sursa: Sursa, p?: string, banda?: 
             ro: `Matricea curentă se obține din ${A} cu ${cate(c, 'prima interschimbare și prima eliminare', 'primele {0} interschimbări și eliminări, în ordinea lor')}: are zerouri sub diagonală în ${coloane.ro} (în grilă, acolo stau multiplicatorii), iar vectorul ${p} ține interschimbările.`,
             en: `The current matrix comes from ${A} by ${cate(c, 'the first swap and the first elimination', 'the first {0} swaps and eliminations, in their order')}: it has zeros below the diagonal in ${coloane.en} (in the grid, the multipliers sit there), and the vector ${p} holds the swaps.`,
           }
-      return siApoi(enunt, banda && enuntBanda(banda, cuPivotare, c))
+      return banda ? cuConditie(conditiaBenzii(A, banda), siApoi(enunt, enuntBanda(banda, cuPivotare, c))) : enunt
     },
     abatere: (m) => {
       const A0 = matrice(m.intrari, A)
@@ -327,18 +335,21 @@ export function invariantCrout(A: string, sursa: Sursa): Invariant {
     sursa,
     seMentine: {
       text: {
-        ro: `Pasul k folosește doar primele k − 1 coloane ale lui L și primele k − 1 linii ale lui U, care sunt gata, și elemente ale lui ${A} care nu sunt încă scrise: fiecare celulă se scrie o singură dată. Cum u_kk = 1, ecuația lui ${a}_ik din ${A} = LU îl dă pe l_ik pentru i ≥ k (instrucțiunea ${a}_ik ← l_ik), apoi cea a lui ${a}_kj îl dă pe u_kj pentru j > k (instrucțiunea ${a}_kj ← u_kj; împărțirea cere l_kk ≠ 0). Celelalte elemente ale coloanei k și ale liniei k sunt în primele k − 1 linii sau coloane, unde ${A} era deja egală cu LU, iar ce era gata nu s-a schimbat. Egalitatea ține deci în primele k coloane și în primele k linii.`,
-        en: `Step k uses only the first k − 1 columns of L and the first k − 1 rows of U, which are done, and entries of ${A} that are not written yet: every cell is written only once. Since u_kk = 1, the equation of ${a}_ik in ${A} = LU gives l_ik for i ≥ k (the instruction ${a}_ik ← l_ik), then that of ${a}_kj gives u_kj for j > k (the instruction ${a}_kj ← u_kj; the division needs l_kk ≠ 0). The other entries of column k and of row k are in the first k − 1 rows or columns, where ${A} already equalled LU, and what was done has not changed. The equality therefore holds in the first k columns and in the first k rows.`,
+        ro: `Pasul k folosește primele k − 1 coloane ale lui L și primele k − 1 linii ale lui U, care sunt gata, elemente ale lui ${A} peste care nu s-a scris încă (fiecare celulă se scrie o singură dată) și, la împărțire, pe l_kk, aflat chiar la acest pas. Cum u_kk = 1, ecuația lui ${a}_ik din ${A} = LU îl dă pe l_ik pentru i ≥ k (instrucțiunea ${a}_ik ← l_ik), apoi cea a lui ${a}_kj îl dă pe u_kj pentru j > k (instrucțiunea ${a}_kj ← u_kj; împărțirea cere l_kk ≠ 0). Celelalte elemente ale coloanei k și ale liniei k sunt în primele k − 1 linii sau coloane, unde ${A} era deja egală cu LU, iar ce era gata nu s-a schimbat. Egalitatea ține deci în primele k coloane și în primele k linii.`,
+        en: `Step k uses the first k − 1 columns of L and the first k − 1 rows of U, which are done, entries of ${A} that have not been overwritten yet (every cell is written only once) and, in the division, l_kk, found in this very step. Since u_kk = 1, the equation of ${a}_ik in ${A} = LU gives l_ik for i ≥ k (the instruction ${a}_ik ← l_ik), then that of ${a}_kj gives u_kj for j > k (the instruction ${a}_kj ← u_kj; the division needs l_kk ≠ 0). The other entries of column k and of row k are in the first k − 1 rows or columns, where ${A} already equalled LU, and what was done has not changed. The equality therefore holds in the first k columns and in the first k rows.`,
       },
       formula: `${a}_{ik} = \\sum_{s=1}^{k-1} l_{is} u_{sk} + l_{ik}, \\qquad ${a}_{kj} = \\sum_{s=1}^{k-1} l_{ks} u_{sj} + l_{kk} u_{kj}`,
     },
-    tex: ({ completi: c, final }) => {
+    // toate sunt gata dupa n pasi, nu la iesirea din bucla: un pseudocod schimbat poate iesi mai devreme
+    tex: (m) => {
+      const c = m.completi
       const p = `1\\!:\\!${c}`
-      return c === 0 || final ? `${A} = LU` : `${A}(:, ${p}) = L(:, ${p})\\, U(${p}, ${p}), \\quad ${A}(${p}, :) = L(${p}, ${p})\\, U(${p}, :)`
+      return c === 0 || c === matrice(m.intrari, A).n ? `${A} = LU` : `${A}(:, ${p}) = L(:, ${p})\\, U(${p}, ${p}), \\quad ${A}(${p}, :) = L(${p}, ${p})\\, U(${p}, :)`
     },
-    text: ({ completi: c, final }) => {
-      if (c === 0) return { ro: 'Nicio coloană a lui L și nicio linie a lui U nu este încă gata.', en: 'No column of L and no row of U is done yet.' }
-      if (final) return { ro: `Toate coloanele lui L și toate liniile lui U sunt gata: ${A} = LU.`, en: `All columns of L and all rows of U are done: ${A} = LU.` }
+    text: (m) => {
+      const c = m.completi
+      if (c === 0) return { ro: `Nicio coloană a lui L și nicio linie a lui U nu este încă gata: ${A} = LU este egalitatea pe care o construiește bucla.`, en: `No column of L and no row of U is done yet: ${A} = LU is the equality that the loop builds.` }
+      if (c === matrice(m.intrari, A).n) return { ro: `Toate coloanele lui L și toate liniile lui U sunt gata: ${A} = LU.`, en: `All columns of L and all rows of U are done: ${A} = LU.` }
       return {
         ro: `${cate(c, 'Prima coloană a lui L și prima linie a lui U sunt gata: în prima coloană și în prima linie', 'Primele {0} coloane ale lui L și primele {0} linii ale lui U sunt gata: în primele {0} coloane și în primele {0} linii')}, ${A} este deja egală cu produsul LU.`,
         en: `${cate(c, 'The first column of L and the first row of U are done: in the first column and in the first row', 'The first {0} columns of L and the first {0} rows of U are done: in the first {0} columns and in the first {0} rows')}, ${A} already equals the product LU.`,
@@ -407,18 +418,24 @@ export function factoriCholesky(A: string, banda = Infinity): Vedere[] {
 export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): Invariant {
   const L = elementL(A, banda)
   const a = A.toLowerCase()
+  const cuBanda = Number.isFinite(banda)
+  const forma: Text = {
+    ro: `${A} este simetrică${cuBanda ? ` și are zerouri în afara benzii (|i − j| > ${banda})` : ''}`,
+    en: `${A} is symmetric${cuBanda ? ` and has zeros outside the band (|i − j| > ${banda})` : ''}`,
+  }
+  const zerouriL: Text | undefined = cuBanda ? { ro: `În afara benzii, L are zerouri, ca ${A}.`, en: `Outside the band, L has zeros, like ${A}.` } : undefined
   return {
     sursa,
     seMentine: {
       text: siApoi(
         {
-          ro: `Pasul k folosește doar primele k − 1 coloane ale lui L, care sunt gata, și coloana k a lui ${A} de la diagonală în jos, care nu este încă scrisă. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul și împărțirea cer ca sub radical să fie o valoare pozitivă). Cu ${A} simetrică, ${a}_ik = ${a}_ki pentru i < k, iar ${a}_ki este într-o coloană gata, care nu s-a schimbat. ${A} este deci egală cu LLᵀ în primele k coloane.`,
-          en: `Step k uses only the first k − 1 columns of L, which are done, and column k of ${A} from the diagonal down, which is not written yet. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root and the division need a positive value under the root). With ${A} symmetric, ${a}_ik = ${a}_ki for i < k, and ${a}_ki is in a column already done, which has not changed. So ${A} equals LLᵀ in the first k columns.`,
+          ro: `Pasul k folosește primele k − 1 coloane ale lui L, care sunt gata, coloana k a lui ${A} de la diagonală în jos, peste care nu s-a scris încă, și, la împărțire, pe l_kk, aflat chiar la acest pas. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul cere ca sub el să nu fie o valoare negativă, iar împărțirea, ca l_kk să nu fie 0). Pentru i < k, elementele din pozițiile (i, k) și (k, i) sunt egale în ${A}, când ea este simetrică, și în LLᵀ, care este simetrică întotdeauna; (k, i) este într-una din primele k − 1 coloane, unde egalitatea ținea deja, iar coloanele acelea ale lui L nu s-au schimbat. ${A} este deci egală cu LLᵀ în primele k coloane.`,
+          en: `Step k uses the first k − 1 columns of L, which are done, column k of ${A} from the diagonal down, which has not been overwritten yet, and, in the division, l_kk, found in this very step. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root needs a value under it that is not negative, and the division needs l_kk ≠ 0). For i < k, the entries in positions (i, k) and (k, i) are equal in ${A}, when it is symmetric, and in LLᵀ, which is always symmetric; (k, i) is in one of the first k − 1 columns, where the equality already held, and those columns of L have not changed. So ${A} equals LLᵀ in the first k columns.`,
         },
-        Number.isFinite(banda)
+        cuBanda
           ? {
-              ro: `În afara benzii, la i > ${suma('k', banda)}, ${a}_ik = 0 și fiecare produs din sumă are un factor 0, deci l_ik = 0, fără calcul.`,
-              en: `Outside the band, at i > ${suma('k', banda)}, ${a}_ik = 0 and every product in the sum has a factor 0, so l_ik = 0, with no computation.`,
+              ro: `În afara benzii, la i > ${suma('k', banda)}, ${a}_ik = 0, iar în sumă l_ij = 0 pentru fiecare j < k, pentru că și (i, j) este în afara benzii; deci l_ik = 0, fără calcul.`,
+              en: `Outside the band, at i > ${suma('k', banda)}, ${a}_ik = 0, and in the sum l_ij = 0 for every j < k, because (i, j) is outside the band too; so l_ik = 0, with no computation.`,
             }
           : undefined,
       ),
@@ -430,12 +447,12 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
     },
     text: (m) => {
       const { n, coloane: c } = L(m)
-      if (c === 0) return { ro: 'Nicio coloană a lui L nu este încă gata.', en: 'No column of L is done yet.' }
-      if (c === n) return { ro: `Toate coloanele lui L sunt gata: dacă ${A} este simetrică, ${A} = LLᵀ.`, en: `All columns of L are done: if ${A} is symmetric, ${A} = LLᵀ.` }
-      return {
-        ro: `${cate(c, 'Prima coloană a lui L este gata', 'Primele {0} coloane ale lui L sunt gata')}: dacă ${A} este simetrică, în ${cate(c, 'prima coloană', 'primele {0} coloane')} este deja egală cu produsul LLᵀ, iar restul lui L se calculează din coloanele următoare.`,
-        en: `${cate(c, 'The first column of L is done', 'The first {0} columns of L are done')}: if ${A} is symmetric, in ${cate(c, 'the first column', 'the first {0} columns')} it already equals the product LLᵀ, and the rest of L comes from the next columns.`,
-      }
+      if (c === 0) return { ro: `Nicio coloană a lui L nu este încă gata: ${A} = LLᵀ este egalitatea pe care o construiește bucla.`, en: `No column of L is done yet: ${A} = LLᵀ is the equality that the loop builds.` }
+      if (c === n) return siApoi({ ro: `Toate coloanele lui L sunt gata: dacă ${forma.ro}, ${A} = LLᵀ.`, en: `All columns of L are done: if ${forma.en}, ${A} = LLᵀ.` }, zerouriL)
+      return siApoi({
+        ro: `${cate(c, 'Prima coloană a lui L este gata', 'Primele {0} coloane ale lui L sunt gata')}: dacă ${forma.ro}, în ${cate(c, 'prima coloană', 'primele {0} coloane')} este deja egală cu produsul LLᵀ, iar restul lui L se calculează din coloanele următoare.`,
+        en: `${cate(c, 'The first column of L is done', 'The first {0} columns of L are done')}: if ${forma.en}, in ${cate(c, 'the first column', 'the first {0} columns')} it already equals the product LLᵀ, and the rest of L comes from the next columns.`,
+      }, zerouriL)
     },
     abatere: (m) => {
       const A0 = matrice(m.intrari, A)
@@ -530,8 +547,8 @@ export function invariantQR(A: string, beta: string, sursa: Sursa): Invariant {
     sursa,
     seMentine: {
       text: {
-        ro: `Pasul k înmulțește matricea curentă la stânga cu reflectorul U_k, al cărui vector u_k are zerouri în primele k − 1 poziții, deci primele k − 1 linii nu se schimbă. Instrucțiunea ${a}_ij ← ${a}_ij − ν u_ik îl aplică de la coloana k + 1 încolo; în coloana k, din care este construit u_k, iese −σ pe diagonală (instrucțiunea ${a}_kk ← −σ) și zero sub ea, iar în primele k − 1 coloane u_k întâlnește doar zerouri, deci nu se schimbă nimic. Zerourile de sub diagonală ocupă astfel primele k coloane. U_k este ortogonală, deci păstrează norma euclidiană a fiecărei coloane. Dacă σ = 0, coloana k are deja zerouri de la diagonală în jos, iar pasul nu schimbă nimic: U_k = I.`,
-        en: `Step k multiplies the current matrix on the left by the reflector U_k, whose vector u_k has zeros in the first k − 1 positions, so the first k − 1 rows do not change. The instruction ${a}_ij ← ${a}_ij − ν u_ik applies it from column k + 1 on; column k, from which u_k is built, comes out with −σ on the diagonal (the instruction ${a}_kk ← −σ) and zeros below it, and in the first k − 1 columns u_k meets only zeros, so nothing changes. The zeros below the diagonal thus fill the first k columns. U_k is orthogonal, so it keeps the Euclidean norm of every column. If σ = 0, column k already has zeros from the diagonal down, and the step changes nothing: U_k = I.`,
+        ro: `Pasul k înmulțește matricea curentă la stânga cu reflectorul U_k, al cărui vector u_k are zerouri în primele k − 1 poziții, deci primele k − 1 linii nu se schimbă. Instrucțiunea ${a}_ij ← ${a}_ij − ν u_ik îl aplică de la coloana k + 1 încolo; ν este produsul scalar dintre u_k și coloana j, împărțit la ${beta}_k = u_kk. De la linia k în jos, u_k este coloana k împărțită la σ (norma acestei părți, cu semnul lui ${a}_kk), cu 1 adunat la prima componentă; pentru coloana k, ν iese chiar σ, deci scăderea lasă −σ pe diagonală (instrucțiunea ${a}_kk ← −σ) și zero sub ea. În primele k − 1 coloane u_k întâlnește doar zerouri, deci nu se schimbă nimic. Zerourile de sub diagonală ocupă astfel primele k coloane. U_k este ortogonală, deci păstrează norma euclidiană a fiecărei coloane. Dacă σ = 0, coloana k are deja zerouri de la diagonală în jos, iar pasul nu schimbă nimic: U_k = I, iar formula este doar pentru σ ≠ 0.`,
+        en: `Step k multiplies the current matrix on the left by the reflector U_k, whose vector u_k has zeros in the first k − 1 positions, so the first k − 1 rows do not change. The instruction ${a}_ij ← ${a}_ij − ν u_ik applies it from column k + 1 on; ν is the dot product of u_k and column j, divided by ${beta}_k = u_kk. From row k down, u_k is column k divided by σ (the norm of this part, with the sign of ${a}_kk), with 1 added to the first component; for column k, ν comes out equal to σ, so the subtraction leaves −σ on the diagonal (the instruction ${a}_kk ← −σ) and zeros below it. In the first k − 1 columns u_k meets only zeros, so nothing changes. The zeros below the diagonal thus fill the first k columns. U_k is orthogonal, so it keeps the Euclidean norm of every column. If σ = 0, column k already has zeros from the diagonal down, and the step changes nothing: U_k = I, and the formula is only for σ ≠ 0.`,
       },
       formula: `${A}_{k+1} = U_k ${A}_k = U_k \\cdots U_1\\, ${A}, \\qquad U_k = I - \\frac{u_k u_k^T}{${beta}_k}`,
     },
@@ -635,8 +652,9 @@ function abatereSubstitutie(m: Moment, T: string, x: string, b: string, inainte:
 }
 
 const NICIUNA: Text = { ro: 'Nicio necunoscută nu este încă aflată.', en: 'No unknown is found yet.' }
-// `forma`: ce trebuie sa fie matricea; pe alta, algoritmul rezolva alt sistem, deci enuntul spune conditia
-const toateAflate = (x: string, forma: Text): Text => ({ ro: `Toate necunoscutele sunt aflate; dacă ${forma.ro}, ele verifică toate ecuațiile, deci ${x} este soluția.`, en: `All unknowns are found; if ${forma.en}, they satisfy all equations, so ${x} is the solution.` })
+// `forma`: ce trebuie sa fie matricea; pe alta, algoritmul rezolva alt sistem, deci enuntul spune conditia. Toate sunt
+// aflate dupa n pasi, nu la iesirea din bucla: un pseudocod schimbat poate iesi mai devreme.
+const toateAflate = (forma: Text): Text => ({ ro: `Toate necunoscutele sunt aflate; dacă ${forma.ro}, ele verifică toate ecuațiile sistemului.`, en: `All unknowns are found; if ${forma.en}, they satisfy all equations of the system.` })
 
 // Substitutia inainte, L x = b cu L inferior triunghiulara.
 export function invariantInainte(L: string, x: string, b: string, sursa: Sursa): Invariant {
@@ -646,20 +664,21 @@ export function invariantInainte(L: string, x: string, b: string, sursa: Sursa):
     sursa,
     seMentine: {
       text: {
-        ro: `Cu ${L} inferior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j < i, sunt deja aflate. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${l}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${l}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${l}_ii ≠ 0). Ecuația i este astfel verificată, iar primele i − 1 rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
-        en: `With ${L} lower triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j < i, are already found. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${l}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${l}_ii divides by the coefficient of ${x}_i (the division needs ${l}_ii ≠ 0). Equation i is thus satisfied, and the first i − 1 stay satisfied, because their unknowns no longer change.`,
+        ro: `Cu ${L} inferior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j < i, sunt deja aflate. Înainte de buclă, ${x} pornește ca o copie a lui ${b} (instrucțiunea ${x} ← ${b}), iar ${x}_i se schimbă numai la pasul i, deci la începutul lui ${x}_i este încă ${b}_i. Instrucțiunea ${x}_i ← ${x}_i − ${l}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${l}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${l}_ii ≠ 0). Ecuația i este astfel verificată, iar primele i − 1 rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
+        en: `With ${L} lower triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j < i, are already found. Before the loop, ${x} starts as a copy of ${b} (the instruction ${x} ← ${b}), and ${x}_i changes only at step i, so at its start ${x}_i is still ${b}_i. The instruction ${x}_i ← ${x}_i − ${l}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${l}_ii divides by the coefficient of ${x}_i (the division needs ${l}_ii ≠ 0). Equation i is thus satisfied, and the first i − 1 stay satisfied, because their unknowns no longer change.`,
       },
       formula: `${l}_{ii} ${x}_i = ${b}_i - \\sum_{j=1}^{i-1} ${l}_{ij} ${x}_j`,
     },
-    tex: ({ completi: c, final }) => {
+    tex: (m) => {
+      const c = m.completi
       const p = `1\\!:\\!${c}`
-      return c === 0 || final ? `${L}${x} = ${b}` : `${L}(${p}, ${p})\\, ${x}(${p}) = ${b}(${p})`
+      return c === 0 || c === matrice(m.intrari, L).n ? `${L}${x} = ${b}` : `${L}(${p}, ${p})\\, ${x}(${p}) = ${b}(${p})`
     },
-    text: ({ completi: c, final }) =>
+    text: ({ completi: c, intrari }) =>
       c === 0
         ? NICIUNA
-        : final
-          ? toateAflate(x, forma)
+        : c === matrice(intrari, L).n
+          ? toateAflate(forma)
           : {
               ro: `${cate(c, `Prima necunoscută este aflată și, dacă ${forma.ro}, verifică prima ecuație`, `Primele {0} necunoscute sunt aflate și, dacă ${forma.ro}, verifică primele {0} ecuații`)}; fiecare ecuație următoare aduce atunci o singură necunoscută nouă.`,
               en: `${cate(c, `The first unknown is found and, if ${forma.en}, satisfies the first equation`, `The first {0} unknowns are found and, if ${forma.en}, satisfy the first {0} equations`)}; each following equation then brings one new unknown.`,
@@ -673,16 +692,16 @@ export function invariantInainte(L: string, x: string, b: string, sursa: Sursa):
 export function invariantInapoi(U: string, x: string, b: string, sursa: Sursa, banda?: string | number): Invariant {
   const u = U.toLowerCase()
   const forma: Text = {
-    ro: `${U} este superior triunghiulară${banda === undefined ? '' : `, cu banda de lățime ${banda}`}`,
-    en: `${U} is upper triangular${banda === undefined ? '' : `, with a band of width ${banda}`}`,
+    ro: `${U} este superior triunghiulară${banda === undefined ? '' : `, cu lățimea superioară a benzii ${banda}`}`,
+    en: `${U} is upper triangular${banda === undefined ? '' : `, with upper bandwidth ${banda}`}`,
   }
   return {
     sursa,
     seMentine: {
       text: siApoi(
         {
-          ro: `Cu ${U} superior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j > i, sunt deja aflate. La începutul lui, ${x}_i este încă ${b}_i, pentru că numai pasul i îl schimbă. Instrucțiunea ${x}_i ← ${x}_i − ${u}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${u}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${u}_ii ≠ 0). Ecuația i este astfel verificată, iar cele de sub ea rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
-          en: `With ${U} upper triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j > i, are already found. At its start ${x}_i is still ${b}_i, because only step i changes it. The instruction ${x}_i ← ${x}_i − ${u}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${u}_ii divides by the coefficient of ${x}_i (the division needs ${u}_ii ≠ 0). Equation i is thus satisfied, and the ones below it stay satisfied, because their unknowns no longer change.`,
+          ro: `Cu ${U} superior triunghiulară, pasul i află ${x}_i din ecuația i, în care celelalte necunoscute, ${x}_j cu j > i, sunt deja aflate. Înainte de buclă, ${x} pornește ca o copie a lui ${b} (instrucțiunea ${x} ← ${b}), iar ${x}_i se schimbă numai la pasul i, deci la începutul lui ${x}_i este încă ${b}_i. Instrucțiunea ${x}_i ← ${x}_i − ${u}_ij ${x}_j scade termenii necunoscutelor aflate, iar ${x}_i ← ${x}_i / ${u}_ii împarte la coeficientul lui ${x}_i (împărțirea cere ${u}_ii ≠ 0). Ecuația i este astfel verificată, iar cele de sub ea rămân verificate, pentru că necunoscutele lor nu se mai schimbă.`,
+          en: `With ${U} upper triangular, step i finds ${x}_i from equation i, in which the other unknowns, ${x}_j with j > i, are already found. Before the loop, ${x} starts as a copy of ${b} (the instruction ${x} ← ${b}), and ${x}_i changes only at step i, so at its start ${x}_i is still ${b}_i. The instruction ${x}_i ← ${x}_i − ${u}_ij ${x}_j subtracts the terms of the unknowns already found, and ${x}_i ← ${x}_i / ${u}_ii divides by the coefficient of ${x}_i (the division needs ${u}_ii ≠ 0). Equation i is thus satisfied, and the ones below it stay satisfied, because their unknowns no longer change.`,
         },
         banda === undefined
           ? undefined
@@ -693,16 +712,17 @@ export function invariantInapoi(U: string, x: string, b: string, sursa: Sursa, b
       ),
       formula: `${u}_{ii} ${x}_i = ${b}_i - \\sum_{j=i+1}^{n} ${u}_{ij} ${x}_j`,
     },
-    tex: ({ completi: c, final }) => {
+    tex: (m) => {
+      const c = m.completi
       // ultimele c pozitii: n - c + 1 : n, adica n : n dupa primul pas
       const p = `${c === 1 ? 'n' : `n\\!-\\!${c - 1}`}\\!:\\!n`
-      return c === 0 || final ? `${U}${x} = ${b}` : `${U}(${p},\\, ${p})\\, ${x}(${p}) = ${b}(${p})`
+      return c === 0 || c === matrice(m.intrari, U).n ? `${U}${x} = ${b}` : `${U}(${p},\\, ${p})\\, ${x}(${p}) = ${b}(${p})`
     },
-    text: ({ completi: c, final }) =>
+    text: ({ completi: c, intrari }) =>
       c === 0
         ? NICIUNA
-        : final
-          ? toateAflate(x, forma)
+        : c === matrice(intrari, U).n
+          ? toateAflate(forma)
           : {
               ro: `${cate(c, `Ultima necunoscută este aflată și, dacă ${forma.ro}, verifică ultima ecuație`, `Ultimele {0} necunoscute sunt aflate și, dacă ${forma.ro}, verifică ultimele {0} ecuații`)}; fiecare ecuație de deasupra aduce atunci o singură necunoscută nouă.`,
               en: `${cate(c, `The last unknown is found and, if ${forma.en}, satisfies the last equation`, `The last {0} unknowns are found and, if ${forma.en}, satisfy the last {0} equations`)}; each equation above then brings one new unknown.`,
