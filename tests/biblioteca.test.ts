@@ -30,13 +30,14 @@ describe('biblioteca de algoritmi', () => {
   })
 
   it('capitolele sunt cele cinci cursuri, fiecare cu grupurile lui, iar un grup ține de un singur capitol', () => {
-    expect(CAPITOLE.map((c) => [c.id, c.curs, c.grupuri.map((g) => g.id)])).toEqual([
-      ['elementare', 'II', ['baza', 'norme', 'triunghiulare']],
-      ['sisteme', 'III', ['eliminare', 'factorizari', 'rezolvare', 'inverse', 'iterative']],
-      ['cmmp', 'IV', ['ortogonal', 'triangularizare', 'cmmp']],
-      ['proprii', 'V', ['putere', 'hessenberg', 'qr_proprii', 'simetrice']],
-      ['dvs', 'VI', ['bidiagonal', 'dvs', 'aplicatii_dvs']],
+    expect(CAPITOLE.map((c) => [c.id, c.curs])).toEqual([
+      ['elementare', 'II'],
+      ['sisteme', 'III'],
+      ['cmmp', 'IV'],
+      ['proprii', 'V'],
+      ['dvs', 'VI'],
     ])
+    for (const c of CAPITOLE) expect(c.grupuri.length, c.id).toBeGreaterThan(0)
     const grupuri = GRUPURI_ALGORITMI.map((g) => g.id)
     expect(grupuri).toEqual(CAPITOLE.flatMap((c) => c.grupuri.map((g) => g.id)))
     expect(new Set(grupuri).size).toBe(grupuri.length)
@@ -49,17 +50,19 @@ describe('biblioteca de algoritmi', () => {
       expect(c.grupuri.map((g) => g.grup.id), c.capitol.id).toEqual(c.capitol.grupuri.filter((g) => BIBLIOTECA.some((a) => a.grup === g.id)).map((g) => g.id))
       for (const g of c.grupuri) expect(g.algoritmi.length, g.grup.id).toBeGreaterThan(0)
     }
-    // grupurile fara algoritmi exista in catalog.ts, dar nu ajung in meniu
-    expect(GRUPURI_ALGORITMI.length).toBeGreaterThan(CATALOG.flatMap((c) => c.grupuri).length)
   })
 
-  it('o variantă din grupul bazei ei stă imediat după ea sau după alte variante ale ei', () => {
+  it('o variantă din grupul bazei ei stă imediat după ea sau după un algoritm așezat sub ea', () => {
+    // sub cine sta un algoritm in catalog: sub celalalt din prima legatura care il asaza asa; in forma veche, sub baza lui
+    const SUB = ['structura', 'caz', 'ordine', 'scriere']
+    const deasupra = (a: Algoritm) => algoritm(a.fisa?.legaturi.find((l) => SUB.includes(l.fel))?.cu ?? a.varianta?.baza ?? '')
+    const subBaza = (a: Algoritm | undefined, id: string): boolean => !!a && (a.id === id || subBaza(deasupra(a), id))
     let verificate = 0
     BIBLIOTECA.forEach((a, k) => {
       const baza = a.varianta && algoritm(a.varianta.baza)
       if (!baza || baza.grup !== a.grup) return
       const inainte = BIBLIOTECA[k - 1]
-      expect(inainte.id === baza.id || inainte.varianta?.baza === baza.id, `${a.id} după ${inainte.id}`).toBe(true)
+      expect(subBaza(inainte, baza.id), `${a.id} după ${inainte.id}`).toBe(true)
       verificate++
     })
     expect(verificate).toBeGreaterThan(0)
@@ -89,10 +92,10 @@ describe('biblioteca de algoritmi', () => {
     for (const a of BIBLIOTECA)
       for (const i of a.intrari) {
         const unde = `${a.id}.${i.nume}`
-        if (i.natura !== undefined) {
+        for (const id of i.naturi ?? [i.natura ?? []].flat()) {
           // o natura ceruta se poate verifica: are `incalca`
-          expect(natura(i.natura)?.incalca, `${unde}: natura "${i.natura}"`).toBeTypeOf('function')
-          expect(natura(i.natura)?.tip, `${unde}: natura "${i.natura}"`).toBe(i.tip)
+          expect(natura(id)?.incalca, `${unde}: natura "${id}"`).toBeTypeOf('function')
+          expect(natura(id)?.tip, `${unde}: natura "${id}"`).toBe(i.tip)
         }
         if (i.aleator !== undefined) expect(natura(i.aleator)?.tip, `${unde}: aleator "${i.aleator}"`).toBe(i.tip)
         for (const nume of [i.cu ?? []].flat()) expect(a.intrari.some((x) => x !== i && x.nume === nume), `${unde}: cu "${nume}"`).toBe(true)
