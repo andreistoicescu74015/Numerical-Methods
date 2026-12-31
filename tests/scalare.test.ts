@@ -9,7 +9,7 @@ import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Scalare } from '../src/componente/Scalare'
-import { costuriPeN } from '../src/costuri'
+import { DIMENSIUNI, costuriPeN } from '../src/costuri'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Instr } from '../src/motor/ast'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -19,6 +19,7 @@ import { natura } from '../src/natura'
 import { Preferinte } from '../src/preferinte'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
+import { masoara } from '../src/teste'
 
 // Un algoritm al testului, care se poate apela: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o trecere
 // poate lua ramura mai ieftină.
@@ -45,13 +46,22 @@ vi.mock('../src/biblioteca', async (original) => {
   return { ...adevarata, algoritm: (id: string) => (id === DEFLATIE.id ? DEFLATIE : adevarata.algoritm(id)) }
 })
 
-const exemplu = (id: string): Intrari => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
+const exemplulLui = (a: Algoritm): Intrari => Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
+const exemplu = (id: string): Intrari => exemplulLui(algoritm(id)!)
 
 const cost = (id: string, iter = 0) => {
   const a = algoritm(id)!
   const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, exemplu(id)), iter)
   if (areEroare(c)) throw new Error(c.eroare)
   return c
+}
+
+// Cu cât trece formula de flopii rulărilor, la fiecare n de la care este valabilă. Un cost care nu depinde de n
+// (ordinul 0) poate avea un singur punct în `costuriPeN`: un vector cu două componente are mereu n = 2, iar intrarea lui
+// aleatoare poate lua ramura mai ieftină. De aceea la ordinul 0 se încearcă și intrările pe care se măsoară costul.
+function peste(a: Algoritm, formula: (n: number) => number, deLa = 2): number[] {
+  const masurate = a.teste.cost.ordin === 0 ? DIMENSIUNI.map((n) => masoara(a, n)).filter((m) => m.final === 'gata') : []
+  return [...costuriPeN(a, exemplulLui(a)), ...masurate].filter((p) => p.n >= deLa).map((p) => formula(p.n) - p.flopi)
 }
 
 // toate instrucțiunile unui program, la orice adâncime
@@ -123,12 +133,35 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
       const ajustari = c.flopi ? [c.flopi] : [0, 1].map((rest) => ajusteaza((k) => numarati(2 * k + rest)))
       // gradul este ordinul declarat, și când costul nu depinde de n (ordinul 0)
       for (const x of ajustari) expect(x && gradul(x.polinom), a.id).toBe(a.teste.cost.ordin)
-      // cu cât trece formula de flopii rulării, la fiecare n de la care este valabilă
-      const puncte = costuriPeN(a, exemplu(a.id)).filter((p) => !c.flopi || p.n >= c.flopi.deLa)
-      const peste = puncte.map((p) => (c.flopi ? evalueaza(c.flopi.polinom, p.n) : numarati(p.n)) - p.flopi)
+      const diferente = peste(a, (n) => (c.flopi ? evalueaza(c.flopi.polinom, n) : numarati(n)), c.flopi?.deLa)
       // unde o rulare poate lua o ramură mai ieftină, formula este o margine superioară, atinsă de celelalte rulări
-      expect(Math.min(...peste), `${a.id}: ${peste}`).toBeCloseTo(0, 6)
-      if (!poateSari(a.sursa, s.forme(8))) expect(Math.max(...peste), `${a.id}: ${peste}`).toBeCloseTo(0, 6)
+      expect(Math.min(...diferente), `${a.id}: ${diferente}`).toBeCloseTo(0, 6)
+      if (!poateSari(a.sursa, s.forme(8))) expect(Math.max(...diferente), `${a.id}: ${diferente}`).toBeCloseTo(0, 6)
+    }
+  })
+
+  it('la un cost constant, formula este cel mai mare număr de flopi numărat pe intrările de măsurat costul, și când intrarea aleatoare ia ramura mai ieftină', () => {
+    const RFG = algoritm('RFG')!
+    // 2 flopi când |x_2| ≥ |x_1|, altfel unul
+    const cuRamuri = (cost: Algoritm['teste']['cost']['intrari']): Algoritm => ({
+      ...RFG,
+      sursa: 'dacă |x_2| ≥ |x_1| atunci\n    s ← x_1 x_1 + x_2\naltfel\n    s ← x_1 x_2',
+      intrari: [{ nume: 'x', tip: 'vector', exemplu: [3, 4], descriere: { ro: 'x', en: 'x' }, natura: 'nenul' }],
+      teste: { ...RFG.teste, cost: { intrari: cost, ordin: 0 } },
+    })
+    const oricare = cuRamuri((_, rnd) => ({ x: [1 + Math.floor(5 * rnd()), 1 + Math.floor(5 * rnd())] }))
+    const ieftine = cuRamuri(() => ({ x: [2, 1] }))
+    const formula = () => 2
+    // o natură cu exact două componente, a cărei intrare aleatoare ia aici ramura mai ieftină
+    const generator = vi.spyOn(natura('nenul')!, 'genereaza').mockReturnValue([2, 1])
+    try {
+      expect(costuriPeN(oricare, { x: [3, 4] }, null).map((p) => [p.n, p.flopi])).toEqual([[2, 1]])
+      const diferente = peste(oricare, formula)
+      expect([Math.min(...diferente), Math.max(...diferente)]).toEqual([0, 1])
+      // o formulă pe care nicio intrare nu o atinge se vede
+      expect(Math.min(...peste(ieftine, formula))).toBe(1)
+    } finally {
+      generator.mockRestore()
     }
   })
 
