@@ -78,12 +78,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
           scrie: {
-            ro: 'x* = D⁻¹Nx + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ(x⁽⁰⁾ − x*).',
-            en: 'x* = D⁻¹Nx + D⁻¹b, and x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ(x⁽⁰⁾ − x*).',
+            ro: '"daca x* este punct fix (solutie): x* = D⁻¹Nx + D⁻¹b, atunci xᵏ⁺¹ − x* = D⁻¹N(xᵏ − x*) = ... = (D⁻¹N)ᵏ(x⁰ − x*)".',
+            en: '"daca x* este punct fix (solutie): x* = D⁻¹Nx + D⁻¹b, atunci xᵏ⁺¹ − x* = D⁻¹N(xᵏ − x*) = ... = (D⁻¹N)ᵏ(x⁰ − x*)" (if x* is a fixed point, that is a solution, x* = D⁻¹Nx + D⁻¹b, then xᵏ⁺¹ − x* = D⁻¹N(xᵏ − x*) = ... = (D⁻¹N)ᵏ(x⁰ − x*)).',
           },
           corect: {
-            ro: 'x* = D⁻¹Nx* + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*).',
-            en: 'x* = D⁻¹Nx* + D⁻¹b, and x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*).',
+            ro: 'Punctul fix satisface x* = D⁻¹Nx* + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*): de la x⁽⁰⁾ la x⁽ᵏ⁺¹⁾ sunt k + 1 pași.',
+            en: 'The fixed point satisfies x* = D⁻¹Nx* + D⁻¹b, and x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ⁺¹(x⁽⁰⁾ − x*): there are k + 1 steps from x⁽⁰⁾ to x⁽ᵏ⁺¹⁾.',
           },
         },
       ],
@@ -278,12 +278,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Metoda Kaczmarz' },
           scrie: {
-            ro: 'Metoda converge întotdeauna liniar, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖², cu liniile alese ciclic sau aleator și fără condiții asupra matricei A.',
-            en: 'The method always converges linearly, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ ‖x⁽⁰⁾ − x*‖², with the rows chosen cyclically or at random and with no condition on the matrix A.',
+            ro: '"metoda converge intotdeauna liniar: ‖xᵏ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁰ − x*‖²" și "nu cere conditii asupra matricii A", cu linia aleasă "ciclic, aleator".',
+            en: '"metoda converge intotdeauna liniar: ‖xᵏ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁰ − x*‖²" (the method always converges linearly: ‖xᵏ − x*‖² ≤ (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁰ − x*‖²) and "nu cere conditii asupra matricii A" (it asks for no conditions on the matrix A), with the row chosen "ciclic, aleator" (cyclically, at random).',
           },
           corect: {
-            ro: 'Marginea este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge, iar o linie nulă oprește metoda, pentru că pasul ei împarte la 0.',
-            en: 'The bound is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge, and a zero row stops the method, because its step divides by 0.',
+            ro: 'Marginea (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² este adevărată în medie, când linia se alege la întâmplare, cu probabilitatea proporțională cu ‖a_i‖², iar sistemul are soluție. Factorul ei este sub 1 doar dacă A are coloanele liniar independente. Pentru un sistem fără soluție șirul nu converge, iar o linie nulă oprește metoda, pentru că pasul ei împarte la 0.',
+            en: 'The bound (1 − λ_min(AᵀA)/‖A‖_F²)ᵏ‖x⁽⁰⁾ − x*‖² is true on average, when the row is chosen at random, with probability proportional to ‖a_i‖², and the system has a solution. Its factor is below 1 only if A has linearly independent columns. For a system with no solution the sequence does not converge, and a zero row stops the method, because its step divides by 0.',
           },
         },
       ],

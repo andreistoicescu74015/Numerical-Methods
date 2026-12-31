@@ -7,9 +7,6 @@ export const FARA_CITAT: string[] = [
   // src/notiuni/factorizari.ts
   'noțiunea factorizare | Cursul III, "Factorizari LU rezultate din eliminarea gaussiana" | L = I_n plus suma după i = 1 : n − 1 a termenilor m_k e_kᵀ.',
   'noțiunea bordare | Cursul III, "Cholesky pentru matrici cu structura - I" | Pentru L inferior triunghiulară cu 1 pe diagonală, ‖L‖ = 1 ș',
-  // src/notiuni/iterative.ts
-  'noțiunea eroare_iteratie | Cursul III, "Metoda Jacobi" | x* = D⁻¹Nx + D⁻¹b, iar x⁽ᵏ⁺¹⁾ − x* = (D⁻¹N)ᵏ(x⁽⁰⁾ − x*).',
-  'noțiunea convergenta_liniara | Cursul III, "Metoda Kaczmarz" | Metoda converge întotdeauna liniar, ‖x⁽ᵏ⁾ − x*‖² ≤ (1 − λ_mi',
   // src/notiuni/ortogonal.ts
   'noțiunea lq | Cursul IV, "Sisteme liniare subdeterminate: m ≤ n" | Factorizarea LQ este A = LV, cu L de tip m × m și V de tip m',
   // src/greseli.ts
