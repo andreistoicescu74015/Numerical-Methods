@@ -32,6 +32,8 @@ export const OPERATII = {
 export type OperatieTip = keyof typeof OPERATII
 export type Factor = 'X' | 'P' | 'L' | 'U' | 'Q' | 'R'
 export type Matrici = Partial<Record<Factor, Matrice>>
+// Ce înseamnă o literă dintr-o formulă: un număr, o matrice (un vector este o coloană) sau un șir, d_k.
+export type Semn = number | Matrice | ((k: number) => number)
 
 // O ipoteză în plus față de tip: id-ul unei naturi sau, când nu există una (AB = BA), o condiție cu verificarea ei.
 export type Conditie = string | { text: Text; tine: (A: Matrice, B?: Matrice) => boolean }
