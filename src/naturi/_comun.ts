@@ -128,9 +128,9 @@ const sigurNesingulara = (A: number[][]): boolean =>
   A.length === A[0].length && (latimiBanda(A).includes(0) ? !diagonalaNula(A) : A.every((l, i) => dominantaLiniei(l, i) === 1) || sigurPozitivDefinita(A))
 
 // Rangul lui A. Cu `sigur` false, r este doar rangul unei matrice foarte apropiate: al lui A este cel puțin r.
-export function judecaRang(A: number[][], sub = prag(A)): { r: number; sigur: boolean } {
+export function judecaRang(A: number[][]): { r: number; sigur: boolean } {
   if (intregi(A)) return { r: rangExact(A), sigur: true }
-  const r = rangCuPrag(A, sub)
+  const r = rangCuPrag(A, prag(A))
   if (r === Math.min(A.length, A[0].length)) return { r, sigur: true }
   if (sigurNesingulara(A)) return { r: A.length, sigur: true }
   return { r, sigur: r === rangExact(A) }
@@ -167,16 +167,16 @@ export const ABATERI_COMUNE: Record<string, Text> = {
     en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular: its determinant is 0.',
   },
   naturaAproapeLider: {
-    ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare element al lui {0} ca să devină singulară.',
-    en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest entry of {0} is enough to make it singular.',
+    ro: 'Submatricea lider principală {0}[{1}] (colțul din stânga sus, de {1} x {1}) este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare modul al unui element al lui {0} ca să devină singulară.',
+    en: 'The leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest absolute value of an entry of {0} is enough to make it singular.',
   },
   naturaSingulara: {
     ro: '{0} este singulară: rangul ei este {1}, mai mic decât ordinul {2}. Un sistem cu {0} nu are soluție unică.',
     en: '{0} is singular: its rank is {1}, smaller than its order {2}. A system with {0} has no unique solution.',
   },
   naturaAproapeSingulara: {
-    ro: '{0} este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să devină singulară. În dublă precizie, eliminarea se poate opri la un pivot 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
-    en: '{0} is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest one is enough to make it singular. In double precision the elimination may stop at a pivot 0, and the solution of a system with {0} may have many wrong digits.',
+    ro: '{0} este singulară sau foarte aproape de una singulară: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare modul al unui element al ei ca să devină singulară. În dublă precizie, eliminarea se poate opri la un pivot 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
+    en: '{0} is singular or very close to a singular matrix: changing its entries by at most 10⁻⁹ of the largest absolute value of an entry is enough to make it singular. In double precision the elimination may stop at a pivot 0, and the solution of a system with {0} may have many wrong digits.',
   },
   naturaNenul: { ro: '{0} este vectorul nul: are norma 0 și nu se poate împărți la ea.', en: '{0} is the zero vector: its norm is 0, and dividing by it is not possible.' },
   naturaNesimetrica: { ro: '{0} nu este simetrică: elementul ({1}, {2}) este {3}, iar ({2}, {1}) este {4}.', en: '{0} is not symmetric: entry ({1}, {2}) is {3} and ({2}, {1}) is {4}.' },

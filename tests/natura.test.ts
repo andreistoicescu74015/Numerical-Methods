@@ -326,7 +326,12 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['ortogonala', [[0.7071067812, 0.7071067812], [-0.7071067812, 0.7071067812]], undefined, 'naturaAproapeOrtogonala', []],
     // A este nesingulară, deci sistemul are soluție, dar o matrice foarte apropiată de A nu îl mai are compatibil
     ['compatibil', [1, 2, 3], [[3, 1, 0], [1, 1 / 3, 1], [1, 1 / 3, 2]], 'naturaAproapeIncompatibil', []],
+    // a doua ecuație este 0 = 10⁻¹⁰
+    ['compatibil', [1, 1e-10], [[0.5, 0], [0, 0]], 'naturaAproapeIncompatibil', []],
     ['unitatePlusRang1', [[1.1, 0.3], [0.7, 3.1]], undefined, 'naturaAproapeUnitatePlusRang1', []],
+    // I + uvᵀ cu u = 10⁻⁴(1, 2) și v = 10⁻⁴(1, 3): rotunjirea lui 1.00000001 este mare față de 10⁻⁸
+    ['unitatePlusRang1', [[1.00000001, 0.00000003], [0.00000002, 1.00000006]], undefined, 'naturaAproapeUnitatePlusRang1', []],
+    ['unitatePlusRang1', [[1.0000000000000002, 0], [0, 1.0000000000000004]], undefined, 'naturaAproapeUnitatePlusRang1', []],
   ]
   it.each(LA_LIMITA)('la limită, %s nu se socotește încălcată: %j', (natura, v, cu, cheie, args) => {
     expect(incalca(natura, v, cu)).toEqual({ cheie, args, laLimita: true })
@@ -433,6 +438,29 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
       expect(incalca('compatibil', [1 * c, 2 * c, 3 * c], [[1, 0], [0, 1], [1, 1]])).toBeNull()
       expect(incalca('compatibil', [1 * c, 2 * c, 4 * c], [[1, 0], [0, 1], [1, 1]])).toEqual({ cheie: 'naturaCompatibil', args: [] })
     }
+  })
+
+  it('I + uvᵀ scrisă cu zecimale nu primește un nu, oricât de mic este uvᵀ', () => {
+    for (let k = 0; k < 6561; k += 7) {
+      const [u1, u2, v1, v2] = [k, k / 9, k / 81, k / 729].map((x) => 1 + (Math.floor(x) % 9))
+      // elementele cu 10 zecimale, scrise ca text
+      const scris = (i: number, x: number) => Number(`${i}.${String(x).padStart(10, '0')}`)
+      const A = [[scris(1, u1 * v1), scris(0, u1 * v2)], [scris(0, u2 * v1), scris(1, u2 * v2)]]
+      expect(incalca('unitatePlusRang1', A)?.cheie, JSON.stringify(A)).not.toBe('naturaUnitatePlusRang1')
+    }
+    expect(incalca('unitatePlusRang1', [[1.0000001, 0], [0, 1.0000001]])?.cheie).toBe('naturaUnitatePlusRang1')
+  })
+
+  it('un termen liber calculat, b = Ax, este compatibil deși rotunjirile îl scot din imaginea lui A', () => {
+    const rnd = generator(67)
+    for (let k = 0; k < 400; k++) {
+      const [m, n] = [2 + (k % 5), 1 + (k % 3)]
+      const A = (oricare('oarecare', [m, n], rnd) as number[][]).map((l) => l.map((x) => x / 7))
+      const b = peVector(A, Array.from({ length: n }, () => Math.floor(rnd() * 60 - 30) / 10))
+      if (b.some((x) => x !== 0)) expect(incalca('compatibil', b, A), JSON.stringify([A, b])).toBeNull()
+    }
+    // sistemul [1/7 2/7; 3/7 6/7; 1 2] x = b cu a doua ecuație schimbată la a șasea zecimală
+    expect(incalca('compatibil', [1 / 7, 3.000001 / 7, 1], [[1 / 7, 2 / 7], [3 / 7, 6 / 7], [1, 2]])?.cheie).toBe('naturaCompatibil')
   })
 
   it('o matrice întreagă primește un răspuns categoric, oricât de aproape este de cealaltă parte', () => {
@@ -772,6 +800,8 @@ describe('naturile din src/naturi', () => {
   it('textele abaterilor spun faptul, fără un algoritm și fără o sursă: pagina unui tip le arată singure', () => {
     for (const [cheie, text] of Object.entries(TEXTE_ABATERI)) {
       expect(`${text.ro} ${text.en}`, cheie).not.toMatch(/algorit|algorithm|citește|reads? |pasul ei|its step/i)
+      // pragul se ia după modul: la [-1 0; 0 -0.5] cel mai mare element este 0
+      expect(`${text.ro} ${text.en}`, cheie).not.toMatch(/din cel mai mare (dintre ele|element)|of the largest (one|entry)/)
       for (const l of ['ro', 'en'] as const) {
         expect(greseliText(text[l], l), cheie).toEqual([])
         expect(text[l], cheie).not.toMatch(TIPARE.stil)

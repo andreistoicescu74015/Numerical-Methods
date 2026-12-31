@@ -38,8 +38,8 @@ const natura: DefNatura = {
       en: '{0} is not positive definite: the determinant of the leading principal submatrix {0}[{1}] (the top left corner, {1} x {1}) is not positive, and for a positive definite matrix all these determinants are.',
     },
     naturaAproapeNedefinita: {
-      ro: '{0} nu este pozitiv definită sau este foarte aproape de una care nu este: ajunge ca elementele de pe diagonala ei să scadă cu cel mult 10⁻⁹ din cel mai mare element ca să nu fie. În dublă precizie, factorizarea Cholesky se poate opri la un α ≤ 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
-      en: '{0} is not positive definite or is very close to a matrix that is not: lowering its diagonal entries by at most 10⁻⁹ of the largest entry is enough for it not to be. In double precision the Cholesky factorization may stop at an α ≤ 0, and the solution of a system with {0} may have many wrong digits.',
+      ro: '{0} nu este pozitiv definită sau este foarte aproape de una care nu este: ajunge ca fiecare element de pe diagonala ei să scadă cu 10⁻⁹ din el ca să nu fie. În dublă precizie, factorizarea Cholesky se poate opri la un α ≤ 0, iar soluția unui sistem cu {0} poate avea multe cifre greșite.',
+      en: '{0} is not positive definite or is very close to a matrix that is not: lowering each of its diagonal entries by 10⁻⁹ of itself is enough for it not to be. In double precision the Cholesky factorization may stop at an α ≤ 0, and the solution of a system with {0} may have many wrong digits.',
     },
   },
   incalca: (v) => asimetrie(v, 'naturaNesimetrica') ?? verifica(v),

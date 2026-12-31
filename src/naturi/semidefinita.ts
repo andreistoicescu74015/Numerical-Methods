@@ -41,8 +41,8 @@ const natura: DefNatura = {
   abateri: {
     naturaSemidefinita: { ro: '{0} nu este pozitiv semidefinită: pentru x = ({1}), xᵀ{0}x = {2}, care este sub 0.', en: '{0} is not positive semidefinite: for x = ({1}), xᵀ{0}x = {2}, which is below 0.' },
     naturaAproapeSemidefinita: {
-      ro: '{0} este pozitiv semidefinită sau foarte aproape de una care este: ajunge ca elementele de pe diagonala ei să crească cu cel mult 10⁻⁹ din cel mai mare element ca să fie.',
-      en: '{0} is positive semidefinite or very close to a matrix that is: raising its diagonal entries by at most 10⁻⁹ of the largest entry is enough for it to be.',
+      ro: '{0} este pozitiv semidefinită sau foarte aproape de una care este: ajunge ca fiecare element de pe diagonala ei să crească cu 10⁻⁹ din el ca să fie.',
+      en: '{0} is positive semidefinite or very close to a matrix that is: raising each of its diagonal entries by 10⁻⁹ of itself is enough for it to be.',
     },
   },
   incalca: (v) => asimetrie(v, 'naturaNesimetrica') ?? verifica(v),

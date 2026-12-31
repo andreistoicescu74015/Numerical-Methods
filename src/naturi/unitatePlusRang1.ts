@@ -1,5 +1,6 @@
 // Matricea unitate plus una de rang cel mult 1: A = I + uvᵀ, adică A - I are rangul cel mult 1.
-import { abatere, judecaRang, laLimita, matrice, nenul, oarecare, pana, type DefNatura } from './_comun'
+import { abatere, intregi, laLimita, matrice, nenul, oarecare, pana, rangCuPrag, type DefNatura } from './_comun'
+import { rangExact } from './_exact'
 
 const unitate = (i: number, j: number): number => (i === j ? 1 : 0)
 
@@ -14,13 +15,17 @@ const natura: DefNatura = {
   abateri: {
     naturaUnitatePlusRang1: { ro: '{0} nu se poate scrie ca I + uvᵀ: {0} − I are rangul cel puțin {1}, iar uvᵀ are rangul cel mult 1.', en: '{0} cannot be written as I + uvᵀ: {0} − I has rank at least {1}, and uvᵀ has rank at most 1.' },
     naturaAproapeUnitatePlusRang1: {
-      ro: '{0} este de forma I + uvᵀ sau foarte aproape de una de forma aceasta: ajunge ca elementele lui {0} − I să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să aibă rangul 1.',
-      en: '{0} is of the form I + uvᵀ or very close to a matrix of this form: changing the entries of {0} − I by at most 10⁻⁹ of the largest one is enough to give it rank 1.',
+      ro: '{0} este de forma I + uvᵀ sau foarte aproape de una de forma aceasta: ajunge ca elementele ei să se schimbe cu cel mult 10⁻⁹ din cel mai mare modul al unui element al lui {0} sau al lui I ca {0} − I să aibă rangul cel mult 1.',
+      en: '{0} is of the form I + uvᵀ or very close to a matrix of this form: changing its entries by at most 10⁻⁹ of the largest absolute value of an entry of {0} or of I is enough to make the rank of {0} − I at most 1.',
     },
   },
+  // Pragul se ia după elementele lui A și ale lui I, nu ale lui A - I: când A este aproape de I, elementele diferenței
+  // sunt mici, dar au rotunjirile celor din care se scad.
   incalca(v) {
-    const { r, sigur } = judecaRang(v.map((l, i) => l.map((x, j) => x - unitate(i, j))))
-    return r > 1 ? abatere('naturaUnitatePlusRang1', r) : sigur ? null : laLimita('naturaAproapeUnitatePlusRang1')
+    const B = v.map((l, i) => l.map((x, j) => x - unitate(i, j)))
+    const exact = rangExact(B)
+    const r = intregi(B) ? exact : rangCuPrag(B, 1e-9 * Math.max(1, ...v.flat().map(Math.abs)))
+    return r > 1 ? abatere('naturaUnitatePlusRang1', r) : exact > 1 ? laLimita('naturaAproapeUnitatePlusRang1') : null
   },
   genereaza({ forma: [m, n] }, rnd) {
     // det(I + uvᵀ) = 1 + vᵀu

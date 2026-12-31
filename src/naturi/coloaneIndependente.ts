@@ -14,8 +14,8 @@ const natura: DefNatura = {
       en: 'The columns of {0} are not linearly independent: the rank of {0} is {1}, smaller than their number, {2}. A least squares problem with {0} has no unique solution.',
     },
     naturaAproapeColoane: {
-      ro: 'Coloanele lui {0} sunt liniar dependente sau foarte aproape de a fi: ajunge ca elementele lui {0} să se schimbe cu cel mult 10⁻⁹ din cel mai mare dintre ele ca să devină dependente. În dublă precizie, soluția unei probleme de cele mai mici pătrate cu {0} poate avea multe cifre greșite.',
-      en: 'The columns of {0} are linearly dependent or very close to being so: changing the entries of {0} by at most 10⁻⁹ of the largest one is enough to make them dependent. In double precision, the solution of a least squares problem with {0} may have many wrong digits.',
+      ro: 'Coloanele lui {0} sunt liniar dependente sau foarte aproape de a fi: ajunge ca elementele lui {0} să se schimbe cu cel mult 10⁻⁹ din cel mai mare modul al unui element al ei ca să devină dependente. În dublă precizie, soluția unei probleme de cele mai mici pătrate cu {0} poate avea multe cifre greșite.',
+      en: 'The columns of {0} are linearly dependent or very close to being so: changing the entries of {0} by at most 10⁻⁹ of the largest absolute value of an entry is enough to make the columns dependent. In double precision, the solution of a least squares problem with {0} may have many wrong digits.',
     },
   },
   deForma: ['naturaInalta'],
