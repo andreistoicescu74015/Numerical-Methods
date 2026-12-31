@@ -353,7 +353,8 @@ export interface Fisa {
   // Etichetele din `sursa` ale valorilor pastrate. O valoare pastrata este pusa in locul unui element de care
   // algoritmul nu mai are nevoie, de obicei unul facut 0, ca sa fie folosita mai tarziu: multiplicatorul μ_ik,
   // componenta u_ik a unui vector Householder. Grila o arata altfel decat pe elementele rezultatului. Lipsa: μ, ν, u
-  // si v. Se scrie doar cand una dintre ele numeste altceva: [] la LU, unde u_kj este un element al lui U.
+  // si v. Un pseudocod cu eticheta u sau v scrie campul de fiecare data, pentru ca literele acestea numesc si altceva:
+  // ['u'] la QR, dar [] la LU, unde u_kj este un element al lui U.
   pastrate?: string[]
   // Ce tine fiecare iesire la sfarsit si fiecare scalar sau tablou pe care il face algoritmul, dupa
   // nume. Intrarile au `descriere`, iar indicii de bucla se citesc din grila.

@@ -90,6 +90,7 @@ const fisa: Fisa = {
   ],
 
   sursa: SURSA_QR,
+  pastrate: ['u'],
   traduceri: TRADUCERI_QR,
   variabile: {
     A: { ro: 'R în triunghiul superior, cu diagonala; sub ea, în coloana k, restul vectorului Householder u_k', en: 'R in the upper triangle, with the diagonal; below it, in column k, the rest of the Householder vector u_k' },

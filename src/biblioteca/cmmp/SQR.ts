@@ -171,6 +171,7 @@ fie x[n]
 pentru k = n : -1 : 1
     x_k ← (b_k - Σ_{j=k+1}^{n} a_kj x_j) / a_kk
 r ← ‖b(n+1:m)‖`,
+  pastrate: ['u'],
   traduceri: { ...TRADUCERI_QR, '% r_kk, pus deoparte': '% r_kk, put aside' },
   variabile: {
     x: { ro: 'soluția în sensul celor mai mici pătrate', en: 'the least squares solution' },

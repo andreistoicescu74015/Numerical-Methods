@@ -109,6 +109,7 @@ dacă k < m atunci
         x_i ← u_i = x_i / σ, i = k : m
         β ← u_k = 1 + x_k
         x_k ← -σ`,
+  pastrate: ['u'],
   traduceri: { '% rămâne 0 când k = m sau x(k:m) = 0': '% stays 0 when k = m or x(k:m) = 0' },
   variabile: {
     x: { ro: 'neschimbat până la poziția k − 1, −σ pe poziția k, iar sub ea componentele lui u; neschimbat de tot când β = 0', en: 'unchanged up to position k − 1, −σ in position k, and below it the components of u; unchanged altogether when β = 0' },

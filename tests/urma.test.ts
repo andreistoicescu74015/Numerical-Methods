@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { variabilePeLinie } from '../src/motor/analiza'
+import type { Instr } from '../src/motor/ast'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { CADRU, stareLa, urma, type Optiuni } from '../src/motor/interpretor'
-import { parseaza } from '../src/motor/parser'
+import { norm, parseaza } from '../src/motor/parser'
 import { valoareDinText, virgulaZecimala } from '../src/intrari'
 
 function intrariExemplu(alg: Algoritm) {
@@ -70,12 +71,14 @@ describe('felul pașilor și rolurile', () => {
     expect(marcate(algoritm('G')!, { pastrate: ['M'] })).toEqual({})
   })
 
-  it('o fișă în care u strict deasupra diagonalei este un element al lui U spune că el nu este o valoare păstrată', () => {
-    for (const alg of BIBLIOTECA) {
-      const u = Object.entries(marcate(alg)).filter(([celula, litera]) => litera === 'u' && Number(celula.split(':')[2] || 0) > Number(celula.split(':')[1]))
-      expect(u, alg.id).toEqual([])
-      for (const e of alg.fisa?.pastrate ?? []) expect(alg.sursa, alg.id).toContain(`← ${e}`)
-    }
+  it('o fișă cu eticheta u sau v spune ce valori păstrează: literele acestea numesc și elemente ale unui factor', () => {
+    const etichete = (instr: Instr[]): string[] => instr.flatMap((s) => (s.tip === 'atrib' ? (s.eticheta ? [norm(s.eticheta.nume)] : []) : s.tip === 'daca' ? etichete([...s.atunci, ...(s.altfel ?? [])]) : 'corp' in s ? etichete(s.corp) : []))
+    const cu = BIBLIOTECA.flatMap((a) => (a.fisa ? [{ id: a.id, etichete: etichete(parseaza(a.sursa).instr), pastrate: a.fisa.pastrate }] : []))
+    const nehotarate = cu.filter((a) => a.etichete.some((e) => e === 'u' || e === 'v') && !a.pastrate)
+    expect(nehotarate.map((a) => a.id)).toEqual([])
+    // iar ce numește câmpul este o etichetă a pseudocodului
+    for (const a of cu) for (const e of a.pastrate ?? []) expect(a.etichete, a.id).toContain(e)
+    expect(cu.filter((a) => a.pastrate).map((a) => a.id)).toEqual(expect.arrayContaining(['LU', 'RFG', 'QR', 'SQR']))
   })
 
   it('pivotul pasului k rămâne pivot până când bucla lui k trece mai departe, și merge cu valoarea lui la interschimbare', () => {
