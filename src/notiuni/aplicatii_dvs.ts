@@ -315,12 +315,134 @@ const grup: GrupNotiuni = {
       cere: ['cmmp_dvs', 'pseudoinversa_dvs', 'problema_combinata', 'rang_numeric', 'gramian'],
     },
     {
+      id: 'cmmp_restrictii',
+      grup: 'aplicatii_dvs',
+      titlu: { ro: 'Cele mai mici pătrate cu restricții', en: 'Least squares with constraints' },
+      text: {
+        ro: 'Uneori soluția în sensul celor mai mici pătrate se caută doar într-o mulțime S: se cere minimul normei ‖b − Ax‖ pentru x din S. Cu DVS se rezolvă două cazuri. Primul are restricții liniare, Cx = d, cu C de tip p × n, p < n, cu liniile liniar independente. Toți vectorii care le satisfac sunt x = C⁺d + V_2z, unde V_2 are ultimele n − p coloane ale matricei V din DVS a lui C, o bază a lui Ker C, iar z este un vector oarecare cu n − p componente. Rămâne o problemă fără restricții și cu mai puține necunoscute: minimul normei ‖(b − AC⁺d) − AV_2z‖. Soluția este unică exact când Ker A și Ker C au în comun doar vectorul nul. C⁺d și o bază a lui Ker C se pot lua și din factorizarea QR a lui Cᵀ, cu mai puține operații. Al doilea caz limitează mărimea soluției: ‖x‖ ≤ γ, cu γ > 0. Dacă ‖A⁺b‖ ≤ γ, A⁺b este o soluție. Dacă nu, soluția este vectorul x_λ care minimizează ‖b − Ax‖² + λ‖x‖², pentru singurul λ > 0 cu ‖x_λ‖ = γ. Motivul: orice x are ‖b − Ax‖² + λ‖x‖² ≥ ‖b − Ax_λ‖² + λγ², deci, dacă ‖x‖ ≤ γ, reziduul lui x nu este mai scurt decât al lui x_λ. Numărul λ se află iterativ: când λ crește de la 0, ‖x_λ‖ scade continuu de la ‖A⁺b‖ spre 0. Restricția ‖Cx − d‖ ≤ γ, care pentru C cu coloane liniar independente înseamnă un elipsoid plin, se tratează la fel. Dacă nu o satisface niciun minim fără restricții, dar există x cu ‖Cx − d‖ < γ, soluția verifică (AᵀA + λCᵀC)x = Aᵀb + λCᵀd, cu λ > 0 și ‖Cx − d‖ = γ.',
+        en: 'Sometimes the least squares solution is looked for only in a set S: the minimum of the norm ‖b − Ax‖ is asked for over the x in S. The SVD solves two cases. The first has linear constraints, Cx = d, with C of type p × n, p < n, with linearly independent rows. All the vectors that satisfy them are x = C⁺d + V_2z, where V_2 has the last n − p columns of the matrix V from the SVD of C, a basis of Ker C, and z is any vector with n − p components. A problem without constraints and with fewer unknowns remains: the minimum of the norm ‖(b − AC⁺d) − AV_2z‖. The solution is unique exactly when Ker A and Ker C have only the zero vector in common. C⁺d and a basis of Ker C can also be taken from the QR factorization of Cᵀ, with fewer operations. The second case limits the size of the solution: ‖x‖ ≤ γ, with γ > 0. If ‖A⁺b‖ ≤ γ, A⁺b is a solution. If not, the solution is the vector x_λ that minimizes ‖b − Ax‖² + λ‖x‖², for the only λ > 0 with ‖x_λ‖ = γ. The reason: every x has ‖b − Ax‖² + λ‖x‖² ≥ ‖b − Ax_λ‖² + λγ², so, if ‖x‖ ≤ γ, the residual of x is not shorter than that of x_λ. The number λ is found iteratively: as λ increases from 0, ‖x_λ‖ decreases continuously from ‖A⁺b‖ toward 0. The constraint ‖Cx − d‖ ≤ γ, which for C with linearly independent columns means a filled ellipsoid, is treated in the same way. If no minimum without constraints satisfies it, but there are x with ‖Cx − d‖ < γ, the solution satisfies (AᵀA + λCᵀC)x = Aᵀb + λCᵀd, with λ > 0 and ‖Cx − d‖ = γ.',
+      },
+      formula: '\\min_{Cx = d} \\|b - Ax\\|: \\quad x^* = C^+ d + V_2\\, (A V_2)^+ (b - A C^+ d), \\qquad \\min_{\\|x\\| \\le \\gamma} \\|b - Ax\\|: \\quad x^* = x_\\lambda, \\;\\; \\|x_\\lambda\\| = \\gamma \\quad (\\|A^+ b\\| > \\gamma)',
+      exemplu: {
+        ro: 'Fie A = diag(2, 1) și b = (10, 6); fără restricții, x = (5, 6) și reziduul este 0. Cu restricția x_1 + x_2 = 6, C = [1 1] și d = 6: C⁺d = (3, 3), V_2 = (1, −1)/√2 și z = √2, deci x = (4, 2), cu reziduul (2, 4). Cu restricția ‖x‖ ≤ 5: ‖(5, 6)‖ ≈ 7.81 este prea mare, iar x_λ = (20/(4 + λ), 6/(1 + λ)) are norma 5 pentru λ = 1, deci x = (4, 3), cu reziduul (2, 3), de normă ≈ 3.61. Scurtarea lui (5, 6) până la norma 5 dă (3.20, 3.84), cu un reziduu mai lung, de normă ≈ 4.20.',
+        en: 'Let A = diag(2, 1) and b = (10, 6); without constraints, x = (5, 6) and the residual is 0. With the constraint x_1 + x_2 = 6, C = [1 1] and d = 6: C⁺d = (3, 3), V_2 = (1, −1)/√2 and z = √2, so x = (4, 2), with the residual (2, 4). With the constraint ‖x‖ ≤ 5: ‖(5, 6)‖ ≈ 7.81 is too large, and x_λ = (20/(4 + λ), 6/(1 + λ)) has norm 5 for λ = 1, so x = (4, 3), with the residual (2, 3), of norm ≈ 3.61. Shortening (5, 6) to norm 5 gives (3.20, 3.84), with a longer residual, of norm ≈ 4.20.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'carte', loc: 'relațiile (5.172)-(5.173)' },
+          scrie: {
+            ro: '"y_i = d̃_i/c_i, i = n − r_B + 1 : n", apoi "y_i = b̃_i/s_i, i = 1 : n − r_B".',
+            en: '"y_i = d̃_i/c_i, i = n − r_B + 1 : n", then "y_i = b̃_i/s_i, i = 1 : n − r_B".',
+          },
+          corect: {
+            ro: 'Numitorii sunt schimbați între ei: restricția cere s_iy_i = d̃_i, iar reziduul c_iy_i = b̃_i, deci y_i = d̃_i/s_i, respectiv y_i = b̃_i/c_i, ca în relația (5.175).',
+            en: 'The denominators are swapped: the constraint asks for s_iy_i = d̃_i, and the residual for c_iy_i = b̃_i, so y_i = d̃_i/s_i and y_i = b̃_i/c_i, in this order, as in relation (5.175).',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.175)' },
+          scrie: {
+            ro: 'Reziduul Cy* − b̃ are componentele "σ_(n−r_B+1)d̃_(n−r_B+1)", ..., "σ_(r_A)d̃_(r_A)", "b̃_(r_A+1)", ..., "b̃_m".',
+            en: 'The residual Cy* − b̃ has the components "σ_(n−r_B+1)d̃_(n−r_B+1)", ..., "σ_(r_A)d̃_(r_A)", "b̃_(r_A+1)", ..., "b̃_m".',
+          },
+          corect: {
+            ro: 'Din fiecare se scade b̃_i: componentele sunt σ_id̃_i − b̃_i pentru i = n − r_B + 1 : r_A și −b̃_i pentru i = r_A + 1 : m, cum cere și norma din relația (5.177).',
+            en: 'b̃_i is subtracted from each: the components are σ_id̃_i − b̃_i for i = n − r_B + 1 : r_A and −b̃_i for i = r_A + 1 : m, as the norm in relation (5.177) asks too.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.176)' },
+          scrie: {
+            ro: '"x* = W⁻¹y*".',
+            en: '"x* = W⁻¹y*".',
+          },
+          corect: {
+            ro: 'Este x* = Wy*, pentru că y = W⁻¹x; Algoritmul 5.10 are forma corectă.',
+            en: 'It is x* = Wy*, because y = W⁻¹x; Algorithm 5.10 has the correct form.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.182)' },
+          scrie: {
+            ro: '"Σ_(i=n−r_B:r_A) |s_ib̃_i/c_i − d̃_i|²", al doilea termen al lui ν. La fel în Algoritmul 5.10.',
+            en: '"Σ_(i=n−r_B:r_A) |s_ib̃_i/c_i − d̃_i|²", the second term of ν. The same in Algorithm 5.10.',
+          },
+          corect: {
+            ro: 'Suma începe de la i = n − r_B + 1; altfel |d̃_i|² pentru i = n − r_B, unde s_i = 0, se adună de două ori.',
+            en: 'The sum starts at i = n − r_B + 1; otherwise |d̃_i|² for i = n − r_B, where s_i = 0, is added twice.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.188)' },
+          scrie: {
+            ro: '"(CᵀC + λSᵀS) y = Sᵀb̃ + λSᵀd̃".',
+            en: '"(CᵀC + λSᵀS) y = Sᵀb̃ + λSᵀd̃".',
+          },
+          corect: {
+            ro: 'Primul termen din dreapta este Cᵀb̃: el vine din derivata lui ‖Cy − b̃‖².',
+            en: 'The first term on the right is Cᵀb̃: it comes from the derivative of ‖Cy − b̃‖².',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.189)' },
+          scrie: {
+            ro: '"(c_ib̃_i + λs_ib̃_i)/(c_i² + λs_i²)". La fel în Algoritmul 5.10.',
+            en: '"(c_ib̃_i + λs_ib̃_i)/(c_i² + λs_i²)". The same in Algorithm 5.10.',
+          },
+          corect: {
+            ro: 'Al doilea termen al numărătorului este λs_id̃_i, din λSᵀd̃.',
+            en: 'The second term of the numerator is λs_id̃_i, from λSᵀd̃.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relația (5.190)' },
+          scrie: {
+            ro: '"η(λ) = φ(y(λ)) − γ²".',
+            en: '"η(λ) = φ(y(λ)) − γ²".',
+          },
+          corect: {
+            ro: 'Este ψ(y(λ)) − γ²: ecuația cere ca ψ(y) = ‖Sy − d̃‖² să fie γ², pe când φ este pătratul reziduului. Suma scrisă după semnul egal este a lui ψ.',
+            en: 'It is ψ(y(λ)) − γ²: the equation asks for ψ(y) = ‖Sy − d̃‖² to be γ², while φ is the square of the residual. The sum written after the equality sign is that of ψ.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'relațiile (5.199)-(5.200)' },
+          scrie: {
+            ro: '"‖y‖² = Σ_(i=r_A+1:m) |b̃_i|²/σ_i² ≤ γ²".',
+            en: '"‖y‖² = Σ_(i=r_A+1:m) |b̃_i|²/σ_i² ≤ γ²".',
+          },
+          corect: {
+            ro: 'Suma este după i = 1 : r_A, indicii valorilor singulare nenule, pentru că y_i = b̃_i/σ_i doar pentru ei; celelalte componente ale lui y sunt 0.',
+            en: 'The sum runs over i = 1 : r_A, the indices of the nonzero singular values, because y_i = b̃_i/σ_i only for them; the other components of y are 0.',
+          },
+        },
+        {
+          loc: { doc: 'carte', loc: 'Algoritmul 5.11' },
+          scrie: {
+            ro: '"Dacă ρ ≥ γ² atunci" se ia vectorul "definit în (5.198)", adică A⁺b.',
+            en: '"Dacă ρ ≥ γ² atunci" (if ρ ≥ γ² then) the vector taken is the one "definit în (5.198)" (defined in (5.198)), that is A⁺b.',
+          },
+          corect: {
+            ro: 'Condiția este ρ ≤ γ²: ρ este ‖A⁺b‖², iar A⁺b este soluția doar când satisface restricția. Pentru A = diag(2, 1), b = (10, 6) și γ = 5, ρ = 61 > 25, iar soluția este (4, 3), nu A⁺b = (5, 6).',
+            en: 'The condition is ρ ≤ γ²: ρ is ‖A⁺b‖², and A⁺b is the solution only when it satisfies the constraint. For A = diag(2, 1), b = (10, 6) and γ = 5, ρ = 61 > 25, and the solution is (4, 3), not A⁺b = (5, 6).',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'VI', titlu: 'Aplicatiile DVS - alte probleme CMMP' },
+        { doc: 'carte', loc: 'secțiunea 5.6.4' },
+        { doc: 'carte', loc: 'Algoritmul 5.9' },
+        { doc: 'carte', loc: 'Algoritmul 5.11' },
+      ],
+      cere: ['cmmp_dvs', 'cmmp_regularizat', 'pseudoinversa_dvs', 'subspatii_dvs', 'imagine_nucleu', 'baze_qr', 'monica_epica'],
+    },
+    {
       id: 'cmmp_totala',
       grup: 'aplicatii_dvs',
       titlu: { ro: 'Cele mai mici pătrate totale (CMMPT)', en: 'Total least squares' },
       text: {
-        ro: 'În problema obișnuită a celor mai mici pătrate se presupune că doar b are erori: se caută cea mai mică perturbație r pentru care sistemul Ax = b + r are soluție. Problema celor mai mici pătrate totală (CMMPT) admite erori și în A, matrice de tip m × n cu m > n: se caută E și r pentru care (A + E)x = b + r are soluție, iar matricea [E r], formată din E și din coloana r, are norma Frobenius minimă. Matricea [A b] + [E r] are atunci în nucleu vectorul (x, −1), deci rangul ei este cel mult n; de aceea se ia DVS a lui [A b] și se renunță la ultimul termen. Perturbația este [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, de normă σ_(n+1), iar soluția x = −v′/ν, unde v′ sunt primele n componente ale lui v_(n+1), iar ν ultima. Dacă σ_n(A) > σ_(n+1)([A b]), soluția există și este unică; altfel minimul poate să nu fie atins. O problemă înrudită este potrivirea unei drepte αξ + βη + γ = 0 la m puncte (ξ_i, η_i) când ambele coordonate au erori. Cu M, matricea care are liniile (ξ_i, η_i, 1), și cu z = (α, β, γ), se minimizează ‖Mz‖ cu condiția ‖z‖ = 1; minimul, σ_3(M), se atinge pentru al treilea vector singular la dreapta al lui M. Se minimizează astfel suma pătratelor valorilor αξ_i + βη_i + γ; pentru suma pătratelor distanțelor de la puncte la dreaptă, normarea este α² + β² = 1. Altă variantă a problemei obișnuite are restricții: ‖b − Ax‖ se minimizează numai pe vectorii x cu Cx = d sau cu ‖Cx − d‖ ≤ δ, unde C, d și δ > 0 sunt date; și aici soluția se poate calcula cu ajutorul DVS.',
-        en: 'In the ordinary least squares problem only b is assumed to carry errors: one looks for the smallest perturbation r for which the system Ax = b + r has a solution. The total least squares problem (abbreviated CMMPT, after its Romanian name) admits errors in A too, a matrix of type m × n with m > n: one looks for E and r for which (A + E)x = b + r has a solution and the matrix [E r], made of E and of the column r, has minimal Frobenius norm. The matrix [A b] + [E r] then has the vector (x, −1) in its null space, so its rank is at most n; this is why the SVD of [A b] is taken and its last term is dropped. The perturbation is [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, of norm σ_(n+1), and the solution is x = −v′/ν, where v′ holds the first n components of v_(n+1) and ν is the last one. If σ_n(A) > σ_(n+1)([A b]), the solution exists and is unique; otherwise the minimum may not be reached. A related problem is the fitting of a line αξ + βη + γ = 0 to m points (ξ_i, η_i) when both coordinates carry errors. With M, the matrix whose rows are (ξ_i, η_i, 1), and with z = (α, β, γ), ‖Mz‖ is minimized under the condition ‖z‖ = 1; the minimum, σ_3(M), is reached at the third right singular vector of M. What is minimized this way is the sum of the squares of the values αξ_i + βη_i + γ; for the sum of the squared distances from the points to the line, the normalization is α² + β² = 1. Another variant of the ordinary problem has constraints: ‖b − Ax‖ is minimized only over the vectors x with Cx = d or with ‖Cx − d‖ ≤ δ, where C, d and δ > 0 are given; here too the solution can be computed with the help of the SVD.',
+        ro: 'În problema obișnuită a celor mai mici pătrate se presupune că doar b are erori: se caută cea mai mică perturbație r pentru care sistemul Ax = b + r are soluție. Problema celor mai mici pătrate totală (CMMPT) admite erori și în A, matrice de tip m × n cu m > n: se caută E și r pentru care (A + E)x = b + r are soluție, iar matricea [E r], formată din E și din coloana r, are norma Frobenius minimă. Matricea [A b] + [E r] are atunci în nucleu vectorul (x, −1), deci rangul ei este cel mult n; de aceea se ia DVS a lui [A b] și se renunță la ultimul termen. Perturbația este [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, de normă σ_(n+1), iar soluția x = −v′/ν, unde v′ sunt primele n componente ale lui v_(n+1), iar ν ultima. Dacă σ_n(A) > σ_(n+1)([A b]), soluția există și este unică; altfel minimul poate să nu fie atins. O problemă înrudită este potrivirea unei drepte αξ + βη + γ = 0 la m puncte (ξ_i, η_i) când ambele coordonate au erori. Cu M, matricea care are liniile (ξ_i, η_i, 1), și cu z = (α, β, γ), se minimizează ‖Mz‖ cu condiția ‖z‖ = 1; minimul, σ_3(M), se atinge pentru al treilea vector singular la dreapta al lui M. Se minimizează astfel suma pătratelor valorilor αξ_i + βη_i + γ; pentru suma pătratelor distanțelor de la puncte la dreaptă, normarea este α² + β² = 1.',
+        en: 'In the ordinary least squares problem only b is assumed to carry errors: one looks for the smallest perturbation r for which the system Ax = b + r has a solution. The total least squares problem (abbreviated CMMPT, after its Romanian name) admits errors in A too, a matrix of type m × n with m > n: one looks for E and r for which (A + E)x = b + r has a solution and the matrix [E r], made of E and of the column r, has minimal Frobenius norm. The matrix [A b] + [E r] then has the vector (x, −1) in its null space, so its rank is at most n; this is why the SVD of [A b] is taken and its last term is dropped. The perturbation is [E r] = −σ_(n+1)u_(n+1)v_(n+1)ᵀ, of norm σ_(n+1), and the solution is x = −v′/ν, where v′ holds the first n components of v_(n+1) and ν is the last one. If σ_n(A) > σ_(n+1)([A b]), the solution exists and is unique; otherwise the minimum may not be reached. A related problem is the fitting of a line αξ + βη + γ = 0 to m points (ξ_i, η_i) when both coordinates carry errors. With M, the matrix whose rows are (ξ_i, η_i, 1), and with z = (α, β, γ), ‖Mz‖ is minimized under the condition ‖z‖ = 1; the minimum, σ_3(M), is reached at the third right singular vector of M. What is minimized this way is the sum of the squares of the values αξ_i + βη_i + γ; for the sum of the squared distances from the points to the line, the normalization is α² + β² = 1.',
       },
       formula: "\\min_{E,\\, r} \\bigl\\| [\\, E \\;\\; r \\,] \\bigr\\|_F = \\sigma_{n+1}([\\, A \\;\\; b \\,]), \\quad v_{n+1} = \\begin{bmatrix} v' \\\\ \\nu \\end{bmatrix}, \\quad x = -\\frac{1}{\\nu}\\, v' \\qquad \\bigl(\\sigma_n(A) > \\sigma_{n+1}([\\, A \\;\\; b \\,])\\bigr), \\qquad \\min_{\\|z\\| = 1} \\|Mz\\| = \\sigma_3(M)",
       exemplu: {
