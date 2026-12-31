@@ -347,19 +347,6 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
 // vectorul Householder u_k, pastrat in coloana k: β_k pe diagonala, restul sub ea
 const householder = (S: Matrice, beta: Vector, k: number): Vector => vectorDin(Array.from({ length: S.m }, (_, r) => (r + 1 < k ? 0 : r + 1 === k ? beta.d[k - 1] : la(S, r + 1, k))))
 
-// Cate coloane a trecut pana acum prin reflector pasul k, inainte ca a_kk sa primeasca r_kk. Dupa ce β_k ajunge
-// in a_kk, reflectorul rescrie pe rand coloanele k+1, k+2, ..., fiecare de la linia k la m, cate un element pe
-// pas al urmei, deci ajunge numarul scrierilor. Scrierea lui β_k se recunoaste in drumul lui A: inainte de ea,
-// in a_kk statea a_kk / σ = β_k - 1.
-function reflectate(m: Moment, A: string, S: Matrice, beta: Vector, k: number): number {
-  if (la(S, k, k) !== beta.d[k - 1]) return 0
-  const drum = m.drum(A)
-  const kk = (k - 1) * S.n + (k - 1)
-  let scrieri = 0
-  while (scrieri < drum.length - 1 && drum[drum.length - 2 - scrieri][kk] === la(S, k, k)) scrieri++
-  return Math.ceil(scrieri / (S.m - k + 1))
-}
-
 // Factorii triangularizarii ortogonale peste A, cu vectorii Householder sub diagonala si cu u_kk = β_k in
 // vectorul `beta`: R, u (vectorii pe coloane) si Q. In timpul pasului k, a_kk tine β_k pana la scrierea lui
 // r_kk. `t`: scalarul in care pseudocodul pune deoparte r_kk cand il inlocuieste si mai tarziu cu β_k, ca sa
@@ -385,15 +372,12 @@ export function factoriQR(A: string, beta: string, t?: string): Vedere[] {
         // pentru fiecare) sunt terminate toate, si ultima linie a unei matrice patrate sau late, care nu are
         // un pas al ei.
         const terminate = m.completi === b.n ? S.m : m.completi
-        // Linia k, a pasului in curs: coloanele trecute prin reflector, iar dupa ce a_kk a primit r_kk, toata.
-        const k = m.completi + 1
-        const cuReflector = k <= b.n && b.d[k - 1] !== 0
-        const intreaga = cuReflector && !pastrate.has(`${k}:${k}`)
-        const pana = cuReflector && !intreaga ? k + reflectate(m, A, S, b, k) : k
+        // linia pasului in curs: elementele scrise in el, fara β_k
+        const inPas = m.scriseInPas(A)
         return grila(S.m, S.n, (i, j) => {
           if (j < i) return 0
           if (i <= terminate) return i === j && pastrate.has(`${i}:${i}`) ? (t === undefined ? null : m.scalari[t]) : la(S, i, j)
-          return i === k && (intreaga || (j > k && j <= pana)) ? la(S, i, j) : null
+          return i === m.completi + 1 && inPas.has(`${i}:${j}`) && !pastrate.has(`${i}:${j}`) ? la(S, i, j) : null
         })
       },
     },

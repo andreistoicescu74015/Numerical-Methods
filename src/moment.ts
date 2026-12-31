@@ -61,12 +61,13 @@ export function moment(fisa: Pick<Fisa, 'bucla'>, program: Program, rez: Rezulta
   const ultima = g.filter((x) => x.pas <= k).at(-1)
   const cu = buclaPrincipala(program, fisa.bucla) !== undefined
   const pasi = rez.pasi.slice(0, Math.max(k + 1, 0))
+  const inPas = pasi.slice(ultima?.pas ?? 0)
   // "fie" face tabloul din nou, plin cu zerouri: nicio pozitie a lui nu este calculata
   const declara = (p: Pas, tablou: string): boolean => p.fel === 'fie' && !!p.noi?.[tablou]
   // ultima scriere a fiecarei celule: a fost sau nu o valoare pastrata (μ, u)
-  const celule = (tablou: string): Map<string, boolean> => {
+  const celule = (tablou: string, din = pasi): Map<string, boolean> => {
     const s = new Map<string, boolean>()
-    for (const p of pasi) {
+    for (const p of din) {
       if (declara(p, tablou)) s.clear()
       else for (const c of p.celule) if (c.nume === tablou && c.rol === 'scris') s.set(`${c.i}:${c.j ?? 1}`, !!c.mult)
     }
@@ -79,6 +80,7 @@ export function moment(fisa: Pick<Fisa, 'bucla'>, program: Program, rez: Rezulta
     completi: ultima?.completi ?? 0,
     final: cu ? (ultima?.final ?? false) : rez.final === 'gata' && k === rez.pasi.length - 1,
     scrise: (t) => new Set(celule(t).keys()),
+    scriseInPas: (t) => new Set(celule(t, inPas).keys()),
     pastrate: (t) => new Set([...celule(t)].filter(([, mult]) => mult).map(([c]) => c)),
     dinApel: (t) => pasi.filter((p) => p.noi?.[t]).at(-1)?.fel === 'apel',
     drum: (nume) => {

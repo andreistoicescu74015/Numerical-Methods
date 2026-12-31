@@ -147,8 +147,11 @@ export interface Moment {
   // pozitiile "i:j" ale unui tablou calculate pana acum (un vector are j = 1); o declaratie, "fie L[n,n]", nu
   // calculeaza niciuna
   scrise: (tablou: string) => ReadonlySet<string>
-  // dintre ele, cele a caror ultima scriere a fost o valoare pastrata pentru mai tarziu, cu eticheta μ
-  // sau u: celulele mov din grila
+  // dintre ele, cele calculate de la inceputul pasului in curs al buclei principale; inainte de bucla, de la
+  // inceputul rularii, iar dupa ea, de la iesirea din bucla
+  scriseInPas: (tablou: string) => ReadonlySet<string>
+  // dintre cele calculate pana acum, cele a caror ultima scriere a fost o valoare pastrata pentru mai tarziu, cu
+  // eticheta μ sau u: celulele mov din grila
   pastrate: (tablou: string) => ReadonlySet<string>
   // tabloul este rezultatul unui apel, U ← GPP(A): algoritmul apelat s-a incheiat, deci ce nu a scris el nu mai
   // urmeaza sa fie calculat

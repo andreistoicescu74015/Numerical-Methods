@@ -285,6 +285,19 @@ describe('matricele din formulă', () => {
     }
   })
 
+  it('QR cu reflectorul aplicat de la ultima coloană spre prima: elementele liniei lui R apar în ordinea în care se scriu', () => {
+    const A = aleatoare(4, 4, generator(5))
+    const program = parseaza(algoritm('QR')!.sursa.replace('pentru j = k+1 : n', 'pentru j = n : -1 : k+1'))
+    const rez = urma(program, { A })
+    expect(rez.final).toBe('gata')
+    const aparute: string[] = []
+    rez.pasi.forEach((_, k) => {
+      const R = vederi(algoritm('QR')!, program, rez, { A }, k).find((v) => v.nume === 'R')
+      if (R) for (let j = 1; j <= 4; j++) for (let i = 1; i <= j; i++) if (!R.necalculate!.has(`${i}:${j}`) && !aparute.includes(`${i}:${j}`)) aparute.push(`${i}:${j}`)
+    })
+    expect(aparute).toEqual(['1:4', '1:3', '1:2', '1:1', '2:4', '2:3', '2:2', '3:4', '3:3', '4:4'])
+  })
+
   it('Jacobi și Gauss-Seidel: B și c de pe slide-uri', () => {
     const j = ruleaza('JACOBI', { A: [[2, 1], [5, 7]], b: [11, 13], x: [1, 1], tol: 1e-3, maxiter: 100 })
     expect(abatere(mat(j.final, 'B'), [[0, -1 / 2], [-5 / 7, 0]])).toBeLessThan(TOL)
@@ -372,6 +385,28 @@ pentru k = 1 : 2
     const pL = parseaza(L)
     const rL = urma(pL, intrari)
     expect(rL.pasi.map((_, k) => moment({}, pL, rL, intrari, k).scrise('L').size)).toEqual([0, 0, 1, 0, 0, 1, 0, 0])
+  })
+
+  it('"scriseInPas" ține doar ce s-a calculat de la începutul pasului în curs, iar înainte de buclă și după ea, ce s-a calculat acolo', () => {
+    const intrari = { x: [0, 0, 0] }
+    const program = parseaza(`x_1 ← 9
+pentru k = 1 : 2
+    x_k ← k
+    x_{k+1} ← k
+    fie y[2]
+    y_k ← k
+x_3 ← 5`)
+    const rez = urma(program, intrari)
+    expect(rez.final).toBe('gata')
+    const la = (k: number, t: string) => { const m = moment({}, program, rez, intrari, k); return [[...m.scriseInPas(t)].sort().join(' '), [...m.scrise(t)].sort().join(' ')] }
+    expect(rez.pasi.map((p, k) => [p.linie, ...la(k, 'x')])).toEqual([
+      [1, '1:1', '1:1'],
+      [2, '', '1:1'], [3, '1:1', '1:1'], [4, '1:1 2:1', '1:1 2:1'], [5, '1:1 2:1', '1:1 2:1'], [6, '1:1 2:1', '1:1 2:1'],
+      [2, '', '1:1 2:1'], [3, '2:1', '1:1 2:1'], [4, '2:1 3:1', '1:1 2:1 3:1'], [5, '2:1 3:1', '1:1 2:1 3:1'], [6, '2:1 3:1', '1:1 2:1 3:1'],
+      [7, '3:1', '1:1 2:1 3:1'], [rez.pasi.at(-1)!.linie, '3:1', '1:1 2:1 3:1'],
+    ])
+    // declaratia din bucla face tabloul din nou
+    expect(rez.pasi.map((_, k) => la(k, 'y')[0])).toEqual(['', '', '', '', '', '1:1', '', '', '', '', '2:1', '', ''])
   })
 
   // Ajutoarele din src/biblioteca/factori.ts, chemate cu numele din pseudocodul bibliotecii, apoi cu altele: pe
