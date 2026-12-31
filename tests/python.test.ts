@@ -258,14 +258,14 @@ pentru k = 1 : n-1
     nume: 'scalari_reali_dati',
     sursa: `fie d[n], j[n], p[n]
 pentru i = 1 : n
-    d_i ← h - x_i
-    c_i ← h + 1
-c_1 ← h
+    d_i ← μ - x_i
+    c_i ← μ + 1
+c_1 ← μ
 pentru i = 1 : n
     j_i ← argmax_{k=1:r} |x_k|
-    p_i ← argmax_{k=1:q} (x_k - h)^2
+    p_i ← argmax_{k=1:q} (x_k - μ)^2
 t ← x_{j_1} + x_{p_1}`,
-    intrari: { x: [1, 4, 5], c: [0, 0, 0], h: 2.5, r: 2, q: 3 },
+    intrari: { x: [1, 4, 5], c: [0, 0, 0], μ: 2.5, r: 2, q: 3 },
     iesiri: ['d', 'c', 'j', 'p', 't'],
   },
   {
@@ -472,8 +472,8 @@ describe('codul Python emis din pseudocod', () => {
   it('un scalar dat se face întreg doar când este folosit ca indice, nu când valoarea lui se scrie într-un tablou', () => {
     const p = PROPRII.find((x) => x.nume === 'scalari_reali_dati')!
     const cod = emitePython(parseaza(p.sursa), optiuni(p.nume, p.intrari, p.iesiri)).cod
-    expect(cod).not.toContain('int(h)')
-    expect(cod).toContain('        c[i] = h + 1\n')
+    expect(cod).not.toContain('int(mu)')
+    expect(cod).toContain('        c[i] = mu + 1\n')
     expect(cod).toContain('    r = int(r)\n')
     expect(cod).toContain('    q = int(q)\n')
     expect(cod).toContain('np.argmax(np.abs(x[:max(r, 0)]))')

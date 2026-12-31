@@ -72,7 +72,8 @@ for caz in cazuri:
     f = getattr(modul, caz["functie"])
     probleme = []
     try:
-        rezultat = f(**caz["intrari"])
+        # in ordine, nu dupa nume: o intrare cu litera greceasca are alt nume in Python (μ devine mu)
+        rezultat = f(*caz["intrari"].values())
         oprit = False
     except RuntimeError:
         rezultat = ()
