@@ -7,11 +7,6 @@ export const FARA_CITAT: string[] = [
   'noțiunea matrice_structurata | Cursul III, "Aplicatie -soarecele si labirintul" | Matricea sistemului, de ordin 10, este foarte rară.',
   'noțiunea unitate_plus_rang1 | Seminarul 2, Problema 2.7 | Rezolvarea sistemului (I + uvᵀ)x = b necesită aproximativ 4n',
   'noțiunea unitate_plus_rang1 | Seminarul 2, Problema 2.7 | La calculul inversei, după X(i, j) = −αu_i se ia X(j, j) = 1',
-  // src/notiuni/virgula_mobila.ts
-  'noțiunea virgula_mobila | Cursul I, "Reprezentarea numerelor pe 32 de biti (2, 24, 8)" | Primul bit al exponentului este bitul lui de semn: e = 10000',
-  'noțiunea virgula_mobila | Cursul I, "Reprezentarea numerelor pe 32 de biti (2, 24, 8)" | Cea mai mică valoare reprezentată este 2⁻¹²⁶, iar cea mai ma',
-  'noțiunea virgula_mobila | Cartea cursului, secțiunea 0.1 | În dublă precizie exponentul are p = 10 biți și un bit supli',
-  'noțiunea precizia_masinii | Cursul I, "Reprezentarea numerelor" | Precizia mașinii este cel mai mic ε cu fl(1 + ε) > 1, iar pe',
   // src/notiuni/operatii.ts
   'noțiunea norma_p | Cursul I, "Notatii" | ‖x‖₀, numărul de elemente nenule, este o seminormă.',
   'noțiunea norma_p | Cursul II, "Spatiul vectorial Rⁿ" | O normă este o funcție cu ‖x‖ ≥ 0, ‖αx‖ = |α| ‖x‖ și ‖x + y‖',

@@ -23,34 +23,34 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
           scrie: {
-            ro: 'Primul bit al exponentului este bitul lui de semn: e = 10000001 reprezintă −1.',
-            en: 'The first bit of the exponent is its sign bit: e = 10000001 stands for −1.',
+            ro: '"e_1 este bitul de semn, astfel pentru e_1 = 0 semnul exponentului este pozitiv iar pentru e_1 = 1 semnul este negativ", iar "pentru e = 10000001 deducem ca exponentul reprezinta numarul −1".',
+            en: '"e_1 este bitul de semn, astfel pentru e_1 = 0 semnul exponentului este pozitiv iar pentru e_1 = 1 semnul este negativ" (e_1 is the sign bit, so for e_1 = 0 the sign of the exponent is positive and for e_1 = 1 it is negative), and "pentru e = 10000001 deducem ca exponentul reprezinta numarul −1" (for e = 10000001 we deduce that the exponent represents the number −1).',
           },
           corect: {
-            ro: 'Exponentul se memorează deplasat cu 127, fără bit de semn: 10000001 este 129, adică exponentul 129 − 127 = 2.',
-            en: 'The exponent is stored shifted by 127, with no sign bit: 10000001 is 129, that is the exponent 129 − 127 = 2.',
+            ro: 'Pe 32 de biți exponentul se memorează deplasat cu 127, fără bit de semn: 10000001 este 129, adică exponentul 129 − 127 = 2.',
+            en: 'On 32 bits the exponent is stored shifted by 127, with no sign bit: 10000001 is 129, that is the exponent 129 − 127 = 2.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor pe 32 de biti (2, 24, 8)' },
           scrie: {
-            ro: 'Cea mai mică valoare reprezentată este 2⁻¹²⁶, iar cea mai mare 2¹²⁷.',
-            en: 'The smallest value represented is 2⁻¹²⁶ and the largest 2¹²⁷.',
+            ro: '"valoarea cea mai mica reprezentata in VM pt. 32 biti este β^(E_min) = 2⁻¹²⁶ ≃ 10⁻³⁸, iar valoarea cea mai mare este 2¹²⁷ ≃ 10³⁸".',
+            en: '"valoarea cea mai mica reprezentata in VM pt. 32 biti este β^(E_min) = 2⁻¹²⁶ ≃ 10⁻³⁸, iar valoarea cea mai mare este 2¹²⁷ ≃ 10³⁸" (the smallest value represented in floating point on 32 bits is β^(E_min) = 2⁻¹²⁶ ≃ 10⁻³⁸, and the largest value is 2¹²⁷ ≃ 10³⁸).',
           },
           corect: {
-            ro: '2⁻¹²⁶ este cel mai mic număr normalizat; cel mai mic număr pozitiv este 2⁻¹⁴⁹. Cel mai mare număr este (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
-            en: '2⁻¹²⁶ is the smallest normalized number; the smallest positive number is 2⁻¹⁴⁹. The largest number is (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
+            ro: '2⁻¹²⁶ este cel mai mic număr pozitiv normalizat; cel mai mic număr pozitiv este 2⁻¹⁴⁹. Cel mai mare număr este (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
+            en: '2⁻¹²⁶ is the smallest positive normalized number; the smallest positive number is 2⁻¹⁴⁹. The largest number is (2 − 2⁻²³) · 2¹²⁷ ≈ 3.4 · 10³⁸.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'secțiunea 0.1' },
           scrie: {
-            ro: 'În dublă precizie exponentul are p = 10 biți și un bit suplimentar pentru semnul lui.',
-            en: 'In double precision the exponent has p = 10 bits and one more bit for its sign.',
+            ro: '"numerele în dublă precizie sunt memorate pe 64 biți, cu t = 53 și p = 10 (un bit suplimentar este dedicat memorării semnului exponentului)".',
+            en: '"numerele în dublă precizie sunt memorate pe 64 biți, cu t = 53 și p = 10 (un bit suplimentar este dedicat memorării semnului exponentului)" (the numbers in double precision are stored on 64 bits, with t = 53 and p = 10; one more bit is dedicated to storing the sign of the exponent).',
           },
           corect: {
-            ro: 'Exponentul are 11 biți și se memorează deplasat cu 1023, fără bit de semn.',
-            en: 'The exponent has 11 bits and is stored shifted by 1023, with no sign bit.',
+            ro: 'În dublă precizie exponentul are 11 biți și se memorează deplasat cu 1023, fără bit de semn.',
+            en: 'In double precision the exponent has 11 bits and is stored shifted by 1023, with no sign bit.',
           },
         },
       ],
@@ -117,12 +117,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Reprezentarea numerelor' },
           scrie: {
-            ro: 'Precizia mașinii este cel mai mic ε cu fl(1 + ε) > 1, iar pentru t = 24 el este 2⁻²³.',
-            en: 'The machine precision is the smallest ε with fl(1 + ε) > 1, and for t = 24 it is 2⁻²³.',
+            ro: '"precizia masinii: cel mai mic ε cu proprietatea fl(1 + ε) > 1", iar "Pentru t = 24 avem ε = 2⁻²³ ≈ 10⁻⁷", fără să spună că aceasta este valoarea de la trunchiere.',
+            en: '"precizia masinii: cel mai mic ε cu proprietatea fl(1 + ε) > 1" (the machine precision: the smallest ε with the property fl(1 + ε) > 1), and "Pentru t = 24 avem ε = 2⁻²³ ≈ 10⁻⁷" (for t = 24 we have ε = 2⁻²³ ≈ 10⁻⁷), without saying that this is the value for truncation.',
           },
           corect: {
-            ro: 'Acesta este pragul de la trunchiere. La rotunjirea la cel mai apropiat număr, cea folosită de calculatoare, pragul este puțin peste 2⁻²⁴, iar 2⁻²³ este distanța de la 1 la următorul număr din format.',
-            en: 'This is the threshold with truncation. With rounding to nearest, the one computers use, the threshold is slightly above 2⁻²⁴, and 2⁻²³ is the distance from 1 to the next number of the format.',
+            ro: 'Pentru t = 24, cel mai mic ε cu fl(1 + ε) > 1 este 2⁻²³ doar la trunchiere. La rotunjirea la cel mai apropiat număr, cea folosită de calculatoare, pragul este puțin peste 2⁻²⁴, iar 2⁻²³ este distanța de la 1 la următorul număr din format.',
+            en: 'For t = 24, the smallest ε with fl(1 + ε) > 1 is 2⁻²³ only with truncation. With rounding to nearest, the one computers use, the threshold is slightly above 2⁻²⁴, and 2⁻²³ is the distance from 1 to the next number of the format.',
           },
         },
       ],
