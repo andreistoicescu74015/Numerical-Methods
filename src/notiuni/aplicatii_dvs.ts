@@ -23,8 +23,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Istoric - DVS' },
           scrie: {
-            ro: 'Eckhart-Young.',
-            en: 'Eckhart-Young.',
+            ro: '"Eckhart-Young".',
+            en: '"Eckhart-Young".',
           },
           corect: {
             ro: 'Eckart-Young, după Carl Eckart și Gale Young.',
@@ -34,19 +34,19 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
           scrie: {
-            ro: 'B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20).',
-            en: 'B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20).',
+            ro: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)".',
+            en: '"B = U(:, 1 : 20) S(1 : 20, 1 : 20) V(:, 1 : 20)".',
           },
           corect: {
-            ro: 'Ultimul factor se transpune: B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20)ᵀ. Altfel S(1 : 20, 1 : 20) are 20 de coloane, iar V(:, 1 : 20) are 371 de linii, deci produsul nu este definit.',
-            en: 'The last factor is transposed: B = U(:, 1 : 20)S(1 : 20, 1 : 20)V(:, 1 : 20)ᵀ. Otherwise S(1 : 20, 1 : 20) has 20 columns and V(:, 1 : 20) has 371 rows, so the product is not defined.',
+            ro: 'Ultimul factor se transpune: V(:, 1 : 20)ᵀ. Altfel S(1 : 20, 1 : 20) are 20 de coloane, iar V(:, 1 : 20) are 371 de linii, deci produsul nu este definit.',
+            en: 'The last factor is transposed: V(:, 1 : 20)ᵀ. Otherwise S(1 : 20, 1 : 20) has 20 columns and V(:, 1 : 20) has 371 rows, so the product is not defined.',
           },
         },
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
           scrie: {
-            ro: 'Imaginea aproximată cu k = 20 folosește doar 10% din memorie.',
-            en: 'The image approximated with k = 20 uses only 10% of the memory.',
+            ro: '"Imaginea B foloseste doar 10% din memoria imaginii A".',
+            en: '"Imaginea B foloseste doar 10% din memoria imaginii A" (the image B uses only 10% of the memory of the image A).',
           },
           corect: {
             ro: 'Folosește 11%: 14620/133189 ≈ 0.1098.',
@@ -56,8 +56,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
           scrie: {
-            ro: 'Imaginea refăcută cu 200 de componente din 359 este dată ca exemplu de compresie, cu 50% din informație.',
-            en: 'The image rebuilt from 200 of the 359 components is given as an example of compression, with 50% of the information.',
+            ro: '"Putem recupera o imagine fidela cu doar 200 de componente principale, in loc de 359, cat are imaginea originala (i.e. 50% informatie din imaginea originala)".',
+            en: '"Putem recupera o imagine fidela cu doar 200 de componente principale, in loc de 359, cat are imaginea originala (i.e. 50% informatie din imaginea originala)" (a faithful image can be recovered with only 200 principal components instead of the 359 of the original image, i.e. 50% of the information in it).',
           },
           corect: {
             ro: '200 din 359 înseamnă 56% dintre componente, iar memorarea lor cere mai mult loc decât imaginea: 200 · (359 + 371 + 1) = 146200 > 133189. Se economisește memorie doar pentru k ≤ 182.',
@@ -67,8 +67,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresie Lena' },
           scrie: {
-            ro: 'Pentru o imagine de 600 × 600 de pixeli, 30 de componente înseamnă 20% din date.',
-            en: 'For an image of 600 × 600 pixels, 30 components mean 20% of the data.',
+            ro: '"putem recupera o imagine fidela cu doar 30 de componente principale (20% din datele imaginii originale)".',
+            en: '"putem recupera o imagine fidela cu doar 30 de componente principale (20% din datele imaginii originale)" (a faithful image can be recovered with only 30 principal components, 20% of the data of the original image).',
           },
           corect: {
             ro: 'Înseamnă 10%: 30 · (600 + 600 + 1) = 36030 din 360000 de numere.',
@@ -78,8 +78,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 5.15' },
           scrie: {
-            ro: 'A_k este singura matrice de rang k care atinge minimul în norma Frobenius.',
-            en: 'A_k is the only matrix of rank k that reaches the minimum in the Frobenius norm.',
+            ro: '"Mai mult A_k este unica matrice de rang k pentru care acest minim este atins".',
+            en: '"Mai mult A_k este unica matrice de rang k pentru care acest minim este atins" (moreover, A_k is the only matrix of rank k for which this minimum is reached).',
           },
           corect: {
             ro: 'Este singura exact când σ_k > σ_(k+1). Pentru A = I_2 și k = 1, și diag(1, 0), și diag(0, 1) au eroarea 1.',
@@ -89,8 +89,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 5.15' },
           scrie: {
-            ro: 'Descompunerea valorilor singulare este scrisă Σ = UAVᴴ.',
-            en: 'The singular value decomposition is written Σ = UAVᴴ.',
+            ro: '"Σ = UAVᴴ".',
+            en: '"Σ = UAVᴴ".',
           },
           corect: {
             ro: 'Este Σ = UᴴAV, adică A = UΣVᴴ; altfel A_k nu s-ar scrie cu coloanele lui U și V.',
@@ -149,8 +149,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.1.2' },
           scrie: {
-            ro: 'În calculul cu rotunjire, valorile proprii calculate σ̂_i vor fi toate nenule.',
-            en: 'In computation with rounding, the computed eigenvalues σ̂_i will all be nonzero.',
+            ro: '"valorile proprii calculate σ̂_i vor fi toate nenule".',
+            en: '"valorile proprii calculate σ̂_i vor fi toate nenule" (the computed eigenvalues σ̂_i will all be nonzero).',
           },
           corect: {
             ro: 'Este vorba de valorile singulare calculate σ̂_i.',
@@ -266,8 +266,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 5.6.3' },
           scrie: {
-            ro: 'Pentru A din Cᵐˣⁿ, vectorul b este din Cⁿ.',
-            en: 'For A in Cᵐˣⁿ, the vector b is in Cⁿ.',
+            ro: '"vectorul b ∈ Cⁿ".',
+            en: '"vectorul b ∈ Cⁿ" (the vector b ∈ Cⁿ).',
           },
           corect: {
             ro: 'b este din Cᵐ, ca Ax.',
@@ -277,30 +277,30 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.134)' },
           scrie: {
-            ro: 'În varianta cu ponderi, unde C = diag(c_i) înmulțește liniile perturbației, multiplicatorii sunt λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²).',
-            en: 'In the variant with weights, where C = diag(c_i) multiplies the rows of the perturbation, the multipliers are λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²).',
+            ro: '"λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²)".',
+            en: '"λ* = 2(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²)".',
           },
           corect: {
-            ro: 'Lipsește factorul C²: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Fără el, legătura (A + E)x = b + r nu este satisfăcută când C ≠ I.',
-            en: 'The factor C² is missing: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Without it, the constraint (A + E)x = b + r is not satisfied when C ≠ I.',
+            ro: 'Lipsește factorul C², unde C = diag(c_i) are ponderile liniilor: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Fără el, legătura (A + E)x = b + r nu este satisfăcută când C ≠ I.',
+            en: 'The factor C² is missing, where C = diag(c_i) holds the weights of the rows: λ* = 2C²(Ax − b)/(xᵀD̃⁻²x + d_(n+1)⁻²). Without it, the constraint (A + E)x = b + r is not satisfied when C ≠ I.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'relația (5.136)' },
           scrie: {
-            ro: 'Valoarea minimă pentru x fixat are factorul 1/4 și ponderile c_i⁻²: (1/4) Σ c_i⁻²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²).',
-            en: 'The minimal value for a fixed x has the factor 1/4 and the weights c_i⁻²: (1/4) Σ c_i⁻²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²).',
+            ro: '"f(x) = (1/4) Σ_(i=1:m) c_i⁻²(a_iᵀx − b_i)² / (Σ_(i=1:n) x_i²d_i⁻² + d_(n+1)⁻²)".',
+            en: '"f(x) = (1/4) Σ_(i=1:m) c_i⁻²(a_iᵀx − b_i)² / (Σ_(i=1:n) x_i²d_i⁻² + d_(n+1)⁻²)".',
           },
           corect: {
-            ro: 'Nu are factorul 1/4, iar ponderile sunt c_i²: Σ c_i²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²). Pentru A = [1; 2], b = (2, 1), x = 1 și ponderi 1, ea este 1 = σ_2², iar cu 1/4 ar ieși sub minim.',
-            en: 'It does not have the factor 1/4, and the weights are c_i²: Σ c_i²(a_iᵀx − b_i)² / (Σ x_i²d_i⁻² + d_(n+1)⁻²). For A = [1; 2], b = (2, 1), x = 1 and weights 1, it is 1 = σ_2², while with 1/4 it would be below the minimum.',
+            ro: 'Factorul 1/4 nu trebuie, iar ponderile sunt c_i²: f(x) = Σ_(i=1:m) c_i²(a_iᵀx − b_i)² / (Σ_(i=1:n) x_i²d_i⁻² + d_(n+1)⁻²). Pentru A = [1; 2], b = (2, 1), x = 1 și ponderi 1, ea este 1 = σ_2², iar cu 1/4 ar ieși sub minim.',
+            en: 'The factor 1/4 should not be there, and the weights are c_i²: f(x) = Σ_(i=1:m) c_i²(a_iᵀx − b_i)² / (Σ_(i=1:n) x_i²d_i⁻² + d_(n+1)⁻²). For A = [1; 2], b = (2, 1), x = 1 and weights 1, it is 1 = σ_2², while with 1/4 it would be below the minimum.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'relația (5.149)' },
           scrie: {
-            ro: 'F* = −U_2Σ_2[V_21; V_22]ᴴ.',
-            en: 'F* = −U_2Σ_2[V_21; V_22]ᴴ.',
+            ro: '"F* = −U_2Σ_2[V_21; V_22]ᴴ".',
+            en: '"F* = −U_2Σ_2[V_21; V_22]ᴴ".',
           },
           corect: {
             ro: 'F* = −U_2Σ_2[V_12; V_22]ᴴ: lui Σ_2 îi corespund ultimele coloane ale lui V, adică blocurile V_12 și V_22.',
@@ -310,8 +310,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.2.2' },
           scrie: {
-            ro: 'Dreapta obținută cu CMMPT minimizează suma pătratelor distanțelor de la puncte la dreaptă.',
-            en: 'The line obtained with CMMPT minimizes the sum of the squared distances from the points to the line.',
+            ro: '"Dreapta albastră, obținută cu CMMPT, minimizează suma pătratelor distanțelor până la eșantioane, în sensul propriu de distanță de la o dreaptă la un punct".',
+            en: '"Dreapta albastră, obținută cu CMMPT, minimizează suma pătratelor distanțelor până la eșantioane, în sensul propriu de distanță de la o dreaptă la un punct" (the blue line, obtained with CMMPT, minimizes the sum of the squared distances to the samples, in the proper sense of the distance from a line to a point).',
           },
           corect: {
             ro: 'Cu normarea α² + β² + γ² = 1 se minimizează suma pătratelor valorilor αξ_i + βη_i + γ. Distanțele cer α² + β² = 1: pentru (10, 0), (11, 2), (12, 1), (13, 3) dreapta obținută are suma 1.164, iar cea mai mică posibilă este 1.',

@@ -23,8 +23,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS' },
           scrie: {
-            ro: 'Spectrul {2, 0} al matricei AᵀA rotunjite este comparat direct cu valorile singulare {√2.000001, 0.001}.',
-            en: 'The spectrum {2, 0} of the rounded matrix AᵀA is compared directly with the singular values {√2.000001, 0.001}.',
+            ro: '"avand spectrul λ(A) = {2, 0}, si deci mult diferit de σ(A) = {√2.000001, 0.001}".',
+            en: '"avand spectrul λ(A) = {2, 0}, si deci mult diferit de σ(A) = {√2.000001, 0.001}" (with the spectrum λ(A) = {2, 0}, so very different from σ(A) = {√2.000001, 0.001}).',
           },
           corect: {
             ro: 'Valorile singulare calculate din acest spectru sunt radicalii lui, √2 și 0: prima iese bine, iar 0.001 se pierde.',
@@ -58,12 +58,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.7' },
           scrie: {
-            ro: 'Valorile singulare ale unei matrice cu min(m, n) > 4 nu pot fi calculate într-un număr finit de operații aritmetice.',
-            en: 'The singular values of a matrix with min(m, n) > 4 cannot be computed in a finite number of arithmetic operations.',
+            ro: '"min(m, n) > 4 nu pot fi calculate într-un număr finit de operații aritmetice".',
+            en: '"min(m, n) > 4 nu pot fi calculate într-un număr finit de operații aritmetice" (for min(m, n) > 4, the singular values cannot be computed in a finite number of arithmetic operations).',
           },
           corect: {
-            ro: 'Pragul 4 este pentru operații aritmetice și extrageri de radicali. Fără radicali nu ies nici valorile singulare ale matricei [2 1; 0 1], pentru care σ² = 3 ± √5.',
-            en: 'The threshold 4 is for arithmetic operations and roots. Without roots not even the singular values of the matrix [2 1; 0 1] can be obtained, for which σ² = 3 ± √5.',
+            ro: 'Este adevărat când se admit și extragerile de radicali. Doar cu cele patru operații nu ies nici valorile singulare ale matricei [2 1; 0 1], pentru care σ² = 3 ± √5.',
+            en: 'This is true when roots are allowed as well. With the four operations alone not even the singular values of the matrix [2 1; 0 1] can be obtained, for which σ² = 3 ± √5.',
           },
         },
       ],
@@ -139,8 +139,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - un pas DVS in faza iterativa' },
           scrie: {
-            ro: 'μ = g_(n−1)² + f_n² + η/(δ + sgn(δ)√(δ² + η)). La fel scrie cartea cursului.',
-            en: 'μ = g_(n−1)² + f_n² + η/(δ + sgn(δ)√(δ² + η)). The course book writes the same.',
+            ro: '"μ = g_(n−1)² + f_n² + η/(δ + sgn(δ)√(δ² + η))". La fel scrie cartea cursului.',
+            en: '"μ = g_(n−1)² + f_n² + η/(δ + sgn(δ)√(δ² + η))". The course book writes the same.',
           },
           corect: {
             ro: 'Ultimul termen se scade. Pentru f = (3, 2, 1) și g = (1, 1), blocul [5 2; 2 2] are valorile proprii 6 și 1: cu minus iese 1, cu plus iese 3, care nu este o valoare proprie.',
@@ -172,8 +172,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - un pas DVS in faza iterativa' },
           scrie: {
-            ro: 'P_12 = diag(P̃_12, I_(m−2)). La fel scrie cartea cursului.',
-            en: 'P_12 = diag(P̃_12, I_(m−2)). The course book writes the same.',
+            ro: '"P_12 = diag(P̃_12, I_(m−2))". La fel scrie cartea cursului.',
+            en: '"P_12 = diag(P̃_12, I_(m−2))". The course book writes the same.',
           },
           corect: {
             ro: 'P_12 = diag(P̃_12, I_(n−2)): rotația se aplică la dreapta, K = JP_12, iar J are n coloane.',
@@ -183,8 +183,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS - un pas DVS in faza iterativa' },
           scrie: {
-            ro: 'T′ = J′ᵀJ′ este aceeași cu matricea dată de pasul QR simetric implicit pentru T. La fel scrie cartea cursului.',
-            en: 'T′ = J′ᵀJ′ is the same as the matrix given by the implicit symmetric QR step for T. The course book writes the same.',
+            ro: '"matricea T′ = (J′)ᵀJ′ este aceeasi cu cea corespunzatoare pasului QR simetric implicit". La fel scrie cartea cursului.',
+            en: '"matricea T′ = (J′)ᵀJ′ este aceeasi cu cea corespunzatoare pasului QR simetric implicit" (the matrix T′ = (J′)ᵀJ′ is the same as the one of the implicit symmetric QR step). The course book writes the same.',
           },
           corect: {
             ro: 'Este aceeași până la semnele elementelor de lângă diagonală. Pentru f = (3, 2, 1), g = (1, 1) și μ = 1, elementul (2, 3) iese −0.187 într-o matrice și 0.187 în cealaltă.',
@@ -236,8 +236,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.97)' },
           scrie: {
-            ro: 'Condițiile sunt g(n − q + 1 : n − 1) = 0 și g_i ≠ 0 pentru i = p + 1 : n − q.',
-            en: 'The conditions are g(n − q + 1 : n − 1) = 0 and g_i ≠ 0 for i = p + 1 : n − q.',
+            ro: '"g(n − q + 1 : n − 1) = 0, g_i ≠ 0, i = p + 1 : n − q".',
+            en: '"g(n − q + 1 : n − 1) = 0, g_i ≠ 0, i = p + 1 : n − q".',
           },
           corect: {
             ro: 'Pentru q > 0, și g_(n−q) este 0, pentru că leagă J_22 de J_33: g(n − q : n − 1) = 0, iar g_i ≠ 0 pentru i = p + 1 : n − q − 1.',
@@ -247,8 +247,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.99)' },
           scrie: {
-            ro: 'Matricele de transformare sunt diag(I_p, U_22, I_(m−p−q)) și diag(I_p, V_22, I_(n−p−q)).',
-            en: 'The transformation matrices are diag(I_p, U_22, I_(m−p−q)) and diag(I_p, V_22, I_(n−p−q)).',
+            ro: '"diag(I_p, U_22, I_(m−p−q))ᴴJdiag(I_p, V_22, I_(n−p−q))".',
+            en: '"diag(I_p, U_22, I_(m−p−q))ᴴJdiag(I_p, V_22, I_(n−p−q))".',
           },
           corect: {
             ro: 'Sunt diag(I_p, U_22, I_(m−n+q)) și diag(I_p, V_22, I_q): U_22 și V_22 au ordinul n − p − q, iar ordinele întregi trebuie să fie m și n.',
@@ -339,8 +339,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Algoritmul DVS' },
           scrie: {
-            ro: 'După diagonalizare urmează doar permutările care ordonează valorile singulare.',
-            en: 'After the diagonalization only the permutations that order the singular values follow.',
+            ro: 'Lipsește corectarea semnelor, înaintea permutărilor care ordonează valorile singulare.',
+            en: 'The correction of the signs, before the permutations that order the singular values, is missing.',
           },
           corect: {
             ro: 'Înaintea lor se corectează semnele, pentru că elementele diagonale pot ieși negative: pentru A = [3 1; 4 2], bidiagonalizarea dă f_1 = −5.',
@@ -373,8 +373,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Stabilitatea numerica a alg. DVS' },
           scrie: {
-            ro: '‖ŨΣ̂Ṽ − A‖ ≤ pol(m, n)‖A‖ε_M.',
-            en: '‖ŨΣ̂Ṽ − A‖ ≤ pol(m, n)‖A‖ε_M.',
+            ro: '"‖ŨΣ̂Ṽ − A‖ ≤ pol(m, n)‖A‖ε_M".',
+            en: '"‖ŨΣ̂Ṽ − A‖ ≤ pol(m, n)‖A‖ε_M".',
           },
           corect: {
             ro: 'Lipsește o transpunere: ‖ŨΣ̂Ṽᵀ − A‖ ≤ pol(m, n)‖A‖ε_M.',
@@ -384,8 +384,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Stabilitatea numerica a alg. DVS' },
           scrie: {
-            ro: 'Cea mai mare acumulare a erorilor are loc la reducerea la forma bidiagonală, iar contribuția fazei iterative este modestă. La fel scrie cartea cursului.',
-            en: 'The largest accumulation of errors takes place in the reduction to bidiagonal form, and the contribution of the iterative phase is modest. The course book writes the same.',
+            ro: '"Cea mai mare acumulare a erorilor are loc in faza de reducere la forma bidiagonala, faza iterativa a algoritmului DVS are o contributie modesta". La fel scrie cartea cursului.',
+            en: '"Cea mai mare acumulare a erorilor are loc in faza de reducere la forma bidiagonala, faza iterativa a algoritmului DVS are o contributie modesta" (the largest accumulation of errors takes place in the reduction to bidiagonal form, the iterative phase of the SVD algorithm has a modest contribution). The course book writes the same.',
           },
           corect: {
             ro: 'Calculele nu confirmă: pe matrice aleatoare 60 × 40, în simplă precizie, eroarea valorilor singulare a fost în medie 0.76 σ_1ε_M după bidiagonalizare, iar faza iterativă a mai adăugat 5.85 σ_1ε_M.',
@@ -395,8 +395,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.115)' },
           scrie: {
-            ro: 'ΔV = Ũ − V̂.',
-            en: 'ΔV = Ũ − V̂.',
+            ro: '"ΔV = Ũ − V̂".',
+            en: '"ΔV = Ũ − V̂".',
           },
           corect: {
             ro: 'ΔV = Ṽ − V̂: Ũ are ordinul m, iar V̂ ordinul n.',
@@ -428,8 +428,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Exemplu pt alg. DVS' },
           scrie: {
-            ro: 'Reflectorii U și V dau Uu = ‖u‖e_1 și Vv = ‖v‖e_1. La fel scrie suportul de seminar.',
-            en: 'The reflectors U and V give Uu = ‖u‖e_1 and Vv = ‖v‖e_1. The seminar notes write the same.',
+            ro: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)". La fel scrie suportul de seminar.',
+            en: '"Uu = ‖u‖e_1 (dim. 2) si Vv = ‖v‖e_1 (dim. 3)" (Uu = ‖u‖e_1 and Vv = ‖v‖e_1). The seminar notes write the same.',
           },
           corect: {
             ro: 'Reflectorii construiți după regula cursului dau −σ_u e_1 și −σ_v e_1, cu σ_u = ±‖u‖ și σ_v = ±‖v‖ de semnul primei componente. Când semnele diferă, elementul (1, 1) iese negativ: pentru u = (1, −1) și v = (−1, 2, 3) este −5.29, deci se mai schimbă semnul primei coloane a lui U.',
@@ -439,12 +439,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.7' },
           scrie: {
-            ro: 'La punctul c, pentru I + uvᵀ, w este orice vector de normă 1 perpendicular pe v, iar blocul Yᵀ(I + uvᵀ)v̄ este scris 0.',
-            en: 'In part c, for I + uvᵀ, w is any vector of norm 1 perpendicular to v, and the block Yᵀ(I + uvᵀ)v̄ is written as 0.',
+            ro: '"putem construi o matrice ortogonală W ∈ Rⁿˣⁿ astfel încât Wū⊥v̄". Pentru w = Wū, blocul Yᵀ(I + uvᵀ)v̄ este apoi scris 0.',
+            en: '"putem construi o matrice ortogonală W ∈ Rⁿˣⁿ astfel încât Wū⊥v̄" (we can build an orthogonal matrix W ∈ Rⁿˣⁿ such that Wū⊥v̄). For w = Wū, the block Yᵀ(I + uvᵀ)v̄ is then written as 0.',
           },
           corect: {
-            ro: 'Blocul este ‖v‖Yᵀu și este 0 numai dacă u se scrie cu v̄ și w. Vectorul w se ia deci în planul lui u și v: w este u − (v̄ᵀu)v̄, împărțit la norma lui.',
-            en: 'The block is ‖v‖Yᵀu and is 0 only if u is a combination of v̄ and w. So w is taken in the plane of u and v: w is u − (v̄ᵀu)v̄, divided by its norm.',
+            ro: 'Blocul este ‖v‖Yᵀu și este 0 numai dacă u se scrie cu v̄ și w. Nu ajunge deci ca w să fie perpendicular pe v̄: el se ia în planul lui u și v, w fiind u − (v̄ᵀu)v̄, împărțit la norma lui.',
+            en: 'The block is ‖v‖Yᵀu and is 0 only if u is a combination of v̄ and w. So it is not enough for w to be perpendicular to v̄: it is taken in the plane of u and v, w being u − (v̄ᵀu)v̄, divided by its norm.',
           },
         },
       ],
@@ -473,8 +473,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.11' },
           scrie: {
-            ro: 'După algoritmul JQ, elementul nenul care trebuie anulat este în poziția (m, n + 1).',
-            en: 'After the JQ algorithm, the nonzero entry to be annihilated is in position (m, n + 1).',
+            ro: '"Pentru ca termenii nenuli să dispară (m, n + 1)".',
+            en: '"Pentru ca termenii nenuli să dispară (m, n + 1)" (to make the nonzero entries (m, n + 1) disappear).',
           },
           corect: {
             ro: 'Este în poziția (m, m + 1): matricea are doar n coloane.',
@@ -484,8 +484,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.11' },
           scrie: {
-            ro: 'În exemplul cu m = 3, a treia rotație este P_34. În algoritm, ciclul este după k, dar corpul lui folosește i, iar sub radical apare a²_(i,m=1).',
-            en: 'In the example with m = 3, the third rotation is P_34. In the algorithm the loop runs over k, but its body uses i, and a²_(i,m=1) appears under the root.',
+            ro: '"ρ = √(a_ii² + a_(i,m=1)²)". Ciclul este scris după k, dar corpul lui folosește i, iar în exemplul cu m = 3 rotația P_34 apare și în locul lui P_14.',
+            en: '"ρ = √(a_ii² + a_(i,m=1)²)". The loop is written over k, but its body uses i, and in the example with m = 3 the rotation P_34 also appears in place of P_14.',
           },
           corect: {
             ro: 'Rotațiile sunt, în ordine, P_34, P_24, P_14; ciclul este după i = m : −1 : 1, cu ρ = √(a_ii² + a²_(i,m+1)).',

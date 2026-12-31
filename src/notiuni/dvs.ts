@@ -65,8 +65,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'DVS' },
           scrie: {
-            ro: 'În demonstrație, blocurile de pe linia a doua a matricei Σ_1 = U_1ᵀAV_1 sunt scrise Û_1Av_1 și Û_1AV̂_1.',
-            en: 'In the proof, the blocks on the second row of the matrix Σ_1 = U_1ᵀAV_1 are written Û_1Av_1 and Û_1AV̂_1.',
+            ro: '"Σ_1 = U_1ᵀAV_1 = [u_1ᵀAv_1 u_1ᵀAV̂_1; Û_1Av_1 Û_1AV̂_1]".',
+            en: '"Σ_1 = U_1ᵀAV_1 = [u_1ᵀAv_1 u_1ᵀAV̂_1; Û_1Av_1 Û_1AV̂_1]".',
           },
           corect: {
             ro: 'Sunt Û_1ᵀAv_1 și Û_1ᵀAV̂_1: Û_1 are m linii și m − 1 coloane, deci produsul Û_1A nici nu este definit.',
@@ -76,8 +76,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'DVS' },
           scrie: {
-            ro: 'La pasul k al demonstrației, Ũ_kB_(k−1)Ṽ_k = [σ_k 0; 0 B_k].',
-            en: 'At step k of the proof, Ũ_kB_(k−1)Ṽ_k = [σ_k 0; 0 B_k].',
+            ro: '"Ũ_kB_(k−1)Ṽ_k = [σ_k 0; 0 B_k]".',
+            en: '"Ũ_kB_(k−1)Ṽ_k = [σ_k 0; 0 B_k]".',
           },
           corect: {
             ro: 'Este Ũ_kᵀB_(k−1)Ṽ_k = [σ_k 0; 0 B_k], ca în relația Σ_k = U_kᵀΣ_(k−1)V_k, în care U_k = diag(I, Ũ_k).',
@@ -87,8 +87,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Corolarul 5.2 și secțiunea 5.4.3' },
           scrie: {
-            ro: 'Descompunerea valorilor singulare este scrisă A = UᴴΣV.',
-            en: 'The singular value decomposition is written A = UᴴΣV.',
+            ro: '"A = UᴴΣV".',
+            en: '"A = UᴴΣV".',
           },
           corect: {
             ro: 'Este A = UΣVᴴ, pentru că UᴴAV = Σ.',
@@ -98,8 +98,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'laborator', nr: 6, loc: 'secțiunea 6.1.1' },
           scrie: {
-            ro: 'Valorile singulare σ_1, ..., σ_p sunt numite numere pozitive.',
-            en: 'The singular values σ_1, ..., σ_p are called positive numbers.',
+            ro: '"Numerele pozitive σ_i, i = 1 : p, p = min(m, n)".',
+            en: '"Numerele pozitive σ_i, i = 1 : p, p = min(m, n)" (the positive numbers σ_i).',
           },
           corect: {
             ro: 'Sunt nenegative: ultimele p − r, cu r rangul lui A, sunt 0.',
@@ -161,23 +161,23 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Conditionarea valorilor singulare' },
           scrie: {
-            ro: 'σ_min = min ‖Ax‖/‖x‖, fără condiție asupra tipului matricei.',
-            en: 'σ_min = min ‖Ax‖/‖x‖, with no condition on the type of the matrix.',
+            ro: '"σ_min = min_(‖x‖=1) ‖Ax‖".',
+            en: '"σ_min = min_(‖x‖=1) ‖Ax‖".',
           },
           corect: {
-            ro: 'Relația cere m ≥ n. Pentru m < n minimul este 0: A = [1.6 0.36 0.48; −1.2 0.48 0.64] are σ_2 = 1, dar A(0, 0.8, −0.6) = 0.',
-            en: 'The relation needs m ≥ n. For m < n the minimum is 0: A = [1.6 0.36 0.48; −1.2 0.48 0.64] has σ_2 = 1, but A(0, 0.8, −0.6) = 0.',
+            ro: 'Relația cere m ≥ n, condiție care nu este scrisă. Pentru m < n minimul este 0: A = [1.6 0.36 0.48; −1.2 0.48 0.64] are σ_2 = 1, dar A(0, 0.8, −0.6) = 0.',
+            en: 'The relation needs m ≥ n, a condition that is not written. For m < n the minimum is 0: A = [1.6 0.36 0.48; −1.2 0.48 0.64] has σ_2 = 1, but A(0, 0.8, −0.6) = 0.',
           },
         },
         {
           loc: { doc: 'carte', loc: 'Teorema 5.9' },
           scrie: {
-            ro: 'A este din Cⁿˣⁿ, deși p = min(m, n). Aceleași date sunt și în teoremele 5.10-5.12.',
-            en: 'A is in Cⁿˣⁿ, although p = min(m, n). The same data are in theorems 5.10-5.12.',
+            ro: '"Fie A ∈ Cⁿˣⁿ și σ(A) = {σ_1, σ_2, ..., σ_p}, p = min(m, n)".',
+            en: '"Fie A ∈ Cⁿˣⁿ și σ(A) = {σ_1, σ_2, ..., σ_p}, p = min(m, n)" (let A ∈ Cⁿˣⁿ and σ(A) = {σ_1, σ_2, ..., σ_p}, p = min(m, n)).',
           },
           corect: {
-            ro: 'A este din Cᵐˣⁿ, iar relația pentru σ_min cere m ≥ n.',
-            en: 'A is in Cᵐˣⁿ, and the relation for σ_min needs m ≥ n.',
+            ro: 'A este din Cᵐˣⁿ, și în teoremele 5.10-5.12, iar relația pentru σ_min cere m ≥ n.',
+            en: 'A is in Cᵐˣⁿ, also in theorems 5.10-5.12, and the relation for σ_min needs m ≥ n.',
           },
         },
       ],
@@ -208,8 +208,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia I - compresia imaginilor' },
           scrie: {
-            ro: 'Pentru imaginea de 359 × 371 de pixeli, A = σ_1u_1v_1ᵀ + σ_2u_2v_2ᵀ + ... + σ_nu_nv_nᵀ.',
-            en: 'For the image of 359 × 371 pixels, A = σ_1u_1v_1ᵀ + σ_2u_2v_2ᵀ + ... + σ_nu_nv_nᵀ.',
+            ro: '"A = σ_1u_1v_1ᵀ + σ_2u_2v_2ᵀ + ... + σ_nu_nv_nᵀ".',
+            en: '"A = σ_1u_1v_1ᵀ + σ_2u_2v_2ᵀ + ... + σ_nu_nv_nᵀ".',
           },
           corect: {
             ro: 'Suma are cel mult min(m, n) = 359 de termeni, nu n = 371: U are doar 359 de coloane, deci u_360 nu există.',
@@ -244,8 +244,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
           scrie: {
-            ro: 'Pentru X = UΣVᵀ, matricea de covarianță este XᵀX = VᵀΣ²V.',
-            en: 'For X = UΣVᵀ, the covariance matrix is XᵀX = VᵀΣ²V.',
+            ro: '"XᵀX = VᵀΣ²V".',
+            en: '"XᵀX = VᵀΣ²V".',
           },
           corect: {
             ro: 'Este XᵀX = V(ΣᵀΣ)Vᵀ: vectorii proprii sunt coloanele lui V, nu liniile.',
@@ -255,8 +255,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 5.2' },
           scrie: {
-            ro: 'Vectorii singulari la dreapta sunt v_j = Ve_j, cu j = 1 : m.',
-            en: 'The right singular vectors are v_j = Ve_j, with j = 1 : m.',
+            ro: '"vectorii singulari (la dreapta) v_j = Ve_j, j = 1 : m".',
+            en: '"vectorii singulari (la dreapta) v_j = Ve_j, j = 1 : m" (the right singular vectors v_j = Ve_j, j = 1 : m).',
           },
           corect: {
             ro: 'Sunt n, j = 1 : n, pentru că V este de ordin n.',
@@ -266,8 +266,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Propoziția 5.1' },
           scrie: {
-            ro: 'În demonstrație, Ũ = (1/√2) U(1 : n, :) și Û = U(n + 1 : m, :).',
-            en: 'In the proof, Ũ = (1/√2) U(1 : n, :) and Û = U(n + 1 : m, :).',
+            ro: '"Ũ = (1/√2)U(1 : n, :), Û = U(n + 1 : m, :)".',
+            en: '"Ũ = (1/√2)U(1 : n, :), Û = U(n + 1 : m, :)".',
           },
           corect: {
             ro: 'Se iau coloane, nu linii: Ũ = (1/√2) U(:, 1 : n) și Û = U(:, n + 1 : m). Doar așa blocurile au câte m linii și se potrivesc cu A.',
@@ -277,8 +277,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.4' },
           scrie: {
-            ro: 'În rezolvare, σ_i(A) = √(λ_i²(AᵀA)).',
-            en: 'In the solution, σ_i(A) = √(λ_i²(AᵀA)).',
+            ro: '"σ_i(A) = √(λ_i²(AᵀA))".',
+            en: '"σ_i(A) = √(λ_i²(AᵀA))".',
           },
           corect: {
             ro: 'Este σ_i(A) = √(λ_i(AᵀA)): cu pătratul sub radical ar ieși σ_i², nu σ_i.',
@@ -316,8 +316,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia V - "radicalul" unei matrice' },
           scrie: {
-            ro: 'Pentru A pozitiv semidefinită, în descompunerea valorilor singulare U = V.',
-            en: 'For a positive semidefinite A, U = V in the singular value decomposition.',
+            ro: '"cum A este pozitiv semidefinita, avem DVS-ul: A = VΣVᵀ, i.e. U = V".',
+            en: '"cum A este pozitiv semidefinita, avem DVS-ul: A = VΣVᵀ, i.e. U = V" (since A is positive semidefinite, its SVD is A = VΣVᵀ, i.e. U = V).',
           },
           corect: {
             ro: 'Se poate lua U = V, dar când A este singulară există și descompuneri cu U ≠ V: diag(1, 0) = U diag(1, 0) Vᵀ și pentru U = I, V = diag(1, −1). A = VΣVᵀ rămâne adevărată.',
@@ -353,8 +353,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia V - "radicalul" unei matrice' },
           scrie: {
-            ro: 'A^(1/2) este definit ca matricea simetrică pentru care A^(1/2)A^(1/2) = A.',
-            en: 'A^(1/2) is defined as the symmetric matrix for which A^(1/2)A^(1/2) = A.',
+            ro: '"Atunci definim radicalul acestei matrici, A^(1/2), ca matricea simetrica ce satisface: A^(1/2) A^(1/2) = A".',
+            en: '"Atunci definim radicalul acestei matrici, A^(1/2), ca matricea simetrica ce satisface: A^(1/2) A^(1/2) = A" (the square root is defined as the symmetric matrix that satisfies A^(1/2) A^(1/2) = A).',
           },
           corect: {
             ro: 'Definiția trebuie să ceară și ca A^(1/2) să fie pozitiv semidefinită; altfel nu este o singură matrice: [2 1; 1 2] și [1 2; 2 1] au amândouă pătratul [5 4; 4 5].',
@@ -386,8 +386,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.1' },
           scrie: {
-            ro: 'Pentru A din Rᵐˣⁿ și C = PAQ, matricele ortogonale sunt P din Rᵐˣⁿ și Q din Rᵐˣᵐ.',
-            en: 'For A in Rᵐˣⁿ and C = PAQ, the orthogonal matrices are P in Rᵐˣⁿ and Q in Rᵐˣᵐ.',
+            ro: '"P ∈ Rᵐˣⁿ, Q ∈ Rᵐˣᵐ două matrice ortogonale".',
+            en: '"P ∈ Rᵐˣⁿ, Q ∈ Rᵐˣᵐ două matrice ortogonale" (P ∈ Rᵐˣⁿ, Q ∈ Rᵐˣᵐ two orthogonal matrices).',
           },
           corect: {
             ro: 'P este din Rᵐˣᵐ și Q din Rⁿˣⁿ: o matrice ortogonală este pătrată, iar altfel produsul PAQ nu este definit.',
@@ -397,12 +397,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.5' },
           scrie: {
-            ro: 'La punctul b, s_i = √(1 − c_i²) sunt numite valorile singulare ale lui R, iar pentru invarianța la transformări ortogonale trimite la problema 4.1.',
-            en: 'In part b, s_i = √(1 − c_i²) are called the singular values of R, and for the invariance under orthogonal transformations it refers to problem 4.1.',
+            ro: '"s_i = √(1 − c_i²) valorile singulare ale matricei R".',
+            en: '"s_i = √(1 − c_i²) valorile singulare ale matricei R" (s_i = √(1 − c_i²) the singular values of the matrix R).',
           },
           corect: {
-            ro: 's_i sunt valorile singulare ale lui T, matricea liniilor eliminate, completate cu 0 până la n; ale lui R sunt c_i. Invarianța este demonstrată în problema 5.1.',
-            en: 's_i are the singular values of T, the matrix of the removed rows, filled with 0 up to n of them; those of R are c_i. The invariance is proved in problem 5.1.',
+            ro: 'Sunt valorile singulare ale lui T, matricea liniilor eliminate, completate cu 0 până la n; ale lui R sunt c_i. Invarianța la transformări ortogonale, pentru care trimite la problema 4.1, este demonstrată în problema 5.1.',
+            en: 'They are the singular values of T, the matrix of the removed rows, filled with 0 up to n of them; those of R are c_i. The invariance under orthogonal transformations, for which it refers to problem 4.1, is proved in problem 5.1.',
           },
         },
       ],
@@ -436,8 +436,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 1' },
           scrie: {
-            ro: 'Normele Schatten sunt notate ‖A‖_p, ca normele induse, fără condiție asupra lui p. Apare atunci ‖A‖₂ = ‖A‖_F lângă ‖A‖_∞ = ‖A‖₂.',
-            en: 'The Schatten norms are written ‖A‖_p, like the induced norms, with no condition on p. Then ‖A‖₂ = ‖A‖_F appears next to ‖A‖_∞ = ‖A‖₂.',
+            ro: '"‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" și "‖A‖_∞ = σ_1 = ‖A‖₂".',
+            en: '"‖A‖₂ = √(σ_1² + ... + σ_r²) = ‖A‖_F" and "‖A‖_∞ = σ_1 = ‖A‖₂".',
           },
           corect: {
             ro: 'Este nevoie de alt semn, de exemplu |A|_p, și de p ≥ 1: |A|_2 = ‖A‖_F, |A|_∞ = ‖A‖₂. Pentru p = 1/2 inegalitatea triunghiului cade: |diag(1, 0) + diag(0, 1)| = 4, iar suma celor două valori este 2.',
@@ -447,8 +447,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'secțiunea 5.1' },
           scrie: {
-            ro: 'σ_1 = ‖A‖₂ = max ‖Ax‖₂ = ‖x‖ = 1.',
-            en: 'σ_1 = ‖A‖₂ = max ‖Ax‖₂ = ‖x‖ = 1.',
+            ro: '"σ_1 = ‖A‖₂ = max‖Ax‖₂ = ‖x‖ = 1".',
+            en: '"σ_1 = ‖A‖₂ = max‖Ax‖₂ = ‖x‖ = 1".',
           },
           corect: {
             ro: 'σ_1 = ‖A‖₂ este maximul lui ‖Ax‖₂ pentru ‖x‖ = 1: condiția de sub max a fost tipărită ca o egalitate.',
@@ -458,8 +458,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'seminar', nr: 5, loc: 'Problema 5.2' },
           scrie: {
-            ro: '‖A‖_F = √(σ_1² + σ_1² + ... + σ_r²).',
-            en: '‖A‖_F = √(σ_1² + σ_1² + ... + σ_r²).',
+            ro: '"‖A‖_F = ‖Σ‖_F = √(σ_1² + σ_1² + ... + σ_r²)".',
+            en: '"‖A‖_F = ‖Σ‖_F = √(σ_1² + σ_1² + ... + σ_r²)".',
           },
           corect: {
             ro: 'Al doilea termen este σ_2²: pentru valorile singulare 2 și 1 norma este √5, nu √8.',
@@ -541,8 +541,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'I', titlu: 'Aplicatii - descompunerea valorilor singulare' },
           scrie: {
-            ro: 'Pentru o matrice oarecare, A⁺ = VΣ⁻¹Uᵀ.',
-            en: 'For any matrix, A⁺ = VΣ⁻¹Uᵀ.',
+            ro: '"pseudo-inversa: A† = VΣ⁻¹Uᵀ".',
+            en: '"pseudo-inversa: A† = VΣ⁻¹Uᵀ" (the pseudoinverse: A† = VΣ⁻¹Uᵀ).',
           },
           corect: {
             ro: 'Este A⁺ = VΣ⁺Uᵀ, unde Σ⁺, de tip n × m, are pe diagonală 1/σ_1, ..., 1/σ_r și 0 în rest. Σ⁻¹ există doar pentru A pătrată și nesingulară.',
@@ -552,8 +552,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.55)' },
           scrie: {
-            ro: 'A⁺ = U_1Σ_1⁻¹V_1ᴴ.',
-            en: 'A⁺ = U_1Σ_1⁻¹V_1ᴴ.',
+            ro: '"A⁺ = U_1Σ_1⁻¹V_1ᴴ".',
+            en: '"A⁺ = U_1Σ_1⁻¹V_1ᴴ".',
           },
           corect: {
             ro: 'A⁺ = V_1Σ_1⁻¹U_1ᴴ, cum arată și suma v_ju_jᴴ/σ_j din aceeași relație. Pentru A de tip 5 × 3, A⁺ este de tip 3 × 5, iar forma tipărită dă o matrice 5 × 3.',
@@ -563,8 +563,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Propoziția 5.5' },
           scrie: {
-            ro: 'În demonstrație, ‖X‖_F = ‖[Σ_1⁻¹ 0; Y_12 Y_22]‖_F.',
-            en: 'In the proof, ‖X‖_F = ‖[Σ_1⁻¹ 0; Y_12 Y_22]‖_F.',
+            ro: '"‖X‖_F = ‖[Σ_1⁻¹ 0; Y_12 Y_22]‖_F".',
+            en: '"‖X‖_F = ‖[Σ_1⁻¹ 0; Y_12 Y_22]‖_F".',
           },
           corect: {
             ro: 'Pe linia a doua este Y_21, cum scrie relația dinainte, X = V[Σ_1⁻¹ 0; Y_21 Y_22]Uᴴ.',
@@ -601,8 +601,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 3' },
           scrie: {
-            ro: 'Σ(1 : r, 1 : r)V(:, 1 : r) este epică.',
-            en: 'Σ(1 : r, 1 : r)V(:, 1 : r) is epic.',
+            ro: '"Σ(1 : r, 1 : r)V(:, 1 : r) este epica".',
+            en: '"Σ(1 : r, 1 : r)V(:, 1 : r) este epica" (Σ(1 : r, 1 : r)V(:, 1 : r) is epic).',
           },
           corect: {
             ro: 'Epică este Σ(1 : r, 1 : r)V(:, 1 : r)ᵀ. Fără transpunere, pentru r < n, produsul nu este definit.',
@@ -612,8 +612,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 3' },
           scrie: {
-            ro: 'Dacă v_1, ..., v_k sunt o bază ortogonală a lui S, atunci P = VVᵀ. La fel scriu cartea cursului și suportul de seminar.',
-            en: 'If v_1, ..., v_k are an orthogonal basis of S, then P = VVᵀ. The course book and the seminar notes write the same.',
+            ro: '"formeaza o baza ortogonala a lui S, atunci P = VVᵀ". La fel scriu cartea cursului și suportul de seminar.',
+            en: '"formeaza o baza ortogonala a lui S, atunci P = VVᵀ" (the columns of V form an orthogonal basis of S, then P = VVᵀ). The course book and the seminar notes write the same.',
           },
           corect: {
             ro: 'Baza trebuie să fie ortonormală, adică vectorii să aibă și norma 1: pentru coloanele (1, 1) și (1, −1), VVᵀ = 2I nu este un proiector.',
@@ -623,8 +623,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Propoziția 5.6' },
           scrie: {
-            ro: 'Descompunerea este scrisă Σ = UAVᴴ, iar complementul ortogonal al lui Im U_1 este luat în Cⁿ.',
-            en: 'The decomposition is written Σ = UAVᴴ, and the orthogonal complement of Im U_1 is taken in Cⁿ.',
+            ro: '"Σ = UAVᴴ". Mai jos, complementul ortogonal al lui Im U_1 este luat în Cⁿ.',
+            en: '"Σ = UAVᴴ". Further on, the orthogonal complement of Im U_1 is taken in Cⁿ.',
           },
           corect: {
             ro: 'Este Σ = UᴴAV, iar complementul este în Cᵐ, unde sunt coloanele lui U.',
@@ -660,8 +660,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Conditionarea valorilor singulare' },
           scrie: {
-            ro: 'σ_k este minimul după subspațiile de dimensiune n − k al maximului lui ‖Ax‖/‖x‖. La fel scrie cartea cursului.',
-            en: 'σ_k is the minimum over the subspaces of dimension n − k of the maximum of ‖Ax‖/‖x‖. The course book writes the same.',
+            ro: '"min_(dim Υ = n − k) max_(x ∈ Υ) ‖Ax‖/‖x‖". La fel scrie cartea cursului.',
+            en: '"min_(dim Υ = n − k) max_(x ∈ Υ) ‖Ax‖/‖x‖". The course book writes the same.',
           },
           corect: {
             ro: 'Dimensiunea este n − k + 1. Pentru diag(3, 1) și k = 1, cu n − k ar ieși 1 = σ_2, nu σ_1 = 3.',
@@ -671,8 +671,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Conditionarea valorilor singulare' },
           scrie: {
-            ro: 'Numele teoremei generalizate este scris Courant-Fisher, iar σ_1(E) apare o dată ca σ_1E.',
-            en: 'The name of the generalized theorem is written Courant-Fisher, and σ_1(E) appears once as σ_1E.',
+            ro: '"Courant-Fisher" și "σ_k(A) + σ_1E".',
+            en: '"Courant-Fisher" and "σ_k(A) + σ_1E".',
           },
           corect: {
             ro: 'Este teorema Courant-Fischer, iar marginea este σ_k(A) + σ_1(E).',
@@ -682,8 +682,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Teorema 5.11' },
           scrie: {
-            ro: 'Din teoremă ar rezulta că adăugarea unei coloane sau a unei linii mărește valoarea singulară maximă și o micșorează pe cea minimă.',
-            en: 'The theorem is said to imply that adding a column or a row increases the largest singular value and decreases the smallest one.',
+            ro: '"adăugarea unei coloane sau unei linii la o matrice dată are ca efect creșterea valorii singulare maxime (i.e. a normei spectrale) și scăderea valorii singulare minime".',
+            en: '"adăugarea unei coloane sau unei linii la o matrice dată are ca efect creșterea valorii singulare maxime (i.e. a normei spectrale) și scăderea valorii singulare minime" (adding a column or a row to a given matrix increases the largest singular value and decreases the smallest one).',
           },
           corect: {
             ro: 'Cea maximă nu scade. Cea minimă nu crește doar cât timp numărul coloanelor (liniilor) de la care se pornește este mai mic decât min(m, n): de la [1] la [1; 1] ea crește de la 1 la √2.',
@@ -715,8 +715,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'relația (5.108)' },
           scrie: {
-            ro: 'Σ(σ_j(A + E) − σ_j(E))² ≤ ‖E‖_F².',
-            en: 'Σ(σ_j(A + E) − σ_j(E))² ≤ ‖E‖_F².',
+            ro: '"Σ_(j=1:p) (σ_j(A + E) − σ_j(E))² ≤ ‖E‖_F²".',
+            en: '"Σ_(j=1:p) (σ_j(A + E) − σ_j(E))² ≤ ‖E‖_F²".',
           },
           corect: {
             ro: 'Se scade σ_j(A): Σ(σ_j(A + E) − σ_j(A))² ≤ ‖E‖_F². Pe datele din exemplul 5.4 suma tipărită este ≈ 5, iar ‖E‖_F² = 10⁻⁶.',
@@ -726,8 +726,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'Exemplul 5.4' },
           scrie: {
-            ro: '√((σ̂_1 − σ_1)² + (σ̂_2 − σ_2)²) ≈ 0.48 · 10⁻⁴.',
-            en: '√((σ̂_1 − σ_1)² + (σ̂_2 − σ_2)²) ≈ 0.48 · 10⁻⁴.',
+            ro: '"√((σ̂_1 − σ_1)² + (σ̂_2 − σ_2)²) ≈ 0.48 · 10⁻⁴".',
+            en: '"√((σ̂_1 − σ_1)² + (σ̂_2 − σ_2)²) ≈ 0.48 · 10⁻⁴".',
           },
           corect: {
             ro: 'Este ≈ 0.48 · 10⁻³, cum dau și valorile din exemplu: σ̂_2 = 1.00048 și σ_2 = 1.',
@@ -737,8 +737,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'carte', loc: 'secțiunea 5.4.3' },
           scrie: {
-            ro: 'Vectorii singulari sunt asociați setului λ_I.',
-            en: 'The singular vectors are associated with the set λ_I.',
+            ro: '"generat de vectorii singulari asociați setului λ_I".',
+            en: '"generat de vectorii singulari asociați setului λ_I" (generated by the singular vectors associated with the set λ_I).',
           },
           corect: {
             ro: 'Setul este σ_I, de valori singulare, cum este definit în aceeași frază.',

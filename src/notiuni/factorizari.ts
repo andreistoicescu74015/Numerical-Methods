@@ -18,8 +18,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'III', titlu: 'Factorizari LU' },
           scrie: {
-            ro: 'O matrice are o unică factorizare LU și LDU dacă și numai dacă submatricele lider principale A[k], k = 1 : n − 1, sunt nesingulare.',
-            en: 'A matrix has a unique LU and LDU factorization if and only if the leading principal submatrices A[k], k = 1 : n − 1, are nonsingular.',
+            ro: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′". La fel scrie cartea cursului.',
+            en: '"daca definim D = diag(u_11 ... u_nn) si U′ = D⁻¹U, atunci avem descompunerea A = LDU′" (if we define D = diag(u_11 ... u_nn) and U′ = D⁻¹U, then we have the decomposition A = LDU′). The course book writes the same.',
           },
           corect: {
             ro: 'Unicitatea cere și 1 pe o diagonală: a lui L (Doolittle) sau a lui U (Crout), iar la LDU a amândurora. Altfel, din A = LU iese și A = (LD)(D⁻¹U), pentru orice D diagonală nesingulară.',

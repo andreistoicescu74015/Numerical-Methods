@@ -154,8 +154,8 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
           scrie: {
-            ro: 'Se dă un set de m date {x_1, ..., x_N}.',
-            en: 'A set of m data {x_1, ..., x_N} is given.',
+            ro: '"avem un set de m date {x_1, ..., x_N} ⊆ Rⁿ".',
+            en: '"avem un set de m date {x_1, ..., x_N} ⊆ Rⁿ" (we have a set of m data {x_1, ..., x_N} ⊆ Rⁿ).',
           },
           corect: {
             ro: 'Sunt N date, iar X, care le are pe linii, este de tip N × n.',
@@ -165,12 +165,12 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'VI', titlu: 'Aplicatia VII - reducerea dimensiunii datelor folosind PCA' },
           scrie: {
-            ro: 'Matricea scorurilor T = XV = UΣ este din Rᵐˣⁿ.',
-            en: 'The matrix of the scores T = XV = UΣ is in Rᵐˣⁿ.',
+            ro: '"T = XV = UΣ ∈ Rᵐˣⁿ".',
+            en: '"T = XV = UΣ ∈ Rᵐˣⁿ".',
           },
           corect: {
-            ro: 'Este de tip N × n, ca X: are câte o linie pentru fiecare dintre cele N date.',
-            en: 'It is of type N × n, like X: it has one row for each of the N data.',
+            ro: 'T este de tip N × n, ca X: are câte o linie pentru fiecare dintre cele N date.',
+            en: 'T is of type N × n, like X: it has one row for each of the N data.',
           },
         },
       ],
