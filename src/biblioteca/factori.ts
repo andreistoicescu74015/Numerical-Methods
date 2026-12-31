@@ -388,8 +388,8 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
     seMentine: {
       text: siApoi(
         {
-          ro: `Pasul k folosește doar primele k − 1 coloane ale lui L, care sunt gata, și coloana k a lui ${A} de la diagonală în jos, care nu este încă scrisă. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul și împărțirea cer ca sub radical să fie o valoare pozitivă). Pentru i < k, ${a}_ik = ${a}_ki, pentru că ${A} este simetrică, iar ${a}_ki este într-o coloană gata, care nu s-a schimbat. ${A} este deci egală cu LLᵀ în primele k coloane.`,
-          en: `Step k uses only the first k − 1 columns of L, which are done, and column k of ${A} from the diagonal down, which is not written yet. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root and the division need a positive value under the root). For i < k, ${a}_ik = ${a}_ki, because ${A} is symmetric, and ${a}_ki is in a column already done, which has not changed. So ${A} equals LLᵀ in the first k columns.`,
+          ro: `Pasul k folosește doar primele k − 1 coloane ale lui L, care sunt gata, și coloana k a lui ${A} de la diagonală în jos, care nu este încă scrisă. Ecuația lui ${a}_kk din ${A} = LLᵀ îl dă pe l_kk, scris peste ${a}_kk, apoi, pentru i > k, cea a lui ${a}_ik îl dă pe l_ik, scris peste ${a}_ik (radicalul și împărțirea cer ca sub radical să fie o valoare pozitivă). Cu ${A} simetrică, ${a}_ik = ${a}_ki pentru i < k, iar ${a}_ki este într-o coloană gata, care nu s-a schimbat. ${A} este deci egală cu LLᵀ în primele k coloane.`,
+          en: `Step k uses only the first k − 1 columns of L, which are done, and column k of ${A} from the diagonal down, which is not written yet. The equation of ${a}_kk in ${A} = LLᵀ gives l_kk, written over ${a}_kk, then, for i > k, that of ${a}_ik gives l_ik, written over ${a}_ik (the square root and the division need a positive value under the root). With ${A} symmetric, ${a}_ik = ${a}_ki for i < k, and ${a}_ki is in a column already done, which has not changed. So ${A} equals LLᵀ in the first k columns.`,
         },
         Number.isFinite(banda)
           ? {
@@ -407,10 +407,10 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
     text: (m) => {
       const { n, coloane: c } = L(m)
       if (c === 0) return { ro: 'Nicio coloană a lui L nu este încă gata.', en: 'No column of L is done yet.' }
-      if (c === n) return { ro: `Toate coloanele lui L sunt gata: ${A} = LLᵀ.`, en: `All columns of L are done: ${A} = LLᵀ.` }
+      if (c === n) return { ro: `Toate coloanele lui L sunt gata: dacă ${A} este simetrică, ${A} = LLᵀ.`, en: `All columns of L are done: if ${A} is symmetric, ${A} = LLᵀ.` }
       return {
-        ro: `${cate(c, 'Prima coloană a lui L este gata', 'Primele {0} coloane ale lui L sunt gata')}: în ${cate(c, 'prima coloană', 'primele {0} coloane')}, ${A} este deja egală cu produsul LLᵀ, iar restul lui L se calculează din coloanele următoare.`,
-        en: `${cate(c, 'The first column of L is done', 'The first {0} columns of L are done')}: in ${cate(c, 'the first column', 'the first {0} columns')}, ${A} already equals the product LLᵀ, and the rest of L comes from the next columns.`,
+        ro: `${cate(c, 'Prima coloană a lui L este gata', 'Primele {0} coloane ale lui L sunt gata')}: dacă ${A} este simetrică, în ${cate(c, 'prima coloană', 'primele {0} coloane')} este deja egală cu produsul LLᵀ, iar restul lui L se calculează din coloanele următoare.`,
+        en: `${cate(c, 'The first column of L is done', 'The first {0} columns of L are done')}: if ${A} is symmetric, in ${cate(c, 'the first column', 'the first {0} columns')} it already equals the product LLᵀ, and the rest of L comes from the next columns.`,
       }
     },
     abatere: (m) => {
@@ -418,8 +418,9 @@ export function invariantCholesky(A: string, sursa: Sursa, banda = Infinity): In
       const { S, n, coloane, inBanda } = L(m)
       let ab = 0
       let scara = maxim(A0.d)
+      // coloanele intregi, si deasupra diagonalei, unde algoritmul nu citeste: acolo se vede o matrice nesimetrica
       for (let j = 1; j <= coloane; j++)
-        for (let i = j; i <= n; i++) {
+        for (let i = 1; i <= n; i++) {
           let s = 0
           let modul = 0
           for (let t = 1; t <= j; t++) {

@@ -104,7 +104,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
       ['G', { A: plina }, 'primele 2 matrice de eliminare, M_1 până la M_2: are zerouri sub diagonală în primele 2 coloane', 'the first 2 elimination matrices, M_1 to M_2: it has zeros below the diagonal in the first 2 columns'],
       ['GPP', { A: plina }, 'primele 2 interschimbări și eliminări', 'the first 2 swaps and eliminations'],
       ['LU', { A: plina }, 'Primele 2 coloane ale lui L și primele 2 linii ale lui U sunt gata: în primele 2 coloane și în primele 2 linii', 'The first 2 columns of L and the first 2 rows of U are done: in the first 2 columns and in the first 2 rows'],
-      ['CHOL', { A: plina }, 'Primele 2 coloane ale lui L sunt gata: în primele 2 coloane', 'The first 2 columns of L are done: in the first 2 columns'],
+      ['CHOL', { A: plina }, 'Primele 2 coloane ale lui L sunt gata: dacă A este simetrică, în primele 2 coloane', 'The first 2 columns of L are done: if A is symmetric, in the first 2 columns'],
       ['QR', { A: plina }, 'primii 2 reflectori, U_1 până la U_2: are zerouri sub diagonală în primele 2 coloane', 'the first 2 reflectors, U_1 to U_2: it has zeros below the diagonal in the first 2 columns'],
       ['LTRIS', { L: plina, b }, 'Primele 2 necunoscute sunt aflate și, dacă L este inferior triunghiulară, verifică primele 2 ecuații', 'The first 2 unknowns are found and, if L is lower triangular, satisfy the first 2 equations'],
       ['UTRIS', { U: plina, b }, 'Ultimele 2 necunoscute sunt aflate și, dacă U este superior triunghiulară, verifică ultimele 2 ecuații', 'The last 2 unknowns are found and, if U is upper triangular, satisfy the last 2 equations'],
@@ -237,7 +237,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     }
     const [inceput] = laGranite(invariantCholesky('T', LOC, 1), 't_11 ← √t_11\nt_21 ← t_21 / t_11\npentru k = 2 : n\n    t_kk ← √(t_kk - t_{k,k-1}^2)\n    dacă k < n atunci\n        t_{k+1,k} ← t_{k+1,k} / t_kk', { T: [[4, 2, 0], [2, 10, -6], [0, -6, 5]] })
     expect(inceput.complete).toBe(0)
-    expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: în prima coloană, T este deja egală')
+    expect(panou(inceput)).toContain('<p>Prima coloană a lui L este gata: dacă T este simetrică, în prima coloană este deja egală')
     expect(inceput.seMentine!.text.ro).toContain('În afara benzii, la i > k + 1, t_ik = 0')
   })
 
@@ -333,6 +333,13 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(laGranite(cuBanda, algoritm('UTRISb')!.sursa, cazuri[2][2]).at(-1)!.text.ro).toBe('Toate necunoscutele sunt aflate; dacă U este superior triunghiulară, cu banda de lățime q, ele verifică toate ecuațiile, deci x este soluția.')
     // cu forma ceruta, la toate granitele
     expect(Math.max(...laGranite(inainte, algoritm('LTRIS')!.sursa, { L: [[2, 0], [1, 3]], b: [4, 5] }).map((x) => x.abatere))).toBe(0)
+  })
+
+  it('pe o matrice nesimetrică, abaterea lui Cholesky este a coloanelor întregi, nu doar a triunghiului citit', () => {
+    const [inceput, unu, doi] = laGranite(invariantCholesky('A', LOC), algoritm('CHOL')!.sursa, { A: [[4, 1], [2, 5]] })
+    // L = [2 0; 1 2], deci LLᵀ = [4 2; 2 5]: difera de A doar in a_12, din a doua coloana
+    expect([inceput.abatere, unu.abatere, doi.abatere]).toEqual([0, 0, 1 / 5])
+    expect(doi.text).toEqual({ ro: 'Toate coloanele lui L sunt gata: dacă A este simetrică, A = LLᵀ.', en: 'All columns of L are done: if A is symmetric, A = LLᵀ.' })
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
