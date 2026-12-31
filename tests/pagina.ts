@@ -86,6 +86,13 @@ export async function comutaPanoul(gazda: HTMLElement, nume: Panou, deschis = tr
   })
 }
 
+// Elementul se vede: nu este într-o parte ascunsă a paginii și nici într-un panou închis, în afară de titlul lui.
+export function seVede(el: Element): boolean {
+  if (el.closest('[hidden]')) return false
+  const inchis = el.parentElement?.closest('details:not([open])')
+  return !inchis || !!inchis.querySelector('summary')?.contains(el)
+}
+
 // ---------------------------------------------------------------- pasul
 
 // rândul de sus al cardului: pasul, linia, flopii și precizia
