@@ -44,21 +44,26 @@ describe('verificările numerice', () => {
     rez.stare.A.d[0] += 0.5
     const v = verifica(alg, intrariExemplu(alg), rez.stare, rez.scalari)
     expect(v[0].valoare).toBeGreaterThan(0.1)
-    const gresit = (x: number) => x * (1 + 1e-6)
+    // o iesire nula peste tot nu se schimba cu o parte din ea
+    const gresit = (d: number[]) => d.map((x) => (d.every((y) => y === 0) ? 1e-6 : x * (1 + 1e-6)))
     const nevazute: string[] = []
     for (const a of BIBLIOTECA) {
       const intrari: Intrari = intrariExemplu(a)
       // la Jacobi, Gauss-Seidel si Kaczmarz pragul este tol: fata de 10⁻³ sau 10⁻⁶, cat are in exemple, greseala nu s-ar vedea
       if (typeof intrari.tol === 'number') intrari.tol = Math.min(intrari.tol, 1e-12)
-      const { final, stare, scalari } = urma(parseaza(a.sursa), intrari)
+      const { final, stare, scalari, date } = urma(parseaza(a.sursa), intrari)
       expect(final, a.id).toBe('gata')
-      // regula aplicatiei: niciun reziduu nu este peste pragul lui
-      const trece = (s: typeof stare, sc: typeof scalari) => verifica(a, intrari, s, sc).every((x) => x.fel === 'valoare' || x.valoare <= (x.prag ?? PRAG))
+      // regula aplicatiei: niciun reziduu nu este peste pragul lui; o eroare sau o valoare este doar aratata
+      const trece = (s: typeof stare, sc: typeof scalari) => {
+        const randuri = verifica(a, intrari, s, sc)
+        // lista goala: verificarea nu s-a putut face, de exemplu cu o pozitie care nu mai este un numar intreg
+        return randuri.length > 0 && randuri.every((x) => x.fel !== 'reziduu' || x.valoare <= (x.prag ?? PRAG))
+      }
       expect(trece(stare, scalari), a.id).toBe(true)
-      // p, k si i sunt pozitii si numere de iteratii, deci intregi: la ele 10⁻⁶ nu este o greseala posibila
-      for (const nume of a.iesiri.filter((x) => !['p', 'k', 'i'].includes(x))) {
+      // un scalar care nu tine date este un numar de iteratii sau o pozitie, deci intreg: la el 10⁻⁶ nu este o greseala posibila
+      for (const nume of a.iesiri.filter((x) => stare[x] || date.has(x))) {
         const t = stare[nume]
-        if (t ? trece({ ...stare, [nume]: { ...t, d: t.d.map(gresit) } }, scalari) : trece(stare, { ...scalari, [nume]: gresit(scalari[nume]) })) nevazute.push(`${a.id}: ${nume}`)
+        if (t ? trece({ ...stare, [nume]: { ...t, d: gresit(t.d) } }, scalari) : trece(stare, { ...scalari, [nume]: gresit([scalari[nume]])[0] })) nevazute.push(`${a.id}: ${nume}`)
       }
       // la MP si MPI testul de oprire ia e din rulare, nu din iesiri: cu e = 1, cat are la pornire, nu trebuie sa treaca
       if (['MP', 'MPI'].includes(a.id)) expect(trece(stare, { ...scalari, e: 1 }), a.id).toBe(false)
@@ -96,7 +101,7 @@ describe('verificările numerice', () => {
       expect(rez.final).toBe('gata')
       const v = verifica(alg, intrari, rez.stare, rez.scalari)
       const comparatie = v.find((x) => x.text.ro.startsWith('|λ| față de'))!
-      expect(comparatie.fel).toBe('valoare')
+      expect(comparatie.fel).not.toBe('reziduu')
       expect(comparatie.valoare).toBeCloseTo(abatere, 6)
       for (const x of v) if (x.fel === 'reziduu') expect(x.valoare, x.text.ro).toBeLessThanOrEqual(x.prag!)
       // √(2 tol), pana la rotunjirea lui e
