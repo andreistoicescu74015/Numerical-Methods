@@ -40,11 +40,13 @@ export function FoaieNotiune({ drum, onDrum, inapoiLa, onInchide, pagina, onAlgo
   const inFata = drum[ultima]
   const titlu = useRef<HTMLHeadingElement>(null)
   // legătura apăsată în fiecare noțiune din drum
-  const apasate = useRef<HTMLElement[]>([])
+  const apasate = useRef<(HTMLElement | undefined)[]>([])
   const dinainte = useRef(-1)
-  // Focusul intră în foaie odată cu ea și trece pe titlul fiecărei noțiuni deschise; la întoarcere, pe legătura apăsată.
+  // Focusul intră în foaie odată cu ea și trece pe titlul fiecărei noțiuni deschise; la întoarcere, pe legătura apăsată,
+  // dacă este una: un drum din adresă nu are, iar altă noțiune cerută de pagină o scoate pe cea în care s-a apăsat.
   useEffect(() => {
-    const tinta = ultima < dinainte.current ? apasate.current[ultima] : titlu.current
+    const apasata = apasate.current[ultima]
+    const tinta = ultima < dinainte.current && apasata?.isConnected ? apasata : titlu.current
     dinainte.current = ultima
     tinta?.focus()
   }, [ultima, inFata])

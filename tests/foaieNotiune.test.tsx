@@ -162,6 +162,23 @@ describe('foaia deschisă din altă noțiune', () => {
     expect(document.activeElement!.textContent).toBe(titluri(['pivot'])[0])
   })
 
+  it('la fel când în foaie sunt deschise mai multe: legătura apăsată la prima nu mai este în pagină', async () => {
+    await deschide(['eliminare'])
+    await apasa(legatura('Matrice triunghiulară'))
+    ;(gazda.querySelector('.foaie-inchide') as HTMLElement).focus()
+    await act(async () => peDrum(['pivot']))
+    expect(document.activeElement).toBe(inFata().querySelector('h2'))
+  })
+
+  it('la întoarcerea într-o noțiune din adresă, în care nu s-a apăsat nimic, focusul este pe titlul ei', async () => {
+    for (const buton of ['.foaie-cap button', '.foaie-corp:not([hidden]) .foaie-din button']) {
+      await deschide(['eliminare', 'banda'])
+      await apasa(gazda.querySelector(buton)!)
+      expect(document.activeElement, buton).toBe(inFata().querySelector('h2'))
+      expect(document.activeElement!.textContent).toBe('Eliminarea gaussiană')
+    }
+  })
+
   it('o legătură apăsată cu Ctrl rămâne a browserului: se deschide în altă filă, la adresa ei', async () => {
     await deschide(['eliminare'])
     const a = legatura('Sistem liniar')
