@@ -32,16 +32,16 @@ export type Rol = 'scris' | 'citit' | 'pivot'
 // cand o celula are mai multe roluri, se vede cel cu numarul mai mare
 export const PRIORITATE: Record<Rol, number> = { citit: 0, pivot: 1, scris: 2 }
 
-// Etichetele valorilor pastrate: multiplicatorii (μ, iar la eliminarea de la ultima coloana spre prima, ν) si
-// componentele vectorilor Householder (u, iar la reflectorii aplicati la dreapta, v).
-const PASTRATE = new Set(['μ', 'ν', 'u', 'v'])
+// Etichetele valorilor pastrate, cand nu le da nimeni: multiplicatorii (μ, iar la eliminarea de la ultima coloana
+// spre prima, ν) si componentele vectorilor Householder (u, iar la reflectorii aplicati la dreapta, v).
+const PASTRATE = ['μ', 'ν', 'u', 'v']
 
 export interface Celula {
   nume: string
   i: number
   j?: number
   rol: Rol
-  // scriere cu o eticheta din PASTRATE: o valoare pastrata pentru mai tarziu; `litera` spune care dintre ele
+  // scriere cu eticheta unei valori pastrate (optiunea `pastrate`); `litera` spune care dintre ele
   mult?: boolean
   litera?: string
 }
@@ -163,6 +163,8 @@ export interface Optiuni {
   // "=" numai cand numerele, asa cum sunt scrise, il dau chiar pe el; altfel, dupa "≈". Cu `cifre` optiunea nu
   // conteaza: acolo formulele arata rotunjirea, deci raman zecimale.
   numar?: Scriitor
+  // etichetele valorilor pastrate, din fisa algoritmului (`pastrate`); lipsa: μ, ν, u si v
+  pastrate?: string[]
   // scalarii de intrare care tin date si cand au valoare intreaga: argumentele unui apel care erau
   // date la apelant; ceilalti scalari de intrare tin date doar cand nu sunt intregi
   date?: Set<string>
@@ -236,7 +238,7 @@ function toateCelulele(nume: string, t: Tablou, rol: Rol): Celula[] {
 }
 
 export function urma(program: Program, intrari: Intrari, optiuni: Optiuni = {}): Rezultat {
-  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi, optiuni.date, optiuni.cifre ? undefined : optiuni.numar)
+  const it = new Interpretor(program, intrari, optiuni.culori ?? false, optiuni.instantanee ?? 'cadre', optiuni.cifre, optiuni.maxPasi, optiuni.date, optiuni.cifre ? undefined : optiuni.numar, optiuni.pastrate)
   const maxPasi = optiuni.maxPasi ?? 20000
   const pasi: Pas[] = []
   let final: Rezultat['final'] = 'gata'
@@ -318,6 +320,7 @@ class Interpretor implements InfoLatex, InfoScris {
   numar: Scriitor
   // rezultatul care nu este chiar cel dat de numerele scrise vine dupa "≈"
   private cuSemn: boolean
+  private pastrate: Set<string>
 
   constructor(
     private program: Program,
@@ -330,7 +333,9 @@ class Interpretor implements InfoLatex, InfoScris {
     // scalarii de intrare care tin date si cand au valoare intreaga
     cuDate?: Set<string>,
     scriitor?: Scriitor,
+    pastrate: string[] = PASTRATE,
   ) {
+    this.pastrate = new Set(pastrate.map(norm))
     this.numar = scriitor ?? fmt
     this.cuSemn = !!scriitor
     for (const [nume, v] of Object.entries(intrari)) {
@@ -622,7 +627,7 @@ class Interpretor implements InfoLatex, InfoScris {
       if (Number.isInteger(v.v) && !this.atingeDate(s.args[k])) this.sterge(inainte)
       else date.add(i.nume)
     })
-    const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi, date })
+    const rez = urma(parseaza(alg.sursa), intrari, { cifre: this.cifre, maxPasi: this.maxPasi, date, pastrate: alg.fisa?.pastrate })
     if (rez.final === 'eroare') throw this.eroare(mesaj('apelEroare', s.nume, rez.eroareText ?? rez.eroare ?? ''))
     if (rez.final === 'stop') throw new Oprire(mesaj('apelOprit', s.nume, rez.pasi.at(-1)?.mesaj ?? ''))
     this.flopi += rez.flopi
@@ -716,7 +721,7 @@ class Interpretor implements InfoLatex, InfoScris {
     // eticheta (μ_ik) nu se evalueaza, dar indicii ei trebuie stiuti ca sa apara ca μ_21
     if (s.eticheta) this.indiciTinta(s.eticheta)
     const litera = s.eticheta && norm(s.eticheta.nume)
-    if (litera && PASTRATE.has(litera)) {
+    if (litera && this.pastrate.has(litera)) {
       for (const c of scrise) {
         c.mult = true
         c.litera = litera

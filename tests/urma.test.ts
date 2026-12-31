@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { variabilePeLinie } from '../src/motor/analiza'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
-import { CADRU, stareLa, urma } from '../src/motor/interpretor'
+import { CADRU, stareLa, urma, type Optiuni } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { valoareDinText, virgulaZecimala } from '../src/intrari'
 
@@ -51,6 +51,20 @@ describe('felul pașilor și rolurile', () => {
     const scrieri = rez.pasi.filter((p) => p.fel === 'atrib')
     expect(scrieri[0].celule.find((c) => c.rol === 'scris')?.mult).toBe(true)
     expect(scrieri[2].celule.find((c) => c.rol === 'scris')?.mult).toBeUndefined()
+  })
+
+  // celulele marcate la sfârșitul rulării ca valori păstrate, cu litera lor
+  const marcate = (alg: Algoritm, optiuni: Optiuni = { pastrate: alg.fisa?.pastrate }) => {
+    const ultime = new Map<string, string>()
+    for (const p of urma(parseaza(alg.sursa), intrariExemplu(alg), optiuni).pasi)
+      for (const c of p.celule) if (c.rol === 'scris') ultime.set(`${c.nume}:${c.i}:${c.j ?? ''}`, c.mult ? c.litera! : '')
+    return Object.fromEntries([...ultime].filter(([, litera]) => litera))
+  }
+
+  it('etichetele valorilor păstrate se pot da; altfel sunt μ, ν, u și v', () => {
+    expect(marcate(algoritm('GPP')!)).toEqual({ 'A:2:1': 'μ', 'A:3:1': 'μ', 'A:3:2': 'μ' })
+    expect(marcate(algoritm('QR')!)).toEqual({ 'β:1:': 'u', 'β:2:': 'u', 'A:2:1': 'u', 'A:3:1': 'u', 'A:3:2': 'u' })
+    expect(marcate(algoritm('G')!, { pastrate: ['M'] })).toEqual({})
   })
 
   it('pivotul pasului k rămâne pivot până când bucla lui k trece mai departe, și merge cu valoarea lui la interschimbare', () => {
