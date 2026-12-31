@@ -270,7 +270,7 @@ pentru k = 1 : n-1
 
   zerouri: { tablou: 'A', zero },
   vederi: factoriEliminare('A', 'p'),
-  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }, 'p'),
+  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }, 'p', ['r', 'q']),
   matriceRezultat: 'eliminare',
 
   numpy: [

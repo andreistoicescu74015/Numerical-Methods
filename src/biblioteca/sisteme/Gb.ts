@@ -179,7 +179,7 @@ pentru k = 1 : n-1
 
   zerouri: { tablou: 'A', zero },
   vederi: factoriEliminare('A', undefined, zero),
-  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' }),
+  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' }, undefined, ['r', 'q']),
   matriceRezultat: 'eliminare',
 
   numpy: [
