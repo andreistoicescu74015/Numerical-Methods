@@ -887,6 +887,14 @@ class Interpretor implements InfoLatex {
     return this.cifre ? Number(x.toPrecision(this.cifre)) : x
   }
 
+  // Rezultatul unei operatii dintr-o suma sau dintre tablouri: rotunjit, iar o depasire opreste
+  // rularea, ca la operatiile dintre numere.
+  private rezultat(x: number): number {
+    const r = this.fl(x)
+    if (!Number.isFinite(r)) throw this.eroare(mesaj('rezultatInfinit'))
+    return r
+  }
+
   // Un flop cu operanzii a si b. Este irosit cand unul dintre ei este exact zero: rezultatul se stie
   // fara calcul. O impartire la zero nu ajunge sa aiba rezultat, deci acolo conteaza doar a.
   private flop(a: number, b: number, op?: string): void {
@@ -910,9 +918,9 @@ class Interpretor implements InfoLatex {
     let s = 0
     for (let k = 0; k < nr; k++) {
       this.flop(x(k), y(k))
-      const p = this.fl(x(k) * y(k))
+      const p = this.rezultat(x(k) * y(k))
       if (k > 0) this.flop(s, p)
-      s = this.fl(s + p)
+      s = this.rezultat(s + p)
     }
     return s
   }
@@ -1029,7 +1037,7 @@ class Interpretor implements InfoLatex {
           termeni.push(latex(e.corp, this, 'numeric'))
           this.locali.pop()
           if (k > de) this.flop(s, t)
-          s = this.fl(s + t)
+          s = this.rezultat(s + t)
         }
         this.termeniSume.set(e, termeni)
         return scalar(s)
@@ -1218,7 +1226,7 @@ class Interpretor implements InfoLatex {
     // fiecare element al lui t cu numarul c
     const scaleaza = (t: Vector | Matrice | { tip: 'rand'; n: number; d: number[] }, c: number, f: (x: number) => number) => {
       for (const x of t.d) this.flop(x, c)
-      return { ...t, d: t.d.map((x) => this.fl(f(x))) }
+      return { ...t, d: t.d.map((x) => this.rezultat(f(x))) }
     }
     if (op === '*') {
       if (a.tip === 'scalar' && b.tip !== 'scalar') return scaleaza(b, a.v, (x) => a.v * x)
@@ -1251,7 +1259,7 @@ class Interpretor implements InfoLatex {
         for (let i = 1; i <= a.n; i++)
           for (let j = 1; j <= b.n; j++) {
             this.flop(a.d[i - 1], b.d[j - 1])
-            scrie(c, this.fl(a.d[i - 1] * b.d[j - 1]), i, j)
+            scrie(c, this.rezultat(a.d[i - 1] * b.d[j - 1]), i, j)
           }
         return c
       }
@@ -1267,7 +1275,7 @@ class Interpretor implements InfoLatex {
       const fb = formaDin(b)
       if (fa.m !== fb.m || fa.n !== fb.n) throw this.eroare(mesaj('formeDiferite', mesaj(op === '+' ? 'adunarea' : 'scaderea'), descrie(a), descrie(b)))
       a.d.forEach((x, k) => this.flop(x, b.d[k]))
-      return { ...a, d: a.d.map((x, k) => this.fl(op === '+' ? x + b.d[k] : x - b.d[k])) }
+      return { ...a, d: a.d.map((x, k) => this.rezultat(op === '+' ? x + b.d[k] : x - b.d[k])) }
     }
     throw this.eroare(mesaj('opNesuportata', descrie(a), op, descrie(b)))
   }
