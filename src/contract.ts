@@ -1,13 +1,14 @@
-// Contractul intrărilor: ce cere un algoritm de la fiecare intrare, dacă valorile de acum au ce cere și ce se întâmplă
-// fără o ipoteză; apoi același lucru pe tipuri de matrice (TABEL), pentru toată biblioteca.
-// Nimic din ce se întâmplă nu este scris de mână: exemplele și numerele tabelului ies din rulări. "Garantat"
+// Contractul intrărilor: ce cere un algoritm de la fiecare intrare, dacă valorile de acum au ce cere, ce se întâmplă
+// fără o ipoteză și ce se poate face în loc; apoi același lucru pe tipuri de matrice (TABEL), pentru toată biblioteca.
+// Nimic din ce se întâmplă nu este scris de mână: exemplele, remediile și numerele tabelului ies din rulări. "Garantat"
 // iese doar din ipotezele fișei și din `implica` al naturilor, oricâte rulări ar reuși.
 import { BIBLIOTECA, type Algoritm, type Intrare, type Text } from './biblioteca'
 import { enunt, incalcate } from './biblioteca/deduse'
 import type { Exemplu, Ipoteza } from './biblioteca/fisa'
 import { generator } from './biblioteca/generatoare'
 import CELULE from './contract-tabel.json'
-import { blocaj, incalcaIn, valoareDinText, type Definitie } from './intrari'
+import { formateaza } from './i18n'
+import { blocaj, incalcaIn, textDinValoare, valoareDinText, type Definitie } from './intrari'
 import { urma, type Intrari } from './motor/interpretor'
 import { getLimba } from './motor/mesaje'
 import { parseaza } from './motor/parser'
@@ -18,6 +19,7 @@ import { STRUCTURI, esteDeForma, esteMatrice, genereaza, implicate, incalca, mat
 import { latimiBanda } from './naturi/_comun'
 import { definitiiPe, relatii } from './relatii'
 import type { Sursa } from './surse'
+import { CONTRACT } from './texte/contract'
 
 // ---------------------------------------------------------------- cum se încheie o rulare
 
@@ -326,4 +328,50 @@ export function maiIeftin(id: string, tip: Structura): string | undefined {
     const v = masura(a.id)
     return v.trec! >= trec && v.flopi! < flopi && areTiparul(a)
   })?.id
+}
+
+// ---------------------------------------------------------------- ce se poate face în loc
+
+export interface Remediu {
+  text: Text
+  // alt algoritm, cu intrările lui luate din cele scrise, sau aceleași intrări, cu una reparată
+  duce: { algoritm: string; intrari: Intrari } | { definitii: Definitie[] }
+}
+
+const TEXT = (cheie: keyof typeof CONTRACT, ro: (string | number)[], en = ro): Text => ({ ro: formateaza('ro', CONTRACT[cheie].ro, ...ro), en: formateaza('en', CONTRACT[cheie].en, ...en) })
+
+// toate valorile scrise; null cât timp una nu este o valoare
+function valorile(alg: Algoritm, definitii: Definitie[]): Intrari | null {
+  const v = alg.intrari.map((i) => [i.nume, scrisa(definitii, i)] as const)
+  return v.some(([, x]) => x === undefined) ? null : (Object.fromEntries(v) as Intrari)
+}
+const reuseste = (alg: Algoritm, v: Intrari, cifre?: number): boolean => !blocaj(definitiiPe(alg, v), alg.intrari) && capat(alg, v, cifre).final === 'gata'
+
+// Ce duce la rezultatul promis când `alg` nu ajunge la el pe intrările scrise: o reparare a intrării care încalcă o
+// ipoteză, sau o rudă pentru aceeași problemă. Fiecare este încercată aici, iar una care se oprește sau dă alt rezultat
+// nu se oferă; lista goală spune și că algoritmul reușește, și că nu s-a găsit nimic. `cifre` este precizia aleasă în
+// pagină: un remediu care merge în dublă precizie se poate opri cu 3 cifre.
+export function remedii(alg: Algoritm, definitii: Definitie[], cifre?: number): Remediu[] {
+  const v = valorile(alg, definitii)
+  if (!v || reuseste(alg, v, cifre)) return []
+  const reparate = starileIpotezelor(alg, definitii).flatMap(({ stare, ipoteza, intrare }): Remediu[] => {
+    const repara = stare === 'incalcata' ? natura(ipoteza.natura)?.repara : undefined
+    if (!repara) return []
+    const i = alg.intrari.find((x) => x.nume === intrare)!
+    const latimi = i.latimi?.map((x) => (typeof x === 'number' ? x : v[x])) as [number, number] | undefined
+    const noua = (repara.aplica as (x: Valoare, l: { cu: []; latimi?: [number, number] }) => Valoare)(v[intrare], { cu: [], latimi })
+    // tipul ales din meniu nu mai este neapărat al matricei reparate
+    const noi = definitii.map((d): Definitie => (d.nume.trim() === intrare ? { nume: d.nume, tip: d.tip, text: textDinValoare(noua) } : d))
+    return reuseste(alg, { ...v, [intrare]: noua }, cifre) ? [{ text: TEXT('repara', [intrare, repara.text.ro], [intrare, repara.text.en]), duce: { definitii: noi } }] : []
+  })
+  // două ipoteze se pot repara cu aceeași schimbare
+  const diferite = reparate.filter((r, k) => reparate.findIndex((x) => JSON.stringify(x.duce) === JSON.stringify(r.duce)) === k)
+  return [
+    ...diferite,
+    // 'continua' pornește de la ieșirile celuilalt, deci rezolvă altă problemă
+    ...relatii(alg.id).flatMap(({ alg: ruda, fel, intrari }): Remediu[] => {
+      const ale = fel === 'continua' ? null : intrari(v)
+      return ale && reuseste(ruda, ale, cifre) ? [{ text: TEXT('altAlgoritm', [ruda.nume.ro], [ruda.nume.en]), duce: { algoritm: ruda.id, intrari: ale } }] : []
+    }),
+  ]
 }

@@ -1,14 +1,16 @@
-// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise, și tabelul "algoritm pe tip de
-// matrice". Tabelul îl scrie scripts/contract.mjs; aici se verifică ce este în el, nu se cere un rând
+// Contractul intrărilor (src/contract.ts): starea ipotezelor pe valorile scrise, remediile și tabelul
+// "algoritm pe tip de matrice". Tabelul îl scrie scripts/contract.mjs; aici se verifică ce este în el, nu se cere un rând
 // pentru fiecare algoritm: unul nou este 'necalculat' până la următoarea rulare a scriptului.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Algoritm } from '../src/biblioteca'
 import { incalcate } from '../src/biblioteca/deduse'
 import type { Fisa, Ipoteza } from '../src/biblioteca/fisa'
-import { OPTIUNI, TABEL, capat, garantie, maiIeftin, principala, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type VerdictTip } from '../src/contract'
+import { OPTIUNI, TABEL, capat, garantie, maiIeftin, principala, remedii, starileIpotezelor, sumaCelulelor, tabelDin, verdict, type Masura, type VerdictTip } from '../src/contract'
 import SCRIS from '../src/contract-tabel.json'
 import { definitiiDin, type Definitie } from '../src/intrari'
-import type { Intrari } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { PRAG, verifica } from '../src/motor/verificare'
 import { STRUCTURI, are, natura } from '../src/natura'
 import { definitiiPe } from '../src/relatii'
 import { CONTRACT, textCapat, textVerdict } from '../src/texte/contract'
@@ -20,6 +22,12 @@ const IDURI = Object.keys(CELULE)
 const toate = Object.entries(TABEL).flatMap(([id, r]) => Object.entries(r).map(([tip, v]) => ({ id, tip, v })))
 type Masurat = Extract<VerdictTip, { rulate: number }>
 const masurate = toate.filter((c): c is { id: string; tip: string; v: Masurat } => 'rulate' in c.v)
+// rularea făcută separat de `capat`
+const cumIese = (id: string, v: Intrari): string => {
+  const rez = urma(parseaza(al(id).sursa), v)
+  if (rez.final !== 'gata') return rez.final
+  return verifica(al(id), v, rez.stare, rez.scalari).some((r) => r.fel === 'reziduu' && !(r.valoare <= (r.prag ?? PRAG))) ? 'altRezultat' : 'gata'
+}
 const cuA = (id: string, A: number[][], restul: Intrari = {}): Definitie[] => {
   const a = al(id)
   const exemplu = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))
@@ -200,6 +208,60 @@ describe('starea ipotezelor pe valorile scrise', () => {
     expect(finaluri).toContain('gata')
     expect(finaluri).toContain('stop')
     expect(dominanta.fara.map((x) => x.exemplu.id)).not.toContain('zero-pe-diagonala')
+  })
+})
+
+describe('remediile', () => {
+  const pe = (id: string, d: Definitie[], cifre?: number) => remedii(al(id), d, cifre).map((r) => ('algoritm' in r.duce ? r.duce.algoritm : r.duce.definitii))
+
+  it('niciunul nu se oprește și niciunul nu dă alt rezultat, pe toate exemplele fișelor', () => {
+    let cate = 0
+    for (const a of BIBLIOTECA)
+      for (const e of a.fisa!.exemple)
+        for (const { duce } of remedii(a, definitiiPe(a, e.valori))) {
+          cate++
+          const [id, v] = 'algoritm' in duce ? [duce.algoritm, duce.intrari] : [a.id, Object.fromEntries(duce.definitii.map((d) => [d.nume, d.tip === 'matrice' ? d.text.split('\n').map((l) => l.split(' ').map(Number)) : d.tip === 'vector' ? d.text.split(' ').map(Number) : Number(d.text)]))]
+          expect(cumIese(id, v), `${a.id}, ${e.id}: ${id}`).toBe('gata')
+        }
+    expect(cate).toBeGreaterThan(0)
+  })
+
+  it('o rudă care se oprește pe intrările acestea nu se oferă, iar alta care reușește da', () => {
+    // pozitiv definită, dar nu dominantă: Jacobi diverge, iar Kaczmarz nu ajunge sub toleranță în limita dată
+    const e = al('JACOBI').fisa!.exemple.find((x) => x.id === 'pozitiv-definita')!
+    expect(cumIese('KACZMARZ', e.valori)).toBe('stop')
+    const oferite = pe('JACOBI', definitiiPe(al('JACOBI'), e.valori))
+    expect(oferite).toContain('S_GPP')
+    expect(oferite).not.toContain('KACZMARZ')
+  })
+
+  it('un algoritm care doar pornește de la ieșirile celuilalt nu este un remediu: rezolvă altă problemă', () => {
+    const e = al('SQR').fisa!.exemple.find((x) => x.id === 'coloane-dependente')!
+    expect(cumIese('QR', { A: e.valori.A })).toBe('gata')
+    expect(pe('SQR', definitiiPe(al('SQR'), e.valori))).not.toContain('QR')
+  })
+
+  it('matricea se repară pe loc când asta ajunge, iar lățimile benzii rămân cele scrise', () => {
+    expect(remedii(al('CHOL'), cuA('CHOL', [[4, 1], [2, 5]]))[0]).toMatchObject({ text: { ro: 'schimbă A: copiază triunghiul inferior peste cel superior' }, duce: { definitii: [{ nume: 'A', text: '4 2\n2 5' }] } })
+    expect(pe('Gb', cuA('Gb', [[2, 1, 1], [1, 2, 1], [1, 1, 2]], { r: 1, q: 1 }))[0]).toMatchObject([{ text: '2 1 0\n1 2 1\n0 1 2' }, { text: '1' }, { text: '1' }])
+    // cu un zero pe diagonală, zerourile de deasupra ei nu ajung
+    expect(pe('LTRIS', cuA('LTRIS', [[0, 1], [1, 1]], { b: [1, 1] }))).toEqual([])
+  })
+
+  it('un algoritm care reușește nu are nevoie de niciunul, nici cu o ipoteză încălcată', () => {
+    expect(pe('GPP', cuA('GPP', [[1, 2, 3], [2, 4, 6], [1, 1, 1]]))).toEqual([])
+    expect(pe('G', cuA('G', [[2, 1], [1, 2]]))).toEqual([])
+  })
+
+  it('un remediu se judecă cu precizia aleasă', () => {
+    // cu 3 cifre CHOL se oprește, iar G și LU ajung la capăt; în dublă precizie nu este nimic de reparat
+    const d = cuA('CHOL', [[1, 1.14], [1.14, 1.3]])
+    expect(pe('CHOL', d)).toEqual([])
+    expect(pe('CHOL', d, 3)).toContain('G')
+    // la S_G, 1.0001 se rotunjește la 1, iar matricea devine singulară și pentru S_GPP
+    const singulara = cuA('S_G', [[0, 1, 1], [1, 1, 1], [1, 1.0001, 1]], { b: [1, 2, 3] })
+    expect(pe('S_G', singulara)).toContain('S_GPP')
+    expect(pe('S_G', singulara, 3)).toEqual([])
   })
 })
 

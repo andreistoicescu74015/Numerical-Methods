@@ -1,5 +1,6 @@
-// Textele contractului intrărilor: starea unei ipoteze pe valorile scrise, ce se întâmplă fără ea și tabelul "algoritm pe
-// tip de matrice". "Garantat" se scrie doar lângă motivul lui, iar un număr de încercări se numește mereu încercare.
+// Textele contractului intrărilor: starea unei ipoteze pe valorile scrise, ce se întâmplă fără ea, remediile și tabelul
+// "algoritm pe tip de matrice". "Garantat" se scrie doar lângă motivul lui, iar un număr de încercări se numește mereu
+// încercare.
 import type { Capat, Temei, VerdictTip } from '../contract'
 import { enunt } from '../biblioteca/deduse'
 import type { Algoritm, Text } from '../biblioteca/tipuri'
@@ -38,6 +39,10 @@ export const CONTRACT = {
   altRezultat: { ro: 'ajunge la capăt fără niciun semnal, dar rezultatul nu trece verificarea', en: 'reaches the end with no signal, but the result does not pass the check' },
   oprit: { ro: 'se oprește la linia {0}', en: 'stops at line {0}' },
   opritMesaj: { ro: 'se oprește la linia {0}: {1}', en: 'stops at line {0}: {1}' },
+
+  // remediile; {0}: algoritmul, sau intrarea și ce i se schimbă
+  altAlgoritm: { ro: '{0} ajunge la capăt pe intrările acestea, iar rezultatul lui trece verificarea', en: '{0} reaches the end on these inputs, and its result passes the check' },
+  repara: { ro: 'schimbă {0}: {1}', en: 'change {0}: {1}' },
 
   // verdictul unui tip de matrice, pe scurt
   garantat: { ro: 'garantat', en: 'guaranteed' },
