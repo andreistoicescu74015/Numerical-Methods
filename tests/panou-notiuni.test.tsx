@@ -36,6 +36,15 @@ describe('panoul noțiunilor', () => {
     expect(notiune('culori').querySelector('.sursa')).toBeNull()
   })
 
+  it('demonstrația stă pliată sub text, pas cu pas', async () => {
+    const notiune = await monteaza()
+    const dem = notiune('cholesky').querySelector<HTMLDetailsElement>('details.demonstratie')!
+    expect(dem.open).toBe(false)
+    expect(dem.querySelector('summary')?.textContent).toBe('Demonstrația')
+    expect(dem.querySelectorAll('p')[0].textContent).toMatch(/^De demonstrat: o matrice simetrică A/)
+    expect(notiune('vector').querySelector('details')).toBeNull()
+  })
+
   it('rândul este în limba interfeței', async () => {
     window.history.replaceState(null, '', '/?limba=en')
     expect((await monteaza())('banda').querySelector('.sursa')?.textContent).toContain('Source: Course I; Seminar 1, section 1.1.2.')

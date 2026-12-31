@@ -27,13 +27,13 @@ const grup: GrupNotiuni = {
       grup: 'iterative',
       titlu: { ro: 'Matrice strict diagonal dominantă', en: 'Strictly diagonally dominant matrix' },
       text: {
-        ro: 'O matrice pătrată este strict diagonal dominantă (pe linii) dacă, pe fiecare linie, modulul elementului diagonal este mai mare decât suma modulelor celorlalte elemente ale liniei. Pentru o astfel de matrice metodele Jacobi și Gauss-Seidel converg. Condiția este suficientă, nu și necesară: metodele pot converge și fără ea, cât timp raza spectrală a matricei de iterație este sub 1. Se verifică direct pe elementele matricei, fără nicio valoare proprie.',
-        en: 'A square matrix is strictly diagonally dominant (by rows) when, in every row, the absolute value of the diagonal entry is larger than the sum of the absolute values of the other entries of the row. For such a matrix the Jacobi and Gauss-Seidel methods converge. The condition is sufficient, not necessary: the methods can converge without it, as long as the spectral radius of the iteration matrix is below 1. It is checked directly on the entries of the matrix, with no eigenvalue.',
+        ro: 'O matrice pătrată este strict diagonal dominantă (pe linii) dacă, pe fiecare linie, modulul elementului diagonal este mai mare decât suma modulelor celorlalte elemente ale liniei. Pentru o astfel de matrice metodele Jacobi și Gauss-Seidel converg din orice pornire. Motivul: la Jacobi, eroarea nouă a componentei i este suma erorilor celorlalte componente, înmulțite cu −a_ij/a_ii. Cea mai mare eroare în modul ajunge deci la cel mult q ori cea dinainte, unde q este cel mai mare raport dintre suma modulelor din afara diagonalei și |a_ii|, iar dominanța înseamnă q < 1. La Gauss-Seidel o parte dintre erori sunt deja cele noi, care nu sunt mai mari, deci aceeași margine rămâne adevărată. Condiția este suficientă, nu și necesară: metodele pot converge și fără ea, cât timp raza spectrală a matricei de iterație este sub 1. Se verifică direct pe elementele matricei, fără nicio valoare proprie.',
+        en: 'A square matrix is strictly diagonally dominant (by rows) when, in every row, the absolute value of the diagonal entry is larger than the sum of the absolute values of the other entries of the row. For such a matrix the Jacobi and Gauss-Seidel methods converge from any start. The reason: for Jacobi, the new error of component i is the sum of the errors of the other components, multiplied by −a_ij/a_ii. The largest error in absolute value therefore becomes at most q times the previous one, where q is the largest ratio between the sum of the absolute values off the diagonal and |a_ii|, and dominance means q < 1. For Gauss-Seidel some of the errors are already the new ones, which are not larger, so the same bound stays true. The condition is sufficient, not necessary: the methods can converge without it, as long as the spectral radius of the iteration matrix is below 1. It is checked directly on the entries of the matrix, with no eigenvalue.',
       },
-      formula: '|a_{ii}| > \\sum_{j \\neq i} |a_{ij}|, \\quad i = 1 : n',
+      formula: '|a_{ii}| > \\sum_{j \\neq i} |a_{ij}|, \\quad i = 1 : n, \\qquad \\max_i |e_i^{(k+1)}| \\le q\\, \\max_i |e_i^{(k)}|, \\quad q = \\max_i \\frac{\\sum_{j \\neq i} |a_{ij}|}{|a_{ii}|}',
       exemplu: {
-        ro: 'A = [2 1; 5 7] este strict diagonal dominantă: 2 > 1 și 7 > 5. A = [1 2; 3 4] nu este: pe linia 1, 1 < 2.',
-        en: 'A = [2 1; 5 7] is strictly diagonally dominant: 2 > 1 and 7 > 5. A = [1 2; 3 4] is not: in row 1, 1 < 2.',
+        ro: 'A = [2 1; 5 7] este strict diagonal dominantă: 2 > 1 și 7 > 5, cu q = max(1/2, 5/7) = 5/7. A = [1 2; 3 4] nu este: pe linia 1, 1 < 2.',
+        en: 'A = [2 1; 5 7] is strictly diagonally dominant: 2 > 1 and 7 > 5, with q = max(1/2, 5/7) = 5/7. A = [1 2; 3 4] is not: in row 1, 1 < 2.',
       },
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },
@@ -94,6 +94,48 @@ const grup: GrupNotiuni = {
         ro: 'Pentru A = [16 3; 7 −11], b = (11, 13) și x⁽⁰⁾ = (1, 1) ies x⁽¹⁾ = (0.5, −0.8636) și x⁽²⁾ = (0.8494, −0.6413); soluția este (0.8122, −0.6650). În forma matriceală, cu A = L − U, unde U este minus partea strict superioară a lui A, L⁻¹U = [0 −0.1875; 0 −0.1193] și L⁻¹b = (0.6875, −0.7443).',
         en: 'For A = [16 3; 7 −11], b = (11, 13) and x⁽⁰⁾ = (1, 1), the iterates are x⁽¹⁾ = (0.5, −0.8636) and x⁽²⁾ = (0.8494, −0.6413); the solution is (0.8122, −0.6650). In matrix form, with A = L − U, where U is minus the strictly upper part of A, L⁻¹U = [0 −0.1875; 0 −0.1193] and L⁻¹b = (0.6875, −0.7443).',
       },
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: dacă A este simetrică și pozitiv definită, metoda Gauss-Seidel converge la soluție din orice pornire. Mărimea unei erori e se măsoară cu numărul eᵀAe, care este pozitiv pentru orice e ≠ 0.',
+            en: 'To prove: if A is symmetric and positive definite, the Gauss-Seidel method converges to the solution from any start. The size of an error e is measured by the number eᵀAe, which is positive for every e ≠ 0.',
+          },
+        },
+        {
+          text: {
+            ro: 'Fie M triunghiul inferior al lui A, cu diagonală, și D diagonala lui A. O iterație rezolvă Mx⁽ᵏ⁺¹⁾ = (M − A)x⁽ᵏ⁾ + b, deci scade din eroarea e un vector y.',
+            en: 'Let M be the lower triangle of A, with the diagonal, and D the diagonal of A. One iteration solves Mx⁽ᵏ⁺¹⁾ = (M − A)x⁽ᵏ⁾ + b, so it subtracts a vector y from the error e.',
+          },
+          formula: 'e^{(k+1)} = e - y, \\qquad M y = A e',
+        },
+        {
+          text: {
+            ro: 'Se dezvoltă mărimea erorii noi și se înlocuiește Ae cu My. Numărul yᵀMy este egal cu transpusul lui, yᵀMᵀy.',
+            en: 'The size of the new error is expanded, and Ae is replaced by My. The number yᵀMy equals its transpose, yᵀMᵀy.',
+          },
+          formula: '(e - y)^T A (e - y) = e^T A e - 2 y^T M y + y^T A y = e^T A e - y^T (M + M^T - A)\\, y',
+        },
+        {
+          text: {
+            ro: 'M + Mᵀ are în afara diagonalei elementele lui A, iar pe diagonală de două ori elementele diagonale ale lui A. Scăzând A rămâne D.',
+            en: 'M + Mᵀ has the entries of A off the diagonal and twice the diagonal entries of A on it. Subtracting A leaves D.',
+          },
+          formula: 'M + M^T - A = D \\;\\Longrightarrow\\; (e - y)^T A (e - y) = e^T A e - y^T D\\, y',
+        },
+        {
+          text: {
+            ro: 'Elementele lui D sunt pozitive, pentru că A este pozitiv definită, iar y este nenul când e este nenul. La fiecare iterație mărimea erorii scade deci strict.',
+            en: 'The entries of D are positive, because A is positive definite, and y is nonzero when e is nonzero. At every iteration the size of the error therefore strictly decreases.',
+          },
+        },
+        {
+          text: {
+            ro: 'Raportul dintre mărimea nouă și cea veche nu depinde de lungimea lui e, deci ajunge privit pe vectorii de normă 1. Acolo el are un maxim q, care este sub 1. După k iterații mărimea erorii este cel mult qᵏ ori cea de la început, deci tinde la 0.',
+            en: 'The ratio between the new size and the old one does not depend on the length of e, so it is enough to look at the vectors of norm 1. There it has a maximum q, which is below 1. After k iterations the size of the error is at most qᵏ times the initial one, so it tends to 0.',
+          },
+          formula: 'e^{(k)T} A\\, e^{(k)} \\le q^k\\; e^{(0)T} A\\, e^{(0)}, \\qquad q < 1',
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Gauss-Seidel - exemplu', pentru: EXEMPLUL },
@@ -124,8 +166,8 @@ const grup: GrupNotiuni = {
       grup: 'iterative',
       titlu: { ro: 'Criteriul de oprire', en: 'The stopping criterion' },
       text: {
-        ro: 'O metodă iterativă nu știe singură când a ajuns destul de aproape de soluție, deci are nevoie de un test. Pentru Ax = b se cere ca norma reziduului ‖Ax − b‖ să fie mică (cu semnul schimbat, b − Ax, norma este aceeași); aici ea se raportează la ‖b‖, ca toleranța să nu depindă de mărimea datelor. Reziduul r nu este eroarea: ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, unde x este soluția și x̂ aproximarea ei, deci cât de aproape este x̂ de soluție depinde și de condiționarea lui A. La metoda puterii se măsoară cât s-a mai schimbat direcția vectorului. Toleranța se alege între 0 și 1; un prag sub precizia calculatorului (circa 10⁻¹⁶ pentru numerele din Python) nu poate fi atins în general, din cauza rotunjirilor. Un număr maxim de iterații oprește bucla când metoda nu converge. Panoul "Convergență" arată mărimea testată la fiecare iterație, față de toleranță.',
-        en: 'An iterative method does not know by itself when it is close enough to the solution, so it needs a test. For Ax = b, the norm of the residual ‖Ax − b‖ is asked to be small (with the opposite sign, b − Ax, the norm is the same); here it is divided by ‖b‖, so that the tolerance does not depend on the size of the data. The residual r is not the error: ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, where x is the solution and x̂ its approximation, so how close x̂ is to the solution also depends on the conditioning of A. For the power method one measures how much the direction of the vector still changed. The tolerance is chosen between 0 and 1; a threshold below the precision of the computer (about 10⁻¹⁶ for Python numbers) cannot be reached in general, because of rounding. A maximum number of iterations stops the loop when the method does not converge. The "Convergence" panel shows the tested quantity at every iteration, against the tolerance.',
+        ro: 'O metodă iterativă nu știe singură când a ajuns destul de aproape de soluție, deci are nevoie de un test. Pentru Ax = b se cere ca norma reziduului ‖Ax − b‖ să fie mică (cu semnul schimbat, b − Ax, norma este aceeași); aici ea se raportează la ‖b‖, ca toleranța să nu depindă de mărimea datelor. Reziduul r nu este eroarea: dacă x este soluția și x̂ aproximarea ei, x − x̂ = A⁻¹r și ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, deci cât de aproape este x̂ de soluție depinde și de condiționarea lui A. La metoda puterii se măsoară cât s-a mai schimbat direcția vectorului. Toleranța se alege între 0 și 1; un prag sub precizia calculatorului (circa 10⁻¹⁶ pentru numerele din Python) nu poate fi atins în general, din cauza rotunjirilor. Un număr maxim de iterații oprește bucla când metoda nu converge. Panoul "Convergență" arată mărimea testată la fiecare iterație, față de toleranță.',
+        en: 'An iterative method does not know by itself when it is close enough to the solution, so it needs a test. For Ax = b, the norm of the residual ‖Ax − b‖ is asked to be small (with the opposite sign, b − Ax, the norm is the same); here it is divided by ‖b‖, so that the tolerance does not depend on the size of the data. The residual r is not the error: if x is the solution and x̂ its approximation, x − x̂ = A⁻¹r and ‖x − x̂‖/‖x‖ ≤ κ(A)‖r‖/‖b‖, so how close x̂ is to the solution also depends on the conditioning of A. For the power method one measures how much the direction of the vector still changed. The tolerance is chosen between 0 and 1; a threshold below the precision of the computer (about 10⁻¹⁶ for Python numbers) cannot be reached in general, because of rounding. A maximum number of iterations stops the loop when the method does not converge. The "Convergence" panel shows the tested quantity at every iteration, against the tolerance.',
       },
       formula: '\\frac{\\|A x^{(k)} - b\\|}{\\|b\\|} \\le \\mathit{tol}',
       sursa: [
@@ -149,6 +191,41 @@ const grup: GrupNotiuni = {
         ro: 'Cu q = 0.1 fiecare pas aduce o cifră zecimală. Cu q = 0.598 (Jacobi pe A = [2 1; 5 7]) sunt necesari aproximativ 4.5 pași pentru o cifră, pentru că 0.598^4.5 ≈ 0.1.',
         en: 'With q = 0.1 every step brings one decimal digit. With q = 0.598 (Jacobi on A = [2 1; 5 7]) about 4.5 steps are needed for one digit, because 0.598^4.5 ≈ 0.1.',
       },
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: marginea pentru metoda Kaczmarz. Sistemul are soluția x*, iar la fiecare pas linia i se alege cu probabilitatea ‖a_i‖²/‖A‖_F²; suma acestor probabilități este 1, pentru că ‖A‖_F² este suma pătratelor normelor liniilor.',
+            en: 'To prove: the bound for the Kaczmarz method. The system has the solution x*, and at every step row i is chosen with probability ‖a_i‖²/‖A‖_F²; these probabilities add up to 1, because ‖A‖_F² is the sum of the squares of the norms of the rows.',
+          },
+        },
+        {
+          text: {
+            ro: 'Pentru că a_iᵀx* = b_i, un pas scade din eroarea e = x − x* proiecția ei pe direcția lui a_i. După teorema lui Pitagora, pătratul lungimii ei scade cu pătratul lungimii proiecției.',
+            en: 'Because a_iᵀx* = b_i, a step subtracts from the error e = x − x* its projection onto the direction of a_i. By the Pythagorean theorem, its squared length decreases by the squared length of the projection.',
+          },
+          formula: '\\Bigl\\| e - \\frac{a_i^T e}{\\|a_i\\|^2}\\, a_i \\Bigr\\|^2 = \\|e\\|^2 - \\frac{(a_i^T e)^2}{\\|a_i\\|^2}',
+        },
+        {
+          text: {
+            ro: 'Media după alegerea lui i: probabilitatea simplifică numitorul ‖a_i‖², iar suma pătratelor (a_iᵀe)² este ‖Ae‖².',
+            en: 'The mean over the choice of i: the probability cancels the denominator ‖a_i‖², and the sum of the squares (a_iᵀe)² is ‖Ae‖².',
+          },
+          formula: '\\sum_{i=1}^{m} \\frac{\\|a_i\\|^2}{\\|A\\|_F^2} \\Bigl( \\|e\\|^2 - \\frac{(a_i^T e)^2}{\\|a_i\\|^2} \\Bigr) = \\|e\\|^2 - \\frac{\\|A e\\|^2}{\\|A\\|_F^2}',
+        },
+        {
+          text: {
+            ro: 'Cel mai mic raport posibil între ‖Ae‖² = eᵀAᵀAe și ‖e‖² este cea mai mică valoare proprie a lui AᵀA. Un pas înmulțește deci media pătratului erorii cu cel mult factorul din margine.',
+            en: 'The smallest possible ratio between ‖Ae‖² = eᵀAᵀAe and ‖e‖² is the smallest eigenvalue of AᵀA. One step therefore multiplies the mean of the squared error by at most the factor in the bound.',
+          },
+          formula: '\\|A e\\|^2 \\ge \\lambda_{\\min}(A^T A)\\, \\|e\\|^2 \\;\\Longrightarrow\\; \\|e\\|^2 - \\frac{\\|A e\\|^2}{\\|A\\|_F^2} \\le \\Bigl( 1 - \\frac{\\lambda_{\\min}(A^T A)}{\\|A\\|_F^2} \\Bigr) \\|e\\|^2',
+        },
+        {
+          text: {
+            ro: 'Alegerile sunt independente, deci după k pași factorul apare la puterea k.',
+            en: 'The choices are independent, so after k steps the factor appears to the power k.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Metode iterative pentru rezolvarea sistemelor liniare' },
         { doc: 'slide', curs: 'III', titlu: 'Metoda Jacobi' },

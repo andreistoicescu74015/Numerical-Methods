@@ -12,6 +12,9 @@ export interface Notiune {
   // formula KaTeX, afisata sub text
   formula?: string
   exemplu?: Text
+  // Demonstratia intreaga, pe pasi, aratata pliata: primul pas spune ce se demonstreaza si cu ce ipoteze. Un
+  // motiv de cateva randuri sta in `text`.
+  demonstratie?: { text: Text; formula?: string }[]
   // De unde este: locurile din curs, din carte si din seminar, aratate o singura data, sub notiune
   // (src/notiuni/_sursa.ts); textul si exemplul nu le numesc. Un rezultat sau un exemplu care vine din alt loc
   // decat restul textului il numeste in `pentru`. Lista goala: o notiune despre aplicatie, nu despre materie.

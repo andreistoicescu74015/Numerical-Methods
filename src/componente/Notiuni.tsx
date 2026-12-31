@@ -5,6 +5,7 @@ import { usePreferinte } from '../preferinte'
 import { Formula } from './Formula'
 
 const SURSA = { ro: 'Sursa', en: 'Source' }
+const DEMONSTRATIA = { ro: 'Demonstrația', en: 'The proof' }
 
 interface Props {
   // notiunea ceruta din etichetele algoritmului: panoul e deja deschis, aici se deruleaza la ea
@@ -35,6 +36,17 @@ export function Notiuni({ tinta, cerere }: Props) {
               <p>{n.text[limba]}</p>
               {n.formula && <Formula tex={n.formula} />}
               {n.exemplu && <p className="exemplu">{n.exemplu[limba]}</p>}
+              {n.demonstratie && (
+                <details className="practic demonstratie">
+                  <summary>{DEMONSTRATIA[limba]}</summary>
+                  {n.demonstratie.map((pas, k) => (
+                    <div key={k}>
+                      <p>{pas.text[limba]}</p>
+                      <Formula tex={pas.formula} />
+                    </div>
+                  ))}
+                </details>
+              )}
               {n.sursa.length > 0 && (
                 <p className="ajutor sursa">
                   {SURSA[limba]}: {randSursa(n.sursa)[limba]}

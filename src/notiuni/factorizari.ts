@@ -69,6 +69,55 @@ const grup: GrupNotiuni = {
         en: 'For a symmetric positive definite matrix there is a single lower triangular matrix L with positive diagonal such that A = LLᵀ: a single factor, no pivoting, at half the cost of LU (≈ n³/3 flops). The entries of L come column by column from the identity A = LLᵀ; at each step the number α under the square root must be positive: if α ≤ 0, A is not positive definite and the algorithm stops, which is why it is also a test for positive definiteness. The system Ax = b is then solved with two substitutions: Ly = b and Lᵀx = y.',
       },
       formula: 'l_{kk} = \\sqrt{a_{kk} - \\sum_{j=1}^{k-1} l_{kj}^2}, \\qquad l_{ik} = \\Bigl(a_{ik} - \\sum_{j=1}^{k-1} l_{ij} l_{kj}\\Bigr) / l_{kk}',
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: o matrice simetrică A are o factorizare A = LLᵀ, cu L inferior triunghiulară cu diagonala pozitivă, exact când este pozitiv definită, iar atunci L este unică.',
+            en: 'To prove: a symmetric matrix A has a factorization A = LLᵀ, with L lower triangular with a positive diagonal, exactly when it is positive definite, and then L is unique.',
+          },
+        },
+        {
+          text: {
+            ro: 'Dacă A = LLᵀ, A este pozitiv definită: L are diagonala nenulă, deci este nesingulară, iar pentru x ≠ 0 vectorul Lᵀx este nenul.',
+            en: 'If A = LLᵀ, A is positive definite: L has a nonzero diagonal, so it is nonsingular, and for x ≠ 0 the vector Lᵀx is nonzero.',
+          },
+          formula: 'x^T A x = x^T L L^T x = \\|L^T x\\|^2 > 0',
+        },
+        {
+          text: {
+            ro: 'Invers, fie A pozitiv definită. Luând în xᵀAx > 0 vectori x nenuli doar pe primele k poziții se vede că și A[k] este pozitiv definită, deci nesingulară. De aceea A are o factorizare LDU, cu L₁ și U₁ triunghiulare unitate și D diagonală, și ea este unică.',
+            en: 'Conversely, let A be positive definite. Taking in xᵀAx > 0 vectors x that are nonzero only in the first k positions shows that A[k] is positive definite too, hence nonsingular. This is why A has an LDU factorization, with L₁ and U₁ unit triangular and D diagonal, and it is unique.',
+          },
+          formula: 'A = L_1 D\\, U_1',
+        },
+        {
+          text: {
+            ro: 'A este simetrică, deci transpusa factorizării este tot o factorizare LDU a lui A. Fiind una singură, U₁ = L₁ᵀ.',
+            en: 'A is symmetric, so the transpose of the factorization is again an LDU factorization of A. As there is only one, U₁ = L₁ᵀ.',
+          },
+          formula: 'A = A^T = U_1^T D\\, L_1^T \\;\\Longrightarrow\\; A = L_1 D\\, L_1^T',
+        },
+        {
+          text: {
+            ro: 'Elementele lui D sunt pozitive: pentru x ales astfel încât L₁ᵀx = e_i, xᵀAx este chiar d_i.',
+            en: 'The entries of D are positive: for x chosen so that L₁ᵀx = e_i, xᵀAx is d_i itself.',
+          },
+          formula: 'd_i = e_i^T D\\, e_i = x^T A x > 0',
+        },
+        {
+          text: {
+            ro: 'Radicalii lor se pot deci extrage, iar L₁ înmulțită cu ei este factorul căutat.',
+            en: 'Their square roots can therefore be taken, and L₁ multiplied by them is the factor sought.',
+          },
+          formula: 'L = L_1\\, \\mathrm{diag}(\\sqrt{d_1}, \\dots, \\sqrt{d_n}), \\qquad L L^T = L_1 D\\, L_1^T = A',
+        },
+        {
+          text: {
+            ro: 'L este unică: din orice altă factorizare de acest fel, împărțind coloanele lui L la elementele diagonale, iese tot factorizarea LDU, care este unică. Ea fixează L₁ și pătratele diagonalei lui L, iar diagonala este pozitivă.',
+            en: 'L is unique: from any other factorization of this kind, dividing the columns of L by the diagonal entries gives the LDU factorization again, which is unique. It fixes L₁ and the squares of the diagonal of L, and the diagonal is positive.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Sisteme simetrice pozitiv definite' },
         { doc: 'slide', curs: 'III', titlu: 'Algoritm factorizare Cholesky' },

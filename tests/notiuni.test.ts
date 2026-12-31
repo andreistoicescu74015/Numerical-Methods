@@ -97,7 +97,7 @@ describe('noțiunile', () => {
 
   it('textele spun faptele ca atare, în ambele limbi: nicio sursă numită în afara rândului "Sursa"', () => {
     for (const n of NOTIUNI)
-      for (const t of [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : [])]) {
+      for (const t of [n.titlu, n.text, ...(n.exemplu ? [n.exemplu] : []), ...(n.demonstratie ?? []).map((p) => p.text)]) {
         for (const l of ['ro', 'en'] as const) expect(greseliText(t[l], l), n.id).toEqual([])
         expect([t.ro.trim() !== '', t.en.trim() !== ''], n.id).toEqual([true, true])
         expect(`${t.ro} ${t.en}`, n.id).not.toMatch(TIPARE.stil)
@@ -107,11 +107,28 @@ describe('noțiunile', () => {
       }
   })
 
+  it('o demonstrație spune întâi ce demonstrează, apoi are cel puțin doi pași, dintre care unul cu o formulă', () => {
+    const cu = NOTIUNI.filter((n) => n.demonstratie)
+    expect(cu.length).toBeGreaterThan(0)
+    for (const n of cu) {
+      expect(n.demonstratie![0].text.ro, n.id).toMatch(/^De demonstrat: /)
+      expect(n.demonstratie![0].text.en, n.id).toMatch(/^To prove: /)
+      expect(n.demonstratie!.length, n.id).toBeGreaterThan(2)
+      expect(n.demonstratie!.some((p) => p.formula), n.id).toBe(true)
+    }
+  })
+
+  it('o noțiune numită între ghilimele de un text există, cu titlul ei în limba textului', () => {
+    const titluri = { ro: new Set(NOTIUNI.map((n) => n.titlu.ro)), en: new Set(NOTIUNI.map((n) => n.titlu.en)) }
+    const numite = (t: string, l: 'ro' | 'en') => [...t.matchAll(l === 'ro' ? /noțiunea "([^"]+)"/g : /notion "([^"]+)"/g)].map((m) => m[1])
+    for (const n of NOTIUNI) for (const l of ['ro', 'en'] as const) for (const titlu of numite(n.text[l], l)) expect(titluri[l].has(titlu), `${n.id}: ${titlu}`).toBe(true)
+  })
+
   it('formula fiecărei noțiuni rămâne LaTeX valid în bucățile în care o taie panoul', () => {
     // panoul randeaza separat fiecare bucata dintre semnele "=" de pe primul nivel; un "=" lasat
     // in afara acoladelor intr-un mediu (cases, bmatrix) ar rupe mediul in doua
     for (const n of NOTIUNI)
-      for (const bucata of n.formula ? bucatiFormula(n.formula) : [])
+      for (const bucata of [n.formula, ...(n.demonstratie ?? []).map((p) => p.formula)].flatMap((f) => (f ? bucatiFormula(f) : [])))
         expect(() => katex.renderToString(bucata, { throwOnError: true, trust: true, strict: false, displayMode: true }), `${n.id}: ${bucata}`).not.toThrow()
   })
 })

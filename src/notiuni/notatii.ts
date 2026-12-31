@@ -126,13 +126,13 @@ const grup: GrupNotiuni = {
       grup: 'notatii',
       titlu: { ro: 'Submatrice lider principală', en: 'Leading principal submatrix' },
       text: {
-        ro: 'A[k] este colțul din stânga sus al lui A: primele k linii și primele k coloane. Eliminarea gaussiană fără pivotare și factorizarea LU merg până la capăt exact când A[1], ..., A[n-1] sunt nesingulare: dacă A[k] este singulară, pivotul de la pasul k iese 0.',
-        en: 'A[k] is the top left corner of A: the first k rows and the first k columns. Gaussian elimination without pivoting and the LU factorization run to the end exactly when A[1], ..., A[n-1] are nonsingular: if A[k] is singular, the pivot of step k comes out 0.',
+        ro: 'A[k] este colțul din stânga sus al lui A: primele k linii și primele k coloane. Eliminarea gaussiană fără pivotare și factorizarea LU merg până la capăt exact când A[1], ..., A[n-1] sunt nesingulare. Motivul: pașii adună la o linie multipli ai liniilor de deasupra ei, ceea ce nu schimbă determinantul niciunui colț A[k]. După k − 1 pași colțul A[k] este superior triunghiular, deci det A[k] = u_11 u_22 ··· u_kk. La primul k pentru care A[k] este singulară, pivotul u_kk iese deci 0, iar la el nu se poate împărți.',
+        en: 'A[k] is the top left corner of A: the first k rows and the first k columns. Gaussian elimination without pivoting and the LU factorization run to the end exactly when A[1], ..., A[n-1] are nonsingular. The reason: the steps add to a row multiples of the rows above it, which changes the determinant of no corner A[k]. After k − 1 steps the corner A[k] is upper triangular, so det A[k] = u_11 u_22 ··· u_kk. At the first k for which A[k] is singular, the pivot u_kk therefore comes out 0, and dividing by it is not possible.',
       },
-      formula: 'A^{[k]} = A(1\\!:\\!k,\\, 1\\!:\\!k)',
+      formula: 'A^{[k]} = A(1\\!:\\!k,\\, 1\\!:\\!k), \\qquad \\det A^{[k]} = u_{11} u_{22} \\cdots u_{kk}',
       exemplu: {
-        ro: 'Pentru A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] și A[2] = [1 2; 2 1] au determinanții 1 și −3, deci eliminarea merge până la capăt.',
-        en: 'For A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] and A[2] = [1 2; 2 1] have determinants 1 and −3, so elimination runs to the end.',
+        ro: 'Pentru A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] și A[2] = [1 2; 2 1] au determinanții 1 și −3, deci eliminarea merge până la capăt, cu pivoții u_11 = 1 și u_22 = −3/1 = −3.',
+        en: 'For A = [1 2 1; 2 1 2; 1 1 2], A[1] = [1] and A[2] = [1 2; 2 1] have determinants 1 and −3, so elimination runs to the end, with the pivots u_11 = 1 and u_22 = −3/1 = −3.',
       },
       sursa: [
         { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana' },
@@ -140,17 +140,59 @@ const grup: GrupNotiuni = {
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.1' },
         { doc: 'slide', curs: 'III', titlu: 'Triangularizare prin eliminare gaussiana - exemplu', pentru: EXEMPLUL },
       ],
-      cere: ['matrice', 'eliminare', 'pivot', 'nesingulara'],
+      cere: ['matrice', 'eliminare', 'pivot', 'nesingulara', 'determinant'],
     },
     {
       id: 'banda',
       grup: 'notatii',
       titlu: { ro: 'Matrice bandă, tridiagonală, Hessenberg', en: 'Banded, tridiagonal and Hessenberg matrices' },
       text: {
-        ro: 'O matrice bandă are elementele nenule doar lângă diagonală: cel mult r diagonale sub ea și q deasupra, adică a_ij = 0 când i − j > r sau j − i > q. Tridiagonala are r = q = 1; superior Hessenberg are r = 1 și q = n − 1, deci zerouri doar sub prima subdiagonală. Eliminarea gaussiană fără pivotare, când merge până la capăt, păstrează banda: U are cel mult q diagonale deasupra celei principale, iar multiplicatorii stau pe cel mult r poziții sub ea, deci buclele se pot opri la marginea benzii. Algoritmul Gb costă cel mult n(2rq + r) flopi, față de ≈ 2n³/3 la o matrice plină. Cu pivotare parțială, banda de deasupra se poate lărgi până la q + r.',
-        en: 'A banded matrix has its nonzero entries only near the diagonal: at most r diagonals below it and q above, that is a_ij = 0 when i − j > r or j − i > q. A tridiagonal matrix has r = q = 1; an upper Hessenberg one has r = 1 and q = n − 1, so zeros only below the first subdiagonal. Gaussian elimination without pivoting, when it runs to the end, keeps the band: U has at most q diagonals above the main one, and the multipliers sit in at most r positions below it, so the loops can stop at the edge of the band. Algorithm Gb costs at most n(2rq + r) flops, against ≈ 2n³/3 for a full matrix. With partial pivoting, the band above can widen up to q + r.',
+        ro: 'O matrice bandă are elementele nenule doar lângă diagonală: cel mult r diagonale sub ea și q deasupra, adică a_ij = 0 când i − j > r sau j − i > q. Tridiagonala are r = q = 1; superior Hessenberg are r = 1 și q = n − 1, deci zerouri doar sub prima subdiagonală. Eliminarea gaussiană fără pivotare, când merge până la capăt, păstrează banda: U are cel mult q diagonale deasupra celei principale, iar multiplicatorii stau pe cel mult r poziții sub ea. Motivul: la pasul k sub pivot sunt cel mult r elemente nenule, iar la dreapta lui cel mult q, deci scăderile ating doar un bloc din interiorul benzii. Buclele se pot opri la marginea benzii: algoritmul Gb costă cel mult n(2rq + r) flopi, față de ≈ 2n³/3 la o matrice plină. Cu pivotare parțială, pe locul pivotului poate urca o linie de cu r poziții mai jos, care se întinde cu r coloane mai la dreapta, deci banda de deasupra se poate lărgi până la q + r.',
+        en: 'A banded matrix has its nonzero entries only near the diagonal: at most r diagonals below it and q above, that is a_ij = 0 when i − j > r or j − i > q. A tridiagonal matrix has r = q = 1; an upper Hessenberg one has r = 1 and q = n − 1, so zeros only below the first subdiagonal. Gaussian elimination without pivoting, when it runs to the end, keeps the band: U has at most q diagonals above the main one, and the multipliers sit in at most r positions below it. The reason: at step k there are at most r nonzero entries below the pivot and at most q to its right, so the subtractions touch only a block inside the band. The loops can stop at the edge of the band: algorithm Gb costs at most n(2rq + r) flops, against ≈ 2n³/3 for a full matrix. With partial pivoting, a row from r positions below can move up to the place of the pivot, and it reaches r columns further to the right, so the band above can widen up to q + r.',
       },
       formula: 'a_{ij} = 0 \\;\\; (i - j > r), \\qquad a_{ij} = 0 \\;\\; (j - i > q), \\qquad T = \\begin{bmatrix} \\times & \\times & 0 & 0 \\\\ \\times & \\times & \\times & 0 \\\\ 0 & \\times & \\times & \\times \\\\ 0 & 0 & \\times & \\times \\end{bmatrix}',
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: dacă A este nesingulară, are cel mult r diagonale nenule sub cea principală și cel mult q deasupra, iar eliminarea fără pivotare merge până la capăt, atunci în A = LU matricea L are cel mult r diagonale sub cea principală, iar U cel mult q deasupra. Cu pivotare parțială, U are cel mult q + r.',
+            en: 'To prove: if A is nonsingular, has at most r nonzero diagonals below the main one and at most q above, and elimination without pivoting runs to the end, then in A = LU the matrix L has at most r diagonals below the main one and U at most q above. With partial pivoting, U has at most q + r.',
+          },
+        },
+        {
+          text: {
+            ro: 'Fără pivotare, la pasul 1 multiplicatorii de sub linia 1 + r sunt 0, pentru că acolo coloana 1 are zerouri, iar linia 1 are zerouri după coloana 1 + q.',
+            en: 'Without pivoting, at step 1 the multipliers below row 1 + r are 0, because column 1 has zeros there, and row 1 has zeros after column 1 + q.',
+          },
+          formula: '\\mu_{i1} = \\frac{a_{i1}}{a_{11}} = 0 \\;\\; (i > 1 + r), \\qquad a_{1j} = 0 \\;\\; (j > 1 + q)',
+        },
+        {
+          text: {
+            ro: 'Scăderile schimbă deci doar elementele din liniile 2 : 1 + r și coloanele 2 : 1 + q. Toate acestea sunt în bandă: diferența dintre linie și coloană este cel mult r − 1 într-un sens și q − 1 în celălalt. Zerourile din afara benzii rămân.',
+            en: 'The subtractions therefore change only the entries in rows 2 : 1 + r and columns 2 : 1 + q. All of these are inside the band: the difference between the row and the column is at most r − 1 one way and q − 1 the other. The zeros outside the band stay.',
+          },
+          formula: 'a_{ij} \\leftarrow a_{ij} - \\mu_{i1}\\, a_{1j} \\quad (2 \\le i \\le 1 + r, \\;\\; 2 \\le j \\le 1 + q)',
+        },
+        {
+          text: {
+            ro: 'Blocul liniilor și coloanelor 2 : n este deci tot o matrice bandă, cu aceleași r și q, și raționamentul se repetă la pasul 2, apoi la fiecare pas k. Linia k a lui U se oprește la coloana k + q, iar multiplicatorii din coloana k se opresc la linia k + r.',
+            en: 'The block of rows and columns 2 : n is therefore again a banded matrix, with the same r and q, and the argument repeats at step 2, then at every step k. Row k of U stops at column k + q, and the multipliers of column k stop at row k + r.',
+          },
+          formula: 'u_{kj} = 0 \\;\\; (j > k + q), \\qquad l_{ik} = 0 \\;\\; (i > k + r)',
+        },
+        {
+          text: {
+            ro: 'Cu pivotare parțială, pivotul de la pasul k se caută doar până la linia k + r, pentru că mai jos coloana k are zerouri. Linia aleasă are elemente nenule cel mult până la coloana k + r + q; adusă pe locul k, ea devine linia k a lui U.',
+            en: 'With partial pivoting, the pivot of step k is looked for only down to row k + r, because column k has zeros below. The row picked has nonzero entries at most up to column k + r + q; brought to place k, it becomes row k of U.',
+          },
+          formula: 'u_{kj} = 0 \\;\\; (j > k + r + q)',
+        },
+        {
+          text: {
+            ro: 'Scăderile de la pasul k ating doar liniile k + 1 : k + r, și în ele doar coloanele până la k + r + q. La pasul k + 1 pivotul se caută până la linia k + 1 + r, care poate ajunge oricum la coloana k + 1 + r + q, deci marginea rămâne aceeași la fiecare pas.',
+            en: 'The subtractions of step k touch only rows k + 1 : k + r, and in them only the columns up to k + r + q. At step k + 1 the pivot is looked for down to row k + 1 + r, which may reach column k + 1 + r + q anyway, so the bound stays the same at every step.',
+          },
+        },
+      ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
@@ -204,8 +246,8 @@ const grup: GrupNotiuni = {
       grup: 'notatii',
       titlu: { ro: 'Matrice ortogonală', en: 'Orthogonal matrix' },
       text: {
-        ro: 'Q este ortogonală dacă QᵀQ = I: coloanele ei au norma 1 și sunt perpendiculare două câte două, iar inversa este chiar transpusa. Înmulțirea cu Q nu schimbă lungimile, ‖Qx‖ = ‖x‖, și nici normele unei matrice: ‖QAZ‖ = ‖A‖ în norma spectrală și în norma Frobenius, pentru Q și Z ortogonale. Produsul a două matrice ortogonale este tot o matrice ortogonală; de aceea un șir de reflectori sau de rotații dă o matrice ortogonală. Pentru că păstrează lungimile, înmulțirea cu Q nu mărește erorile făcute înainte de ea; pe asta se sprijină stabilitatea numerică a algoritmului QR.',
-        en: 'Q is orthogonal when QᵀQ = I: its columns have norm 1 and are pairwise perpendicular, and the inverse is the transpose itself. Multiplying by Q keeps lengths, ‖Qx‖ = ‖x‖, and also the norms of a matrix: ‖QAZ‖ = ‖A‖ in the spectral norm and in the Frobenius norm, for orthogonal Q and Z. The product of two orthogonal matrices is again an orthogonal matrix; this is why a sequence of reflectors or rotations gives an orthogonal matrix. Because it keeps lengths, multiplying by Q does not enlarge the errors made before it; the numerical stability of algorithm QR rests on this.',
+        ro: 'Q este ortogonală dacă QᵀQ = I: coloanele ei au norma 1 și sunt perpendiculare două câte două, iar inversa este chiar transpusa. Înmulțirea cu Q nu schimbă lungimile, ‖Qx‖ = ‖x‖, și nici normele unei matrice: ‖QAZ‖ = ‖A‖ în norma spectrală și în norma Frobenius, pentru Q și Z ortogonale. Produsul a două matrice ortogonale este tot o matrice ortogonală; de aceea un șir de reflectori sau de rotații dă o matrice ortogonală. Pentru că păstrează lungimile, înmulțirea cu Q nu mărește erorile făcute înainte de ea; pe asta se sprijină stabilitatea numerică a algoritmului QR, descrisă în noțiunea "Stabilitate inversă".',
+        en: 'Q is orthogonal when QᵀQ = I: its columns have norm 1 and are pairwise perpendicular, and the inverse is the transpose itself. Multiplying by Q keeps lengths, ‖Qx‖ = ‖x‖, and also the norms of a matrix: ‖QAZ‖ = ‖A‖ in the spectral norm and in the Frobenius norm, for orthogonal Q and Z. The product of two orthogonal matrices is again an orthogonal matrix; this is why a sequence of reflectors or rotations gives an orthogonal matrix. Because it keeps lengths, multiplying by Q does not enlarge the errors made before it; the numerical stability of algorithm QR, described in the notion "Backward stability", rests on this.',
       },
       formula: 'Q^T Q = I, \\qquad \\|Qx\\| = \\|x\\|, \\qquad \\|QAZ\\|_2 = \\|A\\|_2, \\quad \\|QAZ\\|_F = \\|A\\|_F',
       sursa: [
