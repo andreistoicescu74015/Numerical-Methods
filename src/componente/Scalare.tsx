@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { CheieText } from '../i18n'
 import type { Program } from '../motor/ast'
-import { GRUPURI_ALGORITMI, BIBLIOTECA, marimiDin, type Algoritm } from '../biblioteca'
+import { GRUPURI_ALGORITMI, BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../biblioteca'
 import { nrIteratii } from '../comparatie'
 import type { Intrari, Rezultat } from '../motor/interpretor'
 import { formeDin, numara, type CheieEroareNumarare } from '../motor/numarare'
@@ -16,6 +16,8 @@ import {
   aduna,
   areEroare,
   costLaScara,
+  depindeDeIter,
+  dinCost,
   evalueaza,
   exponent,
   flopiLa,
@@ -120,10 +122,10 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const implicite = useMemo(() => (alg ? relatii(alg.id).slice(0, 3).map((r) => r.alg.id) : []), [alg])
   const ids = useMemo(() => (alese ?? implicite).filter((x, k, toate) => x !== alg?.id && toate.indexOf(x) === k), [alese, implicite, alg])
   const serii = useMemo((): Serie[] => {
-    if (!cost || areEroare(cost) || !cost.flopi) return []
-    const curent: Serie = { id: CURENT, titlu: alg?.titlu ?? { ro: '', en: '' }, polinom: cost.flopi.polinom, deLa: cost.flopi.deLa, iterativ: cost.laN0.catTimp }
+    const curent = cost && dinCost(cost)
+    if (!curent) return []
     const altele = ids.map((id) => serieBiblioteca(id, iter) ?? serieCurs(id)).filter((s): s is Serie => s !== null)
-    return [curent, ...altele]
+    return [{ id: CURENT, titlu: alg?.titlu ?? { ro: '', en: '' }, ...curent }, ...altele]
   }, [cost, alg, ids, iter])
 
   if (!deschis) return null
@@ -155,8 +157,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   }
   const grad = ajustare ? gradul(ajustare.polinom) : 0
   const dimensiuni = [...new Set([n0, ...DIMENSIUNI_MARI])].sort((a, b) => a - b)
-  // costul unei iteratii poate fi 0 (bucla nu face flopi): atunci iter nu are ce schimba
-  const cuIter = laN0.catTimp && !(cost.afin && cost.peIteratie && cost.peIteratie.polinom.length === 0)
+  const cuIter = depindeDeIter(cost)
 
   // Verificarea pe rularea curenta: formula, la iteratiile rularii, da exact flopii ei; daca nu,
   // macar numaratoarea pe formele reale ii da; altfel diferenta, cu motivele ei.
@@ -198,9 +199,15 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
     if (nume.length <= ETICHETA_MAX) return nume
     return s.id === CURENT ? (alg ? alg.id : t('scalarePropriuScurt')) : s.id
   }
-  const numeCuIter = (s: Serie): string => (s.iterativ ? t('scalareCuIter', numeSerie(s), iter) : numeSerie(s))
+  // Numele spune pentru cate treceri este formula: fara el, un cost pentru cateva iteratii sau pentru cele mai putine
+  // treceri s-ar citi ca un cost intreg.
+  const numeCuTreceri = (s: Serie): string => {
+    const nume = s.iteratii === undefined ? numeSerie(s) : t('scalareCuIter', numeSerie(s), s.iteratii)
+    return s.treceri === 'minime' ? text('cuMinime', nume) : nume
+  }
   const curent = serii[0]
   const altele = serii.slice(1)
+  const faraSerie = ids.filter((id) => !altele.some((s) => s.id === id))
 
   // graficul log-log
   const esantioane = Array.from({ length: ESANTIOANE }, (_, k) => N_MIN * (N_MAX / N_MIN) ** (k / (ESANTIOANE - 1)))
@@ -226,8 +233,8 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
     if (!curent) return ''
     const nMin = Math.max(curent.deLa, s.deLa, 2)
     const r = maiIeftin(curent.polinom, s.polinom, nMin)
-    const a = numeCuIter(curent)
-    const b = numeCuIter(s)
+    const a = numeCuTreceri(curent)
+    const b = numeCuTreceri(s)
     if (r.fel === 'mereu') return t('scalareMereu', a, b, nMin)
     if (r.fel === 'niciodata') return t('scalareNiciodata', a, b, nMin)
     if (!('n' in r)) return t('scalareEgal', a, b)
@@ -372,13 +379,13 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
                   <svg className="mostra" viewBox="0 0 18 10" aria-hidden="true">
                     <line className={`serie s-${k + 1}`} x1="0" y1="5" x2="18" y2="5" />
                   </svg>{' '}
-                  {numeCuIter(s)}
+                  {numeCuTreceri(s)}
                 </li>
               ))}
             </ul>
           )}
           <div className="grafic" ref={ref}>
-            <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={t('scalareGraficDescriere', serii.map((s, k) => `${numeCuIter(s)}: ${numar(ultimele[k])}`).join('; '))} onPointerLeave={() => setPeste(null)}>
+            <svg viewBox={`0 0 ${L} ${H}`} role="img" aria-label={t('scalareGraficDescriere', serii.map((s, k) => `${numeCuTreceri(s)}: ${numar(ultimele[k])}`).join('; '))} onPointerLeave={() => setPeste(null)}>
               {gradY.map((k) => (
                 <g key={k}>
                   <line className="rigla" x1={M.stanga} x2={L - M.dreapta} y1={y(10 ** k)} y2={y(10 ** k)} />
@@ -432,13 +439,17 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
             )}
           </div>
           <p className="ajutor">{t('scalareLogLog')}</p>
-          {altele.length > 0 && (
+          {ids.length > 0 && (
             <ul className="scalare-praguri">
               {altele.map((s) => (
                 <li key={s.id}>{raport(s)}</li>
               ))}
+              {faraSerie.map((id) => (
+                <li key={id}>{text('faraSerie', algoritm(id)?.nume[limba] ?? id)}</li>
+              ))}
             </ul>
           )}
+          {altele.length > 0 && serii.some((s) => s.treceri === 'minime') && <p className="ajutor">{text('treceriMinimeSerii')}</p>}
           {altele
             .map((s) => FORMULE_CURS.find((f) => f.id === s.id))
             .filter((f) => f)

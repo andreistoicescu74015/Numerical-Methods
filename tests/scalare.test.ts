@@ -21,11 +21,13 @@ import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 import { masoara } from '../src/teste'
 
-// Un algoritm al testului, care se poate apela: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o trecere
-// poate lua ramura mai ieftină.
+// Algoritmii testului, care se pot apela și compara. DEFLATIE: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o
+// trecere poate lua ramura mai ieftină. PRIN_APEL îl apelează, iar la NESTIUT m scade pe amândouă ramurile unui "dacă".
 const DEFLATIE = vi.hoisted(() => ({
   id: 'DEFLATIE',
   fel: 'iterativ',
+  titlu: { ro: 'DEFLATIE', en: 'DEFLATIE' },
+  nume: { ro: 'DEFLATIE', en: 'DEFLATIE' },
   sursa: `m ← n
 cât timp m > 1
     dacă x_1 > 100 atunci
@@ -41,9 +43,20 @@ cât timp m > 1
   iesiri: ['x'],
 }))
 
+const AI_TESTULUI = vi.hoisted(() => {
+  const alt = (id: string, sursa: string) => ({ ...DEFLATIE, id, sursa, titlu: { ro: id, en: id }, nume: { ro: id, en: id } })
+  return [DEFLATIE, alt('PRIN_APEL', 'x ← DEFLATIE(x, tol)'), alt('NESTIUT', 'm ← n\ncât timp m > 1\n    x ← x / 2\n    dacă |x_m| < tol atunci m ← m - 1\n    altfel m ← m - 2')]
+})
+// rudele cu care se deschide panoul unui algoritm al testului
+const RUDE = vi.hoisted((): Record<string, string[]> => ({ PROBA: ['JACOBI', 'G', 'NESTIUT'], CU_DEFLATIE: ['DEFLATIE', 'PRIN_APEL'] }))
+
 vi.mock('../src/biblioteca', async (original) => {
   const adevarata = await original<typeof import('../src/biblioteca')>()
-  return { ...adevarata, algoritm: (id: string) => (id === DEFLATIE.id ? DEFLATIE : adevarata.algoritm(id)) }
+  return { ...adevarata, algoritm: (id: string) => AI_TESTULUI.find((a) => a.id === id) ?? adevarata.algoritm(id) }
+})
+vi.mock('../src/relatii', async (original) => {
+  const adevarate = await original<typeof import('../src/relatii')>()
+  return { ...adevarate, relatii: (id: string) => RUDE[id]?.map((alta) => ({ alg: { id: alta } })) ?? adevarate.relatii(id) }
 })
 
 const exemplulLui = (a: Algoritm): Intrari => Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
@@ -68,10 +81,11 @@ function peste(a: Algoritm, formula: (n: number) => number, deLa = 2): number[] 
 const instructiuni = (l: Instr[]): Instr[] => l.flatMap((s) => [s, ...instructiuni(s.tip === 'daca' ? [...s.atunci, ...(s.altfel ?? [])] : 'corp' in s ? s.corp : [])])
 
 // Un cost fără formulă în n și iter: iterațiile mai multor bucle "cât timp" sau ale unui algoritm apelat nu încap
-// într-un singur număr. Sunt cauzele din tests/numarare.test.ts.
+// într-un singur număr (cauzele din tests/numarare.test.ts), iar trecerile unei bucle pe un contor pot depinde de date.
 function depindeDeIteratii(sursa: string, intrari: Intrari): boolean {
   const program = parseaza(sursa)
-  return numara(program, formeDin(intrari), 1).apelIterativ || instructiuni(program.instr).filter((s) => s.tip === 'cattimp').length > 1
+  const { apelIterativ, treceri } = numara(program, formeDin(intrari), 1)
+  return apelIterativ || treceri === 'dinDate' || instructiuni(program.instr).filter((s) => s.tip === 'cattimp').length > 1
 }
 
 // O rulare poate sări un "dacă" pe date, deci face mai puțini flopi decât numărătoarea, care ia mereu corpul lui.
@@ -118,10 +132,28 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
   it('un algoritm iterativ are un polinom pentru iterații date; fără el rămâne doar cel cu mai multe rânduri de iterații', { timeout: 20000 }, () => {
     for (const a of BIBLIOTECA.filter((x) => x.fel === 'iterativ')) if (!serieBiblioteca(a.id, 3)) expect(depindeDeIteratii(a.sursa, exemplu(a.id)), a.id).toBe(true)
     // o serie cere iterații doar la un algoritm iterativ; o buclă "cât timp" pe un contor (cât timp m > 1) nu le cere
-    for (const a of BIBLIOTECA) if (serieBiblioteca(a.id, 3)?.iterativ) expect(a.fel, a.id).toBe('iterativ')
+    for (const a of BIBLIOTECA) if (serieBiblioteca(a.id, 3)?.iteratii !== undefined) expect(a.fel, a.id).toBe('iterativ')
     const JACOBI = algoritm('JACOBI')!
     const caJacobi = (sursa: string) => depindeDeIteratii(sursa, exemplu('JACOBI'))
     expect([caJacobi(JACOBI.sursa), caJacobi('[y, k] ← JACOBI(A, b, x, tol, maxiter)'), caJacobi(`${JACOBI.sursa}\n${JACOBI.sursa}`)]).toEqual([false, true, true])
+  })
+
+  // numărătorile lui MPI cu 40 și 51 de iterații durează câteva secunde pe o mașină încărcată
+  it('o serie spune pentru câte treceri este formula ei; cu treceri care depind altfel de date nu este niciuna', { timeout: 20000 }, () => {
+    const seria = (id: string, iter = 10) => {
+      const s = serieBiblioteca(id, iter)
+      return s && [textPolinom(s.polinom), s.iteratii, s.treceri]
+    }
+    expect(seria('G')).toEqual(['2n³/3 − n²/2 − n/6', undefined, 'stiute'])
+    expect(seria('JACOBI')?.slice(1)).toEqual([10, 'stiute'])
+    // cu maxiter = 50, MPI face cel mult 51 de iterații, oricâte s-ar cere
+    expect([40, 500].map((iter) => seria('MPI', iter)![1])).toEqual([40, 51])
+    expect(seria('MPI', 500)).toEqual(seria('MPI', 51))
+    // n - 1 treceri a câte 2n flopi; prin apel sunt aceleași, iar numărul de iterații ales nu le schimbă
+    for (const id of ['DEFLATIE', 'PRIN_APEL']) expect(seria(id), id).toEqual(['2n² − 2n', undefined, 'minime'])
+    expect(serieBiblioteca('DEFLATIE', 3)!.polinom).toEqual(serieBiblioteca('DEFLATIE', 10)!.polinom)
+    expect(seria('NESTIUT')).toBeNull()
+    expect(depindeDeIteratii(algoritm('NESTIUT')!.sursa, exemplu('NESTIUT'))).toBe(true)
   })
 
   it('un algoritm direct are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', { timeout: 20000 }, () => {
@@ -333,6 +365,39 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
     expect(panou(DEPINDE.sursa, DEPINDE, 'en').textContent).toContain('so a run that reaches the end makes at least as many passes.')
     // și când o rulare face chiar cele mai puține treceri: formula rămâne a lor
     expect(panou('m ← n\ncât timp m > 1\n    x ← x / 2\n    dacă |x_m| < tol atunci m ← m - 1', null, 'ro', { x: [0, 0, 0], tol: 0.5 }).textContent).toMatch(/formula dă exact flopii numărați de rulare: 6 flopi\..*face cel puțin atâtea treceri\./)
+  })
+
+  it('o serie cu cele mai puține treceri nu se compară ca un cost întreg: numele ei o spune în legendă, pe grafic și în propoziții', () => {
+    const texte = (p: HTMLElement, ce: string) => [...p.querySelectorAll(ce)].map((x) => x.textContent!.trim())
+    const praguri = (alg: Partial<Algoritm>, limba: 'ro' | 'en' = 'ro', intrari?: Intrari) => {
+      const p = panou(alg.sursa!, alg as Algoritm, limba, intrari)
+      return { p, legenda: texte(p, '.legenda-cost li'), randuri: texte(p, '.scalare-praguri li') }
+    }
+    const JACOBI = algoritm('JACOBI')!.nume
+    // seria de aici: 2n² − 2n, sub G abia de la n = 3
+    const ro = praguri({ ...DEPINDE, id: 'PROBA' })
+    expect(ro.legenda).toEqual(['PROBA cu cele mai puține treceri', `${JACOBI.ro} cu 10 iterații`, 'G'])
+    expect(ro.p.querySelector('.grafic svg')!.getAttribute('aria-label')).toContain('PROBA cu cele mai puține treceri: ')
+    expect(ro.randuri).toEqual([
+      `PROBA cu cele mai puține treceri costă mai puțin decât ${JACOBI.ro} cu 10 iterații la orice n între 2 și 10⁹.`,
+      'PROBA cu cele mai puține treceri costă mai puțin decât G de la n = 3 încolo.',
+      'NESTIUT nu are o curbă: numărătoarea fără rulare nu dă o formulă în n pentru costul lui.',
+    ])
+    expect(ro.p.textContent).toContain('O rulare poate face mai multe, deci poate costa mai mult decât arată curba.')
+    const en = praguri({ ...DEPINDE, id: 'PROBA' }, 'en')
+    expect(en.randuri).toEqual([
+      `PROBA with the fewest passes costs less than ${JACOBI.en} with 10 iterations at every n between 2 and 10⁹.`,
+      'PROBA with the fewest passes costs less than G from n = 3 on.',
+      'NESTIUT has no curve: the count without a run gives no formula in n for its cost.',
+    ])
+    expect(en.p.textContent).toContain('A run may make more, so it may cost more than the curve shows.')
+    // seria celuilalt algoritm, și când el îl apelează pe cel cu bucla
+    const G = algoritm('G')!
+    const cealalta = praguri({ ...G, id: 'CU_DEFLATIE' }, 'ro', exemplu('G'))
+    expect(cealalta.randuri).toEqual(['DEFLATIE', 'PRIN_APEL'].map((x) => `G costă mai puțin decât ${x} cu cele mai puține treceri doar până la n = 2.`))
+    expect(cealalta.p.textContent).toContain('O rulare poate face mai multe')
+    // costuri întregi: nimic despre treceri
+    expect(praguri(G, 'ro', exemplu('G')).p.textContent).not.toContain('treceri')
   })
 
   it('la fel printr-un apel, unde numărătoarea nu folosește iter', () => {

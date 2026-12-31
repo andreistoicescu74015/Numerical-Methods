@@ -25,4 +25,16 @@ export const SCALARE = {
     ro: 'Formula de cost a algoritmului ({0}) dă {1|flop|flopi} pentru rularea curentă, care a numărat {2|flop|flopi}.',
     en: 'The cost formula of the algorithm ({0}) gives {1|flop|flops} for the current run, which counted {2|flop|flops}.',
   },
+  // {0}: numele unei serii a cărei formulă are cele mai puține treceri
+  cuMinime: { ro: '{0} cu cele mai puține treceri', en: '{0} with the fewest passes' },
+  // sub propozițiile care compară seriile
+  treceriMinimeSerii: {
+    ro: '"Cu cele mai puține treceri" înseamnă o singură trecere prin bucla "cât timp" pentru fiecare schimbare a contorului după care se încheie ea. O rulare poate face mai multe, deci poate costa mai mult decât arată curba.',
+    en: '"With the fewest passes" means a single pass of the "while" loop for each change of the counter that ends it. A run may make more, so it may cost more than the curve shows.',
+  },
+  // {0}: numele unui algoritm ales pentru comparație
+  faraSerie: {
+    ro: '{0} nu are o curbă: numărătoarea fără rulare nu dă o formulă în n pentru costul lui.',
+    en: '{0} has no curve: the count without a run gives no formula in n for its cost.',
+  },
 } satisfies Record<string, Text>

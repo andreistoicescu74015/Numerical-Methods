@@ -6,7 +6,7 @@ import type { Program } from './motor/ast'
 import { algoritm, type Algoritm, type Intrare } from './biblioteca'
 import type { Intrari } from './motor/interpretor'
 import type { Limba } from './motor/mesaje'
-import { EroareNumarare, dimensiuniForme, formeDin, numara, type CheieEroareNumarare, type Forme, type Numaratoare } from './motor/numarare'
+import { EroareNumarare, dimensiuniForme, formeDin, numara, type CheieEroareNumarare, type Forme, type Numaratoare, type Treceri } from './motor/numarare'
 import { parseaza } from './motor/parser'
 import { genereaza, rndDeterminist } from './natura'
 
@@ -277,6 +277,9 @@ export interface Cost {
   laRulare: Numaratoare
   // numărătoarea pe formele regulii la n0, cu iter-ul cerut (spune dacă un stop pe contoare a oprit-o)
   laN0: Numaratoare
+  // câte iterații ale buclelor pe date numără polinomul: iter-ul cerut, sau câte se încheie înainte ca un stop pe
+  // contoare (maxiter) să oprească numărătoarea
+  iteratii: number
   // pentru programele cu bucle „cât timp”: partea fixă și costul unei iterații, când costul este
   // afin în iter (`afin`); altfel polinomul e numărat direct cu iter-ul cerut
   fix?: Ajustare | null
@@ -311,6 +314,13 @@ export function costLaScara(program: Program, s: Scalat, iter: number, real?: Ru
     }
     const laN0 = la(s.n0, iter)
     const laRulare = real ? numara(program, real.forme, real.iter) : laN0
+    // cu mai multe iterații decât lasă un stop pe contoare, numărătoarea rămâne aceeași: cele mai multe cu care nu ajunge la el
+    let [iteratii, oprit] = [laN0.oprit ? 0 : iter, iter]
+    while (oprit - iteratii > 1) {
+      const mijloc = Math.floor((iteratii + oprit) / 2)
+      if (la(s.n0, mijloc).oprit) oprit = mijloc
+      else iteratii = mijloc
+    }
     const limite = la(s.n0, 0).limite
     const memorie = ajusteaza((n) => la(n, 1).elemente, 4, limite)
     // Corpul unei bucle „cât timp” se numără de iter ori; când el nu depinde de iterație, costul
@@ -329,7 +339,7 @@ export function costLaScara(program: Program, s: Scalat, iter: number, real?: Ru
     const linii = new Set<number>()
     for (const r of memo.values()) for (const l of Object.keys(r.peLinii)) linii.add(Number(l))
     const peLinii = [...linii].sort((a, b) => a - b).map((linie) => ({ linie, polinom: ajustat((r) => r.peLinii[linie] ?? 0)?.polinom ?? null, laN0: laRulare.peLinii[linie] ?? 0 }))
-    const cost: Cost = { flopi, memorie, peLinii, laRulare, laN0, afin }
+    const cost: Cost = { flopi, memorie, peLinii, laRulare, laN0, iteratii, afin }
     if (afin) {
       cost.fix = ajusteaza((n) => la(n, 0).flopi, 6, limite)
       cost.peIteratie = ajusteaza((n) => la(n, 1).flopi - la(n, 0).flopi, 6, limite)
@@ -359,8 +369,22 @@ export interface Serie {
   nume?: Text
   polinom: Polinom
   deLa: number
-  // algoritmul are bucle „cât timp”: polinomul e pentru `iter` iterații
-  iterativ: boolean
+  // câte iterații ale buclelor „cât timp” pe date numără polinomul; lipsa: costul nu depinde de ele
+  iteratii?: number
+  // Câte treceri prin buclele „cât timp” pe contoare numără polinomul: 'stiute', pe toate, deci este costul; 'minime',
+  // cele mai puține, iar o rulare poate face mai multe. Cu treceri care depind altfel de date nu există o serie.
+  treceri: Exclude<Treceri, 'dinDate'>
+}
+
+// Costul depinde de numărul de iterații cerut. Un algoritm apelat poate fi iterativ fără ca numărătoarea lui să
+// folosească `iter` (bucla lui e pe un contor), iar corpul unei bucle pe date poate să nu facă niciun flop.
+export const depindeDeIter = (c: Cost): boolean => c.laN0.catTimp && !(c.afin && c.peIteratie?.polinom.length === 0)
+
+// Ce ia o serie din numărătoarea unui program; null când numărătoarea nu dă o formulă a costului: nu este un polinom
+// în n, sau trecerile depind de date, iar numărul găsit nu este nici costul, nici al celor mai puține treceri.
+export function dinCost(c: Cost | EroareCost): Pick<Serie, 'polinom' | 'deLa' | 'iteratii' | 'treceri'> | null {
+  if (areEroare(c) || !c.flopi || c.laN0.treceri === 'dinDate') return null
+  return { polinom: c.flopi.polinom, deLa: c.flopi.deLa, iteratii: depindeDeIter(c) ? c.iteratii : undefined, treceri: c.laN0.treceri }
 }
 
 // Formulele de cost de pe slide-uri pentru algoritmi care nu sunt în bibliotecă, de pus pe
@@ -371,7 +395,7 @@ export const FORMULE_CURS: (Serie & { sursa: Text })[] = [
     titlu: { ro: 'Strassen, un nivel de blocuri', en: 'Strassen, one level of blocks' },
     polinom: polinom([3, 14, 8], [2, 18, 4]),
     deLa: 2,
-    iterativ: false,
+    treceri: 'stiute',
     sursa: {
       ro: 'Curs II, slide-ul "Inmultirea matricilor": N₁(n) = 14n³/8 + 18n²/4 pentru produsul cu 7 înmulțiri de blocuri n/2 × n/2, sub 2n³ pentru n > 18.',
       en: 'Course II, slide "Inmultirea matricilor": N₁(n) = 14n³/8 + 18n²/4 for the product with 7 block multiplications of size n/2 × n/2, below 2n³ for n > 18.',
@@ -382,7 +406,7 @@ export const FORMULE_CURS: (Serie & { sursa: Text })[] = [
     titlu: { ro: 'INV_GPP, inversa unei matrice', en: 'INV_GPP, the inverse of a matrix' },
     polinom: polinom([3, 2]),
     deLa: 2,
-    iterativ: false,
+    treceri: 'stiute',
     sursa: {
       ro: 'Curs III, slide-ul "Calculul inversei unei matrice": ≈ 2n³ flopi, de aproximativ trei ori cât rezolvarea unui sistem de aceeași dimensiune.',
       en: 'Course III, slide "Calculul inversei unei matrice": ≈ 2n³ flops, about three times the solution of a system of the same size.',
@@ -393,7 +417,7 @@ export const FORMULE_CURS: (Serie & { sursa: Text })[] = [
     titlu: { ro: 'LINV, inversa unei matrice triunghiulare', en: 'LINV, the inverse of a triangular matrix' },
     polinom: polinom([3, 1, 3]),
     deLa: 2,
-    iterativ: false,
+    treceri: 'stiute',
     sursa: {
       ro: 'Curs II, slide-ul "Inversarea matricelor triunghiulare": n³/3 operații.',
       en: 'Course II, slide "Inversarea matricelor triunghiulare": n³/3 operations.',
@@ -411,8 +435,8 @@ export function serieBiblioteca(id: string, iter: number): Serie | null {
   let rez: Serie | null = null
   if (a) {
     const intrari = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
-    const c = costLaScara(parseaza(a.sursa), scalatBiblioteca(a, intrari), iter)
-    if (!areEroare(c) && c.flopi) rez = { id, titlu: a.titlu, nume: a.nume, polinom: c.flopi.polinom, deLa: c.flopi.deLa, iterativ: c.laN0.catTimp }
+    const c = dinCost(costLaScara(parseaza(a.sursa), scalatBiblioteca(a, intrari), iter))
+    if (c) rez = { id, titlu: a.titlu, nume: a.nume, ...c }
   }
   seriiMemo.set(cheie, rez)
   return rez
