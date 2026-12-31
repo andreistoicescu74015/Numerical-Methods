@@ -79,7 +79,8 @@ export const alegeFila = (gazda: HTMLElement, fila: Fila) => act(async () => but
 
 export type Panou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'cost-n' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
 
-const cauta = (gazda: HTMLElement, nume: Panou) => gazda.querySelector<HTMLDetailsElement>(`details.panou.${nume}`)
+// în afară de "despre", care nu se pliază
+const cauta = (gazda: HTMLElement, nume: Panou) => gazda.querySelector<HTMLDetailsElement>(`.panou.${nume}`)
 
 export const arePanou = (gazda: HTMLElement, nume: Panou) => cauta(gazda, nume) !== null
 

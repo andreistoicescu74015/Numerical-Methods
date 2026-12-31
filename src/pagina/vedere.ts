@@ -79,8 +79,8 @@ export function citestePropriu(limba: Limba): Propriu {
 }
 
 // panourile din filele din dreapta; Convergența și Geometria pornesc deschise, restul închise
-export type NumePanou = 'adaptare' | 'despre' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'costN' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
-const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, despre: true, operatii: true, invariant: false, convergenta: true, geometrie: true, verificare: false, conditionare: false, costN: false, scalare: false, comparatie: false, python: false, notiuni: false }
+export type NumePanou = 'adaptare' | 'operatii' | 'invariant' | 'convergenta' | 'geometrie' | 'verificare' | 'conditionare' | 'costN' | 'scalare' | 'comparatie' | 'python' | 'notiuni'
+const PANOURI_DESCHISE: Record<NumePanou, boolean> = { adaptare: true, operatii: true, invariant: false, convergenta: true, geometrie: true, verificare: false, conditionare: false, costN: false, scalare: false, comparatie: false, python: false, notiuni: false }
 
 export type Vedere = ReturnType<typeof useVedere>
 

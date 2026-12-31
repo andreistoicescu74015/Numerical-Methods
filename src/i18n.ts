@@ -8,7 +8,6 @@ export const TEXTE = {
   ruleaza: { ro: 'Rulează', en: 'Run' },
   ruleazaScurt: { ro: 'rulează (Ctrl+Enter în editor)', en: 'run (Ctrl+Enter in the editor)' },
   intrari: { ro: 'Intrări', en: 'Inputs' },
-  cost: { ro: 'Cost', en: 'Cost' },
   inCurs: { ro: 'În curs:', en: 'In the course:' },
   costPlin: { ro: 'Pe aceleași intrări, algoritmul {0} numără {1}.', en: 'On the same inputs, algorithm {0} counts {1}.' },
   aritmetica: { ro: 'aritmetica', en: 'arithmetic' },
@@ -132,7 +131,6 @@ export const TEXTE = {
     en: 'every computation first shows "?" in place of the result, so that you can work it out yourself; one step forward reveals it',
   },
   arataRezultatul: { ro: 'Arată rezultatul', en: 'Show the result' },
-  inPractica: { ro: 'În practică', en: 'In practice' },
   liniile: { ro: 'liniile {0}-{1}', en: 'lines {0}-{1}' },
   operatii: { ro: 'Operații pe matrice', en: 'Matrix operations' },
   operatiiAjutor: {

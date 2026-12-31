@@ -88,11 +88,6 @@ describe('aplicația montată', () => {
     expect(gazda.querySelectorAll('.grile:not(.vederi-grile) .grila')).toHaveLength(1)
     expect(celule(gazda)).toHaveLength(6)
     expect(panou(gazda, 'despre').querySelector('.descriere')?.textContent).toContain('Householder')
-    // locul din curs sta pe un rand; ce difera fata de slide se deschide la cerere
-    const [prima, aDoua] = algoritm('QR')!.curs.ro.split(/(?<=\.) (?=\p{Lu})/u)
-    expect(panou(gazda, 'despre').querySelector('.in-curs summary')?.textContent).toBe(`În curs: ${prima}`)
-    expect(panou(gazda, 'despre').querySelector('.in-curs p')?.textContent).toContain(aDoua)
-    expect(panou(gazda, 'despre').querySelector('.practic')?.textContent).toContain('numpy.linalg.qr')
   })
 
   it('pseudocod propriu: șablonul scrie o operație între tablouri, iar o intrare adăugată apare în grile', async () => {
@@ -488,7 +483,7 @@ describe('aplicația montată', () => {
     // 5 x 5 tridiagonala: 25 - 13 = 12 zerouri stiute
     expect(gazda.querySelectorAll('.celula.zero-stiut:not([aria-hidden])')).toHaveLength(12)
     expect(gazda.querySelector('.legenda')?.textContent).toContain('zero știut dinainte')
-    expect(panou(gazda, 'despre').querySelector('.cost')?.textContent).toContain('Pe aceleași intrări, algoritmul G (eliminare gaussiană) numără 70 de flopi.')
+    expect(panou(gazda, 'despre').querySelector('.cost-acum')?.textContent).toContain('Pe aceleași intrări, algoritmul G (eliminare gaussiană) numără 70 de flopi.')
     // pe tot parcursul, nicio celula hasurata nu e citita sau scrisa
     await faraIntrebari(gazda)
     while (!gazda.querySelector('.mesaj.gata')) {

@@ -1851,8 +1851,137 @@ button.mic {
   color: var(--text-sters);
 }
 
-.cost {
-  color: var(--text-slab);
+/* algoritmul din fila Despre: numele, blocul de retinut, apoi partile lui, intr-un singur panou */
+.panou.despre {
+  container-type: inline-size;
+  padding: 0.75rem 0.875rem;
+  font-size: 0.85rem;
+}
+
+.despre h2 {
+  color: var(--text);
+}
+
+.despre h3 {
+  margin: 0.65rem 0 0;
+  font-size: 0.85rem;
+  color: var(--titlu);
+}
+
+.despre p,
+.despre dl,
+.despre dd {
+  margin: 0;
+}
+
+.despre .descriere {
+  line-height: inherit;
+  color: inherit;
+}
+
+.despre summary {
+  cursor: pointer;
+}
+
+.despre details p {
+  margin-top: 0.2rem;
+}
+
+.de-retinut {
+  margin: 0.5rem -0.25rem 0.75rem;
+  padding: 0.5rem 0.625rem;
+  border-radius: 0.375rem;
+  background: var(--f-info);
+}
+
+.de-retinut h3 {
+  margin: 0;
+}
+
+.rand-retinut {
+  display: grid;
+  grid-template-columns: 5.75rem minmax(0, 1fr);
+  align-items: baseline;
+  margin-top: 0.3rem;
+}
+
+/* in coloana ingusta eticheta trece deasupra textului */
+@container (max-width: 16rem) {
+  .rand-retinut {
+    display: block;
+  }
+}
+
+.rand-retinut dt {
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+.rand-retinut dd {
+  overflow-wrap: anywhere;
+}
+
+.rand-retinut dd > * + * {
+  margin-top: 0.25rem;
+}
+
+/* un buton care se citeste ca o legatura din text */
+button.legatura {
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: inherit;
+  font-weight: 600;
+  line-height: inherit;
+  color: var(--c-info);
+  text-decoration: underline;
+}
+
+button.mai-mult {
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.despre .cost-acum {
+  margin-top: 0.3rem;
+  color: var(--text-sters);
+}
+
+.iesiri > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.iesiri dt {
+  font-weight: 600;
+}
+
+.exemplu-initial,
+.despre .etichete {
+  margin-top: 0.65rem;
+}
+
+/* linia dinaintea sursei trece pe toata latimea panoului */
+.despre .sursa {
+  margin: 0.75rem -0.875rem 0;
+  padding: 0 0.875rem;
+  border-top: 1px solid var(--contur);
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+.despre .sursa details {
+  margin-top: 0.25rem;
+  color: var(--text);
+}
+
+.despre .sursa ul {
+  margin: 0.3rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.despre .sursa li + li {
+  margin-top: 0.3rem;
 }
 
 /* unde este algoritmul in cursul din anul curent si ce difera fata de slide */

@@ -2,7 +2,9 @@
 // Coloana din dreapta: filele, cine le aduce în față și ce se vede din ele.
 import { act } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { alege, alegeFila, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, seVede, type Fila } from './pagina'
+import { algoritm } from '../src/biblioteca'
+import { loculAratat } from '../src/toate-greselile'
+import { alege, alegeFila, algoritmAles, apasa, butonFila, comanda, comutaPanoul, faraIntrebari, filaInFata, laPas, monteaza, panou, pozitie, seVede, type Fila } from './pagina'
 
 const la = (adresa: string) => {
   window.history.replaceState(null, '', adresa)
@@ -136,6 +138,53 @@ describe('filele', () => {
       const aleasa = panou(gazda, 'notiuni').querySelector('article.aleasa')!
       expect([aleasa.id, seVede(aleasa)], a).toEqual(['notiune-pivot', true])
     }
+  })
+})
+
+describe('fila Despre', () => {
+  const despre = (gazda: HTMLElement) => panou(gazda, 'despre')
+  const texte = (gazda: HTMLElement, sel: string) => [...despre(gazda).querySelectorAll(sel)].map((x) => x.textContent)
+
+  it('are numele algoritmului, blocul de reținut, ce calculează, ce obții și sursa, în ordinea aceasta', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    const f = algoritm('GPP')!.fisa!
+    expect(texte(gazda, 'h2, h3')).toEqual([f.titlu.ro, 'De reținut', 'Ce calculează', 'Ce obții', 'Sursa'])
+    expect(texte(gazda, '.de-retinut dt')).toEqual(['Calculează', 'Merge pe', 'Cost', 'Cât de precis', 'Rude', 'În biblioteci'])
+    expect(texte(gazda, '.descriere')).toEqual([f.descriere.ro])
+    expect(texte(gazda, '.iesiri > div')).toEqual([`A${f.variabile.A.ro}`, `p${f.variabile.p.ro}`])
+    // exemplul cu care pornește, explicat, și ce diferă față de sursă, pe liniile lui
+    expect(texte(gazda, '.exemplu-initial')).toEqual([`Exemplul inițial: ${f.exemple[0].titlu.ro}${f.exemple[0].explicatie.ro}`])
+    expect(texte(gazda, '.sursa > p')[0]).toMatch(/^Pseudocodul: Cursul III\. .* Exemplul: Cursul III\.$/)
+    expect(texte(gazda, '.sursa summary')).toEqual([`Ce diferă aici (${f.fataDeSursa.length})`])
+    // o greșeală a sursei: locul ei, ce scrie acolo, apoi ce este corect
+    const { greseala } = f.fataDeSursa[1]
+    expect(texte(gazda, '.sursa li')).toEqual([`liniile 1-2: ${f.fataDeSursa[0].text!.ro}`, `${loculAratat(greseala!.loc).ro}: ${greseala!.scrie.ro}Corect: ${greseala!.corect.ro}`])
+    await apasa(gazda, 'EN')
+    expect(texte(gazda, 'h2, h3')).toEqual([f.titlu.en, 'To remember', 'What it computes', 'What you get', 'Source'])
+  })
+
+  it('un text lung își arată prima propoziție; restul se deschide la cerere', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    const precizie = algoritm('GPP')!.fisa!.precizie!.ro
+    const rand = despre(gazda).querySelector('[data-rand="precizie"]')!
+    const buton = rand.querySelector('button')!
+    expect(rand.querySelector('p')!.textContent).toBe(`${precizie.split('. ')[0]}. mai mult`)
+    expect([buton.getAttribute('aria-expanded'), buton.getAttribute('aria-label')]).toEqual(['false', 'mai mult: Cât de precis'])
+    await act(async () => buton.click())
+    expect(rand.querySelector('p')!.textContent).toBe(`${precizie} mai puțin`)
+    expect(buton.getAttribute('aria-expanded')).toBe('true')
+    // deosebirea unei funcții de bibliotecă stă sub apelul ei
+    expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A)'])
+  })
+
+  it('o rudă se deschide din bloc, iar fila ei se citește de la început', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    const derulat = despre(gazda).parentElement!
+    derulat.scrollTop = 300
+    await apasa(gazda, 'GPPb')
+    expect(algoritmAles(gazda)).toBe('GPPb')
+    expect(texte(gazda, 'h2')).toEqual([algoritm('GPPb')!.titlu.ro])
+    expect(derulat.scrollTop).toBe(0)
   })
 })
 

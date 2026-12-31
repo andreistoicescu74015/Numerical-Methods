@@ -1,10 +1,16 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import type { Algoritm } from '../biblioteca'
+import { randuriSursa } from '../biblioteca/deduse'
 import { ExercitiuAdaptare } from '../componente/ExercitiuAdaptare'
 import { Notiuni } from '../componente/Notiuni'
 import { Panou } from '../componente/Panou'
 import { nrFlopi } from '../i18n'
 import { notiune } from '../notiuni'
 import { usePreferinte } from '../preferinte'
+import { useTexte } from '../texte/_comun'
+import { DESPRE } from '../texte/despre'
+import { loculAratat } from '../toate-greselile'
+import { deRetinut } from './deRetinut'
 import { costBaza, costEstimat, type Derivate } from './deriva'
 import type { Problema } from './problema'
 import type { Vedere } from './vedere'
@@ -15,30 +21,15 @@ interface Props {
   d: Derivate | null
 }
 
-// Rezumatul panoului "Despre algoritm": costul până la prima virgulă din afara parantezelor, ca să încapă
-// lângă titlu ("≈ 2n² flopi pe iterație"); restul rămâne în descriere.
-function rezumatCost(cost: string): string {
-  let adancime = 0
-  for (let i = 0; i < cost.length; i++) {
-    if (cost[i] === '(') adancime++
-    else if (cost[i] === ')') adancime--
-    else if (cost[i] === ',' && adancime === 0) return cost.slice(0, i)
-  }
-  return cost
-}
-
 // Fila "Despre": enunțul unui exercițiu de adaptare, ce este algoritmul și noțiunile.
 export function FilaDespre({ problema, vedere, d }: Props) {
-  const { limba, t } = usePreferinte()
-  const { alg, ex, rulare } = problema
-  // algoritmul din bibliotecă, când pseudocodul rulat este al lui
-  const dinBiblioteca = d?.dinBiblioteca ? alg : null
-
-  // prima propoziție spune locul din curs; restul, ce diferă aici față de slide, se deschide la cerere
-  const [locCurs, ...restCurs] = alg ? alg.curs[limba].split(/(?<=\.) (?=\p{Lu})/u) : []
-  const estimat = dinBiblioteca && rulare ? costEstimat(rulare, dinBiblioteca, d!.iteratii.length) : null
-  const plin = useMemo(() => (dinBiblioteca && rulare ? costBaza(rulare, dinBiblioteca, limba) : null), [dinBiblioteca, rulare, limba])
-
+  const { t } = usePreferinte()
+  const { id, alg, ex, rulare } = problema
+  // alt algoritm se citește de la început, oricât s-ar fi derulat la cel dinainte
+  const despre = useRef<HTMLElement>(null)
+  useEffect(() => {
+    despre.current!.parentElement!.scrollTop = 0
+  }, [id])
   return (
     <>
       {ex && (
@@ -46,51 +37,192 @@ export function FilaDespre({ problema, vedere, d }: Props) {
           <ExercitiuAdaptare ex={ex} sursaRulata={rulare?.din.sursa ?? null} intrariRulate={rulare?.intrari} onSolutie={(sursa) => problema.ruleaza({ sursa })} />
         </Panou>
       )}
-      <Panou clasa="despre" titlu={t('despre')} rezumat={alg ? rezumatCost(alg.cost[limba]) : undefined} {...vedere.panou('despre')}>
-        <p className="descriere">
-          {alg ? alg.descriere[limba] : t('propriuAjutor')}
-          {alg && (
-            <span className="cost">
-              {' '}
-              {t('cost')}: {alg.cost[limba]}.
-              {estimat !== null && <> {estimat === rulare!.rez.flopi ? t('costExact', nrFlopi(limba, estimat)) : t('costEstimat', nrFlopi(limba, Math.round(estimat)), nrFlopi(limba, rulare!.rez.flopi))}</>}
-              {plin && <> {t('costPlin', plin.titlu, nrFlopi(limba, plin.flopi))}</>}
-            </span>
-          )}
-        </p>
-        {alg &&
-          (restCurs.length > 0 ? (
-            <details className="in-curs">
-              <summary>
-                <span>{t('inCurs')}</span> {locCurs}
-              </summary>
-              <p>{restCurs.join(' ')}</p>
-            </details>
-          ) : (
-            <p className="in-curs">
-              <span>{t('inCurs')}</span> {locCurs}
-            </p>
-          ))}
-        {alg?.practic[limba] && (
-          <details className="practic">
-            <summary>{t('inPractica')}</summary>
-            <p>{alg.practic[limba]}</p>
-          </details>
+      <section className="panou despre" ref={despre}>
+        {alg ? (
+          <DespreAlgoritm key={id} alg={alg} problema={problema} vedere={vedere} d={d} />
+        ) : (
+          <>
+            <h2>{t('despre')}</h2>
+            <p className="descriere">{t('propriuAjutor')}</p>
+          </>
         )}
-        {alg && alg.notiuni.length > 0 && (
-          <p className="etichete">
-            <span>{t('notiuniNecesare')}</span>
-            {alg.notiuni.map((x) => (
-              <button key={x} type="button" className="chip" onClick={() => vedere.deschideNotiunea(x)}>
-                {notiune(x)?.titlu[limba] ?? x}
-              </button>
-            ))}
-          </p>
-        )}
-      </Panou>
+      </section>
       <Panou clasa="notiuni" titlu={t('notiuni')} {...vedere.panou('notiuni')}>
         {vedere.seVede('despre', 'notiuni') && <Notiuni tinta={vedere.notiuneAleasa?.id ?? null} cerere={vedere.notiuneAleasa?.cerere ?? 0} />}
       </Panou>
     </>
+  )
+}
+
+function DespreAlgoritm({ alg, problema, vedere, d }: Props & { alg: Algoritm }) {
+  const { limba, t } = usePreferinte()
+  const s = useTexte(DESPRE)
+  const { rulare } = problema
+  const f = alg.fisa
+  const linii = ([de, la]: [number, number]) => (de === la ? t('linia', de) : t('liniile', de, la))
+
+  // costul pe intrările rulate, cât timp pseudocodul rulat este al algoritmului
+  const alLui = d?.dinBiblioteca ? rulare : null
+  const estimat = alLui ? costEstimat(alLui, alg, d!.iteratii.length) : null
+  const plin = useMemo(() => (alLui ? costBaza(alLui, alg, limba) : null), [alLui, alg, limba])
+  const acum = [
+    ...(estimat === null ? [] : [estimat === alLui!.rez.flopi ? t('costExact', nrFlopi(limba, estimat)) : t('costEstimat', nrFlopi(limba, Math.round(estimat)), nrFlopi(limba, alLui!.rez.flopi))]),
+    ...(plin ? [t('costPlin', plin.titlu, nrFlopi(limba, plin.flopi))] : []),
+  ].join(' ')
+
+  return (
+    <>
+      <h2>{alg.titlu[limba]}</h2>
+      <BlocDeRetinut alg={alg} onAlege={(id) => problema.alege(id, vedere.pastreaza)} />
+      <h3>{s('ceCalculeaza')}</h3>
+      <p className="descriere">{alg.descriere[limba]}</p>
+      {acum && <p className="cost-acum">{acum}</p>}
+      {f && (
+        <>
+          <h3>{s('ceObtii')}</h3>
+          <dl className="iesiri">
+            {f.iesiri.map((nume) => (
+              <div key={nume}>
+                <dt>{nume}</dt>
+                <dd>{f.variabile[nume][limba]}</dd>
+              </div>
+            ))}
+          </dl>
+          <details className="exemplu-initial">
+            <summary>
+              {s('exemplulInitial')}: {f.exemple[0].titlu[limba]}
+            </summary>
+            <p>{f.exemple[0].explicatie[limba]}</p>
+          </details>
+        </>
+      )}
+      {alg.notiuni.length > 0 && (
+        <p className="etichete">
+          <span>{t('notiuniNecesare')}</span>
+          {alg.notiuni.map((x) => (
+            <button key={x} type="button" className="chip" onClick={() => vedere.deschideNotiunea(x)}>
+              {notiune(x)?.titlu[limba] ?? x}
+            </button>
+          ))}
+        </p>
+      )}
+      <div className="sursa">
+        <h3>{s('sursa')}</h3>
+        <p>{f ? randuriSursa(f).map((r) => r[limba]).join(' ') : alg.curs[limba]}</p>
+        {f && f.fataDeSursa.length > 0 && (
+          <details>
+            <summary>{s('ceDifera', f.fataDeSursa.length)}</summary>
+            <ul>
+              {f.fataDeSursa.map((x, k) => (
+                <li key={k}>
+                  {x.linii && <span className="linii">{linii(x.linii)}: </span>}
+                  {x.text?.[limba]}
+                  {x.greseala && (
+                    <>
+                      {x.text && <br />}
+                      {loculAratat(x.greseala.loc)[limba]}: {x.greseala.scrie[limba]}
+                      <br />
+                      {s('corect')}: {x.greseala.corect[limba]}
+                    </>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+      </div>
+    </>
+  )
+}
+
+function BlocDeRetinut({ alg, onAlege }: { alg: Algoritm; onAlege: (id: string) => void }) {
+  const { limba } = usePreferinte()
+  const s = useTexte(DESPRE)
+  const r = useMemo(() => deRetinut(alg, limba), [alg, limba])
+
+  const legatura = (a: Algoritm) => (
+    <button type="button" className="legatura" title={a.titlu[limba]} onClick={() => onAlege(a.id)}>
+      {a.nume[limba]}
+    </button>
+  )
+  const rand = (eticheta: 'calculeaza' | 'mergePe' | 'cost' | 'precizie' | 'rude' | 'biblioteci', continut: ReactNode) => (
+    <div className="rand-retinut" data-rand={eticheta}>
+      <dt>{s(eticheta)}</dt>
+      <dd>{continut}</dd>
+    </div>
+  )
+  return (
+    <div className="de-retinut">
+      <h3>{s('deRetinut')}</h3>
+      <dl>
+        {r.calculeaza && rand('calculeaza', <p>{r.calculeaza}</p>)}
+        {r.mergePe.length > 0 && rand('mergePe', r.mergePe.map((x) => <p key={x}>{x}</p>))}
+        {rand('cost', <p>{r.cost}</p>)}
+        {r.precizie && rand('precizie', <Propozitii text={r.precizie} despre={s('precizie')} />)}
+        {r.fata.length + r.altele.length > 0 &&
+          rand(
+            'rude',
+            <>
+              {r.fata.map(({ ruda, castig }) => (
+                <Propozitii key={ruda.id} text={castig} despre={`${s('fataDe')} ${ruda.nume[limba]}`}>
+                  {s('fataDe')} {legatura(ruda)}:{' '}
+                </Propozitii>
+              ))}
+              {r.altele.map(({ fel, rude }) => (
+                <p key={fel}>
+                  {fel}:{' '}
+                  {rude.map((a, k) => (
+                    <span key={a.id}>
+                      {k > 0 && ', '}
+                      {legatura(a)}
+                    </span>
+                  ))}
+                  .
+                </p>
+              ))}
+            </>,
+          )}
+        {r.biblioteci.length > 0 &&
+          rand(
+            'biblioteci',
+            r.biblioteci.map(({ apel, diferenta }) =>
+              diferenta ? (
+                <details key={apel}>
+                  <summary>
+                    <code>{apel}</code>
+                  </summary>
+                  <p>{diferenta[limba]}</p>
+                </details>
+              ) : (
+                <p key={apel}>
+                  <code>{apel}</code>
+                </p>
+              ),
+            ),
+          )}
+      </dl>
+    </div>
+  )
+}
+
+// Prima propoziție a unui text; restul se deschide la cerere. Fiecare propoziție a unei fișe este adevărată singură,
+// deci cea dintâi se poate citi și fără celelalte.
+function Propozitii({ text, despre, children }: { text: string; despre: string; children?: ReactNode }) {
+  const s = useTexte(DESPRE)
+  const [intreg, setIntreg] = useState(false)
+  const [prima, ...restul] = text.split(/(?<=\.) (?=\p{Lu})/u)
+  return (
+    <p>
+      {children}
+      {intreg ? text : prima}
+      {restul.length > 0 && (
+        <>
+          {' '}
+          <button type="button" className="legatura mai-mult" aria-expanded={intreg} aria-label={`${s(intreg ? 'maiPutin' : 'maiMult')}: ${despre}`} onClick={() => setIntreg(!intreg)}>
+            {s(intreg ? 'maiPutin' : 'maiMult')}
+          </button>
+        </>
+      )}
+    </p>
   )
 }
