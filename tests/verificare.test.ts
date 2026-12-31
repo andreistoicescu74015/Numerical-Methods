@@ -166,10 +166,18 @@ describe('verificările numerice', () => {
       return verifica(alg, intrari, rez.stare, rez.scalari)
     }
     const peste = (v: ReturnType<typeof randurile>) => v.filter((x) => x.fel === 'reziduu' && x.valoare > x.prag!).map((x) => x.text.ro.slice(0, 11))
-    // λ = -2, iar valoarea dominantă este -5: y este vector propriu exact, deci pragul rămâne cel mai mic, 10⁻⁹
+    // λ = -2, iar valoarea dominantă este -5: y este vector propriu exact, deci în prag rămân doar rotunjirile
     const v = randurile({ A: [[-2, 3], [0, -5]], y: [1, 0], tol: 1e-6, maxiter: 50 })
-    expect(peste(v)).toEqual(['||λ| - |λ₁|'])
-    expect([v.at(-1)!.valoare, v.at(-1)!.prag]).toEqual([expect.closeTo(3 / Math.sqrt(38), 12), PRAG])
+    expect(peste(v)).toEqual(['|λ - λ₁| / '])
+    expect(v.at(-1)!.valoare).toBeCloseTo(3 / Math.sqrt(38), 12)
+    expect(v.at(-1)!.prag).toBeLessThan(1e-7)
+    // λ = 4.9 față de λ₁ = -5: modulele sunt apropiate, valorile nu; pornirea are o parte pe vectorul dominant, prea mică
+    const opuse = randurile({ A: [[-5, 0], [0, 4.9]], y: [0.0001, 1], tol: 1e-6, maxiter: 50 })
+    expect([peste(opuse), opuse.at(-1)!.valoare]).toEqual([['|λ - λ₁| / '], expect.closeTo(9.9 / Math.hypot(5, 4.9), 6)])
+    // y chiar vectorul dominant, la o matrice cu valorile proprii 10, 9, 8, 7, 6 foarte rău condiționate: λ₁ aflată separat este
+    // greșită cu 10⁻⁶, iar rândul nu trebuie să dea vina pe y
+    const exact = randurile({ A: [[310, 300, 0, 0, 0], [-301, -291, 300, 0, 0], [-300, -600, 8, 300, 0], [1, -296, 600, 7, 300], [-304, -300, 0, 0, 6]], y: [1, -1, 0, -1, -1], tol: 1e-6, maxiter: 50 })
+    expect([exact[0].valoare, exact.at(-1)!.valoare > PRAG, peste(exact)]).toEqual([10, true, []])
     // opririle departe de vectorul dominant, dar spre el, nu trec de prag: valori apropiate, o valoare fără destui vectori proprii
     for (const id of ['raport-aproape-1', 'dominanta-defectiva', 'in-plan', 'companion']) expect(peste(randurile(alg.fisa!.exemple.find((e) => e.id === id)!.valori)), id).toEqual([])
     // fără o valoare dominantă nu este cu ce să se compare
@@ -196,6 +204,15 @@ describe('verificările numerice', () => {
     }
     // marginea nu este degeaba: distanța ajunge de multe ori la mai mult de o zecime din ea
     expect(aproape).toBeGreaterThan(100)
+    // la ordinul 5, lângă un vector propriu al altei valori, la o mie de ori mai puțin decât el, rândul o vede des
+    let vazute = 0
+    for (let k = 0; k < 200; k++) {
+      const { A, T } = cuVectoriProprii([7, ...Array.from({ length: 4 }, () => Math.floor(rnd() * 13) - 6)], rnd)
+      const y = T.map((l) => l[1] + 1e-3 * (2 * rnd() - 1))
+      const v = verifica(alg, { A, y, tol: 0.5, maxiter: 5 }, { y: { tip: 'vector', n: 5, d: y.map((x) => x / Math.hypot(...y)) } }, { e: 0 })
+      if (v.at(-1)!.valoare > v.at(-1)!.prag!) vazute++
+    }
+    expect(vazute).toBeGreaterThan(60)
   })
 
   it('MPI: o rulare corectă pe intrări grele are reziduul lui y sub prag, care este 4 tol / (1 - tol), dar cel puțin 10⁻⁹', () => {

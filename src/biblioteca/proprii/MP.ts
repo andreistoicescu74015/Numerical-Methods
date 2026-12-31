@@ -365,6 +365,9 @@ cât timp e > tol
     const dominanta = valoareDominanta(A)
     const marime = norma2(A.d) || 1
     const rezidual = norma2(diferenta(Ay, vectorDin(y.d.map((v) => lambda * v)))) / marime
+    // vezi randul despre λ₁
+    const restul = A.n > 1 ? (norma2(A.d.map((a, k) => (k % (A.n + 1) === 0 ? a - lambda : a))) / marime / Math.sqrt(A.n - 1)) ** (A.n - 1) : 1
+    const laCelMult = (rho: number) => (restul * rho) ** (1 / A.n)
     return [
       { text: { ro: 'λ = yᵀAy, câtul Rayleigh al lui y', en: 'λ = yᵀAy, the Rayleigh quotient of y' }, fel: 'valoare', valoare: lambda, precis: true },
       // distanta pana la raspunsul adevarat: depinde si de matrice, nu numai de tol, deci niciun prag nu e bun pentru
@@ -391,21 +394,23 @@ cât timp e > tol
         // precizia aritmeticii in care s-a rulat: 10^(1 - t) la t cifre, ca la `pragCifre`.
         prag: Math.sqrt(2 * (tol + (A.n + 2) * (d.cifre ? 10 ** (1 - d.cifre) : Number.EPSILON))),
       },
-      // y poate fi un vector propriu foarte bun al altei valori: pornirea nu a avut nicio parte pe cel dominant. Fie q_1 = y,
-      // q_2, ..., q_n o baza ortonormala. Produsul distantelor de la λ la valorile proprii este |det(A - λI)|, cel mult produsul
-      // normelor vectorilor (A - λI) q_i (Hadamard), adica ‖Ay - λy‖ (2 ‖A‖)^(n - 1), pentru ca |λ| ≤ ‖A‖. Deci cea mai
-      // apropiata valoare proprie este la cel mult pragul de aici ori ‖A‖_F, iar daca λ₁ este mai departe, nu este ea.
+      // y poate fi un vector propriu foarte bun al altei valori, de exemplu cand pornirea nu a avut nicio parte pe cel dominant.
+      // Fie q_1 = y, q_2, ..., q_n o baza ortonormala si B = A - λI. Produsul distantelor de la λ la valorile proprii este
+      // |det B|, cel mult produsul normelor ‖B q_i‖ (Hadamard). Prima este ‖Ay - λy‖, iar produsul celorlalte n - 1 este cel
+      // mult (‖B‖_F / √(n - 1))^(n - 1), pentru ca suma patratelor lor nu trece de ‖B‖_F². Deci cea mai apropiata valoare
+      // proprie este la cel mult `laCelMult(ρ)` ori ‖A‖_F de λ, iar daca λ₁ este mai departe, nu este ea. Rotunjirile, de
+      // ordinul n ε, muta la fel si λ₁, aflata separat, deci li se aduna aceeasi margine.
       ...(dominanta === null
         ? []
         : [
             {
               text: {
-                ro: '||λ| - |λ₁|| / ‖A‖_F, cât de departe este λ de valoarea proprie dominantă λ₁, aflată separat, față de (2^(n - 1) ρ)^(1/n), cu ρ reziduul de pe rândul dinainte, dar cel puțin 10⁻⁹; peste prag, altă valoare proprie este mai aproape de λ decât λ₁, deci y nu este vectorul căutat',
-                en: '||λ| - |λ₁|| / ‖A‖_F, how far λ is from the dominant eigenvalue λ₁, found separately, against (2^(n - 1) ρ)^(1/n), with ρ the residual of the row before, but at least 10⁻⁹; above the threshold, another eigenvalue is closer to λ than λ₁, so y is not the vector sought',
+                ro: '|λ - λ₁| / ‖A‖_F, cât de departe este λ de valoarea proprie dominantă λ₁, aflată separat; pragul, calculat din reziduul de pe rândul dinainte, spune cât de departe de λ poate fi cea mai apropiată valoare proprie: când este depășit, ea nu este λ₁, deci y nu este vectorul căutat; când nu este, nu se poate spune care este ea',
+                en: '|λ - λ₁| / ‖A‖_F, how far λ is from the dominant eigenvalue λ₁, found separately; the threshold, computed from the residual of the row before, says how far from λ the closest eigenvalue can be: when it is exceeded, that one is not λ₁, so y is not the vector sought; when it is not, one cannot tell which one it is',
               },
               fel: 'reziduu' as const,
-              valoare: Math.abs(Math.abs(lambda) - Math.abs(dominanta)) / marime,
-              prag: Math.max(PRAG, (2 ** (A.n - 1) * rezidual) ** (1 / A.n)),
+              valoare: Math.abs(lambda - dominanta) / marime,
+              prag: Math.max(PRAG, laCelMult(rezidual) + laCelMult(A.n * Number.EPSILON)),
             },
           ]),
     ]
