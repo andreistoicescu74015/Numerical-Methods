@@ -88,8 +88,9 @@ def produs_pe_rand(a, b):
     return s.reshape(a.shape[:-1] + b.shape[1:])[()]
 
 
-def norma_pe_rand(x, *_):
-    return np.sqrt(produs_pe_rand(np.ravel(x), np.ravel(x)))
+def norma_pe_rand(x, *ordin):
+    # numai radicalul sumei patratelor se reface: o norma de alt ordin, ceruta din greseala, trebuie sa ramana gresita
+    return np.sqrt(produs_pe_rand(np.ravel(x), np.ravel(x))) if ordin in ((), ("fro",)) else np.linalg.norm(x, *ordin)
 
 
 class SumePeRand(ast.NodeTransformer):
@@ -181,17 +182,22 @@ def fata_de_numpy(caz, cod, tiparit):
     return [f"exemplu: diferenta fata de NumPy {mari[0]:.2e}"]
 
 
+def judeca(caz, cod):
+    """'ok ', 'RAU' sau 'ALTFEL', cu problemele cazului."""
+    probleme = verifica(caz, cod)
+    if not probleme:
+        return "ok ", probleme
+    return "RAU" if verifica(caz, ast.unparse(SumePeRand().visit(ast.parse(cod)))) else "ALTFEL", probleme
+
+
 def main():
     cazuri = json.loads((AICI / "generat" / "cazuri.json").read_text(encoding="utf-8"))
     greseli = altfel = 0
     for caz in cazuri:
         cod = (AICI / "generat" / f"{caz['modul']}.py").read_text(encoding="utf-8")
-        probleme = verifica(caz, cod)
-        stare = "RAU" if probleme else "ok "
-        if probleme and not verifica(caz, ast.unparse(SumePeRand().visit(ast.parse(cod)))):
-            stare = "ALTFEL"
-            altfel += 1
+        stare, probleme = judeca(caz, cod)
         greseli += stare == "RAU"
+        altfel += stare == "ALTFEL"
         print(f"{stare} {caz['modul']:<12} {caz['descriere']:<40} {'; '.join(probleme)}")
 
     print(f"{len(cazuri)} cazuri, {greseli} cu probleme, {altfel} altfel din rotunjiri")

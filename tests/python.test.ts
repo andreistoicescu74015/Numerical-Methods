@@ -542,6 +542,21 @@ describe('codul Python emis din pseudocod', () => {
     expect(rez).toEqual([true, true, true, false, false, false])
   })
 
+  it.skipIf(faraPython)('o normă de alt ordin decât cea cerută este o problemă, nu o rotunjire (cere Python cu NumPy)', () => {
+    const cod = (norma: string) => `import numpy as np\n\n\ndef f(A):\n    return np.linalg.norm(${norma})\n\n\nif __name__ == "__main__":\n    A = np.array([[3.0, 4.0], [0.0, 12.0]])\n    r = f(A)\n    print("r =", r)\n`
+    const caz = { modul: 'f', functie: 'f', intrari: { A: [[3, 4], [0, 12]] }, iesiri: ['r'], rezultateExemplu: ['r'], indici: [], asteptat: { r: 13 }, neunice: {}, final: 'gata', cuNumpy: false, tolerante: [], treceri: [] }
+    const rez = python(
+      `import json, sys
+import numpy as np
+from verifica_export import judeca
+caz, coduri = json.loads(sys.argv[1])
+caz["intrari"]["A"] = np.array(caz["intrari"]["A"], dtype=float)
+print(json.dumps([judeca(caz, c)[0] for c in coduri]))`,
+      [caz, [cod("A, 'fro'"), cod('A'), cod('A, 1'), cod('A, 2'), cod('A[0], 1')]],
+    )
+    expect(rez).toEqual(['ok ', 'ok ', 'RAU', 'RAU', 'RAU'])
+  })
+
   it.skipIf(faraPython)('o ieșire care nu este unică se compară doar ca formă, celelalte element cu element (cere Python cu NumPy)', () => {
     const caz = { asteptat: { c: 1 }, neunice: { v: [2] }, indici: [] }
     const obtinute = [{ v: [0.6, 0.8], c: 1 }, { v: [-0.6, -0.8], c: 1 }, { v: [1], c: 1 }, { v: [0.6, 0.8], c: 2 }]
