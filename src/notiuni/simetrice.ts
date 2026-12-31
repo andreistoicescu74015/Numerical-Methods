@@ -181,6 +181,17 @@ const grup: GrupNotiuni = {
         {
           loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 2: Graph Clustering' },
           scrie: {
+            ro: '"matricea Laplacian L ∈ N × N"; la fel, "matricea de adiacenta A ∈ N × N (N este numarul de noduri)" și "matricea gradului de conectivitate D ∈ N × N".',
+            en: '"matricea Laplacian L ∈ N × N" (the Laplacian matrix L ∈ N × N); in the same way, "matricea de adiacenta A ∈ N × N (N este numarul de noduri)" (the adjacency matrix A ∈ N × N, N being the number of nodes) and "matricea gradului de conectivitate D ∈ N × N" (the degree matrix D ∈ N × N).',
+          },
+          corect: {
+            ro: 'L ∈ R^(N×N), ca și A și D: N × N este tipul lor, nu o mulțime de matrice.',
+            en: 'L ∈ R^(N×N), like A and D: N × N is their type, not a set of matrices.',
+          },
+        },
+        {
+          loc: { doc: 'slide', curs: 'V', titlu: 'Aplicatie 2: Graph Clustering' },
+          scrie: {
             ro: 'Matricea lui Laplace este "matrice pozitiv semidefinita si row stochastic (suma elementelor fiecarei linii este 0)".',
             en: 'The Laplacian matrix is "matrice pozitiv semidefinita si row stochastic (suma elementelor fiecarei linii este 0)" (a positive semidefinite and row stochastic matrix, the sum of the entries of every row being 0).',
           },
