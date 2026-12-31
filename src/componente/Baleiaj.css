@@ -58,7 +58,8 @@
   shape-rendering: crispEdges;
 }
 
-.baleiaj .semn.merge {
+.baleiaj .semn.merge,
+.baleiaj .semn.oSolutie {
   fill: var(--c-gata);
 }
 

@@ -45,6 +45,7 @@ const BUCATA = 12
 // Semnul fiecărui fel, ca bucăți [de unde, cât] din înălțime, de sus în jos: se deosebesc și fără culoare.
 const SEMNE: Record<FelPunct, [number, number][]> = {
   merge: [[0, 100]],
+  oSolutie: [[0, 45], [55, 45]],
   eroareMare: [[30, 70]],
   altRezultat: [[55, 45]],
   singulara: [[0, 25], [75, 25]],
@@ -104,15 +105,19 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
     return `${nume} ${lista.map(([a, b]) => (a === b ? text('oValoare', a) : text('interval', a, b))).join('; ')}`
   }
   const reusite = puncte.filter((p) => felPunct(p) === 'merge').length
-  const rezultat = !gata
+  const oSolutie = puncte.some((p) => felPunct(p) === 'oSolutie')
+  const undeMerge = !gata
     ? text('progres', puncte.length, valori.length)
     : reusite === 0
-      ? text('nicaieri', nume)
+      ? oSolutie
+        ? ''
+        : text('nicaieri', nume)
       : reusite === puncte.length
         ? text('pesteTot', nume)
         : intervale(puncte).length > INTERVALE_SCRISE
           ? text('catMerge', nume, reusite, puncte.length)
           : text('undeMerge', scrise('merge'))
+  const rezultat = [undeMerge, gata && oSolutie ? text('undeSolutie', scrise('oSolutie')) : ''].filter(Boolean).join(' ')
 
   const descrie = (valoare: number): string => {
     const aici = `${nume} = ${valoare}`
@@ -120,6 +125,7 @@ function Banda({ alg, sursa, definitii, parametri, cifre, parametru, onValoare, 
     if (!p) return aici
     const fel = felPunct(p)
     if (fel === 'merge') return text(p.iteratii ? 'lucreazaIteratii' : 'lucreaza', aici, p.flopi, p.iteratii) + (p.eroare === undefined ? '' : ` ${text('cuEroare', fmtValoare(p.eroare))}`)
+    if (fel === 'oSolutie') return text('oSolutie', aici, p.iteratii)
     if (fel === 'eroareMare') return text('eroareMare', aici, fmtValoare(p.eroare!))
     if (fel === 'limita') return text(p.iteratii ? 'limitaIteratii' : 'limita', aici, PASI_MAXIM, p.iteratii)
     if (fel !== 'seOpreste') return text(fel, aici)

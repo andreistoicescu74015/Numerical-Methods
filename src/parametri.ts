@@ -109,6 +109,9 @@ export interface PunctBaleiaj {
   // Eroarea față de răspunsul de referință, când algoritmul are una; NaN: nu există un singur răspuns, pentru că
   // matricea este singulară.
   eroare?: number
+  // Sistemul are o infinitate de soluții, iar algoritmul promite doar una dintre ele: cere un sistem compatibil, nu o
+  // matrice nesingulară.
+  oSolutie?: true
 }
 
 export interface Baleiaj {
@@ -124,14 +127,19 @@ export interface Baleiaj {
 }
 
 // Cel mai mare raport reziduu / prag și cea mai mare eroare dintre rândurile de verificare.
-function dinVerificare(randuri: Verificare[]): Pick<PunctBaleiaj, 'reziduu' | 'eroare'> {
+function dinVerificare(alg: Algoritm, randuri: Verificare[]): Pick<PunctBaleiaj, 'reziduu' | 'eroare' | 'oSolutie'> {
   const rapoarte = randuri.flatMap((r) => {
     if (r.fel !== 'reziduu') return []
     const prag = r.prag ?? PRAG
     return prag > 0 ? r.valoare / prag : r.valoare <= prag ? 0 : Infinity
   })
   const erori = randuri.flatMap((r) => (r.fel === 'eroare' ? [r.valoare] : []))
-  return { reziduu: rapoarte.length ? Math.max(...rapoarte) : null, ...(erori.length ? { eroare: Math.max(...erori) } : {}) }
+  const cereCompatibil = alg.intrari.some((i) => i.natura === 'compatibil' || i.naturi?.includes('compatibil'))
+  return {
+    reziduu: rapoarte.length ? Math.max(...rapoarte) : null,
+    ...(erori.length ? { eroare: Math.max(...erori) } : {}),
+    ...(cereCompatibil && randuri.some((r) => r.solutii === 'multe') ? { oSolutie: true } : {}),
+  }
 }
 
 function incearca(b: Baleiaj, program: Program | null, k: number, valoare: number): PunctBaleiaj {
@@ -154,7 +162,7 @@ function incearca(b: Baleiaj, program: Program | null, k: number, valoare: numbe
       iteratii,
       ...(oprita && !oprita.final && bucla?.tip === 'pentru' ? { oprit: { variabila: bucla.var, valoare: rez.pasi[oprita.pas].scalari[bucla.var] } } : {}),
       flopi: rez.flopi,
-      ...(final === 'gata' && b.alg ? dinVerificare(verifica(b.alg, intrari, rez.stare, rez.scalari, b.cifre || undefined)) : { reziduu: null }),
+      ...(final === 'gata' && b.alg ? dinVerificare(b.alg, verifica(b.alg, intrari, rez.stare, rez.scalari, b.cifre || undefined)) : { reziduu: null }),
     }
   } catch (e) {
     if (e instanceof EroareIntrare) return nuPorneste
@@ -179,18 +187,19 @@ export function* baleiaj(b: Baleiaj): Generator<PunctBaleiaj> {
   }
 }
 
-// Cum s-a încheiat o rulare. Doar 'merge' este un succes: ajunge la capăt, reziduurile sunt sub prag, iar eroarea, când
-// se poate măsura, este sub EROARE_MARE.
-export type FelPunct = 'merge' | 'eroareMare' | 'singulara' | 'altRezultat' | 'seOpreste' | 'limita' | 'nuPorneste'
+// Cum s-a încheiat o rulare. 'merge': ajunge la capăt, reziduurile sunt sub prag, iar eroarea, când se poate măsura,
+// este sub EROARE_MARE. 'oSolutie': la fel, dar pe un sistem cu o infinitate de soluții, din care algoritmul dă una.
+export type FelPunct = 'merge' | 'oSolutie' | 'eroareMare' | 'singulara' | 'altRezultat' | 'seOpreste' | 'limita' | 'nuPorneste'
 
 // de la o zecime, nici prima cifră a rezultatului nu mai este sigură
 export const EROARE_MARE = 0.1
 
-export function felPunct({ final, reziduu, eroare }: PunctBaleiaj): FelPunct {
+export function felPunct({ final, reziduu, eroare, oSolutie }: PunctBaleiaj): FelPunct {
   if (final === 'nuPorneste' || final === 'limita') return final
   if (final !== 'gata') return 'seOpreste'
-  if (Number.isNaN(eroare)) return 'singulara'
-  if (reziduu !== null && !(reziduu <= 1)) return 'altRezultat'
+  const subPrag = reziduu === null || reziduu <= 1
+  if (Number.isNaN(eroare)) return oSolutie && subPrag ? 'oSolutie' : 'singulara'
+  if (!subPrag) return 'altRezultat'
   return eroare !== undefined && eroare >= EROARE_MARE ? 'eroareMare' : 'merge'
 }
 

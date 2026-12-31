@@ -86,6 +86,16 @@ describe('banda unui parametru', () => {
     expect(text(gazda, 'rezultat')).not.toContain('toate valorile')
   })
 
+  it('o soluție dintr-o infinitate are cuvintele ei', async () => {
+    const { gazda, deseneaza, terminat } = await monteaza('KACZMARZ')
+    const intrari: Definitie[] = [{ nume: 'b', tip: 'vector', text: '1 2' }, { nume: 'x', tip: 'vector', text: '0 0' }, { nume: 'tol', tip: 'scalar', text: '1e-6' }, { nume: 'maxiter', tip: 'scalar', text: '30' }]
+    await deseneaza([alfa(4, { de: 3.9, la: 4.1 })], '1 2\n2 α', intrari)
+    await terminat()
+    expect(text(gazda, 'rezultat')).toBe('Ajunge la una dintre infinitatea de soluții pentru α egal cu 4.')
+    expect(text(gazda, 'acum')).toMatch(/^α = 4: A este singulară, iar metoda ajunge după \d+ iterați[ei] la una dintre infinitatea de soluții\.$/)
+    expect(legenda(gazda)[0]).toBe('A este singulară, iar algoritmul ajunge la una dintre infinitatea de soluții (α egal cu 4)')
+  })
+
   it('cursorul și banda aleg o valoare, iar mutarea ei nu reia rulările', async () => {
     const { gazda, deseneaza, terminat } = await monteaza()
     await deseneaza([alfa(1)])

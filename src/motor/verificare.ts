@@ -17,8 +17,9 @@ export interface Verificare {
   // daca nu e dat altul). 'eroare': distanta pana la raspunsul adevarat, care depinde si de conditionarea
   // problemei, deci nu arata o greseala a algoritmului. 'valoare': doar de aratat
   fel: 'reziduu' | 'eroare' | 'valoare'
-  // NaN la 'eroare': nu exista un raspuns fata de care sa se masoare
+  // NaN la 'eroare': nu exista un singur raspuns fata de care sa se masoare; `solutii` spune cate are sistemul
   valoare: number
+  solutii?: 'multe' | 'niciuna'
   // la 'eroare': cat permite problema (κ(A) ori precizia aritmeticii), cand se stie
   prag?: number
   // o valoare de aratat cu toate cifrele (λ, μ), ca sa se poata compara cu tabelele din carte
@@ -81,7 +82,7 @@ function randEroare(A: Matrice, x: Vector, b: Vector, norma: '∞' | '2'): Verif
   const text = exact.compatibil
     ? { ro: 'A este singulară: sistemul cu numerele scrise în intrări are o infinitate de soluții, deci nu există una singură față de care să se măsoare eroarea lui x', en: 'A is singular: the system with the numbers written in the inputs has infinitely many solutions, so there is no single one against which to measure the error of x' }
     : { ro: 'A este singulară: sistemul cu numerele scrise în intrări nu are nicio soluție, deci nu există una față de care să se măsoare eroarea lui x', en: 'A is singular: the system with the numbers written in the inputs has no solution, so there is none against which to measure the error of x' }
-  return [{ text, fel: 'eroare', valoare: Number.NaN }]
+  return [{ text, fel: 'eroare', valoare: Number.NaN, solutii: exact.compatibil ? 'multe' : 'niciuna' }]
 }
 
 // Pentru un algoritm care rezolva Ax = b direct: reziduul si, langa el, eroarea lui x.

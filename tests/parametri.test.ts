@@ -159,6 +159,15 @@ describe('ce este arătat ca reușită', () => {
     expect(intervale(pe('S_GPP', '0.1 0.2 0.3\n0.4 0.5 0.6\n0.7 0.8 α', '0.6 1.5 2.4', 0, 1), 'singulara')).toEqual([[0.9, 0.9]])
   })
 
+  it('KACZMARZ, care cere doar un sistem compatibil, reușește și pe o matrice singulară; JACOBI promite soluția', () => {
+    const intrari = [vector('b', '6 15 24'), vector('x', '0 0 0'), scalar('tol', '1e-6'), scalar('maxiter', '300')]
+    const puncte = baleiajul('KACZMARZ', [matrice('1 2 3\n4 5 6\n7 8 α'), ...intrari], { parametri: [{ nume: 'α', de: 8, la: 10, acum: 1 }] })
+    expect(intervale(puncte, 'oSolutie')).toEqual([[9, 9]])
+    expect(intervale(puncte, 'singulara')).toEqual([])
+    // fără soluții nu ajunge la toleranță
+    expect(felPunct(la(baleiajul('KACZMARZ', [matrice('1 2 3\n4 5 6\n7 8 α'), vector('b', '6 15 25'), ...intrari.slice(1)], { parametri: [{ nume: 'α', de: 8, la: 10, acum: 1 }] }), 9))).toBe('seOpreste')
+  })
+
   it('nu este un x cu eroarea mare, deși reziduul este sub prag', () => {
     const puncte = pe('S_GPP', '80000001 80000000\n80000000 α', '160000001 159999999', 79999998, 80000000)
     expect(la(puncte, 79999999)).toMatchObject({ final: 'gata', reziduu: 0, eroare: 1 })
