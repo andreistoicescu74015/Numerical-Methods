@@ -1,5 +1,5 @@
 import { matvec } from '../../motor/numeric'
-import { matrice, reziduu, vector } from '../../motor/verificare'
+import { matrice, reziduu, scara, vector } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import type { Fisa } from '../fisa'
@@ -136,7 +136,11 @@ pentru i = 1 : m
   legaturi: [],
 
   numpy: ['print("A @ x =", A @ x)', dif('{y}', 'A @ x')],
-  verifica: (d) => [reziduu({ ro: 'y față de Ax, recalculat', en: 'y against Ax, recomputed' }, vector(d, 'y', 'stare'), matvec(matrice(d, 'A', 'intrari'), vector(d, 'x', 'intrari')))],
+  verifica: (d) => {
+    const [A, x] = [matrice(d, 'A', 'intrari'), vector(d, 'x', 'intrari')]
+    // Ax poate fi 0 sau foarte mic dupa o anulare, deci diferenta se raporteaza la A si x
+    return [reziduu({ ro: 'y față de Ax, recalculat', en: 'y against Ax, recomputed' }, vector(d, 'y', 'stare'), matvec(A, x), scara(A.d) * scara(x.d))]
+  },
   teste: {
     forme: [{ A: [4, 3], x: [3, 1] }, { A: [2, 5], x: [5, 1] }, { A: [1, 1], x: [1, 1] }],
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r), x: gen.vector(n, r) }), ordin: 2, exact: true },

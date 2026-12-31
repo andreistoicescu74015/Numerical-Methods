@@ -1,5 +1,5 @@
 import { produs } from '../../motor/numeric'
-import { matrice, reziduu } from '../../motor/verificare'
+import { matrice, reziduu, scara } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import type { Fisa } from '../fisa'
@@ -124,7 +124,11 @@ pentru j = 1 : n
   legaturi: [],
 
   numpy: ['print("A @ B =", A @ B, sep="\\n")', dif('{C}', 'A @ B')],
-  verifica: (d) => [reziduu({ ro: 'C față de AB, recalculat', en: 'C against AB, recomputed' }, matrice(d, 'C', 'stare'), produs(matrice(d, 'A', 'intrari'), matrice(d, 'B', 'intrari')))],
+  verifica: (d) => {
+    const [A, B] = [matrice(d, 'A', 'intrari'), matrice(d, 'B', 'intrari')]
+    // AB poate fi 0 sau foarte mic dupa o anulare, deci diferenta se raporteaza la A si B
+    return [reziduu({ ro: 'C față de AB, recalculat', en: 'C against AB, recomputed' }, matrice(d, 'C', 'stare'), produs(A, B), scara(A.d) * scara(B.d))]
+  },
   teste: {
     forme: [{ A: [3, 2], B: [2, 3] }, { A: [2, 4], B: [4, 1] }],
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r), B: gen.aleatoare(n, n, r) }), ordin: 3, exact: true },

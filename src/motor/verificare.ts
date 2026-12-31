@@ -54,8 +54,9 @@ export function vector(d: DateVerificare, nume: string, deUnde: 'intrari' | 'sta
 // jos, ca aceeasi matrice inmultita cu 10⁻¹⁰ sa aiba acelasi reziduu.
 export const scara = (d: number[]): number => normaMax(d) || 1
 
-export function reziduu(text: Record<Limba, string>, obtinut: Matrice | Vector, asteptat: Matrice | Vector): Verificare {
-  return { text, fel: 'reziduu', valoare: normaMax(diferenta(obtinut, asteptat)) / scara(asteptat.d) }
+// `marime`: a datelor, cand `asteptat` se calculeaza din ele si poate fi mult mai mic, dupa o anulare
+export function reziduu(text: Record<Limba, string>, obtinut: Matrice | Vector, asteptat: Matrice | Vector, marime = scara(asteptat.d)): Verificare {
+  return { text, fel: 'reziduu', valoare: normaMax(diferenta(obtinut, asteptat)) / marime }
 }
 
 // reziduul relativ, ca eroarea lui x sa fie cel mult κ(A) ori el (teorema de conditionare din curs)

@@ -88,6 +88,26 @@ describe('verificările numerice', () => {
     expect(reziduul('QR', [[0, 0], [0, 0]])).toBe(0)
   })
 
+  it('un produs corect rămâne sub prag și după o anulare, unde este mult mai mic decât factorii lui', () => {
+    const reziduul = (id: string, intrari: Intrari, cifre?: number) => {
+      const alg = algoritm(id)!
+      const rez = urma(parseaza(alg.sursa), intrari, { cifre })
+      const [r] = verifica(alg, intrari, rez.stare, rez.scalari, cifre)
+      return { stare: rez.stare, trece: r.valoare <= (r.prag ?? PRAG), valoare: r.valoare }
+    }
+    const N = [[0.1, 0.2, 0.3], [0.4, 0.5, 0.6], [0.7, 0.8, 0.9]]
+    // A (1, -2, 1) = 0; in dubla precizie, referinta randului are 10⁻¹⁶ in loc de 0
+    const y = reziduul('matvec', { A: N, x: [1, -2, 1] }, 3)
+    expect([y.stare.y.d, y.trece]).toEqual([[0, 0, 0], true])
+    const C = reziduul('matmul', { A: N, B: [[1], [-2], [1]] }, 3)
+    expect([C.stare.C.d, C.trece]).toEqual([[0, 0, 0], true])
+    // 1.2423 - 1.23, cu 1.2423 rotunjit la 1.24: 0.01 in loc de 0.0123, oricat de mare ar fi A
+    for (const s of [1, 1000]) expect(reziduul('matvec', { A: [[1.23 * s, 1.23 * s]], x: [1.01, -1] }, 3).trece, `A de ${s} ori`).toBe(true)
+    // un y gresit nu trece, si cand Ax este 0
+    const alg = algoritm('matvec')!
+    expect(verifica(alg, { A: N, x: [1, -2, 1] }, { y: { tip: 'vector', n: 3, d: [0, 1e-6, 0] } }, {})[0].valoare).toBeGreaterThan(PRAG)
+  })
+
   it('MP raportează valoarea proprie dominantă', () => {
     const alg = BIBLIOTECA.find((a) => a.id === 'MP')!
     const rez = urma(parseaza(alg.sursa), intrariExemplu(alg))
