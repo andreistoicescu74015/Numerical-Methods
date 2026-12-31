@@ -22,8 +22,8 @@ export function rezumatVerificare(randuri: Rand[], limba: Limba): string {
   const reziduu = text(limba, randuri.every(randOk) ? 'verificareOk' : 'verificareRau')
   const erori = randuri.filter((r) => r.fel === 'eroare')
   if (erori.length === 0) return reziduu
-  const finite = erori.map((r) => r.valoare).filter(Number.isFinite)
-  return finite.length ? formateaza(limba, VERIFICARE.rezumatEroare[limba], reziduu, fmtValoare(Math.max(...finite))) : formateaza(limba, VERIFICARE.rezumatReziduu[limba], reziduu)
+  const eroare = Math.max(...erori.map((r) => r.valoare))
+  return !Number.isNaN(eroare) ? formateaza(limba, VERIFICARE.rezumatEroare[limba], reziduu, fmtValoare(eroare)) : formateaza(limba, VERIFICARE.rezumatFaraSolutie[limba], reziduu)
 }
 
 // Tabelul randurilor, fiecare cu felul lui; in sertar si, scurt, in cardul pasului la final. Doar un reziduu se
@@ -45,9 +45,13 @@ export function RanduriVerificare({ randuri, clasa }: { randuri: Rand[]; clasa?:
           return (
             <tr key={k} className={r.fel !== 'reziduu' ? `rand-${r.fel}` : ok ? 'ok' : 'rau'}>
               <td>{FELURI[r.fel][limba]}</td>
-              <td>{r.text[limba]}</td>
-              <td className="numar">{faraValoare ? '' : r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
-              <td className="stare">{r.fel === 'reziduu' ? stareReziduu(r) : r.fel === 'eroare' && !faraValoare ? VERIFICARE.faraPrag[limba] : ''}</td>
+              <td colSpan={faraValoare ? 3 : undefined}>{r.text[limba]}</td>
+              {!faraValoare && (
+                <>
+                  <td className="numar">{r.precis && Number.isFinite(r.valoare) ? String(Number(r.valoare.toPrecision(14))) : fmtValoare(r.valoare)}</td>
+                  <td className="stare">{r.fel === 'reziduu' ? stareReziduu(r) : r.fel === 'eroare' ? VERIFICARE.faraPrag[limba] : ''}</td>
+                </>
+              )}
             </tr>
           )
         })}

@@ -98,8 +98,9 @@ describe('eroarea față de soluția exactă', () => {
     const r = randuri('S_GPP', { A: N, b: [6, 15, 24] })
     const [, eroarea] = linii(await deseneaza(<RanduriVerificare randuri={r} />))
     expect(eroarea[2]).toMatch(/^A este singulară: .* o infinitate de soluții/)
-    expect([eroarea[0], eroarea[3], eroarea[4]]).toEqual(['rand-eroare', '', ''])
-    expect(rezumatVerificare(r, 'ro')).toBe('reziduu ok')
+    // doar felul și textul, pe toată lățimea: nu este nicio valoare
+    expect([eroarea[0], eroarea.length]).toEqual(['rand-eroare', 3])
+    expect(rezumatVerificare(r, 'ro')).toBe('reziduu ok, fără soluție unică')
     // Aceleași numere împărțite la 10: pe hârtie singulară, dar nu și cu numerele vecine păstrate în dublă precizie, a
     // căror soluție, (2, -1, 2), ar da o eroare de 100% la un x care verifică sistemul scris.
     const zecimi = randuri('S_G', { A: N.map((l) => l.map((x) => x / 10)), b: [0.6, 1.5, 2.4] })
