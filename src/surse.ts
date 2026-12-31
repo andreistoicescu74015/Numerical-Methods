@@ -19,20 +19,68 @@ export type LocSursa = Sursa & {
   pentru?: Text
 }
 
-// cuvintele din `loc`, in engleza
+// cuvintele din `loc`, in engleza; majuscula de la inceput se pastreaza
 const CUVINTE: Record<string, string> = {
-  Algoritmul: 'Algorithm',
-  Teorema: 'Theorem',
-  Lema: 'Lemma',
-  Problema: 'Problem',
-  Exemplul: 'Example',
-  Tabelul: 'Table',
+  algoritmul: 'algorithm',
+  algoritmii: 'algorithms',
+  anexa: 'appendix',
+  anexele: 'appendices',
   capitolul: 'chapter',
-  secțiunea: 'section',
+  capitolele: 'chapters',
+  corolarul: 'corollary',
+  corolarele: 'corollaries',
+  definiția: 'definition',
+  definițiile: 'definitions',
+  exemplul: 'example',
+  exemplele: 'examples',
+  exercițiul: 'exercise',
+  exercițiile: 'exercises',
+  figura: 'figure',
+  figurile: 'figures',
+  formula: 'formula',
+  formulele: 'formulas',
+  lema: 'lemma',
+  lemele: 'lemmas',
+  linia: 'line',
+  liniile: 'lines',
+  nota: 'note',
+  notele: 'notes',
+  observația: 'remark',
+  observațiile: 'remarks',
+  pasul: 'step',
+  pașii: 'steps',
+  precizarea: 'remark',
+  precizările: 'remarks',
+  problema: 'problem',
+  problemele: 'problems',
+  propoziția: 'proposition',
+  propozițiile: 'propositions',
+  punctul: 'point',
+  punctele: 'points',
+  recurența: 'recurrence',
+  recurențele: 'recurrences',
   relația: 'relation',
+  relațiile: 'relations',
   sarcina: 'task',
+  sarcinile: 'tasks',
+  secțiunea: 'section',
+  secțiunile: 'sections',
+  tabelul: 'table',
+  tabelele: 'tables',
+  teorema: 'theorem',
+  teoremele: 'theorems',
+  din: 'of',
+  și: 'and',
 }
-const inEngleza = (loc: string): string => loc.replace(/\p{L}+/gu, (c) => CUVINTE[c] ?? c)
+const inEngleza = (loc: string): string =>
+  loc.replace(/\p{L}+/gu, (c) => {
+    const en = CUVINTE[c.toLowerCase()]
+    return !en ? c : c[0] === c[0].toLowerCase() ? en : en[0].toUpperCase() + en.slice(1)
+  })
+
+// Cuvintele unui loc care nu au forma engleza, deci ar ramane in romana: testele cer sa nu fie niciunul.
+// Notatia (P 2.29, A.2) nu este un cuvant.
+export const cuvinteFaraEngleza = (loc: string): string[] => (loc.match(/\p{L}{3,}/gu) ?? []).filter((c) => !CUVINTE[c.toLowerCase()])
 
 // Singurul loc din cod in care o sursa devine text.
 export function textSursa(s: Sursa): Text {

@@ -12,6 +12,7 @@ import { inEngleza } from '../src/motor/traducere'
 import { PRAG, verifica } from '../src/motor/verificare'
 import { natura } from '../src/natura'
 import { notiune } from '../src/notiuni'
+import { cuvinteFaraEngleza } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
@@ -158,9 +159,12 @@ describe('fișele algoritmilor', () => {
       for (const nume of f.echivalent ?? []) for (const t of [f.practic.ro, f.practic.en]) expect(t.match(/[\w.]*\w/g)).toContain(nume)
     })
 
-    it('un singur loc pentru pseudocod, primul; titlul fiecărui slide numit este al unui slide din cursul lui', () => {
+    it('un singur loc pentru pseudocod, primul; titlul fiecărui slide numit este al unui slide din cursul lui, iar alt loc are forma engleză', () => {
       expect(f.surse.slice(1).filter((s) => s.ce === 'pseudocod')).toEqual([])
-      for (const s of surseFisa(f)) if (s.doc === 'slide') expect((TITLURI as Record<string, string[]>)[s.curs].map(norma), `Curs ${s.curs}, "${s.titlu}"`).toContain(norma(s.titlu))
+      for (const s of surseFisa(f)) {
+        if (s.doc === 'slide') expect((TITLURI as Record<string, string[]>)[s.curs].map(norma), `Curs ${s.curs}, "${s.titlu}"`).toContain(norma(s.titlu))
+        else expect(cuvinteFaraEngleza(s.loc), s.loc).toEqual([])
+      }
     })
 
     it('relațiile numesc alți algoritmi, scrise o singură dată, iar celălalt rulează pe exemplul acestuia', () => {
