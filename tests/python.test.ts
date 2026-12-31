@@ -535,16 +535,18 @@ describe('codul Python emis din pseudocod', () => {
     const dir = join(RADACINA, 'python', 'generat')
     mkdirSync(dir, { recursive: true })
     const cazuri: unknown[] = []
-    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>, neunice = algoritm(functie)?.teste.neunice ?? []) => {
+    const adauga = (modul: string, functie: string, descriere: string, sursa: string, intrari: Intrari, iesiri: string[] | undefined, asteptatDat?: Record<string, unknown>, neunice = algoritm(functie)?.teste.neunice ?? [], cuNumpy = !!algoritm(functie)?.numpy) => {
       const program = parseaza(sursa)
-      const r = emitePython(program, optiuni(functie, intrari, iesiri))
+      const r = emitePython(program, { ...optiuni(functie, intrari, iesiri), ...(cuNumpy ? {} : { numpy: undefined }) })
       writeFileSync(join(dir, `${modul}.py`), r.cod, 'utf8')
       const rez = urma(program, intrari)
       expect(rez.final, `${modul}: ${rez.eroare ?? ''}`).not.toBe('eroare')
+      const final = asteptatDat ? (asteptatDat.final ?? 'gata') : rez.final
       const asteptat: Record<string, unknown> = {}
       // forma fiecarei iesiri care nu este unica; valorile ei nu se compara
       const forme: Record<string, number[]> = {}
-      for (const n of r.iesiri) {
+      // o rulare oprita nu are rezultate de comparat, iar o iesire poate sa nu fi ajuns inca sa aiba valoare
+      for (const n of final === 'gata' ? r.iesiri : []) {
         if (neunice.includes(n)) {
           const t = rez.stare[n]
           forme[n] = !t ? [] : t.tip === 'matrice' ? [t.m, t.n] : [t.d.length]
@@ -558,7 +560,7 @@ describe('codul Python emis din pseudocod', () => {
         asteptat[n] = t ? (t.tip === 'matrice' ? linii(t) : t.d) : rez.scalari[n]
         expect(asteptat[n], `${modul}: ${n} lipsește din starea interpretorului`).toBeDefined()
       }
-      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, neunice: forme, stop: asteptatDat ? asteptatDat.final === 'stop' : rez.final === 'stop', cuNumpy: !!algoritm(functie)?.numpy, tolerante: cuNatura(functie, 'toleranta'), treceri: cuNatura(functie, 'iteratii') })
+      cazuri.push({ modul, functie, descriere, intrari, iesiri: r.iesiri, rezultateExemplu: r.rezultateExemplu, indici: r.indici, asteptat, neunice: forme, final, cuNumpy, tolerante: cuNatura(functie, 'toleranta'), treceri: cuNatura(functie, 'iteratii') })
     }
     for (const alg of BIBLIOTECA) adauga(alg.id, alg.id, 'exemplul din bibliotecă, față de interpretor', alg.sursa, Object.fromEntries(alg.intrari.map((i) => [i.nume, i.exemplu])), alg.iesiri)
     ;(fixturi as unknown as { cazuri: { algoritm: string; descriere: string; intrari: Intrari; iesiri: Record<string, unknown> }[] }).cazuri.forEach((caz, k) => {
@@ -566,6 +568,12 @@ describe('codul Python emis din pseudocod', () => {
       adauga(`${alg.id}_f${k}`, alg.id, `oracol: ${caz.descriere}`, alg.sursa, caz.intrari, alg.iesiri, caz.iesiri)
     })
     for (const p of PROPRII) adauga(p.nume, p.nume, 'program scris de mână, față de interpretor', p.sursa, p.intrari, p.iesiri, p.asteptat, p.neunice)
+    // Celelalte exemple ale fiecarei fise, in dubla precizie. Unde o ipoteza lipseste, functia din NumPy da altceva sau
+    // refuza matricea, deci comparatia cu ea ramane afara.
+    for (const alg of BIBLIOTECA)
+      (alg.contraexemple ?? []).forEach((c, k) => {
+        if (urma(parseaza(alg.sursa), c.valori).final !== 'eroare') adauga(`${alg.id}_e${k}`, alg.id, `exemplu: ${c.titlu.ro}`, alg.sursa, c.valori, alg.iesiri, undefined, undefined, false)
+      })
     // valori generate de "aleator", cu natura ceruta de fiecare algoritm, la marimea exemplului si cu o linie si o coloana in plus
     for (const alg of BIBLIOTECA) {
       // o samanta pe algoritm, din id, ca valorile lui sa nu depinda de locul din biblioteca

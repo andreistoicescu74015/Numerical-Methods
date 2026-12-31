@@ -4,12 +4,16 @@ TypeScript pe aceleasi intrari si, pentru algoritmii din biblioteca, fixture-uri
 Fiecare fisier se ruleaza de doua ori: functia apelata cu intrarile cazului, apoi fisierul intreg
 ca script, cu exemplul scris la sfarsitul lui, care trebuie sa dea aceleasi rezultate.
 
+Un caz care difera se ruleaza inca o data cu @ si np.linalg.norm inlocuite prin sume facute de la stanga la
+dreapta, ca in interpretor: NumPy aduna in alta ordine. Daca atunci rezultatele sunt cele asteptate, diferenta
+vine numai din rotunjiri si cazul se scrie cu ALTFEL, separat de probleme.
+
 Fisierele generate si lista de cazuri le scrie testul tests/python.test.ts; rulare de mana,
 dupa `npm test`: python python/verifica_export.py
 """
 
+import ast
 import contextlib
-import importlib
 import inspect
 import io
 import json
@@ -20,7 +24,6 @@ import sys
 import numpy as np
 
 AICI = pathlib.Path(__file__).resolve().parent
-sys.path.insert(0, str(AICI / "generat"))
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8")
 
@@ -74,78 +77,119 @@ def diferente_numpy(tiparit):
     return [float(l.split(":")[-1]) for l in tiparit.splitlines() if l.startswith("diferenta maxima fata de NumPy:")]
 
 
-def ruleaza_exemplul(caz, valori=()):
-    """Fisierul intreg, ca script: variabilele ramase si textul tiparit. `valori`: pentru unele intrari, numite ca in
-    Python, alte valori decat cele scrise in exemplu."""
-    cod = (AICI / "generat" / f"{caz['modul']}.py").read_text(encoding="utf-8")
-    functia, exemplul = cod.split('\nif __name__ == "__main__":\n')
+def produs_pe_rand(a, b):
+    a, b = np.asarray(a, dtype=float), np.asarray(b, dtype=float)
+    linii, coloane = np.atleast_2d(a), b if b.ndim == 2 else b[:, None]
+    s = np.zeros((linii.shape[0], coloane.shape[1]))
+    for k in range(linii.shape[1]):
+        s = s + np.outer(linii[:, k], coloane[k])
+    return s.reshape(a.shape[:-1] + b.shape[1:])[()]
+
+
+def norma_pe_rand(x, *_):
+    return np.sqrt(produs_pe_rand(np.ravel(x), np.ravel(x)))
+
+
+class SumePeRand(ast.NodeTransformer):
+    def visit_BinOp(self, nod):
+        self.generic_visit(nod)
+        return ast.Call(ast.Name("produs_pe_rand", ast.Load()), [nod.left, nod.right], []) if isinstance(nod.op, ast.MatMult) else nod
+
+    def visit_Call(self, nod):
+        self.generic_visit(nod)
+        if ast.unparse(nod.func) == "np.linalg.norm":
+            nod.func = ast.Name("norma_pe_rand", ast.Load())
+        return nod
+
+
+def ruleaza(cod, nume, f=lambda globale: globale):
+    """Ce da `f` pe variabilele unui fisier rulat intreg, ca script cand `nume` este "__main__", si felul in care s-a
+    incheiat: 'gata' sau 'stop'."""
+    globale = {"__name__": nume, "produs_pe_rand": produs_pe_rand, "norma_pe_rand": norma_pe_rand}
+    try:
+        exec(compile(cod, nume, "exec"), globale)
+        return f(globale), "gata"
+    except RuntimeError:
+        return None, "stop"
+
+
+def ruleaza_exemplul(cod, valori=()):
+    """Fisierul intreg, ca script: variabilele ramase, textul tiparit si cum s-a incheiat. `valori`: pentru unele intrari,
+    numite ca in Python, alte valori decat cele scrise in exemplu."""
+    loc = cod.rindex("if __name__ ==")
+    functia, exemplul = cod[:loc], cod[loc:]
     for nume, valoare in dict(valori).items():
         exemplul, gasite = re.subn(rf"^    {nume} = .*$", f"    {nume} = {valoare!r}", exemplul, flags=re.MULTILINE)
-        assert gasite == 1, f"{caz['modul']}: {nume} apare de {gasite} ori in exemplu"
-    globale = {"__name__": "__main__"}
+        assert gasite == 1, f"{nume} apare de {gasite} ori in exemplu"
     tiparit = io.StringIO()
     with contextlib.redirect_stdout(tiparit):
-        exec(compile(f'{functia}\nif __name__ == "__main__":\n{exemplul}', caz["modul"], "exec"), globale)
-    return globale, tiparit.getvalue()
+        globale, final = ruleaza(functia + exemplul, "__main__")
+    return globale, tiparit.getvalue(), final
 
 
-def la_toleranta(caz, f, tol):
-    """Cea mai mare diferenta fata de NumPy a exemplului cu tolerantele puse la `tol`, cu destule treceri."""
-    nume = dict(zip(caz["intrari"], inspect.signature(f).parameters))
-    try:
-        _, tiparit = ruleaza_exemplul(caz, {**{nume[t]: tol for t in caz["tolerante"]}, **{nume[t]: TRECERI for t in caz["treceri"]}})
-    except RuntimeError:
-        return None
-    return float(np.max(diferente_numpy(tiparit)))
+def verifica(caz, cod):
+    """Problemele unui caz, pe textul fisierului lui."""
+    probleme = []
+    # in ordine, nu dupa nume: o intrare cu litera greceasca are alt nume in Python (μ devine mu)
+    rezultat, final = ruleaza(cod, caz["modul"], lambda globale: globale[caz["functie"]](*caz["intrari"].values()))
+    if final != caz["final"]:
+        probleme.append(f"s-a incheiat cu {final}, nu cu {caz['final']}")
+    elif final == "gata":
+        if len(caz["iesiri"]) == 1:
+            rezultat = (rezultat,)
+        probleme += compara(caz, dict(zip(caz["iesiri"], rezultat)), "")
+
+    # fisierul intreg, ca script: exemplul de la sfarsit lasa rezultatele in variabilele cu numele lor
+    globale, tiparit, final = ruleaza_exemplul(cod)
+    if final != caz["final"]:
+        probleme.append(f"exemplu: s-a incheiat cu {final}, nu cu {caz['final']}")
+    elif final == "gata":
+        probleme += compara(caz, {nume: globale[py] for nume, py in zip(caz["iesiri"], caz["rezultateExemplu"])}, "exemplu: ")
+        lipsa = [py for py in caz["rezultateExemplu"] if f"{py} =" not in tiparit]
+        if lipsa:
+            probleme.append(f"exemplu: nu tipareste {', '.join(lipsa)}")
+        if caz["cuNumpy"]:
+            probleme += fata_de_numpy(caz, cod, tiparit)
+    return probleme
+
+
+def fata_de_numpy(caz, cod, tiparit):
+    """Comparatia cu NumPy tipareste diferenta: mica, sau cat lasa toleranta."""
+    diferente = diferente_numpy(tiparit)
+    # Kaczmarz pe o matrice dreptunghiulara tipareste doar reziduul: solutia nu e unica
+    if not diferente and "norma reziduului:" not in tiparit:
+        return ["exemplu: nu tipareste comparatia cu NumPy"]
+    mari = [d for d in diferente if not d <= ROTUNJIRI]
+    if not mari:
+        return []
+
+    # numele din Python ale intrarilor, in ordinea lor
+    parametri, _ = ruleaza(cod, caz["modul"], lambda globale: inspect.signature(globale[caz["functie"]]).parameters)
+    nume = dict(zip(caz["intrari"], parametri))
+
+    def la_toleranta(tol):
+        _, tiparit, final = ruleaza_exemplul(cod, {**{nume[t]: tol for t in caz["tolerante"]}, **{nume[t]: TRECERI for t in caz["treceri"]}})
+        return float(np.max(diferente_numpy(tiparit))) if final == "gata" else None
+
+    if caz["tolerante"] and vine_din_toleranta(la_toleranta):
+        return []
+    return [f"exemplu: diferenta fata de NumPy {mari[0]:.2e}"]
 
 
 def main():
     cazuri = json.loads((AICI / "generat" / "cazuri.json").read_text(encoding="utf-8"))
-    greseli = 0
+    greseli = altfel = 0
     for caz in cazuri:
-        modul = importlib.import_module(caz["modul"])
-        f = getattr(modul, caz["functie"])
-        probleme = []
-        try:
-            # in ordine, nu dupa nume: o intrare cu litera greceasca are alt nume in Python (μ devine mu)
-            rezultat = f(*caz["intrari"].values())
-            oprit = False
-        except RuntimeError:
-            rezultat = ()
-            oprit = True
-        if oprit != caz["stop"]:
-            probleme.append("s-a oprit cu stop" if oprit else "trebuia sa se opreasca cu stop")
-        elif not oprit:
-            if len(caz["iesiri"]) == 1:
-                rezultat = (rezultat,)
-            probleme += compara(caz, dict(zip(caz["iesiri"], rezultat)), "")
-
-        # fisierul intreg, ca script: exemplul de la sfarsit lasa rezultatele in variabilele cu numele lor
-        try:
-            globale, tiparit = ruleaza_exemplul(caz)
-            oprit = False
-        except RuntimeError:
-            oprit = True
-        if oprit != caz["stop"]:
-            probleme.append("exemplu: s-a oprit cu stop" if oprit else "exemplu: trebuia sa se opreasca cu stop")
-        elif not oprit:
-            probleme += compara(caz, {nume: globale[py] for nume, py in zip(caz["iesiri"], caz["rezultateExemplu"])}, "exemplu: ")
-            lipsa = [py for py in caz["rezultateExemplu"] if f"{py} =" not in tiparit]
-            if lipsa:
-                probleme.append(f"exemplu: nu tipareste {', '.join(lipsa)}")
-            # comparatia cu NumPy tipareste diferenta: mica, sau cat lasa toleranta
-            diferente = diferente_numpy(tiparit)
-            # Kaczmarz pe o matrice dreptunghiulara tipareste doar reziduul: solutia nu e unica
-            if caz["cuNumpy"] and not diferente and "norma reziduului:" not in tiparit:
-                probleme.append("exemplu: nu tipareste comparatia cu NumPy")
-            mari = [d for d in diferente if not d <= ROTUNJIRI]
-            if mari and not (caz["tolerante"] and vine_din_toleranta(lambda tol: la_toleranta(caz, f, tol))):
-                probleme.append(f"exemplu: diferenta fata de NumPy {mari[0]:.2e}")
-        stare = "ok " if not probleme else "RAU"
+        cod = (AICI / "generat" / f"{caz['modul']}.py").read_text(encoding="utf-8")
+        probleme = verifica(caz, cod)
+        stare = "RAU" if probleme else "ok "
+        if probleme and not verifica(caz, ast.unparse(SumePeRand().visit(ast.parse(cod)))):
+            stare = "ALTFEL"
+            altfel += 1
+        greseli += stare == "RAU"
         print(f"{stare} {caz['modul']:<12} {caz['descriere']:<40} {'; '.join(probleme)}")
-        greseli += bool(probleme)
 
-    print(f"{len(cazuri)} cazuri, {greseli} cu probleme")
+    print(f"{len(cazuri)} cazuri, {greseli} cu probleme, {altfel} altfel din rotunjiri")
     sys.exit(1 if greseli else 0)
 
 
