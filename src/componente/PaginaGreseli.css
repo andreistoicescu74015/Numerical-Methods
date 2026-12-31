@@ -217,12 +217,13 @@
   font-weight: 600;
 }
 
-/* ghilimelele de după o matrice nu trec singure pe rândul următor; matricea se rupe mai departe doar dacă nu încape */
+/* ghilimelele de după o matrice nu trec singure pe rândul următor; matricea se rupe doar dacă nu încape, cu loc pentru ele */
 .greseli-lista .lipit {
   white-space: nowrap;
 }
 
 .greseli-lista .lipit > * {
+  max-width: calc(100% - 1em);
   white-space: normal;
 }
 
