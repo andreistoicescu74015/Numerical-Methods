@@ -1,0 +1,44 @@
+/* Cifrele corecte ale unei celule: o bandă în josul ei, plină atât cât a rămas corect; la nicio cifră
+   corectă rămâne doar linia de sus. Treapta se citește din lungime, nu din culoare: fondul și conturul
+   celulei sunt ale rolului, iar semnul "gata" și litera μ din colțurile de sus folosesc ::after. */
+.celula.cifre-0 {
+  --corecte: 0%;
+}
+
+.celula.cifre-1 {
+  --corecte: 33%;
+}
+
+.celula.cifre-2 {
+  --corecte: 67%;
+}
+
+.celula.cifre-3 {
+  --corecte: 100%;
+}
+
+.celula.cifre-0::before,
+.celula.cifre-1::before,
+.celula.cifre-2::before,
+.celula.cifre-3::before {
+  /* culoarea numărului, măsurată pe fondul fiecărui rol în tests/culori.test.ts */
+  --banda: var(--text);
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  border-top: 1px solid var(--banda);
+  background: linear-gradient(var(--banda), var(--banda)) no-repeat left / var(--corecte) 100%;
+  print-color-adjust: exact;
+}
+
+/* contrastul ridicat al sistemului scoate fondurile desenate, iar banda este unul */
+@media (forced-colors: active) {
+  .celula.cifre-0::before,
+  .celula.cifre-1::before,
+  .celula.cifre-2::before,
+  .celula.cifre-3::before {
+    --banda: CanvasText;
+    forced-color-adjust: none;
+  }
+}
