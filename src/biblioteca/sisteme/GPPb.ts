@@ -1,64 +1,91 @@
 import { BANDA_PIVOT_NUL } from '../../contraexemple'
+import type { Sursa } from '../../surse'
 import { dif } from '../comun'
+import { factoriEliminare, invariantEliminare, matriceMk, matricePk } from '../factori'
+import type { Fisa, Zerouri } from '../fisa'
 import * as gen from '../generatoare'
-import type { Algoritm } from '../tipuri'
-import { banda, NOTA_COST_BANDA } from './_comun'
+import { banda } from './_comun'
 import GPP from './GPP'
 
-const alg: Algoritm = {
+const ALGORITM: Sursa = { doc: 'carte', loc: 'Algoritmul 2.15' }
+const SISTEME_BANDA: Sursa = { doc: 'carte', loc: 'secțiunea 2.9' }
+
+// elementele din afara benzii, largita de interschimbari la q + r deasupra diagonalei
+const zero: Zerouri['zero'] = (i, j, s) => i - j > s.r || j - i > s.q + s.r
+
+const fisa: Fisa = {
   id: 'GPPb',
   capitol: 'sisteme',
   grup: 'eliminare',
   ordine: 40,
   fel: 'direct',
-  notiuni: ['banda', 'eliminare', 'pivot', 'indici'],
+  problema: 'triangularizare',
   titlu: { ro: 'GPPb, eliminare gaussiană cu pivotare parțială pentru matrice bandă', en: 'GPPb, Gaussian elimination with partial pivoting for banded matrices' },
   nume: { ro: 'GPPb', en: 'GPPb' },
+  rezumat: { ro: 'PA = LU pe o matrice bandă, cu pivotul căutat doar în bandă', en: 'PA = LU for a banded matrix, the pivot searched only in the band' },
   descriere: {
-    ro: 'GPP adaptat la o matrice bandă: pivotul se caută doar de la diagonală până la r poziții sub ea, singurele care pot fi nenule în coloana k. După interschimbare, linia pivotului poate avea elemente nenule până la coloana k + q + r, deci actualizarea merge până acolo: banda de deasupra diagonalei se lărgește de la q la cel mult q + r.',
-    en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, the only ones that can be nonzero in column k. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r.',
+    ro: 'GPP adaptat la o matrice bandă: pivotul se caută doar de la diagonală până la r poziții sub ea, singurele care pot fi nenule în coloana k. După interschimbare, linia pivotului poate avea elemente nenule până la coloana k + q + r, deci actualizarea merge până acolo: banda de deasupra diagonalei se lărgește de la q la cel mult q + r. Pivotarea completă nu se folosește aici, pentru că interschimbă și coloane, iar atunci banda, în general, nu se mai păstrează.',
+    en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, the only ones that can be nonzero in column k. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r. Complete pivoting is not used here, because it also swaps columns, and then the band is in general no longer kept.',
   },
-  origine: 'carte',
-  curs: {
-    ro: 'Algoritmul 2.15 (GPPb) din cartea cursului, secțiunea 2.9 "Sisteme bandă". Cartea notează cu r1 = min(k + r, n) și q1 = min(k + q + r, n) ultima linie și ultima coloană atinse la pasul k; aici aceste limite sunt scrise direct în bucle, ca fiecare capăt să se vadă în bucla lui. Exemplul este ales ca pivotarea să mute linii și să lărgească banda.',
-    en: 'Algorithm 2.15 (GPPb) in the book of the course, section 2.9 "Sisteme bandă". The book writes r1 = min(k + r, n) and q1 = min(k + q + r, n) for the last row and the last column touched at step k; here these bounds are written straight into the loops, so that each bound is seen in its own loop. The example is chosen so that pivoting moves rows and widens the band.',
-  },
-  cost: {
-    ro: 'Σ r_k(2q_k + 1) flopi, cu r_k = min(r, n − k) și q_k = min(q + r, n − k), plus comparațiile pentru pivot; ≈ n(2r(q + r) + r) când r și q sunt mult mai mici decât n',
-    en: 'Σ r_k(2q_k + 1) flops, with r_k = min(r, n − k) and q_k = min(q + r, n − k), plus the comparisons for the pivot; ≈ n(2r(q + r) + r) when r and q are much smaller than n',
-  },
-  estimare: (x) => banda(x.forme.A[0], x.scalari.r, x.scalari.q + x.scalari.r),
-  forma: 'M_{n-1} P_{n-1} \\cdots M_1 P_1 A = U, \\qquad u_{ij} = 0 \\;\\text{pentru}\\; j - i > q + r',
-  etape: [
+  echivalent: [
     {
-      linii: [4, 5],
-      tex: '|a_{i_k k}| = \\max_{i = k : r_1} |a_{ik}|, \\qquad r_1 = \\min(k + r,\\, n)',
-      text: { ro: 'pivotul se caută doar în banda coloanei k; p_k reține linia lui', en: 'the pivot is searched only within the band of column k; p_k records its row' },
-    },
-    {
-      linii: [6, 7],
-      tex: 'A(k,\\, k\\!:\\!q_1) \\leftrightarrow A(i_k,\\, k\\!:\\!q_1), \\qquad q_1 = \\min(k + q + r,\\, n)',
-      text: { ro: 'interschimbarea aduce în linia k elemente până la coloana k + q + r', en: 'the swap brings into row k entries up to column k + q + r' },
-    },
-    {
-      linii: [8, 12],
-      tex: 'A \\leftarrow M_k A, \\quad \\text{doar blocul } A(k+1\\!:\\!r_1,\\; k+1\\!:\\!q_1)',
-      text: { ro: 'multiplicatorii și actualizarea, limitate la bandă', en: 'the multipliers and the update, limited to the band' },
+      apel: 'scipy.linalg.lapack.dgbtrf(ab, r, q)',
+      diferenta: {
+        ro: 'Primește banda într-un tablou ab cu 2r + q + 1 linii, câte una pentru fiecare diagonală a benzii lărgite: a_ij stă pe linia r + q + 1 + i − j, în coloana j. Factorii ies în același tablou, cu multiplicatorii nemutați, ca aici, iar liniile aduse la pivot sunt numerotate de la 0.',
+        en: 'It takes the band in an array ab with 2r + q + 1 rows, one for each diagonal of the widened band: a_ij sits in row r + q + 1 + i − j, column j. The factors come out in the same array, with the multipliers not moved, as here, and the rows brought to the pivot are numbered from 0.',
+      },
     },
   ],
-  practic: {
-    ro: 'Cartea (teorema 2.10): cu pivotare parțială, U este bandă cu cel mult q + r diagonale deasupra diagonalei principale, iar multiplicatorii rămân pe primele r poziții de sub ea; după permutări, L nu mai este însă bandă. Pivotarea completă ar distruge banda și cartea nu o recomandă aici. Cartea (paginile 107-108) notează că este destul ca r sau q să fie mult mai mic decât n pentru ca ambele variante să coste mult sub 2n³/3; descrierea arată și cât numără GPP pe aceeași matrice.',
-    en: 'The book (theorem 2.10): with partial pivoting, U is banded with at most q + r diagonals above the main one, and the multipliers stay in the first r positions below it; after the permutations, however, L is no longer banded. Complete pivoting would destroy the band and the book does not recommend it here. The book (pages 107-108) notes that it is enough for r or q to be much smaller than n for both variants to cost far below 2n³/3; the description also shows how many GPP counts on the same matrix.',
-  },
-  iesiri: ['A', 'p'],
-  numpy: [
-    '# det(A) = (-1)^(numarul de interschimbari) * produsul diagonalei lui U',
-    'semn = (-1) ** np.count_nonzero({p} != np.arange(len({p})))',
-    'print("np.linalg.det(A) =", np.linalg.det(A))',
-    dif('semn * np.prod(np.diag({A}))', 'np.linalg.det(A)'),
+
+  surse: [
+    { ...ALGORITM, ce: 'pseudocod' },
+    { doc: 'carte', loc: 'Teorema 2.10', ce: 'teorie', pentru: { ro: 'Lărgirea benzii', en: 'The widening of the band' } },
+    { ...SISTEME_BANDA, ce: 'teorie', pentru: { ro: 'Factorul L și pivotarea completă', en: 'The factor L and complete pivoting' } },
   ],
-  varianta: { baza: 'GPP' },
-  zerouri: { tablou: 'A', zero: (i, j, s) => i - j > s.r || j - i > s.q + s.r },
+  fataDeSursa: [
+    {
+      linii: [1, 2],
+      text: {
+        ro: 'Linii adăugate: cele două declarații. În carte, antetul algoritmului spune în cuvinte că matricele M_k se memorează peste A, iar matricele P_k, în vectorul p.',
+        en: 'Added lines: the two declarations. In the book, the header of the algorithm says in words that the matrices M_k are stored over A, and the matrices P_k in the vector p.',
+      },
+    },
+    {
+      linii: [4, 4],
+      text: {
+        ro: 'La egalitate, linia aleasă este cea cu indicele cel mai mic. În carte se cere doar o linie i_k, din k : r_1, pe care elementul din coloana k are modulul maxim.',
+        en: 'On ties, the row chosen is the one with the smallest index. The book asks only for a row i_k, in k : r_1, on which the entry of column k has the largest absolute value.',
+      },
+    },
+    {
+      linii: [4, 11],
+      text: {
+        ro: 'Marginile benzii sunt scrise direct în capetele buclelor, pe liniile 4, 6, 8, 10 și 11. În carte, primul pas al buclei principale le dă întâi un nume: r_1 = min(k + r, n) și q_1 = min(k + q + r, n).',
+        en: 'The edges of the band are written straight into the bounds of the loops, on lines 4, 6, 8, 10 and 11. In the book, the first step of the main loop names them first: r_1 = min(k + r, n) and q_1 = min(k + q + r, n).',
+      },
+    },
+    {
+      text: {
+        ro: 'Costul este numărat pe liniile de aici. În carte, în locul unei formule stă comparația cu varianta fără pivotare, care costă mai puțin, și cu 2n³/3.',
+        en: 'The cost is counted on the lines here. In the book, in place of a formula there is the comparison with the variant without pivoting, which costs less, and with 2n³/3.',
+      },
+    },
+    {
+      text: {
+        ro: 'În carte, sub algoritm, scrie că numărul de operații este ≪ 2n³/3 dacă r ≪ n sau q ≪ n; corect este doar dacă r ≪ n. Cu q = 5 și r = n − 1, banda lărgită cuprinde tot triunghiul superior, iar costul este cel al algoritmului GPP: 0.999 din 2n³/3 la n = 1000.',
+        en: 'In the book, below the algorithm, it says that the number of operations is ≪ 2n³/3 if r ≪ n or q ≪ n; the correct condition is only r ≪ n. With q = 5 and r = n − 1, the widened band covers the whole upper triangle, and the cost is that of algorithm GPP: 0.999 of 2n³/3 at n = 1000.',
+      },
+      greseala: ALGORITM,
+    },
+    {
+      text: {
+        ro: 'În carte scrie că, în PA = LU, matricea L nu mai este bandă; corect este "în general". La matricea tridiagonală cu 4 pe diagonală și 1 pe cele două diagonale vecine nu se mută nicio linie, deci P = I, iar L rămâne bandă.',
+        en: 'The book says that, in PA = LU, the matrix L is no longer banded; the correct statement is "in general". For the tridiagonal matrix with 4 on the diagonal and 1 on the two neighbouring diagonals no row moves, so P = I and L stays banded.',
+      },
+      greseala: SISTEME_BANDA,
+    },
+  ],
+
   sursa: `μ peste A
 fie p[n-1]
 pentru k = 1 : n-1
@@ -71,33 +98,162 @@ pentru k = 1 : n-1
     pentru i = k+1 : min(k+r, n)
         pentru j = k+1 : min(k+q+r, n)
             a_ij ← a_ij - μ_ik a_kj`,
+  variabile: {
+    A: {
+      ro: 'U pe diagonală și pe cele q + r diagonale de deasupra ei; multiplicatorii, pe cele r diagonale de sub ea; în rest, zerourile de la intrare',
+      en: 'U on the diagonal and on the q + r diagonals above it; the multipliers, on the r diagonals below it; elsewhere, the zeros of the input',
+    },
+    p: { ro: 'p_k este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimic', en: 'p_k is the row brought to place k at step k; k, when nothing was swapped' },
+    i_k: { ro: 'linia celui mai mare element, în modul, din coloana k, de la diagonală până la r poziții sub ea', en: 'the row of the largest entry, in absolute value, of column k, from the diagonal down to r positions below it' },
+  },
+
   intrari: [
     {
       nume: 'A',
       tip: 'matrice',
-      exemplu: [[1, 2, 0, 0, 0], [3, 1, 1, 0, 0], [0, 4, 1, 2, 0], [0, 0, 1, 3, 1], [0, 0, 0, 2, 1]],
-      descriere: { ro: 'n × n, bandă cu lățimile r și q, nesingulară', en: 'n × n, banded with widths r and q, nonsingular' },
-      natura: 'bandaNesingulara',
+      descriere: { ro: 'n × n', en: 'n × n' },
+      ipoteze: [
+        { natura: 'banda', sursa: ALGORITM },
+        { natura: 'nesingulara', sursa: ALGORITM },
+      ],
+      aleator: 'bandaNesingulara',
       latimi: ['r', 'q'],
     },
-    { nume: 'r', tip: 'scalar', exemplu: 1, descriere: { ro: 'câte diagonale nenule sunt sub diagonala principală', en: 'how many nonzero diagonals lie below the main diagonal' }, natura: 'latime', cu: 'A' },
-    { nume: 'q', tip: 'scalar', exemplu: 1, descriere: { ro: 'câte diagonale nenule sunt deasupra ei', en: 'how many nonzero diagonals lie above it' }, natura: 'latime', cu: 'A' },
-  ],
-  matriceRezultat: 'eliminare',
-  invariant: 'eliminarePP',
-  vederi: 'eliminarePP',
-  perechi: ['GPP', 'Gb'],
-  perecheCost: { cu: 'GPP', nota: NOTA_COST_BANDA },
-  contraexemple: [
     {
+      nume: 'r',
+      tip: 'scalar',
+      descriere: { ro: 'lățimea inferioară a benzii: câte diagonale de sub cea principală pot avea elemente nenule', en: 'the lower width of the band: how many diagonals below the main one can hold nonzero entries' },
+      ipoteze: [{ natura: 'latime' }],
+      cu: 'A',
+    },
+    {
+      nume: 'q',
+      tip: 'scalar',
+      descriere: { ro: 'lățimea superioară a benzii: câte diagonale de deasupra celei principale pot avea elemente nenule', en: 'the upper width of the band: how many diagonals above the main one can hold nonzero entries' },
+      ipoteze: [{ natura: 'latime' }],
+      cu: 'A',
+    },
+  ],
+  exemple: [
+    {
+      id: 'muta-fiecare-linie',
+      titlu: { ro: 'fiecare pas mută o linie', en: 'every step moves a row' },
+      explicatie: {
+        ro: 'La fiecare pas pivotul este elementul de sub diagonală, deci p = (2, 3, 4, 5). Banda de deasupra diagonalei se lărgește de la q = 1 la q + r = 2, iar în PA = LU toți multiplicatorii ajung pe ultima linie a lui L, care nu mai este bandă. Sunt 18 flopi, față de 70 la GPP pe aceeași matrice.',
+        en: 'At every step the pivot is the entry below the diagonal, so p = (2, 3, 4, 5). The band above the diagonal widens from q = 1 to q + r = 2, and in PA = LU all the multipliers end up in the last row of L, which is no longer banded. It takes 18 flops, against 70 for GPP on the same matrix.',
+      },
+      valori: { A: [[1, 2, 0, 0, 0], [3, 1, 1, 0, 0], [0, 4, 1, 2, 0], [0, 0, 1, 3, 1], [0, 0, 0, 2, 1]], r: 1, q: 1 },
+      final: 'gata',
+    },
+    {
+      id: 'opreste-Gb',
       titlu: { ro: 'matricea care oprește Gb', en: 'the matrix that stops Gb' },
       explicatie: {
-        ro: 'Gb se oprește la pivotul nul de la pasul 1. GPPb aduce linia 2 în locul liniei 1, iar banda de deasupra diagonalei se lărgește de la q = 1 la q + r = 2 (cartea, teorema 2.10).',
-        en: 'Gb stops at the zero pivot of step 1. GPPb brings row 2 in place of row 1, and the band above the diagonal widens from q = 1 to q + r = 2 (the book, theorem 2.10).',
+        ro: 'Gb se oprește la pivotul nul de la pasul 1. GPPb aduce linia 2 în locul liniei 1 și merge până la capăt; odată cu linia 2 urcă și u_13 = 1, deci banda de deasupra diagonalei se lărgește de la q = 1 la q + r = 2.',
+        en: 'Gb stops at the zero pivot of step 1. GPPb brings row 2 in place of row 1 and runs to the end; with row 2 comes up u_13 = 1 as well, so the band above the diagonal widens from q = 1 to q + r = 2.',
       },
       valori: { A: BANDA_PIVOT_NUL, r: 1, q: 1 },
       final: 'gata',
     },
+    {
+      id: 'singulara',
+      titlu: { ro: 'matrice singulară', en: 'singular matrix' },
+      explicatie: {
+        ro: 'Suma elementelor de pe fiecare linie este 0, deci coloanele nu sunt liniar independente. GPPb merge până la capăt, dar U iese cu u_44 = 0, deci singulară, iar sistemul Ax = b nu are soluție unică. Nicio linie nu s-a mutat, așa că aici L este tot bandă.',
+        en: 'The entries of every row add up to 0, so the columns are not linearly independent. GPPb runs to the end, but U comes out with u_44 = 0, hence singular, and the system Ax = b has no unique solution. No row has moved, so here L is still banded.',
+      },
+      valori: { A: [[1, -1, 0, 0], [-1, 2, -1, 0], [0, -1, 2, -1], [0, 0, -1, 1]], r: 1, q: 1 },
+      final: 'gata',
+    },
+    {
+      id: 'r-prea-mic',
+      titlu: { ro: 'r mai mic decât lățimea matricei', en: 'r smaller than the width of the matrix' },
+      explicatie: {
+        ro: 'Matricea are două diagonale nenule sub cea principală, dar r este 1. Elementul a_31 = 2 nu este citit, deci nu poate fi ales pivot și rămâne neanulat pe poziția (3, 1), iar matricea obținută nu este superior triunghiulară. Rularea se termină fără niciun semnal; cu r = 2, PA = LU.',
+        en: 'The matrix has two nonzero diagonals below the main one, but r is 1. The entry a_31 = 2 is never read, so it cannot be chosen as pivot and stays, not annihilated, in position (3, 1), and the matrix obtained is not upper triangular. The run ends without any signal; with r = 2, PA = LU.',
+      },
+      valori: { A: [[2, 1, 0, 0], [4, 3, 1, 0], [2, 3, 4, 1], [0, 0, 2, 3]], r: 1, q: 1 },
+      final: 'altRezultat',
+    },
+  ],
+  iesiri: ['A', 'p'],
+
+  cost: {
+    ro: 'Σ r_k(2q_k + 1) flopi, cu r_k = min(r, n − k) și q_k = min(q + r, n − k), plus comparațiile pentru pivot; ≈ n(2r(q + r) + r) când r și q sunt mult mai mici decât n',
+    en: 'Σ r_k(2q_k + 1) flops, with r_k = min(r, n − k) and q_k = min(q + r, n − k), plus the comparisons for the pivot; ≈ n(2r(q + r) + r) when r and q are much smaller than n',
+  },
+  estimare: (x) => banda(x.forme.A[0], x.scalari.r, x.scalari.q + x.scalari.r),
+
+  forma: 'M_{n-1} P_{n-1} \\cdots M_1 P_1 A = U, \\qquad u_{ij} = 0 \\;\\text{pentru}\\; j - i > q + r',
+  etape: [
+    {
+      linii: [4, 5],
+      tex: '|a_{i_k k}| = \\max_{i = k : r_1} |a_{ik}|, \\qquad r_1 = \\min(k + r,\\, n)',
+      text: {
+        ro: 'pivotul se caută doar în banda coloanei k; la egalitate se ia linia cu indicele cel mai mic; p_k reține linia lui',
+        en: 'the pivot is searched only within the band of column k; on ties the row with the smallest index is taken; p_k records its row',
+      },
+      notiuni: ['pivot'],
+    },
+    {
+      linii: [6, 7],
+      tex: 'A(k,\\, k\\!:\\!q_1) \\leftrightarrow A(i_k,\\, k\\!:\\!q_1), \\qquad q_1 = \\min(k + q + r,\\, n)',
+      text: {
+        ro: 'interschimbarea, A ← P_k A, poate aduce în linia k elemente nenule până la coloana k + q + r; multiplicatorii din coloanele dinainte rămân pe loc',
+        en: 'the swap, A ← P_k A, can bring into row k nonzero entries up to column k + q + r; the multipliers of the earlier columns stay in place',
+      },
+      matrice: matricePk('A', 'p'),
+    },
+    {
+      linii: [8, 12],
+      tex: 'A \\leftarrow M_k A, \\quad \\text{doar blocul } A(k+1\\!:\\!r_1,\\; k+1\\!:\\!q_1)',
+      text: {
+        ro: 'multiplicatorii, cu modulul cel mult 1, și actualizarea, limitate la bandă',
+        en: 'the multipliers, at most 1 in absolute value, and the update, limited to the band',
+      },
+      notiuni: ['eliminare', 'stabilitate'],
+      matrice: matriceMk('A', zero),
+    },
+  ],
+  notiuni: ['banda', 'indici', 'stabilitate_inversa'],
+
+  legaturi: [
+    {
+      cu: 'GPP',
+      fel: 'structura',
+      schimbare: {
+        ro: 'Pivotul se caută doar până la linia min(k + r, n), iar interschimbarea și actualizarea se opresc la coloana min(k + q + r, n); la actualizare matricea se parcurge pe linii, nu pe coloane.',
+        en: 'The pivot is searched only down to row min(k + r, n), and the swap and the update stop at column min(k + q + r, n); the update goes through the matrix by rows, not by columns.',
+      },
+      castig: {
+        ro: 'Interschimbările și factorii sunt aceiași. Când r și q sunt mult mai mici decât n, costul scade de la ≈ 2n³/3 la ≈ n(2r(q + r) + r) flopi, ≈ 5n la o matrice tridiagonală. Lățimea r trebuie să fie mică: cu r apropiat de n, banda lărgită cuprinde aproape tot triunghiul superior oricât de mic ar fi q, iar costul este aproape cel al algoritmului GPP.',
+        en: 'The swaps and the factors are the same. When r and q are much smaller than n, the cost drops from ≈ 2n³/3 to ≈ n(2r(q + r) + r) flops, ≈ 5n for a tridiagonal matrix. The width r has to be small: with r close to n, the widened band covers almost the whole upper triangle however small q is, and the cost is almost that of algorithm GPP.',
+      },
+    },
+    {
+      cu: 'Gb',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Înaintea eliminării, la fiecare pas, linia celui mai mare element în modul din banda coloanei k se aduce pe locul pivotului.',
+        en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the band of column k is brought to the place of the pivot.',
+      },
+      castig: {
+        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, iar multiplicatorii rămân cel mult 1 în modul. În schimb, U are până la q + r diagonale nenule deasupra celei principale, nu q, iar în PA = LU matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, and the multipliers stay at most 1 in absolute value. In exchange, U has up to q + r nonzero diagonals above the main one, not q, and in PA = LU the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
+      },
+    },
+  ],
+
+  zerouri: { tablou: 'A', zero },
+  vederi: factoriEliminare('A', 'p'),
+  invariant: invariantEliminare('A', { doc: 'slide', curs: 'III', titlu: 'Algoritmul GPP - Eliminare gaussiana cu pivotare partiala' }, 'p'),
+  matriceRezultat: 'eliminare',
+
+  numpy: [
+    '# det(A) = (-1)^(numarul de interschimbari) * produsul diagonalei lui U',
+    'semn = (-1) ** np.count_nonzero({p} != np.arange(len({p})))',
+    'print("np.linalg.det(A) =", np.linalg.det(A))',
+    dif('semn * np.prod(np.diag({A}))', 'np.linalg.det(A)'),
   ],
   // pe o matrice banda, elementele din afara benzii sunt zero, deci verificarile sunt cele ale algoritmului plin
   verifica: GPP.verifica,
@@ -105,7 +261,8 @@ pentru k = 1 : n-1
     // pe o banda de latimi fixe costul creste liniar cu n
     cost: { intrari: (n, r) => ({ A: gen.banda(n, 2, 1, r), r: 2, q: 1 }), ordin: 1, exact: true },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('bandaNesingulara', [5, 5], r, [1, 1]), r: 1, q: 1 }), pasi: 4 },
+    stricat: ['a_ij - μ_ik a_kj', 'a_ij + μ_ik a_kj'],
   },
 }
 
-export default alg
+export default fisa
