@@ -1,12 +1,25 @@
-// Ce se rulează: algoritmul ales, pseudocodul, intrările și precizia. `executa` face din ele o urmă.
+// Ce se rulează: algoritmul ales, pseudocodul, intrările și precizia. `executa` face din ele o urmă, iar
+// `useProblema` le ține și le schimbă.
+import { useEffect, useState } from 'react'
+import { adaptare, type Adaptare } from '../adaptari'
 import { algoritm, type Algoritm } from '../biblioteca'
 import { text } from '../i18n'
-import { blocaj, intrariDinDefinitii, textAbatere, type Definitie } from '../intrari'
+import { blocaj, definitiiDin, intrariDinDefinitii, textAbatere, textDinValoare, type Definitie } from '../intrari'
 import { EroareSintaxa, type Program } from '../motor/ast'
 import { urma, type Intrari, type Rezultat } from '../motor/interpretor'
 import type { Limba } from '../motor/mesaje'
 import { parseaza } from '../motor/parser'
 import { inEngleza } from '../motor/traducere'
+
+// modul fără algoritm predefinit: pseudocodul și intrările tale
+export const PROPRIU = 'propriu'
+// exercițiile de adaptare au id-ul "adaptare:" urmat de id-ul exercițiului
+export const PREFIX_ADAPTARE = 'adaptare:'
+export const adaptareDin = (id: string): Adaptare | null => (id.startsWith(PREFIX_ADAPTARE) ? (adaptare(id.slice(PREFIX_ADAPTARE.length)) ?? null) : null)
+export const esteProblema = (id: string) => id === PROPRIU || !!algoritm(id) || !!adaptareDin(id)
+
+// preciziile din meniu, în cifre semnificative; 0 este dubla precizie
+export const PRECIZII = [0, 2, 3, 4, 5, 6, 8]
 
 export interface StareProblema {
   // id-ul algoritmului, 'propriu' sau 'adaptare:<id>'
@@ -46,5 +59,113 @@ export function executa(p: StareProblema, limba: Limba): RezultatRulare {
     return { fel: 'rulat', rulare: { program, rez, intrari, din: p } }
   } catch (e) {
     return { fel: 'eroare', linie: e instanceof EroareSintaxa ? e.linie : null, mesaj: e instanceof Error ? e.message : String(e) }
+  }
+}
+
+// Problema cu care pornește un id: algoritmul pe exemplul lui, un exercițiu de adaptare cu pseudocodul
+// algoritmului de pornire și cu intrările lui, sau pseudocodul propriu, dat de `propriu`. Doar un algoritm
+// poate porni cu altă precizie decât cea dublă.
+export function problemaNoua(id: string, limba: Limba, propriu: (limba: Limba) => Pick<StareProblema, 'sursa' | 'definitii'>): StareProblema {
+  const a = algoritm(id)
+  if (a) return { id, sursa: sursaIn(a, limba), definitii: definitiiDin(a), cifre: a.cifre ?? 0 }
+  const ex = adaptareDin(id)
+  if (!ex) {
+    const p = { id, ...propriu(limba), cifre: 0 }
+    // șablonul nescris, păstrat când pagina era în cealaltă limbă
+    return { ...p, sursa: sursaTradusa(p, limba) }
+  }
+  // matricea are structura cerută, ca "aleator" să o păstreze
+  const definitii = Object.entries(ex.exemplu).map(
+    ([nume, v]): Definitie => ({
+      nume,
+      tip: typeof v === 'number' ? 'scalar' : Array.isArray(v[0]) ? 'matrice' : 'vector',
+      text: textDinValoare(v),
+      ...(nume === ex.matrice ? { structura: ex.structura } : {}),
+    }),
+  )
+  return { id, sursa: sursaIn(algoritm(ex.pornire)!, limba), definitii, cifre: 0 }
+}
+
+// Pseudocodul problemei în limba nouă: cel din bibliotecă, needitat, și șablonul pseudocodului propriu se
+// traduc; ce a scris studentul rămâne.
+export function sursaTradusa({ id, sursa }: StareProblema, limba: Limba): string {
+  const ex = adaptareDin(id)
+  const baza = algoritm(id) ?? (ex && algoritm(ex.pornire))
+  if (baza && eSursa(baza, sursa)) return sursaIn(baza, limba)
+  return id === PROPRIU && sursa === text(limba === 'en' ? 'ro' : 'en', 'propriuSablon') ? text(limba, 'propriuSablon') : sursa
+}
+
+const aceleasi = (a: Definitie[], b: Definitie[]) => a.length === b.length && a.every((d, k) => d.nume === b[k].nume && d.tip === b[k].tip && d.text === b[k].text)
+
+export type Problema = ReturnType<typeof useProblema>
+
+export function useProblema({
+  inceput,
+  limba,
+  propriu,
+  laRulare,
+}: {
+  // cu ce se deschide pagina; `cifre` null: precizia cu care pornește algoritmul
+  inceput: { id: string; cifre: number | null }
+  limba: Limba
+  propriu: (limba: Limba) => Pick<StareProblema, 'sursa' | 'definitii'>
+  // după fiecare rulare, în afară de cea de la deschiderea paginii: urma ei, sau null când nu a reușit;
+  // `aceeasi`: aceeași problemă, reluată în altă limbă
+  laRulare: (rez: Rezultat | null, aceeasi: boolean) => void
+}) {
+  const [{ problema, rezultat, limbaRularii }, setStare] = useState(() => {
+    const p = problemaNoua(inceput.id, limba, propriu)
+    const problema = { ...p, cifre: inceput.cifre ?? p.cifre }
+    return { problema, rezultat: executa(problema, limba), limbaRularii: limba }
+  })
+  const { id, definitii } = problema
+  const alg = algoritm(id) ?? null
+
+  const pune = (p: StareProblema, aceeasi = false) => {
+    const rezultat = executa(p, limba)
+    setStare({ problema: p, rezultat, limbaRularii: limba })
+    laRulare(rezultat.fel === 'rulat' ? rezultat.rulare.rez : null, aceeasi)
+  }
+
+  // la altă limbă se rulează din nou, cu ce este în editor: mesajele și pseudocodul sunt în limba rulării
+  useEffect(() => {
+    if (limbaRularii !== limba) pune({ ...problema, sursa: sursaTradusa(problema, limba) }, true)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [limba])
+
+  // ce se scrie în editor și în câmpuri se rulează doar la cerere
+  const scrie = (schimbare: Partial<Pick<StareProblema, 'sursa' | 'definitii'>>) => setStare((s) => ({ ...s, problema: { ...s.problema, ...schimbare } }))
+
+  const rulare = rezultat.fel === 'rulat' ? rezultat.rulare : null
+  return {
+    ...problema,
+    alg,
+    // exercițiul de adaptare, când este ales unul
+    ex: adaptareDin(id),
+    rulare,
+    eroare: rezultat.fel === 'eroare' ? rezultat : null,
+    // textul din editor sau intrările s-au schimbat de la ultima rulare: grilele arată valorile vechi
+    invechit: !!rulare && (rulare.din.sursa !== problema.sursa || !aceleasi(rulare.din.definitii, definitii)),
+    scrie,
+    ruleaza: (schimbare: Partial<Omit<StareProblema, 'id'>> = {}) => pune({ ...problema, ...schimbare }),
+    // cu `pastreaza`, intrările rămân când noul algoritm are aceleași nume și tipuri, și precizia la fel
+    alege: (nou: string, pastreaza: boolean) => {
+      const p = problemaNoua(nou, limba, propriu)
+      const potrivite = pastreaza && algoritm(nou)?.intrari.every((i) => definitii.some((d) => d.nume.trim() === i.nume && d.tip === i.tip))
+      pune(potrivite ? { ...p, definitii, cifre: problema.cifre } : p)
+    },
+    // Valorile date (un contraexemplu, un exemplu din carte), în dublă precizie; o intrare care lipsește
+    // rămâne cea din exemplul algoritmului.
+    incarca: (valori: Intrari) => {
+      if (alg) pune({ ...problema, definitii: alg.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(valori[i.nume] ?? i.exemplu) })), cifre: 0 })
+    },
+    refaExemplul: () => {
+      if (alg) pune({ ...problema, definitii: definitiiDin(alg), cifre: alg.cifre ?? 0 })
+    },
+    // algoritmul apelat la un pas, deschis cu intrările apelului, cu aceeași precizie
+    deschideApel: (apel: { id: string; intrari: Intrari }) => {
+      const nou = algoritm(apel.id)
+      if (nou) pune({ ...problema, id: nou.id, sursa: sursaIn(nou, limba), definitii: nou.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: textDinValoare(apel.intrari[i.nume]) })) })
+    },
   }
 }

@@ -134,6 +134,18 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.mesaj.gata')?.textContent).toBe('algoritmul s-a terminat')
   })
 
+  it('panoul de verificare se deschide singur la ultimul pas, nu și la un algoritm ales de pe ultimul pas al altui program', async () => {
+    const gazda = await monteaza()
+    expect(panou(gazda, 'verificare').open).toBe(false)
+    await alege(gazda, 'propriu')
+    await comanda(gazda, 'laSfarsit')
+    await alege(gazda, 'G')
+    expect(pozitie(gazda)?.pas).toBe(1)
+    expect(panou(gazda, 'verificare').open).toBe(false)
+    await comanda(gazda, 'laSfarsit')
+    expect(panou(gazda, 'verificare').open).toBe(true)
+  })
+
   it('un tablou doar citit nu devine "gata": la LTRIS, L și b rămân neatinse, iar x se termină', async () => {
     const gazda = await monteaza()
     await alege(gazda, 'LTRIS')
@@ -281,6 +293,20 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.invechit')).toBeNull()
     await apasa(gazda, 'EN')
     expect(gazda.querySelector('.avertisment')?.textContent).toContain('U is not upper triangular: entry (2, 1), below the diagonal, is 5.')
+  })
+
+  it('o intrare redenumită, cât timp nu s-a rulat, nu mișcă grilele și nu intră în card: ele arată rularea dinainte', async () => {
+    const gazda = await monteaza()
+    await alege(gazda, 'JACOBI')
+    await faraIntrebari(gazda)
+    await laPas(gazda, 10)
+    const nume = () => [...gazda.querySelectorAll('.grile:not(.vederi-grile) .grila figcaption')].map((f) => f.textContent)
+    const card = () => gazda.querySelector('.pas .linie')?.textContent
+    const [grile, inainte] = [nume(), card()]
+    for (const [vechi, nou] of [['A', 'M'], ['tol', 'prag']]) await scrieIn([...gazda.querySelectorAll<HTMLInputElement>('.intrare .nume')].find((x) => x.value === vechi)!, nou)
+    expect(gazda.querySelector('.invechit')).not.toBeNull()
+    expect(nume()).toEqual(grile)
+    expect(card()).toBe(inainte)
   })
 
   it('„>>” sare la următoarea scriere, iar linia curentă are valorile indicilor', async () => {

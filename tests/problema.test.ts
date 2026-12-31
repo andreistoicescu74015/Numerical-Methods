@@ -1,7 +1,8 @@
 // `executa`, funcția din spatele butonului "Rulează": ce rulează, ce refuză și ce spune când nu poate.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { eSursa, executa, sursaIn } from '../src/pagina/problema'
+import { text } from '../src/i18n'
+import { eSursa, esteProblema, executa, problemaNoua, sursaIn, sursaTradusa } from '../src/pagina/problema'
 import { definitiiCu, problema, propriu, rulata } from './rulare'
 
 describe('rularea unei probleme', () => {
@@ -41,6 +42,46 @@ describe('rularea unei probleme', () => {
     expect(r).toMatchObject({ fel: 'eroare', linie: null })
     expect(r.fel === 'eroare' && r.mesaj).toContain('a')
   })
+})
+
+describe('problema cu care pornește un id', () => {
+  const fara = () => ({ sursa: '', definitii: [] })
+
+  it('un algoritm pornește cu exemplul și precizia lui, în limba cerută', () => {
+    expect(problemaNoua('S_G', 'ro', fara)).toEqual(problema('S_G'))
+    expect(problemaNoua('S_G', 'en', fara).sursa).toContain('for k = 1 : n-1')
+    expect(problemaNoua('G', 'ro', fara).cifre).toBe(0)
+  })
+
+  it('un exercițiu de adaptare pornește cu pseudocodul algoritmului de bază și cu structura pe matricea lui', () => {
+    const p = problemaNoua('adaptare:LTRIS-bidiagonala', 'ro', fara)
+    expect(p.sursa).toBe(algoritm('LTRIS')!.sursa)
+    expect(p.definitii.map((d) => [d.nume, d.tip, d.structura])).toEqual([['L', 'matrice', 'bidiagonalaInf'], ['b', 'vector', undefined]])
+    expect(executa(p, 'ro').fel).toBe('rulat')
+  })
+
+  it('pseudocodul propriu vine din ce s-a păstrat, în dublă precizie', () => {
+    const pastrat = { sursa: 'x ← 1', definitii: definitiiCu({ a: 2 }) }
+    expect(problemaNoua('propriu', 'ro', () => pastrat)).toEqual({ id: 'propriu', ...pastrat, cifre: 0 })
+    // șablonul păstrat când pagina era în engleză se deschide în limba de acum
+    const sablon = { sursa: text('en', 'propriuSablon'), definitii: [] }
+    expect(problemaNoua('propriu', 'ro', () => sablon).sursa).toBe(text('ro', 'propriuSablon'))
+  })
+
+  it('un id necunoscut nu este o problemă', () => {
+    expect(['G', 'propriu', 'adaptare:G-tridiagonala', 'adaptare:nimic', 'g', ''].map(esteProblema)).toEqual([true, true, true, false, false, false])
+  })
+})
+
+it('la schimbarea limbii se traduce doar ce nu a scris studentul', () => {
+  const g = problema('G')
+  const en = sursaIn(algoritm('G')!, 'en')
+  expect(sursaTradusa(g, 'en')).toBe(en)
+  expect(sursaTradusa({ ...g, sursa: en }, 'ro')).toBe(g.sursa)
+  expect(sursaTradusa({ ...g, id: 'adaptare:G-tridiagonala' }, 'en')).toBe(en)
+  expect(sursaTradusa({ ...g, sursa: `${g.sursa}\n% al meu` }, 'en')).toBe(`${g.sursa}\n% al meu`)
+  expect(sursaTradusa(propriu(text('ro', 'propriuSablon')), 'en')).toBe(text('en', 'propriuSablon'))
+  expect(sursaTradusa(propriu('pentru i = 1 : 2\n    s ← i'), 'en')).toBe('pentru i = 1 : 2\n    s ← i')
 })
 
 it('pseudocodul din bibliotecă se recunoaște în amândouă limbile, dar nu și editat', () => {
