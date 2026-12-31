@@ -7,6 +7,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 40, titlu: { ro: 'diagonală', en: 'diagonal' } },
+  notiune: 'diagonala',
+  implica: [{ id: 'bidiagonalaInf' }, { id: 'bidiagonalaSup' }, { id: 'simetrica' }],
   abateri: {
     naturaTiparDiagonala: {
       ro: '{0} nu este diagonală: elementul ({1}, {2}) este {3}, iar în afara diagonalei trebuie să fie doar zerouri.',

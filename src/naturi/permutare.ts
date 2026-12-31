@@ -17,6 +17,9 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: liniile matricei unitate, amestecate', en: 'random: the rows of the identity matrix, shuffled' },
+  enunt: { ro: 'matrice de permutare', en: 'a permutation matrix' },
+  notiune: 'permutare_elementara',
+  implica: [{ id: 'ortogonala' }],
   abateri: {
     naturaPermutareElement: { ro: '{0} nu este o matrice de permutare: elementul ({1}, {2}) este {3}, nu 0 sau 1.', en: '{0} is not a permutation matrix: entry ({1}, {2}) is {3}, not 0 or 1.' },
     naturaPermutareLinie: { ro: '{0} nu este o matrice de permutare: linia {1} are {2|element|elemente} egale cu 1, nu unul singur.', en: '{0} is not a permutation matrix: row {1} has {2|entry|entries} equal to 1, not exactly one.' },
@@ -38,6 +41,10 @@ const natura: DefNatura = {
       (x) => n < 2 || x.some((e, i) => e !== i),
       () => Array.from({ length: n }, (_, i) => (i + 1) % n),
     )
+    return matrice(m, n, (i, j) => (p[i] === j ? 1 : 0))
+  },
+  oricare({ forma: [m, n] }, rnd) {
+    const p = ordine(n, rnd)
     return matrice(m, n, (i, j) => (p[i] === j ? 1 : 0))
   },
 }

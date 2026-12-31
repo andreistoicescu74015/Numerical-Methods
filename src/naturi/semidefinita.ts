@@ -1,5 +1,5 @@
 // Matrice simetrică și pozitiv semidefinită: xᵀAx ≥ 0 pentru orice x.
-import { abatere, asimetrie, intre, matrice, scurt, type DefNatura } from './_comun'
+import { abatere, asimetrie, intre, matrice, scurt, type DefNatura, type Rnd } from './_comun'
 
 const forma2 = (A: number[][], x: number[]): number => A.reduce((s, l, i) => s + x[i] * l.reduce((t, a, j) => t + a * x[j], 0), 0)
 
@@ -33,11 +33,20 @@ function directieNegativa(A: number[][]): number[] | null {
   return null
 }
 
+// BBᵀ, cu B întreagă, n × r
+function gram(n: number, r: number, rnd: Rnd): number[][] {
+  const B = matrice(n, r, () => intre(rnd, -2, 2))
+  return B.map((l) => B.map((c) => l.reduce((s, x, k) => s + x * c[k], 0)))
+}
+
 const natura: DefNatura = {
   id: 'semidefinita',
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: A = BBᵀ cu B întreagă, n × (n - 1), deci pozitiv semidefinită și singulară', en: 'random: A = BBᵀ with an integer n × (n - 1) matrix B, hence positive semidefinite and singular' },
+  enunt: { ro: 'simetrică și pozitiv semidefinită', en: 'symmetric and positive semidefinite' },
+  notiune: 'semidefinita',
+  implica: [{ id: 'simetrica' }],
   abateri: {
     naturaSemidefinita: { ro: '{0} nu este pozitiv semidefinită: pentru x = ({1}), xᵀ{0}x = {2}, care este sub 0.', en: '{0} is not positive semidefinite: for x = ({1}), xᵀ{0}x = {2}, which is below 0.' },
   },
@@ -51,10 +60,9 @@ const natura: DefNatura = {
     const bun = forma2(v, rotunjit) < 0 ? rotunjit : x
     return abatere('naturaSemidefinita', bun.join(', '), scurt(forma2(v, bun)))
   },
-  genereaza({ forma: [m, n] }, rnd) {
-    const B = matrice(m, n - 1, () => intre(rnd, -2, 2))
-    return matrice(m, n, (i, j) => B[i].reduce((s, x, k) => s + x * B[j][k], 0))
-  },
+  genereaza: ({ forma: [m, n] }, rnd) => gram(m, n - 1, rnd),
+  // orice rang de la 0 la n, deci uneori și pozitiv definită
+  oricare: ({ forma: [m, n] }, rnd) => gram(m, intre(rnd, 0, n), rnd),
 }
 
 export default natura

@@ -1,12 +1,21 @@
 // Matrice triunghiulară unitate: inferior sau superior triunghiulară, cu toată diagonala 1. `genereaza` o
 // dă pe cea inferioară, forma factorului L al eliminării.
-import { abatere, latimiBanda, matrice, oarecare, type DefNatura } from './_comun'
+import { abatere, intre, latimiBanda, matrice, oarecare, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
   id: 'triunghiularaUnitate',
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: inferior triunghiulară unitate', en: 'random: unit lower triangular' },
+  enunt: { ro: 'triunghiulară unitate', en: 'unit triangular' },
+  notiune: 'triunghiulara_unitate',
+  // determinantul este produsul diagonalei, 1, și la fiecare submatrice lider principală
+  implica: [
+    { id: 'banda' },
+    { id: 'diagonalaNenula' },
+    { id: 'nesingulara', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
+    { id: 'lider', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
+  ],
   abateri: {
     naturaTriunghiulara: {
       ro: '{0} nu este triunghiulară: are elemente nenule și sub diagonală, ca ({1}, {2}), și deasupra ei, ca ({3}, {4}).',
@@ -23,6 +32,10 @@ const natura: DefNatura = {
     return i < 0 ? null : abatere('naturaDiagonalaUnitate', i + 1, v[i][i])
   },
   genereaza: ({ forma: [m, n] }, rnd) => matrice(m, n, (i, j) => (i === j ? 1 : i > j ? oarecare(rnd) : 0)),
+  oricare({ forma: [m, n] }, rnd) {
+    const jos = intre(rnd, 0, 1) === 1
+    return matrice(m, n, (i, j) => (i === j ? 1 : i > j === jos ? oarecare(rnd) : 0))
+  },
 }
 
 export default natura

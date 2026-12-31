@@ -5,6 +5,7 @@
 // se cauta dupa id.
 import type { Text } from './biblioteca/tipuri'
 import type { CheieText } from './i18n'
+import type { Sursa } from './surse'
 import { ABATERI_COMUNE, abatere, esteMatrice, esteVector, latimiBanda, matrice, oarecare, ori, pasNepozitiv, pivotNul, rang, sumaCelorlalte, type Abatere, type DefNatura, type Legaturi, type Rnd, type Tip, type Valoare } from './naturi/_comun'
 
 export { esteMatrice, esteVector, rang }
@@ -93,6 +94,29 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
 // strict diagonal dominanta pe linii: pe fiecare linie, |a_ii| mai mare decat suma modulelor celorlalte
 export const esteDominanta = (A: number[][]): boolean => A.length === A[0].length && A.every((l, i) => Math.abs(l[i]) > sumaCelorlalte(l, i))
 
+// Toate naturile pe care le are sigur o valoare cu natura `id`: ea însăși și cele din `implica`, din
+// aproape în aproape. `prin` numește naturile dintre `id` și cea găsită, pe unul dintre cele mai scurte
+// drumuri (niciuna, când implicația este scrisă la `id`), iar `sursa` este locul ultimei implicații de pe
+// drum. O natură cu `patrata` are și natura 'patrata'. O implicație vorbește despre valoare, nu despre o
+// anumită intrare: o matrice tridiagonală este bandă, dar cu lățimile ei, nu cu oricare două numere r și q.
+export function implicate(id: Natura): Map<Natura, { prin: Natura[]; sursa?: Sursa }> {
+  const rez = new Map<Natura, { prin: Natura[]; sursa?: Sursa }>([[id, { prin: [] }]])
+  // parcurgere în lățime: un Map își dă și cheile adăugate în timp ce este parcurs
+  for (const [deLa, { prin }] of rez) for (const i of natura(deLa)?.implica ?? []) if (!rez.has(i.id)) rez.set(i.id, { prin: deLa === id ? [] : [...prin, deLa], sursa: i.sursa })
+  if (natura(id)?.patrata && !rez.has('patrata')) rez.set('patrata', { prin: [] })
+  return rez
+}
+
+// Valoarea are natura `id`. `l` sunt valorile de care depinde verificarea, ca la `incalca`. O valoare de alt
+// tip nu o are; o natură fără `incalca` nu se poate verifica, deci întrebarea este o greșeală a celui care o pune.
+export function are(id: Natura, v: Valoare, l: Partial<Legaturi> = {}): boolean {
+  const d = natura(id)
+  if (!d?.incalca) throw new Error(`natura "${id}" nu se poate verifica`)
+  const tip: Tip = typeof v === 'number' ? 'scalar' : esteVector(v) ? 'vector' : 'matrice'
+  const [cu, ...siCu] = l.cu ?? []
+  return d.tip === tip && !incalca(id, v, cu, l.latimi, siCu)
+}
+
 // natura cere o matrice patrata
 export const estePatrata = (id: Natura | undefined): boolean => {
   const d = natura(id)
@@ -139,7 +163,19 @@ export function rndDeterminist(samanta: number): Rnd {
 // O valoare aleatoare, cu intregi mici, care are natura ceruta. Fara natura, cu una de alt tip
 // decat intrarea sau cu una fara generator: intregi intre -5 si 5.
 export function genereaza(c: Cerere, rnd: Rnd = Math.random): Valoare {
-  const d = natura(c.natura)
+  return dinNatura(natura(c.natura), c, rnd)
+}
+
+// O valoare care are doar definiția naturii `id`, fără ce adaugă `genereaza` ca rularea să reușească sau ca
+// structura să se vadă: pe ea se încearcă ce merge pe un tip de matrice.
+export function oricare(id: Natura, forma: [number, number], rnd: Rnd, l: Partial<Legaturi> = {}): Valoare {
+  const d = natura(id)
+  if (!d) throw new Error(`natura "${id}" nu există`)
+  const [cu, ...siCu] = l.cu ?? []
+  return dinNatura(d.oricare ? ({ ...d, genereaza: d.oricare } as DefNatura) : d, { tip: d.tip, forma, cu, siCu, latimi: l.latimi }, rnd)
+}
+
+function dinNatura(d: DefNatura | undefined, c: Cerere, rnd: Rnd): Valoare {
   const l: Legaturi = { cu: [c.cu, ...(c.siCu ?? [])], latimi: c.latimi }
   if (c.tip === 'scalar') return d?.tip === 'scalar' && d.genereaza ? d.genereaza({ ...l, forma: [1, 1] }, rnd) : oarecare(rnd)
   if (c.tip === 'vector') {

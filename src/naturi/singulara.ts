@@ -22,11 +22,20 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 150, titlu: { ro: 'singulară (contraexemplu)', en: 'singular (counterexample)' } },
+  enunt: { ro: 'singulară', en: 'singular' },
+  notiune: 'nesingulara',
   abateri: {
     naturaNesingulara: { ro: '{0} nu este singulară: rangul ei este {1}, egal cu ordinul.', en: '{0} is not singular: its rank is {1}, equal to its order.' },
   },
   incalca: (v) => (rang(v) === v.length ? abatere('naturaNesingulara', v.length) : null),
   genereaza: ({ forma: [, n] }, rnd) => singulara(n, rnd),
+  // orice rang de la 0 la n - 1: produsul unei matrice n × r cu una r × n
+  oricare({ forma: [m, n] }, rnd) {
+    const r = intre(rnd, 0, n - 1)
+    const B = matrice(m, r, () => intre(rnd, -2, 2))
+    const C = matrice(r, n, () => intre(rnd, -2, 2))
+    return matrice(m, n, (i, j) => B[i].reduce((s, x, k) => s + x * C[k][j], 0))
+  },
 }
 
 export default natura

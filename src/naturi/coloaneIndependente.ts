@@ -5,6 +5,8 @@ const natura: DefNatura = {
   id: 'coloaneIndependente',
   tip: 'matrice',
   aleator: { ro: 'aleator: m > n și coloane liniar independente', en: 'random: m > n and linearly independent columns' },
+  enunt: { ro: 'cu m > n și coloane liniar independente', en: 'with m > n and linearly independent columns' },
+  notiune: 'independenta_liniara',
   abateri: {
     naturaInalta: { ro: '{0} trebuie să aibă mai multe linii decât coloane (m > n); are {1|linie|linii} și {2|coloană|coloane}.', en: '{0} must have more rows than columns (m > n); it has {1|row|rows} and {2|column|columns}.' },
     naturaColoane: {

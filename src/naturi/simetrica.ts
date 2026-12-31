@@ -6,6 +6,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 20, titlu: { ro: 'simetrică', en: 'symmetric' } },
+  notiune: 'simetrica',
   incalca: (v) => asimetrie(v, 'naturaNesimetrica'),
   genereaza({ forma: [m, n] }, rnd) {
     const A = matrice(m, n, () => oarecare(rnd))

@@ -9,6 +9,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: bandă îngustă, cu elemente nenule pe marginile ei', en: 'random: a narrow band, with nonzero entries on its edges' },
+  enunt: { ro: 'bandă', en: 'banded' },
+  notiune: 'banda',
   abateri: {
     naturaFaraBanda: {
       ro: '{0} nu este bandă: și colțul din stânga jos, ({1}, 1), și cel din dreapta sus, (1, {1}), sunt nenule, deci banda ar cuprinde toată matricea.',
@@ -25,6 +27,12 @@ const natura: DefNatura = {
     const mare = n > 2 ? Math.min(2, n - 2) : n - 1
     const [r, q] = latimi ?? [intre(rnd, Math.min(1, mare), mare), intre(rnd, Math.min(1, mare), mare)]
     return matrice(m, n, (i, j) => (!inBanda(r, q)(i, j) ? 0 : i - j === r || j - i === q ? semn(rnd) * intre(rnd, 1, 3) : oarecare(rnd)))
+  },
+  // orice valori în bandă și, fără lățimi date, orice lățimi, dar nu amândouă n - 1
+  oricare({ forma: [m, n], latimi }, rnd) {
+    const r = intre(rnd, 0, n - 1)
+    const inauntru = inBanda(...(latimi ?? [r, intre(rnd, 0, r === n - 1 ? Math.max(0, n - 2) : n - 1)]))
+    return matrice(m, n, (i, j) => (inauntru(i, j) ? oarecare(rnd) : 0))
   },
 }
 

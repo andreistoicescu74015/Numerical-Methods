@@ -5,6 +5,9 @@ const natura: DefNatura = {
   id: 'compatibil',
   tip: 'vector',
   aleator: { ro: 'aleator: b = Ax pentru un x întreg, deci sistemul este compatibil', en: 'random: b = Ax for an integer x, so the system is consistent' },
+  enunt: { ro: 'nenul, pentru care Ax = b are soluție', en: 'nonzero, for which Ax = b has a solution' },
+  notiune: 'existenta_unicitate',
+  implica: [{ id: 'nenul' }],
   abateri: {
     naturaCompatibil: {
       ro: 'Sistemul nu este compatibil: niciun x nu dă Ax = {0}, deci reziduul nu poate ajunge la 0.',

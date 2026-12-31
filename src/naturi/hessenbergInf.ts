@@ -8,6 +8,9 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: inferior Hessenberg', en: 'random: lower Hessenberg' },
+  enunt: { ro: 'inferior Hessenberg', en: 'lower Hessenberg' },
+  notiune: 'hessenberg',
+  implica: [{ id: 'banda' }],
   abateri: {
     naturaHessenbergInf: {
       ro: '{0} nu este inferior Hessenberg: elementul ({1}, {2}) este {3}, iar deasupra primei supradiagonale trebuie să fie doar zerouri.',

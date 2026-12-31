@@ -8,6 +8,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 80, titlu: { ro: 'superior bidiagonală', en: 'upper bidiagonal' } },
+  notiune: 'bidiagonala',
+  implica: [{ id: 'tridiagonala' }],
   abateri: {
     naturaBidiagonalaSup: {
       ro: '{0} nu este superior bidiagonală: elementul ({1}, {2}) este {3}, iar în afara diagonalei și a primei supradiagonale trebuie să fie doar zerouri.',

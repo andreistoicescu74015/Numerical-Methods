@@ -1,5 +1,5 @@
 // Tipul din meniu: matrice ortogonală.
-import { abatere, intre, matrice, scurt, semn, type DefNatura, type Rnd } from './_comun'
+import { abatere, intre, matrice, nenul, scurt, semn, type DefNatura, type Rnd } from './_comun'
 
 // O matrice ortogonala cu zecimale scurte: rotatii cu cos = 0.6 si sin = 0.8 pe doua perechi de
 // linii, apoi liniile permutate si cu semne schimbate. Fiecare factor este ortogonal, deci si produsul.
@@ -28,6 +28,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 120, titlu: { ro: 'ortogonală', en: 'orthogonal' } },
+  notiune: 'ortogonala',
+  implica: [{ id: 'nesingulara' }],
   abateri: {
     naturaColoanaNorma: { ro: '{0} nu este ortogonală: coloana {1} are norma {2}, nu 1.', en: '{0} is not orthogonal: column {1} has norm {2}, not 1.' },
     naturaColoaneOblice: {
@@ -50,6 +52,17 @@ const natura: DefNatura = {
     return null
   },
   genereaza: ({ forma: [, n] }, rnd) => ortogonala(n, rnd),
+  // un produs de cel mult n reflectori I - 2uuᵀ/uᵀu: orice matrice ortogonală se poate scrie așa
+  oricare({ forma: [m, n] }, rnd) {
+    let Q = matrice(m, n, (i, j) => (i === j ? 1 : 0))
+    for (let k = intre(rnd, 0, n); k > 0; k--) {
+      const u = nenul(n, rnd)
+      const beta = u.reduce((s, x) => s + x * x, 0) / 2
+      const uQ = Q[0].map((_, j) => Q.reduce((s, l, i) => s + u[i] * l[j], 0) / beta)
+      Q = Q.map((l, i) => l.map((x, j) => x - u[i] * uQ[j]))
+    }
+    return Q
+  },
 }
 
 export default natura

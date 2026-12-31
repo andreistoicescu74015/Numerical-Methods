@@ -8,8 +8,10 @@ import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, genereaza, incalca, natura as naturaDupaId, rang, type Natura, type Valoare } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'
+import { notiune } from '../src/notiuni'
 import { RUNDE, SAMANTA, formeDeTest, formePatrate as patrat, testeaza, toateAleatoare, type FelRand } from '../src/teste'
 import { cuVectoriProprii, generator, peVector } from './ajutor'
+import { TIPARE, greseliText } from './tipare'
 
 describe('valorile aleatoare respectă natura cerută de algoritm', () => {
   for (const alg of BIBLIOTECA) {
@@ -408,6 +410,24 @@ describe('naturile din src/naturi', () => {
       // o abatere de forma este una dintre abaterile naturii
       for (const cheie of d.deForma ?? []) expect(Object.keys(d.abateri ?? {}), d.id).toContain(cheie)
     }
+  })
+
+  it('o natură care se poate cere își spune proprietatea, ca un rând de ipoteză; noțiunea ei există', () => {
+    for (const d of NATURI) {
+      if (d.notiune !== undefined) expect(notiune(d.notiune), `${d.id}: ${d.notiune}`).toBeDefined()
+      const t = d.enunt ?? d.meniu?.titlu
+      // un fel doar de generat nu este o ipoteză
+      expect(!!t, d.id).toBe(!!d.incalca)
+      if (!t) continue
+      for (const l of ['ro', 'en'] as const) {
+        expect(greseliText(t[l], l), d.id).toEqual([])
+        expect(t[l], d.id).not.toMatch(TIPARE.stil)
+        // continuă descrierea intrării: "n × n, simetrică"
+        expect(t[l], d.id).toMatch(/^[^A-ZȘȚ].*[^.]$/)
+      }
+    }
+    // "contraexemplu" ține de meniu, nu de proprietate
+    expect(naturaDupaId('singulara')!.enunt).toEqual({ ro: 'singulară', en: 'singular' })
   })
 
   it('fiecare tip din meniu se poate verifica, iar valorile generate cu el au definiția lui', () => {

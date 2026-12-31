@@ -6,6 +6,12 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: superior triunghiulară, bandă de lățime q, cu diagonala nenulă', en: 'random: upper triangular, banded with width q, with a nonzero diagonal' },
+  enunt: {
+    ro: 'superior triunghiulară, bandă cu q diagonale deasupra diagonalei, cu diagonala nenulă',
+    en: 'upper triangular, banded with q diagonals above the main one, with a nonzero diagonal',
+  },
+  notiune: 'banda',
+  implica: [{ id: 'superior' }],
   incalca(v, { latimi }) {
     const n = v[0].length
     return afaraBenzii(v, 0, latimi?.[1] ?? n - 1) ?? diagonalaNula(v)

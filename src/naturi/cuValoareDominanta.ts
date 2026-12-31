@@ -1,7 +1,7 @@
 // Matrice cu o valoare proprie dominantă: una nenulă, cu modulul strict mai mare decât al oricărei alte
 // valori proprii (cursul V). Poate fi multiplă, ca la matricea unitate: metoda puterii ajunge atunci la un
 // vector propriu al ei.
-import { abatere, ori, type Abatere, type DefNatura } from './_comun'
+import { abatere, matrice, oarecare, ori, pana, type Abatere, type DefNatura } from './_comun'
 import { asemenea } from './asemenea'
 
 const norma = (M: number[][]): number => Math.hypot(...M.flat())
@@ -36,6 +36,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: asemenea cu o matrice diagonală care are o valoare proprie dominantă', en: 'random: similar to a diagonal matrix that has a dominant eigenvalue' },
+  enunt: { ro: 'cu o valoare proprie dominantă', en: 'with a dominant eigenvalue' },
+  notiune: 'valoare_proprie',
   abateri: {
     naturaValoareDominanta: {
       ro: '{0} nu are o valoare proprie dominantă: cel puțin două valori proprii diferite au, exact sau aproape, cel mai mare modul.',
@@ -45,6 +47,13 @@ const natura: DefNatura = {
   },
   incalca: verifica,
   genereaza: ({ forma: [, n] }, rnd) => asemenea(n, rnd),
+  // orice matrice întreagă care o are, oricât de aproape ar fi modulul următor
+  oricare: ({ forma: [m, n] }, rnd) =>
+    pana(
+      () => matrice(m, n, () => oarecare(rnd)),
+      (A) => !verifica(A),
+      () => asemenea(n, rnd),
+    ),
 }
 
 export default natura

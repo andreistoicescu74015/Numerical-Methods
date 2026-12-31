@@ -1,0 +1,161 @@
+// Ce spune o natură despre altele: fiecare implicație se încearcă pe valori care au doar definiția ei
+// (`oricare`), pentru că din implicații ies verdictele "garantat". Încercarea poate doar să infirme; motivul
+// fiecărei implicații este definiția sau locul scris lângă ea.
+import { describe, expect, it } from 'vitest'
+import { algoritm } from '../src/biblioteca'
+import { urma } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { NATURI, are, genereaza, implicate, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
+import { textSursa } from '../src/surse'
+import TITLURI from '../src/titluri-slide.json'
+import { generator, norma, peVector, transpusa } from './ajutor'
+
+const NR = 300
+const verificabila = (id: Natura) => !!natura(id)?.incalca
+
+// Lățimile benzii, pentru naturile care le cer de la intrare; celelalte le citesc din matrice.
+const latimi = (id: Natura): [number, number] | undefined => (['bandaLider', 'bandaNesingulara', 'superiorBanda'].includes(id) ? [1, 2] : undefined)
+
+// O valoare a naturii `d` la ordinul n, cu intrările de care depinde.
+function valoare(d: DefNatura, n: number, rnd: () => number, fel: 'oricare' | 'genereaza' = 'oricare') {
+  const cu: Valoare[] = d.id === 'indice' ? [Array(n).fill(1)] : d.tip === 'matrice' ? [] : [genereaza({ tip: 'matrice', natura: 'asemenea', forma: [n, n] }, rnd)]
+  const l = { cu, latimi: latimi(d.id) }
+  const forma: [number, number] = d.tip === 'matrice' && !d.patrata ? [n + 1, n] : [n, n]
+  return { l, v: fel === 'oricare' ? oricare(d.id, forma, rnd, l) : genereaza({ tip: d.tip, natura: d.id, forma, cu: cu[0], latimi: l.latimi }, rnd) }
+}
+
+describe('implicațiile dintre naturi', () => {
+  it.each(NATURI.map((d) => [d.id, d] as const))('%s: valorile care au doar definiția ei au și toate naturile implicate', (id, d) => {
+    const tinta = [...implicate(id).keys()].filter(verificabila)
+    for (const i of d.implica ?? []) expect([natura(i.id)?.tip, verificabila(i.id), i.id !== id], `${id} → ${i.id}`).toEqual([d.tip, true, true])
+    const rnd = generator(7)
+    for (let k = 0; k < NR; k++) {
+      const { v, l } = valoare(d, 1 + (k % 6), rnd)
+      for (const alta of tinta) expect(are(alta, v, l), `${id} fără ${alta}: ${JSON.stringify(v)}`).toBe(true)
+    }
+  })
+
+  it('nicio legătură dintre tipurile de matrice nu lipsește: ce ține pe toate valorile este declarat', () => {
+    // în afara listei: orice matrice este oarecare; un tip oarecare nu are aproape niciodată o linie nulă sau
+    // două valori proprii cu același modul; naturile care cer lățimi le au, fără ele, pe cele mai mari
+    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca && !latimi(d.id) && d.id !== 'cuValoareDominanta').map((d) => d.id)
+    for (const id of tipuri) {
+      const rnd = generator(5)
+      const valori = Array.from({ length: NR }, (_, k) => valoare(natura(id)!, 1 + (k % 6), rnd).v)
+      const tin = tipuri.filter((alta) => valori.every((v) => are(alta, v)))
+      expect(tin.sort(), id).toEqual([...implicate(id).keys()].filter((x) => tipuri.includes(x)).sort())
+    }
+  })
+
+  it('drumul numește naturile dintre cele două, iar locul este al ultimei implicații', () => {
+    const d = implicate('diagonala')
+    expect(d.get('diagonala')).toEqual({ prin: [] })
+    expect(d.get('simetrica')).toEqual({ prin: [], sursa: undefined })
+    expect(d.get('banda')).toEqual({ prin: ['bidiagonalaInf', 'tridiagonala', 'hessenberg'], sursa: undefined })
+    expect(textSursa(implicate('spd').get('lider')!.sursa!).ro).toBe('Cursul II')
+    expect(textSursa(implicate('dominanta').get('nesingulara')!.sursa!).ro).toBe('cartea cursului, Problema 4.38')
+    expect(implicate('superiorBanda').get('nesingulara')).toEqual({ prin: ['superior'], sursa: natura('superior')!.implica!.find((i) => i.id === 'nesingulara')!.sursa })
+    // forma pătrată vine din câmpul `patrata`, nu dintr-o implicație scrisă
+    expect(implicate('spd').has('patrata')).toBe(true)
+    expect(implicate('liniiNenule').has('patrata')).toBe(false)
+  })
+
+  it('locul unei implicații este un slide care există sau un loc din carte', () => {
+    const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
+    for (const d of NATURI) for (const { sursa } of d.implica ?? []) if (sursa?.doc === 'slide') expect((TITLURI as Record<string, string[]>)[sursa.curs].map(litere), `${d.id}: ${sursa.titlu}`).toContain(litere(sursa.titlu))
+  })
+})
+
+describe('valorile care au doar definiția naturii', () => {
+  it.each(NATURI.filter((d) => d.incalca).map((d) => [d.id, d] as const))('%s: "oricare" îi respectă definiția, ca și "genereaza"', (id, d) => {
+    for (const fel of ['oricare', 'genereaza'] as const) {
+      const rnd = generator(31)
+      for (let k = 0; k < NR; k++) {
+        const { v, l } = valoare(d, 1 + (k % 6), rnd, fel)
+        expect(are(id, v, l), `${fel}: ${JSON.stringify(v)}`).toBe(true)
+      }
+    }
+  })
+
+  // ce poate avea o valoare cu natura aceasta, dar generatorul butonului "aleator" ocolește; la urmă, de
+  // câte ori se vede cel puțin în 300 de valori, când nu ajunge o dată
+  const inPlus: [Natura, string, (v: any, cu: Valoare[]) => boolean, number?][] = [
+    ['diagonala', 'singulară', (A) => rang(A) < 4],
+    ['bidiagonalaInf', 'singulară', (A) => rang(A) < 4],
+    ['bidiagonalaSup', 'singulară', (A) => rang(A) < 4],
+    ['tridiagonala', 'cu un pivot nul', (A) => !are('lider', A)],
+    ['hessenberg', 'cu un pivot nul', (A) => !are('lider', A)],
+    ['hessenbergInf', 'cu un pivot nul', (A) => !are('lider', A)],
+    ['banda', 'cu lățimi mai mari decât 2', (A) => A[3][0] !== 0],
+    ['dominanta', 'cu dominanța la limită', (A) => A.some((l: number[], i: number) => Math.abs(l[i]) <= 2 * l.reduce((s, x, j) => s + (i === j ? 0 : Math.abs(x)), 0))],
+    ['lider', 'singulară', (A) => rang(A) < 4, 30],
+    ['spd', 'cu a_11 care nu este pătrat perfect', (A) => !Number.isInteger(Math.sqrt(A[0][0]))],
+    ['semidefinita', 'pozitiv definită', (A) => are('spd', A)],
+    ['ortogonala', 'cu mai mult de patru zecimale', (A) => A.flat().some((x: number) => Math.abs(x * 1e4 - Math.round(x * 1e4)) > 1e-6)],
+    ['triunghiularaUnitate', 'superior triunghiulară', (A) => are('superior', A) && !are('diagonala', A)],
+    ['permutare', 'matricea unitate', (A) => are('diagonala', A)],
+    ['unitatePlusRang1', 'singulară', (A) => rang(A) < 4],
+    ['bandaLider', 'singulară', (A) => rang(A) < 4],
+    ['cuValoareDominanta', 'cu valoarea dominantă neîntreagă', (A) => Math.abs(razaSpectrala(A) - Math.round(razaSpectrala(A))) > 0.01],
+    ['pornire', 'cu o componentă dominantă mică', (y, [A]) => {
+      // vectorul propriu dominant al lui Aᵀ, prin iterațiile metodei puterii
+      let w = [1, 2, 3, 5]
+      for (let k = 0; k < 200; k++) {
+        const z = peVector(transpusa(A as number[][]), w)
+        w = z.map((x) => x / norma(z))
+      }
+      return Math.abs(w.reduce((s, x, i) => s + x * y[i], 0)) < 0.19 * norma(y)
+    }],
+    ['pornireInversa', 'cu câtul Rayleigh întreg', (y, [A]) => {
+      const cat = peVector(A as number[][], y).reduce((s, x, i) => s + x * y[i], 0) / norma(y) ** 2
+      return Math.abs(cat - Math.round(cat)) < 1e-9
+    }],
+    ['latime', 'zero', (r) => r === 0],
+    ['indice', 'egală cu ultimul indice', (k) => k === 4],
+    ['toleranta', 'peste 0.01', (t) => t > 0.01],
+    ['iteratii', 'sub 20', (k) => k < 20],
+  ]
+  it.each(inPlus)('%s: "oricare" dă și o valoare %s, pe care "genereaza" nu o dă', (id, _, areCeva, celPutin = 1) => {
+    const cate = (fel: 'oricare' | 'genereaza') => {
+      const rnd = generator(13)
+      return Array.from({ length: NR }, () => valoare(natura(id)!, 4, rnd, fel)).filter(({ v, l }) => areCeva(v, l.cu)).length
+    }
+    expect(cate('oricare')).toBeGreaterThanOrEqual(celPutin)
+    expect(cate('genereaza')).toBe(0)
+  })
+
+  it('o valoare fără `oricare` vine de la `genereaza`, iar una de alt tip primește forma ei', () => {
+    expect(oricare('nesingulara', [3, 3], generator(2))).toEqual(genereaza({ tip: 'matrice', natura: 'nesingulara', forma: [3, 3] }, generator(2)))
+    expect(oricare('spd', [3, 5], generator(2))).toHaveLength(3)
+    expect((oricare('spd', [3, 5], generator(2)) as number[][])[0]).toHaveLength(3)
+    expect(() => oricare('inexistenta', [2, 2], generator(1))).toThrow('inexistenta')
+  })
+
+  it('G merge pe toate tridiagonalele din meniu, dar nu pe toate matricele tridiagonale', () => {
+    // 251 este numărul la care se raportează tabelul tipurilor; se schimbă doar dacă se schimbă generatorul
+    const rnd = generator(11)
+    const G = parseaza(algoritm('G')!.sursa)
+    const merg = (gen: () => Valoare) => Array.from({ length: NR }, gen).filter((A) => urma(G, { A }).final === 'gata').length
+    expect(merg(() => genereaza({ tip: 'matrice', natura: 'tridiagonala', forma: [4, 4] }, rnd))).toBe(300)
+    expect(merg(() => oricare('tridiagonala', [4, 4], rnd))).toBe(251)
+  })
+})
+
+describe('întrebarea "are valoarea această natură?"', () => {
+  it('cere tipul naturii și lățimile sau valorile de care depinde ea', () => {
+    expect(are('simetrica', [[1, 2], [2, 1]])).toBe(true)
+    expect(are('simetrica', [[1, 2], [3, 1]])).toBe(false)
+    expect(are('simetrica', [[1, 2, 3], [2, 1, 0]])).toBe(false)
+    expect(are('simetrica', [1, 2])).toBe(false)
+    expect(are('nenul', [0, 1])).toBe(true)
+    expect(are('nenul', 1)).toBe(false)
+    expect(are('compatibil', [1, 2], { cu: [[[1, 0], [0, 0]]] })).toBe(false)
+    expect(are('banda', [[1, 2, 0], [0, 1, 2], [0, 0, 1]], { latimi: [0, 1] })).toBe(true)
+    expect(are('banda', [[1, 2, 0], [0, 1, 2], [0, 0, 1]], { latimi: [0, 0] })).toBe(false)
+  })
+
+  it('o natură care doar se generează sau care nu există nu primește un răspuns', () => {
+    expect(() => are('asemenea', [[1]])).toThrow('asemenea')
+    expect(() => are('inexistenta', [[1]])).toThrow('inexistenta')
+  })
+})

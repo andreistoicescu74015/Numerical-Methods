@@ -196,14 +196,16 @@ export function afaraBenzii(A: number[][], r: number, q: number): Abatere | null
   return null
 }
 
-// Verificarea unei naturi care este doar un tipar de zerouri: primul element nenul din afara lui, pe
-// linii. Argumentele abaterii sunt linia și coloana lui, de la 1, apoi valoarea.
+// Ce au la fel naturile care sunt doar un tipar de zerouri. Verificarea dă primul element nenul din afara
+// lui, pe linii: argumentele abaterii sunt linia și coloana lui, de la 1, apoi valoarea. `oricare` pune
+// în tipar orice valori, și zerouri.
 export function dupaTipar(permis: Tipar, cheie: string) {
   return {
     incalca(v: number[][]): Abatere | null {
       for (let i = 0; i < v.length; i++) for (let j = 0; j < v[i].length; j++) if (!permis(i, j) && v[i][j] !== 0) return abatere(cheie, i + 1, j + 1, v[i][j])
       return null
     },
+    oricare: ({ forma: [m, n] }: Generare, rnd: Rnd): number[][] => matrice(m, n, (i, j) => (permis(i, j) ? oarecare(rnd) : 0)),
   }
 }
 

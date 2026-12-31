@@ -5,6 +5,7 @@ const natura: DefNatura = {
   id: 'liniiNenule',
   tip: 'matrice',
   aleator: { ro: 'aleator: fără linii nule', en: 'random: no zero rows' },
+  enunt: { ro: 'fără linii nule', en: 'with no zero rows' },
   abateri: {
     naturaLinieNula: { ro: 'Linia {1} a lui {0} are toate elementele 0, iar pasul ei împarte la norma liniei.', en: 'Row {1} of {0} is all zeros, and its step divides by the norm of the row.' },
   },

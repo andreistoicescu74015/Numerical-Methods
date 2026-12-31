@@ -8,6 +8,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 90, titlu: { ro: 'tridiagonală', en: 'tridiagonal' } },
+  notiune: 'banda',
+  implica: [{ id: 'hessenberg' }, { id: 'hessenbergInf' }],
   abateri: {
     naturaTridiagonala: {
       ro: '{0} nu este tridiagonală: elementul ({1}, {2}) este {3}, iar în afara diagonalei și a celor două de lângă ea trebuie să fie doar zerouri.',

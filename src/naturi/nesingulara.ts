@@ -7,6 +7,8 @@ const natura: DefNatura = {
   patrata: true,
   aleator: { ro: 'aleator: nesingulară', en: 'random: nonsingular' },
   meniu: { ordine: 130, titlu: { ro: 'nesingulară', en: 'nonsingular' } },
+  notiune: 'nesingulara',
+  implica: [{ id: 'liniiNenule' }],
   incalca: (v) => matriceSingulara(v),
   genereaza: ({ forma: [m, n] }, rnd) =>
     pana(

@@ -7,6 +7,15 @@ const natura: DefNatura = {
   patrata: true,
   aleator: { ro: 'aleator: inferior triunghiulară, cu diagonala nenulă', en: 'random: lower triangular with a nonzero diagonal' },
   meniu: { ordine: 50, titlu: { ro: 'inferior triunghiulară', en: 'lower triangular' } },
+  enunt: { ro: 'inferior triunghiulară, cu diagonala nenulă', en: 'lower triangular, with a nonzero diagonal' },
+  notiune: 'triunghiulara',
+  // determinantul este produsul diagonalei, și la fiecare submatrice lider principală
+  implica: [
+    { id: 'hessenbergInf' },
+    { id: 'diagonalaNenula' },
+    { id: 'nesingulara', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
+    { id: 'lider', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
+  ],
   abateri: {
     naturaInferior: {
       ro: '{0} nu este inferior triunghiulară: elementul ({1}, {2}), de deasupra diagonalei, este {3}. Algoritmul nu îl citește, deci rezolvă alt sistem decât cel scris.',

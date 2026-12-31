@@ -37,10 +37,18 @@ function stangaDominant(A: number[][]): number[] | null {
   return mutare <= 1e-10 ? w : null
 }
 
+// componenta lui y pe direcția w, de normă 1, raportată la ‖y‖
+const componenta = (w: number[], y: number[]): number => Math.abs(w.reduce((s, x, i) => s + x * y[i], 0)) / Math.sqrt(y.reduce((s, x) => s + x * x, 0))
+// sub acest prag componenta se socotește nulă; el lasă loc erorii cu care se află w
+const NULA = 1e-6
+
 const natura: DefNatura = {
   id: 'pornire',
   tip: 'vector',
   aleator: { ro: 'aleator: un vector nenul cu o componentă pe vectorul propriu dominant al lui A', en: 'random: a nonzero vector with a component along the dominant eigenvector of A' },
+  enunt: { ro: 'nenul, cu o componentă pe vectorul propriu dominant', en: 'nonzero, with a component along the dominant eigenvector' },
+  notiune: 'metoda_puterii',
+  implica: [{ id: 'nenul' }],
   abateri: {
     naturaPornire: {
       ro: '{0} nu are componentă pe vectorul propriu dominant al lui A (în cursul V, γ₁ = 0): iterația nu se apropie de el.',
@@ -52,9 +60,7 @@ const natura: DefNatura = {
     if (nul) return nul
     if (esteMatrice(A) && A.length === v.length && A.length === A[0].length) {
       const w = stangaDominant(A)
-      const ny = Math.sqrt(v.reduce((s, x) => s + x * x, 0))
-      // componenta pe directia dominanta, raportata la ‖y‖; 1e-6 lasa loc erorii cu care se afla w
-      if (w && Math.abs(w.reduce((s, x, i) => s + x * v[i], 0)) <= 1e-6 * ny) return abatere('naturaPornire')
+      if (w && componenta(w, v) <= NULA) return abatere('naturaPornire')
     }
     return null
   },
@@ -64,7 +70,17 @@ const natura: DefNatura = {
     const w = stangaDominant(A)
     return pana(
       () => nenul(A.length, rnd),
-      (y) => !w || Math.abs(w.reduce((s, x, i) => s + x * y[i], 0)) >= 0.2 * Math.sqrt(y.reduce((s, x) => s + x * x, 0)),
+      (y) => !w || componenta(w, y) >= 0.2,
+      () => nenul(A.length, rnd),
+    )
+  },
+  // orice componentă nenulă, oricât de mică
+  oricare({ forma: [n], cu: [A] }, rnd) {
+    if (!esteMatrice(A) || A.length !== A[0].length) return nenul(n, rnd)
+    const w = stangaDominant(A)
+    return pana(
+      () => nenul(A.length, rnd),
+      (y) => !w || componenta(w, y) > NULA,
       () => nenul(A.length, rnd),
     )
   },

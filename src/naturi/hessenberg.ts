@@ -8,6 +8,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   meniu: { ordine: 100, titlu: { ro: 'superior Hessenberg', en: 'upper Hessenberg' } },
+  notiune: 'hessenberg',
+  implica: [{ id: 'banda' }],
   abateri: {
     naturaHessenberg: {
       ro: '{0} nu este superior Hessenberg: elementul ({1}, {2}) este {3}, iar sub prima subdiagonală trebuie să fie doar zerouri.',

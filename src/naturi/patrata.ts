@@ -6,6 +6,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: pătrată', en: 'random: square' },
+  enunt: { ro: 'pătrată', en: 'square' },
   // forma patrata se verifica pentru orice natura cu `patrata`; aici nu mai e nimic de cerut
   incalca: () => null,
 }

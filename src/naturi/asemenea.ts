@@ -37,6 +37,7 @@ const natura: DefNatura = {
     ro: 'aleator: A = T D T⁻¹ cu T întreagă și D diagonală; A și D sunt asemenea, deci au aceleași valori proprii, cele din D, dintre care una dominantă',
     en: 'random: A = T D T⁻¹ with an integer T and a diagonal D; A and D are similar, so they have the same eigenvalues, those in D, one of them dominant',
   },
+  implica: [{ id: 'cuValoareDominanta' }],
   genereaza: ({ forma: [, n] }, rnd) => asemenea(n, rnd),
 }
 

@@ -6,6 +6,9 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: bandă cu lățimile r și q, nesingulară', en: 'random: banded with widths r and q, nonsingular' },
+  enunt: { ro: 'bandă cu lățimile r și q, nesingulară', en: 'banded with widths r and q, nonsingular' },
+  notiune: 'banda',
+  implica: [{ id: 'banda' }, { id: 'nesingulara' }],
   incalca(v, { latimi }) {
     const n = v[0].length
     const [r, q] = latimi ?? [n - 1, n - 1]

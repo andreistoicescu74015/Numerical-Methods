@@ -6,6 +6,8 @@ const natura: DefNatura = {
   id: 'pornireInversa',
   tip: 'vector',
   aleator: { ro: 'aleator: un vector nenul al cărui cât Rayleigh yᵀAy/yᵀy nu este o valoare proprie exactă a lui A', en: 'random: a nonzero vector whose Rayleigh quotient yᵀAy/yᵀy is not an exact eigenvalue of A' },
+  enunt: { ro: 'nenul', en: 'nonzero' },
+  implica: [{ id: 'nenul' }],
   incalca: (v) => vectorNul(v),
   genereaza({ forma: [n], cu: [A] }, rnd) {
     // fara o matrice patrata `cu`: intregi intre -5 si 5
@@ -22,6 +24,7 @@ const natura: DefNatura = {
       () => nenul(A.length, rnd),
     )
   },
+  oricare: ({ forma: [n] }, rnd) => nenul(n, rnd),
 }
 
 export default natura
