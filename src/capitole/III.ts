@@ -75,7 +75,7 @@ const capitol: FisierCapitol = {
         ro: 'Factorul L al unei matrice superior Hessenberg, obținut fără pivotare, și factorul Cholesky al uneia tridiagonale pozitiv definite sunt bidiagonali, deci un sistem cu unul dintre ei costă cel mult ≈ 3n flopi. Complementul Schur este partea care rămâne de factorizat după un pas de eliminare făcut pe blocuri, de aceea vine înaintea matricelor bordate și a actualizărilor de rang 1. Dacă A = LLᵀ și matricea nouă, A bordată cu o linie și o coloană sau A + aaᵀ, este pozitiv definită, factorul ei Cholesky se obține din L cu un număr de operații de ordinul n², fără o factorizare nouă, de ordinul n³. Reflectorii și rotațiile, numiți la actualizarea de rang 1, sunt matrice ortogonale explicate în capitolul următor.',
         en: 'The factor L of an upper Hessenberg matrix, obtained without pivoting, and the Cholesky factor of a positive definite tridiagonal one are bidiagonal, so a system with one of them costs at most ≈ 3n flops. The Schur complement is the part that remains to be factorized after an elimination step done on blocks, which is why it comes before the bordered matrices and the rank-1 updates. If A = LLᵀ and the new matrix, A bordered with a row and a column or A + aaᵀ, is positive definite, its Cholesky factor is obtained from L with a number of operations of order n², without a new factorization, of order n³. Reflectors and rotations, named in the notion on the rank-1 update, are orthogonal matrices explained in the next chapter.',
       },
-      notiuni: ['bidiagonala', 'complement_schur', 'bordare', 'actualizare_rang1', 'unitate_plus_rang1'],
+      notiuni: ['bidiagonala', 'complement_schur', 'bordare', 'unitate_plus_rang1', 'actualizare_rang1'],
       algoritmi: [],
     },
     {
