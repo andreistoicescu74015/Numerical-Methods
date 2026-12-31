@@ -151,13 +151,16 @@ export interface TipMatrice {
   definitie: Text
   // Naturile paginii: triunghiulara are și `inferior`, și `superior`. O natură stă pe o singură pagină.
   naturi: string[]
-  // Cele care sunt chiar tipul din titlu: o matrice este de tipul paginii când are una dintre ele. De aici vine ce se
-  // păstrează la o operație. Pagina "Matrice nesingulară" vorbește și despre
+  // Cele care sunt chiar tipul din titlu: o matrice este de tipul paginii când are una dintre ele. De aici vin răspunsul
+  // verificării, bifa din lista tipurilor și ce se păstrează la o operație. Pagina "Matrice nesingulară" vorbește și despre
   // cele singulare, dar o matrice singulară nu este de tipul ei. Lipsa: toate; se cere când pagina are mai multe.
   tipul?: string[]
   // Când pagina are mai multe naturi, numele scurt al fiecăreia: "inferior", "superior", "unitate". Stă sub desenul ei, în
   // comutatorul care alege un fel și deasupra unei afirmații. Felul afirmației nu se scrie: îl spun `din`, `daca` și `cu`.
   feluri?: Record<string, Text>
+  // Ce spune verificarea când răspunsul este da, pentru fiecare natură a paginii: de ce o are matricea. {0} este matricea
+  // verificată, care poate fi și o copie sau una scrisă pe loc, deci textul nu o numește altfel.
+  confirmare: Record<string, Text>
   // Literele paginii: A este matricea tipului, B a doua, la o sumă sau la un produs. Elementele au litera mică, t_ij. Nu
   // sunt literele unui factor dintr-o afirmație a paginii: într-o formulă, factorul le-ar lua locul.
   litere: { A: string; B: string }

@@ -13,18 +13,20 @@ import { randSursa } from '../src/notiuni/_sursa'
 import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
 import { OPERATII, type Afirmatie, type Exemplu, type Factor, type Fapt, type Matrice, type OperatieTip, type Text, type TipMatrice } from '../src/tipuri/_forma'
 import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, naturiSpuse, nuAre, valoriProprii } from '../src/tipuri/_operatii'
-import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteSi, raspunsOperatie, tip, tipDupaNatura, verificaTip } from '../src/tipuri'
+import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteDeTip, esteSi, raspunsOperatie, textConfirmare, tip, tipDupaNatura, tipul, verificaTip } from '../src/tipuri'
+import { TEXTE_TIPURI } from '../src/texte/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { cuSpectru, det, generator, maxim } from './ajutor'
 import { formulaCade, greseliFactori, greseliIncercare, greseliIpoteze, greseliLitereFactori, greseliMotiv, greseliNotatie, greseliOrdine, greseliPerechi, greseliSemn, tineDoarPeValori, greseliIntregi, greseliLimbi, greseliLitere, greseliNaturi, greseliNumeProprii, greseliNumere, greseliOperatie, intregiDeLegat, ipotezaInPlus, numeleConditiei, type Spus } from './pagina-tip'
-import { LIMBI } from './nume-naturi'
+import { LIMBI, inchidere, naturiNumite, negate } from './nume-naturi'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText, intreaga, netradus } from './tipare'
 
 const litere = (t: string) => t.replace(/[ᵐ×ˣⁿ≠]/g, (c) => ({ 'ᵐ': 'm', '×': 'x', 'ˣ': 'x', 'ⁿ': 'n', '≠': '6=' })[c]!).normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g, '')
 const spuse = (t: TipMatrice): [string, Spus][] => [...t.afirmatii.map((a, k): [string, Afirmatie] => [`${t.id}, afirmația ${k + 1} (${a.operatie})`, a]), ...t.fapte.map((f, k): [string, Fapt] => [`${t.id}, faptul ${k + 1} (${f.ce})`, f])]
 const afirmatii = (t: TipMatrice): [string, Afirmatie][] => spuse(t).slice(0, t.afirmatii.length) as [string, Afirmatie][]
 // textele care sunt propoziții, și cele care nu sunt: titlurile și cuvintele unei condiții
-const propozitiile = (t: TipMatrice): Text[] => [t.definitie, t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
+const confirmarile = (t: TipMatrice): Text[] => Object.keys(t.confirmare).map((x) => Object.fromEntries(LIMBI.map((l) => [l, textConfirmare(t, x, l, TEXTE_TIPURI.matricea[l])])) as unknown as Text)
+const propozitiile = (t: TipMatrice): Text[] => [t.definitie, ...confirmarile(t), t.notatie, t.rost, ...Object.values(t.faraAfirmatie), ...spuse(t).flatMap(([, s]) => [s.text, s.motiv, ...(s.demonstratie ?? []).map((p) => p.text), ...('exemplu' in s && s.exemplu?.text ? [s.exemplu.text] : [])])]
 const titlurile = (t: TipMatrice): Text[] => [t.titlu, ...Object.values(t.feluri ?? {}), ...t.fapte.flatMap((f) => f.titlu ?? []), ...spuse(t).flatMap(([, s]) => (s.daca ?? []).flatMap((c) => (typeof c === 'string' ? [] : [c.spus])))]
 const surseLui = (t: TipMatrice): LocSursa[] => [...(t.sursa ?? []), ...spuse(t).flatMap(([, s]) => s.sursa ?? [])]
 const aproape = (A: Matrice, B: Matrice) => A.length === B.length && A.every((l, i) => l.length === B[i].length && l.every((x, j) => Math.abs(x - B[i][j]) <= 1e-9 * Math.max(1, maxim(B))))
@@ -113,6 +115,18 @@ describe('paginile tipurilor de matrice', () => {
       for (const l of LIMBI) expect([...t.definitie[l]].length, `${id}: ${t.definitie[l]}`).toBeLessThanOrEqual(desene.size > 1 ? 60 : 85)
     })
 
+    it('spune care naturi sunt tipul din titlu, iar o matrice care nu are niciuna dintre ele nu este de tipul acesta', () => {
+      if (t.naturi.length > 1) expect(t.tipul, `${id}: pagina are mai multe naturi, deci spune în \`tipul\` care sunt chiar tipul din titlu`).toBeDefined()
+      expect(tipul(t).length, id).toBeGreaterThan(0)
+      for (const x of tipul(t)) {
+        expect(t.naturi, id).toContain(x)
+        expect(esteDeTip(t, genereaza({ tip: 'matrice', natura: x, forma: [4, 4] }, generator(5)) as Matrice), `${id}: ${x}`).toBe('da')
+      }
+      // "nesingulară sau singulară" ar fi orice matrice pătrată
+      const oricum = ['patrata', 'singulara', 'permutare'].flatMap((x) => Array.from({ length: 10 }, (_, k) => oricare(x, [4, 4], generator(20 + k)) as Matrice))
+      expect(oricum.some((A) => esteDeTip(t, A) === 'nu'), `${id}: orice matrice pătrată ar fi de tipul acesta`).toBe(true)
+    })
+
     it('o pagină cu mai multe naturi are câte un nume scurt pentru fiecare', () => {
       const feluri = Object.entries(t.feluri ?? {})
       expect(feluri.map(([x]) => x).sort(), `${id}: \`feluri\``).toEqual(t.naturi.length > 1 ? [...t.naturi].sort() : [])
@@ -121,6 +135,21 @@ describe('paginile tipurilor de matrice', () => {
         // patru butoane pe un rând de 352 px
         for (const [x, nume] of feluri) expect(nume[l], `${id}: ${x}`).toMatch(/^\p{Ll}{1,12}$/u)
       }
+    })
+
+    it('la un da, verificarea spune de ce, pentru fiecare natură a paginii', () => {
+      expect(Object.keys(t.confirmare).sort(), `${id}: \`confirmare\` are câte un text pentru fiecare natură`).toEqual([...t.naturi].sort())
+      for (const x of t.naturi)
+        for (const l of LIMBI) {
+          const scris = t.confirmare[x][l]
+          // matricea verificată poate fi o copie sau una scrisă pe loc: numele ei este {0}, nu A
+          expect(scris, `${id}: ${x}`).toMatch(l === 'ro' ? /^\{0\} (?:este|are) [^:]+: / : /^\{0\} (?:is|has) [^:]+: /)
+          expect(scris.split('{0}').length, `${id}: ${scris}`).toBe(2)
+          expect(scris.replaceAll('{0}', '').match(/(?<![\p{L}\d])[A-HJ-Z](?![\p{L}\d])/gu), `${id}: ${scris}`).toBeNull()
+          const text = scris.replaceAll('{0}', TEXTE_TIPURI.matricea[l])
+          expect(naturiNumite(text)(l), `${id}: ${scris}`).toContain(x)
+          expect([naturiNumite(text)(l).filter((y) => !inchidere([x]).has(y)), negate(text, l)], `${id}: ${scris}`).toEqual([[], []])
+        }
     })
 
     it('fiecare operație despre care vorbește are un răspuns: tipul se păstrează, nu se păstrează sau depinde', () => {

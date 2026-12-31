@@ -5,8 +5,11 @@
 // src/natura.ts), iar textul unei abateri îl dă `textAbatere` din src/intrari.ts.
 import { BIBLIOTECA, type Algoritm } from '../biblioteca'
 import type { Problema } from '../biblioteca/fisa'
+import { formateaza } from '../i18n'
+import type { Limba } from '../motor/mesaje'
 import { NATURI, genereaza, implicate, incalca, natura, rndDeterminist, type Abatere } from '../natura'
 import type { Latimi, Matrice, Text, TipMatrice } from './_forma'
+import { tipul } from './_raspuns'
 
 export type { Afirmatie, Exemplu, Fapt, OperatieTip, TipMatrice } from './_forma'
 export { felurile, randOperatie, raspunsOperatie, tipul, type RandOperatie, type RaspunsOperatie } from './_raspuns'
@@ -202,9 +205,20 @@ const ELEMENTE: Record<string, (args: number[]) => Loc[]> = {
   naturaFaraBanda: ([n]) => [[n, 1], [1, n]],
 }
 
-// Câte un răspuns pentru fiecare natură a paginii.
+// Câte un răspuns pentru fiecare natură a paginii. Dacă matricea este de tipul paginii spune `esteDeTip`: pe pagina
+// "Matrice nesingulară", una singulară are un da la natura `singulara`.
 export const verificaTip = (t: Pick<TipMatrice, 'naturi'>, A: Matrice): Raspuns[] =>
   t.naturi.map((id) => {
     const abatere = incalca(id, A)
     return { natura: id, abatere, elemente: abatere ? (ELEMENTE[abatere.cheie]?.(abatere.args as number[]) ?? []) : [] }
   })
+
+// Este matricea de tipul din titlu? Răspunsul verificării și bifa din lista tipurilor. 'laLimita': dubla precizie nu poate
+// hotărî.
+export function esteDeTip(t: Pick<TipMatrice, 'naturi' | 'tipul'>, A: Matrice): 'da' | 'nu' | 'laLimita' {
+  const abateri = verificaTip({ naturi: tipul(t) }, A).map((r) => r.abatere)
+  return abateri.includes(null) ? 'da' : abateri.some((a) => a!.laLimita) ? 'laLimita' : 'nu'
+}
+
+// Ce spune verificarea la un da, despre matricea numită `nume`: "A" sau, când nu este cea din intrări, TEXTE_TIPURI.matricea.
+export const textConfirmare = (t: Pick<TipMatrice, 'confirmare'>, natura: string, limba: Limba, nume: string): string => formateaza(limba, t.confirmare[natura][limba], nume)

@@ -2,7 +2,8 @@
 // ramură a regulii. Cele zece răspunsuri ale paginii tridiagonale stau în tests/tipuri-tridiagonala.test.ts.
 import { describe, expect, it } from 'vitest'
 import { STRUCTURI, are, oricare } from '../src/natura'
-import { desenTip, felurile, randOperatie, raspunsOperatie } from '../src/tipuri'
+import { TEXTE_TIPURI } from '../src/texte/tipuri'
+import { desenTip, esteDeTip, felurile, randOperatie, raspunsOperatie, textConfirmare } from '../src/tipuri'
 import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type Matrice, type OperatieTip, type Rezultat } from '../src/tipuri/_forma'
 import { calculeaza, nuAre } from '../src/tipuri/_operatii'
 import { BENZI, CERE, DIN_DEFINITIE } from '../src/tipuri/_raspuns'
@@ -392,5 +393,25 @@ describe('condițiile de pe rând', () => {
     })
     expect(randul(TRID, sus, oprire('inversa')).ro).toBe('nu se păstrează | când se poate face: A nesingulară')
     expect(randul(TRID, sus).ro).not.toContain('opri')
+  })
+})
+
+describe('verificarea și bifa din lista tipurilor', () => {
+  it('răspunsul este al tipului din titlu, nu al oricărei naturi a paginii', () => {
+    const [plina, singulara, laLimita] = [[[1, 1], [1, 2]], [[1, 2], [2, 4]], [[1, 1], [1, 1 + 1e-10]]]
+    expect([plina, singulara, laLimita].map((A) => esteDeTip(NESINGULARA, A))).toEqual(['da', 'nu', 'laLimita'])
+    // semidefinită, dar nu definită
+    expect([[[2, 1], [1, 2]], [[1, 1], [1, 1]]].map((A) => esteDeTip(DEFINITA, A))).toEqual(['da', 'nu'])
+    // ajunge una dintre naturile tipului; fără `tipul`, toate naturile paginii sunt ale lui
+    expect([[[1, 0], [2, 3]], [[1, 2], [0, 3]], [[1, 2], [3, 4]]].map((A) => esteDeTip(TRIUNGHI, A))).toEqual(['da', 'da', 'nu'])
+    expect([[[1, 0], [2, 3]], [[1, 2], [3, 4]]].map((A) => esteDeTip({ naturi: ['inferior', 'superior'] }, A))).toEqual(['da', 'nu'])
+    // la limită pentru o natură, da pentru alta
+    expect(esteDeTip({ naturi: ['nesingulara', 'superior'] }, [[1, 1], [0, 1e-20]])).toBe('da')
+  })
+
+  it('un da spune de ce, despre matricea verificată, care poate să nu fie A', () => {
+    const t = { confirmare: { simetrica: { ro: '{0} este simetrică: este egală cu transpusa ei.', en: '{0} is symmetric: it equals its transpose.' } } }
+    expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, 'A'))).toEqual(['A este simetrică: este egală cu transpusa ei.', 'A is symmetric: it equals its transpose.'])
+    expect(LIMBI.map((l) => textConfirmare(t, 'simetrica', l, TEXTE_TIPURI.matricea[l]))).toEqual(['Matricea este simetrică: este egală cu transpusa ei.', 'The matrix is symmetric: it equals its transpose.'])
   })
 })

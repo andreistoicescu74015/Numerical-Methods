@@ -50,6 +50,12 @@ const tip: TipMatrice = {
     en: 'It can have nonzero entries only on the main diagonal and on the two next to it.',
   },
   naturi: ['tridiagonala'],
+  confirmare: {
+    tridiagonala: {
+      ro: '{0} este tridiagonală: în afara diagonalei și a celor două de lângă ea sunt doar zerouri.',
+      en: '{0} is tridiagonal: off the diagonal and the two next to it there are only zeros.',
+    },
+  },
   litere: { A: 'T', B: 'S' },
   notatie: {
     ro: 'T și S sunt matrice tridiagonale de ordin n, cu elementele t_ij și s_ij: t_ij = 0 și s_ij = 0 pentru |i − j| > 1, deci pot fi nenule doar diagonala principală și cele două diagonale vecine cu ea. T[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui T, iar I este matricea unitate.',
