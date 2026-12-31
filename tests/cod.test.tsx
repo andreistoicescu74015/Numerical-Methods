@@ -4,7 +4,7 @@ import { act, useState, type ComponentProps } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { CodPython, type Limbaj } from '../src/componente/CodPython'
+import { CodTradus, type Limbaj } from '../src/componente/CodTradus'
 import { definitiiDin } from '../src/intrari'
 import { emiteMatlab } from '../src/motor/matlab'
 import { Preferinte } from '../src/preferinte'
@@ -16,9 +16,9 @@ let gazda: HTMLElement
 let radacina: Root
 
 // limbajul ales îl ține pagina; aici, cine arată panoul
-function Panou(p: Omit<ComponentProps<typeof CodPython>, 'limbaj' | 'onLimbaj'>) {
+function Panou(p: Omit<ComponentProps<typeof CodTradus>, 'limbaj' | 'onLimbaj'>) {
   const [limbaj, setLimbaj] = useState<Limbaj>('python')
-  return <CodPython {...p} limbaj={limbaj} onLimbaj={setLimbaj} />
+  return <CodTradus {...p} limbaj={limbaj} onLimbaj={setLimbaj} />
 }
 
 const arata = (id: string, extra: { nume?: string; sursa?: string; cifre?: number; deschis?: boolean } = {}) => {

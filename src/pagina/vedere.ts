@@ -2,7 +2,7 @@
 // le ține `Preferinte`.
 import { useEffect, useState } from 'react'
 import { algoritm } from '../biblioteca'
-import type { Limbaj } from '../componente/CodPython'
+import type { Limbaj } from '../componente/CodTradus'
 import { text } from '../i18n'
 import type { Definitie } from '../intrari'
 import type { Limba } from '../motor/mesaje'

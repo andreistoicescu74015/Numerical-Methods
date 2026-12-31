@@ -44,7 +44,7 @@ function valori(definitii: Definitie[]) {
 }
 
 // Codul programului curent, in Python sau in MATLAB, generat cand panoul e deschis.
-export function CodPython({ nume, sursa, definitii, iesiri, patrata, numpy, cifre, deschis, limbaj, onLimbaj }: Props) {
+export function CodTradus({ nume, sursa, definitii, iesiri, patrata, numpy, cifre, deschis, limbaj, onLimbaj }: Props) {
   const { t, limba } = usePreferinte()
   const tm = useTexte(TEXTE_MATLAB)
   const [copiat, setCopiat] = useState<'fisier' | 'apel' | null>(null)

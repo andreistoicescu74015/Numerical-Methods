@@ -1,4 +1,4 @@
-import { CodPython } from '../componente/CodPython'
+import { CodTradus } from '../componente/CodTradus'
 import { Panou } from '../componente/Panou'
 import { estePatrata } from '../natura'
 import { usePreferinte } from '../preferinte'
@@ -19,7 +19,7 @@ export function FilaCod({ problema, vedere }: Props) {
   const needitat = alg && eSursa(alg, sursa) ? alg : null
   return (
     <Panou clasa="python" titlu={t('filaCod')} rezumat={`${numeFisier}.${vedere.limbajCod === 'matlab' ? 'm' : 'py'}`} {...vedere.panou('python')}>
-      <CodPython
+      <CodTradus
         nume={numeFisier}
         sursa={sursa}
         definitii={definitii}
