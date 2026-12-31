@@ -27,7 +27,7 @@ const grup: GrupNotiuni = {
         { doc: 'seminar', nr: 4, loc: 'Problema 4.7' },
         { doc: 'slide', curs: 'V', titlu: 'Exemplu', pentru: EXEMPLUL },
       ],
-      cere: ['simetrica', 'hessenberg', 'banda', 'memorie', 'asemanare'],
+      cere: ['simetrica', 'hessenberg', 'banda', 'tridiagonala', 'memorie', 'asemanare'],
     },
     {
       id: 'reducere_tridiagonala',
