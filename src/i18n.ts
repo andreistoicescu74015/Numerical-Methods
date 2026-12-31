@@ -207,13 +207,14 @@ export const TEXTE = {
   adaptareSolutie: { ro: 'Soluția', en: 'Solution' },
   adaptarePune: { ro: 'pune soluția în editor și rulează', en: 'put the solution in the editor and run' },
   costN: { ro: 'Cost în funcție de n', en: 'Cost as a function of n' },
+  // {0}: primul n care are un punct
   costNAjutor: {
-    ro: 'Algoritmul rulează pe intrări aleatoare cu natura cerută, pentru n de la 2 la 8. Punctele sunt flopii numărați, linia întreruptă este formula de cost a algoritmului (din curs sau din carte, ori numărată pe pseudocod, cum spune descrierea lui). O formulă exactă cade pe puncte; una cu ≈ lasă deoparte termenii cu puteri mai mici ale lui n, deci diferența relativă scade când n crește. Scalarii rămân cei curenți (de exemplu r și q la matricele bandă; la RFG k = 1, iar n este lungimea vectorului), iar la produse matricele sunt n × n.',
-    en: 'The algorithm runs on random inputs with the required nature, for n from 2 to 8. The dots are the counted flops, the dashed line is the cost formula of the algorithm (from the course or the book, or counted on the pseudocode, as its description says). An exact formula falls on the dots; one with ≈ leaves out the terms with lower powers of n, so the relative difference shrinks as n grows. The scalars stay as they are (for instance r and q for banded matrices; for RFG k = 1 and n is the length of the vector), and for the products the matrices are n × n.',
+    ro: 'Algoritmul rulează pe intrări aleatoare cu natura cerută, pentru n de la {0} la 8. Punctele sunt flopii numărați, linia întreruptă este formula de cost a algoritmului (din curs sau din carte, ori numărată pe pseudocod, cum spune descrierea lui). O formulă exactă cade pe puncte; una cu ≈ lasă deoparte termenii cu puteri mai mici ale lui n, deci diferența relativă scade când n crește. Scalarii rămân cei curenți (de exemplu r și q la matricele bandă; la RFG k = 1, iar n este lungimea vectorului), iar la produse matricele sunt n × n.',
+    en: 'The algorithm runs on random inputs with the required nature, for n from {0} to 8. The dots are the counted flops, the dashed line is the cost formula of the algorithm (from the course or the book, or counted on the pseudocode, as its description says). An exact formula falls on the dots; one with ≈ leaves out the terms with lower powers of n, so the relative difference shrinks as n grows. The scalars stay as they are (for instance r and q for banded matrices; for RFG k = 1 and n is the length of the vector), and for the products the matrices are n × n.',
   },
   costNAjutorM: {
-    ro: 'Algoritmul rulează pe intrări aleatoare cu natura cerută, pentru n de la 2 la 8 și m = n + 1 linii. Punctele sunt flopii numărați, linia întreruptă este formula de cost a algoritmului, care lasă deoparte termenii cu puteri mai mici.',
-    en: 'The algorithm runs on random inputs with the required nature, for n from 2 to 8 and m = n + 1 rows. The dots are the counted flops, the dashed line is the cost formula of the algorithm, which leaves out the terms with lower powers.',
+    ro: 'Algoritmul rulează pe intrări aleatoare cu natura cerută, pentru n de la {0} la 8 și m = n + 1 linii. Punctele sunt flopii numărați, linia întreruptă este formula de cost a algoritmului, care lasă deoparte termenii cu puteri mai mici.',
+    en: 'The algorithm runs on random inputs with the required nature, for n from {0} to 8 and m = n + 1 rows. The dots are the counted flops, the dashed line is the cost formula of the algorithm, which leaves out the terms with lower powers.',
   },
   costNNumarati: { ro: 'flopi numărați', en: 'counted flops' },
   costNFormula: { ro: 'formula: {0}', en: 'formula: {0}' },

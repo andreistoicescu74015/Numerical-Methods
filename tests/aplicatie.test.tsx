@@ -1,11 +1,14 @@
 // @vitest-environment jsdom
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import * as biblioteca from '../src/biblioteca'
 import { BIBLIOTECA, CATALOG, algoritm, type Algoritm } from '../src/biblioteca'
 import type { Fisa, Legatura } from '../src/biblioteca/fisa'
+import { CostPeN } from '../src/componente/CostPeN'
 import { NOTIUNI } from '../src/notiuni'
+import { Preferinte } from '../src/preferinte'
 import * as relatii from '../src/relatii'
 import { PRECIZII } from '../src/stare-pagina'
 import { alege, algoritmAles, apasa, arePanou, campRaspuns, comanda, comutaPanoul, faraIntrebari, formula, intreaba, laPas, monteaza, panou, pozitie, raspunde, scrieIn, stare } from './pagina'
@@ -1258,4 +1261,26 @@ describe('aplicația montată', () => {
       window.history.pushState({}, '', '/')
     }
   })
+})
+
+it('panoul de cost spune de la ce n pornesc punctele lui, în amândouă limbile', () => {
+  const ajutor = (id: string, limba: string, sursa = algoritm(id)!.sursa) => {
+    localStorage.setItem('mn.limba', limba)
+    const gazda = document.createElement('div')
+    gazda.innerHTML = renderToStaticMarkup(
+      <Preferinte>
+        <CostPeN alg={{ ...algoritm(id)!, sursa }} intrari={{}} deschis />
+      </Preferinte>,
+    )
+    return gazda.querySelector('.ajutor')!.textContent
+  }
+  // la n = 2 linia n - 2 nu există, deci prima rulare încheiată este cea de la n = 3
+  const deLa3 = 'pentru k = 1 : n\n    a_kk ← a_{n-2,1} a_kk'
+  // QR are textul celor care lucrează cu m = n + 1 linii
+  for (const id of ['G', 'QR']) {
+    expect(ajutor(id, 'ro')).toContain('pentru n de la 2 la 8')
+    expect(ajutor(id, 'en')).toContain('for n from 2 to 8')
+    expect(ajutor(id, 'ro', deLa3)).toContain('pentru n de la 3 la 8')
+    expect(ajutor(id, 'en', deLa3)).toContain('for n from 3 to 8')
+  }
 })

@@ -63,7 +63,7 @@ export function CostPeN({ alg, intrari, deschis }: Props) {
   return (
     <>
       <p className="ajutor">
-        {t(alg.liniaInPlus ? 'costNAjutorM' : 'costNAjutor')}
+        {t(alg.liniaInPlus ? 'costNAjutorM' : 'costNAjutor', n0)}
         {n0 > DIMENSIUNI[0] && ` ${text('deLa', n0)}`}
       </p>
       <ul className="legenda-cost">
