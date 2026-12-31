@@ -1,0 +1,268 @@
+/* cardul de pași la nivelurile tact și iterație: capul, banda etapei și corpul, într-o singură ramă */
+.card-tact {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  box-sizing: border-box;
+  background: var(--panou);
+  border: 1px solid var(--contur);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.card-cap {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  min-height: 41px;
+  padding: 0 1rem;
+}
+
+.card-cap p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+.card-cap strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* un segment, "8 flopi aici", nu se rupe în interior */
+.card-cap strong,
+.card-cap p span {
+  white-space: nowrap;
+}
+
+/* banda etapei: fondul liniilor de cod ale opririi și bara lor din stânga */
+.card-banda,
+.card-corp.pe-banda {
+  background: var(--f-linie);
+  border-left: 4px solid var(--c-scris);
+}
+
+.card-banda {
+  box-sizing: border-box;
+  min-height: 58px;
+  padding: 0 1rem 0 0.75rem;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-scris) 25%, var(--f-linie));
+}
+
+.card-corp {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 5px 1rem;
+}
+
+.card-corp.pe-banda {
+  padding-left: 0.75rem;
+  border-top: 1px solid color-mix(in srgb, var(--c-scris) 25%, var(--f-linie));
+}
+
+/* ---------- rândurile tactului ---------- */
+
+.card-randuri {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 24px;
+}
+
+.card-rand {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-height: 28px;
+}
+
+.card-rand.element {
+  gap: 0.75rem;
+}
+
+.card-tact .formula-mica {
+  font-size: 0.98rem;
+}
+
+/* numele de sub operanzi ies din cutia formulei, ca parantezele să nu crească după ele; locul lor este aici */
+.card-rand .formula-mica:has(.card-nume) {
+  padding-bottom: 17px;
+}
+
+.card-nume {
+  font-weight: 400;
+}
+
+.card-tact .card-citit {
+  color: var(--c-citit);
+}
+
+.card-tact .card-pivot {
+  color: var(--c-pivot);
+}
+
+.card-tact .card-inainte {
+  color: var(--text);
+}
+
+.card-nume.card-inainte,
+.card-nume.rol-scris {
+  color: var(--text-sters);
+}
+
+/* rolurile din formula motorului, cu semnele lor fără culoare: ținta îngroșată, elementele citite subliniate */
+.card-tact .rol-scris:not(.card-nume) {
+  color: var(--c-scris);
+  font-weight: 700;
+}
+
+.card-tact .rol-pivot {
+  color: var(--c-pivot);
+}
+
+.card-tact .rol-citit {
+  color: var(--c-citit);
+  border-bottom: 1.5px dotted currentColor;
+}
+
+.card-fraza {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text);
+}
+
+.card-eticheta {
+  font-size: 0.8rem;
+  color: var(--text-sters);
+  white-space: nowrap;
+}
+
+.card-inca {
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+button.card-inca {
+  min-height: 24px;
+  padding: 0 0.6rem;
+}
+
+/* ---------- comutatorul și matricea etapei ---------- */
+
+.card-comutator {
+  display: inline-flex;
+  border: 1px solid var(--contur-control);
+  border-radius: 0.375rem;
+  overflow: hidden;
+}
+
+.card-comutator button {
+  border: none;
+  border-radius: 0;
+  padding: 0.1rem 0.6rem;
+  font-size: 0.78rem;
+}
+
+.card-comutator button + button {
+  border-left: 1px solid var(--contur-control);
+}
+
+.card-comutator button[aria-pressed='true'] {
+  background: var(--f-info);
+  color: var(--c-info);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--titlu);
+}
+
+.card-comutator .formula-mica {
+  font-size: 0.8rem;
+}
+
+.card-matrice {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.card-matrice .formula-mica {
+  flex: none;
+  max-width: 70%;
+  font-size: calc(0.98rem * var(--scara));
+}
+
+.card-matrice p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-sters);
+}
+
+/* ---------- câte un rând pe etapă: planul și iterația ---------- */
+
+.card-etape {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-evenly;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card-etape li {
+  display: grid;
+  grid-template-columns: 2.8rem 4.4rem 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 24px;
+}
+
+.card-etape .formula-mica {
+  font-size: calc(0.9rem * var(--scara, 1));
+}
+
+/* formula etapei și, la capătul din dreapta, valorile sau noțiunile; cele care nu încap trec sub ea */
+.card-dreapta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+}
+
+.card-dreapta > :last-child:not(:first-child) {
+  margin-left: auto;
+}
+
+.card-valori {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  color: var(--text-sters);
+}
+
+.card-valori strong,
+strong.card-valori {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.card-notiuni {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.4rem;
+}
+
+/* eticheta unei noțiuni: deschide foaia ei */
+.card-notiune {
+  padding: 0 0.65rem;
+  min-height: 22px;
+  font-size: 0.775rem;
+  color: var(--titlu);
+  background: transparent;
+  border: 1px solid var(--titlu);
+  border-radius: 0.7rem;
+  white-space: nowrap;
+}
