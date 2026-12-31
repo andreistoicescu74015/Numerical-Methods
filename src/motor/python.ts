@@ -24,7 +24,7 @@ export interface OptiuniPython extends OptiuniExport {
 
 export interface CodPython {
   cod: string
-  // liniile functiei singure (def, corp, return), ca sa poata fi pusa intr-un alt fisier
+  // liniile functiei singure (decoratorul, def, corp, return), ca sa poata fi pusa intr-un alt fisier
   functie: string[]
   folosesteSgn: boolean
   // numele din pseudocod intoarse de functie, in ordine
@@ -63,7 +63,8 @@ const COMENTARII = {
   },
   dinPseudocod: { ro: '{0} se da ca in pseudocod, numarat de la 1', en: '{0} is given as in the pseudocode, counted from 1' },
   intreg: { ro: '{0} este un indice numarat de la 1, ca in pseudocod; in NumPy: {0} - 1', en: '{0} is an index counted from 1, as in the pseudocode; in NumPy: {0} - 1' },
-  oprire: { ro: 'o impartire la 0, o depasire sau un rezultat nedefinit opreste programul', en: 'a division by 0, an overflow or an undefined result stops the program' },
+  oprire: { ro: 'o impartire la 0, o depasire sau un rezultat nedefinit opreste functia', en: 'a division by 0, an overflow or an undefined result stops the function' },
+  oprireNorma: { ro: 'la o norma, depasirea se vede de la NumPy 2.3', en: 'at a norm, the overflow is seen from NumPy 2.3 on' },
   scalarDat: { ro: 'altfel o depasire ar da inf, fara eroare', en: 'otherwise an overflow would give inf, with no error' },
   exemplu: { ro: 'exemplul din vizualizator', en: 'the example from the visualizer' },
   comparatie: { ro: 'comparatia cu NumPy', en: 'comparison with NumPy' },
@@ -863,8 +864,12 @@ function areElem(e: Expr): boolean {
   }
 }
 
+// Motorul se opreste la prima valoare care nu este un numar finit; NumPy, lasat asa, da inf sau nan si merge mai departe.
+// Cu decoratorul, si functia se opreste, iar restul programului in care este pusa ramane cu regula lui.
+const OPRIRE = '@np.errstate(divide="raise", over="raise", invalid="raise")'
+
 // Scalarul `nume` este copiat sau ajunge intr-o operatie; citit doar ca indice, capat de bucla sau intr-o comparatie, nu.
-// np.seterr priveste numai numerele NumPy, iar un scalar dat este un numar Python: c * c ar da inf fara nicio eroare.
+// np.errstate priveste numai numerele NumPy, iar un scalar dat este un numar Python: c * c ar da inf fara nicio eroare.
 function intraInCalcule(s: Instr, nume: string): boolean {
   const inExpr = (e: Expr, operand: boolean): boolean => {
     switch (e.tip) {
@@ -940,7 +945,7 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   // programul nu poate purta numele unei functii pe care o apeleaza (GPP editat ca sa apeleze GPP)
   let functie = functiePython(opt.nume)
   if ([...apelate.keys()].some((id) => functiePython(id) === functie)) functie = `${functie}_program`
-  const prolog: string[] = [`def ${functie}(${opt.intrari.map((i) => em.nume(i.nume)).join(', ')}):`]
+  const prolog: string[] = [OPRIRE, `def ${functie}(${opt.intrari.map((i) => em.nume(i.nume)).join(', ')}):`]
   // comentariul sta la capatul liniei cat incape in 79 de coloane; altfel, pe linia de deasupra
   const cuNota = (cod: string, nota: string) => (cod.length + nota.length + 4 <= COLOANE ? [`${cod}  # ${nota}`] : [`    # ${nota}`, cod])
   let cuComentariu = false
@@ -979,7 +984,8 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   // functiile algoritmilor apelati stau inaintea functiei programului; sgn o singura data
   const folosesteSgn = em.folosesteSgn || [...apelate.values()].some((c) => c.folosesteSgn)
   const sgn = folosesteSgn ? ['def sgn(x):', `    # ${COMENTARII.sgn[limba]}`, '    return 1.0 if x >= 0 else -1.0', '', ''] : []
-  const functiiApelate = [...apelate.values()].flatMap((c) => [...(c.indici.length > 0 ? [`# ${c.functie[0].slice(4, c.functie[0].indexOf('('))}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : []), ...c.functie, '', ''])
+  const numele = (c: CodPython) => /^def (.*?)\(/.exec(c.functie[1])![1]
+  const functiiApelate = [...apelate.values()].flatMap((c) => [...(c.indici.length > 0 ? [`# ${numele(c)}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : []), ...c.functie, '', ''])
   // Apelul cu valorile din vizualizator, ca in laborator: datele, apelul, apoi print pe fiecare rezultat.
   const exemplu: string[] = []
   const valori = opt.exemplu
@@ -1004,8 +1010,9 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   // functia intoarce aceleasi iesiri la sfarsit si la fiecare "ieși", emis ca un `return` gol
   const intoarce = iesiri.length > 0 ? `return ${iesiri.map((n) => em.nume(n)).join(', ')}` : 'return'
   const corp = [...prolog, ...em.linii.map((l) => (l.trimStart() === 'return' ? l.replace('return', intoarce) : l)), ...(iesiri.length > 0 ? [`    ${intoarce}`] : [])]
-  // Motorul se opreste la prima valoare care nu este un numar finit; NumPy, lasat asa, da inf sau nan si merge mai departe.
-  const oprire = [`# ${COMENTARII.oprire[limba]}`, 'np.seterr(divide="raise", over="raise", invalid="raise")']
-  const cod = [...antet, 'import numpy as np', '', ...oprire, '', '', ...sgn, ...functiiApelate, ...corp, ...exemplu, ''].join('\n')
+  // decoratorul este explicat o data, deasupra primei functii care il are
+  const functii = [...functiiApelate, ...corp]
+  const oprire = [`# ${COMENTARII.oprire[limba]}`, ...(functii.some((l) => l.includes('np.linalg.norm(')) ? [`# ${COMENTARII.oprireNorma[limba]}`] : [])]
+  const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...oprire, ...functii, ...exemplu, ''].join('\n')
   return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate, apelate }
 }

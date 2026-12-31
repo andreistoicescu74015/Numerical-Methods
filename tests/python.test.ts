@@ -376,7 +376,14 @@ const OPRITE: { nume: string; sursa: string; intrari: Intrari }[] = [
 describe('codul Python emis din pseudocod', () => {
   it('G: NumPy, indici de la 0, copia de lucru și rezultatul', () => {
     const cod = emite('G')
-    expect(cod).toContain('import numpy as np\n\n# o impartire la 0, o depasire sau un rezultat nedefinit opreste programul\nnp.seterr(divide="raise", over="raise", invalid="raise")\n\n\ndef G(A):')
+    expect(cod).toContain('import numpy as np\n\n\n# o impartire la 0, o depasire sau un rezultat nedefinit opreste functia\n@np.errstate(divide="raise", over="raise", invalid="raise")\ndef G(A):')
+    // despre depasirea unei norme se spune doar unde este o norma; cu apeluri, fiecare functie are decoratorul, explicat o data
+    const NORMA = '# la o norma, depasirea se vede de la NumPy 2.3\n@np.errstate'
+    expect(cod).not.toContain(NORMA)
+    expect(emite('MP')).toContain(NORMA)
+    const cuApeluri = emite('S_LU')
+    expect(cuApeluri.match(/^@np\.errstate\(.*\)\ndef \w+/gm)!.map((l) => l.split('def ')[1])).toEqual(['LU', 'LTRIS', 'UTRIS', 'S_LU'])
+    expect(cuApeluri.split('opreste functia')).toHaveLength(2)
     expect(cod).toContain('    A = np.array(A, dtype=float)')
     expect(cod).toContain('    n = A.shape[0]')
     expect(cod).toContain('    for k in range(n - 1):')
@@ -540,6 +547,33 @@ describe('codul Python emis din pseudocod', () => {
     const respinse = ['1e-3', 'None', '1e-5 if t > 1e-15 else None']
     const rez = python(`import json\nfrom verifica_export import vine_din_toleranta\nprint(json.dumps([vine_din_toleranta(f) for f in [${[...acceptate, ...respinse].map((d) => `lambda t: ${d}`).join(', ')}]]))`, null)
     expect(rez).toEqual([true, true, true, false, false, false])
+  })
+
+  it.skipIf(faraPython)('oprirea este a funcției: merge cu ea în alt fișier, iar restul sesiunii NumPy rămâne neschimbat (cere Python cu NumPy)', () => {
+    const cu = (id: string, intrari: Intrari) => emitePython(parseaza(algoritm(id)!.sursa), optiuni(id, intrari, algoritm(id)!.iesiri))
+    // factorii incap in dubla precizie, iar determinantul, 5e400, nu: comparatia cu NumPy nu are voie sa opreasca fisierul
+    const fisier = cu('GPP', { A: [[2e200, 1e200], [1e200, 3e200]] }).cod
+    expect(fisier).toContain('np.linalg.det(A)')
+    const rez = python(
+      `import contextlib, io, json, sys
+import numpy as np
+fisier, functie = json.loads(sys.argv[1])
+tiparit = io.StringIO()
+np.seterr(over="ignore", invalid="ignore")
+sesiune = np.geterr()
+with contextlib.redirect_stdout(tiparit):
+    exec(fisier, {"__name__": "__main__"})
+singura = {"np": np}
+exec(functie, singura)
+try:
+    singura["ROTG"]([1e200, 1e200])
+    final = "gata"
+except FloatingPointError:
+    final = "oprit"
+print(json.dumps(["A_rez =" in tiparit.getvalue(), np.geterr() == sesiune, final]))`,
+      [fisier, cu('ROTG', { x: [3, 4] }).functie.join('\n')],
+    )
+    expect(rez).toEqual([true, true, 'oprit'])
   })
 
   it.skipIf(faraPython)('o normă de alt ordin decât cea cerută este o problemă, nu o rotunjire (cere Python cu NumPy)', () => {
