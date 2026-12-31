@@ -1,14 +1,15 @@
 // Matricele din formula, calculate din starea curenta: la final factorii refac A (LU = A, PA = LU,
 // LLᵀ = A, QR = A), iar in timpul rularii L A_(k+1) = A; B si c sunt cele de pe slide-uri.
 import { describe, expect, it } from 'vitest'
-import { algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
 import * as f from '../src/biblioteca/factori'
 import type { Fisa, Vedere as FisaVedere } from '../src/biblioteca/fisa'
 import { invariant } from '../src/invarianti'
 import { granite, moment } from '../src/moment'
 import { stareLa, urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
-import { linii, type Matrice } from '../src/motor/valori'
+import { linii, type Matrice, type Tablou } from '../src/motor/valori'
+import { opriri } from '../src/niveluri'
 import { vederi, type Vedere } from '../src/vederi'
 import { abatere, aleatoare, generator, ori, transpusa, unitate, type M } from './ajutor'
 import { TIPARE, greseliText } from './tipare'
@@ -407,6 +408,56 @@ x_3 ← 5`)
     ])
     // declaratia din bucla face tabloul din nou
     expect(rez.pasi.map((_, k) => la(k, 'y')[0])).toEqual(['', '', '', '', '', '1:1', '', '', '', '', '2:1', '', ''])
+  })
+
+  // Matricea unei etape (M_k, P_k, U_k) este cea cu care se inmulteste, nu doar una cu numere: la fiecare trecere
+  // printr-o bucla de pe primul nivel, un tablou schimbat de etapele cu matrice iese din cel dinainte inmultit cu
+  // matricele lor, in ordinea in care se trece prin etape. Fisa nu spune de care parte se inmulteste, deci se incearca
+  // amandoua, aceeasi la fiecare trecere printr-o etapa. Valorile pastrate (μ, u) stau in locul unor zerouri.
+  const CU_MATRICE = BIBLIOTECA.filter((a) => a.fisa?.etape.some((e) => e.matrice))
+  it.each(CU_MATRICE.map((a) => a.id))('%s: matricea unei etape, înmulțită cu matricea dinaintea trecerii, o dă pe cea de după', (id) => {
+    const fisa = algoritm(id)!.fisa!
+    const program = parseaza(fisa.sursa)
+    const coloane = (t: Tablou): M => (t.tip === 'matrice' ? linii(t) : t.d.map((x) => [x]))
+    // pe un exemplu care da alt rezultat matricea de intrare incalca o ipoteza (nu este banda), deci si egalitatea
+    const intrari = [...fisa.exemple.filter((e) => e.final === 'gata').map((e) => e.valori), fisa.teste.cost.intrari(5, generator(2)), ...(fisa.teste.invariant ? [fisa.teste.invariant.intrari(generator(3))] : [])] as Intrari[]
+    let verificate = 0
+    for (const v of intrari) {
+      const rez = urma(program, v)
+      expect(rez.final).toBe('gata')
+      const la = (k: number) => moment(fisa, program, rez, v, k)
+      const { iteratie, tact } = opriri(program, rez, fisa.etape)
+      for (const trecere of iteratie.filter((o) => o.fel === 'lucru' && o.bucle.length)) {
+        const factori = tact.filter((t) => t.de >= trecere.de && t.pana <= trecere.pana && t.etapa !== null && fisa.etape[t.etapa].matrice).map((t) => {
+          // matricea, dupa ce i s-au calculat toate numerele; lipseste cand pasul nu inmulteste cu nimic (β_k = 0)
+          const pasi = Array.from({ length: t.pana - t.de + 1 }, (_, k) => t.pana - k)
+          const g = pasi.map((k) => fisa.etape[t.etapa!].matrice!.calcul(la(k))).find((x) => x)
+          return { etapa: t.etapa!, N: g ? coloane('tablou' in g ? g.tablou : g) : null, scrise: new Set(rez.pasi.slice(t.de, t.pana + 1).flatMap((p) => p.scrieri.map((w) => w.nume))) }
+        })
+        const dupa = la(trecere.pana)
+        // urma nu are un moment dinaintea primului pas: acolo sunt intrarile
+        const deLaIntrare = () => ({ stare: Object.fromEntries(Object.entries(dupa.intrari).flatMap(([n, t]) => (typeof t === 'object' ? [[n, t]] : []))), pastrate: () => new Set<string>() })
+        const inainte = trecere.de > 0 ? la(trecere.de - 1) : deLaIntrare()
+        const curata = (m: Pick<typeof dupa, 'stare' | 'pastrate'>, nume: string): M => { const p = m.pastrate(nume); return coloane(m.stare[nume]).map((l, i) => l.map((x, j) => (p.has(`${i + 1}:${j + 1}`) ? 0 : x))) }
+        for (const nume of new Set(factori.flatMap((x) => [...x.scrise]))) {
+          if (!inainte.stare[nume]) continue
+          const [X, Y] = [curata(inainte, nume), curata(dupa, nume)]
+          if (abatere(X, Y) === 0) continue
+          const aici = factori.filter((x) => x.scrise.has(nume))
+          const etape = [...new Set(aici.map((x) => x.etapa))]
+          const posibile = Array.from({ length: 2 ** etape.length }, (_, parti) =>
+            aici.reduce<M | null>((W, { N, etapa }) => {
+              if (!W || !N) return W
+              const [A, B] = (parti >> etape.indexOf(etapa)) & 1 ? [W, N] : [N, W]
+              return A[0].length === B.length ? ori(A, B) : null
+            }, X),
+          )
+          expect(Math.min(...posibile.map((W) => (W && W[0].length === Y[0].length ? abatere(W, Y) : Infinity))) / Math.max(1, ...X.flat().map(Math.abs)), `${nume}, pașii ${trecere.de + 1}-${trecere.pana + 1}, ${JSON.stringify(v)}`).toBeLessThan(1e-9)
+          verificate++
+        }
+      }
+    }
+    expect(verificate).toBeGreaterThan(0)
   })
 
   // Ajutoarele din src/biblioteca/factori.ts, chemate cu numele din pseudocodul bibliotecii, apoi cu altele: pe
