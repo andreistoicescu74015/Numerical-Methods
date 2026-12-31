@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, type RefObject } from 'react'
 import { GRUPURI, NOTIUNI } from '../notiuni'
 import { usePreferinte } from '../preferinte'
 import { CorpNotiune } from './CorpNotiune'
@@ -8,18 +8,24 @@ interface Props {
   // notiunea ceruta din etichetele algoritmului: panoul e deja deschis, aici se deruleaza la ea
   tinta: string | null
   cerere: number
+  // ultima cerere la care s-a derulat, tinuta de cine arata panoul: continutul lui se scoate si se pune la loc, iar
+  // la intoarcere derularea este a cititorului
+  adusa?: RefObject<number>
 }
 
-export function Notiuni({ tinta, cerere }: Props) {
+export function Notiuni({ tinta, cerere, adusa }: Props) {
   const { t, limba } = usePreferinte()
 
   useEffect(() => {
-    if (!tinta) return
+    if (!tinta || adusa?.current === cerere) return
     // fara derulare animata cand sistemul cere miscare redusa
     const lin = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
-    const timer = setTimeout(() => document.getElementById(`notiune-${tinta}`)?.scrollIntoView?.({ block: 'start', behavior: lin }), 50)
+    const timer = setTimeout(() => {
+      if (adusa) adusa.current = cerere
+      document.getElementById(`notiune-${tinta}`)?.scrollIntoView?.({ block: 'start', behavior: lin })
+    }, 50)
     return () => clearTimeout(timer)
-  }, [tinta, cerere])
+  }, [tinta, cerere, adusa])
 
   return (
     <>

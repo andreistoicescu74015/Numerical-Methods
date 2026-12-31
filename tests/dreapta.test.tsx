@@ -189,14 +189,56 @@ describe('fila Despre', () => {
     expect(texte(gazda, '[data-rand="biblioteci"] summary')).toEqual(['scipy.linalg.lu_factor(A)'])
   })
 
-  it('o rudă se deschide din bloc, iar fila ei se citește de la început', async () => {
+  it('o rudă se deschide din bloc', async () => {
     const gazda = await la('/?algoritm=GPP')
-    const derulat = despre(gazda).parentElement!
-    derulat.scrollTop = 300
     await apasa(gazda, 'GPPb')
     expect(algoritmAles(gazda)).toBe('GPPb')
     expect(texte(gazda, 'h2')).toEqual([algoritm('GPPb')!.titlu.ro])
-    expect(derulat.scrollTop).toBe(0)
+  })
+
+  it('alt algoritm se citește de la început, și când a fost ales cu altă filă în față; o filă la care se revine rămâne unde era', async () => {
+    const gazda = await la('/?algoritm=GPP')
+    const derulat = despre(gazda).parentElement!
+    // ca în browser, un element ascuns își păstrează derularea și nu primește alta
+    let sus = 0
+    Object.defineProperty(derulat, 'scrollTop', { get: () => sus, set: (x: number) => (derulat.hidden ? undefined : (sus = x)) })
+    derulat.scrollTop = 300
+    await apasa(gazda, 'GPPb')
+    expect(sus).toBe(0)
+    derulat.scrollTop = 300
+    await alegeFila(gazda, 'cod')
+    await alegeFila(gazda, 'despre')
+    expect(sus).toBe(300)
+    await alegeFila(gazda, 'cod')
+    await alege(gazda, 'QR')
+    await alegeFila(gazda, 'despre')
+    expect(sus).toBe(0)
+  })
+
+  it('o noțiune se aduce în vedere o singură dată, când este cerută, nu la fiecare întoarcere în filă', async () => {
+    const aduse: string[] = []
+    const veche = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      aduse.push(this.id)
+    }
+    const clipa = () => act(async () => new Promise((r) => setTimeout(r, 80)))
+    try {
+      const gazda = await la('/?algoritm=GPP')
+      const eticheta = () => despre(gazda).querySelector<HTMLButtonElement>('.chip')!
+      await act(async () => eticheta().click())
+      await clipa()
+      expect(aduse).toHaveLength(1)
+      await alegeFila(gazda, 'cod')
+      await alegeFila(gazda, 'despre')
+      await clipa()
+      expect(aduse).toHaveLength(1)
+      // aceeași noțiune, cerută din nou
+      await act(async () => eticheta().click())
+      await clipa()
+      expect(aduse).toEqual([aduse[0], aduse[0]])
+    } finally {
+      Element.prototype.scrollIntoView = veche
+    }
   })
 })
 

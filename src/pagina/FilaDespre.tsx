@@ -25,11 +25,17 @@ interface Props {
 export function FilaDespre({ problema, vedere, d }: Props) {
   const { t } = usePreferinte()
   const { id, alg, ex, rulare } = problema
-  // alt algoritm se citește de la început, oricât s-ar fi derulat la cel dinainte
+  // Alt algoritm se citește de la început, oricât s-ar fi derulat la cel dinainte. O filă ascunsă nu se poate derula,
+  // deci se așteaptă să fie în față.
   const despre = useRef<HTMLElement>(null)
+  const citit = useRef(id)
+  const inFata = vedere.fila === 'despre'
   useEffect(() => {
+    if (!inFata || citit.current === id) return
+    citit.current = id
     despre.current!.parentElement!.scrollTop = 0
-  }, [id])
+  }, [id, inFata])
+  const notiuneAdusa = useRef(0)
   return (
     <>
       {ex && (
@@ -48,7 +54,7 @@ export function FilaDespre({ problema, vedere, d }: Props) {
         )}
       </section>
       <Panou clasa="notiuni" titlu={t('notiuni')} {...vedere.panou('notiuni')}>
-        {vedere.seVede('despre', 'notiuni') && <Notiuni tinta={vedere.notiuneAleasa?.id ?? null} cerere={vedere.notiuneAleasa?.cerere ?? 0} />}
+        {vedere.seVede('despre', 'notiuni') && <Notiuni tinta={vedere.notiuneAleasa?.id ?? null} cerere={vedere.notiuneAleasa?.cerere ?? 0} adusa={notiuneAdusa} />}
       </Panou>
     </>
   )
