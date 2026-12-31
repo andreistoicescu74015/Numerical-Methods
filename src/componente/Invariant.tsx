@@ -33,9 +33,11 @@ export function Invariant({ inv, cifre, onPas }: Props) {
       <Formula tex={inv.tex} rupt />
       <p>{inv.complete === 0 ? t('invariantZero') : text}</p>
       <p className={`verificat ${ok ? 'ok' : 'rau'}`}>{t('invariantVerificat', fmtValoare(inv.abatere), ok ? t('verificareOk') : t('verificareRau'))}</p>
-      <p className="in-curs">
-        <span>{t('inCurs')}</span> {inv.curs[limba]}
-      </p>
+      {inv.curs && (
+        <p className="in-curs">
+          <span>{t('inCurs')}</span> {inv.curs[limba]}
+        </p>
+      )}
     </>
   )
 }

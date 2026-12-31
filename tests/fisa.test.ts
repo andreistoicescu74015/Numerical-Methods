@@ -43,7 +43,8 @@ const texte = (f: Fisa): Text[] => [
   f.titlu, f.nume, f.rezumat, f.descriere, f.cost, ...(f.precizie ? [f.precizie] : []), ...(f.echivalent ?? []).flatMap((e) => e.diferenta ?? []), ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
   ...f.exemple.flatMap((e) => [e.titlu, e.explicatie]), ...f.legaturi.flatMap((l) => [l.schimbare, ...(l.castig ? [l.castig] : [])]),
   ...f.intrari.flatMap((i) => [i.descriere, ...(i.ipoteze ?? []).map((h) => enunt(h, natura))]),
-  ...(f.vederi ?? []).map((v) => v.text), ...(f.scene ?? []).flatMap((s) => [s.titlu, s.text]), ...(f.urmarite ?? []).map((u) => u.text),
+  ...(f.vederi ?? []).map((v) => v.text), ...(f.scene ?? []).flatMap((s) => [s.titlu, s.text, ...Object.values(s.legenda ?? {})]), ...(f.urmarite ?? []).map((u) => u.text),
+  ...(f.invariant?.seMentine ? [f.invariant.seMentine.text] : []),
 ]
 // textele randurilor de verificare, pe exemplele care ajung la capat
 const verificari = (a: Algoritm, f: Fisa): Text[] =>
@@ -128,7 +129,7 @@ describe('fișele algoritmilor', () => {
       // fiecare se vede pe cel putin un exemplu; o matrice poate fi a mai multor etape, iar o vedere si matricea
       // unei etape pot avea acelasi nume
       const vazute = new Set<string>()
-      const declarate = new Set([...(f.vederi ?? []).map((v) => `vederea ${v.nume}`), ...f.etape.flatMap((s) => (s.matrice ? [`etapa ${s.matrice.nume}`] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).map((u) => `mărimea ${u.nume}`)])
+      const declarate = new Set([...(f.vederi ?? []).map((v) => `vederea ${v.nume}`), ...f.etape.flatMap((s) => (s.matrice ? [`etapa ${s.matrice.nume}`] : [])), ...(f.scene ?? []).map((_, i) => `scena ${i}`), ...(f.urmarite ?? []).flatMap((u) => [`mărimea ${u.nume}`, ...(u.prag ? [`pragul ${u.nume}`] : [])])])
       for (const e of f.exemple) {
         const { program, rez } = ruleaza(f.sursa, e.valori, e.cifre)
         for (let k = 0; k < rez.pasi.length; k++) {
@@ -141,12 +142,12 @@ describe('fișele algoritmilor', () => {
             if (rez.final === 'gata') expect(('tablou' in g ? g.tablou : g).d.every(Number.isFinite), `${e.id}, pasul ${k + 1}, ${v.nume}`).toBe(true)
           }
           f.scene?.forEach((s, i) => { const d = s.forme(x); if (d) { vazute.add(`scena ${i}`); expect(JSON.stringify(d)).not.toContain('null') } })
-          f.urmarite?.forEach((u) => {
-            const v = u.valoare(x)
-            if (v === null) return
-            vazute.add(`mărimea ${u.nume}`)
-            if (rez.final === 'gata') expect(Number.isFinite(v), `${e.id}, pasul ${k + 1}, ${u.nume}`).toBe(true)
-          })
+          for (const u of f.urmarite ?? [])
+            for (const [fel, v] of [['mărimea', u.valoare(x)], ['pragul', u.prag?.(x) ?? null]] as const) {
+              if (v === null) continue
+              vazute.add(`${fel} ${u.nume}`)
+              if (rez.final === 'gata') expect(Number.isFinite(v), `${e.id}, pasul ${k + 1}, ${fel} ${u.nume}`).toBe(true)
+            }
         }
       }
       expect([...vazute].sort()).toEqual([...declarate].sort())
@@ -185,6 +186,7 @@ describe('fișele algoritmilor', () => {
           })
         : []
       f.urmarite?.forEach((u) => latex(u.nume))
+      if (f.invariant?.seMentine?.formula) latex(f.invariant.seMentine.formula)
       for (const t of enunturi) expect(`${t.ro} ${t.en}`).not.toMatch(TIPARE.plural)
       const parteaSursa = [...randuriSursa(f), ...surseFisa(f).map(textSursa), ...f.fataDeSursa.map((d) => d.text)]
       const aratate = [...texte(f), ...enunturi, ...verificari(a, f)]

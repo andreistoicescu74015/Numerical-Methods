@@ -39,7 +39,8 @@ export interface Invariant {
   variabila?: string
   tex: string
   text: Text
-  curs: Text
+  // locul din curs; lipsa: gasit si verificat aici
+  curs?: Text
   // cea mai mare abatere, raportata la marimea datelor
   abatere: number
 }
@@ -58,7 +59,7 @@ export function invariant(alg: Pick<Algoritm, 'invariant' | 'fisa'>, program: Pr
     if (!Number.isFinite(abatere)) return null
     const b = buclaPrincipala(program, linie)
     const v = b?.tip === 'pentru' && !g.final ? x.scalari[b.var] : undefined
-    return { complete: g.completi, final: g.final, pas: g.pas, variabila: b?.tip === 'pentru' && v !== undefined ? `${b.var} = ${v}` : undefined, tex: inv.tex(x), text: inv.text(x), curs: textSursa(inv.sursa), abatere }
+    return { complete: g.completi, final: g.final, pas: g.pas, variabila: b?.tip === 'pentru' && v !== undefined ? `${b.var} = ${v}` : undefined, tex: inv.tex(x), text: inv.text(x), curs: inv.sursa && textSursa(inv.sursa), abatere }
   } catch {
     return null
   }

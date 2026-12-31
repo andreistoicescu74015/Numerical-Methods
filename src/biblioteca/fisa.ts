@@ -182,7 +182,12 @@ export interface Invariant {
   text: (m: Moment) => Text
   // cea mai mare abatere, raportata la cele mai mari valori care intra in calcul
   abatere: (m: Moment) => number
-  sursa: Sursa
+  // De ce enuntul se mentine dupa inca o trecere prin bucla: se pleaca de la enuntul la pasul k, se spune ce face
+  // trecerea, cu linia de pseudocod care o face, si se ajunge la cel de la k + 1. Aceeasi forma ca un pas din
+  // `demonstratie` a unei notiuni; `formula` este LaTeX.
+  seMentine?: { text: Text; formula?: string }
+  // locul care il enunta; lipsa: gasit si verificat aici
+  sursa?: Sursa
 }
 
 export type Punct = [number, number]
@@ -204,6 +209,10 @@ export interface Scena {
   titlu: Text
   // ce se vede si ce arata
   text: Text
+  // Ce este pe desen fiecare rol: "ecuatiile, ca drepte", "aproximarea curenta", "solutia CMMP x*". Componenta care
+  // deseneaza face din ele legenda si descrierea pentru cititorul de ecran si adauga ea coordonatele, deci textul
+  // nu are numere. Un rol fara text nu are rand in legenda.
+  legenda?: Partial<Record<RolForma, Text>>
   // null: cu intrarile acestea nu se poate desena (alt numar de necunoscute)
   forme: (m: Moment) => Forma[] | null
 }
@@ -217,6 +226,8 @@ export interface Marime {
   text: Text
   // null: nu are sens la acest pas
   valoare: (m: Moment) => number | null
+  // pragul cu care se compara marimea (tol), desenat ca o linie langa curba; null: nu are sens la acest pas
+  prag?: (m: Moment) => number | null
   // curba se deseneaza pe scara logaritmica
   logaritmic?: true
   sursa?: Sursa

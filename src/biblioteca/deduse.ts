@@ -13,7 +13,7 @@ export const surseFisa = (f: Fisa): Sursa[] => [
   ...f.fataDeSursa.flatMap((d) => d.greseala ?? []),
   ...f.intrari.flatMap((i) => (i.ipoteze ?? []).flatMap((h) => h.sursa ?? [])),
   ...f.exemple.flatMap((e) => e.sursa ?? []),
-  ...(f.invariant ? [f.invariant.sursa] : []),
+  ...(f.invariant?.sursa ? [f.invariant.sursa] : []),
   ...(f.urmarite ?? []).flatMap((u) => u.sursa ?? []),
 ]
 

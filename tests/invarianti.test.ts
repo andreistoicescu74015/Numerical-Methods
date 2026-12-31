@@ -1,14 +1,19 @@
 // Ce ramane adevarat dupa fiecare pas complet: pe intrari aleatoare cu natura ceruta, invariantul
 // din curs se verifica la fiecare limita dintre pasi; o linie de pseudocod stricata il face sa pice.
-import { describe, expect, it } from 'vitest'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { Invariant } from '../src/componente/Invariant'
 import { invariant } from '../src/invarianti'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { surseFisa } from '../src/biblioteca/deduse'
 import { invariantCholesky } from '../src/biblioteca/factori'
 import type { Fisa } from '../src/biblioteca/fisa'
 import { granite } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { genereaza, type Aleator } from '../src/natura'
+import { Preferinte } from '../src/preferinte'
 import { generator } from './ajutor'
 import { TIPARE, autoriNumiti, greseliSursa, greseliText } from './tipare'
 
@@ -36,6 +41,8 @@ function abateri(id: string, sursa: string, intrari: Intrari) {
 }
 
 describe('ce rămâne adevărat după fiecare pas', () => {
+  afterEach(() => vi.unstubAllGlobals())
+
   it('fiecare algoritm cu invariant își aduce cazul de verificat', () => {
     for (const a of BIBLIOTECA.filter((x) => x.invariant)) expect(a.teste.invariant, a.id).toBeDefined()
     for (const a of CU_INVARIANT) expect(a.fisa?.invariant ?? a.invariant, a.id).toBeDefined()
@@ -69,7 +76,7 @@ describe('ce rămâne adevărat după fiecare pas', () => {
         expect(`${e.text.ro} ${e.text.en}`, c.id).not.toContain('{')
         expect(autoriNumiti(e.text.en, 'en'), c.id).toBe(autoriNumiti(e.text.ro, 'ro'))
         // locul din curs, fara slide si fara pagina
-        expect([...greseliSursa(e.curs.ro, 'ro'), ...greseliSursa(e.curs.en, 'en')], c.id).toEqual([])
+        if (e.curs) expect([...greseliSursa(e.curs.ro, 'ro'), ...greseliSursa(e.curs.en, 'en')], c.id).toEqual([])
       }
     }
   })
@@ -155,6 +162,27 @@ describe('ce rămâne adevărat după fiecare pas', () => {
     expect(doarUltima.at(-1)).toBeGreaterThan(1e-6)
     expect(strica('QR', 'ν ← (Σ_{i=k}^{m} u_ik a_ij) / β_k', 'ν ← (Σ_{i=k}^{m} u_ik a_ij)', { A: mat('oarecare', [5, 3], rnd) })).toBeGreaterThan(1e-6)
     expect(strica('LTRIS', 'x_i ← x_i / l_ii', 'x_i ← x_i / (2 l_ii)', { L: mat('inferior', [4, 4], rnd), b: vec(4, rnd) })).toBeGreaterThan(1e-6)
+  })
+
+  it('un invariant fără loc în curs este găsit și verificat aici: se arată la fel, fără rândul "În curs"', () => {
+    const alg = algoritm('GPP')!
+    const program = parseaza(alg.sursa)
+    const intrari = alg.fisa!.exemple[0].valori as Intrari
+    const rez = urma(program, intrari)
+    const { sursa, ...fara } = alg.fisa!.invariant!
+    const inv = (i: Fisa['invariant']) => invariant({ fisa: { ...alg.fisa!, invariant: i } }, program, rez, intrari, rez.pasi.length - 1)!
+    const panou = (i: Fisa['invariant']) => renderToStaticMarkup(createElement(Preferinte, { children: createElement(Invariant, { inv: inv(i), cifre: 0, onPas: () => {} }) }))
+    vi.stubGlobal('window', { location: { search: '' } })
+    vi.stubGlobal('localStorage', { getItem: () => null })
+    expect(inv({ ...fara, sursa }).curs).toEqual({ ro: 'Cursul III', en: 'Course III' })
+    expect(panou({ ...fara, sursa })).toContain('<span>În curs:</span> Cursul III')
+    expect(inv(fara)).toEqual({ ...inv({ ...fara, sursa }), curs: undefined })
+    expect(panou(fara)).toContain('Verificat pe valorile din grilă')
+    expect(panou(fara)).not.toContain('În curs')
+    // locurile numite de fisa raman celelalte
+    const locuri = (i: Fisa['invariant']) => surseFisa({ ...alg.fisa!, invariant: i })
+    expect(locuri(fara)).toHaveLength(locuri({ ...fara, sursa }).length - 1)
+    expect(locuri(fara)).not.toContain(undefined)
   })
 
   it('în mijlocul unui pas se arată invariantul de la începutul lui, cu starea de atunci', () => {
