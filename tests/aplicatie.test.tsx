@@ -298,7 +298,7 @@ describe('aplicația montată', () => {
     expect(gazda.querySelector('.invechit')).toBeNull()
     await scrieIn(gazda.querySelector<HTMLTextAreaElement>('.intrare.matrice textarea')!, '2 1 -1\n5 3 2\n0 0 4')
     expect(gazda.querySelector('.avertisment')?.textContent).toBe(
-      'U nu este superior triunghiulară: elementul (2, 1), de sub diagonală, este 5. Algoritmul nu îl citește, deci rezolvă alt sistem decât cel scris.',
+      'U nu este superior triunghiulară: elementul (2, 1) este 5, iar sub diagonală trebuie să fie doar zerouri.',
     )
     // grila arata inca rularea dinainte
     expect(celule(gazda)[3].textContent).toBe('0')
@@ -307,7 +307,7 @@ describe('aplicația montată', () => {
     expect(celule(gazda)[3].textContent).toBe('5')
     expect(gazda.querySelector('.invechit')).toBeNull()
     await apasa(gazda, 'EN')
-    expect(gazda.querySelector('.avertisment')?.textContent).toContain('U is not upper triangular: entry (2, 1), below the diagonal, is 5.')
+    expect(gazda.querySelector('.avertisment')?.textContent).toContain('U is not upper triangular: entry (2, 1) is 5, and below the diagonal there must be only zeros.')
   })
 
   it('o intrare redenumită, cât timp nu s-a rulat, nu mișcă grilele și nu intră în card: ele arată rularea dinainte', async () => {
