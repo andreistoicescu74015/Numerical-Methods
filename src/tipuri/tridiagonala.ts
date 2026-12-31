@@ -22,6 +22,7 @@ function faraPivotare(n: number, rnd: Rnd): [Matrice] {
   return [calculeaza('produs', L, calculeaza('transpusa', L)!.X!)!.X!]
 }
 
+const A_ECUATIEI: Conditie = { spus: { ro: 'cu 2 pe diagonală și −1 lângă ea', en: 'with 2 on the diagonal and −1 next to it' }, tine: (A) => A.every((l, i) => l.every((x, j) => x === dinEcuatie(A.length)[i][j])) }
 const NESIMETRICA: Conditie = { spus: { ro: 'nu este simetrică', en: 'not symmetric' }, tine: (A) => !are('simetrica', A) }
 
 // Tridiagonala pe care se vede că la pivotarea parțială U capătă a doua supradiagonală, iar L nu mai este bidiagonală.
@@ -131,43 +132,58 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'inversa',
-      daca: ['nesingulara'],
-      text: {
-        ro: 'Inversa unei matrice tridiagonale nesingulare nu este, în general, tridiagonală: la orice ordin n poate avea toate elementele nenule.',
-        en: 'The inverse of a nonsingular tridiagonal matrix is not, in general, tridiagonal: for every order n all its entries can be nonzero.',
-      },
-      valori: (n) => [dinEcuatie(n)],
-      formula: '(T^{-1})_{ij} = \\frac{\\min(i, j)\\, (n + 1 - \\max(i, j))}{n + 1}',
-      motiv: {
-        ro: 'Formula este pentru matricea T cu 2 pe diagonală și −1 lângă ea, iar toate elementele ei sunt pozitive. Se verifică prin înmulțire: pe coloana j elementele x_i cresc uniform până la linia j și scad uniform după ea, deci −x_(i−1) + 2x_i − x_(i+1) este 0 pentru i ≠ j, iar pentru i = j este suma celor două pante, (n + 1 − j)/(n + 1) + j/(n + 1) = 1.',
-        en: 'The formula is for the matrix T with 2 on the diagonal and −1 next to it, and all its entries are positive. It is checked by multiplication: in column j the entries x_i grow uniformly up to row j and decrease uniformly after it, so −x_(i−1) + 2x_i − x_(i+1) is 0 for i ≠ j, and for i = j it is the sum of the two slopes, (n + 1 − j)/(n + 1) + j/(n + 1) = 1.',
-      },
-      nuAre: { natura: 'tridiagonala' },
-      exemplu: { A: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]], rezultat: { X: [[0.75, 0.5, 0.25], [0.5, 1, 0.5], [0.25, 0.5, 0.75]] } },
-    },
-    {
-      operatie: 'inversa',
       daca: ['nesingulara', { spus: { ro: 'toate elementele t_(k,k+1) sunt nenule', en: 'all the entries t_(k,k+1) are nonzero' }, tine: (A) => A.every((l, i) => i === A.length - 1 || l[i + 1] !== 0) }],
       text: {
-        ro: 'Dacă T este tridiagonală și nesingulară, iar toate elementele t_(k,k+1) sunt nenule, elementele inversei cu i ≤ j au forma u_i v_j: triunghiul de sus al inversei este cel al unei matrice de rang 1.',
-        en: 'If T is tridiagonal and nonsingular, and all the entries t_(k,k+1) are nonzero, the entries of the inverse with i ≤ j have the form u_i v_j: the upper triangle of the inverse is that of a matrix of rank 1.',
+        ro: 'Dacă T este tridiagonală și nesingulară, iar toate elementele t_(k,k+1) sunt nenule, elementele inversei cu i ≤ j au forma p_i q_j: triunghiul de sus al inversei este cel al unei matrice de rang 1.',
+        en: 'If T is tridiagonal and nonsingular, and all the entries t_(k,k+1) are nonzero, the entries of the inverse with i ≤ j have the form p_i q_j: the upper triangle of the inverse is that of a matrix of rank 1.',
       },
-      formula: '(T^{-1})_{ij} = u_i\\, v_j = (-1)^{i+j}\\, \\frac{\\det T^{[i-1]}\\; t_{i,i+1} \\cdots t_{j-1,j}\\; \\varphi_{j+1}}{\\det T} \\quad (i \\le j)',
+      formula: '(T^{-1})_{ij} = p_i\\, q_j = (-1)^{i+j}\\, \\frac{\\det T^{[i-1]}\\; t_{i,i+1} \\cdots t_{j-1,j}\\; \\varphi_{j+1}}{\\det T} \\quad (i \\le j)',
       semne: ({ n, A }) => {
         // c_k = t_12 ··· t_(k−1,k)
         const c = A.map((_, k) => A.slice(0, k).reduce((p, l, i) => p * l[i + 1], 1))
         const semn = (k: number) => (k % 2 ? -1 : 1)
         return {
           '\\varphi': (k) => detBloc(A, k, n),
-          u: A.map((_, i) => [(semn(i) * detBloc(A, 1, i)) / c[i]]),
-          v: A.map((_, j) => [(semn(j) * c[j] * detBloc(A, j + 2, n)) / detBloc(A, 1, n)]),
+          p: A.map((_, i) => [(semn(i) * detBloc(A, 1, i)) / c[i]]),
+          q: A.map((_, j) => [(semn(j) * c[j] * detBloc(A, j + 2, n)) / detBloc(A, 1, n)]),
         }
       },
       motiv: {
-        ro: 'Elementul (i, j) al inversei se calculează din determinantul lui T fără linia j și fără coloana i. Ce rămâne are trei blocuri pe diagonală și zerouri deasupra lor: T[i−1], apoi o matrice inferior triunghiulară cu t_(i,i+1), ..., t_(j−1,j) pe diagonală, apoi blocul liniilor și coloanelor j + 1 : n, cu determinantul φ_(j+1). Produsul din mijloc este câtul c_j/c_i, unde c_k este produsul primelor k − 1 elemente de deasupra diagonalei, deci factorii se despart: în u_i cei care țin de i, în v_j cei care țin de j. Sub diagonală este la fel, cu elementele de sub ea.',
-        en: 'Entry (i, j) of the inverse is computed from the determinant of T without row j and without column i. What remains has three blocks on the diagonal and zeros above them: T[i−1], then a lower triangular matrix with t_(i,i+1), ..., t_(j−1,j) on the diagonal, then the block of rows and columns j + 1 : n, with the determinant φ_(j+1). The product in the middle is the quotient c_j/c_i, where c_k is the product of the first k − 1 entries above the diagonal, so the factors separate: into u_i those that depend on i, into v_j those that depend on j. Below the diagonal it is the same, with the entries below it.',
+        ro: 'Elementul (i, j) al inversei se calculează din determinantul lui T fără linia j și fără coloana i. Ce rămâne are trei blocuri pe diagonală și zerouri deasupra lor: T[i−1], apoi o matrice inferior triunghiulară cu t_(i,i+1), ..., t_(j−1,j) pe diagonală, apoi blocul liniilor și coloanelor j + 1 : n, cu determinantul φ_(j+1). Un bloc gol, T[0] sau cel de după linia n, are determinantul 1, iar pentru i = j produsul din mijloc lipsește. Acest produs este câtul c_j/c_i, unde c_k este produsul primelor k − 1 elemente de deasupra diagonalei, deci factorii se despart: în p_i cei care țin de i, în q_j cei care țin de j. Sub diagonală este la fel, cu elementele de sub ea.',
+        en: 'Entry (i, j) of the inverse is computed from the determinant of T without row j and without column i. What remains has three blocks on the diagonal and zeros above them: T[i−1], then a lower triangular matrix with t_(i,i+1), ..., t_(j−1,j) on the diagonal, then the block of rows and columns j + 1 : n, with the determinant φ_(j+1). An empty block, T[0] or the one after row n, has determinant 1, and for i = j there is no product in the middle. This product is the quotient c_j/c_i, where c_k is the product of the first k − 1 entries above the diagonal, so the factors separate: into p_i those that depend on i, into q_j those that depend on j. Below the diagonal it is the same, with the entries below it.',
       },
       seFace: true,
+    },
+    {
+      operatie: 'inversa',
+      daca: [A_ECUATIEI],
+      valori: (n) => [dinEcuatie(n)],
+      text: {
+        ro: 'Inversa matricei tridiagonale T cu 2 pe diagonală și −1 lângă ea are toate elementele nenule, la orice ordin n.',
+        en: 'The inverse of the tridiagonal matrix T with 2 on the diagonal and −1 next to it has all its entries nonzero, for every order n.',
+      },
+      formula: '(T^{-1})_{ij} = \\frac{\\min(i, j)\\, (n + 1 - \\max(i, j))}{n + 1}',
+      motiv: {
+        ro: 'Toate elementele date de formulă sunt pozitive. Formula se verifică prin înmulțire: pe coloana j elementele x_i cresc uniform până la linia j și scad uniform după ea, deci −x_(i−1) + 2x_i − x_(i+1) este 0 pentru i ≠ j, iar pentru i = j este suma celor două pante, (n + 1 − j)/(n + 1) + j/(n + 1) = 1. Formula dă 0 și pentru i = 0, și pentru i = n + 1, deci prima și ultima linie nu fac excepție.',
+        en: 'All the entries given by the formula are positive. The formula is checked by multiplication: in column j the entries x_i grow uniformly up to row j and decrease uniformly after it, so −x_(i−1) + 2x_i − x_(i+1) is 0 for i ≠ j, and for i = j it is the sum of the two slopes, (n + 1 − j)/(n + 1) + j/(n + 1) = 1. The formula gives 0 for i = 0 and for i = n + 1 too, so the first and the last row are no exception.',
+      },
+      seFace: true,
+      proba: ({ da: { X } }) => X!.flat().every((x) => x !== 0),
+      exemplu: { A: [[2, -1, 0], [-1, 2, -1], [0, -1, 2]], rezultat: { X: [[0.75, 0.5, 0.25], [0.5, 1, 0.5], [0.25, 0.5, 0.75]] } },
+    },
+    {
+      operatie: 'inversa',
+      daca: ['nesingulara'],
+      text: {
+        ro: 'Inversa unei matrice tridiagonale nesingulare nu este, în general, tridiagonală.',
+        en: 'The inverse of a nonsingular tridiagonal matrix is not, in general, tridiagonal.',
+      },
+      motiv: {
+        ro: 'Coloana j a inversei este soluția sistemului Tx = e_j, unde e_j are 1 pe linia j și 0 în rest. Fiecare ecuație leagă o necunoscută de vecinele ei, deci acel 1 schimbă, din aproape în aproape, și necunoscutele depărtate de linia j.',
+        en: 'Column j of the inverse is the solution of the system Tx = e_j, where e_j has 1 in row j and 0 elsewhere. Every equation ties an unknown to its neighbours, so that 1 changes, from neighbour to neighbour, the unknowns far from row j too.',
+      },
+      nuAre: { natura: 'tridiagonala' },
+      exemplu: { A: [[1, 1, 0], [1, 2, 1], [0, 1, 2]], rezultat: { X: [[3, -2, 1], [-2, 2, -1], [1, -1, 1]] } },
     },
     {
       operatie: 'G',
@@ -579,6 +595,7 @@ const tip: TipMatrice = {
     {
       ce: 'altul',
       titlu: { ro: 'Matricea ecuației −u\'\' = f', en: 'The matrix of the equation −u\'\' = f' },
+      daca: [A_ECUATIEI],
       text: {
         ro: 'Matricea tridiagonală T cu 2 pe diagonală și −1 lângă ea este simetrică și pozitiv definită la orice ordin n, deci un sistem cu ea se rezolvă fără pivotare.',
         en: 'The tridiagonal matrix T with 2 on the diagonal and −1 next to it is symmetric and positive definite for every order n, so a system with it is solved without pivoting.',
