@@ -381,7 +381,7 @@ describe('aplicația montată', () => {
     const randuri = [...panou(gazda, 'verificare').querySelectorAll('tbody tr')]
     expect(randuri[0].classList.contains('ok')).toBe(true)
     expect(randuri[1].textContent).toContain('12')
-    expect(randuri[2].textContent).toContain('eroarea față de soluția eliminării gaussiene')
+    expect(randuri[2].textContent).toContain('eroarea față de x*, soluția exactă a sistemului')
   })
 
   it('cu toleranța zero, un reziduu exact nul trece verificarea', async () => {
