@@ -126,6 +126,42 @@ const grup: GrupNotiuni = {
       cere: ['matrice', 'triunghiulara', 'banda'],
     },
     {
+      id: 'tridiagonala',
+      grup: 'structura',
+      titlu: { ro: 'Matrice tridiagonală', en: 'Tridiagonal matrix' },
+      text: {
+        ro: 'O matrice pătrată T este tridiagonală dacă t_ij = 0 pentru |i − j| > 1: elementele nenule pot sta doar pe diagonală și pe cele două diagonale de lângă ea, una deasupra și una dedesubt. Altfel spus, este în același timp superior și inferior Hessenberg sau este o matrice bandă cu cel mult o diagonală nenulă de fiecare parte a celei principale. Din cele n² elemente pot fi nenule cel mult 3n − 2. De aceea T se poate memora în trei vectori, câte unul pentru fiecare diagonală: a are cele n elemente de pe diagonală, b cele n − 1 de sub ea, iar c cele n − 1 de deasupra ei. Zerourile nu se memorează. Dacă T este și simetrică, b și c au aceleași numere, deci ajung doi vectori, cu 2n − 1 numere. Zerourile știute scurtează și calculele: la fiecare pas eliminarea gaussiană fără pivotare anulează un singur element și mai schimbă unul, pe aceeași linie, deci, când merge până la capăt, costă 3(n − 1) flopi, față de ≈ 2n³/3 la o matrice plină.',
+        en: 'A square matrix T is tridiagonal when t_ij = 0 for |i − j| > 1: the nonzero entries can sit only on the diagonal and on the two diagonals next to it, one above and one below. In other words, it is upper and lower Hessenberg at the same time, or it is a banded matrix with at most one nonzero diagonal on each side of the main one. Of the n² entries at most 3n − 2 can be nonzero. This is why T can be stored in three vectors, one for each diagonal: a has the n entries on the diagonal, b the n − 1 below it, and c the n − 1 above it. The zeros are not stored. If T is also symmetric, b and c have the same numbers, so two vectors are enough, with 2n − 1 numbers. The known zeros shorten the computations too: at every step Gaussian elimination without pivoting annihilates a single entry and changes one more, on the same row, so, when it runs to the end, it costs 3(n − 1) flops, against ≈ 2n³/3 for a full matrix.',
+      },
+      formula: 'T = \\begin{bmatrix} a_1 & c_1 & 0 & 0 \\\\ b_2 & a_2 & c_2 & 0 \\\\ 0 & b_3 & a_3 & c_3 \\\\ 0 & 0 & b_4 & a_4 \\end{bmatrix}, \\qquad t_{ij} = 0 \\;\\; (|i - j| > 1)',
+      exemplu: {
+        ro: 'T = [4 1 0; 2 5 3; 0 6 7] este dată de a = (4, 5, 7), b = (2, 6) și c = (1, 3): 7 numere în loc de 9. Câștigul crește cu ordinul: pentru n = 1000 sunt cel mult 2998 de numere în loc de 1 000 000.',
+        en: 'T = [4 1 0; 2 5 3; 0 6 7] is given by a = (4, 5, 7), b = (2, 6) and c = (1, 3): 7 numbers instead of 9. The saving grows with the order: for n = 1000 there are at most 2998 numbers instead of 1 000 000.',
+      },
+      greseli: [
+        {
+          loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+          scrie: {
+            ro: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1".',
+            en: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1" (a square matrix G ∈ Rⁿˣⁿ is called tridiagonal if T(i, j) = 0 for all |i − j| > 1).',
+          },
+          corect: {
+            ro: 'G și T sunt aceeași matrice: T se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
+            en: 'G and T are the same matrix: T is called tridiagonal when T(i, j) = 0 for |i − j| > 1.',
+          },
+        },
+      ],
+      sursa: [
+        { doc: 'slide', curs: 'I', titlu: 'Notatii' },
+        { doc: 'slide', curs: 'II', titlu: 'Matrice in R^(m×n)' },
+        { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
+        { doc: 'carte', loc: 'secțiunea 1.6' },
+        { doc: 'slide', curs: 'V', titlu: 'Reducerea la forma tridiagonala', pentru: { ro: 'Memorarea celei simetrice', en: 'Storage of the symmetric one' } },
+        { doc: 'carte', loc: 'Algoritmul 2.14', pentru: { ro: 'Eliminarea', en: 'Elimination' } },
+      ],
+      cere: ['matrice', 'banda', 'hessenberg', 'eliminare', 'flop'],
+    },
+    {
       id: 'matrice_structurata',
       grup: 'structura',
       titlu: { ro: 'Matrice rară, densă și structurată', en: 'Sparse, dense and structured matrices' },
@@ -154,7 +190,7 @@ const grup: GrupNotiuni = {
         { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
         { doc: 'slide', curs: 'I', titlu: 'Stabilitatea si eficienta algoritmilor' },
       ],
-      cere: ['matrice', 'triunghiulara', 'banda', 'diagonala', 'hessenberg'],
+      cere: ['matrice', 'triunghiulara', 'banda', 'diagonala', 'hessenberg', 'tridiagonala'],
     },
     {
       id: 'produs_triunghiulare',

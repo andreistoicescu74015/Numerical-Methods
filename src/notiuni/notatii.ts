@@ -207,17 +207,6 @@ const grup: GrupNotiuni = {
           },
         },
         {
-          loc: { doc: 'slide', curs: 'I', titlu: 'Notatii' },
-          scrie: {
-            ro: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1".',
-            en: '"O matrice patratica G ∈ Rⁿˣⁿ s.n. tridiagonala daca T(i, j) = 0 ∀|i − j| > 1" (a square matrix G ∈ Rⁿˣⁿ is called tridiagonal if T(i, j) = 0 for all |i − j| > 1).',
-          },
-          corect: {
-            ro: 'G și T sunt aceeași matrice: T se numește tridiagonală dacă T(i, j) = 0 pentru |i − j| > 1.',
-            en: 'G and T are the same matrix: T is called tridiagonal when T(i, j) = 0 for |i − j| > 1.',
-          },
-        },
-        {
           loc: { doc: 'seminar', nr: 1, loc: 'secțiunea 1.1.2' },
           scrie: {
             ro: '"O matrice B ∈ Rᵐˣⁿ se numește matrice bandă de lațime (p,q) dacă B(i, j) = 0, oricare ar fi i < j + p și j < i + q".',
