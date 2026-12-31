@@ -12,8 +12,9 @@ const natura: DefNatura = {
   },
   meniu: { ordine: 110, titlu: { ro: 'strict diagonal dominantă pe linii', en: 'strictly row diagonally dominant' } },
   notiune: 'diagonal_dominanta',
-  // fiecare submatrice lider principală este și ea strict diagonal dominantă, deci nesingulară
-  implica: [{ id: 'diagonalaNenula' }, { id: 'nesingulara', sursa: { doc: 'carte', loc: 'Problema 4.38' } }, { id: 'lider', sursa: { doc: 'carte', loc: 'Problema 4.38' } }],
+  // fiecare submatrice lider principală pierde doar elemente din afara diagonalei, deci este și ea strict diagonal
+  // dominantă și nesingulară
+  implica: [{ id: 'diagonalaNenula' }, { id: 'nesingulara', sursa: { doc: 'carte', loc: 'Problema 4.38' } }, { id: 'lider' }],
   abateri: {
     naturaDominanta: {
       ro: '{0} nu este strict diagonal dominantă pe linii: pe linia {1}, elementul diagonal are modulul {2}, iar celelalte au suma modulelor {3}, care trebuie să fie mai mică.',

@@ -27,8 +27,8 @@ const natura: DefNatura = {
   // toate valorile proprii sunt pozitive, deci oricare alta decât cea mai mare are modulul mai mic
   implica: [
     { id: 'semidefinita' },
-    { id: 'nesingulara' },
-    { id: 'cuValoareDominanta' },
+    { id: 'nesingulara', sursa: { doc: 'carte', loc: 'Problema 1.22' } },
+    { id: 'cuValoareDominanta', sursa: { doc: 'carte', loc: 'Problema 1.30' } },
     { id: 'diagonalaNenula', sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } },
     { id: 'lider', sursa: { doc: 'slide', curs: 'II', titlu: 'Matrice in Rᵐˣⁿ' } },
   ],

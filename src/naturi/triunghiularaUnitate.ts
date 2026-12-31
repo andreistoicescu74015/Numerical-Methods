@@ -9,10 +9,12 @@ const natura: DefNatura = {
   aleator: { ro: 'aleator: inferior triunghiulară unitate', en: 'random: unit lower triangular' },
   meniu: { ordine: 65, titlu: { ro: 'triunghiulară unitate', en: 'unit triangular' } },
   notiune: 'triunghiulara_unitate',
-  // determinantul este produsul diagonalei, 1, și la fiecare submatrice lider principală
+  // determinantul este produsul diagonalei, 1, și la fiecare submatrice lider principală, iar valorile proprii sunt
+  // elementele diagonalei, deci singura este 1
   implica: [
     { id: 'banda' },
     { id: 'diagonalaNenula' },
+    { id: 'cuValoareDominanta' },
     { id: 'nesingulara', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
     { id: 'lider', sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul determinantului' } },
   ],

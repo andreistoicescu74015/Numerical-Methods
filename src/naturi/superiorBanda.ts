@@ -7,7 +7,8 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: superior triunghiulară, bandă de lățime q, cu diagonala nenulă', en: 'random: upper triangular, banded with width q, with a nonzero diagonal' },
-  implica: [{ id: 'superior' }, { id: 'diagonalaNenula' }],
+  // determinantul este produsul diagonalei, și la fiecare submatrice lider principală
+  implica: [{ id: 'superior' }, { id: 'diagonalaNenula' }, { id: 'nesingulara' }, { id: 'lider' }],
   genereaza({ forma: [m, n], latimi }, rnd) {
     const inauntru = inBanda(0, latimi?.[1] ?? n - 1)
     return matrice(m, n, (i, j) => (!inauntru(i, j) ? 0 : j === i ? semn(rnd) * intre(rnd, 1, 5) : oarecare(rnd)))

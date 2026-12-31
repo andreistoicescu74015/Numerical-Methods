@@ -1,4 +1,5 @@
-// Matrice bandă cu lățimile r și q (`latimi`), nesingulară: naturile 'banda' și 'nesingulara' împreună. Doar de generat.
+// Matrice bandă cu lățimile r și q (`latimi`), nesingulară: natura 'nesingulara' și, cu
+// aceste lățimi, 'banda' (singură nu: cu r = q = n - 1 matricea poate fi plină). Doar de generat.
 import { dominanta, inBanda, matrice, oarecare, pana, rang, type DefNatura } from './_comun'
 
 const natura: DefNatura = {
@@ -6,7 +7,7 @@ const natura: DefNatura = {
   tip: 'matrice',
   patrata: true,
   aleator: { ro: 'aleator: bandă cu lățimile r și q, nesingulară', en: 'random: banded with widths r and q, nonsingular' },
-  implica: [{ id: 'banda' }, { id: 'nesingulara' }],
+  implica: [{ id: 'nesingulara' }],
   genereaza({ forma: [m, n], latimi }, rnd) {
     const [r, q] = latimi ?? [n - 1, n - 1]
     const inauntru = inBanda(r, q)

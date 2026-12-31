@@ -30,7 +30,7 @@ describe('implicațiile dintre naturi', () => {
     for (const i of d.implica ?? []) expect([natura(i.id)?.tip, verificabila(i.id), i.id !== id], `${id} implică ${i.id}`).toEqual([d.tip, true, true])
     const rnd = generator(7)
     for (let k = 0; k < NR; k++) {
-      const { v, l } = valoare(d, 1 + (k % 6), rnd)
+      const { v, l } = valoare(d, 1 + (k % 8), rnd)
       for (const alta of tinta) expect(are(alta, v, l), `${id} fără ${alta}: ${JSON.stringify(v)}`).toBe(true)
     }
   })
@@ -43,35 +43,36 @@ describe('implicațiile dintre naturi', () => {
       const a = incalca(id, A)
       return !a ? 'da' : a.laLimita ? 'la limită' : 'nu'
     }
+    expect(tipuri).toHaveLength(23)
     const vazute = new Set<string>()
-    for (let k = 0; k < 6000; k++) {
-      const n = 2 + (k % 4)
+    // 23 de naturi, 5 feluri de a schimba mărimile și 7 ordine: toate combinațiile, de două ori
+    for (let k = 0; k < 2 * tipuri.length * 5 * 7; k++) {
+      const n = 2 + (k % 7)
       const A = oricare(tipuri[k % tipuri.length], [n, n], rnd) as number[][]
       const s = Array.from({ length: n }, () => 10 ** -intre(0, 12))
       // liniile, coloanele sau amândouă înmulțite cu puteri ale lui 10; diagonala mutată puțin; zecimale oarecare
       const fel = k % 5
       const B = A.map((l, i) => l.map((x, j) => (fel === 0 ? x * s[i] : fel === 1 ? x * s[j] : fel === 2 ? x * s[i] * s[j] : fel === 3 ? (x / 7) * (i === j ? 1 + s[i] : 1) : i === j ? x : x * 1e5 + 0.5 * Math.sign(x))))
+      const stari = new Map([...tipuri, 'liniiNenule'].map((id) => [id, stare(id, B)]))
       for (const id of tipuri) {
-        if (stare(id, B) !== 'da') continue
+        if (stari.get(id) !== 'da') continue
         for (const alta of implicate(id).keys()) {
-          expect(stare(alta, B), `${id}, deci și ${alta}: ${JSON.stringify(B)}`).toBe('da')
+          expect(stari.get(alta), `${id}, deci și ${alta}: ${JSON.stringify(B)}`).toBe('da')
           vazute.add(`${id} ${alta}`)
         }
       }
       // cele două opuse răspund la fel de sigur
-      expect(stare('singulara', B), JSON.stringify(B)).toBe({ da: 'nu', nu: 'da', 'la limită': 'la limită' }[stare('nesingulara', B)])
+      expect(stari.get('singulara'), JSON.stringify(B)).toBe({ da: 'nu', nu: 'da', 'la limită': 'la limită' }[stari.get('nesingulara')!])
     }
     // toate implicațiile dintre naturile care se pot verifica au fost puse la încercare
     for (const id of tipuri) for (const alta of implicate(id).keys()) expect(vazute.has(`${id} ${alta}`), `${id} ${alta}`).toBe(true)
   })
 
   it('nicio legătură dintre tipurile de matrice nu lipsește: ce ține pe toate valorile este declarat', () => {
-    // în afara listei: orice matrice este oarecare; un tip oarecare nu are aproape niciodată o linie nulă sau
-    // două valori proprii cu același modul
-    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca && d.id !== 'cuValoareDominanta').map((d) => d.id)
+    const tipuri = NATURI.filter((d) => d.tip === 'matrice' && d.patrata && d.incalca).map((d) => d.id)
     for (const id of tipuri) {
       const rnd = generator(5)
-      const valori = Array.from({ length: NR }, (_, k) => valoare(natura(id)!, 1 + (k % 6), rnd).v)
+      const valori = Array.from({ length: NR }, (_, k) => valoare(natura(id)!, 1 + (k % 8), rnd).v)
       const tin = tipuri.filter((alta) => valori.every((v) => are(alta, v)))
       expect(tin.sort(), id).toEqual([...implicate(id).keys()].filter((x) => tipuri.includes(x)).sort())
     }
@@ -84,8 +85,14 @@ describe('implicațiile dintre naturi', () => {
     expect(d.get('banda')).toEqual({ prin: ['bidiagonalaInf', 'tridiagonala', 'hessenberg'], sursa: undefined })
     expect(textSursa(implicate('spd').get('lider')!.sursa!).ro).toBe('Cursul II')
     // toate valorile proprii ale unei matrice pozitiv definite sunt pozitive, deci cea mai mare este dominantă
-    expect(implicate('spd').get('cuValoareDominanta')).toEqual({ prin: [] })
+    expect(textSursa(implicate('spd').get('cuValoareDominanta')!.sursa!).ro).toBe('cartea cursului, Problema 1.30')
+    expect(textSursa(implicate('spd').get('nesingulara')!.sursa!).ro).toBe('cartea cursului, Problema 1.22')
     expect(textSursa(implicate('dominanta').get('nesingulara')!.sursa!).ro).toBe('cartea cursului, Problema 4.38')
+    // problema cere doar ca A să fie nesingulară; că fiecare A[k] este și ea dominantă decurge din definiție
+    expect(implicate('dominanta').get('lider')).toEqual({ prin: [] })
+    // valorile proprii ale unei matrice triunghiulare sunt pe diagonală
+    expect(implicate('triunghiularaUnitate').get('cuValoareDominanta')).toEqual({ prin: [] })
+    for (const id of ['nesingulara', 'lider']) expect(implicate('superiorBanda').has(id), id).toBe(true)
     // o matrice diagonală este și triunghiulară, în amândouă felurile
     expect([d.get('inferior'), d.get('superior')]).toEqual([{ prin: ['bidiagonalaInf'] }, { prin: ['bidiagonalaSup'] }])
     // una triunghiulară poate avea un zero pe diagonală, deci poate fi singulară
@@ -93,6 +100,15 @@ describe('implicațiile dintre naturi', () => {
     // forma pătrată vine din câmpul `patrata`, nu dintr-o implicație scrisă
     expect(implicate('spd').has('patrata')).toBe(true)
     expect(implicate('liniiNenule').has('patrata')).toBe(false)
+  })
+
+  it('o bandă generată cu lățimile cerute le are, dar fără ele poate fi plină, deci nu implică natura bandă', () => {
+    for (const id of ['bandaLider', 'bandaNesingulara']) {
+      expect(implicate(id).has('banda'), id).toBe(false)
+      const rnd = generator(73)
+      for (const l of [[0, 0], [1, 2], [2, 1], [4, 4]] as [number, number][]) for (let k = 0; k < 40; k++) expect(are('banda', genereaza({ tip: 'matrice', natura: id, forma: [5, 5], latimi: l }, rnd), { latimi: l }), id).toBe(true)
+      expect(Array.from({ length: 40 }, () => genereaza({ tip: 'matrice', natura: id, forma: [5, 5], latimi: [4, 4] }, rnd)).some((A) => !are('banda', A)), id).toBe(true)
+    }
   })
 
   it('locul unei implicații este un slide care există sau un loc din carte', () => {
@@ -112,7 +128,7 @@ describe('valorile care au doar definiția naturii', () => {
     for (const fel of ['oricare', 'genereaza'] as const) {
       const rnd = generator(31)
       for (let k = 0; k < NR; k++) {
-        const { v, l } = valoare(d, 1 + (k % 6), rnd, fel)
+        const { v, l } = valoare(d, 1 + (k % 8), rnd, fel)
         expect(are(id, v, l), `${fel}: ${JSON.stringify(v)}`).toBe(true)
       }
     }
