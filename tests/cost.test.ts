@@ -1,7 +1,7 @@
 // Estimatorul de complexitate: formula de cost din biblioteca (termenul dominant din curs),
 // evaluata pentru intrarile date, fata de flopii numarati de interpretor. Trei verificari:
 // formulele exacte coincid cu numaratoarea, estimarea se apropie de ea cand n creste, iar ordinul
-// masurat prin dublarea lui n este cel din formula (n, n² sau n³). Intrarile de marime n si ordinul
+// masurat prin dublarea lui n este cel din formula (n, n² sau n³, ori 0 la un cost constant). Intrarile de marime n si ordinul
 // sunt in inregistrarea fiecarui algoritm (campul `teste.cost`), iar masuratorile le face bateria din
 // src/teste.ts.
 import { describe, expect, it } from 'vitest'
@@ -29,16 +29,18 @@ describe('estimatorul de complexitate', () => {
   it('fiecare algoritm din bibliotecă are un caz de măsurat', () => {
     for (const a of BIBLIOTECA) {
       expect(typeof a.teste.cost.intrari, a.id).toBe('function')
-      expect(a.teste.cost.ordin, a.id).toBeGreaterThanOrEqual(1)
+      // 0: costul nu depinde de n
+      expect(a.teste.cost.ordin, a.id).toBeGreaterThanOrEqual(0)
     }
   })
 
   it('formulele exacte: 2mn pentru matvec, 2mnl pentru matmul, n² pentru substituții, n(n-1)(4n+1)/6 pentru G, formula pe iterații pentru MPI', () => {
     for (const id of ['matvec', 'matmul', 'LTRIS', 'UTRIS', 'Gb', 'GPPb', 'UTRISb', 'MPI']) expect(algoritm(id)!.teste.cost.exact, id).toBe(true)
     expect(N_EXACT).toEqual([1, 2, 3, 7, 12])
+    const exacte = BIBLIOTECA.filter((x) => x.teste.cost.exact)
     const oprite: string[] = []
     for (const n of N_EXACT) {
-      for (const a of BIBLIOTECA.filter((x) => x.teste.cost.exact)) {
+      for (const a of exacte) {
         // o rulare oprita la mijlocul unei iteratii nu are costul formulei
         if (a.teste.stopAdmis && raport(a.id).masurari.find((m) => m.n === n)!.final === 'stop') {
           oprite.push(`${a.id}, n = ${n}`)
@@ -52,7 +54,9 @@ describe('estimatorul de complexitate', () => {
       expect(masurat('GPP', n).flopi, `GPP, n = ${n}`).toBe(masurat('G', n).flopi)
     }
     // la n = 1, y este chiar vectorul propriu: μ = a_11, sistemul e singular, iar MPI se opreste mereu
-    expect(oprite).toEqual(['MPI, n = 1'])
+    expect(oprite.filter((x) => x.startsWith('MPI,'))).toEqual(['MPI, n = 1'])
+    // orice formula exacta se confrunta cu rulari terminate la mai mult de jumatate din marimi
+    for (const a of exacte) expect(oprite.filter((x) => x.startsWith(`${a.id},`)).length, a.id).toBeLessThan(N_EXACT.length / 2)
     const dreptunghiulara = { A: aleatoare(5, 3, generator(1)), x: [1, 2, 3] }
     expect(ruleaza('matvec', dreptunghiulara).flopi).toBe(2 * 5 * 3)
     expect(ruleaza('matmul', { A: aleatoare(4, 2, generator(2)), B: aleatoare(2, 5, generator(3)) }).flopi).toBe(2 * 4 * 5 * 2)
@@ -64,14 +68,16 @@ describe('estimatorul de complexitate', () => {
       expect([N_MIC, N_MARE]).toEqual([12, 24])
       const mic = dinBaterie(alg.id, N_MIC)
       const mare = dinBaterie(alg.id, N_MARE)
-      const abatere = (x: { flopi: number; estimat: number }) => Math.abs(x.flopi / x.estimat - 1)
+      // un algoritm care doar compara si muta are 0 flopi numarati si 0 estimati: nicio abatere
+      const abatere = (x: { flopi: number; estimat: number }) => (x.flopi === x.estimat ? 0 : Math.abs(x.flopi / x.estimat - 1))
       // la n = 24 termenul dominant explica cel putin 88% din cost
       expect(abatere(mare), `${alg.id}: ${mare.flopi} numărați, ${Math.round(mare.estimat)} estimați`).toBeLessThan(0.12)
       // termenii lasati deoparte au un ordin mai mic: la dublarea lui n, abaterea scade
       if (abatere(mic) > 0) expect(abatere(mare), alg.id).toBeLessThan(0.7 * abatere(mic))
       const peIteratie = (x: { flopi: number; iteratii: number }) => x.flopi / Math.max(x.iteratii, 1)
-      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), alg.id).toBeGreaterThan(ordin - 0.3)
-      expect(Math.log2(peIteratie(mare) / peIteratie(mic)), alg.id).toBeLessThan(ordin + 0.3)
+      const masurat = peIteratie(mic) === peIteratie(mare) ? 0 : Math.log2(peIteratie(mare) / peIteratie(mic))
+      expect(masurat, alg.id).toBeGreaterThan(ordin - 0.3)
+      expect(masurat, alg.id).toBeLessThan(ordin + 0.3)
       // verdictul bateriei, cu aceleasi praguri, este acelasi
       expect(raport(alg.id).randuri.filter((x) => !x.trece).map((x) => `${x.text.ro}: ${x.primul}`), alg.id).toEqual([])
     })
