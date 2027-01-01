@@ -141,8 +141,8 @@ const fisa: Fisa = {
     {
       linii: [1, 1],
       text: {
-        ro: 'Linie adăugată: declarația vectorului t, a cărui primă componentă nu se folosește. În curs, t este numit doar în textul de sub algoritm.',
-        en: 'Added line: the declaration of the vector t, whose first component is not used. In the course, t is named only in the text under the algorithm.',
+        ro: 'Linie adăugată: declarația vectorului t, a cărui primă componentă nu se folosește. În curs, t apare direct în pașii algoritmului, fără declarație, iar textul de sub ei spune la ce folosește.',
+        en: 'Added line: the declaration of the vector t, whose first component is not used. In the course, t appears directly in the steps of the algorithm, with no declaration, and the text under them says what it is for.',
       },
     },
     {
@@ -166,8 +166,8 @@ const fisa: Fisa = {
           en: 'About A symmetric, the course writes "Daca dispunem de factorizarea LU a matricii A = LU, atunci din simetria A = Aᵀ se observa ca U = Lᵀ" (if we have the LU factorization A = LU of the matrix, then the symmetry A = Aᵀ shows that U = Lᵀ).',
         },
         corect: {
-          ro: 'Când L are 1 pe diagonală, U = DLᵀ, cu D = diag(u_11, ..., u_nn); doar în A = LDU, unde și U are 1 pe diagonală, U este Lᵀ. Pentru A = [2 4; 4 7], L = [1 0; 2 1] și U = [2 4; 0 −1], iar Lᵀ = [1 2; 0 1].',
-          en: 'When L has ones on the diagonal, U = DLᵀ, with D = diag(u_11, ..., u_nn); only in A = LDU, where U has ones on the diagonal too, is U equal to Lᵀ. For A = [2 4; 4 7], L = [1 0; 2 1] and U = [2 4; 0 −1], while Lᵀ = [1 2; 0 1].',
+          ro: 'Pentru A simetrică și L cu 1 pe diagonală, U = DLᵀ, cu D = diag(u_11, ..., u_nn), deci U diferă de Lᵀ când D nu este matricea unitate. Dacă A este și nesingulară, în A = LDU, cu 1 și pe diagonala lui U, U este Lᵀ. Pentru A = [2 4; 4 7], L = [1 0; 2 1] și U = [2 4; 0 −1], iar Lᵀ = [1 2; 0 1].',
+          en: 'For A symmetric and L with ones on the diagonal, U = DLᵀ, with D = diag(u_11, ..., u_nn), so U differs from Lᵀ when D is not the identity matrix. If A is nonsingular too, in A = LDU, with ones on the diagonal of U as well, U is Lᵀ. For A = [2 4; 4 7], L = [1 0; 2 1] and U = [2 4; 0 −1], while Lᵀ = [1 2; 0 1].',
         },
       },
     },
