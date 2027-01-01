@@ -119,6 +119,19 @@ describe('tabelul scris', () => {
     // o matrice de permutare este uneori bandă, iar una inferior triunghiulară este uneori diagonală
     expect([maiIeftin('G', 'permutare'), maiIeftin('UTRIS', 'inferior'), maiIeftin('UTRIS', 'superior')]).toEqual([undefined, undefined, undefined])
   })
+
+  it('o variantă care a dat rezultatul promis de mai puține ori decât algoritmul nu este numită', () => {
+    const varianta = TABEL.Gb.tridiagonala as Masurat
+    const { trec } = varianta
+    expect(maiIeftin('G', 'tridiagonala')).toBe('Gb')
+    // numărul este schimbat aici, oricare ar fi cel din tabel
+    varianta.trec = (TABEL.G.tridiagonala as Masurat).trec - 1
+    try {
+      expect(maiIeftin('G', 'tridiagonala')).not.toBe('Gb')
+    } finally {
+      varianta.trec = trec
+    }
+  })
 })
 
 describe('"garantat" iese din fișă și din naturi, nu din numărul de reușite', () => {
@@ -316,6 +329,21 @@ describe('"merge pe matricea mea"', () => {
     expect(variante).toEqual(expect.arrayContaining(['GPP_HESS', 'GPPb']))
     const flopi = (id: string) => pe[id].capat!.flopi
     expect(flopi(pe.GPP.maiIeftin!)).toBe(Math.min(...variante.map(flopi)))
+  })
+
+  it('o variantă care cere zerouri nu este numită pe o matrice plină, deși face mai puțini flopi', () => {
+    const plina = dupaId([{ nume: 'A', tip: 'matrice', text: '4 1 2; 1 5 1; 2 1 6' }])
+    for (const [id, varianta] of [['GPP', 'GPP_HESS'], ['LU', 'CROUT_HESS']]) {
+      expect(plina[varianta].capat!.flopi, id).toBeLessThan(plina[id].capat!.flopi)
+      expect(plina[varianta].fel, id).toBe('ipotezaIncalcata')
+      expect(plina[id].maiIeftin, id).toBeUndefined()
+    }
+  })
+
+  it('o variantă cu tot atâția flopi nu este mai ieftină', () => {
+    const mica = dupaId([{ nume: 'A', tip: 'matrice', text: '4 1; 1 5' }])
+    expect([mica.GPP_HESS.fel, mica.GPP_HESS.capat!.flopi]).toEqual(['merge', mica.GPP.capat!.flopi])
+    expect(mica.GPP.maiIeftin).toBeUndefined()
   })
 
   it('ce este scris și se potrivește rămâne, iar restul este numit', () => {
