@@ -40,8 +40,8 @@ const invariant: Invariant = {
   },
   seMentine: {
     text: {
-      ro: 'Pasul k înmulțește matricea curentă și la stânga, și la dreapta cu același reflector U_(k+1), iar pe Q doar la dreapta. Reflectorul este simetric și ortogonal, deci dacă matricea curentă era QᵀAQ, cea nouă este U_(k+1)QᵀAQU_(k+1), adică aceeași formulă cu noul Q. Vectorul lui are zerouri în primele k poziții (ce a rămas acolo în u de la pașii dinainte nu se folosește), deci U_(k+1) nu schimbă primele k linii și nici primele k coloane. La stânga, în coloanele de dinaintea coloanei k liniile k + 1 : n au doar zerouri, care rămân; în coloana k rămâne −σ pe linia k + 1 și zero sub ea. La dreapta se schimbă doar coloanele k + 1 : n. Zerourile de sub subdiagonală ocupă astfel primele k coloane. Dacă σ = 0, coloana k le are deja, iar pasul nu schimbă nimic: U_(k+1) = I, iar formula este doar pentru σ ≠ 0.',
-      en: 'Step k multiplies the current matrix both on the left and on the right by the same reflector U_(k+1), and Q only on the right. The reflector is symmetric and orthogonal, so if the current matrix was QᵀAQ, the new one is U_(k+1)QᵀAQU_(k+1), that is the same formula with the new Q. Its vector has zeros in the first k positions (what the earlier steps left there in u is not used), so U_(k+1) changes neither the first k rows nor the first k columns. On the left, in the columns before column k the rows k + 1 : n hold only zeros, which stay; in column k there remain −σ in row k + 1 and zeros below it. On the right only the columns k + 1 : n change. The zeros below the subdiagonal thus fill the first k columns. If σ = 0, column k already has them, and the step changes nothing: U_(k+1) = I, and the formula is only for σ ≠ 0.',
+      ro: 'Pasul k înmulțește matricea curentă și la stânga, și la dreapta cu același reflector U_(k+1), iar pe Q doar la dreapta. Reflectorul este simetric și ortogonal, deci dacă matricea curentă era QᵀAQ, cea nouă este U_(k+1)QᵀAQU_(k+1), adică aceeași formulă cu noul Q. Vectorul lui are zerouri în primele k poziții (ce a rămas acolo în u de la pașii dinainte nu se folosește), deci la stânga U_(k+1) nu schimbă primele k linii, iar la dreapta nu schimbă primele k coloane. La stânga, în coloanele de dinaintea coloanei k liniile k + 1 : n au doar zerouri, care rămân; în coloana k rămâne −σ pe linia k + 1 și zero sub ea. La dreapta se schimbă doar coloanele k + 1 : n. Zerourile de sub subdiagonală ocupă astfel primele k coloane. Dacă σ = 0, coloana k le are deja, iar pasul nu schimbă nimic: U_(k+1) = I, iar formula este doar pentru σ ≠ 0.',
+      en: 'Step k multiplies the current matrix both on the left and on the right by the same reflector U_(k+1), and Q only on the right. The reflector is symmetric and orthogonal, so if the current matrix was QᵀAQ, the new one is U_(k+1)QᵀAQU_(k+1), that is the same formula with the new Q. Its vector has zeros in the first k positions (what the earlier steps left there in u is not used), so on the left U_(k+1) does not change the first k rows, and on the right it does not change the first k columns. On the left, in the columns before column k the rows k + 1 : n hold only zeros, which stay; in column k there remain −σ in row k + 1 and zeros below it. On the right only the columns k + 1 : n change. The zeros below the subdiagonal thus fill the first k columns. If σ = 0, column k already has them, and the step changes nothing: U_(k+1) = I, and the formula is only for σ ≠ 0.',
     },
     formula: 'A_{k+1} = U_{k+1} A_k\\, U_{k+1}, \\qquad U_{k+1} = I_n - \\dfrac{u u^T}{\\beta}, \\quad u_1 = \\cdots = u_k = 0',
   },
@@ -305,14 +305,14 @@ pentru k = 1 : n-2
     },
     {
       linii: [12, 14],
-      tex: 'A(k+1\\!:\\!n,\\, j) \\leftarrow A(k+1\\!:\\!n,\\, j) - \\nu\\, u, \\qquad \\nu = \\dfrac{u^T A(k+1\\!:\\!n,\\, j)}{\\beta}',
+      tex: 'A(k+1\\!:\\!n,\\, j) \\leftarrow A(k+1\\!:\\!n,\\, j) - \\nu\\, u(k+1\\!:\\!n), \\qquad \\nu = u(k+1\\!:\\!n)^T \\allowbreak A(k+1\\!:\\!n,\\, j) / \\beta',
       text: { ro: 'înmulțirea la stânga, A ← U_(k+1)A, pe coloanele j > k: se schimbă liniile k + 1 : n', en: 'the multiplication on the left, A ← U_(k+1)A, on the columns j > k: rows k + 1 : n change' },
       notiuni: ['proceduri_hr_gr'],
       matrice: reflectorulPasului,
     },
     {
       linii: [15, 17],
-      tex: 'A(i,\\, k+1\\!:\\!n) \\leftarrow A(i,\\, k+1\\!:\\!n) - \\nu\\, u^T, \\qquad \\nu = \\dfrac{A(i,\\, k+1\\!:\\!n)\\, u}{\\beta}',
+      tex: 'A(i,\\, k+1\\!:\\!n) \\leftarrow A(i,\\, k+1\\!:\\!n) - \\nu\\, u(k+1\\!:\\!n)^T, \\qquad \\nu = A(i,\\, k+1\\!:\\!n)\\, \\allowbreak u(k+1\\!:\\!n) / \\beta',
       text: { ro: 'înmulțirea la dreapta, A ← AU_(k+1), pe toate liniile: se schimbă coloanele k + 1 : n, iar coloana k rămâne cu zerourile ei', en: 'the multiplication on the right, A ← AU_(k+1), on all rows: columns k + 1 : n change, and column k keeps its zeros' },
       notiuni: ['asemanare'],
       matrice: reflectorulPasului,
