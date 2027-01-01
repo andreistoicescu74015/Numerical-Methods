@@ -336,19 +336,19 @@ pentru k = n-2 : -1 : 1
     {
       linii: [4, 6],
       tex: 'U_k\\, A(:,\\, k) = (\\dots,\\, f_k,\\, 0, \\dots, 0)^T',
-      text: { ro: 'reflectorul pentru coloana k, de la diagonală în jos: f_k = −σ este elementul diagonal al lui J, iar vectorul u se păstrează în A', en: 'the reflector for column k, from the diagonal down: f_k = −σ is the diagonal entry of J, and the vector u is kept in A' },
+      text: { ro: 'reflectorul pentru coloana k, de la diagonală în jos; f_k = −σ este elementul diagonal al lui J, iar vectorul u se păstrează în A', en: 'the reflector for column k, from the diagonal down; f_k = −σ is the diagonal entry of J, and the vector u is kept in A' },
       notiuni: ['reflector'],
     },
     {
       linii: [8, 10],
       tex: 'A(k\\!:\\!m,\\, j) \\leftarrow A(k\\!:\\!m,\\, j) - \\nu\\, u, \\qquad \\nu = \\dfrac{u^T A(k\\!:\\!m,\\, j)}{\\beta_k}',
-      text: { ro: 'înmulțirea la stânga cu U_k: el se aplică pe rând coloanelor j > k și schimbă doar liniile k, ..., m; u se citește din coloana k', en: 'the multiplication by U_k on the left: it is applied in turn to the columns j > k and changes only rows k, ..., m; u is read from column k' },
+      text: { ro: 'înmulțirea la stânga cu U_k, pe rând pe coloanele j > k; se schimbă doar liniile k, ..., m, iar u se citește din coloana k', en: 'the multiplication by U_k on the left, in turn on the columns j > k; only rows k, ..., m change, and u is read from column k' },
       notiuni: ['produs_scalar'],
     },
     {
       linii: [12, 14],
       tex: 'A(k,\\, :)\\, V_{k+1} = (\\dots,\\, g_k,\\, 0, \\dots, 0)',
-      text: { ro: 'reflectorul pentru linia k, de la coloana k + 1 încolo: g_k este elementul de deasupra diagonalei, iar v se păstrează în A', en: 'the reflector for row k, from column k + 1 on: g_k is the entry above the diagonal, and v is kept in A' },
+      text: { ro: 'reflectorul pentru linia k, de la coloana k + 1 încolo; g_k este elementul de deasupra diagonalei, iar v se păstrează în A', en: 'the reflector for row k, from column k + 1 on; g_k is the entry above the diagonal, and v is kept in A' },
       notiuni: ['bidiagonalizare'],
     },
     {
@@ -370,7 +370,7 @@ pentru k = n-2 : -1 : 1
     {
       linii: [26, 28],
       tex: 'U \\leftarrow U_k U, \\quad k = p : -1 : 1',
-      text: { ro: 'de la ultimul reflector la primul: la pasul k, U diferă de matricea unitate doar în blocul U(k : m, k : m), deci numai el se calculează', en: 'from the last reflector to the first: at step k, U differs from the identity matrix only in the block U(k : m, k : m), so only this block is computed' },
+      text: { ro: 'produsul reflectorilor, de la ultimul la primul; la pasul k, U diferă de matricea unitate doar în blocul U(k : m, k : m), deci numai el se calculează', en: 'the product of the reflectors, from the last to the first; at step k, U differs from the identity matrix only in the block U(k : m, k : m), so only this block is computed' },
       matrice: U_K,
     },
     {

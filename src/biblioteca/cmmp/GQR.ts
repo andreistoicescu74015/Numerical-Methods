@@ -246,7 +246,7 @@ pentru k = n : -1 : 1
     {
       linii: [11, 12],
       tex: "Q'(:,\\, k) = U_k e_k = e_k - u_k",
-      text: { ro: 'coloana k: aici ν = 1, pentru că u_kk = β_k, deci rămâne u_k cu semnul schimbat, plus 1 pe diagonală', en: 'column k: ν = 1 for it, because u_kk = β_k, so what remains is u_k with the sign changed, plus 1 on the diagonal' },
+      text: { ro: 'coloana k devine u_k cu semnul schimbat, plus 1 pe diagonală; pentru ea ν = 1, pentru că u_kk = β_k', en: 'column k becomes u_k with the sign changed, plus 1 on the diagonal; for it ν = 1, because u_kk = β_k' },
     },
     {
       linii: [14, 15],

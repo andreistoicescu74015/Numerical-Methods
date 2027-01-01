@@ -174,7 +174,7 @@ dacă β ≠ 0 atunci    % β = 0 înseamnă U_1 = I
     {
       linii: [6, 6],
       tex: 'y \\leftarrow y - \\nu\\, u = U_1 y',
-      text: { ro: 'din y se scade de două ori partea lui de pe direcția lui u: νu este dublul acestei părți, pentru că β = ‖u‖²/2', en: 'the part of y along the direction of u is subtracted twice: νu is double that part, because β = ‖u‖²/2' },
+      text: { ro: 'din y se scade de două ori partea lui de pe direcția lui u; νu este dublul acestei părți, pentru că β = ‖u‖²/2', en: 'the part of y along the direction of u is subtracted twice; νu is double that part, because β = ‖u‖²/2' },
       notiuni: ['reflector_oglinda'],
     },
     {
