@@ -1,0 +1,53 @@
+/* Panoul "Variabile" din fila "Pas", sub vederi. */
+.legenda-variabile {
+  flex: none;
+  min-width: 0;
+  padding: 0.8rem;
+  background: var(--panou);
+  border: 1px solid var(--contur);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+}
+
+.legenda-variabile h2 {
+  margin: 0 0 0.4rem;
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+/* numele, valoarea, ce ține: coloana valorilor se lărgește după cea mai lungă, până la un vector de patru numere */
+.legenda-variabile dl {
+  display: grid;
+  grid-template-columns: max-content fit-content(7rem) minmax(0, 1fr);
+  gap: 0.4rem 0.9rem;
+  margin: 0;
+}
+
+.legenda-variabile dl > div {
+  display: contents;
+}
+
+.legenda-variabile dt {
+  font-family: var(--mono);
+  font-weight: 600;
+}
+
+.legenda-variabile dd {
+  margin: 0;
+}
+
+.legenda-variabile .valoare {
+  font-family: var(--mono);
+  color: var(--c-scris);
+}
+
+.legenda-variabile .necalculata,
+.legenda-variabile .necalculat,
+.legenda-variabile .in-grila {
+  color: var(--text-sters);
+}
+
+.legenda-variabile .necalculat {
+  display: block;
+}

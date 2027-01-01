@@ -1,4 +1,5 @@
-// Textele benzii etapei (src/componente/BandaEtapei.tsx). Ce face o etapă scrie fișa.
+// Textele benzii etapei (src/componente/BandaEtapei.tsx) și ale legendei variabilelor
+// (src/componente/LegendaVariabile.tsx). Ce face o etapă și ce ține o variabilă scrie fișa.
 import type { Dictionar } from './_comun'
 import { CARD } from './cardTact'
 
@@ -10,4 +11,14 @@ export const BANDA = {
   // butonul care desface ce nu încape
   maiMult: { ro: 'mai mult', en: 'more' },
   maiPutin: { ro: 'mai puțin', en: 'less' },
+} satisfies Dictionar
+
+export const VARIABILE = {
+  titlu: { ro: 'Variabile', en: 'Variables' },
+  indice: { ro: 'indice de buclă, scris pe marginea grilei', en: 'loop index, on the margin of the grid' },
+  // în locul valorii unui tablou de numere
+  inGrila: { ro: 'în grilă', en: 'in the grid' },
+  // {0}: pozițiile, "p_2" sau "p_2, p_3"
+  necalculat: { ro: '{0} nu este încă calculat', en: '{0} is not computed yet' },
+  necalculate: { ro: '{0} nu sunt încă calculate', en: '{0} are not computed yet' },
 } satisfies Dictionar

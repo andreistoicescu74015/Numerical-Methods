@@ -1,0 +1,139 @@
+// @vitest-environment jsdom
+// Legenda variabilelor: ce rânduri are la o oprire, valorile lor și ce scrie fișa despre ele.
+import { act } from 'react'
+import { createRoot } from 'react-dom/client'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { LegendaVariabile, randuriVariabile, type RandVariabila } from '../src/componente/LegendaVariabile'
+import { scrieFractie } from '../src/fractie'
+import { moment } from '../src/moment'
+import { urma, type Intrari } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { opriri, type Nivel } from '../src/niveluri'
+import { Preferinte } from '../src/preferinte'
+import { VARIABILE } from '../src/texte/banda'
+
+function rulare(id: string, { intrari, cifre }: { intrari?: Intrari; cifre?: number } = {}) {
+  const fisa = algoritm(id)!.fisa!
+  const program = parseaza(fisa.sursa)
+  const date = intrari ?? fisa.exemple[0].valori
+  const rez = urma(program, date, { cifre: cifre ?? fisa.exemple[0].cifre })
+  const toate = opriri(program, rez, fisa.etape)
+  const randuri = (nivel: Nivel, k: number, alte: { ascuns?: boolean; scrie?: (x: number) => string } = {}) => {
+    const oprire = toate[nivel].at(k)!
+    return randuriVariabile({ fisa, rez, intrari: date, oprire, moment: moment(fisa, program, rez, date, oprire.pana), ascuns: false, ...alte })
+  }
+  return { fisa, program, rez, date, toate, randuri }
+}
+// un rând pe scurt: numele și valoarea, "(3, 0*)" cu steluță la ce nu este încă calculat; null: valorile sunt în grilă
+const scurt = (r: RandVariabila[]) => r.map(({ nume, valori }) => [nume, valori ? valori.map((v) => `${v.text}${v.calculata ? '' : '*'}`).join(' ') : null])
+
+async function deseneaza(randuri: RandVariabila[]): Promise<HTMLElement> {
+  const g = document.createElement('div')
+  await act(async () => {
+    createRoot(g).render(
+      <Preferinte>
+        <LegendaVariabile randuri={randuri} />
+      </Preferinte>,
+    )
+  })
+  return g
+}
+const citite = (g: HTMLElement) => [...g.querySelectorAll('dl > div')].map((r) => [...r.children].map((x) => x.textContent))
+
+beforeEach(() => {
+  ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
+  localStorage.clear()
+  window.history.replaceState(null, '', '/')
+})
+
+describe('rândurile', () => {
+  it('GPP, tactul 4: indicele buclei, scalarul și vectorul, ca în desen, fără A, care este o intrare', async () => {
+    const r = rulare('GPP').randuri('tact', 4)
+    expect(scurt(r)).toEqual([['k', '1'], ['i_k', '3'], ['p', '3 0*']])
+    const g = await deseneaza(r)
+    expect(citite(g)).toEqual([
+      ['k', '1', 'indice de buclă, scris pe marginea grilei'],
+      ['i_k', '3', 'linia celui mai mare element, în modul, din coloana k, de la diagonală în jos'],
+      ['p', '(3, 0)', 'pk este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimicp2 nu este încă calculat'],
+    ])
+    expect([...g.querySelectorAll('.necalculata')].map((x) => x.textContent)).toEqual(['0'])
+  })
+
+  it('mai multe poziții necalculate se numesc toate, cu acordul lor', async () => {
+    const A = [[2, 1, 0, 0, 1], [1, 3, 1, 0, 0], [0, 1, 4, 1, 0], [0, 0, 1, 5, 1], [1, 0, 0, 1, 6]]
+    const r = rulare('GPP', { intrari: { A } }).randuri('tact', 4)
+    expect((await deseneaza(r)).querySelector('.necalculat')!.textContent).toBe('p2, p3, p4 nu sunt încă calculate')
+  })
+
+  it('JACOBI: întâi scalarii, apoi tablourile; x, o intrare, lipsește', () => {
+    const r = rulare('JACOBI').randuri('iteratie', 7)
+    expect(r.map((x) => [x.nume, x.fel, !!x.valori])).toEqual([['e', 'scalar', true], ['k', 'scalar', true], ['r', 'tablou', false], ['y', 'tablou', false]])
+  })
+
+  it('un vector cu valori întregi se scrie pe rând, unul cu zecimale se vede în grilă', async () => {
+    const d = rulare('QR')
+    const r = d.randuri('tact', -2)
+    expect(d.rez.stare['β'].d.every(Number.isInteger)).toBe(false)
+    expect(r.find((x) => x.nume === 'β')!.valori).toBeUndefined()
+    expect(citite(await deseneaza(r)).find(([n]) => n === 'β')![1]).toBe('în grilă')
+    expect(scurt(rulare('matvec').randuri('tact', 1)).at(-1)).toEqual(['y', expect.stringMatching(/^-?\d+ 0\* 0\* 0\*$/)])
+  })
+
+  it('la nivelul element apar indicii tuturor buclelor în care este pasul', () => {
+    const d = rulare('GPP')
+    const k = d.toate.element.findIndex((o) => o.bucle.length === 3)
+    expect(d.randuri('element', k).filter((x) => x.fel === 'indice').map((x) => x.nume)).toEqual(['k', 'j', 'i'])
+  })
+
+  it('înainte de primul pas nu este nimic de arătat', async () => {
+    const r = rulare('GPP').randuri('tact', 0)
+    expect(r).toEqual([])
+    expect((await deseneaza(r)).innerHTML).toBe('')
+  })
+
+  it('un rezultat încă ascuns rămâne "?", scalar sau componentă', () => {
+    const d = rulare('GPP')
+    const pas = (f: (p: (typeof d.rez.pasi)[number]) => boolean) => d.toate.element.findIndex((o) => o.pana >= 0 && f(d.rez.pasi[o.pana]))
+    const scalar = pas((p) => p.scalarScris?.nume === 'i_k')
+    expect(scurt(d.randuri('element', scalar, { ascuns: true }))).toContainEqual(['i_k', '?'])
+    expect(scurt(d.randuri('element', scalar))).toContainEqual(['i_k', '3'])
+    const componenta = pas((p) => p.scrieri.some((w) => w.nume === 'p'))
+    expect(scurt(d.randuri('element', componenta, { ascuns: true }))).toContainEqual(['p', '? 0*'])
+  })
+
+  it('numerele se scriu ca în grile', () => {
+    const d = rulare('ROTG', { intrari: { x: [3, 4] } })
+    expect(scurt(d.randuri('tact', 4))).toContainEqual(['c', '0.6'])
+    expect(scurt(d.randuri('tact', 4, { scrie: scrieFractie }))).toContainEqual(['c', '3/5'])
+  })
+
+  it('un pseudocod fără fișă are numele și valorile scalarilor, fără intrări, m și n', async () => {
+    const d = rulare('UTRISb')
+    const sursa = 's ← 0\npentru i = 1 : q\n    s ← s + i\nfie x[n]'
+    const program = parseaza(sursa)
+    const rez = urma(program, d.date)
+    const r = randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: opriri(program, rez, null).tact[2], moment: null, ascuns: false })
+    expect(scurt(r)).toEqual([['i', '1'], ['s', '1']])
+    expect(citite(await deseneaza(r))[1]).toEqual(['s', '1', ''])
+  })
+})
+
+describe.each(BIBLIOTECA.map((a) => a.id))('%s', (id) => {
+  it('fiecare variabilă a fișei care nu este intrare are rândul ei, cu textul din fișă, în amândouă limbile', async () => {
+    const d = rulare(id)
+    const asteptate = Object.keys(d.fisa.variabile).filter((n) => !(n in d.date))
+    const vazute = new Map<string, RandVariabila>()
+    for (const k of d.toate.tact.keys()) for (const r of d.randuri('tact', k)) vazute.set(r.nume, r)
+    for (const n of asteptate) expect(vazute.get(n)?.text, n).toBe(d.fisa.variabile[n])
+    // un rând fără text în fișă este al unui indice de buclă
+    for (const r of vazute.values()) expect(r.fel === 'indice', r.nume).toBe(!r.text)
+    const ultimul = d.randuri('tact', -2)
+    for (const limba of ['ro', 'en'] as const) {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      const scrise = citite(await deseneaza(ultimul))
+      expect(scrise).toHaveLength(ultimul.length)
+      for (const [k, r] of ultimul.entries()) if (r.fel === 'indice') expect(scrise[k][2]).toBe(VARIABILE.indice[limba])
+    }
+  })
+})
