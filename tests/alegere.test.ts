@@ -306,15 +306,16 @@ describe('faptele din "Când îl alegi"', () => {
     expect(vec(ruleaza('MP', { A: [[10, 0], [0, 1]], y: [0, 1], tol: 1e-6, maxiter: 50 }), 'y')).toEqual([0, 1])
   })
 
-  it('MPI: aproape de un vector propriu eroarea scade cu pătratul ei, deci ajung puține iterații; la o valoare fără destui vectori proprii, doar liniar', () => {
-    spune('MPI', 'Când y este deja aproape de un vector propriu: convergența este, în general, pătratică, deci ajung puține iterații.', 'When y is already near an eigenvector: the convergence is in general quadratic, so few iterations are enough.')
-    // distanta de la y, de norma 1, la dreapta vectorului v, dupa o singura iteratie pornita din v + δ w
-    const dupaUna = (A: M, v: number[], w: number[], delta: number) => {
-      const y = vec(ruleaza('MPI', { A, y: v.map((x, i) => x + delta * w[i]), tol: 0, maxiter: 0 }), 'y')
+  it('MPI: aproape de un vector propriu, al oricărei valori, eroarea scade cu pătratul ei și puține iterații ajung la el, pe când MP ajunge la cel dominant; la o valoare fără destui vectori proprii scade doar liniar', () => {
+    spune('MPI', 'Când y este deja aproape de un vector propriu, al oricărei valori proprii: în general ajung puține iterații până la el, pe când metoda puterii se îndreaptă spre unul al valorii dominante.', 'When y is already near an eigenvector, of any eigenvalue: in general few iterations are enough to reach it, while the power method heads for one of the dominant eigenvalue.')
+    // distanta de la y, de norma 1, la dreapta vectorului v
+    const departare = (y: number[], v: number[]) => {
       const e = v.map((x) => x / norma(v))
       const proiectie = y.reduce((s, x, i) => s + x * e[i], 0)
       return norma(y.map((x, i) => x - proiectie * e[i]))
     }
+    // dupa o singura iteratie pornita din v + δ w
+    const dupaUna = (A: M, v: number[], w: number[], delta: number) => departare(vec(ruleaza('MPI', { A, y: v.map((x, i) => x + delta * w[i]), tol: 0, maxiter: 0 }), 'y'), v)
     const raport = (A: M, v: number[], w: number[]) => dupaUna(A, v, w, 1e-3) / dupaUna(A, v, w, 1e-4)
     pentruToate((n, rnd, unde) => {
       if (n > 6) return
@@ -323,9 +324,13 @@ describe('faptele din "Când îl alegi"', () => {
       const w = vector(n, rnd)
       // de zece ori mai aproape la pornire: eroarea de o suta de ori mai mica dupa o iteratie, sau mai mult
       expect(raport(A, v, w), unde).toBeGreaterThan(60)
-      const rez = ruleaza('MPI', { A, y: v.map((x, i) => x + 1e-3 * w[i]), tol: 1e-10, maxiter: 50 })
+      const y = v.map((x, i) => x + 1e-3 * w[i])
+      const rez = ruleaza('MPI', { A, y, tol: 1e-10, maxiter: 50 })
       // la un μ egal cu valoarea proprie sistemul este singular, iar y este deja bun
       expect(rez.scalari.i, unde).toBeLessThanOrEqual(4)
+      expect(departare(vec(rez, 'y'), v), unde).toBeLessThan(1e-7)
+      // cu tol mai mare, MP se poate opri chiar langa v, unde doi vectori consecutivi aproape coincid
+      expect(departare(vec(ruleaza('MP', { A, y, tol: 0, maxiter: 300 }), 'y'), coloana(T, n - 1)), unde).toBeLessThan(1e-3)
     })
     // [2 1; 0 2]: eroarea scade cam la jumatate, oricat de aproape este pornirea
     expect(raport([[2, 1], [0, 2]], [1, 0], [0, 1])).toBeCloseTo(10, 0)
