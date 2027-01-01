@@ -393,8 +393,8 @@ cât timp m > 1
     {
       nume: 'QᵀAQ',
       text: {
-        ro: 'QᵀAQ, cu A cea de la intrare. La sfârșitul fiecărei iterații este egală cu H pe diagonală și deasupra ei, iar sub diagonală are elementele pe care deflațiile le-au înlocuit cu 0; în timpul iterației, H se schimbă înaintea lui Q',
-        en: 'QᵀAQ, with A the one at the input. At the end of every iteration it equals H on the diagonal and above it, and below the diagonal it has the entries that the deflations replaced by 0; during the iteration, H changes before Q',
+        ro: 'QᵀAQ, cu A cea de la intrare. La sfârșitul fiecărei iterații este egală cu H pe diagonală și deasupra ei, iar sub diagonală cele două diferă numai prin ce au lăsat elementele neglijabile înlocuite cu 0; în timpul iterației, H se schimbă înaintea lui Q',
+        en: 'QᵀAQ, with A the one at the input. At the end of every iteration it equals H on the diagonal and above it, and below the diagonal the two differ only by what the negligible entries replaced by 0 have left; during the iteration, H changes before Q',
       },
       calcul: ({ intrari, stare }) => {
         const A = tabloul(intrari, 'A')
@@ -445,7 +445,7 @@ cât timp m > 1
     return [
       { text: { ro: 'QᵀAQ față de H, pe diagonală și deasupra ei', en: 'QᵀAQ against H, on the diagonal and above it' }, fel: 'reziduu', valoare: peParte(B, false, H) / sc },
       {
-        text: { ro: 'QᵀAQ față de H, sub diagonală: ce au înlocuit deflațiile cu 0, față de tol', en: 'QᵀAQ against H, below the diagonal: what the deflations replaced by 0, against tol' },
+        text: { ro: 'QᵀAQ față de H, sub diagonală: ce au lăsat elementele înlocuite cu 0 de deflații, față de tol', en: 'QᵀAQ against H, below the diagonal: what the entries replaced by 0 in the deflations have left, against tol' },
         fel: 'reziduu',
         valoare: peParte(B, true, H),
         prag: Math.max(PRAG * sc, tol),
