@@ -1,0 +1,152 @@
+/* Banda etapei, în cardul de pași: rama, fondul și bara din stânga sunt ale cardului. Mărimile rândurilor și spațiile
+   dintre bucăți sunt și în BandaEtapei.tsx, care socotește cu ele ce încape. */
+.banda {
+  position: relative;
+}
+
+.banda-strat {
+  padding: 0.3125rem 0 0.25rem;
+}
+
+.banda-rand {
+  display: flex;
+  align-items: center;
+  min-height: 1.5rem;
+  white-space: nowrap;
+}
+
+.banda-pozitie {
+  flex: none;
+  font-size: 0.875rem;
+  color: var(--text-sters);
+}
+
+.banda-formula {
+  display: flex;
+  align-items: center;
+  column-gap: 1.125rem;
+  min-width: 0;
+}
+
+.banda-pozitie + .banda-formula {
+  margin-left: 0.875rem;
+}
+
+/* aceeași mărime și la măsurat; regula trece peste cea a formulelor din corpul cardului */
+.banda .banda-rand .formula-mica,
+.banda-masura .formula-mica {
+  font-size: calc(0.85rem * var(--scara, 1));
+}
+
+.banda-dreapta {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  margin-left: auto;
+  padding-left: 0.875rem;
+}
+
+.banda-etichete {
+  display: flex;
+  gap: 0.375rem;
+  min-width: 0;
+}
+
+.banda-etichete .card-notiune {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  background: var(--panou);
+}
+
+.banda-etichete .banda-plus {
+  flex: none;
+}
+
+.banda-buton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: none;
+  background: none;
+  font-size: 0.75rem;
+  color: var(--c-info);
+}
+
+.banda-buton svg {
+  width: 0.5rem;
+  height: 0.5rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+}
+
+.banda-buton[aria-expanded='true'] svg {
+  transform: rotate(90deg);
+}
+
+.banda-buton.loc {
+  visibility: hidden;
+}
+
+.banda p,
+.banda-masura p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.25rem;
+}
+
+.banda p {
+  padding-top: 0.125rem;
+}
+
+/* desfăcută, banda stă peste corpul cardului */
+.banda-strat.desfacuta {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: calc(-0.75rem - 4px);
+  right: -1rem;
+  padding: 0.3125rem 1rem 0.4375rem 0.75rem;
+  background: var(--f-linie);
+  border-left: 4px solid var(--c-scris);
+  box-shadow: var(--umbra);
+  /* umbra cade doar pe corp, nu și pe lângă card */
+  clip-path: inset(0 0 -3rem);
+}
+
+/* una mai înaltă decât cardul iese de sub el, nu se taie */
+.card-tact:has(.desfacuta) {
+  overflow: visible;
+}
+
+.desfacuta .card-notiune {
+  white-space: normal;
+  text-align: right;
+}
+
+/* bucățile tuturor etapelor, la mărimea lor, doar ca să fie măsurate */
+.banda-masura {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.banda-masura > div {
+  width: max-content;
+  white-space: nowrap;
+}
+
+.banda-masura :is(.card-notiune, .formula-mica) {
+  display: inline-block;
+  max-width: none;
+}
+
+.banda-masura p {
+  width: calc(var(--card) - 6px - 1.75rem);
+  white-space: normal;
+}
