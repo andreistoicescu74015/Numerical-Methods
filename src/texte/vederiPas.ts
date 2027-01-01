@@ -14,6 +14,7 @@ export const NUME_MARIMI: Dictionar = {
   '\\max_{i,j} |a^{(k)}_{ij}| \\,/\\, \\max_{i,j} |a_{ij}|': { ro: 'Factorul de creștere', en: 'Growth factor' },
   'y^T A y': { ro: 'Câtul Rayleigh', en: 'Rayleigh quotient' },
   '|h_{m,m-1}|': { ro: 'Elementul subdiagonal', en: 'Subdiagonal entry' },
+  '\\|C_k - AB\\|_F': { ro: 'Distanța până la AB', en: 'Distance to AB' },
 }
 
 export const CURBA = {
