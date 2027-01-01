@@ -348,7 +348,7 @@ cât timp m > 1
     {
       linii: [1, 1],
       tex: 'H = Q^T A\\, Q',
-      text: { ro: 'faza 1: HQR aduce A la forma superior Hessenberg și dă matricea ortogonală Q', en: 'phase 1: HQR brings A to upper Hessenberg form and gives the orthogonal matrix Q' },
+      text: { ro: 'faza 1: HQR aduce A la forma superior Hessenberg și dă matricea ortogonală Q', en: 'phase 1: HQR brings A to upper Hessenberg form; it also gives the orthogonal matrix Q' },
       notiuni: ['reducere_hessenberg'],
     },
     {
@@ -378,7 +378,7 @@ cât timp m > 1
     {
       linii: [19, 22],
       tex: '|h_{m,m-1}| < tol \\;\\Rightarrow\\; h_{m,m-1} = 0, \\quad m \\leftarrow m - 1',
-      text: { ro: 'deflația: elementul neglijabil se înlocuiește cu 0, h_mm este o valoare proprie calculată, iar blocul activ se micșorează', en: 'the deflation: the negligible entry is replaced by 0, h_mm is a computed eigenvalue, and the active block shrinks' },
+      text: { ro: 'deflația: elementul neglijabil se înlocuiește cu 0; h_mm este o valoare proprie calculată, iar blocul activ se micșorează', en: 'the deflation: the negligible entry is replaced by 0; h_mm is a computed eigenvalue, and the active block shrinks' },
       notiuni: ['element_neglijabil', 'deflatie'],
     },
   ],

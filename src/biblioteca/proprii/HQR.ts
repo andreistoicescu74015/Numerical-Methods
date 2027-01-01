@@ -301,19 +301,19 @@ pentru k = 1 : n-2
     {
       linii: [10, 11],
       tex: 'U_{k+1} A(:, k) = (a_{1k}, \\ldots, a_{kk}, -\\sigma, 0, \\ldots, 0)^T',
-      text: { ro: 'coloana k după reflector: −σ pe subdiagonală și zerouri sub ea, scrise direct', en: 'column k after the reflector: −σ on the subdiagonal and zeros below it, written directly' },
+      text: { ro: 'coloana k după reflector: −σ pe subdiagonală și zerouri sub ea, scrise direct', en: 'column k after the reflector: −σ on the subdiagonal and zeros below it; they are written directly' },
     },
     {
       linii: [12, 14],
       tex: 'A(k+1\\!:\\!n,\\, j) \\leftarrow A(k+1\\!:\\!n,\\, j) - \\nu\\, u(k+1\\!:\\!n), \\qquad \\nu = u(k+1\\!:\\!n)^T \\allowbreak A(k+1\\!:\\!n,\\, j) / \\beta',
-      text: { ro: 'înmulțirea la stânga, A ← U_(k+1)A, pe coloanele j > k: se schimbă liniile k + 1 : n', en: 'the multiplication on the left, A ← U_(k+1)A, on the columns j > k: rows k + 1 : n change' },
+      text: { ro: 'înmulțirea la stânga, A ← U_(k+1)A, pe coloanele j > k; se schimbă liniile k + 1 : n', en: 'the multiplication on the left, A ← U_(k+1)A, on the columns j > k; rows k + 1 : n change' },
       notiuni: ['proceduri_hr_gr'],
       matrice: reflectorulPasului,
     },
     {
       linii: [15, 17],
       tex: 'A(i,\\, k+1\\!:\\!n) \\leftarrow A(i,\\, k+1\\!:\\!n) - \\nu\\, u(k+1\\!:\\!n)^T, \\qquad \\nu = A(i,\\, k+1\\!:\\!n)\\, \\allowbreak u(k+1\\!:\\!n) / \\beta',
-      text: { ro: 'înmulțirea la dreapta, A ← AU_(k+1), pe toate liniile: se schimbă coloanele k + 1 : n, iar coloana k rămâne cu zerourile ei', en: 'the multiplication on the right, A ← AU_(k+1), on all rows: columns k + 1 : n change, and column k keeps its zeros' },
+      text: { ro: 'înmulțirea la dreapta, A ← AU_(k+1), pe toate liniile; se schimbă coloanele k + 1 : n, iar coloana k rămâne cu zerourile ei', en: 'the multiplication on the right, A ← AU_(k+1), on all rows; columns k + 1 : n change, and column k keeps its zeros' },
       notiuni: ['asemanare'],
       matrice: reflectorulPasului,
     },

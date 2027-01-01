@@ -283,13 +283,13 @@ cât timp e > tol
     {
       linii: [9, 9],
       tex: '(\\mu I - A)\\, z = y',
-      text: { ro: 'sistemul se rezolvă cu S_GPP: eliminare cu pivotare parțială pe o copie a lui B și substituție înapoi', en: 'the system is solved with S_GPP: elimination with partial pivoting on a copy of B and back substitution' },
+      text: { ro: 'sistemul se rezolvă cu S_GPP; acesta face eliminare cu pivotare parțială pe o copie a lui B, apoi substituție înapoi', en: 'the system is solved with S_GPP; it does elimination with partial pivoting on a copy of B, then back substitution' },
       notiuni: ['spectru_transformat', 'eliminare'],
     },
     {
       linii: [10, 12],
       tex: 'z \\leftarrow \\dfrac{z}{\\|z\\|}, \\qquad e = \\bigl|1 - |z^T y|\\bigr|, \\qquad y \\leftarrow z',
-      text: { ro: 'z se normează, iar e arată cât s-a mai schimbat direcția față de y, apoi z ia locul lui y', en: 'z is normalized, and e shows how much the direction still changed from y, then z takes the place of y' },
+      text: { ro: 'z se normează, iar e arată cât s-a mai schimbat direcția față de y; apoi z ia locul lui y', en: 'z is normalized, and e shows how much the direction still changed from y; then z takes the place of y' },
       notiuni: ['produs_scalar', 'criteriu_oprire'],
     },
   ],
