@@ -26,18 +26,21 @@ const vederea = (id: string, intrari: Intrari, nume: string) => {
 const ori = (A: number[][], B: number[][]) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
 const deLaI = (A: number[][]) => Math.max(...A.flatMap((l, i) => l.map((x, j) => Math.abs(x - (i === j ? 1 : 0)))))
 
-// cel mai mare reziduu de la sfarsitul rularii
-const reziduul = (id: string, intrari: Intrari, sursa?: string) => {
+const randuri = (id: string, intrari: Intrari, sursa?: string) => {
   const { rez } = ruleaza(id, intrari, sursa)
   expect(rez.final).toBe('gata')
-  return Math.max(...verifica(algoritm(id)!, intrari, rez.stare, rez.scalari).flatMap((r) => (r.fel === 'reziduu' ? [r.valoare] : [])))
+  return verifica(algoritm(id)!, intrari, rez.stare, rez.scalari)
 }
+// cel mai mare reziduu de la sfarsitul rularii
+const reziduul = (id: string, intrari: Intrari, sursa?: string) => Math.max(...randuri(id, intrari, sursa).flatMap((r) => (r.fel === 'reziduu' ? [r.valoare] : [])))
 
 describe('inversele scrise peste matrice', () => {
   it.each([
-    ['LINV', { L: [[1, 0], [1, 1e-10]] }],
-    ['UINV', { U: [[1e-10, 1, 1], [0, 1, 1], [0, 0, 1]] }],
-  ])('%s: verificarea vede un semn greșit și când alt element al inversei este de 10¹⁰ ori mai mare', (id, intrari) => {
+    ['LINV', 'alt element al inversei este de 10¹⁰ ori mai mare', { L: [[1, 0], [1, 1e-10]] }],
+    ['UINV', 'alt element al inversei este de 10¹⁰ ori mai mare', { U: [[1e-10, 1, 1], [0, 1, 1], [0, 0, 1]] }],
+    ['LINV', 'elementul greșit este el însuși de ordinul lui 10⁻¹⁰', { L: [[1, 0], [1e-10, 1]] }],
+    ['UINV', 'elementul greșit este el însuși de ordinul lui 10⁻¹⁰', { U: [[1, 1e-10], [0, 1]] }],
+  ])('%s: verificarea vede un semn greșit și când %s', (id, _, intrari) => {
     expect(reziduul(id, intrari)).toBeLessThan(1e-15)
     expect(reziduul(id, intrari, algoritm(id)!.sursa.replace('-(Σ', '(Σ'))).toBeGreaterThan(0.1)
   })
@@ -51,6 +54,16 @@ describe('inversele scrise peste matrice', () => {
     const [{ valoare, text }] = verifica(algoritm(id)!, intrari, rez.stare, rez.scalari)
     expect(valoare).toBeCloseTo(Math.max(...rapoarte), 12)
     expect([text.ro, text.en]).toEqual([expect.stringContaining('cel mai mare raport'), expect.stringContaining('the largest ratio')])
+  })
+
+  it('INV_GPP: verificarea are nevoie de amândouă produsele, AX și XA: un semn greșit se vede uneori doar într-unul', () => {
+    const gresit = algoritm('INV_GPP')!.sursa.replace('a_ik ← -Σ', 'a_ik ← Σ')
+    const vazut = (A: number[][]) => randuri('INV_GPP', { A }, gresit).flatMap((r) => (r.fel === 'reziduu' && r.valoare > PRAG ? r.text.ro.match(/AX|XA/)! : []))
+    expect([vazut([[2e-8, 0], [-1e-8, 1]]), vazut([[-1, 1e-10], [3, 2e-10]])]).toEqual([['AX'], ['XA']])
+  })
+
+  it('LINV și UINV: lângă reziduu stă eroarea lui X față de inversa exactă', () => {
+    for (const [id, T] of [['LINV', 'L'], ['UINV', 'U']]) expect(randuri(id, { [T]: [[2, 0], [0, 4]] }).map((r) => [r.fel, r.valoare]), id).toEqual([['reziduu', 0], ['eroare', 0]])
   })
 
   it('verificarea unei inverse nu dă vina pe o rulare bună: linii și coloane de mărimi foarte diferite, un zero ieșit din rotunjiri', () => {
