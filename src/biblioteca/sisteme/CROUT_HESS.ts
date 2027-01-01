@@ -282,7 +282,7 @@ pentru k = 2 : n
     {
       linii: [5, 6],
       tex: 'u_{kj} = (h_{kj} - l_{k,k-1}\\, u_{k-1,j}) / l_{kk}, \\quad j = k+1 : n',
-      text: { ro: 'linia k a lui U, la dreapta diagonalei: din suma lui Crout rămâne un singur produs; la k = n nu mai este nimic de calculat', en: 'row k of U, to the right of the diagonal: a single product remains from the Crout sum; at k = n there is nothing left to compute' },
+      text: { ro: 'linia k a lui U, la dreapta diagonalei: din suma lui Crout rămâne un singur produs; la k = n nu mai este nimic de calculat', en: 'row k of U, right of the diagonal: a single product remains from the Crout sum; at k = n there is nothing left to compute' },
       notiuni: ['pivot'],
     },
   ],

@@ -243,13 +243,13 @@ pentru k = 1 : n-1
     {
       linii: [4, 6],
       tex: '|h_{p_k k}| = \\max(|h_{kk}|,\\, |h_{k+1,k}|)',
-      text: { ro: 'pivotul se alege dintre singurele două elemente ale coloanei k, de la diagonală în jos, care pot fi nenule; la egalitate rămâne h_kk; p_k reține linia lui', en: 'the pivot is chosen between the only two entries of column k, on or below the diagonal, that can be nonzero; on a tie h_kk stays; p_k records its row' },
+      text: { ro: 'pivotul se alege dintre h_kk și h_{k+1,k}; mai jos, coloana k are doar zerouri; la egalitate rămâne h_kk; p_k reține linia din care vine pivotul', en: 'the pivot is chosen between h_kk and h_{k+1,k}; further down, column k has only zeros; on a tie h_kk stays; p_k records the row the pivot comes from' },
       notiuni: ['pivot'],
     },
     {
       linii: [7, 8],
       tex: 'H \\leftarrow P_k H',
-      text: { ro: 'liniile k și k + 1 se interschimbă de la coloana k încolo, doar când pivotul este pe linia k + 1; în primele k − 1 coloane amândouă au deja zerouri, deci matricea rămâne superior Hessenberg', en: 'rows k and k + 1 are swapped from column k onwards, only when the pivot is in row k + 1; in the first k − 1 columns both already have zeros, so the matrix stays upper Hessenberg' },
+      text: { ro: 'dacă pivotul stă pe linia k + 1, ea se interschimbă cu linia k de la coloana k încolo; în primele k − 1 coloane amândouă liniile au deja zerouri, deci matricea rămâne superior Hessenberg', en: 'if the pivot is in row k + 1, that row is swapped with row k from column k on; in the first k − 1 columns both rows already have zeros, so the matrix stays upper Hessenberg' },
       notiuni: ['permutare_elementara'],
       matrice: matricePk('H', 'p'),
     },
