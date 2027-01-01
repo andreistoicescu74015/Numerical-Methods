@@ -1,9 +1,10 @@
 // Răspunsul unei operații pe pagina unui tip: tipul se păstrează, nu se păstrează sau depinde. Se calculează din ce spun
 // afirmațiile despre rezultat, deci nu îl scrie nimeni.
 //
-// - O afirmație spune că tipul se păstrează când fiecare factor numit în `are` are tipul paginii sau unul mai îngust, și
-//   îl are fiecare factor despre care altă afirmație a operației spune că îl pierde. Ce este un factor la orice matrice,
-//   din felul în care este definită factorizarea (L cu 1 pe diagonală), nu spune nimic despre tip.
+// - Tipul se păstrează când îl are, el sau unul mai îngust, fiecare factor în afară de P, care spune doar ordinea liniilor.
+//   Un factor îl poate avea din definiția factorizării (R superior triunghiulară este și superior Hessenberg), dar numai
+//   atât nu răspunde: o afirmație spune despre un factor mai mult decât este el la orice matrice. Despre un factor care nu
+//   are tipul se scrie că îl pierde; că altul îl are nu ajunge: la LDLᵀ, D este simetrică, L nu.
 // - O afirmație spune că tipul se pierde când `nuAre` neagă o natură pe care o are orice matrice a tipului. O margine mai
 //   largă în `are` nu ajunge: "cel mult două diagonale deasupra celei principale" ține și la un factor care are una.
 // - Când sunt de amândouă felurile, răspunsul depinde, iar rândul spune de ce.
@@ -16,10 +17,10 @@ import type { Limba } from '../motor/mesaje'
 import { formateaza } from '../i18n'
 import { are, implicate, natura } from '../natura'
 import { TEXTE_TIPURI } from '../texte/tipuri'
-import type { Afirmatie, Conditie, Factor, Latimi, OperatieTip, Rezultat, Text, TipMatrice } from './_forma'
+import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type OperatieTip, type Rezultat, type Text, type TipMatrice } from './_forma'
 import { naturiSpuse } from './_operatii'
 
-type Pagina = Pick<TipMatrice, 'naturi' | 'tipul' | 'litere' | 'afirmatii'>
+type Pagina = Pick<TipMatrice, 'naturi' | 'tipul' | 'feluri' | 'litere' | 'afirmatii'>
 
 // Naturile care sunt chiar tipul din titlu.
 export const tipul = (t: Pick<TipMatrice, 'naturi' | 'tipul'>): string[] => t.tipul ?? t.naturi
@@ -40,6 +41,9 @@ export const BENZI: Record<string, Latimi> = {
 }
 // Ce este un factor la orice matrice. L are 1 pe diagonală la toate factorizările în afară de Cholesky.
 export const DIN_DEFINITIE: Record<Factor, string[]> = { X: [], P: ['permutare'], L: ['inferior', 'triunghiularaUnitate'], U: ['superior'], D: ['diagonala'], Q: ['ortogonala'], R: ['superior'] }
+const prinDefinitie = (o: OperatieTip, f: Factor): Rezultat[] => DIN_DEFINITIE[f].filter((x) => o !== 'cholesky' || x !== 'triunghiularaUnitate').map((natura) => ({ natura, factor: f }))
+// Factorii după care se judecă o operație. La un pas QR, rezultatul este X; Q și R sunt doar drumul până la el.
+const judecatiFactori = (o: OperatieTip): Factor[] => (o === 'pasQR' ? ['X'] : (OPERATII[o] as readonly Factor[]).filter((f) => f !== 'P'))
 // Zerourile lui, tot la orice matrice: un L care nu este inferior bidiagonal nu este nici tridiagonal.
 const zerouri = (f: Factor): Latimi => BENZI[DIN_DEFINITIE[f][0]] ?? [TOATE, TOATE]
 
@@ -75,12 +79,10 @@ function areTipul(rr: Rezultat[], f: Factor, id: string, a: Afirmatie): boolean 
       const benzi = rr.flatMap((r) => [banda(r, A, B)]).filter((x) => x !== undefined)
       const toate = benzi.reduce(comuna, zerouri(f))
       // transpusa unei benzi are lățimile schimbate între ele, ca transpusa uneia inferior triunghiulare
-      return benzi.length > 0 && (incape(toate, tip) || (id === 'banda' && f === 'X' && incape(toate, inversata(tip))))
+      return benzi.length > 0 && (incape(toate, tip) || (id === 'banda' && a.operatie === 'transpusa' && incape(toate, inversata(tip))))
     })
   )
 }
-
-const dinDefinitie = (r: Rezultat, f: Factor): boolean => !r.latimi && DIN_DEFINITIE[f].some((x) => implicate(x).has(r.natura))
 
 // Un factor care nu are ce spune `r` sigur nu este de tipul `id`?
 function pierdeTipul(r: Rezultat, id: string, a: Afirmatie): boolean {
@@ -97,10 +99,12 @@ function pierdeTipul(r: Rezultat, id: string, a: Afirmatie): boolean {
 
 // ---------------------------------------------------------------- ce spune fiecare afirmație
 
+// O natură a paginii cerută în `daca`, ca "triunghiulare unitate": afirmația este despre ea.
+const cerutele = (t: Pick<TipMatrice, 'naturi'>, a: Afirmatie): string[] => t.naturi.filter((id) => a.daca?.includes(id))
 // Felurile despre care este o afirmație, pe o pagină cu mai multe naturi: eticheta de deasupra ei și ce alege comutatorul.
-// Le spun `din`, o natură a paginii cerută în `daca` ("triunghiulare unitate") și cea a celeilalte matrice, din `cu`.
+// Le spun `din`, o natură cerută în `daca` și cea a celeilalte matrice, din `cu`.
 export function felurile(t: Pick<TipMatrice, 'naturi'>, a: Afirmatie): string[] {
-  const cerute = t.naturi.filter((id) => a.daca?.includes(id))
+  const cerute = cerutele(t, a)
   return t.naturi.filter((id) => (cerute.length ? cerute : naturiSpuse(t, a)).includes(id) || a.cu?.natura === id)
 }
 
@@ -112,35 +116,56 @@ export interface Judecata {
   // rezultatul este sigur de alt fel al paginii
   trece: string[]
   pierde: string[]
+  // la o sumă sau la un produs, naturile dintre care amândouă matricele trebuie să aibă aceeași
+  acelasiFel: string[]
 }
 
 // Un fel cuprins în altele două: o matrice triunghiulară unitate este inferioară sau superioară. Deci ce se spune despre
 // acelea este spus despre toate matricele paginii, iar o unitate care devine inferioară nu trece în alt fel.
 const CUPRINS: Record<string, string[] | undefined> = { triunghiularaUnitate: ['inferior', 'superior'] }
+const inrudite = (x: string, y: string): boolean => x === y || !!CUPRINS[x]?.includes(y) || !!CUPRINS[y]?.includes(x)
 const acopera = (toate: string[], ids: string[]): boolean => toate.every((x) => ids.includes(x) || CUPRINS[x]?.every((y) => ids.includes(y)))
+
+const cheia = (c: Conditie) => (typeof c === 'string' ? c : c.spus.ro)
+const DOI: OperatieTip[] = ['suma', 'produs']
 
 function judecati(t: Pagina, operatie: OperatieTip, feluri: string[]): Judecata[] {
   const toate = t.afirmatii.filter((a) => a.operatie === operatie)
+  const factori = judecatiFactori(operatie)
   // Naturile din care iese rezultatul când matricea este de felul `id`: el însuși sau, când felul este doar cerut în
   // `daca`, toate: o matrice unitate este inferioară sau superioară.
-  const prin = (a: Afirmatie, id: string) => (naturiSpuse(t, a).includes(id) ? [id] : a.daca?.includes(id) ? naturiSpuse(t, a) : [])
-  const pierde = (a: Afirmatie, id: string) => !!a.nuAre && prin(a, id).some((x) => (a.nuAre!.din ?? x) === x) && pierdeTipul(a.nuAre, id, a)
-  const pastreaza = (a: Afirmatie, id: string, rr: Rezultat[]) => {
-    const pierduti = toate.flatMap((b) => (pierde(b, id) ? [b.nuAre!.factor ?? 'X'] : []))
-    const ale = (f: Factor) => rr.filter((r) => (r.factor ?? 'X') === f)
-    const auTipul = (f: Factor) => areTipul(ale(f), f, id, a)
-    const numiti = [...new Set(rr.map((r) => r.factor ?? 'X'))]
-    return numiti.some(auTipul) && numiti.every((f) => auTipul(f) || ale(f).every((r) => dinDefinitie(r, f))) && pierduti.every(auTipul)
+  const prin = (a: Afirmatie, id: string): string[] => {
+    const [cerute, spuse] = [cerutele(t, a), naturiSpuse(t, a)]
+    return cerute.length && !cerute.includes(id) ? [] : spuse.includes(id) ? [id] : cerute.length ? spuse : []
   }
-  // doar rezultatul însuși: un factor nu trece dintr-un fel în altul, forma lui este dată de factorizare
-  const trece = (a: Afirmatie, id: string, rr: Rezultat[]) =>
-    tipul(t).some((x) => !CUPRINS[id]?.includes(x) && !CUPRINS[x]?.includes(id) && areTipul(rr.filter((r) => !r.factor || r.factor === 'X'), 'X', x, a))
-  return toate.map((a) => {
-    const despre = feluri.filter((id) => prin(a, id).length)
-    const spune = (ce: typeof pastreaza) => despre.filter((id) => prin(a, id).every((x) => ce(a, id, (a.are ?? []).filter((r) => (r.din ?? x) === x))))
-    const pastrate = spune(pastreaza)
-    return { afirmatia: a, despre, pastreaza: pastrate, trece: spune(trece).filter((id) => !pastrate.includes(id)), pierde: despre.filter((id) => pierde(a, id)) }
-  })
+  // ce spune `a` despre un factor, când matricea are natura `x`
+  const ale = (a: Afirmatie, x: string, f: Factor) => (a.are ?? []).filter((r) => (r.din ?? x) === x && (r.factor ?? 'X') === f)
+  // `b` ține pe toate matricele despre care vorbește `a`: ce spune despre un factor se adună cu ce spune `a` despre altul
+  const cuprinde = (b: Afirmatie, a: Afirmatie) => (b.daca ?? []).every((c) => (a.daca ?? []).some((y) => cheia(y) === cheia(c))) && JSON.stringify(b.cu) === JSON.stringify(a.cu)
+
+  const pastreaza = (a: Afirmatie, id: string, x: string) => {
+    const spuse = (f: Factor) => [...toate.filter((b) => naturiSpuse(t, b).includes(x) && cuprinde(b, a)).flatMap((b) => ale(b, x, f)), ...prinDefinitie(operatie, f)]
+    const maiMult = (f: Factor) => ale(a, x, f).filter((r) => r.latimi || !prinDefinitie(operatie, f).some((d) => implicate(d.natura).has(r.natura)))
+    return factori.some((f) => areTipul(maiMult(f), f, id, a)) && factori.every((f) => areTipul(spuse(f), f, id, a))
+  }
+  // Transpusa uneia inferior triunghiulare este superior triunghiulară. Doar rezultatul însuși: forma unui factor este dată
+  // de factorizare.
+  const trece = (a: Afirmatie, id: string, x: string) => tipul(t).some((y) => !inrudite(y, id) && areTipul(ale(a, x, 'X'), 'X', y, a))
+  const spune = (ce: typeof trece) => (a: Afirmatie, id: string) => prin(a, id).length > 0 && prin(a, id).every((x) => ce(a, id, x))
+  const [sePastreaza, seTrece] = [spune(pastreaza), spune(trece)]
+  // "nu este inferior triunghiulară", lângă "este superior triunghiulară", nu adaugă nimic
+  const pierde = (a: Afirmatie, id: string) =>
+    !!a.nuAre && factori.includes(a.nuAre.factor ?? 'X') && prin(a, id).some((x) => (a.nuAre!.din ?? x) === x) && pierdeTipul(a.nuAre, id, a) && !toate.some((b) => cuprinde(b, a) && seTrece(b, id))
+
+  return toate.map((a) => ({
+    afirmatia: a,
+    despre: feluri.filter((id) => prin(a, id).length),
+    pastreaza: feluri.filter((id) => sePastreaza(a, id)),
+    trece: feluri.filter((id) => seTrece(a, id) && !sePastreaza(a, id)),
+    pierde: feluri.filter((id) => pierde(a, id)),
+    // produsul a două unitate este unitate când amândouă sunt inferioare sau amândouă superioare
+    acelasiFel: DOI.includes(operatie) && !a.cu && cerutele(t, a).some((id) => prin(a, id).length > 1) ? naturiSpuse(t, a) : [],
+  }))
 }
 
 // ---------------------------------------------------------------- răspunsul și condițiile lui
@@ -155,6 +180,8 @@ export interface Caz {
   din: string[]
   daca: Conditie[]
   cu?: Afirmatie['cu']
+  // amândouă matricele au aceeași natură dintre acestea
+  acelasiFel?: string[]
 }
 
 export interface RaspunsOperatie {
@@ -174,11 +201,13 @@ export interface RaspunsOperatie {
   // un fel cuprins în altele, despre care nu se spune nimic deși acelea se păstrează: suma a două matrice triunghiulare
   // unitate este triunghiulară, dar nu unitate. Pe rândul operației nu rămâne niciunul: altfel pagina nu este gata.
   nespuse: string[]
+  // La o sumă sau la un produs care păstrează fiecare fel: perechile de feluri diferite despre care nu se spune nimic. Suma
+  // dintre o inferior și o superior triunghiulară nu este triunghiulară, deci pagina o spune, cu `cu`.
+  perechiNespuse: [string, string][]
 }
 
 const areMereu = (id: string, alta: string) => implicate(id).has(alta)
-const cheia = (c: Conditie) => (typeof c === 'string' ? c : c.spus.ro)
-const gol = (c: Caz) => !c.din.length && !c.daca.length && !c.cu
+const gol = (c: Caz) => !c.din.length && !c.daca.length && !c.cu && !c.acelasiFel?.length
 
 // `fel`: una dintre naturile paginii, când răspunsul este doar despre ea; lipsa: tipul din titlu, pe rândul operației.
 export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string): RaspunsOperatie {
@@ -197,11 +226,11 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
 
   const cazuri = (care: 'pastreaza' | 'trece' | 'pierde'): Caz[] => {
     const rez = new Map<string, Caz>()
-    for (const { afirmatia: a, [care]: din } of hotarasc) {
+    for (const { afirmatia: a, acelasiFel, [care]: din } of hotarasc) {
       if (!din.length) continue
-      const daca = ipoteze(a).filter((c) => !comune.some((x) => cheia(x) === cheia(c)))
-      const k = JSON.stringify([daca.map(cheia), a.cu])
-      rez.set(k, { din: [...(rez.get(k)?.din ?? []), ...din], daca, cu: a.cu })
+      const daca = ipoteze(a).filter((c) => !comune.some((x) => cheia(x) === cheia(c)) && !(typeof c === 'string' && din.every((id) => areMereu(id, c))))
+      const k = JSON.stringify([daca.map(cheia), a.cu, acelasiFel])
+      rez.set(k, { din: [...(rez.get(k)?.din ?? []), ...din], daca, cu: a.cu, acelasiFel })
     }
     const lista = [...rez.values()].map((c) => (acopera(feluri, c.din) ? { ...c, din: [] } : c))
     return lista.some(gol) ? [] : lista
@@ -210,6 +239,10 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
   const trecToate = trec.length > 0 && !nu.length && acopera(feluri, trec)
   const candDa = trecToate ? cazuri('trece') : cazuri('pastreaza')
   const cazuriCandNu = nu.length > 0 && !candDa.length
+
+  // perechile (stânga, dreapta) despre care spune ceva o afirmație cu o matrice de alt fel; la o sumă ordinea nu contează
+  const spuse = toate.flatMap(({ afirmatia: a, despre }) => despre.flatMap((id) => (a.cu ? [...(a.cu.doar === 'BA' && operatie === 'produs' ? [] : [`${id} ${a.cu.natura}`]), ...(a.cu.doar === 'AB' && operatie === 'produs' ? [] : [`${a.cu.natura} ${id}`])] : [])))
+  const perechi = DOI.includes(operatie) && da.length && !candDa.length ? intrebate.flatMap((x) => intrebate.map((y): [string, string] => [x, y])).filter(([x, y]) => !inrudite(x, y)) : []
 
   return {
     raspuns: trecToate ? 'trece' : [da, trec, nu].filter((x) => x.length).length > 1 ? 'depinde' : da.length ? 'pastreaza' : nu.length ? 'nuPastreaza' : null,
@@ -224,6 +257,7 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
       if (CUPRINS[id]?.every((x) => [...da, ...trec].includes(x) && !nu.includes(x)) && !toate.some((j) => j.despre.includes(id))) return true
       return toate.some(({ afirmatia: a, despre }) => !a.nuMerge && despre.includes(id) && !toate.some((j) => [...j.pastreaza, ...j.trece].includes(id) && laFelDeGenerala(j.afirmatia, a)))
     }),
+    perechiNespuse: perechi.filter(([x, y]) => !spuse.includes(`${x} ${y}`)),
   }
 }
 
@@ -248,6 +282,13 @@ export const numele = (id: string, l: Limba): string => {
   return ((id !== 'lider' && d.enunt) || d.meniu?.titlu || d.enunt)![l]
 }
 
+// "este simetrică și are submatricele lider nesingulare": un nume care începe cu "cu" se spune cu "are".
+export function cuVerb(nume: string[], l: Limba): string {
+  const cu = /^(?:cu|with) /
+  const [este, are] = [nume.filter((x) => !cu.test(x)), nume.filter((x) => cu.test(x)).map((x) => x.replace(cu, ''))].map((x) => x.join(TEXTE_TIPURI.si[l]))
+  return [...(este ? [formateaza(l, TEXTE_TIPURI.este[l], este)] : []), ...(are ? [formateaza(l, TEXTE_TIPURI.are[l], are)] : [])].join(TEXTE_TIPURI.si[l])
+}
+
 export function randOperatie(t: Pagina & Pick<TipMatrice, 'faraAfirmatie' | 'feluri'>, operatie: OperatieTip, fel?: string): RandOperatie {
   const text = (f: (l: Limba) => string): Text => ({ ro: f('ro'), en: f('en') })
   const spune = (l: Limba, cheie: keyof typeof TEXTE_TIPURI, ...args: string[]) => formateaza(l, TEXTE_TIPURI[cheie][l], ...args)
@@ -262,14 +303,18 @@ export function randOperatie(t: Pagina & Pick<TipMatrice, 'faraAfirmatie' | 'fel
   const { A, B } = t.litere
   const doi = operatie === 'suma' || operatie === 'produs'
   // însușirile cerute matricei: felul paginii, apoi naturile; și condițiile care nu sunt naturi, cu cuvintele lor
-  const insusiri = (c: Caz, l: Limba, leaga: string) =>
-    [...(c.din.length ? [c.din.map((id) => numele(id, l)).join(TEXTE_TIPURI.sau[l])] : []), ...c.daca.flatMap((x) => (typeof x === 'string' ? [numele(x, l)] : []))].join(leaga)
+  const insusiri = (c: Caz, l: Limba) => [...(c.din.length ? [c.din.map((id) => numele(id, l)).join(TEXTE_TIPURI.sau[l])] : []), ...c.daca.flatMap((x) => (typeof x === 'string' ? [numele(x, l)] : []))]
   const cuvinte = (c: Caz, l: Limba) => c.daca.flatMap((x) => (typeof x === 'string' ? [] : [x.spus[l]]))
 
   // "la TD și DT, cu D diagonală", "dacă T este simetrică", "dacă AB = BA"
   const caz = (c: Caz, l: Limba): string => {
-    const ce = insusiri(c, l, TEXTE_TIPURI.si[l])
-    const conditii = [...(ce ? [doi && !c.cu ? spune(l, 'fiecareEste', A, B, ce) : spune(l, 'este', A, ce)] : []), ...cuvinte(c, l)].join(TEXTE_TIPURI.si[l])
+    const cine = doi && !c.cu ? spune(l, 'fiecareDintre', A, B) : A
+    const verbe = cuVerb(insusiri(c, l), l)
+    const conditii = [
+      ...(verbe ? [`${cine} ${verbe}`] : []),
+      ...(c.acelasiFel?.length ? [spune(l, 'acelasiFel', A, B, c.acelasiFel.map((id) => t.feluri![id][l]).join(TEXTE_TIPURI.sau[l]))] : []),
+      ...cuvinte(c, l),
+    ].join(TEXTE_TIPURI.si[l])
     const daca = conditii ? [spune(l, 'daca', conditii)] : []
     if (!c.cu) return daca.join()
     const { litera, doar } = c.cu
@@ -284,7 +329,7 @@ export function randOperatie(t: Pagina & Pick<TipMatrice, 'faraAfirmatie' | 'fel
       return r.raspuns === 'depinde' ? `${TEXTE_TIPURI[r.cazuriCandNu ? 'nuPastreaza' : 'pastreaza'][l]} ${lista}` : lista
     }))
   if (r.cere.length) conditii.push(text((l) => spune(l, 'cere', `${A} ${r.cere.map((id) => numele(id, l)).join(', ')}`)))
-  if (insusiri(r.pentru, 'ro', '')) conditii.push(text((l) => spune(l, 'pentru', doi ? spune(l, 'fiecare', A, B, insusiri(r.pentru, l, ', ')) : `${A} ${insusiri(r.pentru, l, ', ')}`)))
+  if (insusiri(r.pentru, 'ro').length) conditii.push(text((l) => spune(l, 'pentru', doi ? spune(l, 'fiecare', A, B, insusiri(r.pentru, l).join(', ')) : `${A} ${insusiri(r.pentru, l).join(', ')}`)))
   if (cuvinte(r.pentru, 'ro').length) conditii.push(text((l) => spune(l, 'daca', cuvinte(r.pentru, l).join(TEXTE_TIPURI.si[l]))))
   return { raspuns: r.raspuns && TEXTE_TIPURI[r.raspuns], conditii, nota: r.sePoateOpri ? TEXTE_TIPURI.sePoateOpri : null, afirmatii }
 }

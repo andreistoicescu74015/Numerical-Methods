@@ -158,6 +158,9 @@ describe('paginile tipurilor de matrice', () => {
         const r = raspunsOperatie(t, o)
         const unde = `${id}, "${o}"`
         expect([r.raspuns !== null, r.nespuse], `${unde}: nicio afirmație nu spune dacă tipul se păstrează: numește natura paginii în \`are\`, la fiecare factor, sau în \`nuAre\``).toEqual([true, []])
+        expect(r.perechiNespuse.map((x) => x.join(' cu ')), `${unde}: rândul vorbește despre două matrice ale tipului, care pot fi de feluri diferite: scrie ce iese atunci, cu \`din\` și \`cu\``).toEqual([])
+        // sub comutator, fiecare natură despre care se spune ceva are și ea un răspuns
+        if (t.naturi.length > 1) for (const fel of t.naturi) expect(raspunsOperatie(t, o, fel).nespuse, `${unde}: nicio afirmație nu spune ce se întâmplă cu felul`).toEqual([])
         if (r.raspuns === 'depinde') expect(r.cazuri, `${unde}: nu se vede de ce depinde: afirmațiile au aceleași condiții`).not.toEqual([])
         // pe rând, o condiție care nu este o natură se citește după "dacă"
         for (const c of [r.pentru, ...r.cazuri].flatMap((x) => x.daca)) {
