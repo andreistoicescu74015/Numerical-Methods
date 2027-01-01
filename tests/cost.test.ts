@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
 import { cuNatura } from '../src/biblioteca/generatoare'
 import { N_EXACT, N_MARE, N_MIC, masoara, testeaza, type Masurat, type RaportTeste } from '../src/teste'
-import { aleatoare, banda, dominanta, generator, ruleaza } from './ajutor'
+import { aleatoare, banda, dominanta, generator, ruleaza, superioara } from './ajutor'
 
 // partea de cost a bateriei, rulata o singura data pentru fiecare algoritm
 const rapoarte = new Map<string, RaportTeste>()
@@ -158,6 +158,12 @@ pentru k = 2 : r
     expect([mic > 3, mediu > 2.3, mare > 2 && mare < 2.1]).toEqual([true, true, true])
     const { castig } = algoritm('QR')!.fisa!.legaturi.find((l) => l.cu === 'GPP')!
     expect([castig!.ro, castig!.en]).toEqual([expect.stringContaining('când m = n este mare, costul este aproape dublu'), expect.stringContaining('when m = n is large the cost is almost double')])
+  })
+
+  it('UTRISb cu q = 1: 3n − 2 flopi, cât spune câștigul față de UTRIS', () => {
+    for (const n of N_EXACT) expect(ruleaza('UTRISb', { U: superioara(banda(n, 0, 1, generator(n)), false), b: Array<number>(n).fill(1), q: 1 }).flopi, `n = ${n}`).toBe(3 * n - 2)
+    const [{ castig }] = algoritm('UTRISb')!.fisa!.legaturi
+    expect([castig!.ro, castig!.en]).toEqual([expect.stringContaining('costul este 3n − 2 flopi'), expect.stringContaining('the cost is 3n − 2 flops')])
   })
 
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {

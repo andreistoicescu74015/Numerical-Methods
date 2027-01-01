@@ -65,7 +65,7 @@ pentru i = n : -1 : 1
     {
       nume: 'U',
       tip: 'matrice',
-      descriere: { ro: 'n × n, cu lățimea superioară q', en: 'n × n, with upper width q' },
+      descriere: { ro: 'n × n, cu lățimea superioară a benzii q', en: 'n × n, with upper band width q' },
       ipoteze: [{ natura: 'superior', sursa: FORMULA }, { natura: 'diagonalaNenula', sursa: { doc: 'carte', loc: 'secțiunea 1.9' } }, { natura: 'banda', sursa: FORMULA }],
       aleator: 'superiorBanda',
       latimi: [0, 'q'],
@@ -156,8 +156,8 @@ pentru i = n : -1 : 1
         en: 'The loop over j stops at min(i + q, n), not at n: the entries of row i after column i + q are 0 and are no longer read.',
       },
       castig: {
-        ro: 'Pentru q mult mai mic decât n, costul scade de la n² la ≈ n(2q + 1) flopi. Pentru q = 1, când U este superior bidiagonală, este 3n − 2.',
-        en: 'For q much smaller than n, the cost drops from n² to ≈ n(2q + 1) flops. For q = 1, when U is upper bidiagonal, it is 3n − 2.',
+        ro: 'Pentru q mult mai mic decât n, costul scade de la n² la ≈ n(2q + 1) flopi. Pentru q = 1, când U este superior bidiagonală, costul este 3n − 2 flopi.',
+        en: 'For q much smaller than n, the cost drops from n² to ≈ n(2q + 1) flops. For q = 1, when U is upper bidiagonal, the cost is 3n − 2 flops.',
       },
     },
   ],

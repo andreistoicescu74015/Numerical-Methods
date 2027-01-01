@@ -421,6 +421,14 @@ describe('fișele algoritmilor', () => {
       if (!legate.includes('stabilitate')) for (const t of texte(f)) for (const [l, nume, explicat] of [['ro', 'factorul de creștere', 'de câte ori'], ['en', 'the growth factor', 'how many times']] as const) if (t[l].includes(nume)) expect(t[l]).toContain(explicat)
     })
 
+    it('o lățime din descrierea unei intrări este a benzii: o spune descrierea sau prima cerință, scrisă după ea', () => {
+      for (const { nume, descriere, ipoteze } of f.intrari)
+        for (const [l, latime, banda] of [['ro', /lățim/, /band|benzi/], ['en', /width/, /band/]] as const) {
+          const rand = `${descriere[l]}, ${ipoteze?.length ? enunt(ipoteze[0], natura)[l] : ''}`
+          if (latime.test(descriere[l])) expect(rand, nume).toMatch(banda)
+        }
+    })
+
     it('prima propoziție despre ce se câștigă spune și prețul; la o variantă pentru o matrice cu structură, câți flopi rămân', () => {
       for (const { cu, fel, castig } of f.legaturi)
         for (const [l, pret, flopi] of [['ro', /(?<!\p{L})(?:în schimb|însă)(?!\p{L})/iu, 'flopi'], ['en', /\b(?:in exchange|on the other hand|however,|though)(?!\w)|, however/i, 'flops']] as const) {
