@@ -407,23 +407,27 @@ pentru k = 1 : n-1
       scrie(T, citeste(T, i2, j2), i1, j1)
       scrie(T, a, i2, j2)
     }
-    // cel mai mare dintre |μ_ik| si |u_kj| / |u_kk|: cel mult 1 doar daca pivotul a fost maximul blocului
-    let raport = 0
+    // Cu cat trece de pivot cel mai mare modul din blocul lui. Se raporteaza la cel mai mare modul de pana atunci, nu la
+    // pivot: cu putine cifre, un bloc ramas cat rotunjirile iese aici altfel decat in rulare.
+    let [mare, trece] = [0, 0]
     for (let k = 1; k <= n - 1; k++) {
       for (let j = 1; j <= n; j++) schimba(k, j, p.d[k - 1], j)
       for (let i = 1; i <= n; i++) schimba(i, k, i, q.d[k - 1])
+      let bloc = 0
+      for (let i = k; i <= n; i++) for (let j = k; j <= n; j++) bloc = Math.max(bloc, Math.abs(citeste(T, i, j)))
+      mare = Math.max(mare, bloc)
+      trece = Math.max(trece, (bloc - Math.abs(citeste(T, k, k))) / mare)
       for (let i = k + 1; i <= n; i++) for (let j = 1; j <= n; j++) scrie(T, citeste(T, i, j) - citeste(F, i, k) * citeste(T, k, j), i, j)
-      for (let i = k + 1; i <= n; i++) raport = Math.max(raport, Math.abs(citeste(F, i, k)), Math.abs(citeste(F, k, i) / citeste(F, k, k)))
     }
     return [
       reziduu({ ro: 'U față de M_(n-1) P_(n-1) ··· M_1 P_1 A Q_1 ··· Q_(n-1)', en: 'U against M_(n-1) P_(n-1) ··· M_1 P_1 A Q_1 ··· Q_(n-1)' }, superior(F, true), T),
       {
         text: {
-          ro: 'cu cât trec de 1 cel mai mare |μ_ik| și cel mai mare |u_kj| / |u_kk|, j > k (0: fiecare pivot a fost cel mai mare din blocul lui)',
-          en: 'by how much the largest |μ_ik| and the largest |u_kj| / |u_kk|, j > k, exceed 1 (0: every pivot was the largest in its block)',
+          ro: 'cea mai mare diferență, la un pas k, dintre cel mai mare |a_ij| din blocul A(k:n, k:n) și modulul pivotului, raportată la cel mai mare modul de până atunci (0: fiecare pivot a fost cel mai mare din blocul lui)',
+          en: 'the largest difference, at a step k, between the largest |a_ij| in the block A(k:n, k:n) and the absolute value of the pivot, relative to the largest absolute value until then (0: every pivot was the largest in its block)',
         },
         fel: 'reziduu',
-        valoare: Math.max(raport - 1, 0),
+        valoare: trece,
       },
     ]
   },
