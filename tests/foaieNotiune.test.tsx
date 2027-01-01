@@ -276,7 +276,7 @@ describe('demonstrația și greșelile', () => {
 })
 
 describe('regulile care țin pe toate noțiunile', () => {
-  it('"Duce la" este întreagă până la douăsprezece titluri; peste, arată primele douăsprezece și câte mai sunt', async () => {
+  it('"Duce la" este întreagă până la treisprezece titluri; peste, arată primele douăsprezece și câte mai sunt', async () => {
     let taiate = 0
     for (const n of NOTIUNI) {
       const { duceLa } = legaturi(n.id)
@@ -284,7 +284,7 @@ describe('regulile care țin pe toate noțiunile', () => {
       await deschide([n.id])
       const toate = titluri(duceLa)
       const buton = rand('Duce la')!.querySelector('button')
-      if (duceLa.length <= 12) {
+      if (duceLa.length <= 13) {
         expect([texte(rand('Duce la'), 'a'), buton], n.id).toEqual([toate, null])
         continue
       }
@@ -301,6 +301,23 @@ describe('regulile care țin pe toate noțiunile', () => {
       expect([texte(rand('Duce la'), 'a').length, document.activeElement], n.id).toEqual([12, buton])
     }
     expect(taiate).toBeGreaterThan(0)
+  })
+
+  it('butonul de la "Duce la" nu ascunde un singur titlu, în locul căruia ar sta', async () => {
+    expect(legaturi('culori').duceLa).toEqual([])
+    const altele = NOTIUNI.filter((n) => n.id !== 'culori').slice(0, 14)
+    const cere = altele.map((n) => n.cere)
+    const vazut: unknown[] = []
+    try {
+      for (const cate of [12, 13, 14]) {
+        altele.forEach((n, k) => (n.cere = k < cate ? [...cere[k], 'culori'] : cere[k]))
+        await deschide(['culori'])
+        vazut.push([texte(rand('Duce la'), 'a').length, rand('Duce la')!.querySelector('button')?.textContent])
+      }
+    } finally {
+      altele.forEach((n, k) => (n.cere = cere[k]))
+    }
+    expect(vazut).toEqual([[12, undefined], [13, undefined], [12, 'și încă 2']])
   })
 
   it('textul rămâne întreg, iar motivul este un paragraf al lui, în ambele limbi', async () => {
