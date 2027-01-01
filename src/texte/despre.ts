@@ -55,5 +55,6 @@ export const FELURI: Record<FelLegatura, Text> = {
   scriere: { ro: 'Cu altă memorare sau scalare', en: 'With another storage or scaling' },
   oglinda: { ro: 'În oglindă', en: 'Mirrored' },
   metoda: { ro: 'Prin altă metodă', en: 'By another method' },
-  continua: { ro: 'Folosit mai departe în', en: 'Used further in' },
+  // la algoritmul de la care pornește celălalt sau pe care celălalt îl cuprinde
+  continua: { ro: 'Cuprins sau folosit în', en: 'Contained or used in' },
 }
