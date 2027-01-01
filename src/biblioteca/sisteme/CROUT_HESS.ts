@@ -162,12 +162,12 @@ const fisa: Fisa = {
       greseala: {
         loc: PROGRAME,
         scrie: {
-          ro: 'În seminar, programul MATLAB CROUT_HESS cere în antet doar "o matrice superior Hessenberg H nesingulara", iar când H(k,k) este 0, cu 1 < k < n, se oprește cu mesajul "Matricea nu este nesingulara".',
-          en: 'In the seminar, the header of the MATLAB program CROUT_HESS asks only for "o matrice superior Hessenberg H nesingulara" (a nonsingular upper Hessenberg matrix H), and when H(k,k) is 0, with 1 < k < n, it stops with the message "Matricea nu este nesingulara" (the matrix is not nonsingular).',
+          ro: 'În seminar, programul MATLAB CROUT_HESS cere în antet doar "o matrice superior Hessenberg H nesingulara", iar când H(k,k) este 0, cu 1 < k < n, se oprește cu mesajul "Matricea nu este nesingulara". Pentru H(1,1) = 0 nu are niciun test.',
+          en: 'In the seminar, the header of the MATLAB program CROUT_HESS asks only for "o matrice superior Hessenberg H nesingulara" (a nonsingular upper Hessenberg matrix H), and when H(k,k) is 0, with 1 < k < n, it stops with the message "Matricea nu este nesingulara" (the matrix is not nonsingular). It has no test for H(1,1) = 0.',
         },
         corect: {
-          ro: 'Se cere ca submatricele lider H[1], ..., H[n−1] să fie nesingulare. Un l_kk = 0 cu k < n spune că H[k] este singulară, nu H: [1 1 1; 1 1 2; 0 1 1] are determinantul −1, dar l_22 = 0.',
-          en: 'The leading submatrices H[1], ..., H[n−1] must be nonsingular. An l_kk = 0 with k < n says that H[k] is singular, not H: [1 1 1; 1 1 2; 0 1 1] has the determinant −1, but l_22 = 0.',
+          ro: 'Se cere ca submatricele lider H[1], ..., H[n−1] să fie nesingulare. Un l_kk = 0 cu k < n spune că H[k] este singulară, nu H: [1 1 1; 1 1 2; 0 1 1] are determinantul −1, dar l_22 = 0. La [0 1; 1 1], tot nesingulară, programul se termină fără niciun mesaj, cu LU diferită de H.',
+          en: 'The leading submatrices H[1], ..., H[n−1] must be nonsingular. An l_kk = 0 with k < n says that H[k] is singular, not H: [1 1 1; 1 1 2; 0 1 1] has the determinant −1, but l_22 = 0. For [0 1; 1 1], also nonsingular, the program ends without any message, with LU different from H.',
         },
       },
     },
