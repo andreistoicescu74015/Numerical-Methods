@@ -30,8 +30,8 @@ const fisa: Fisa = {
     en: 'The test e ≤ tol says that two consecutive vectors have almost the same direction, not that y is close to an eigenvector. When another eigenvalue is very close to the dominant one, or when the dominant one repeats and lacks eigenvectors, the run can end far from every eigenvector: for A = [1 0; 0 0.999], y = (1, 1) and tol = 10⁻⁶ it stops after one iteration, almost 45° away from (1, 0).',
   },
   alegere: {
-    ro: 'Când se cere un vector propriu al valorii proprii dominante, iar ea nu se repetă și celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar Ay poate sări peste zerouri.',
-    en: 'When an eigenvector of the dominant eigenvalue is sought, this value does not repeat, and the others are much smaller in absolute value: from almost any start it converges fast, and Ay can skip zeros.',
+    ro: 'Când se cere un vector propriu al valorii dominante, care nu se repetă, iar celelalte au modulul mult mai mic: în general converge repede din aproape orice pornire, iar Ay poate sări peste zerouri.',
+    en: 'When an eigenvector of the dominant eigenvalue is sought, this value does not repeat and the others are far smaller in modulus: it usually converges fast from almost any start, and Ay can skip zeros.',
   },
   echivalent: [
     {

@@ -289,7 +289,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('MP: cu celelalte valori proprii de zece ori mai mici și cea dominantă fără repetare ajung puține iterații din orice pornire la întâmplare; cu una apropiată sau cu cea dominantă repetată, multe; produsul Ay nu are nevoie de zerouri', () => {
-    spune('MP', 'Când se cere un vector propriu al valorii proprii dominante, iar ea nu se repetă și celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar Ay poate sări peste zerouri.', 'When an eigenvector of the dominant eigenvalue is sought, this value does not repeat, and the others are much smaller in absolute value: from almost any start it converges fast, and Ay can skip zeros.')
+    spune('MP', 'Când se cere un vector propriu al valorii dominante, care nu se repetă, iar celelalte au modulul mult mai mic: în general converge repede din aproape orice pornire, iar Ay poate sări peste zerouri.', 'When an eigenvector of the dominant eigenvalue is sought, this value does not repeat and the others are far smaller in modulus: it usually converges fast from almost any start, and Ay can skip zeros.')
     let [repede, incet] = [0, 1000]
     pentruToate((n, rnd, unde) => {
       const samanta = Math.floor(rnd() * 1e6)
