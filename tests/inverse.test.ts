@@ -105,6 +105,13 @@ describe('inversele scrise peste matrice', () => {
     expect(forma).not.toMatch(/(?<![A-Za-z])X/)
   })
 
+  it('scipy.linalg.inv primește assume_a din SciPy 1.17; pe o versiune mai veche apelul se oprește, deci textul spune versiunea', () => {
+    for (const id of ['LINV', 'UINV', 'INV_GPP']) {
+      const { diferenta } = algoritm(id)!.fisa!.echivalent!.find((e) => e.apel.startsWith('scipy.linalg.inv('))!
+      expect([diferenta!.ro, diferenta!.en], id).toEqual([expect.stringMatching(/assume_a .*din SciPy 1\.17(?!\.\d)/), expect.stringMatching(/assume_a .*from SciPy 1\.17 on/)])
+    }
+  })
+
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
     // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
     expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])

@@ -25,8 +25,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.inv(L, assume_a="lower triangular")',
       diferenta: {
-        ro: 'Calculează aceeași inversă, într-o matrice nouă, cu zerouri deasupra diagonalei; L rămâne neschimbată.',
-        en: 'It computes the same inverse, in a new matrix, with zeros above the diagonal; L stays unchanged.',
+        ro: 'Calculează aceeași inversă, într-o matrice nouă, cu zerouri deasupra diagonalei; L rămâne neschimbată. Argumentul assume_a există din SciPy 1.17.',
+        en: 'It computes the same inverse, in a new matrix, with zeros above the diagonal; L stays unchanged. The argument assume_a exists from SciPy 1.17 on.',
       },
     },
     {
