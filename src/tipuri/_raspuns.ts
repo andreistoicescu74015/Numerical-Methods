@@ -233,7 +233,7 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
       if (!din.length) continue
       const daca = ipoteze(a).filter((c) => !comune.some((x) => cheia(x) === cheia(c)) && !(typeof c === 'string' && din.every((id) => areMereu(id, c))))
       const k = JSON.stringify([daca.map(cheia), a.cu, acelasiFel])
-      rez.set(k, { din: [...(rez.get(k)?.din ?? []), ...din], daca, cu: a.cu, acelasiFel })
+      rez.set(k, { din: [...new Set([...(rez.get(k)?.din ?? []), ...din])], daca, cu: a.cu, acelasiFel })
     }
     const lista = [...rez.values()].map((c) => (acopera(feluri, c.din) ? { ...c, din: [] } : c))
     return lista.some(gol) ? [] : lista

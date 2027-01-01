@@ -362,6 +362,8 @@ describe('o pagină cu mai multe feluri', () => {
       ro: 'depinde | se păstrează dacă A este superior triunghiulară | pentru A nesingulară',
       en: 'depends | is kept if A is upper triangular | for A nonsingular',
     })
+    // două afirmații despre același fel îl spun o singură dată
+    expect(randul(TRIUNGHI, superioara, da('qr', ['Q:diagonala'], { din: 'superior', ...N }), nu('qr', 'Q:inferior', { din: 'inferior', ...N })).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară | pentru A nesingulară')
     // o singură afirmație despre două feluri, cu câte un rezultat: superiorul își păstrează tipul, inferiorul nu
     expect(randul(['bidiagonalaInf', 'bidiagonalaSup'], da('GPP', [{ din: 'bidiagonalaSup', factor: 'L', natura: 'diagonala' }, { din: 'bidiagonalaSup', factor: 'U', natura: 'bidiagonalaSup' }, { din: 'bidiagonalaInf', factor: 'U', natura: 'bidiagonalaSup' }]), nu('GPP', 'L:bidiagonalaInf', { din: 'bidiagonalaInf' })).ro).toBe('depinde | se păstrează dacă A este superior bidiagonală')
     // o afirmație despre un fel, care nu răspunde
