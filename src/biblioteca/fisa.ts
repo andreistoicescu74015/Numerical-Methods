@@ -248,6 +248,8 @@ export interface Marime {
 
 // ---------------------------------------------------------------- etapele
 
+// Textul unei etape are intai ce face ea, pana la primul ";": banda etapei arata uneori doar partea aceasta, pe un rand, deci
+// ea incape pe rand (tests/latimi.ts) si este adevarata singura.
 export interface Etapa extends EtapaAzi {
   // notiunile de care e nevoie chiar la etapa aceasta, cel mult doua
   notiuni?: string[]

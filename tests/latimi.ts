@@ -22,6 +22,13 @@ const INDICE = 0.72
 
 const latimea = (b: Bucata[], litera: number): number => b.reduce((s, x) => s + (x.fel === 'text' ? sans(x.text) * litera : latimea(x.bucati, x.fel === 'matrice' ? litera : litera * INDICE)), 0)
 
+// Cati px raman liberi pe un rand al benzii de deasupra cardului dupa prima parte a textului unei etape, cea de pana la
+// primul ";". Cel care desparte liniile unei matrice, [2 1; 5 7], nu conteaza.
+export function locPeBanda(text: string): number {
+  const [prima] = text.replace(/\[[^\]]*\]/g, (m) => m.replaceAll(';', ',')).split(';')
+  return Math.round((496 - latimea(bucati(prima), 13.6)) * 10) / 10
+}
+
 // Cati px raman liberi pe rand dupa `text`, la fiecare latime a ferestrei; negativ: textul depaseste randul.
 export function locRamas({ id, capitol }: Pick<Algoritm, 'id' | 'capitol'>, text: string): Record<number, number> {
   const { curs } = CAPITOLE.find((c) => c.id === capitol)!

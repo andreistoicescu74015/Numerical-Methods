@@ -162,8 +162,8 @@ cât timp e > tol
       linii: [6, 6],
       tex: 'x \\leftarrow x - \\alpha\\, A(i, :)^T',
       text: {
-        ro: 'x se mută în direcția liniei i, pe drumul cel mai scurt până la punctele care satisfac ecuația i; în calcul exact, după acest pas ea este satisfăcută',
-        en: 'x moves in the direction of row i, along the shortest path to the points that satisfy equation i; in exact arithmetic, after this step the equation holds',
+        ro: 'x se mută în direcția liniei i, ca ecuația i să fie satisfăcută; este drumul cel mai scurt până la punctele care o satisfac, iar în calcul exact x ajunge chiar într-unul din ele',
+        en: 'x moves in the direction of row i, so that equation i holds; this is the shortest path to the points that satisfy it, and in exact arithmetic x reaches one of them',
       },
       notiuni: ['kaczmarz'],
     },

@@ -333,8 +333,8 @@ cât timp e > tol
       linii: [11, 27],
       tex: '(\\mu I - A)\\, z = y',
       text: {
-        ro: 'sistemul se rezolvă ca în S_GPP: eliminare cu pivotare parțială pe B și pe z, apoi substituție înapoi; un pivot 0 înseamnă că μI − A este singulară, deci că μ este, până la rotunjiri, o valoare proprie',
-        en: 'the system is solved as in S_GPP: elimination with partial pivoting on B and on z, then back substitution; a pivot 0 means that μI − A is singular, so that μ is, up to rounding, an eigenvalue',
+        ro: 'sistemul se rezolvă ca în S_GPP, pe B și pe z; întâi eliminare cu pivotare parțială, apoi substituție înapoi; un pivot 0 înseamnă că μI − A este singulară, deci că μ este, până la rotunjiri, o valoare proprie',
+        en: 'the system is solved as in S_GPP, on B and on z; first elimination with partial pivoting, then back substitution; a pivot 0 means that μI − A is singular, so that μ is, up to rounding, an eigenvalue',
       },
       notiuni: ['pivot', 'substitutie'],
     },
@@ -342,8 +342,8 @@ cât timp e > tol
       linii: [28, 30],
       tex: 'z \\leftarrow \\dfrac{z}{\\|z\\|}, \\qquad e = \\bigl|1 - |z^T y|\\bigr|, \\qquad y \\leftarrow z',
       text: {
-        ro: 'z se normează, iar e arată cât s-a mai schimbat direcția față de y, apoi z ia locul lui y',
-        en: 'z is normalized, and e shows how much the direction still changed from y, then z takes the place of y',
+        ro: 'z se normează, apoi ia locul lui y; între timp, e arată cât s-a mai schimbat direcția de la y la z',
+        en: 'z is normalized, then takes the place of y; in between, e shows how much the direction still changed from y to z',
       },
       notiuni: ['produs_scalar', 'criteriu_oprire'],
     },

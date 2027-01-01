@@ -294,7 +294,7 @@ altfel
     {
       linii: [5, 8],
       tex: 'r = \\pm\\|x\\|',
-      text: { ro: 'r ia semnul lui x_2 când |x_2| ≥ |x_1| și pe al lui x_1 în rest, ca semnele lui c și s să se poată reface din z', en: 'r takes the sign of x_2 when |x_2| ≥ |x_1| and that of x_1 otherwise, so that the signs of c and s can be rebuilt from z' },
+      text: { ro: 'r ia semnul componentei cu modulul mai mare; la egalitate, pe al lui x_2; așa, semnele lui c și s se pot reface din z', en: 'r takes the sign of the component with the larger absolute value; on ties, that of x_2; this way, the signs of c and s can be rebuilt from z' },
     },
     {
       linii: [9, 9],

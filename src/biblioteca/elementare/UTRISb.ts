@@ -136,7 +136,7 @@ pentru i = n : -1 : 1
     {
       linii: [3, 4],
       tex: 'x_i \\leftarrow b_i - U(i,\\, i+1\\!:\\!\\min(i+q, n))\\; x(i+1\\!:\\!\\min(i+q, n))',
-      text: { ro: 'din b_i se scad doar cele q necunoscute de după i, înmulțite cu elementele liniei i; la ultimele q linii sunt mai puține', en: 'only the q unknowns after i, times the entries of row i, are subtracted from b_i; at the last q rows there are fewer' },
+      text: { ro: 'din b_i se scad cel mult q necunoscute de după i, înmulțite cu elementele liniei i; la ultimele q linii sunt mai puține', en: 'at most q unknowns after i, times the entries of row i, are subtracted from b_i; at the last q rows there are fewer' },
       notiuni: ['substitutie'],
     },
     {

@@ -177,7 +177,7 @@ x ← UTRIS(U, y)`,
     {
       linii: [2, 6],
       tex: 'l_{ik} = a_{ik} \\;\\; (i \\ge k), \\qquad u_{kk} = 1, \\qquad u_{kj} = a_{kj} \\;\\; (j > k)',
-      text: { ro: 'din A, unde factorii stau unul lângă altul, L se ia cu diagonala ei, iar U de deasupra diagonalei; diagonala de 1 a lui U se scrie aici', en: 'from A, where the factors sit side by side, L is taken with its diagonal, and U from above the diagonal; the unit diagonal of U is written here' },
+      text: { ro: 'L și U se scot din A, unde factorii stau unul lângă altul; L se ia cu diagonala ei, iar U de deasupra diagonalei; diagonala de 1 a lui U se scrie aici', en: 'L and U are taken out of A, where the factors sit side by side; L is taken with its diagonal, and U from above the diagonal; the unit diagonal of U is written here' },
       notiuni: ['triunghiulara_unitate'],
     },
     {

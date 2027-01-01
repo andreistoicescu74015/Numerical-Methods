@@ -98,8 +98,8 @@ pentru k = 1 : n-1
       linii: [5, 7],
       tex: 'A(i,\\, k+1\\!:\\!n) \\leftarrow A(i,\\, k+1\\!:\\!n) - \\mu_{ik}\\, A(k,\\, k+1\\!:\\!n), \\quad i = k+1 : n',
       text: {
-        ro: 'din fiecare linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei; în forma matriceală, A ← M_k A',
-        en: 'from every row below the pivot, the pivot row times the multiplier of that row is subtracted; in the matrix form, A ← M_k A',
+        ro: 'din orice linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei; în forma matriceală, A ← M_k A',
+        en: 'from each row below the pivot, its multiplier times the pivot row is subtracted; in the matrix form, A ← M_k A',
       },
       notiuni: ['eliminare', 'ite'],
       matrice: matriceMk('A'),

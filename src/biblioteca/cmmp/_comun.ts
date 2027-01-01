@@ -53,7 +53,7 @@ export const ETAPE_QR: Etapa[] = [
   {
     linii: [11, 13],
     tex: 'A(k\\!:\\!m,\\, j) \\leftarrow A(k\\!:\\!m,\\, j) - \\nu\\, u_k(k\\!:\\!m), \\qquad \\nu = \\dfrac{u_k^T A(:,\\, j)}{\\beta_k}',
-    text: { ro: 'reflectorul U_k aplicat pe fiecare coloană j > k: un produs scalar și o actualizare de vector', en: 'the reflector U_k applied to every column j > k: one dot product and one vector update' },
+    text: { ro: 'reflectorul U_k se aplică pe fiecare coloană j > k; pentru o coloană sunt un produs scalar și o actualizare de vector', en: 'the reflector U_k is applied to every column j > k; a column takes one dot product and one vector update' },
     matrice: reflectorulPasului,
   },
   {

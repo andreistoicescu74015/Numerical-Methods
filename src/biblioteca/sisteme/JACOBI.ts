@@ -190,7 +190,7 @@ cât timp e > tol
     {
       linii: [7, 7],
       tex: 'x \\leftarrow y',
-      text: { ro: 'noua aproximare o înlocuiește pe cea veche abia după ce toate componentele au fost calculate', en: 'the new approximation replaces the old one only after all components have been computed' },
+      text: { ro: 'noua aproximare ia locul celei vechi abia la sfârșitul trecerii; până atunci, componentele ei stau în y', en: 'the new approximation replaces the old one only at the end of the sweep; until then, its components stay in y' },
     },
     { linii: [8, 8], tex: 'r = A x - b, \\qquad e = \\|r\\| / \\|b\\|', text: TEST_OPRIRE, notiuni: ['criteriu_oprire', 'conditionare'] },
   ],

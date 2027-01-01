@@ -134,7 +134,7 @@ pentru k = 1 : n-1
     {
       linii: [3, 4],
       tex: '\\mu_{ik} = a_{ik} / a_{kk}, \\quad i = k+1 : \\min(k+r,\\, n)',
-      text: { ro: 'doar primele r elemente de sub pivot pot fi nenule, deci sunt cel mult r multiplicatori', en: 'only the first r entries below the pivot can be nonzero, so there are at most r multipliers' },
+      text: { ro: 'multiplicatorii pasului k, cel mult r; sub pivot, doar primele r elemente pot fi nenule', en: 'the multipliers of step k, at most r; below the pivot, only the first r entries can be nonzero' },
       notiuni: ['pivot'],
     },
     {
@@ -142,7 +142,7 @@ pentru k = 1 : n-1
       tex: 'A(i,\\; k+1\\!:\\!q_1) \\leftarrow A(i,\\; k+1\\!:\\!q_1) - \\mu_{ik}\\, A(k,\\; k+1\\!:\\!q_1), \\quad i = k+1 : \\min(k+r,\\, n),\\ q_1 = \\min(k+q,\\, n)',
       text: {
         ro: 'actualizarea schimbă doar blocul de cel mult r × q de sub și din dreapta pivotului; împreună cu zerourile din coloana k, pasul face A ← M_k A; elementele din afara benzii nu se citesc și nu se scriu',
-        en: 'the update changes only the block of at most r × q below and to the right of the pivot; together with the zeros in column k, the step does A ← M_k A; the entries outside the band are neither read nor written',
+        en: 'the update changes only the block, at most r × q, below and right of the pivot; together with the zeros in column k, the step does A ← M_k A; the entries outside the band are neither read nor written',
       },
       notiuni: ['eliminare'],
       matrice: matriceMk('A', zero),

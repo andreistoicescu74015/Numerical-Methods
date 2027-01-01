@@ -19,7 +19,7 @@ import { cuvinteFaraEngleza, textSursa } from '../src/surse'
 import { desenTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
-import { REZERVA, locRamas } from './latimi'
+import { REZERVA, locPeBanda, locRamas } from './latimi'
 import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText, intreaga, netradus, propozitii } from './tipare'
 
 const CU_FISA: [string, Algoritm, Fisa][] = BIBLIOTECA.flatMap((a) => (a.fisa ? [[a.id, a, a.fisa] as [string, Algoritm, Fisa]] : []))
@@ -383,6 +383,10 @@ describe('fișele algoritmilor', () => {
         expect(peste, `"${text}"`).toEqual([])
         expect(text).not.toMatch(/^[A-Z]\w*x = |\.$/)
       }
+    })
+
+    it('prima parte a textului unei etape, până la ";", încape pe un rând al benzii, în amândouă limbile', () => {
+      for (const { text } of f.etape) for (const l of ['ro', 'en'] as const) expect(locPeBanda(text[l]), `px rămași: "${text[l].split(';')[0]}"`).toBeGreaterThanOrEqual(REZERVA)
     })
 
     it('precizia are cel mult două propoziții; o funcție echivalentă este un apel cu numele întreg, iar deosebirea ei este scrisă în propoziții întregi', () => {
