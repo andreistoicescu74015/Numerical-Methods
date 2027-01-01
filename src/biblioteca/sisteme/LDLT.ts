@@ -307,8 +307,8 @@ pentru k = 1 : n-1
         en: 'M_k is also applied on the right, transposed, so the matrix stays symmetric, and the loops go only through the lower triangle, i ≥ j. The pivot row is no longer read: its entries are those of column k, saved in t before the division.',
       },
       castig: {
-        ro: 'LDLT face n(n − 1)(2n + 5)/6 ≈ n³/3 flopi, iar G, n(n − 1)(4n + 1)/6 ≈ 2n³/3, dar LDLT are nevoie de un vector de lucru în plus, t. La n = 8 sunt 196 de flopi față de 308, iar la n = 2, câte 3. Dacă din A se păstrează doar triunghiul inferior, ajung n(n + 1)/2 locații și t. Nici LDLT, nici G nu pivotează, deci amândoi se opresc când un pivot a_kk, cu k < n, este 0 și pot pierde cifre când este mic.',
-        en: 'LDLT takes n(n − 1)(2n + 5)/6 ≈ n³/3 flops, and G n(n − 1)(4n + 1)/6 ≈ 2n³/3, but LDLT needs one more work vector, t. At n = 8 these are 196 flops against 308, and at n = 2, 3 for each. If only the lower triangle of A is kept, n(n + 1)/2 locations and t are enough. Neither LDLT nor G pivots, so both stop when a pivot a_kk, with k < n, is 0, and can lose digits when it is small.',
+        ro: 'LDLT face n(n − 1)(2n + 5)/6 ≈ n³/3 flopi, iar G, n(n − 1)(4n + 1)/6 ≈ 2n³/3, dar LDLT are nevoie de un vector de lucru în plus, t. La n = 8 sunt 196 de flopi față de 308, iar la n = 2 amândoi fac 3. Dacă din A se păstrează doar triunghiul inferior, ajung n(n + 1)/2 locații și t. Nici LDLT, nici G nu pivotează, deci amândoi se opresc când un pivot a_kk, cu k < n, este 0 și pot pierde cifre când este mic.',
+        en: 'LDLT takes n(n − 1)(2n + 5)/6 ≈ n³/3 flops, and G n(n − 1)(4n + 1)/6 ≈ 2n³/3, but LDLT needs one more work vector, t. At n = 8 these are 196 flops against 308, and at n = 2 both take 3. If only the lower triangle of A is kept, n(n + 1)/2 locations and t are enough. Neither LDLT nor G pivots, so both stop when a pivot a_kk, with k < n, is 0, and can lose digits when it is small.',
       },
     },
     {
