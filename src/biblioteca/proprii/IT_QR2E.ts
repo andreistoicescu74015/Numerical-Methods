@@ -166,7 +166,7 @@ pentru k = 1 : n-1
     '% vectorul Householder al lui U_k, pe pozițiile k : n': '% the Householder vector of U_k, on positions k : n',
   },
   variabile: {
-    H: { ro: 'H′ = QᵀHQ, matricea de după doi pași QR', en: 'H′ = QᵀHQ, the matrix after two QR steps' },
+    H: { ro: 'H′ = QᵀHQ, matricea de după pasul dublu, cu Q din M = QR', en: 'H′ = QᵀHQ, the matrix after the double step, with Q from M = QR' },
     s: { ro: 'suma deplasărilor: urma blocului 2 × 2 din colțul din dreapta jos al lui H', en: 'the sum of the shifts: the trace of the 2 × 2 block in the lower right corner of H' },
     p: { ro: 'produsul deplasărilor: determinantul aceluiași bloc', en: 'the product of the shifts: the determinant of the same block' },
     M: { ro: 'H² − sH + pI; după factorizare, R în triunghiul superior, iar sub diagonală, în coloana k, restul vectorului Householder al lui U_k', en: 'H² − sH + pI; after the factorization, R in the upper triangle, and below the diagonal, in column k, the rest of the Householder vector of U_k' },

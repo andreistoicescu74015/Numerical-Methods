@@ -59,8 +59,8 @@ const vederi: Vedere[] = [
   {
     nume: 'Q',
     text: {
-      ro: 'Q = U_1U_2 ···, din reflectorii păstrați până acum în V și b; algoritmul nu o formează. La sfârșit, H′ = QᵀHQ, cu H cea de la intrare',
-      en: 'Q = U_1U_2 ···, from the reflectors kept so far in V and b; the algorithm never forms it. At the end, H′ = QᵀHQ, with H the one at the input',
+      ro: 'Q = U_1U_2 ···, din reflectorii păstrați până acum în V și b; algoritmul nu o formează. Dacă H este superior Hessenberg, la sfârșit H′ = QᵀHQ, cu H cea de la intrare',
+      en: 'Q = U_1U_2 ···, from the reflectors kept so far in V and b; the algorithm never forms it. If H is upper Hessenberg, at the end H′ = QᵀHQ, with H the one at the input',
     },
     calcul: (m) => {
       const [H, c] = [patrata(m), pastrati(m)]
@@ -120,8 +120,8 @@ const fisa: Fisa = {
     en: 'Performs one double QR step on an irreducible upper Hessenberg matrix H, that is with no zeros on the first subdiagonal, of order n ≥ 3. It replaces H by H′ = QᵀHQ, again upper Hessenberg and with the same eigenvalues, without forming the matrix M = H² − sH + pI. It starts from w, the beginning of the first column of M, given by VD2. The first reflector, U_1, takes w to a multiple of e_1; applied on the left and on the right, it can break the Hessenberg form in at most three positions, (3, 1), (4, 1) and (4, 2). Each following reflector annihilates the extra entries of one column, and its multiplication on the right can bring two others, one row further down: the group moves down until it leaves the matrix. If at most one of the two shifts is an eigenvalue of H, the result is, in exact arithmetic and up to signs, that of the explicit step, IT_QR2E. The Householder vectors stay in V, and the scalars β in b, so that the same reflectors can be applied to other matrices too.',
   },
   precizie: {
-    ro: 'Când amândouă deplasările sunt foarte aproape de valori proprii ale lui H, ultimul reflector se construiește din elemente foarte mici, iar el și H′ pot avea multe cifre greșite față de calculul exact. H′ este și atunci ortogonal asemenea cu H, până la rotunjiri.',
-    en: 'When both shifts are very close to eigenvalues of H, the last reflector is built from very small entries, and it and H′ can have many wrong digits compared with exact arithmetic. Even then H′ is orthogonally similar to H, up to roundings.',
+    ro: 'Când cele două deplasări sunt foarte aproape de două valori proprii diferite ale lui H sau, amândouă, de una dublă, ultimul reflector se construiește din elemente foarte mici, iar el și H′ pot avea multe cifre greșite față de calculul exact. H′ este și atunci ortogonal asemenea cu H, până la rotunjiri.',
+    en: 'When the two shifts are very close to two different eigenvalues of H or, both of them, to a double one, the last reflector is built from very small entries, and it and H′ can have many wrong digits compared with exact arithmetic. Even then H′ is orthogonally similar to H, up to roundings.',
   },
 
   surse: [
