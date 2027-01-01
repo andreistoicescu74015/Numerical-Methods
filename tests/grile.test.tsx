@@ -30,11 +30,27 @@ const semne = (gazda: HTMLElement, nume: string) => celule(gazda, nume).map((c) 
 const rgb = (h: string) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ')})`
 
 // Pagina cu o scenă de `px` pixeli între marginile ei de 16, cu o bară de derulare de `bara`: jsdom nu așază nimic și nu
-// citește index.css, unde marginea din dreapta se îngustează cu --bara.
-async function cuScenaDe<T>(px: number, bara: number, f: () => Promise<T>): Promise<T> {
-  Object.assign(globalThis, { ResizeObserver: class { observe() {} disconnect() {} } })
-  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(px + 32)
-  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(px + 32 - bara)
+// citește index.css, unde marginea din dreapta se îngustează cu --bara. `f` primește o funcție care dă scenei altă lățime.
+async function cuScenaDe<T>(px: number, bara: number, f: (schimba: (px: number) => Promise<void>) => Promise<T>): Promise<T> {
+  let masoara = () => {}
+  Object.assign(globalThis, {
+    ResizeObserver: class {
+      masoara: () => void
+      constructor(m: () => void) {
+        this.masoara = m
+      }
+      observe(el: Element) {
+        if (el.classList.contains('scena')) masoara = this.masoara
+      }
+      disconnect() {}
+    },
+  })
+  const [afara, inauntru] = [vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get'), vi.spyOn(Element.prototype, 'clientWidth', 'get')]
+  const pune = (px: number) => {
+    afara.mockReturnValue(px + 32)
+    inauntru.mockReturnValue(px + 32 - bara)
+  }
+  pune(px)
   const stil = window.getComputedStyle.bind(window)
   vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
     if (el === document.documentElement) return { fontSize: '16px' } as CSSStyleDeclaration
@@ -42,7 +58,10 @@ async function cuScenaDe<T>(px: number, bara: number, f: () => Promise<T>): Prom
     return { paddingLeft: '16px', paddingRight: `${16 - parseFloat((el as HTMLElement).style.getPropertyValue('--bara') || '0')}px` } as CSSStyleDeclaration
   })
   try {
-    return await f()
+    return await f(async (px) => {
+      pune(px)
+      await act(async () => masoara())
+    })
   } finally {
     vi.restoreAllMocks()
     Reflect.deleteProperty(globalThis, 'ResizeObserver')
@@ -298,6 +317,14 @@ describe('așezarea grilelor', () => {
       await comanda(gazda, 'pasInainte')
       // coloana 2 începe la 60, iar locul numerelor se termină la 50
       expect(derulat()).toBe(10)
+      // la altă lățime a scenei, ca în modul prezentare, celula se aduce din nou în vedere
+      await cuScenaDe(608, 15, async (schimba) => {
+        const alta = await propriu('a_{1, 11} ← 1', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))) })
+        const cutie = alta.querySelector('.cutie-grila.derulata')!
+        cutie.scrollLeft = 0
+        await schimba(500)
+        expect(cutie.scrollLeft).toBe(460)
+      })
     } finally {
       spion.mockRestore()
     }

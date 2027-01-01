@@ -83,7 +83,7 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
     const [a, b, numar] = [celula, c, c.querySelector('[role="rowheader"]')!].map((e) => e.getBoundingClientRect())
     if (a.right > b.right) c.scrollLeft += a.right - b.right
     else if (a.left < numar.right) c.scrollLeft -= numar.right - a.left
-  }, [k, rulare, asezare.derulata])
+  }, [k, rulare, asezare.derulata, latime])
   const grila = (nume: string, tablou: Tablou, necalculate?: ReadonlySet<string>): ReactNode => (
     <div
       key={nume}
