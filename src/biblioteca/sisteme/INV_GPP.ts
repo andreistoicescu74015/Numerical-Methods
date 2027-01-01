@@ -1,7 +1,7 @@
 import { linii } from '../../motor/valori'
 import type { Sursa } from '../../surse'
 import { dif } from '../comun'
-import { cate, grila, la, matrice, vector } from '../factori'
+import { cate, grila, la, matrice, matricePk, vector } from '../factori'
 import type { Fisa, Invariant, Moment, Vedere } from '../fisa'
 import * as gen from '../generatoare'
 import { verificaInversa } from '../inverse'
@@ -35,6 +35,19 @@ const U: Vedere = {
     const dupaGPP = m.drum('A')[1]
     const { n } = matrice(m.stare, 'A')
     return dupaGPP ? grila(n, n, (i, j) => (i > j ? 0 : dupaGPP[(i - 1) * n + j - 1])).tablou : null
+  },
+}
+
+// M_k din multiplicatorii salvati in g la trecerea curenta
+const MATRICEA_M: Vedere = {
+  nume: 'M_k',
+  text: { ro: 'matricea unitate cu multiplicatorii pasului k, cu semn schimbat, în coloana k', en: 'the identity matrix with the multipliers of step k, with the sign changed, in column k' },
+  calcul: (m) => {
+    const k = m.scalari.k
+    const { n } = matrice(m.stare, 'A')
+    if (k === undefined || m.scriseInPas('g').size < n - k) return null
+    const g = vector(m.stare, 'g').d
+    return grila(n, n, (i, j) => (i === j ? 1 : j === k && i > k ? -g[i - 1] : 0)).tablou
   },
 }
 
@@ -347,12 +360,14 @@ pentru k = n-1 : -1 : 1
         en: 'only column k changes; in the rows below the diagonal x_ik is 0 beforehand (in the grid, μ_ik sits in its place), which is why only the sum with a minus sign is left there',
       },
       notiuni: ['ite'],
+      matrice: MATRICEA_M,
     },
     {
       linii: [12, 14],
       tex: 'X \\leftarrow X P_k',
       text: { ro: 'coloanele k și p_k se interschimbă', en: 'columns k and p_k are swapped' },
       notiuni: ['permutare_elementara'],
+      matrice: matricePk('A', 'p'),
     },
   ],
   faze: [
