@@ -65,8 +65,8 @@ const fisa: Fisa = {
   nume: { ro: 'HQR', en: 'HQR' },
   rezumat: { ro: 'H = QᵀAQ, superior Hessenberg', en: 'H = QᵀAQ, upper Hessenberg' },
   descriere: {
-    ro: 'Aduce o matrice pătrată A la forma superior Hessenberg H, cu zerouri sub prima subdiagonală (h_ij = 0 pentru i > j + 1), printr-o transformare care păstrează valorile proprii: H = QᵀAQ, cu Q ortogonală. La pasul k, un reflector Householder U_(k+1) anulează elementele coloanei k de pe liniile k + 2 : n, ca la triangularizarea ortogonală, dar lucrează de la linia k + 1 în jos, nu de la diagonală. Reflectorul se aplică la stânga, pe liniile k + 1 : n, apoi la dreapta, pe coloanele k + 1 : n, ca H să fie asemenea cu A. Înmulțirea la dreapta nu atinge primele k coloane, deci zerourile abia create rămân. Aceleași înmulțiri la dreapta, făcute pe matricea unitate, dau Q = U_2 U_3 ··· U_(n−1). Pentru n ≤ 2 nu este nimic de anulat: H = A și Q = I. Reducerea este prima fază a algoritmului QR pentru valori proprii: un pas QR costă O(n²) flopi pe H, față de O(n³) pe o matrice plină.',
-    en: 'Brings a square matrix A to upper Hessenberg form H, with zeros below the first subdiagonal (h_ij = 0 for i > j + 1), by a transformation that keeps the eigenvalues: H = QᵀAQ, with Q orthogonal. At step k, a Householder reflector U_(k+1) annihilates the entries of column k in rows k + 2 : n, as in orthogonal triangularization, but it works from row k + 1 down, not from the diagonal. The reflector is applied on the left, to rows k + 1 : n, then on the right, to columns k + 1 : n, so that H is similar to A. The multiplication on the right does not touch the first k columns, so the zeros just created stay. The same multiplications on the right, done on the identity matrix, give Q = U_2 U_3 ··· U_(n−1). For n ≤ 2 there is nothing to annihilate: H = A and Q = I. The reduction is the first phase of the QR algorithm for eigenvalues: a QR step costs O(n²) flops on H, against O(n³) on a full matrix.',
+    ro: 'Aduce o matrice pătrată A la forma superior Hessenberg H, cu zerouri sub prima subdiagonală (h_ij = 0 pentru i > j + 1), printr-o transformare care păstrează valorile proprii: H = QᵀAQ, cu Q ortogonală. La pasul k, un reflector Householder U_(k+1) anulează elementele coloanei k de pe liniile k + 2 : n, ca la triangularizarea ortogonală, dar lucrează de la linia k + 1 în jos, nu de la diagonală. Reflectorul se aplică la stânga, pe liniile k + 1 : n, apoi la dreapta, pe coloanele k + 1 : n, ca H să fie asemenea cu A. Înmulțirea la dreapta nu atinge primele k coloane, deci zerourile abia create rămân. Aceleași înmulțiri la dreapta, făcute pe matricea unitate, dau Q = U_2 U_3 ··· U_(n−1). Pentru n ≤ 2 nu este nimic de anulat: H = A și Q = I. Triangularizarea ortogonală cere ≈ 4n³/3 flopi, față de ≈ 10n³/3 pentru H, dar matricea R din A = QR nu are, în general, valorile proprii ale lui A. Reducerea este prima fază a algoritmului QR pentru valori proprii: un pas QR costă O(n²) flopi pe H, față de O(n³) pe o matrice plină.',
+    en: 'Brings a square matrix A to upper Hessenberg form H, with zeros below the first subdiagonal (h_ij = 0 for i > j + 1), by a transformation that keeps the eigenvalues: H = QᵀAQ, with Q orthogonal. At step k, a Householder reflector U_(k+1) annihilates the entries of column k in rows k + 2 : n, as in orthogonal triangularization, but it works from row k + 1 down, not from the diagonal. The reflector is applied on the left, to rows k + 1 : n, then on the right, to columns k + 1 : n, so that H is similar to A. The multiplication on the right does not touch the first k columns, so the zeros just created stay. The same multiplications on the right, done on the identity matrix, give Q = U_2 U_3 ··· U_(n−1). For n ≤ 2 there is nothing to annihilate: H = A and Q = I. Orthogonal triangularization takes ≈ 4n³/3 flops, against ≈ 10n³/3 for H, but the matrix R of A = QR does not have, in general, the eigenvalues of A. The reduction is the first phase of the QR algorithm for eigenvalues: a QR step costs O(n²) flops on H, against O(n³) on a full matrix.',
   },
   precizie: {
     ro: 'Dacă nu apar depășiri, H calculată este egală cu Q̂ᵀ(A + E)Q̂ pentru o matrice ortogonală Q̂ și o perturbație E cu ‖E‖ ≤ p(n) ε_M ‖A‖, unde ε_M este precizia mașinii, iar p(n) crește lent cu n. Când la un pas coloana, de la linia k + 1 în jos, ar fi nulă în calcul exact, dar iese de ordinul rotunjirilor, reflectorul vine doar din ele, iar restul lui H și al lui Q poate avea alte valori de la un program la altul, la fel de bune.',
@@ -321,20 +321,7 @@ pentru k = 1 : n-2
   ],
   notiuni: ['hessenberg', 'reducere_hessenberg', 'valoare_proprie', 'ortogonala', 'calcul_iterativ_proprii', 'stabilitate_inversa'],
 
-  legaturi: [
-    {
-      cu: 'QR',
-      fel: 'continua',
-      schimbare: {
-        ro: 'Reflectorii se calculează cu formulele de la QR, dar de la linia k + 1, nu de la diagonală, și se aplică și la dreapta. Vectorul u stă separat, deci în A se scriu zerourile, iar matricea ortogonală Q se formează.',
-        en: 'The reflectors are computed with the formulas of QR, but from row k + 1, not from the diagonal, and are applied on the right too. The vector u is kept apart, so the zeros are written in A, and the orthogonal matrix Q is formed.',
-      },
-      castig: {
-        ro: 'H are valorile proprii ale lui A, pe care R de la QR, în general, nu le are, dar pentru o matrice n × n reducerea costă ≈ 10n³/3 flopi fără Q, față de ≈ 4n³/3 la QR.',
-        en: 'H has the eigenvalues of A, which R of QR in general does not have, but for an n × n matrix the reduction costs ≈ 10n³/3 flops without Q, against ≈ 4n³/3 for QR.',
-      },
-    },
-  ],
+  legaturi: [],
 
   invariant,
 
