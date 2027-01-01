@@ -12,7 +12,48 @@ const ruleaza = (id: string, intrari: Intrari, sursa = algoritm(id)!.sursa) => {
   return { program, rez }
 }
 
+// X din vederea fisei, ca linii
+const vederea = (id: string, intrari: Intrari, nume: string) => {
+  const fisa = algoritm(id)!.fisa!
+  const { program, rez } = ruleaza(id, intrari)
+  const v = fisa.vederi!.find((x) => x.nume === nume)!
+  const g = v.calcul(moment(fisa, program, rez, intrari, rez.pasi.length - 1))!
+  return { rez, text: v.text, X: linii(('tablou' in g ? g.tablou : g) as Matrice) }
+}
+const ori = (A: number[][], B: number[][]) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
+const deLaI = (A: number[][]) => Math.max(...A.flatMap((l, i) => l.map((x, j) => Math.abs(x - (i === j ? 1 : 0)))))
+
 describe('inversele scrise peste matrice', () => {
+  it.each([
+    ['LINV', 'L', 'element-deasupra-diagonalei', 'dacă L este inferior triunghiulară', 'if L is lower triangular'],
+    ['UINV', 'U', 'element-sub-diagonala', 'dacă U este superior triunghiulară', 'if U is upper triangular'],
+  ])('%s: sub X stă condiția fără de care X nu este inversa', (id, T, exemplu, ro, en) => {
+    const intrari = algoritm(id)!.fisa!.exemple.find((e) => e.id === exemplu)!.valori as Record<string, number[][]>
+    const { rez, text, X } = vederea(id, intrari, 'X')
+    expect(rez.final).toBe('gata')
+    expect(deLaI(ori(intrari[T], X))).toBeGreaterThan(0.1)
+    for (const [t, conditie] of [[text.ro, ro], [text.en, en]]) expect(t.indexOf(conditie), t).toBe(0)
+  })
+
+  it('INV_GPP: pe o matrice singulară rularea poate ajunge la capăt, deci textul lui X cere ca A să fie nesingulară', () => {
+    const { rez, text } = vederea('INV_GPP', { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]] }, 'X')
+    expect(rez.final).toBe('gata')
+    expect(text.ro).toMatch(/; dacă A este nesingulară, .* este A⁻¹$/)
+    expect(text.en).toMatch(/; if A is nonsingular, .* is A⁻¹$/)
+  })
+
+  it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
+    // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
+    expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])
+    for (const [id, ro, en] of [['LINV', 'l_ii ≠ 0 pentru i < j', 'l_ii ≠ 0 for i < j'], ['UINV', 'u_ii ≠ 0 pentru i > j', 'u_ii ≠ 0 for i > j']]) {
+      const { text } = algoritm(id)!.fisa!.invariant!.seMentine!
+      for (const [t, conditie, zerouri] of [[text.ro, ro, 'ecuații dau 0'], [text.en, en, 'equations give 0']]) {
+        expect(t).toContain(conditie)
+        expect(t.indexOf(conditie), t).toBeLessThan(t.indexOf(zerouri))
+      }
+    }
+  })
+
   it('INV_GPP: matricele etapelor sunt M_k, din multiplicatorii salvați în g, și P_k, la fiecare trecere', () => {
     const fisa = algoritm('INV_GPP')!.fisa!
     const exemplu = fisa.exemple[0].valori

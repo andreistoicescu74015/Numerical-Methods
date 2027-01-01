@@ -24,13 +24,13 @@ const inversaCurenta = (m: Moment) => {
 
 const X: Vedere = {
   nume: 'X',
-  text: { ro: 'grila lui A fără multiplicatorii nefolosiți încă: pornește de la U⁻¹, iar la final este A⁻¹', en: 'the grid of A without the multipliers not used yet: it starts from U⁻¹, and at the end it is A⁻¹' },
+  text: { ro: 'grila lui A fără multiplicatorii nefolosiți încă; dacă A este nesingulară, pornește de la U⁻¹, iar la final este A⁻¹', en: 'the grid of A without the multipliers not used yet; if A is nonsingular, it starts from U⁻¹, and at the end it is A⁻¹' },
   // valorile lui A sunt, pe rand, cea de la intrare, cea data de GPP si cea data de UINV
   calcul: (m) => (m.drum('A').length < 3 ? null : inversaCurenta(m)),
 }
 const U: Vedere = {
   nume: 'U',
-  text: { ro: 'matricea superior triunghiulară dată de GPP, peste care UINV scrie inversa ei', en: 'the upper triangular matrix given by GPP, over which UINV writes its inverse' },
+  text: { ro: 'matricea superior triunghiulară dată de GPP; când este nesingulară, UINV scrie peste ea inversa ei', en: 'the upper triangular matrix given by GPP; when it is nonsingular, UINV writes its inverse over it' },
   calcul: (m) => {
     const dupaGPP = m.drum('A')[1]
     const { n } = matrice(m.stare, 'A')

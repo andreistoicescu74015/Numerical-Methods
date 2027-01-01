@@ -47,9 +47,11 @@ export function verificaInversa(d: DateVerificare, nume: string, amandoua = fals
 // Inversa X a lui T, scrisa peste ea coloana cu coloana; `jos`: T este inferior triunghiulara, iar coloanele se iau de
 // la prima la ultima, altfel este superior triunghiulara, iar coloanele se iau de la ultima la prima.
 
+const esteTriunghiulara = (T: string, jos: boolean): Text => (jos ? { ro: `${T} este inferior triunghiulară`, en: `${T} is lower triangular` } : { ro: `${T} este superior triunghiulară`, en: `${T} is upper triangular` })
+
 export const coloaneInversa = (T: string, jos: boolean): Vedere => ({
   nume: 'X',
-  text: { ro: `elementele calculate ale inversei; la final, ${T}X = I`, en: `the computed entries of the inverse; at the end, ${T}X = I` },
+  text: { ro: `dacă ${esteTriunghiulara(T, jos).ro}, elementele calculate ale inversei ei; la final, ${T}X = I`, en: `if ${esteTriunghiulara(T, jos).en}, the computed entries of its inverse; at the end, ${T}X = I` },
   // fiecare celula se scrie o singura data, cu elementul ei din X
   calcul: (m) => {
     const S = matrice(m.stare, T)
@@ -60,22 +62,22 @@ export const coloaneInversa = (T: string, jos: boolean): Vedere => ({
 
 export function invariantInversa(T: string, jos: boolean, sursa: Sursa): Invariant {
   const t = T.toLowerCase()
-  const forma: Text = jos ? { ro: `${T} este inferior triunghiulară`, en: `${T} is lower triangular` } : { ro: `${T} este superior triunghiulară`, en: `${T} is upper triangular` }
+  const forma = esteTriunghiulara(T, jos)
   const ordinul = (m: Moment): number => matrice(m.intrari, T).n
   return {
     sursa,
     seMentine: jos
       ? {
           text: {
-            ro: `Pasul j află coloana j a lui X, adică soluția sistemului ${T} x_j = e_j. Cu ${T} inferior triunghiulară, primele j − 1 ecuații dau 0 pentru componentele de deasupra diagonalei. Ecuația j devine ${t}_jj x_jj = 1 și îl dă pe x_jj (instrucțiunea ${t}_jj ← x_jj = 1 / ${t}_jj), apoi fiecare ecuație i > j, cu termenul liber 0, îl dă pe x_ij din elementele x_kj cu j ≤ k < i, aflate deja (împărțirile cer ${t}_jj ≠ 0 și ${t}_ii ≠ 0). Elementele ${t}_ik citite, cu j ≤ k ≤ i, sunt încă ale lui ${T}: s-a scris doar peste primele j − 1 coloane și, în coloana j, deasupra liniei i. Coloanele aflate înainte nu se mai schimbă, deci egalitatea ține în primele j coloane.`,
-            en: `Step j finds column j of X, that is the solution of the system ${T} x_j = e_j. With ${T} lower triangular, the first j − 1 equations give 0 for the components above the diagonal. Equation j becomes ${t}_jj x_jj = 1 and gives x_jj (the instruction ${t}_jj ← x_jj = 1 / ${t}_jj), then every equation i > j, with the right-hand side 0, gives x_ij from the entries x_kj with j ≤ k < i, already found (the divisions need ${t}_jj ≠ 0 and ${t}_ii ≠ 0). The entries ${t}_ik that are read, with j ≤ k ≤ i, are still those of ${T}: only the first j − 1 columns have been overwritten and, in column j, the part above row i. The columns found before no longer change, so the equality holds in the first j columns.`,
+            ro: `Pasul j află coloana j a lui X, adică soluția sistemului ${T} x_j = e_j. Cu ${T} inferior triunghiulară și cu ${t}_ii ≠ 0 pentru i < j (pașii de dinainte au împărțit la ele), primele j − 1 ecuații dau 0 pentru componentele de deasupra diagonalei. Ecuația j devine ${t}_jj x_jj = 1 și îl dă pe x_jj (instrucțiunea ${t}_jj ← x_jj = 1 / ${t}_jj), apoi fiecare ecuație i > j, cu termenul liber 0, îl dă pe x_ij din elementele x_kj cu j ≤ k < i, aflate deja (împărțirile cer ${t}_jj ≠ 0 și ${t}_ii ≠ 0). Elementele ${t}_ik citite, cu j ≤ k ≤ i, sunt încă ale lui ${T}: s-a scris doar peste primele j − 1 coloane și, în coloana j, deasupra liniei i. Coloanele aflate înainte nu se mai schimbă, deci egalitatea ține în primele j coloane.`,
+            en: `Step j finds column j of X, that is the solution of the system ${T} x_j = e_j. With ${T} lower triangular and with ${t}_ii ≠ 0 for i < j (the earlier steps have divided by them), the first j − 1 equations give 0 for the components above the diagonal. Equation j becomes ${t}_jj x_jj = 1 and gives x_jj (the instruction ${t}_jj ← x_jj = 1 / ${t}_jj), then every equation i > j, with the right-hand side 0, gives x_ij from the entries x_kj with j ≤ k < i, already found (the divisions need ${t}_jj ≠ 0 and ${t}_ii ≠ 0). The entries ${t}_ik that are read, with j ≤ k ≤ i, are still those of ${T}: only the first j − 1 columns have been overwritten and, in column j, the part above row i. The columns found before no longer change, so the equality holds in the first j columns.`,
           },
           formula: `${t}_{jj} x_{jj} = 1, \\qquad \\sum_{k=j}^{i} ${t}_{ik} x_{kj} = 0 \\quad (i > j)`,
         }
       : {
           text: {
-            ro: `Pasul j, de la n spre 1, află coloana j a lui X, adică soluția sistemului ${T} x_j = e_j. Cu ${T} superior triunghiulară, ultimele n − j ecuații dau 0 pentru componentele de sub diagonală. Ecuația j devine ${t}_jj x_jj = 1 și îl dă pe x_jj (instrucțiunea ${t}_jj ← x_jj = 1 / ${t}_jj), apoi, de jos în sus, fiecare ecuație i < j, cu termenul liber 0, îl dă pe x_ij din elementele x_kj cu i < k ≤ j, aflate deja (împărțirile cer ${t}_jj ≠ 0 și ${t}_ii ≠ 0). Elementele ${t}_ik citite, cu i ≤ k ≤ j, sunt încă ale lui ${T}: s-a scris doar peste ultimele n − j coloane și, în coloana j, sub linia i. Coloanele aflate înainte nu se mai schimbă, deci egalitatea ține în ultimele n − j + 1 coloane.`,
-            en: `Step j, from n down to 1, finds column j of X, that is the solution of the system ${T} x_j = e_j. With ${T} upper triangular, the last n − j equations give 0 for the components below the diagonal. Equation j becomes ${t}_jj x_jj = 1 and gives x_jj (the instruction ${t}_jj ← x_jj = 1 / ${t}_jj), then, from the bottom up, every equation i < j, with the right-hand side 0, gives x_ij from the entries x_kj with i < k ≤ j, already found (the divisions need ${t}_jj ≠ 0 and ${t}_ii ≠ 0). The entries ${t}_ik that are read, with i ≤ k ≤ j, are still those of ${T}: only the last n − j columns have been overwritten and, in column j, the part below row i. The columns found before no longer change, so the equality holds in the last n − j + 1 columns.`,
+            ro: `Pasul j, de la n spre 1, află coloana j a lui X, adică soluția sistemului ${T} x_j = e_j. Cu ${T} superior triunghiulară și cu ${t}_ii ≠ 0 pentru i > j (pașii de dinainte au împărțit la ele), ultimele n − j ecuații dau 0 pentru componentele de sub diagonală. Ecuația j devine ${t}_jj x_jj = 1 și îl dă pe x_jj (instrucțiunea ${t}_jj ← x_jj = 1 / ${t}_jj), apoi, de jos în sus, fiecare ecuație i < j, cu termenul liber 0, îl dă pe x_ij din elementele x_kj cu i < k ≤ j, aflate deja (împărțirile cer ${t}_jj ≠ 0 și ${t}_ii ≠ 0). Elementele ${t}_ik citite, cu i ≤ k ≤ j, sunt încă ale lui ${T}: s-a scris doar peste ultimele n − j coloane și, în coloana j, sub linia i. Coloanele aflate înainte nu se mai schimbă, deci egalitatea ține în ultimele n − j + 1 coloane.`,
+            en: `Step j, from n down to 1, finds column j of X, that is the solution of the system ${T} x_j = e_j. With ${T} upper triangular and with ${t}_ii ≠ 0 for i > j (the earlier steps have divided by them), the last n − j equations give 0 for the components below the diagonal. Equation j becomes ${t}_jj x_jj = 1 and gives x_jj (the instruction ${t}_jj ← x_jj = 1 / ${t}_jj), then, from the bottom up, every equation i < j, with the right-hand side 0, gives x_ij from the entries x_kj with i < k ≤ j, already found (the divisions need ${t}_jj ≠ 0 and ${t}_ii ≠ 0). The entries ${t}_ik that are read, with i ≤ k ≤ j, are still those of ${T}: only the last n − j columns have been overwritten and, in column j, the part below row i. The columns found before no longer change, so the equality holds in the last n − j + 1 columns.`,
           },
           formula: `${t}_{jj} x_{jj} = 1, \\qquad \\sum_{k=i}^{j} ${t}_{ik} x_{kj} = 0 \\quad (i < j)`,
         },
