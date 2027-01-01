@@ -73,8 +73,8 @@ const fisa: Fisa = {
     en: 'Solves AX = B, with B of type n × p, that is p systems with the same matrix A: column j of X is the solution of the system whose right-hand side is column j of B. The factorization A = LU, done by algorithm LU, does not depend on B, so it is computed only once, and L and U are taken out of A as two triangular matrices. Then two triangular systems remain for each column: Ly = b_j, solved by forward substitution, and Ux_j = y, by back substitution (b_j and x_j are columns j of B and X).',
   },
   precizie: {
-    ro: 'Toate coloanele lui X se calculează din aceiași factori, iar fără pivotare un element l_kk mic față de restul liniei k îi poate strica, deci pot ieși greșite mai multe coloane deodată. În dublă precizie, pentru A = [10⁻²⁰ 1; 1 1] și B = [1 1; 2 0], X iese [0 0; 1 1], deși soluția exactă este foarte aproape de [1 −1; 1 1].',
-    en: 'All columns of X are computed from the same factors, and without pivoting an entry l_kk that is small against the rest of row k can spoil them, so several columns can come out wrong at once. In double precision, for A = [10⁻²⁰ 1; 1 1] and B = [1 1; 2 0], X comes out [0 0; 1 1], although the exact solution is very close to [1 −1; 1 1].',
+    ro: 'Toate coloanele lui X se calculează din aceiași factori, iar fără pivotare un element l_kk mic față de numerele pe care le împarte îi poate strica, deci pot ieși greșite mai multe coloane deodată. În dublă precizie, pentru A = [10⁻²⁰ 1; 1 1] și B = [1 1; 2 0], X iese [0 0; 1 1], deși soluția exactă este foarte aproape de [1 −1; 1 1].',
+    en: 'All columns of X are computed from the same factors, and without pivoting an entry l_kk that is small against the numbers it divides can spoil them, so several columns can come out wrong at once. In double precision, for A = [10⁻²⁰ 1; 1 1] and B = [1 1; 2 0], X comes out [0 0; 1 1], although the exact solution is very close to [1 −1; 1 1].',
   },
   echivalent: [
     {
