@@ -50,7 +50,7 @@ export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment,
 
   // ultimul pas, până la oprire, care a scris scalarul; -1: niciunul
   const scrisLa = (n: string): number => {
-    for (let k = oprire.pana; k >= 0; k--) if (rez.pasi[k].scalarScris?.nume === n || (k > 0 && !Object.is(rez.pasi[k].scalari[n], rez.pasi[k - 1].scalari[n]))) return k
+    for (let k = oprire.pana; k >= 0; k--) if (rez.pasi[k].scalarScris?.nume === n || (k > 0 && rez.pasi[k].scalari[n] !== rez.pasi[k - 1].scalari[n])) return k
     return -1
   }
   // Un indice este numit în text singur, "coloana k", sau într-un indice de jos, a_ik. Se caută în engleză: în română, "i" este
