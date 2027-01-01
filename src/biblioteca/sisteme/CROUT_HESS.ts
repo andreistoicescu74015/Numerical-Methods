@@ -98,8 +98,8 @@ const fisa: Fisa = {
     en: 'The Crout factorization H = LU, with ones on the diagonal of U, for an upper Hessenberg matrix, that is a square one with zeros below the first subdiagonal. L comes out lower bidiagonal: it has the diagonal, with the entries l_kk, and the subdiagonal, which is the subdiagonal of H itself. At the start l_11 = h_11, and row 1 of U is row 1 of H divided by l_11. Then, at each step k = 2 : n, a single entry of L is computed, l_kk, and a single product remains from the Crout sum for row k of U. L and U overwrite H; the unit diagonal of U is not stored.',
   },
   precizie: {
-    ro: 'Fără pivotare, un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar rotunjirile pot strica factorii și la o matrice bine condiționată. În dublă precizie, pentru H = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
-    en: 'Without pivoting, an entry l_kk that is small against the rest of row k makes the entries of U very large, and rounding can spoil the factors even for a well-conditioned matrix. In double precision, for H = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
+    ro: 'Fără pivotare, un element l_kk mic față de numerele pe care le împarte face elementele liniei k a lui U foarte mari, iar rotunjirile pot strica factorii și la o matrice bine condiționată. În dublă precizie, pentru H = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
+    en: 'Without pivoting, an entry l_kk that is small against the numbers it divides makes the entries of row k of U very large, and rounding can spoil the factors even for a well-conditioned matrix. In double precision, for H = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
   alegere: {
     ro: 'Când se cere chiar H = LU, fără interschimbări, iar submatricele lider H[1], ..., H[n−1] sunt nesingulare. Altfel, GPP_HESS nu face mai mulți flopi și ține multiplicatorii la cel mult 1 în modul.',
