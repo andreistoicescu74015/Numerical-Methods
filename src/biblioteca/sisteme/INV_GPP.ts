@@ -62,7 +62,9 @@ const invariant: Invariant = {
   tex: (m) => {
     const r = ramasi(m)
     const pas = (j: number) => `M_{${j}} P_{${j}}`
-    return r === 0 ? 'X A = I_n' : m.completi === 0 ? 'X U = I_n' : `X\\, ${r === 1 ? pas(1) : r === 2 ? `${pas(2)} ${pas(1)}` : `${pas(r)} \\cdots ${pas(1)}`}\\, A = I_n`
+    const egalitatea = r === 0 ? 'X A = I_n' : m.completi === 0 ? 'X U = I_n' : `X\\, ${r === 1 ? pas(1) : r === 2 ? `${pas(2)} ${pas(1)}` : `${pas(r)} \\cdots ${pas(1)}`}\\, A = I_n`
+    // pe o matrice singulara rotunjirile pot duce rularea pana la capat, cu o abatere mica fata de elementele uriase ale lui X
+    return `\\det A \\neq 0 \\;\\Rightarrow\\; ${egalitatea}`
   },
   text: (m) => {
     const [c, r] = [m.completi, ramasi(m)]

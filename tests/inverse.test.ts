@@ -1,6 +1,7 @@
 // Algoritmii care scriu inversa peste matrice (LINV, UINV, INV_GPP): ce nu vad testele care merg pe orice fisa.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import { invariant } from '../src/invarianti'
 import { granite, moment } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -74,6 +75,17 @@ describe('inversele scrise peste matrice', () => {
     expect(rez.final).toBe('gata')
     expect(text.ro).toMatch(/; dacă A este nesingulară, .* este A⁻¹$/)
     expect(text.en).toMatch(/; if A is nonsingular, .* is A⁻¹$/)
+  })
+
+  it('INV_GPP: pe o matrice singulară verificarea poate spune "ok" despre un X care nu este inversa, deci și formula cere ca A să fie nesingulară', () => {
+    const A = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    const { program, rez } = ruleaza('INV_GPP', { A })
+    const ceRamane = granite(program, rez).map((g) => invariant(algoritm('INV_GPP')!, program, rez, { A }, g.pas)!)
+    expect(ceRamane.at(-1)!.abatere).toBeLessThan(PRAG)
+    // XA fara rotunjiri: elementele lui X sunt multipli de 1/2
+    const X = linii(rez.stare.A as Matrice).map((l) => l.map((x) => BigInt(2 * x)))
+    expect(X.map((l) => [0, 1, 2].map((j) => Number(l.reduce((s, x, k) => s + x * BigInt(A[k][j]), 0n)) / 2))).toEqual([[0.5, -2, -4.5], [-1, 4, 9], [1.5, 0, -1.5]])
+    expect(ceRamane.map((x) => x.tex)).toEqual(['X U = I_n', 'X\\, M_{1} P_{1}\\, A = I_n', 'X A = I_n'].map((x) => `\\det A \\neq 0 \\;\\Rightarrow\\; ${x}`))
   })
 
   it('INV_GPP: fiecare text al invariantului cere ca A să fie nesingulară, iar matricea lui GPP este cea cu zerouri în locul multiplicatorilor', () => {
