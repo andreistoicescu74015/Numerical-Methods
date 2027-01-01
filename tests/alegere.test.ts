@@ -186,9 +186,9 @@ describe('faptele din "Când îl alegi"', () => {
     expect(ruleaza('KACZMARZ', { ...lat, A: [[1, 1], [1, 1], [1, 2]], b: [1, 3, 2], x: [0, 0] }).final).toBe('stop')
   })
 
-  it('RFG, ROTG: un reflector anulează tot ce este sub poziția k, o rotație un singur element și schimbă doar două linii', () => {
+  it('RFG, ROTG: un reflector anulează tot ce este sub poziția k și poate schimba toate liniile de acolo; o rotație anulează un singur element și schimbă doar două linii', () => {
     spune('RFG', 'Când sunt de anulat toate componentele unui vector de sub o poziție dată: un singur reflector le face 0 pe toate, pe când ROTG anulează câte una.', 'When all the components of a vector below a given position are to be annihilated: a single reflector makes them all 0, while ROTG annihilates one at a time.')
-    spune('ROTG', 'Când este de anulat un singur element al unei matrice: aplicată la stânga, rotația schimbă doar două linii, deci zerourile din celelalte rămân.', 'When a single entry of a matrix is to be annihilated: applied from the left, the rotation changes only two rows, so the zeros of the others stay.')
+    spune('ROTG', 'Când este de anulat un singur element al unei coloane, nu toate de sub o poziție: aplicată la stânga, rotația schimbă doar două linii, pe când reflectorul dat de RFG poate schimba și altele.', 'When a single entry of a column is to be annihilated, not all those below a position: applied from the left, the rotation changes only two rows, while the reflector given by RFG can change others too.')
     const reflectorul = (x: number[], k: number) => {
       const rez = ruleaza('RFG', { x, k })
       const u = vec(rez, 'x').map((v, i) => (i < k - 1 ? 0 : i === k - 1 ? rez.scalari.β : v))
@@ -215,7 +215,15 @@ describe('faptele din "Când îl alegi"', () => {
       const dupa = ori(rotatia(coloana(H, n - 2), n - 2, n - 1), H)
       expect(dupa.slice(0, n - 2), unde).toEqual(H.slice(0, n - 2))
       expect(Math.abs(dupa[n - 1][n - 2]), unde).toBeLessThan(1e-12)
+      // elementul (n, 1) al unei matrice pline: rotatia schimba liniile 1 si n, reflectorul pe toate
+      const A = aleatoare(n, n, rnd)
+      const schimbate = (P: M) => ori(P, A).flatMap((l, i) => (abatereV(l, A[i]) > 1e-9 ? [i + 1] : []))
+      expect([schimbate(rotatia(coloana(A, 0), 0, n - 1)), schimbate(reflectorul(coloana(A, 0), 1))], unde).toEqual([[1, n], A.map((_, i) => i + 1)])
     })
+    // cand celelalte elemente de sub pozitie sunt deja 0, si reflectorul schimba doar doua linii
+    const U = reflectorul([3, 0, 0, 4], 1)
+    expect([0, 3].map((i) => U[i][i] === 1)).toEqual([false, false])
+    expect(U.slice(1, 3)).toEqual(unitate(4).slice(1, 3))
   })
 
   it('QR: reflectorii aplicați lui A și b păstrează norma reziduului, deci x rămâne același; matricele eliminării schimbă norma și pe x; cu coloane dependente, x nu este unul singur', () => {

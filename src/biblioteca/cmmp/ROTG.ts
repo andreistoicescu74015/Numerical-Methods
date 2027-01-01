@@ -36,8 +36,8 @@ const fisa: Fisa = {
     en: 'When the components are very large or very small, the squares in ‖x‖ overflow or underflow: in double precision, for x = (10²⁰⁰, 10²⁰⁰) the algorithm stops at the norm, and for x = (10⁻²⁰⁰, 10⁻²⁰⁰) r = 0 and P = I come out, with no signal. Without overflow and underflow, the pair (c, s) is rebuilt from z with a relative error of the order of the machine precision, because z keeps the smaller in absolute value of c and s (c as 1/c); if s were always kept, c = √(1 − s²) would lose digits when |s| is close to 1, and for x = (10⁻⁸, 1) it would give c = 0 instead of ≈ 10⁻⁸.',
   },
   alegere: {
-    ro: 'Când este de anulat un singur element al unei matrice: aplicată la stânga, rotația schimbă doar două linii, deci zerourile din celelalte rămân.',
-    en: 'When a single entry of a matrix is to be annihilated: applied from the left, the rotation changes only two rows, so the zeros of the others stay.',
+    ro: 'Când este de anulat un singur element al unei coloane, nu toate de sub o poziție: aplicată la stânga, rotația schimbă doar două linii, pe când reflectorul dat de RFG poate schimba și altele.',
+    en: 'When a single entry of a column is to be annihilated, not all those below a position: applied from the left, the rotation changes only two rows, while the reflector given by RFG can change others too.',
   },
   echivalent: [
     {
@@ -330,8 +330,8 @@ altfel
         en: 'It annihilates a single component, with a rotation given by two numbers, c and s; RFG annihilates all the components below position k, with a reflector given by the vector u.',
       },
       castig: {
-        ro: 'Aplicată la stânga unei matrice, o rotație schimbă doar două linii, deci zerourile din celelalte rămân: se potrivește matricelor cu structură, ca cele Hessenberg, unde este puțin de anulat. Pentru o coloană plină este nevoie de câte o rotație pentru fiecare zero, iar triangularizarea unei matrice pline mari costă de aproximativ 1.5 ori cât cea cu reflectori.',
-        en: 'Applied to a matrix from the left, a rotation changes only two rows, so the zeros of the others stay: it suits structured matrices, such as Hessenberg ones, where there is little to annihilate. A full column needs one rotation for every zero, and triangularizing a large full matrix costs about 1.5 times as much as with reflectors.',
+        ro: 'Rotațiile se potrivesc matricelor cu structură, ca cele Hessenberg, unde este puțin de anulat, dar pentru o coloană plină este nevoie de câte una pentru fiecare zero. Triangularizarea unei matrice pline mari costă de aproximativ 1.5 ori cât cea cu reflectori.',
+        en: 'Rotations suit structured matrices, such as Hessenberg ones, where there is little to annihilate, but a full column needs one for every zero. Triangularizing a large full matrix costs about 1.5 times as much as with reflectors.',
       },
       intrari: (v) => ({ x: v.x, k: 1 }),
     },
