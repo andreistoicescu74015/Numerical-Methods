@@ -21,7 +21,7 @@ function rulare(id: string, { intrari, cifre }: { intrari?: Intrari; cifre?: num
   const toate = opriri(program, rez, fisa.etape)
   const randuri = (nivel: Nivel, k: number, alte: { ascuns?: boolean; scrie?: (x: number) => string } = {}) => {
     const oprire = toate[nivel].at(k)!
-    return randuriVariabile({ fisa, rez, intrari: date, oprire, moment: moment(fisa, program, rez, date, oprire.pana), ascuns: false, ...alte })
+    return randuriVariabile({ fisa, rez, intrari: date, oprire, elemente: toate.element, moment: moment(fisa, program, rez, date, oprire.pana), ascuns: false, ...alte })
   }
   return { fisa, program, rez, date, toate, randuri }
 }
@@ -86,6 +86,54 @@ describe('rândurile', () => {
     expect(d.randuri('element', k).filter((x) => x.fel === 'indice').map((x) => x.nume)).toEqual(['k', 'j', 'i'])
   })
 
+  it('un scalar rămas de la alt pas al buclei spune de la care, ca textul lui despre k să fie adevărat', async () => {
+    const d = rulare('S_GPP', { intrari: { A: [[1, 2, 1], [2, 1, 1], [4, 1, 3]], b: [4, 4, 8] } })
+    const i_k = (nivel: Nivel, k: number) => {
+      const { valori, la } = d.randuri(nivel, k).find((x) => x.nume === 'i_k')!
+      return [valori![0].text, la]
+    }
+    const la = (f: (o: (typeof d.toate.tact)[number]) => boolean) => d.toate.tact.findIndex(f)
+    // eliminarea de la k = 1: linia 3 are cel mai mare element al coloanei 1
+    expect(i_k('tact', la((o) => o.etapa === 3))).toEqual(['3', undefined])
+    // a doua buclă după k, pasul 1: valoarea este a ultimei eliminări, k = 2
+    const [b1, b2] = [1, 2].map((k) => la((o) => o.etapa === 4 && o.bucle[0].valoare === k))
+    expect([i_k('tact', b1), i_k('tact', b2)]).toEqual([['3', 'k = 2'], ['3', undefined]])
+    // după bucle, nici legenda nu mai are un k
+    expect(i_k('tact', -1)).toEqual(['3', 'k = 2'])
+    // la element, antetul buclei are deja k = 2, iar i_k este încă al lui k = 1
+    const antet = d.toate.element.findIndex((o) => d.rez.pasi[o.pana]?.fel === 'antet' && o.linii[0] === 3 && o.bucle[0].valoare === 2)
+    expect(i_k('element', antet)).toEqual(['3', 'k = 1'])
+
+    const scris = async (limba: 'ro' | 'en') => {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      return citite(await deseneaza(d.randuri('tact', b1))).find(([n]) => n === 'i_k')![2]
+    }
+    expect(await scris('ro')).toBe('la k = 2: linia celui mai mare element, în modul, din coloana k, de la diagonală în jos')
+    expect(await scris('en')).toBe('at k = 2: the row of the largest entry, in absolute value, of column k, on or below the diagonal')
+  })
+
+  it('un scalar dintr-o buclă interioară încheiată spune și indicele ei', () => {
+    const d = rulare('QR')
+    const ν = (k: number) => d.randuri('tact', k).find((x) => x.nume === 'ν')
+    const la = (etapa: number, k: number) => d.toate.tact.findIndex((o) => o.etapa === etapa && o.bucle[0].valoare === k)
+    expect(ν(la(1, 1))).toBeUndefined()
+    // A are două coloane, deci la k = 2 nu se mai calculează niciun ν
+    expect([ν(la(3, 1))!.la, ν(la(0, 2))!.la]).toEqual(['j = 2', 'k = 1, j = 2'])
+    // s nu s-a scris într-o buclă
+    expect(d.randuri('tact', -1).find((x) => x.nume === 's')!.la).toBeUndefined()
+  })
+
+  it('un text care nu numește indicele rămâne singur', () => {
+    const program = parseaza('s ← 0\npentru i = 1 : 3\n    s ← s + i\nt ← s')
+    const rez = urma(program, {})
+    const { element } = opriri(program, rez, null)
+    const la = (en: string) => {
+      const fisa = { ...algoritm('GPP')!.fisa!, variabile: { s: { ro: en, en } } }
+      return randuriVariabile({ fisa, rez, intrari: {}, oprire: element.at(-1)!, elemente: element, moment: null, ascuns: false })[0].la
+    }
+    expect(['the sum so far', 'the sum of the first i numbers', 'the sum up to a_ii', 'the sum in l_ki'].map(la)).toEqual([undefined, 'i = 3', 'i = 3', 'i = 3'])
+  })
+
   it('înainte de primul pas nu este nimic de arătat', async () => {
     const r = rulare('GPP').randuri('tact', 0)
     expect(r).toEqual([])
@@ -113,7 +161,8 @@ describe('rândurile', () => {
     const sursa = 's ← 0\npentru i = 1 : q\n    s ← s + i\nfie x[n]'
     const program = parseaza(sursa)
     const rez = urma(program, d.date)
-    const r = randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: opriri(program, rez, null).tact[2], moment: null, ascuns: false })
+    const { tact, element } = opriri(program, rez, null)
+    const r = randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: tact[2], elemente: element, moment: null, ascuns: false })
     expect(scurt(r)).toEqual([['i', '1'], ['s', '1']])
     expect(citite(await deseneaza(r))[1]).toEqual(['s', '1', ''])
   })

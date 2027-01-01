@@ -2,7 +2,7 @@
 import { Fragment } from 'react'
 import type { Fisa, Moment } from '../biblioteca/fisa'
 import type { Intrari, Rezultat } from '../motor/interpretor'
-import type { Oprire } from '../niveluri'
+import { oprireaLa, type Oprire } from '../niveluri'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
 import { VARIABILE } from '../texte/banda'
@@ -17,6 +17,8 @@ export interface RandVariabila {
   valori?: { text: string; calculata: boolean }[]
   // ce ține; lipsă la indicii buclelor și la un pseudocod fără fișă
   text?: Fisa['variabile'][string]
+  // "k = 1, j = 3": indicii de la care a rămas un scalar, dintre cei numiți în textul lui, când nu sunt cei ai opririi
+  la?: string
 }
 
 interface LaOprire {
@@ -25,6 +27,8 @@ interface LaOprire {
   rez: Rezultat
   intrari: Intrari
   oprire: Oprire
+  // opririle nivelului "element", de unde se știe în ce bucle s-a scris un scalar
+  elemente: Oprire[]
   // momentul opririi; null fără fișă
   moment: Moment | null
   // rezultatul ultimului pas al opririi este încă ascuns de o întrebare
@@ -35,16 +39,29 @@ interface LaOprire {
 
 // Variabilele care au o valoare la oprirea aceasta: întâi indicii buclelor în care este ea, apoi scalarii și tablourile pe
 // care le face algoritmul, în ordinea fișei. Intrările nu sunt aici: ce sunt ele scrie la "Intrări".
-export function randuriVariabile({ fisa, rez, intrari, oprire, moment, ascuns, scrie = fmtCelula }: LaOprire): RandVariabila[] {
+export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment, ascuns, scrie = fmtCelula }: LaOprire): RandVariabila[] {
   const pas = rez.pasi[oprire.pana]
   if (!pas) return []
   const indici = oprire.bucle.filter((b) => b.variabila !== null)
   const descrise = fisa?.variabile ?? {}
   const nume = (fisa ? Object.keys(descrise) : Object.keys(pas.scalari).filter((n) => n !== 'm' && n !== 'n')).filter((n) => !(n in intrari) && !indici.some((b) => b.variabila === n))
 
+  // ultimul pas, până la oprire, care a scris scalarul; -1: niciunul
+  const scrisLa = (n: string): number => {
+    for (let k = oprire.pana; k >= 0; k--) if (rez.pasi[k].scalarScris?.nume === n || (k > 0 && !Object.is(rez.pasi[k].scalari[n], rez.pasi[k - 1].scalari[n]))) return k
+    return -1
+  }
+  // Un indice este numit în text singur, "coloana k", sau într-un indice de jos, a_ik. Se caută în engleză: în română, "i" este
+  // și pronume.
+  const numit = (v: string, text = '') => new RegExp(`(?<!\\p{L})${v}(?!\\p{L})|_\\p{L}*${v}`, 'u').test(text)
+  const deLa = (n: string): string =>
+    elemente[oprireaLa(elemente, scrisLa(n))].bucle
+      .filter((b) => b.variabila !== null && numit(b.variabila, descrise[n]?.en) && !indici.some((x) => x.variabila === b.variabila && x.valoare === b.valoare))
+      .map((b) => `${b.variabila} = ${b.valoare}`)
+      .join(', ')
   const scalari = nume
     .filter((n) => n in pas.scalari)
-    .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n] }))
+    .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n], la: deLa(n) || undefined }))
   const tablouri = nume
     .filter((n) => moment?.stare[n])
     .map((n): RandVariabila => {
@@ -71,7 +88,7 @@ export function LegendaVariabile({ randuri }: { randuri: RandVariabila[] }) {
     <section className="legenda-variabile">
       <h2>{x('titlu')}</h2>
       <dl>
-        {randuri.map(({ nume, fel, valori, text }) => {
+        {randuri.map(({ nume, fel, valori, text, la }) => {
           const lipsa = (valori ?? []).flatMap((v, k) => (v.calculata ? [] : [`${nume}_${k + 1}`]))
           return (
             <div key={nume}>
@@ -88,6 +105,7 @@ export function LegendaVariabile({ randuri }: { randuri: RandVariabila[] }) {
                 {fel === 'tablou' && valori && ')'}
               </dd>
               <dd>
+                {la && <span className="la-pasul">{x('la', la)} </span>}
                 {fel === 'indice' ? x('indice') : text && <Scris text={text[limba]} />}
                 {lipsa.length > 0 && (
                   <span className="necalculat">
