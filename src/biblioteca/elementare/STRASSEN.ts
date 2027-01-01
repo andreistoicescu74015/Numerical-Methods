@@ -42,8 +42,8 @@ const fisa: Fisa = {
     en: 'Computes C = AB for two square matrices of the same even order, with 7 block multiplications instead of 8. A, B and C are each split into four blocks of order n/2. The usual rule of the block product needs 8 multiplications, for instance C_11 = A_11 B_11 + A_12 B_21, and 4 additions. The formulas of Strassen first compute 7 matrices, M_1 to M_7, each with a single multiplication of blocks or of sums and differences of blocks, then obtain the blocks of C by additions and subtractions only. A single level is done here: the 7 multiplications are computed with the usual algorithm, matmul. Applied in the same way to these multiplications too, on smaller and smaller blocks, the formulas lower the order of the cost from n³ to n^(log₂7), about n^2.81.',
   },
   precizie: {
-    ro: 'Pentru un n dat, eroarea fiecărui element al lui C este cel mult de ordinul preciziei mașinii înmulțite cu max |a_ij| · max |b_ij|, deci un element mai mic decât această eroare poate ieși fără nicio cifră corectă. În dublă precizie, pentru A = I și B = [1 10⁻⁸; 10⁻⁸ 10⁻¹⁶] iese c_22 = 0 în loc de 10⁻¹⁶, pe care matmul îl dă exact.',
-    en: 'For a given n, the error of every entry of C is at most of the order of the machine precision times max |a_ij| · max |b_ij|, so an entry smaller than this error can come out with no correct digit. In double precision, for A = I and B = [1 10⁻⁸; 10⁻⁸ 10⁻¹⁶] it gives c_22 = 0 instead of 10⁻¹⁶, which matmul gives exactly.',
+    ro: 'Pentru un n dat, dacă nu apar depășiri, eroarea fiecărui element al lui C este cel mult de ordinul preciziei mașinii înmulțite cu max |a_ij| · max |b_ij|, deci un element mai mic decât această eroare poate ieși fără nicio cifră corectă: în dublă precizie, pentru A = I și B = [1 10⁻⁸; 10⁻⁸ 10⁻¹⁶], c_22 iese 0 în loc de 10⁻¹⁶. Sumele de blocuri pot depăși și când elementele lui AB sunt reprezentabile: în dublă precizie, pentru A = 1.5 · 10³⁰⁸ I și B = I, algoritmul se oprește, iar matmul dă C = A.',
+    en: 'For a given n, if nothing overflows or underflows, the error of every entry of C is at most of the order of the machine precision times max |a_ij| · max |b_ij|, so an entry smaller than this error can come out with no correct digit: in double precision, for A = I and B = [1 10⁻⁸; 10⁻⁸ 10⁻¹⁶], c_22 comes out 0 instead of 10⁻¹⁶. The sums of blocks can overflow also when the entries of AB are representable: in double precision, for A = 1.5 · 10³⁰⁸ I and B = I, the algorithm stops, and matmul gives C = A.',
   },
   alegere: {
     ro: 'Când n este par și mare: de la n = 100 în sus, un nivel face cu peste 10% mai puțini flopi decât matmul, iar la n ≤ 18 nu face mai puțini. Elementele mici ale lui C pot pierde cifre.',
@@ -173,6 +173,16 @@ C(k+1:n, k+1:n) ← M1 - M5 + M6 + M7`,
       },
       valori: { A: [[1, 0], [0, 1]], B: [[1, 1e-8], [1e-8, 1e-16]] },
       final: 'gata',
+    },
+    {
+      id: 'depasire-superioara',
+      titlu: { ro: 'elemente foarte mari: depășire superioară', en: 'very large entries: overflow' },
+      explicatie: {
+        ro: 'B = I, deci C ar trebui să fie chiar A. M_1 cere însă A_11 + A_22 = 3 · 10³⁰⁸, mai mare decât orice număr reprezentabil în dublă precizie (cel mai mare este ≈ 1.8 · 10³⁰⁸), așa că algoritmul se oprește la primul dintre cele 7 produse. Produsul obișnuit înmulțește elementele lui A doar cu 1 și cu 0 și dă C = A.',
+        en: 'B = I, so C should be exactly A. But M_1 needs A_11 + A_22 = 3 · 10³⁰⁸, larger than any number representable in double precision (the largest is ≈ 1.8 · 10³⁰⁸), so the algorithm stops at the first of the 7 products. The usual product multiplies the entries of A only by 1 and by 0 and gives C = A.',
+      },
+      valori: { A: [[1.5e308, 0], [0, 1.5e308]], B: [[1, 0], [0, 1]] },
+      final: 'eroare',
     },
     {
       id: 'ordin-impar',
