@@ -23,7 +23,8 @@ export const reflectorulPasului: Vedere = {
 }
 
 // Elementele terminate ale lui R, calculata peste tabloul A in min(m − 1, n) pasi: linia i nu se mai schimba dupa pasul i,
-// iar cand pasii s-au incheiat sunt terminate toate. Din linia pasului in curs, doar ce s-a scris in el.
+// iar cand pasii s-au incheiat sunt terminate toate. Din linia pasului in curs, doar ce s-a scris in el. Sub diagonala, o
+// coloana terminata arata ce a ramas in tablou, ca R sa fie aceeasi cu cea verificata la sfarsit.
 export const factorR = (A: string): Vedere => ({
   nume: 'R',
   text: { ro: 'elementele calculate ale lui R', en: 'the computed entries of R' },
@@ -31,7 +32,7 @@ export const factorR = (A: string): Vedere => ({
     const S = matrice(m.stare, A)
     const gata = m.completi === Math.min(S.m - 1, S.n) ? S.m : m.completi
     const inPas = m.scriseInPas(A)
-    return grila(S.m, S.n, (i, j) => (j < i ? 0 : i <= gata || (i === m.completi + 1 && inPas.has(`${i}:${j}`)) ? la(S, i, j) : null))
+    return grila(S.m, S.n, (i, j) => (j < i ? (j <= m.completi ? la(S, i, j) : 0) : i <= gata || (i === m.completi + 1 && inPas.has(`${i}:${j}`)) ? la(S, i, j) : null))
   },
 })
 

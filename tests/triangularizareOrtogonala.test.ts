@@ -46,6 +46,20 @@ describe('triangularizarea ortogonală', () => {
     expect(`${Q.text.ro} ${Q.text.en}`).not.toMatch(/U_k|la final|at the end/)
   })
 
+  it('R arătată la sfârșit este cea verificată, și când sub diagonală au rămas elemente nenule', () => {
+    const cuResturi = ['TORT', 'ORTHT_H', 'ORTHT_HROT'].flatMap((id) => {
+      const f = algoritm(id)!.fisa!
+      const [{ nume }] = f.intrari
+      return f.exemple.filter((e) => e.final !== 'eroare').flatMap((e) => {
+        const { m } = momente(f, e.valori).at(-1)!
+        const R = linii(m.stare[nume] as Matrice)
+        expect(tabloul(f.vederi!.find((v) => v.nume === 'R')!.calcul(m)), `${id} ${e.id}`).toEqual(R)
+        return R.some((l, i) => l.some((x, j) => j < i && x !== 0)) ? [`${id} ${e.id}`] : []
+      })
+    })
+    expect(cuResturi).toEqual(['TORT foarte-mici', 'ORTHT_H plina', 'ORTHT_HROT plina'])
+  })
+
   it('componentele vectorilor Householder din U sunt valori păstrate la toate trei, deci au aceeași culoare, cea din legendă', () => {
     for (const id of ['TORT', 'CMMP', 'ORTHT_H']) {
       const f = algoritm(id)!.fisa!
