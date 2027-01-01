@@ -5,6 +5,8 @@ import { granite, moment } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
+import { PRAG, verifica } from '../src/motor/verificare'
+import { generator } from './ajutor'
 
 const ruleaza = (id: string, intrari: Intrari, sursa = algoritm(id)!.sursa) => {
   const program = parseaza(sursa)
@@ -23,7 +25,39 @@ const vederea = (id: string, intrari: Intrari, nume: string) => {
 const ori = (A: number[][], B: number[][]) => A.map((l) => B[0].map((_, j) => l.reduce((s, x, k) => s + x * B[k][j], 0)))
 const deLaI = (A: number[][]) => Math.max(...A.flatMap((l, i) => l.map((x, j) => Math.abs(x - (i === j ? 1 : 0)))))
 
+// cel mai mare reziduu de la sfarsitul rularii
+const reziduul = (id: string, intrari: Intrari, sursa?: string) => {
+  const { rez } = ruleaza(id, intrari, sursa)
+  expect(rez.final).toBe('gata')
+  return Math.max(...verifica(algoritm(id)!, intrari, rez.stare, rez.scalari).flatMap((r) => (r.fel === 'reziduu' ? [r.valoare] : [])))
+}
+
 describe('inversele scrise peste matrice', () => {
+  it.each([
+    ['LINV', { L: [[1, 0], [1, 1e-10]] }],
+    ['UINV', { U: [[1e-10, 1, 1], [0, 1, 1], [0, 0, 1]] }],
+  ])('%s: verificarea vede un semn greșit și când alt element al inversei este de 10¹⁰ ori mai mare', (id, intrari) => {
+    expect(reziduul(id, intrari)).toBeLessThan(1e-15)
+    expect(reziduul(id, intrari, algoritm(id)!.sursa.replace('-(Σ', '(Σ'))).toBeGreaterThan(0.1)
+  })
+
+  it('verificarea unei inverse nu dă vina pe o rulare bună: linii și coloane de mărimi foarte diferite, un zero ieșit din rotunjiri', () => {
+    const r = generator(5)
+    for (let t = 0; t < 200; t++) {
+      const n = 1 + (t % 7)
+      const marimi = Array.from({ length: n }, () => 10 ** (-12 * r()))
+      const jos = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j > i ? 0 : (2 * r() - 1) * marimi[t % 2 ? i : j])))
+      expect(reziduul('LINV', { L: jos })).toBeLessThan(1e-15)
+      expect(reziduul('UINV', { U: jos[0].map((_, j) => jos.map((l) => l[j])) })).toBeLessThan(1e-15)
+    }
+    // x_11 si x_21 sunt 0 in calcul exact; aici x_11 iese din rotunjiri, iar elementul (2, 1) al lui AX, x_11 - x_21, este chiar el
+    const A = [[3, 2, 1], [1, -1, 0], [0, -1, 0]]
+    const x11 = ruleaza('INV_GPP', { A }).rez.stare.A.d[0]
+    expect(x11).not.toBe(0)
+    expect(Math.abs(x11)).toBeLessThan(1e-15)
+    expect(reziduul('INV_GPP', { A })).toBeLessThan(PRAG)
+  })
+
   it.each([
     ['LINV', 'L', 'element-deasupra-diagonalei', 'dacă L este inferior triunghiulară', 'if L is lower triangular'],
     ['UINV', 'U', 'element-sub-diagonala', 'dacă U este superior triunghiulară', 'if U is upper triangular'],

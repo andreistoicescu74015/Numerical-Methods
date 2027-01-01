@@ -30,16 +30,37 @@ function eroareInversei(A: Matrice, X: Matrice, nume: string): Verificare[] {
   return [{ text: { ro: `${raport}, eroarea față de inversa exactă a matricei scrise în intrări`, en: `${raport}, the error against the exact inverse of the matrix written in the inputs` }, fel: 'eroare', valoare: normaInf(diferenta(X, exacta), A.n) / normaInf(exacta.d, A.n) }]
 }
 
-// Inversa X, scrisa peste matricea `nume`: cat de departe de I este produsul lor si, alaturi, eroarea lui X. Diferenta de
-// la I se raporteaza la ‖A‖ ‖X‖, pentru ca rotunjirile din produs cresc odata cu ele, oricat de bun ar fi algoritmul.
-// `amandoua`: si produsul in cealalta ordine, XA.
-export function verificaInversa(d: DateVerificare, nume: string, amandoua = false): Verificare[] {
+// Inversa X, scrisa peste matricea `nume`: cat de departe de I sunt produsele lor, in amandoua ordinile, si, alaturi, eroarea
+// lui X. Diferenta de la I se raporteaza la ‖A‖ ‖X‖, pentru ca rotunjirile din produs cresc odata cu ele, oricat de bun ar fi
+// algoritmul. Raportata la termenii fiecarui element, ca la o matrice triunghiulara, ar fi mare si la o rulare buna: un element
+// al lui X care este 0 in calcul exact poate iesi din rotunjiri, iar diferenta de langa el este atunci cat termenii
+// (A = [3 2 1; 1 -1 0; 0 -1 0]). De aceea, cand liniile lui A au marimi foarte diferite, un element gresit poate trece.
+export function verificaInversa(d: DateVerificare, nume: string): Verificare[] {
   const [A, X] = [dinDate(d, nume, 'intrari'), dinDate(d, nume, 'stare')]
   const rand = (produsul: string, P: Matrice): Verificare => {
     const raport = `‖${produsul} - I‖∞ / (‖${nume}‖∞ ‖X‖∞)`
     return { text: { ro: `${raport}, cu X inversa calculată`, en: `${raport}, with X the computed inverse` }, fel: 'reziduu', valoare: normaInf(diferenta(P, identitate(A.n)), A.n) / (normaInf(A.d, A.n) * normaInf(X.d, A.n)) }
   }
-  return [rand(`${nume}X`, produs(A, X)), ...(amandoua ? [rand(`X${nume}`, produs(X, A))] : []), ...eroareInversei(A, X, nume)]
+  return [rand(`${nume}X`, produs(A, X)), rand(`X${nume}`, produs(X, A)), ...eroareInversei(A, X, nume)]
+}
+
+// La fel, pentru o matrice triunghiulara. Fiecare coloana a lui X vine dintr-o substitutie, care greseste fiecare ecuatie cu putin
+// fata de termenii ei, deci diferenta de la I se raporteaza, la fiecare element, la termenii care il dau: un element gresit se vede
+// si cand altele sunt mult mai mari.
+export function verificaInversaTriunghiulara(d: DateVerificare, nume: string): Verificare[] {
+  const [T, X] = [dinDate(d, nume, 'intrari'), dinDate(d, nume, 'stare')]
+  let valoare = 0
+  for (let i = 1; i <= T.n; i++)
+    for (let j = 1; j <= T.n; j++) {
+      const termeni = Array.from({ length: T.n }, (_, k) => la(T, i, k + 1) * la(X, k + 1, j))
+      const marime = termeni.reduce((s, x) => s + Math.abs(x), 0)
+      valoare = Math.max(valoare, Math.abs(termeni.reduce((s, x) => s + x, i === j ? -1 : 0)) / (marime || 1))
+    }
+  const text = {
+    ro: `${nume}X față de I, cu X inversa calculată; diferența de la fiecare element, împărțită la suma modulelor termenilor lui`,
+    en: `${nume}X against I, with X the computed inverse; the difference at each entry, divided by the sum of the absolute values of its terms`,
+  }
+  return [{ text, fel: 'reziduu', valoare }, ...eroareInversei(T, X, nume)]
 }
 
 // ---------------------------------------------------------------- inversa unei matrice triunghiulare

@@ -2,7 +2,7 @@ import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { coloaneInversa, invariantInversa, verificaInversa } from '../inverse'
+import { coloaneInversa, invariantInversa, verificaInversaTriunghiulara } from '../inverse'
 
 const ALGORITM: Sursa = { doc: 'carte', loc: 'Algoritmul 1.21' }
 const DERIVAREA: Sursa = { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' }
@@ -182,7 +182,7 @@ pentru j = 1 : n
   invariant: invariantInversa('L', true, DERIVAREA),
 
   numpy: ['print("np.linalg.inv(L) =", np.linalg.inv(L), sep="\\n")', dif('{L}', 'np.linalg.inv(L)')],
-  verifica: (d) => verificaInversa(d, 'L'),
+  verifica: (d) => verificaInversaTriunghiulara(d, 'L'),
   teste: {
     cost: { intrari: (n, r) => ({ L: gen.inferioara(gen.dominanta(n, r), false) }), ordin: 3, exact: true },
     invariant: { intrari: (r) => ({ L: gen.cuNatura('inferior', [5, 5], r) }), pasi: 5 },

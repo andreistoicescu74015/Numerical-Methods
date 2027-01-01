@@ -395,7 +395,7 @@ pentru k = n-1 : -1 : 1
   invariant,
 
   numpy: ['print("np.linalg.inv(A) =", np.linalg.inv(A), sep="\\n")', dif('{A}', 'np.linalg.inv(A)'), '# produsul cu matricea data trebuie sa fie matricea unitate', dif('A @ {A}', 'np.eye(len(A))')],
-  verifica: (d) => verificaInversa(d, 'A', true),
+  verifica: (d) => verificaInversa(d, 'A'),
   teste: {
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(n, n, r) }), ordin: 3, exact: true },
     invariant: { intrari: (r) => ({ A: gen.cuNatura('nesingulara', [5, 5], r) }), pasi: 4 },

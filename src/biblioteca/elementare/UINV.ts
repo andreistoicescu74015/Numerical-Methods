@@ -2,7 +2,7 @@ import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import type { Fisa } from '../fisa'
 import * as gen from '../generatoare'
-import { coloaneInversa, invariantInversa, verificaInversa } from '../inverse'
+import { coloaneInversa, invariantInversa, verificaInversaTriunghiulara } from '../inverse'
 
 const ALGORITM: Sursa = { doc: 'carte', loc: 'Algoritmul 1.22' }
 const DERIVAREA: Sursa = { doc: 'carte', loc: 'secțiunea 1.9' }
@@ -172,7 +172,7 @@ pentru j = n : -1 : 1
   invariant: invariantInversa('U', false, DERIVAREA),
 
   numpy: ['print("np.linalg.inv(U) =", np.linalg.inv(U), sep="\\n")', dif('{U}', 'np.linalg.inv(U)')],
-  verifica: (d) => verificaInversa(d, 'U'),
+  verifica: (d) => verificaInversaTriunghiulara(d, 'U'),
   teste: {
     cost: { intrari: (n, r) => ({ U: gen.superioara(gen.dominanta(n, r), false) }), ordin: 3, exact: true },
     invariant: { intrari: (r) => ({ U: gen.cuNatura('superior', [5, 5], r) }), pasi: 5 },
