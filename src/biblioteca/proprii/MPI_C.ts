@@ -431,8 +431,8 @@ cât timp e > tol
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: e, prag: tol },
       {
         text: {
-          ro: '‖Ay - λy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de |μ - λ| √(2 tol) / ((1 - tol) ‖A‖_F), dar cel puțin 10⁻⁹',
-          en: '‖Ay - λy‖₂ / ‖A‖_F, how well y is an eigenvector, against |μ - λ| √(2 tol) / ((1 - tol) ‖A‖_F), but at least 10⁻⁹',
+          ro: '‖Ay - λy‖₂ / ‖A‖_F, cât de bine e y vector propriu, față de |μ - λ| √(2 (tol + rotunjirea lui e)) / ((1 - tol) ‖A‖_F), dar cel puțin 10⁻⁹',
+          en: '‖Ay - λy‖₂ / ‖A‖_F, how well y is an eigenvector, against |μ - λ| √(2 (tol + the rounding of e)) / ((1 - tol) ‖A‖_F), but at least 10⁻⁹',
         },
         fel: 'reziduu',
         valoare: norma2(diferenta(Ay, vectorDin(y.d.map((v) => lambda * v)))) / nA,
