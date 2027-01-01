@@ -331,7 +331,7 @@ pentru k = n-2 : -1 : 1
   },
   estimare: ({ forme: { A: [m, n] } }) => 4 * m * m * n + (4 * n ** 3) / 3,
 
-  forma: 'J = U^T A V = U_p \\cdots U_2 U_1\\, A\\, V_2 V_3 \\cdots V_{n-1} = \\begin{bmatrix} f_1 & g_1 & & \\\\ & f_2 & \\ddots & \\\\ & & \\ddots & g_{n-1} \\\\ & & & f_n \\\\ & & & \\end{bmatrix}, \\qquad p = \\min(m-1, n)',
+  forma: 'J = U^T A V = \\begin{bmatrix} f_1 & g_1 & & \\\\ & f_2 & \\ddots & \\\\ & & \\ddots & g_{n-1} \\\\ & & & f_n \\\\ & & & \\end{bmatrix}',
   etape: [
     {
       linii: [4, 6],
