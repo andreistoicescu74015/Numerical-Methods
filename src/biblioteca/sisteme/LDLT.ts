@@ -56,12 +56,13 @@ const invariant: Invariant = {
   tex: (m) => `${m.completi === tabloul(m.intrari, 'A').n - 1 ? 'D' : `D_{${m.completi + 1}}`} = ${congruenta(m.completi)}`,
   text: (m) => {
     const c = m.completi
-    if (c === 0) return { ro: 'Niciun pas nu s-a încheiat: matricea curentă este chiar A. Din ea se citește doar triunghiul inferior, deci A trebuie să fie simetrică.', en: 'No step is complete: the current matrix is A itself. Only its lower triangle is read, so A must be symmetric.' }
+    // intai sfarsitul, ca in `tex`: pe o matrice 1 × 1 nu este niciun pas de facut
     if (c === tabloul(m.intrari, 'A').n - 1)
       return {
         ro: 'Toți pașii s-au încheiat: dacă A este simetrică, matricea curentă este diagonală, deci este D, iar A = LDLᵀ. În grilă, D stă pe diagonală, iar sub ea stau elementele lui L.',
         en: 'All steps are complete: if A is symmetric, the current matrix is diagonal, so it is D, and A = LDLᵀ. In the grid, D sits on the diagonal, and below it are the entries of L.',
       }
+    if (c === 0) return { ro: 'Niciun pas nu s-a încheiat: matricea curentă este chiar A. Din ea se citește doar triunghiul inferior, deci A trebuie să fie simetrică.', en: 'No step is complete: the current matrix is A itself. Only its lower triangle is read, so A must be symmetric.' }
     return {
       ro: `Dacă A este simetrică, matricea curentă, obținută din A cu ${cate(c, 'prima matrice de eliminare, M_1, la stânga și cu transpusa ei', 'primele {0} matrice de eliminare, M_1 până la M_{0}, la stânga și cu transpusele lor')} la dreapta, este tot simetrică și are zerouri în afara diagonalei în ${cate(c, 'prima linie și în prima coloană', 'primele {0} linii și în primele {0} coloane')}. În grilă, în locul zerourilor de sub diagonală stau elementele lui L, iar din blocul rămas contează doar triunghiul inferior.`,
       en: `If A is symmetric, the current matrix, obtained from A with ${cate(c, 'the first elimination matrix, M_1, on the left and its transpose', 'the first {0} elimination matrices, M_1 to M_{0}, on the left and their transposes')} on the right, is still symmetric and has zeros outside the diagonal in ${cate(c, 'the first row and in the first column', 'the first {0} rows and in the first {0} columns')}. In the grid, the entries of L sit in place of the zeros below the diagonal, and only the lower triangle of the remaining block matters.`,

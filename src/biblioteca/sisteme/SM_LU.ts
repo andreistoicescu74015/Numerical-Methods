@@ -25,7 +25,7 @@ const invariant: Invariant = {
   text: (m) => {
     const c = m.completi
     if (c === 0) return { ro: 'Nicio coloană a lui X nu este încă gata: AX = B este egalitatea pe care o construiește bucla.', en: 'No column of X is done yet: AX = B is the equality that the loop builds.' }
-    if (c === tabloul(m.intrari, 'B').n) return { ro: 'Toate coloanele lui X sunt gata: AX = B.', en: 'All columns of X are done: AX = B.' }
+    if (c === tabloul(m.intrari, 'B').n) return { ro: `${cate(c, 'Singura coloană a lui X este gata', 'Toate coloanele lui X sunt gata')}: AX = B.`, en: `${cate(c, 'The only column of X is done', 'All columns of X are done')}: AX = B.` }
     return {
       ro: `${cate(c, 'Prima coloană a lui X este gata: este soluția sistemului cu prima coloană a lui B', 'Primele {0} coloane ale lui X sunt gata: sunt soluțiile sistemelor cu primele {0} coloane ale lui B')} ca termen liber.`,
       en: `${cate(c, 'The first column of X is done: it is the solution of the system with the first column of B', 'The first {0} columns of X are done: they are the solutions of the systems with the first {0} columns of B')} as the right-hand side.`,
