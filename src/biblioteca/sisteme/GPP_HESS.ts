@@ -196,8 +196,8 @@ pentru k = 1 : n-1
       id: 'plina',
       titlu: { ro: 'nesingulară, dar nu superior Hessenberg', en: 'nonsingular, but not upper Hessenberg' },
       explicatie: {
-        ro: 'Elementul h_31 = 2 nu este citit niciodată, deci nu poate fi ales pivot și rămâne neanulat pe poziția (3, 1): matricea obținută nu este superior triunghiulară. Rularea se termină fără niciun semnal. GPP, care citește toată coloana, triangularizează aceeași matrice.',
-        en: 'The entry h_31 = 2 is never read, so it cannot be chosen as pivot and stays, not annihilated, in position (3, 1): the matrix obtained is not upper triangular. The run ends without any signal. GPP, which reads the whole column, triangularizes the same matrix.',
+        ro: 'Elementul h_31 = 2 nu este citit niciodată, deci nu poate fi ales pivot și nu este anulat. La pasul 2, liniile 2 și 3 se interschimbă doar de la coloana 2 încolo, așa că în grilă el rămâne pe poziția (3, 1). Matricea obținută nu este superior triunghiulară, iar rularea se termină fără niciun semnal. GPP, care citește toată coloana, triangularizează aceeași matrice.',
+        en: 'The entry h_31 = 2 is never read, so it cannot be chosen as pivot and is not annihilated. At step 2, rows 2 and 3 are swapped only from column 2 on, so in the grid it stays in position (3, 1). The matrix obtained is not upper triangular, and the run ends without any signal. GPP, which reads the whole column, triangularizes the same matrix.',
       },
       valori: { H: [[2, 1, 1], [4, 3, 1], [2, 5, 4]] },
       final: 'altRezultat',
