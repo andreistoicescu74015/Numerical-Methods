@@ -32,6 +32,10 @@ const fisa: Fisa = {
     ro: 'În dublă precizie, un pivot calculat poate ieși 0 și la o matrice nesingulară foarte apropiată de una singulară, iar algoritmul se oprește la împărțire. Elementele cresc de cel mult 2ⁿ⁻¹ ori, margine atinsă doar pe matrice construite anume; în cele mai multe cazuri uzuale cresc puțin (de cel mult 22 de ori la 60 de matrice de ordinul 100 cu elemente uniforme în [−1, 1]).',
     en: 'In double precision a computed pivot can come out 0 also for a nonsingular matrix very close to a singular one, and the algorithm stops at the division. The entries grow at most 2ⁿ⁻¹ times, a bound reached only on matrices built for it; in most usual cases they grow little (at most 22 times on 60 matrices of order 100 with uniform entries in [−1, 1]).',
   },
+  alegere: {
+    ro: 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G.',
+    en: 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, for the same flops as G.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.lu_factor(A)',
@@ -184,8 +188,8 @@ ${SURSA_GPP}`,
         en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the column is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'În calcul exact merge până la capăt pe orice matrice nesingulară, cu U nesingulară, iar multiplicatorii rămân cel mult 1 în modul; este alegerea obișnuită pentru o matrice fără structură. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
-        en: 'In exact arithmetic it runs to the end on any nonsingular matrix, with U nonsingular, and the multipliers stay at most 1 in absolute value; it is the usual choice for a matrix with no structure. The flops are the same; ≈ n²/2 comparisons are added.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice nesingulară, cu U nesingulară, iar multiplicatorii rămân cel mult 1 în modul. Flopii sunt aceiași; se adaugă ≈ n²/2 comparații.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular matrix, with U nonsingular, and the multipliers stay at most 1 in absolute value. The flops are the same; ≈ n²/2 comparisons are added.',
       },
     },
   ],

@@ -30,6 +30,10 @@ const fisa: Fisa = {
     ro: 'Marginea erorilor de rotunjire crește odată cu elementele calculate în timpul eliminării, iar fără pivotare ele pot crește oricât de mult: un pivot mic față de elementele de sub el dă multiplicatori mari. Pentru A = [10⁻⁴ 1; 1 1], în calcul cu 3 cifre semnificative, multiplicatorul este 10⁴, iar u_22 = 1 − 10⁴ se rotunjește la −10⁴, deci elementul (2, 2) al lui LU este 0 în loc de 1.',
     en: 'The bound on the rounding errors grows with the entries computed during the elimination, and without pivoting they can grow arbitrarily large: a pivot that is small against the entries below it gives large multipliers. For A = [10⁻⁴ 1; 1 1], computed with 3 significant digits, the multiplier is 10⁴ and u_22 = 1 − 10⁴ is rounded to −10⁴, so the entry (2, 2) of LU is 0 instead of 1.',
   },
+  alegere: {
+    ro: 'Când pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare.',
+    en: 'When in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting.',
+  },
 
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },

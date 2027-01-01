@@ -14,6 +14,7 @@ import { inEngleza } from '../src/motor/traducere'
 import { PRAG, verifica } from '../src/motor/verificare'
 import { NATURI, implicate, incalca, natura } from '../src/natura'
 import { notiune } from '../src/notiuni'
+import { relatii } from '../src/relatii'
 import { PRECIZII } from '../src/stare-pagina'
 import { cuvinteFaraEngleza, textSursa } from '../src/surse'
 import { desenTip } from '../src/tipuri'
@@ -99,7 +100,7 @@ const pasiDeVazut = (f: Fisa, program: Program, rez: Rezultat): number[] => {
 }
 // toate textele aratate, in afara de partea "Sursa"
 const texte = (f: Fisa): Text[] => [
-  f.titlu, f.nume, f.rezumat, f.descriere, f.cost, ...(f.precizie ? [f.precizie] : []), ...(f.echivalent ?? []).flatMap((e) => e.diferenta ?? []), ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
+  f.titlu, f.nume, f.rezumat, f.descriere, f.cost, ...(f.precizie ? [f.precizie] : []), ...(f.alegere ? [f.alegere] : []), ...(f.echivalent ?? []).flatMap((e) => e.diferenta ?? []), ...Object.values(f.variabile), ...f.etape.flatMap((e) => [e.text, ...(e.matrice ? [e.matrice.text] : [])]), ...(f.faze ?? []).map((x) => x.text),
   ...f.exemple.flatMap((e) => [e.titlu, e.explicatie]), ...f.legaturi.flatMap((l) => [l.schimbare, ...(l.castig ? [l.castig] : [])]),
   ...(f.matrice ? [f.matrice.text] : []), ...f.intrari.flatMap((i) => [i.descriere, ...(i.ipoteze ?? []).map((h) => enunt(h, natura))]),
   ...(f.vederi ?? []).map((v) => v.text), ...(f.scene ?? []).flatMap((s) => [s.titlu, s.text, ...Object.values(s.legenda ?? {})]), ...(f.urmarite ?? []).map((u) => u.text),
@@ -394,6 +395,18 @@ describe('fișele algoritmilor', () => {
 
     it('prima parte a textului unei etape, până la ";", încape pe un rând al benzii, în amândouă limbile', () => {
       for (const { text } of f.etape) for (const l of ['ro', 'en'] as const) expect(locPeBanda(text[l]), `px rămași: "${text[l].split(';')[0]}"`).toBeGreaterThanOrEqual(REZERVA)
+    })
+
+    it('"Când îl alegi" spune întâi situația, în cel mult două propoziții și 200 de semne, și numește doar rude; îl are orice fișă care scrie o relație cu altă metodă', () => {
+      if (f.legaturi.some((l) => l.fel === 'metoda')) expect(f.alegere, 'o altă metodă pentru aceeași problemă, fără cuvântul despre când se alege aceasta').toBeDefined()
+      if (!f.alegere) return
+      const rude = relatii(id).map((r) => r.alg.id)
+      for (const [l, inceput] of [['ro', 'Când '], ['en', 'When ']] as const) {
+        const text = f.alegere[l]
+        expect([text.startsWith(inceput), text.length <= 200, propozitii(text).length <= 2, propozitii(text).every(intreaga)], text).toEqual([true, true, true, true])
+        const numiti = BIBLIOTECA.filter((a) => a.id !== id && [a.id, a.nume[l]].some((nume) => new RegExp(`(?<![\\p{L}\\d_])${nume}(?![\\p{L}\\d_])`, 'u').test(text)))
+        for (const a of numiti) expect(rude, `"${text}" numește ${a.id}`).toContain(a.id)
+      }
     })
 
     it('precizia are cel mult două propoziții; o funcție echivalentă este un apel cu numele întreg, iar deosebirea ei este scrisă în propoziții întregi', () => {

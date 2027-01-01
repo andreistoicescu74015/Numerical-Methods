@@ -35,6 +35,10 @@ const fisa: Fisa = {
     ro: 'Când componentele sunt foarte mari sau foarte mici, pătratele din ‖x‖ dau o depășire: în dublă precizie, pentru x = (10²⁰⁰, 10²⁰⁰) algoritmul se oprește la normă, iar pentru x = (10⁻²⁰⁰, 10⁻²⁰⁰) iese r = 0 și P = I, fără niciun semnal. Fără depășiri, perechea (c, s) se reface din z cu o eroare relativă de ordinul preciziei mașinii, pentru că z îl păstrează pe cel mai mic în modul dintre c și s (pe c ca 1/c); dacă s-ar păstra mereu s, c = √(1 − s²) ar pierde cifre când |s| este aproape de 1, iar pentru x = (10⁻⁸, 1) ar ieși c = 0 în loc de ≈ 10⁻⁸.',
     en: 'When the components are very large or very small, the squares in ‖x‖ overflow or underflow: in double precision, for x = (10²⁰⁰, 10²⁰⁰) the algorithm stops at the norm, and for x = (10⁻²⁰⁰, 10⁻²⁰⁰) r = 0 and P = I come out, with no signal. Without overflow and underflow, the pair (c, s) is rebuilt from z with a relative error of the order of the machine precision, because z keeps the smaller in absolute value of c and s (c as 1/c); if s were always kept, c = √(1 − s²) would lose digits when |s| is close to 1, and for x = (10⁻⁸, 1) it would give c = 0 instead of ≈ 10⁻⁸.',
   },
+  alegere: {
+    ro: 'Când este de anulat un singur element al unei matrice: aplicată la stânga, rotația schimbă doar două linii, deci zerourile din celelalte rămân.',
+    en: 'When a single entry of a matrix is to be annihilated: applied from the left, the rotation changes only two rows, so the zeros of the others stay.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.blas.drotg(x[0], x[1])',

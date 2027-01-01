@@ -23,6 +23,10 @@ const fisa: Fisa = {
     ro: `Rezolvă Ax = b prin aproximări succesive. La fiecare iterație, adică la fiecare trecere prin toate ecuațiile, ecuația i se rezolvă pentru x_i, cu celelalte necunoscute luate din trecerea precedentă. Valorile noi se strâng în y și îl înlocuiesc pe x abia la sfârșitul trecerii. ${REPETARE.ro}`,
     en: `Solves Ax = b by successive approximations. In each iteration, that is in each sweep through all equations, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. ${REPETARE.en}`,
   },
+  alegere: {
+    ro: 'Când A este mare, cu multe zerouri, și strict diagonal dominantă pe linii: o trecere poate sări peste zerouri, iar componentele noi ale lui x se pot calcula toate deodată.',
+    en: 'When A is large, with many zeros, and strictly row diagonally dominant: a sweep can skip the zeros, and the new components of x can all be computed at once.',
+  },
 
   surse: [
     { ...METODA, ce: 'teorie', pentru: { ro: 'Formula iterației și convergența', en: 'The iteration formula and the convergence' } },

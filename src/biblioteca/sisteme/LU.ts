@@ -31,6 +31,10 @@ const fisa: Fisa = {
     ro: 'Un element l_kk mic față de numerele pe care le împarte face elementele lui U foarte mari, iar erorile de rotunjire pot crește odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
     en: 'An entry l_kk that is small against the numbers it divides makes the entries of U very large, and the rounding errors can grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
+  alegere: {
+    ro: 'Când A este strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare.',
+    en: 'When A is strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.lu(A)',

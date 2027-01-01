@@ -47,6 +47,10 @@ const fisa: Fisa = {
     ro: 'Dacă T este simetrică și tridiagonală, rularea ajunge la capăt și nu apar depășiri, LLᵀ diferă de T, element cu element, cu cel mult de ordinul ε_M |t_ij|, unde ε_M este precizia mașinii, oricât de rău condiționată este T. Rotunjirile pot însă da un număr negativ sau 0 sub radical și la o matrice pozitiv definită: algoritmul se oprește atunci la radical sau la împărțire, iar un 0 la ultimul pas trece fără niciun semnal, cu l_nn = 0.',
     en: 'If T is symmetric and tridiagonal, the run reaches the end and no overflow or underflow occurs, LLᵀ differs from T, entry by entry, by at most the order of ε_M |t_ij|, where ε_M is the machine precision, however ill conditioned T is. Rounding can, however, give a negative number or 0 under the square root for a positive definite matrix too: the algorithm then stops at the root or at the division, and a 0 at the last step passes with no signal, with l_nn = 0.',
   },
+  alegere: {
+    ro: 'Când T este tridiagonală, simetrică și pozitiv definită, iar memoria contează: de păstrat sunt 2n − 1 numere, față de 3n − 2 la Gb.',
+    en: 'When T is tridiagonal, symmetric and positive definite, and memory matters: there are 2n − 1 numbers to store, against 3n − 2 with Gb.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.cholesky_banded(ab, lower=True)',

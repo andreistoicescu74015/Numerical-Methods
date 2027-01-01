@@ -24,6 +24,10 @@ const fisa: Fisa = {
     ro: `Rezolvă Ax = b prin aproximări succesive, ca metoda Jacobi, dar fiecare componentă nouă se folosește imediat: la ecuația i, necunoscutele x_1, ..., x_(i-1) au deja valorile din trecerea curentă. De aceea x se actualizează pe loc, fără un al doilea vector. O iterație este o trecere prin toate ecuațiile. ${REPETARE.ro}`,
     en: `Solves Ax = b by successive approximations, like the Jacobi method, but every new component is used at once: in equation i, the unknowns x_1, ..., x_(i-1) already hold the values of the current sweep. This is why x is updated in place, without a second vector. One iteration is a sweep through all equations. ${REPETARE.en}`,
   },
+  alegere: {
+    ro: 'Când A este mare, cu multe zerouri, simetrică și pozitiv definită: în calcul exact, Gauss-Seidel converge din orice pornire, pe când Jacobi poate să diveargă.',
+    en: 'When A is large, with many zeros, symmetric and positive definite: in exact arithmetic, Gauss-Seidel converges from any start, while Jacobi can diverge.',
+  },
 
   surse: [
     { ...METODA, ce: 'teorie', pentru: { ro: 'Formula iterației și convergența', en: 'The iteration formula and the convergence' } },

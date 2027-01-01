@@ -29,6 +29,10 @@ const fisa: Fisa = {
     ro: 'Fără pivotare, un element l_kk mic față de numerele pe care le împarte face elementele lui U foarte mari, iar rotunjirile pot strica soluția și la un sistem bine condiționat. În dublă precizie, pentru A = [10⁻²⁰ 1; 1 1] și b = (1, 2), x iese (0, 1), deși soluția exactă este foarte aproape de (1, 1).',
     en: 'Without pivoting, an entry l_kk that is small against the numbers it divides makes the entries of U very large, and rounding can spoil the solution even of a well-conditioned system. In double precision, for A = [10⁻²⁰ 1; 1 1] and b = (1, 2), x comes out (0, 1), although the exact solution is very close to (1, 1).',
   },
+  alegere: {
+    ro: 'Când A este strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare.',
+    en: 'When A is strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.lu_solve(scipy.linalg.lu_factor(A), b)',

@@ -24,6 +24,10 @@ const fisa: Fisa = {
     ro: 'În calcul exact, o coloană care este combinație liniară a celor dinainte dă r_kk = 0. În dublă precizie r_kk iese atunci adesea de ordinul rotunjirilor, nu 0, deci o diagonală a lui R fără zerouri nu arată că A are coloanele liniar independente.',
     en: 'In exact arithmetic, a column that is a linear combination of the ones before it gives r_kk = 0. In double precision r_kk then often comes out of the order of the roundings, not 0, so a diagonal of R without zeros does not show that the columns of A are linearly independent.',
   },
+  alegere: {
+    ro: 'Când se cere x cu ‖b − Ax‖ minimă, pentru m > n: reflectorii păstrează norma reziduului b − Ax, deci x rămâne același; matricele eliminării, în general, nu o păstrează.',
+    en: 'When the x with ‖b − Ax‖ minimal is asked for, with m > n: reflectors keep the norm of the residual b − Ax, so x stays the same; the matrices of elimination in general do not keep it.',
+  },
   echivalent: [
     {
       apel: 'numpy.linalg.qr(A)',
@@ -170,8 +174,8 @@ const fisa: Fisa = {
         en: 'Column k is annihilated below the diagonal by a reflector, an orthogonal transformation, instead of multipliers; A = QR takes the place of A = LU.',
       },
       castig: {
-        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților, dar pentru m = n costă ≈ 4n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană. De aceea, pentru un sistem pătrat se preferă de obicei eliminarea. Pentru o matrice cu o linie în plus, (n + 1) × n, raportul formulelor este 2 + 3/n, iar cel numărat este mai mare la n mic și se apropie de el când n crește.',
-        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots, but for m = n it costs ≈ 4n³/3 flops, against ≈ 2n³/3 for Gaussian elimination. This is why elimination is usually preferred for a square system. For a matrix with one more row, (n + 1) × n, the ratio of the formulas is 2 + 3/n, and the counted one is larger for small n and approaches it as n grows.',
+        ro: 'Merge pe orice matrice, și dreptunghiulară, fără condiții asupra pivoților, dar pentru m = n costă ≈ 4n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană. Pentru o matrice cu o linie în plus, (n + 1) × n, raportul formulelor este 2 + 3/n, iar cel numărat este mai mare la n mic și se apropie de el când n crește.',
+        en: 'It works on any matrix, rectangular ones too, with no conditions on the pivots, but for m = n it costs ≈ 4n³/3 flops, against ≈ 2n³/3 for Gaussian elimination. For a matrix with one more row, (n + 1) × n, the ratio of the formulas is 2 + 3/n, and the counted one is larger for small n and approaches it as n grows.',
       },
     },
     {

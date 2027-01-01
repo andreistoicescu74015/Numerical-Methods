@@ -22,6 +22,10 @@ const fisa: Fisa = {
     ro: `Rezolvă Ax = b luând ecuațiile pe rând. Pasul pentru ecuația i mută x exact atât cât trebuie ca ea să fie satisfăcută: x ← x − α a_i, unde a_iᵀ este linia i a lui A, iar α = (a_iᵀx − b_i) / ‖a_i‖². Liniile se iau în ordine, de la prima la ultima, iar reziduul se verifică după fiecare trecere prin toate. ${REPETARE.ro}`,
     en: `Solves Ax = b by taking the equations one at a time. The step for equation i moves x exactly as far as needed for it to hold: x ← x − α a_i, where a_iᵀ is row i of A and α = (a_iᵀx − b_i) / ‖a_i‖². The rows are taken in order, from the first to the last, and the residual is checked after each sweep through all of them. ${REPETARE.en}`,
   },
+  alegere: {
+    ro: 'Când A este dreptunghiulară, fără linii nule, iar Ax = b are soluție: în calcul exact converge din orice pornire, citind la un pas o singură linie a lui A.',
+    en: 'When A is rectangular, with no zero rows, and Ax = b has a solution: in exact arithmetic it converges from any start, reading a single row of A at a step.',
+  },
 
   surse: [
     { ...METODA, ce: 'teorie', pentru: { ro: 'Formula pasului', en: 'The formula of the step' } },

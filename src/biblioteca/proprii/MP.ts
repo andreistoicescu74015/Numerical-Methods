@@ -29,6 +29,10 @@ const fisa: Fisa = {
     ro: 'Testul e ≤ tol spune că doi vectori consecutivi au aproape aceeași direcție, nu că y este aproape de un vector propriu. Când o altă valoare proprie este foarte aproape de cea dominantă sau când acesteia din urmă, dacă se repetă, îi lipsesc vectori proprii, rularea se poate încheia departe de orice vector propriu: pentru A = [1 0; 0 0.999], y = (1, 1) și tol = 10⁻⁶ se oprește după o iterație, la aproape 45° de (1, 0).',
     en: 'The test e ≤ tol says that two consecutive vectors have almost the same direction, not that y is close to an eigenvector. When another eigenvalue is very close to the dominant one, or when the dominant one repeats and lacks eigenvectors, the run can end far from every eigenvector: for A = [1 0; 0 0.999], y = (1, 1) and tol = 10⁻⁶ it stops after one iteration, almost 45° away from (1, 0).',
   },
+  alegere: {
+    ro: 'Când se cere un vector propriu al valorii proprii dominante, iar celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar produsul Ay poate sări peste zerourile lui A.',
+    en: 'When an eigenvector of the dominant eigenvalue is asked for, and the others are much smaller in absolute value: from almost any start it converges fast, and the product Ay can skip the zeros of A.',
+  },
   echivalent: [
     {
       apel: 'scipy.sparse.linalg.eigs(A, k=1)',

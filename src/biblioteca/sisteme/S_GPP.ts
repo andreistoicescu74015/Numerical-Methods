@@ -35,6 +35,10 @@ const fisa: Fisa = {
     ro: 'Un reziduu ‖b − Ax‖ mic nu înseamnă un x precis când A este rău condiționată: eroarea relativă poate fi de κ(A) ori reziduul relativ. În dublă precizie, pentru A = [80000001 80000000; 80000000 79999999] și b = (160000001, 159999999), reziduul calculat este 0, dar x iese ≈ (0, 2), deși soluția exactă este (1, 1).',
     en: 'A small residual ‖b − Ax‖ does not mean an accurate x when A is ill conditioned: the relative error can be κ(A) times the relative residual. In double precision, for A = [80000001 80000000; 80000000 79999999] and b = (160000001, 159999999), the computed residual is 0, but x comes out ≈ (0, 2), although the exact solution is (1, 1).',
   },
+  alegere: {
+    ro: 'Când despre A se știe doar că este nesingulară: multiplicatorii rămân cel mult 1 în modul, iar numărul de flopi depinde doar de n, pe când la metodele iterative depinde și de A, b și tol.',
+    en: 'When A is only known to be nonsingular: the multipliers stay at most 1 in absolute value, and the number of flops depends only on n, while for the iterative methods it also depends on A, b and tol.',
+  },
   echivalent: [
     {
       apel: 'numpy.linalg.solve(A, b)',

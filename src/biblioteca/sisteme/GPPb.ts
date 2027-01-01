@@ -27,6 +27,10 @@ const fisa: Fisa = {
     ro: 'GPP adaptat la o matrice bandă: pivotul se caută doar de la diagonală până la r poziții sub ea, pentru că mai jos coloana k are zerouri. După interschimbare, linia pivotului poate avea elemente nenule până la coloana k + q + r, deci actualizarea merge până acolo: banda de deasupra diagonalei se lărgește de la q la cel mult q + r. Pivotarea completă nu se folosește aici, pentru că interschimbă și coloane, iar atunci banda, în general, nu se mai păstrează.',
     en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, because column k has zeros further down. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r. Complete pivoting is not used here, because it also swaps columns, and then the band is in general no longer kept.',
   },
+  alegere: {
+    ro: 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, iar banda se lărgește cu cel mult r diagonale.',
+    en: 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, and the band widens by at most r diagonals.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.lapack.dgbtrf(ab, r, q)',

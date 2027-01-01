@@ -29,6 +29,10 @@ const fisa: Fisa = {
     ro: 'σ are semnul lui x_k, deci u_k = 1 + |x_k|/‖x(k : m)‖ este o adunare, cu rezultatul între 1 și 2, și nu pierde cifre prin scăderea unor numere apropiate. De aceea, cât timp pătratele componentelor nu sunt nici prea mari, nici prea mici pentru a fi reprezentate cu toate cifrele, vectorul u calculat diferă de cel exact, în normă, cu cel mult de ordinul m ε_M, unde ε_M este precizia mașinii.',
     en: 'σ has the sign of x_k, so u_k = 1 + |x_k|/‖x(k : m)‖ is an addition, with a result between 1 and 2, and loses no digits by subtracting close numbers. This is why, as long as the squares of the components are neither too large nor too small to be represented with all their digits, the computed vector u differs from the exact one, in norm, by at most the order of m ε_M, where ε_M is the machine precision.',
   },
+  alegere: {
+    ro: 'Când sunt de anulat toate componentele unui vector de sub o poziție dată: un singur reflector le face 0 pe toate, pe când ROTG anulează câte una.',
+    en: 'When all the components of a vector below a given position are to be annihilated: a single reflector makes them all 0, while ROTG annihilates one at a time.',
+  },
   echivalent: [
     {
       apel: 'scipy.linalg.lapack.dlarfg(m, x[0], x[1:])',

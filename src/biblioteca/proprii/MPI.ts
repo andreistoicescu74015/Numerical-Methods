@@ -29,6 +29,10 @@ const fisa: Fisa = {
     ro: 'La oprirea cu e ≤ tol, până la rotunjiri, ‖Ay − λy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, unde λ = yᵀAy se calculează din vectorul de la oprire: reziduul este cel mult de ordinul lui tol, nu al lui √tol ca la metoda puterii. Când y este deja aproape vector propriu, μ poate fi, până la rotunjiri, chiar valoarea proprie, iar rularea se poate opri cu mesajul despre sistemul singular, deși y este bun: pentru A = [2 1; 1 2], y = (2, 1) și tol = 10⁻¹⁰ se întâmplă după 3 iterații, cu ‖Ay − λy‖₂ ≈ 2.6 · 10⁻¹³.',
     en: 'At the stop with e ≤ tol, up to rounding, ‖Ay − λy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, where λ = yᵀAy is computed from the vector at the stop: the residual is at most of the order of tol, not of √tol as in the power method. When y is already nearly an eigenvector, μ can be, up to rounding, the eigenvalue itself, and the run can stop with the message about the singular system, although y is good: for A = [2 1; 1 2], y = (2, 1) and tol = 10⁻¹⁰ this happens after 3 iterations, with ‖Ay − λy‖₂ ≈ 2.6 · 10⁻¹³.',
   },
+  alegere: {
+    ro: 'Când y este deja aproape de un vector propriu: convergența este, în general, pătratică, deci ajung puține iterații.',
+    en: 'When y is already near an eigenvector: the convergence is in general quadratic, so few iterations are enough.',
+  },
   echivalent: [
     {
       apel: 'scipy.sparse.linalg.eigs(A, k=1, sigma=mu)',
@@ -359,8 +363,8 @@ cât timp e > tol
         en: 'Instead of multiplying y by A, every iteration solves the system (μI − A) z = y, with the shift μ = yᵀAy taken again from the current vector.',
       },
       castig: {
-        ro: 'Pe matricea companion din exemplul de pornire ajung 5 iterații în loc de 23, dar o iterație costă ≈ 2n³/3 flopi, nu ≈ 2n². Valoarea proprie vine odată cu vectorul. Aproape de un vector propriu, convergența este pătratică: eroarea este cel mult proporțională cu pătratul celei dinainte. Excepția este o valoare proprie care se repetă și are mai puțini vectori proprii liniar independenți decât numărul de repetări: acolo convergența este, în general, doar liniară. Vectorul propriu la care se ajunge depinde de pornire. Metoda puterii rămâne potrivită când A are multe zerouri, peste care produsul Ay sare, și o valoare proprie cu modulul mult mai mare decât al celorlalte.',
-        en: 'On the companion matrix of the starting example 5 iterations are enough instead of 23, but an iteration costs ≈ 2n³/3 flops, not ≈ 2n². The eigenvalue comes along with the vector. Near an eigenvector the convergence is quadratic: the error is at most proportional to the square of the one before. The exception is an eigenvalue that repeats and has fewer linearly independent eigenvectors than the number of times it repeats: there the convergence is, in general, only linear. Which eigenvector is reached depends on the start. The power method remains suitable when A has many zeros, which the product Ay skips, and an eigenvalue much larger in absolute value than the others.',
+        ro: 'Pe matricea companion din exemplul de pornire ajung 5 iterații în loc de 23, dar o iterație costă ≈ 2n³/3 flopi, nu ≈ 2n². Valoarea proprie vine odată cu vectorul. Aproape de un vector propriu, convergența este pătratică: eroarea este cel mult proporțională cu pătratul celei dinainte. Excepția este o valoare proprie care se repetă și are mai puțini vectori proprii liniar independenți decât numărul de repetări: acolo convergența este, în general, doar liniară. Vectorul propriu la care se ajunge depinde de pornire.',
+        en: 'On the companion matrix of the starting example 5 iterations are enough instead of 23, but an iteration costs ≈ 2n³/3 flops, not ≈ 2n². The eigenvalue comes along with the vector. Near an eigenvector the convergence is quadratic: the error is at most proportional to the square of the one before. The exception is an eigenvalue that repeats and has fewer linearly independent eigenvectors than the number of times it repeats: there the convergence is, in general, only linear. Which eigenvector is reached depends on the start.',
       },
     },
   ],
