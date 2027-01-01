@@ -46,12 +46,15 @@ describe('implicațiile dintre naturi', () => {
     expect(tipuri.length).toBeGreaterThan(0)
     const vazute = new Set<string>()
     // fiecare natură cu 5 feluri de a schimba mărimile și cu 7 ordine: toate combinațiile, de două ori
+    const combinatii = new Set<string>()
     for (let k = 0; k < 2 * tipuri.length * 5 * 7; k++) {
-      const n = 2 + (k % 7)
-      const A = oricare(tipuri[k % tipuri.length], [n, n], rnd) as number[][]
+      // câturile, nu resturile lui k: când numărul de naturi se împarte la 5 sau la 7, resturile se repetă împreună
+      const [tip, fel, ordin] = [k % tipuri.length, Math.floor(k / tipuri.length) % 5, Math.floor(k / (5 * tipuri.length)) % 7]
+      combinatii.add(`${tip} ${fel} ${ordin}`)
+      const n = 2 + ordin
+      const A = oricare(tipuri[tip], [n, n], rnd) as number[][]
       const s = Array.from({ length: n }, () => 10 ** -intre(0, 12))
       // liniile, coloanele sau amândouă înmulțite cu puteri ale lui 10; diagonala mutată puțin; zecimale oarecare
-      const fel = k % 5
       const B = A.map((l, i) => l.map((x, j) => (fel === 0 ? x * s[i] : fel === 1 ? x * s[j] : fel === 2 ? x * s[i] * s[j] : fel === 3 ? (x / 7) * (i === j ? 1 + s[i] : 1) : i === j ? x : x * 1e5 + 0.5 * Math.sign(x))))
       const stari = new Map([...tipuri, 'liniiNenule', 'inalta'].map((id) => [id, stare(id, B)]))
       for (const id of tipuri) {
@@ -64,6 +67,7 @@ describe('implicațiile dintre naturi', () => {
       // cele două opuse răspund la fel de sigur
       expect(stari.get('singulara'), JSON.stringify(B)).toBe({ da: 'nu', nu: 'da', 'la limită': 'la limită' }[stari.get('nesingulara')!])
     }
+    expect(combinatii.size).toBe(tipuri.length * 5 * 7)
     // toate implicațiile dintre naturile care se pot verifica au fost puse la încercare
     for (const id of tipuri) for (const alta of implicate(id).keys()) expect(vazute.has(`${id} ${alta}`), `${id} ${alta}`).toBe(true)
   })
