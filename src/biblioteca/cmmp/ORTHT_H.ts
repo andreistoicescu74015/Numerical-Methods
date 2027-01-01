@@ -1,7 +1,7 @@
 import { dif } from '../comun'
 import { cate, invariantQR, matrice } from '../factori'
 import type { Fisa, Invariant } from '../fisa'
-import { ALGORITM_QR, TRIANGULARIZARE } from './_comun'
+import { TRIANGULARIZARE } from './_comun'
 import { MATRICEA_H, NICIUN_PAS, PROBLEMA, PROGRAME, TESTE_H, ZEROURI_H, subSubdiagonala } from './_hessenberg'
 import { abatereReflectori, factorQ, factorR, reflectorulPasului, subDiagonala, verificaReflectori } from './_nescalat'
 
@@ -60,7 +60,7 @@ const fisa: Fisa = {
 
   surse: [
     { ...PROBLEMA, ce: 'pseudocod' },
-    { ...ALGORITM_QR, ce: 'teorie', pentru: { ro: 'Algoritmul adaptat', en: 'The algorithm adapted' } },
+    { doc: 'laborator', nr: 4, loc: 'Algoritmul 4.4', ce: 'teorie', pentru: { ro: 'Vectorul nescalat', en: 'The unscaled vector' } },
     { doc: 'carte', loc: 'secțiunea 3.1', ce: 'teorie', pentru: { ro: 'Convenția sgn(0) = 1', en: 'The convention sgn(0) = 1' } },
     { doc: 'carte', loc: 'relația (3.152)', ce: 'teorie', pentru: { ro: 'Stabilitatea', en: 'Stability' } },
     { ...PROBLEMA, ce: 'cost' },
