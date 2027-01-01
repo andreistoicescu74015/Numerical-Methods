@@ -223,8 +223,8 @@ const tip: TipMatrice = {
       en: 'A permutation matrix is orthogonal, so in A = QR the factor R has only 1 or −1 on the diagonal and 0 elsewhere, and Q is A with the signs of some columns changed. With the diagonal of R positive, Q = A and R = I.',
     },
     pasQR: {
-      ro: 'RQ este A cu semnele unor linii și ale unor coloane schimbate, iar dacă diagonala lui R este pozitivă, RQ = A: un șir de pași QR fără deplasare stă pe loc.',
-      en: 'RQ is A with the signs of some rows and of some columns changed, and if the diagonal of R is positive, RQ = A: a sequence of QR steps without a shift stays in place.',
+      ro: 'Pasul scrie A = QR și dă RQ, adică A cu semnele unor linii și ale unor coloane schimbate. Cu diagonala lui R pozitivă, RQ = A, deci un șir de pași QR fără deplasare stă pe loc.',
+      en: 'The step writes A = QR and gives RQ, that is A with the signs of some rows and of some columns changed. With the diagonal of R positive, RQ = A, so a sequence of QR steps without a shift stays in place.',
     },
   },
 
