@@ -55,10 +55,6 @@ const fisa: Fisa = {
     ro: 'Normele se calculează fără scalare: un element peste ≈ 10¹⁵⁴ care intră într-o normă oprește rularea, iar când toate elementele sunt sub ≈ 10⁻¹⁶² pătratele lor devin 0, reflectorii ies toți I și J rămâne, fără niciun semnal, doar cu elementele lui A de pe diagonală și imediat de deasupra ei. Împărțirea unei matrice nenule la cel mai mare |a_ij|, urmată la sfârșit de înmulțirea lui f și g cu el, evită amândouă cazurile.',
     en: 'The norms are computed without scaling: an entry above ≈ 10¹⁵⁴ that enters a norm stops the run, and when all entries are below ≈ 10⁻¹⁶² their squares become 0, all the reflectors come out I and J is left, with no signal, with only the entries of A on the diagonal and right above it. Dividing a nonzero matrix by the largest |a_ij|, followed at the end by multiplying f and g by it, avoids both cases.',
   },
-  alegere: {
-    ro: 'Când se cer valorile singulare: J le păstrează și are cel mult 2n − 1 elemente nenule, pe care lucrează apoi iterațiile. Pentru un sistem sau CMMP ajunge QR, cu mai puțin de jumătate din flopi.',
-    en: 'When the singular values are wanted: J keeps them and has at most 2n − 1 nonzero entries, on which the iterations then work. For a system or least squares QR is enough, with less than half the flops.',
-  },
 
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },
@@ -383,13 +379,13 @@ pentru k = n-2 : -1 : 1
   legaturi: [
     {
       cu: 'QR',
-      fel: 'metoda',
+      fel: 'continua',
       schimbare: {
         ro: 'După reflectorul de la stânga, care anulează coloana k sub diagonală ca în QR, JQ aplică unul la dreapta, care anulează și linia k dincolo de elementul de lângă diagonală.',
         en: 'After the reflector on the left, which annihilates column k below the diagonal as in QR, JQ applies one on the right, which also annihilates row k beyond the entry next to the diagonal.',
       },
       castig: {
-        ro: 'J are, ca și R dată de QR, valorile singulare ale lui A, dar cel mult 2n − 1 elemente nenule; reducerea costă însă ≈ 4mn² − 4n³/3 flopi, dublul lui QR, iar formarea lui U și V încă ≈ 4m²n − 4mn² + 8n³/3. Când se cer doar f și g, iar n este mare și m > 5n/3, costă mai puțin ca QR să triangularizeze întâi A, iar JQ să lucreze pe R′, de ordinul n: ≈ 2mn² + 2n³ flopi.',
+        ro: 'J are, ca și R dată de QR, valorile singulare ale lui A, dar cel mult 2n − 1 elemente nenule; reducerea costă însă ≈ 4mn² − 4n³/3 flopi, dublul lui QR, iar formarea lui U și V încă ≈ 4m²n − 4mn² + 8n³/3. Când se cer doar f și g, iar n este mare și m > 5n/3, costă mai puțin dacă QR triangularizează întâi A, iar JQ lucrează pe R′, de ordinul n: ≈ 2mn² + 2n³ flopi.',
         en: 'J has, like the R given by QR, the singular values of A, but at most 2n − 1 nonzero entries; the reduction, however, costs ≈ 4mn² − 4n³/3 flops, twice as much as QR, and forming U and V another ≈ 4m²n − 4mn² + 8n³/3. When only f and g are wanted, n is large and m > 5n/3, it costs less to let QR triangularize A first and JQ work on R′, of order n: ≈ 2mn² + 2n³ flops.',
       },
     },

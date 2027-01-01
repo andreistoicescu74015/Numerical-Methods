@@ -7,6 +7,8 @@ import { moment } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice, type Vector } from '../src/motor/valori'
+import { deRetinut } from '../src/pagina/deRetinut'
+import { FELURI } from '../src/texte/despre'
 
 // avertismentul de sub intrarea `nume`, cu textele scrise in campurile algoritmului
 const avertisment = (id: string, nume: string, texte: Record<string, string>) => {
@@ -19,6 +21,11 @@ const avertisment = (id: string, nume: string, texte: Record<string, string>) =>
 describe('JQ', () => {
   const jq = algoritm('JQ')!
   const fisa = jq.fisa!
+
+  it('cuprinde pașii lui QR, dar nu este altă metodă pentru problema lui: nu dă nici Q, nici R', () => {
+    const { altele } = deRetinut(algoritm('QR')!, 'ro')
+    expect(altele.filter(({ rude }) => rude.includes(jq)).map(({ fel }) => fel)).toEqual([FELURI.continua.ro])
+  })
 
   it('arată matricele U_k și V_(k+1) abia după ce vectorul lor este în A, deci mereu cele cu care se înmulțește', () => {
     const program = parseaza(jq.sursa)
