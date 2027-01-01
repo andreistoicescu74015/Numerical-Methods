@@ -144,6 +144,12 @@ const fisa: Fisa = {
       },
     },
     {
+      text: {
+        ro: 'În curs, schema este comparată cu S_GPP chemat de p ori, câte o dată pentru fiecare coloană a lui B. Pe liniile de aici, la n = 8 și p = 4, SM_LU face 820 de flopi, iar cele patru apeluri ale lui S_GPP, 1712; pentru o singură coloană, S_GPP face cu n flopi mai puțin. În calcul exact, S_GPP merge pentru orice A nesingulară, iar SM_LU se oprește când una dintre submatricele A[1], ..., A[n−1] este singulară.',
+        en: 'In the course, the scheme is compared with S_GPP called p times, once for each column of B. On the lines here, at n = 8 and p = 4, SM_LU takes 820 flops, and the four calls of S_GPP 1712; for a single column S_GPP takes n flops fewer. In exact arithmetic, S_GPP works for any nonsingular A, while SM_LU stops when one of the submatrices A[1], ..., A[n−1] is singular.',
+      },
+    },
+    {
       greseala: {
         loc: SEMINAR,
         scrie: {
