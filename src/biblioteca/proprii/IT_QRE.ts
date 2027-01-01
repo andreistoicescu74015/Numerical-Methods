@@ -6,21 +6,11 @@ import { dif } from '../comun'
 import { cate, grila, la, matrice as tabloul, vector as sirul } from '../factori'
 import type { Fisa, Invariant, Moment, Text, Vedere } from '../fisa'
 import * as gen from '../generatoare'
+import { produsulRotatiilor, rotatie } from './_rotatii'
 
 const PROBLEMA: Sursa = { doc: 'seminar', nr: 4, loc: 'Problema 4.9' }
 const PAS: Sursa = { doc: 'slide', curs: 'V', titlu: 'Un pas simplu QR cu deplasare explicita' }
 const SIR: Sursa = { doc: 'slide', curs: 'V', titlu: 'Algoritm QR cu deplasare explicita' }
-
-// P_(k,k+1): matricea unitate, cu blocul [c s; −s c] pe liniile si coloanele k si k + 1
-const rotatie = (n: number, k: number, c: number, s: number): Matrice =>
-  grila(n, n, (i, j) => (i === j ? (i === k || i === k + 1 ? c : 1) : i === k && j === k + 1 ? s : i === k + 1 && j === k ? -s : 0)).tablou
-
-// Qᵀ = P_(j,j+1) ... P_12, din primele j rotatii
-function produsulRotatiilor(n: number, c: ArrayLike<number>, s: ArrayLike<number>, j: number): Matrice {
-  let Qt = identitate(n)
-  for (let k = 1; k <= j; k++) Qt = produs(rotatie(n, k, c[k - 1], s[k - 1]), Qt)
-  return Qt
-}
 
 // H − μI
 const deplasata = (H: Matrice, mu: number): Matrice => ({ ...H, d: H.d.map((x, k) => (k % (H.n + 1) === 0 ? x - mu : x)) })
