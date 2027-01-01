@@ -44,8 +44,8 @@ const fisa: Fisa = {
       greseala: {
         loc: ALGORITM,
         scrie: {
-          ro: 'În curs, din enunțul algoritmului VD2 lipsește condiția n ≥ 3: se cere doar o matrice superior Hessenberg H, n × n, dar formula lui w folosește h_32.',
-          en: 'In the course, the condition n ≥ 3 is missing from the statement of algorithm VD2: only an upper Hessenberg matrix H, n × n, is asked for, but the formula of w uses h_32.',
+          ro: 'În curs, din enunțul algoritmului VD2 lipsește condiția n ≥ 3: se cere doar o matrice superior Hessenberg H, n × n, dar formula lui w folosește h_32. Condiția lipsește și din cartea cursului.',
+          en: 'In the course, the condition n ≥ 3 is missing from the statement of algorithm VD2: only an upper Hessenberg matrix H, n × n, is asked for, but the formula of w uses h_32. The condition is missing from the course book too.',
         },
         corect: {
           ro: 'Algoritmul cere n ≥ 3. La n = 2 elementul h_32 nu există, iar pasul dublu nu are ce face: deplasările sunt chiar valorile proprii ale lui H, deci H² − sH + pI = 0.',

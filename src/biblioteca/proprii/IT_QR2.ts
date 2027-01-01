@@ -178,8 +178,8 @@ const fisa: Fisa = {
       greseala: {
         loc: ALGORITM,
         scrie: {
-          ro: 'În curs, din enunțul algoritmului IT_QR2 lipsește condiția n ≥ 3: se cere doar o matrice superior Hessenberg ireductibilă H, n × n, dar primul pas lucrează cu blocul H(1 : 3, :).',
-          en: 'In the course, the condition n ≥ 3 is missing from the statement of algorithm IT_QR2: only an irreducible upper Hessenberg matrix H, n × n, is asked for, but the first step works with the block H(1 : 3, :).',
+          ro: 'În curs, din enunțul algoritmului IT_QR2 lipsește condiția n ≥ 3: se cere doar o matrice superior Hessenberg ireductibilă H, n × n, dar primul pas lucrează cu blocul H(1 : 3, :). Condiția lipsește și din cartea cursului.',
+          en: 'In the course, the condition n ≥ 3 is missing from the statement of algorithm IT_QR2: only an irreducible upper Hessenberg matrix H, n × n, is asked for, but the first step works with the block H(1 : 3, :). The condition is missing from the course book too.',
         },
         corect: {
           ro: 'Algoritmul cere n ≥ 3: la n = 2, blocul H(1 : 3, :) nu există.',
