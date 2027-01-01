@@ -59,6 +59,15 @@ describe('apelurile de algoritmi din bibliotecă', () => {
     expect(laUINV('X ← UINV(U)', 'X')).toEqual({ scrise: ['11', '12', '13', '21', '22', '23', '31', '32', '33'], pastrate: [] })
   })
 
+  it('tabloul scris peste intrare poate fi al treilea argument: GS pornită chiar din soluție nu scrie nimic în x', () => {
+    const scrise = (x: number[]) => {
+      const rez = urma(parseaza('x ← GS(A, b, x, tol, maxiter)'), { A: [[4, 1], [1, 3]], b: [5, 4], x, tol: 1e-8, maxiter: 50 })
+      expect(rez.final).toBe('gata')
+      return rez.pasi.find((p) => p.fel === 'apel')!.celule.flatMap((c) => (c.rol === 'scris' ? [`${c.nume}${c.i}`] : []))
+    }
+    expect([scrise([1, 1]), scrise([0, 0])]).toEqual([[], ['x1', 'x2']])
+  })
+
   it('un tablou numit ca un algoritm rămâne tablou, o țintă cu indice nu primește un apel, iar expresiile-argument costă flopii lor', () => {
     const g = urma(parseaza('t ← G(i, j)\nv ← G(1:2, 1)\ns ← G(1, 2) + 1'), { G: [[1, 2], [3, 4]], i: 1, j: 2 })
     expect(g.final).toBe('gata')
