@@ -209,8 +209,8 @@ const fisa: Fisa = {
           en: 'About algorithm INV_GPP, the course book writes: "memoria utilizată M_(INV_GPP) = n²" (the memory used).',
         },
         corect: {
-          ro: 'Pe lângă cele n² locații ale lui A, algoritmul folosește vectorii p și g, de câte n − 1 componente, numiți chiar în carte înaintea lui. În total sunt n² + 2(n − 1) ≈ n² locații.',
-          en: 'Besides the n² locations of A, the algorithm uses the vectors p and g, with n − 1 components each, which the book itself names before it. In all there are n² + 2(n − 1) ≈ n² locations.',
+          ro: 'Pe lângă cele n² locații ale lui A, algoritmul din carte folosește vectorii p și g, de câte n − 1 componente, pe care cartea îi numește chiar înaintea algoritmului. În total sunt n² + 2(n − 1) ≈ n² locații.',
+          en: 'Besides the n² locations of A, the algorithm of the book uses the vectors p and g, with n − 1 components each, which the book names just before the algorithm. In all there are n² + 2(n − 1) ≈ n² locations.',
         },
       },
     },
