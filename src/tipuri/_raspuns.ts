@@ -144,9 +144,12 @@ function judecati(t: Pagina, operatie: OperatieTip, feluri: string[]): Judecata[
   const cuprinde = (b: Afirmatie, a: Afirmatie) => (b.daca ?? []).every((c) => (a.daca ?? []).some((y) => cheia(y) === cheia(c))) && JSON.stringify(b.cu) === JSON.stringify(a.cu)
 
   const pastreaza = (a: Afirmatie, id: string, x: string) => {
-    const spuse = (f: Factor) => [...toate.filter((b) => naturiSpuse(t, b).includes(x) && cuprinde(b, a)).flatMap((b) => ale(b, x, f)), ...prinDefinitie(operatie, f)]
-    const maiMult = (f: Factor) => ale(a, x, f).filter((r) => r.latimi || !prinDefinitie(operatie, f).some((d) => implicate(d.natura).has(r.natura)))
-    return factori.some((f) => areTipul(maiMult(f), f, id, a)) && factori.every((f) => areTipul(spuse(f), f, id, a))
+    const spuse = (f: Factor) => toate.filter((b) => naturiSpuse(t, b).includes(x) && cuprinde(b, a)).flatMap((b) => ale(b, x, f))
+    const maiMult = (f: Factor) => (r: Rezultat) => !!r.latimi || !prinDefinitie(operatie, f).some((d) => implicate(d.natura).has(r.natura))
+    return (
+      factori.some((f) => areTipul(spuse(f).filter(maiMult(f)), f, id, a)) &&
+      factori.every((f) => areTipul([...spuse(f), ...prinDefinitie(operatie, f)], f, id, a))
+    )
   }
   // Transpusa uneia inferior triunghiulare este superior triunghiulară. Doar rezultatul însuși: forma unui factor este dată
   // de factorizare.
@@ -241,7 +244,7 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
   const cazuriCandNu = nu.length > 0 && !candDa.length
 
   // perechile (stânga, dreapta) despre care spune ceva o afirmație cu o matrice de alt fel; la o sumă ordinea nu contează
-  const spuse = toate.flatMap(({ afirmatia: a, despre }) => despre.flatMap((id) => (a.cu ? [...(a.cu.doar === 'BA' && operatie === 'produs' ? [] : [`${id} ${a.cu.natura}`]), ...(a.cu.doar === 'AB' && operatie === 'produs' ? [] : [`${a.cu.natura} ${id}`])] : [])))
+  const spuse = toate.flatMap(({ afirmatia: a, despre }) => despre.flatMap((id) => (a.cu ? [...(a.cu.doar === 'BA' ? [] : [`${id} ${a.cu.natura}`]), ...(a.cu.doar === 'AB' ? [] : [`${a.cu.natura} ${id}`])] : [])))
   const perechi = DOI.includes(operatie) && da.length && !candDa.length ? intrebate.flatMap((x) => intrebate.map((y): [string, string] => [x, y])).filter(([x, y]) => !inrudite(x, y)) : []
 
   return {

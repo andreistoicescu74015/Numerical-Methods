@@ -121,6 +121,7 @@ describe('răspunsul, din ce spun afirmațiile', () => {
     expect(raspunsul(['dominanta'], da('G', ['L:triunghiularaUnitate', 'U:dominanta']))).toBe('null, fără dominanta')
     // zerourile factorului se adaugă la ce se spune despre el: U este și superior triunghiular
     expect(raspunsul(TRID, da('GPP', ['L:bidiagonalaInf', banda([5, 1], 'U')]))).toBe('pastreaza')
+    expect(raspunsul(['diagonala'], da('cholesky', [banda([0, 3], 'L')]))).toBe('pastreaza')
   })
 
   it('un factor poate avea tipul din definiția lui, dar numai atât nu răspunde', () => {
@@ -129,9 +130,12 @@ describe('răspunsul, din ce spun afirmațiile', () => {
     expect(raspunsul(['lider'], da('G', ['U:lider']))).toBe('pastreaza')
     // la Cholesky L nu are 1 pe diagonală
     expect(raspunsul(['cuValoareDominanta'], da('cholesky', ['L:inferior']))).toBe('null, fără cuValoareDominanta')
+    expect(raspunsul(['triunghiularaUnitate'], da('cholesky', ['L:triunghiularaUnitate']))).toBe('pastreaza')
+    expect(raspunsul(['triunghiularaUnitate'], da('G', ['L:triunghiularaUnitate']))).toBe('null, fără triunghiularaUnitate')
     // ce este un factor la orice matrice nu spune nimic despre tip
     expect(raspunsul(['hessenberg'], da('GPP', ['L:triunghiularaUnitate', 'U:superior']))).toBe('null, fără hessenberg')
     expect(raspunsul(['hessenbergInf'], da('cholesky', ['L:inferior']))).toBe('null, fără hessenbergInf')
+    expect(raspunsul(['inferior'], da('cholesky', ['L:nesingulara']))).toBe('null, fără inferior')
     expect(raspunsul(['ortogonala'], da('qr', ['Q:ortogonala']))).toBe('null, fără ortogonala')
     expect(raspunsul(['superior'], da('GPP', ['L:diagonala', 'U:nesingulara']))).toBe('pastreaza')
     expect(raspunsul(['superior'], da('GPP', ['U:nesingulara']))).toBe('null, fără superior')
@@ -155,7 +159,11 @@ describe('răspunsul, din ce spun afirmațiile', () => {
     const simetrica = { daca: ['simetrica'] }
     expect(raspunsul(TRID, l, da('G', ['U:bidiagonalaSup'], simetrica))).toBe(`pastreaza, fără tridiagonala`)
     expect(randul(TRID, l, da('G', ['U:bidiagonalaSup'], simetrica)).ro).toBe('se păstrează | când se poate face: A cu submatricele lider nesingulare | pentru A simetrică')
+    // și despre același rezultat: superior și inferior Hessenberg, spuse separat
+    expect(raspunsul(TRID, da('produs', ['hessenberg']), da('produs', ['hessenbergInf']))).toBe('pastreaza')
     expect(raspunsul(TRID, da('produs', ['hessenberg']), da('produs', ['hessenbergInf'], cu('diagonala', 'D')))).toBe(NESPUS)
+    // ce spune o afirmație despre alt fel nu se adună
+    expect(raspunsul(DOUA_FELURI, da('GPP', ['L:diagonala'], { din: 'inferior' }), da('GPP', ['U:diagonala'], { din: 'superior' }))).toBe('null, fără inferior,superior')
   })
 
   it('tipul se pierde când rezultatul nu îl are, sau nu are ceva ce are orice matrice a tipului', () => {
@@ -273,6 +281,10 @@ describe('o pagină cu mai multe feluri', () => {
     // "nu este inferior triunghiulară" nu adaugă nimic la "este superior triunghiulară"
     const nuEste = (fel: string) => nu('transpusa', fel, { din: fel })
     expect(raspunsul(DOUA_FELURI, da('transpusa', transpusa), nuEste('inferior'), nuEste('superior'))).toBe('trece')
+    // dar când trece doar cu o condiție, pierderea rămâne
+    expect(raspunsul(DOUA_FELURI, da('transpusa', ['superior'], { din: 'inferior', daca: ['simetrica'] }), nuEste('inferior'))).toBe('depinde')
+    // o unitate nu este un fel în care să treacă o inferioară
+    expect(raspunsul(TRIUNGHI, da('inversa', ['triunghiularaUnitate'], { din: 'inferior' }))).toBe('null, fără inferior')
     // un fel trece, celălalt rămâne
     expect(randul(DOUA_FELURI, da('pasQR', [{ din: 'inferior', natura: 'superior' }, { din: 'superior', natura: 'superior' }])).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară')
     expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'inferior' }), nu('pasQR', 'superior', { din: 'superior' })).ro).toBe('depinde | nu se păstrează dacă A este superior triunghiulară')
@@ -313,6 +325,8 @@ describe('o pagină cu mai multe feluri', () => {
       ro: 'depinde | nu se păstrează la A + W, cu W superior triunghiulară, dacă A este inferior triunghiulară',
       en: 'depends | is not kept for A + W, with W upper triangular, if A is lower triangular',
     })
+    // o unitate este deja inferioară sau superioară: nu este o pereche de feluri diferite
+    expect(raspunsul(TRIUNGHI, fiecare('suma'), amestec('suma', 'inferior', 'superior'), nu('suma', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' }))).toBe('depinde')
     // la un produs contează ordinea
     const produs = (...a: Afirmatie[]) => raspunsul(DOUA_FELURI, fiecare('produs'), ...a)
     expect(produs(amestec('produs', 'inferior', 'superior', 'AB'))).toBe('depinde, fără superior cu inferior')
@@ -429,6 +443,11 @@ describe('răspunsul unui singur fel, ales din comutator', () => {
     const acelasiFel = 'dacă A și B sunt de același fel, inferior sau superior'
     expect(randuri('produs')).toEqual([`depinde | ${altfel}, dacă A este inferior triunghiulară`, `depinde | ${altfel}`, 'se păstrează', `se păstrează | ${acelasiFel}`])
     expect(randuri('produs', 'en')[3]).toBe('is kept | if A and B are of the same kind, lower or upper')
+    // la o singură matrice, sau la una de alt tip, nu este ce să fie de același fel
+    const unitatea = (...a: Afirmatie[]) => inCuvinte(randOperatie(pagina(TRIUNGHI, a), a[0].operatie, 'triunghiularaUnitate')).ro
+    const ambele = [una('inferior', 'triunghiularaUnitate'), una('superior', 'triunghiularaUnitate')]
+    expect(unitatea(da('inversa', ambele, { daca: ['triunghiularaUnitate'] }))).toBe('se păstrează')
+    expect(unitatea(da('produs', ambele, { daca: ['triunghiularaUnitate'], ...cu('permutare', 'P') }))).toBe('se păstrează | la AP și PA, cu P matrice de permutare')
     const cuPierdere = pagina(TRIUNGHI, [...produse, nu('produs', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' })])
     expect(inCuvinte(randOperatie(cuPierdere, 'produs', 'triunghiularaUnitate')).ro).toBe(`depinde | se păstrează ${acelasiFel}`)
     expect([undefined, ...t.naturi].map((fel) => randOperatie(t, 'produs', fel).afirmatii.length)).toEqual([3, 2, 2, 1])
