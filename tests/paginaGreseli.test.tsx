@@ -294,17 +294,18 @@ describe('tastatura', () => {
     const p = await monteaza('ro', { intors: { sursa: 'III', nr: 1, sus: 100 } })
     const cuChenar = () => [...document.querySelectorAll('.chenar')]
     const rand = (inceput: string) => p.cuprins().find((b) => b.textContent!.startsWith(inceput))!
+    const lu = `III-${randuriCuprins(SURSE.find((s) => s.sursa === 'III')!.greseli).find((r) => r.la?.id === 'LU')!.prima + 1}`
     expect(cuChenar()).toEqual([p.intrarea('III-1')])
     expect(p.sus()).toContain('te-ai întors de la')
     // altă intrare deschisă, cu cea dintâi încă la vedere: chenarul trece la ea, iar rândul de sus nu mai vorbește de întoarcere
     await p.apasa(rand('LU'))
-    expect(cuChenar()).toEqual([p.intrarea('III-2')])
+    expect(cuChenar()).toEqual([p.intrarea(lu)])
     await p.deruleaza(p.intrarea('III-1').offsetTop)
     expect(p.sus()).not.toContain('te-ai întors de la')
     await p.apasa(rand('Cursul III'))
     expect(cuChenar()).toEqual([p.grupa('III').querySelector('h3')])
     await p.apasa(rand('LU'), true)
-    expect(document.activeElement).toBe(p.intrarea('III-2'))
+    expect(document.activeElement).toBe(p.intrarea(lu))
     expect(cuChenar()).toEqual([])
   })
 
