@@ -43,8 +43,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.cho_solve(scipy.linalg.cho_factor(A, lower=True), b)',
       diferenta: {
-        ro: 'Face aceiași pași: cho_factor factorizează, iar cho_solve rezolvă cele două sisteme triunghiulare. Fără lower=True, cho_factor citește triunghiul superior al lui A și dă factorul Lᵀ. Când A nu este pozitiv definită, cho_factor ridică excepția LinAlgError.',
-        en: 'It takes the same steps: cho_factor factorizes, and cho_solve solves the two triangular systems. Without lower=True, cho_factor reads the upper triangle of A and gives the factor Lᵀ. When A is not positive definite, cho_factor raises the exception LinAlgError.',
+        ro: 'Face aceiași pași: cho_factor factorizează, iar cho_solve rezolvă cele două sisteme triunghiulare. Fără lower=True, cho_factor citește triunghiul superior al lui A și dă factorul Lᵀ. Când factorizarea nu se poate încheia, cho_factor ridică excepția LinAlgError.',
+        en: 'It takes the same steps: cho_factor factorizes, and cho_solve solves the two triangular systems. Without lower=True, cho_factor reads the upper triangle of A and gives the factor Lᵀ. When the factorization cannot be completed, cho_factor raises the exception LinAlgError.',
       },
     },
     {
