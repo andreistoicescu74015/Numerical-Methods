@@ -23,8 +23,8 @@ const fisa: Fisa = {
     en: 'Computes ‖x‖₂, the Euclidean norm of the vector x, that is its length in the geometric sense, not its number of components: it adds the squares of the components, then takes the square root. The sum of the squares is the dot product of x with itself, xᵀx. For a vector with two components, the result is the one given by the Pythagorean theorem.',
   },
   precizie: {
-    ro: 'Pătratele pot depăși, pot pierde cifre sau pot deveni 0 și când norma este un număr reprezentabil: în dublă precizie, pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰), cu norma 5 · 10²⁰⁰, algoritmul se oprește, iar pentru x = (3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), cu norma 5 · 10⁻²⁰⁰, dă 0 fără niciun semnal. Depășirea și pierderea de cifre se evită prin scalare: pentru x ≠ 0, componentele se împart întâi la ‖x‖∞, iar rezultatul se înmulțește la sfârșit cu ea, cu n + 1 flopi și n comparații în plus.',
-    en: 'The squares can overflow, lose digits or become 0 even when the norm is a representable number: in double precision, for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰), whose norm is 5 · 10²⁰⁰, the algorithm stops, and for x = (3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), whose norm is 5 · 10⁻²⁰⁰, it gives 0 with no signal. Overflow, underflow and the loss of digits are avoided by scaling: for x ≠ 0, the components are first divided by ‖x‖∞, and the result is multiplied by it at the end, with n + 1 more flops and n comparisons.',
+    ro: 'Pătratele pot depăși, pot pierde cifre sau pot deveni 0 și când norma este un număr reprezentabil: în dublă precizie, pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰), cu norma 5 · 10²⁰⁰, algoritmul se oprește, iar pentru x = (3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), cu norma 5 · 10⁻²⁰⁰, dă 0 fără niciun semnal. Când norma este un număr reprezentabil, scalarea evită depășirea superioară și pierderea de cifre: pentru x ≠ 0, componentele se împart întâi la ‖x‖∞, iar rezultatul se înmulțește la sfârșit cu ea, cu n + 1 flopi și n comparații în plus.',
+    en: 'The squares can overflow, lose digits or become 0 even when the norm is a representable number: in double precision, for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰), whose norm is 5 · 10²⁰⁰, the algorithm stops, and for x = (3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), whose norm is 5 · 10⁻²⁰⁰, it gives 0 with no signal. When the norm is a representable number, scaling avoids overflow and the loss of digits: for x ≠ 0, the components are first divided by ‖x‖∞, and the result is multiplied by it at the end, with n + 1 more flops and n comparisons.',
   },
   echivalent: [
     {
@@ -37,8 +37,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.norm(x)',
       diferenta: {
-        ro: 'Calculează aceeași normă, dar evită depășirile: pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) întoarce 5 · 10²⁰⁰, până la rotunjiri.',
-        en: 'It computes the same norm, but avoids overflow and underflow: for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) it returns 5 · 10²⁰⁰, up to rounding.',
+        ro: 'Calculează aceeași normă, dar o dă corect, până la rotunjiri, și când pătratele depășesc, dacă ea este un număr reprezentabil: pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) întoarce 5 · 10²⁰⁰.',
+        en: 'It computes the same norm, but gives it correctly, up to rounding, also when the squares overflow, if it is a representable number: for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) it returns 5 · 10²⁰⁰.',
       },
     },
   ],
