@@ -93,13 +93,19 @@ describe('comparația cu alt algoritm', () => {
     expect(diferenta(ruleazaPe(algoritm('UTRISb')!, banda, 0), ruleazaPe(algoritm('UTRIS')!, banda, 0))).toEqual({ nume: 'x', valoare: 0 })
   })
 
-  it('când nu are pe cine oferi, panoul nu spune că niciun algoritm nu ia intrările: ROTG le ia pe ale lui RFG, dar dă altceva', () => {
-    const RFG = algoritm('RFG')!
-    const inPlan = RFG.fisa!.exemple.find((e) => e.id === 'in-plan')!.valori as Intrari
-    expect(compatibili('RFG', definitiiPe(RFG, inPlan))).toEqual([])
+  it('când nu are pe cine oferi, panoul vorbește despre el, nu despre bibliotecă: alt algoritm poate lua intrările și poate da chiar același rezultat', () => {
+    const deFata = (id: string, v: Intrari) => compatibili(id, definitiiPe(algoritm(id)!, v))
+    // ROTG ia intrarea lui RFG si da altceva
+    const inPlan = algoritm('RFG')!.fisa!.exemple.find((e) => e.id === 'in-plan')!.valori as Intrari
+    expect(deFata('RFG', inPlan)).toEqual([])
     expect(dupaNume(algoritm('ROTG')!).intrari(inPlan)).toEqual({ x: inPlan.x })
-    expect(TEXTE.comparatieNimic.ro).toMatch(/intrările acestea și al cărui rezultat/)
-    expect(TEXTE.comparatieNimic.en).toMatch(/these inputs and whose result/)
+    // SQR ia un sistem cu mai multe ecuatii decat necunoscute si, cand el are solutie, da acelasi x ca metoda lui Kaczmarz
+    const inalt = { A: [[2, 1], [1, 3], [1, 1]], b: [4, 7, 3], x: [0, 0], tol: 1e-12, maxiter: 1000 }
+    expect(deFata('KACZMARZ', inalt)).toEqual([])
+    const [k, s] = [ruleazaPe(algoritm('KACZMARZ')!, inalt, 0), ruleazaPe(algoritm('SQR')!, inalt, 0)].map((r) => r.rez.stare.x.d)
+    for (const i of [0, 1]) expect(k[i]).toBeCloseTo(s[i], 9)
+    expect(TEXTE.comparatieNimic.ro).not.toMatch(/bibliotec|alt algoritm|niciun/i)
+    expect(TEXTE.comparatieNimic.en).not.toMatch(/library|other/i)
   })
 
   it('Cholesky numără mai puțini flopi decât G, iar QR mai mulți, pe aceeași matrice pătrată', () => {
