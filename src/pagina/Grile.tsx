@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Formula } from '../componente/Formula'
-import { Grila } from '../componente/Grila'
+import { Grila, latimeGrila } from '../componente/Grila'
 import { Lentile } from '../componente/Lentile'
 import { Scris } from '../componente/Scris'
 import { latimiTablou, type Margini } from '../margini'
@@ -12,7 +12,7 @@ import { stratMarimi, type Strat } from '../straturi'
 import { stratStructura, type FilmStructura } from '../structura'
 import type { Vedere as MatriceDinFormula } from '../vederi'
 import { SPATIU_ECUATIE, asazaFormula, asazaRularea } from './asezare'
-import type { Derivate } from './deriva'
+import { celeMaiLungi, type Derivate } from './deriva'
 import type { Parcurs } from './parcurs'
 import type { RulareCurenta } from './problema'
 import type { Vedere } from './vedere'
@@ -110,7 +110,8 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
   // Matricea permutărilor stă după factorii L și U: ea spune cel mai puțin, iar ultima trece prima sub marginea scenei.
   const cuFactori = dinFormula.some((v) => v.nume === 'L')
   const formula = cuFactori ? [...dinFormula].sort((a, b) => Number(a.nume === 'P') - Number(b.nume === 'P')) : dinFormula
-  const latimile = (v: MatriceDinFormula) => latimiTablou(v.tablou).map((l, j) => Math.max(l, latimiFormula?.get(v.nume)?.[j] ?? 1))
+  // cu coloanele de pe toată rularea: u de la QR primește câte una la fiecare pas k
+  const latimile = (v: MatriceDinFormula) => celeMaiLungi(latimiTablou(v.tablou), latimiFormula?.get(v.nume) ?? [])
   const asezareF = asazaFormula([...(latimiFormula?.values() ?? [])].map((latimi) => ({ latimi })), latime)
   // "B = D⁻¹N" lângă numele B: numele se scrie o singură dată
   const faraNume = ({ nume, text }: MatriceDinFormula) => (text[limba].startsWith(`${nume} =`) ? text[limba].slice(nume.length + 1) : text[limba])
@@ -173,7 +174,8 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
         <>
           <div className="grile vederi-grile" style={{ columnGap: `${asezareF.spatiu}rem` }}>
             {formula.map((v, nr) => (
-              <div key={v.nume} className="vedere">
+              // locul coloanelor care vin abia pe parcurs: cele de la dreapta ei nu se mută când apar
+              <div key={v.nume} className="vedere" style={{ minWidth: `${latimeGrila(latimile(v), undefined, asezareF.compacta).toFixed(3)}rem` }}>
                 <Grila
                   nume={v.nume}
                   tablou={v.tablou}

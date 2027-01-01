@@ -213,6 +213,19 @@ describe('așezarea grilelor', () => {
     })
   })
 
+  it('o matrice din formulă care primește coloane pe parcurs își ține locul lor de la început', async () => {
+    const gazda = await la('/?algoritm=QR')
+    await faraIntrebari(gazda)
+    const u = () => [...gazda.querySelectorAll<HTMLElement>('.vedere')].find((v) => v.querySelector('figcaption')!.textContent!.startsWith('u '))
+    await laPas(gazda, 23)
+    const [forma, loc] = [u()!.querySelector('figcaption span')!.textContent, parseFloat(u()!.style.minWidth)]
+    await laPas(gazda, 24)
+    expect([forma, u()!.querySelector('figcaption span')!.textContent]).toEqual(['3 × 1', '3 × 2'])
+    expect(parseFloat(u()!.style.minWidth)).toBe(loc)
+    // două coloane, de cel puțin 2.75 rem, și numerele liniilor
+    expect(loc).toBeGreaterThan(2 * 2.75 + 1.25)
+  })
+
   it('o matrice prea lată se derulează în cutia ei, cu vectorii lângă ea', async () => {
     const n = 12
     const gazda = await propriu('s ← a_11', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))), b: Array(n).fill(1) })

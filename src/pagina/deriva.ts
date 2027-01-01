@@ -213,12 +213,15 @@ export function deriva(r: RulareCurenta, alg: Algoritm | null, k: number): Deriv
 // peste atâtea tacte, matricele din formulă se citesc doar la sfârșitul iterațiilor
 const TACTE_CITITE = 200
 
+// două matrice cu același nume: cel mai lung text din fiecare coloană, și din cele pe care le are doar una
+export const celeMaiLungi = (a: number[], b: number[]): number[] => (a.length < b.length ? celeMaiLungi(b, a) : a.map((l, j) => Math.max(l, b[j] ?? 1)))
+
 // Matricele din formulă care apar pe parcurs, fiecare cu cel mai lung text din fiecare coloană a ei. Se citesc la
 // sfârșitul tactelor: la mijlocul unuia o valoare poate fi mai lungă, deci grila își ia și textele de acum.
 export function latimiFormula(r: RulareCurenta, alg: Algoritm, o: Opriri): Map<string, number[]> {
   const m = new Map<string, number[]>()
   for (const { pana } of o.tact.length > TACTE_CITITE ? o.iteratie : o.tact)
-    if (pana >= 0) for (const v of vederi(alg, r.program, r.rez, r.intrari, pana)) m.set(v.nume, latimiTablou(v.tablou).map((l, j) => Math.max(l, m.get(v.nume)?.[j] ?? 1)))
+    if (pana >= 0) for (const v of vederi(alg, r.program, r.rez, r.intrari, pana)) m.set(v.nume, celeMaiLungi(latimiTablou(v.tablou), m.get(v.nume) ?? []))
   return m
 }
 
