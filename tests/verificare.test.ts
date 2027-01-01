@@ -180,6 +180,9 @@ describe('verificările numerice', () => {
     expect([exact[0].valoare, exact.at(-1)!.valoare > PRAG, peste(exact)]).toEqual([10, true, []])
     // opririle departe de vectorul dominant, dar spre el, nu trec de prag: valori apropiate, o valoare fără destui vectori proprii
     for (const id of ['raport-aproape-1', 'dominanta-defectiva', 'in-plan', 'companion']) expect(peste(randurile(alg.fisa!.exemple.find((e) => e.id === id)!.valori)), id).toEqual([])
+    // sub prag, rândul nu spune nimic despre y, nici când λ este chiar λ₁
+    const bine = randurile({ A: [[2, 1], [1, 2]], y: [1, 1], tol: 1e-6, maxiter: 50 }).at(-1)!
+    expect([bine.valoare, bine.text.ro, bine.text.en]).toEqual([expect.closeTo(0, 12), expect.stringMatching(/când nu este, comparația aceasta nu hotărăște nimic$/), expect.stringMatching(/when it is not, this comparison settles nothing$/)])
     // fără o valoare dominantă nu este cu ce să se compare
     expect(verifica(alg, { A: [[0, 1], [1, 0]], y: [1, 0], tol: 1, maxiter: 5 }, { y: { tip: 'vector', n: 2, d: [1, 0] } }, { e: 1 }).map((x) => x.fel)).toEqual(['valoare', 'reziduu', 'reziduu'])
   })

@@ -405,8 +405,8 @@ cât timp e > tol
         : [
             {
               text: {
-                ro: '|λ - λ₁| / ‖A‖_F, cât de departe este λ de valoarea proprie dominantă λ₁, aflată separat; pragul, calculat din reziduul de pe rândul dinainte, spune cât de departe de λ poate fi cea mai apropiată valoare proprie: când este depășit, ea nu este λ₁, deci y nu este vectorul căutat; când nu este, nu se poate spune care este ea',
-                en: '|λ - λ₁| / ‖A‖_F, how far λ is from the dominant eigenvalue λ₁, found separately; the threshold, computed from the residual of the row before, says how far from λ the closest eigenvalue can be: when it is exceeded, that one is not λ₁, so y is not the vector sought; when it is not, one cannot tell which one it is',
+                ro: '|λ - λ₁| / ‖A‖_F, cât de departe este λ de valoarea proprie dominantă λ₁, aflată separat; pragul, calculat din reziduul de pe rândul dinainte, spune cât de departe de λ poate fi cea mai apropiată valoare proprie: când este depășit, ea nu este λ₁, deci y nu este vectorul căutat; când nu este, comparația aceasta nu hotărăște nimic',
+                en: '|λ - λ₁| / ‖A‖_F, how far λ is from the dominant eigenvalue λ₁, found separately; the threshold, computed from the residual of the row before, says how far from λ the closest eigenvalue can be: when it is exceeded, that one is not λ₁, so y is not the vector sought; when it is not, this comparison settles nothing',
               },
               fel: 'reziduu' as const,
               valoare: Math.abs(lambda - dominanta) / marime,
