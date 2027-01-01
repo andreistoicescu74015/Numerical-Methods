@@ -33,8 +33,8 @@ const fisa: Fisa = {
     en: 'In double precision a computed pivot can come out 0 also for a nonsingular matrix very close to a singular one, and the algorithm stops at the division. The entries grow at most 2ⁿ⁻¹ times, a bound reached only on matrices built for it; in most usual cases they grow little (at most 22 times on 60 matrices of order 100 with uniform entries in [−1, 1]).',
   },
   alegere: {
-    ro: 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G.',
-    en: 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, for the same flops as G.',
+    ro: 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, cu ≈ n²/2 comparații, față de ≈ n³/3 la GPC.',
+    en: 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, with ≈ n²/2 comparisons, against ≈ n³/3 with GPC.',
   },
   echivalent: [
     {

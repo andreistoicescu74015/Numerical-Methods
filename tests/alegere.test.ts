@@ -29,6 +29,8 @@ const DUBLUL = 2 + 1e-12
 const subDiagonala = (F: M) => maxim(F.map((l, i) => l.slice(0, i)))
 const nenule = (F: M) => F.flat().filter((x) => x !== 0).length
 const flopi = (id: string, intrari: Intrari) => ruleaza(id, intrari).flopi
+// una la fiecare conditie, iar la argmax cu una mai putin decat elementele dintre care alege
+const comparatii = (id: string, intrari: Intrari) => ruleaza(id, intrari).pasi.reduce((s, p) => s + (p.fel === 'conditie' ? 1 : p.formula?.includes('argmax') ? p.celule.length - 1 : 0), 0)
 const tridiagonala = (n: number): M => unitate(n).map((l, i) => l.map((_, j) => (i === j ? 4 : Math.abs(i - j) === 1 ? -1 : 0)))
 // laplacianul unei grile de 4 × 4, cu cele mai multe elemente 0
 const GRILA: M = unitate(16).map((l, i) => l.map((_, j) => (i === j ? 4 : (Math.abs(i - j) === 1 && Math.floor(i / 4) === Math.floor(j / 4)) || Math.abs(i - j) === 4 ? -1 : 0)))
@@ -83,9 +85,9 @@ describe('faptele din "Când îl alegi"', () => {
     expect(ruleaza('GPPb', { A, r: 1, q: 1 }).final).toBe('gata')
   })
 
-  it('GPP, S_GPP, GPPb: pe o matrice oarecare multiplicatorii rămân cel mult 1, cu flopii lui G, aceiași la orice A de ordinul n; GPPb merge și unde Gb se oprește la un pivot nul', () => {
-    spune('GPP', 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G.', 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, for the same flops as G.')
-    spune('S_GPP', 'Când despre A se știe doar că este nesingulară: multiplicatorii rămân cel mult 1 în modul, iar numărul de flopi depinde doar de n, pe când la metodele iterative depinde și de A, b și tol.', 'When A is only known to be nonsingular: the multipliers stay at most 1 in absolute value, and the number of flops depends only on n, while for the iterative methods it also depends on A, b and tol.')
+  it('GPP, S_GPP, GPPb: pe o matrice oarecare multiplicatorii rămân cel mult 1, cu ≈ n²/2 comparații, nu ≈ n³/3, și cu aceiași flopi la orice A de ordinul n; GPPb merge și unde Gb se oprește la un pivot nul', () => {
+    spune('GPP', 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, cu ≈ n²/2 comparații, față de ≈ n³/3 la GPC.', 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, with ≈ n²/2 comparisons, against ≈ n³/3 with GPC.')
+    spune('S_GPP', 'Când despre A se știe doar că este nesingulară: multiplicatorii rămân cel mult 1 în modul, cu ≈ n²/2 comparații, față de ≈ n³/3 la S_GPC, iar numărul de flopi depinde doar de n.', 'When A is only known to be nonsingular: the multipliers stay at most 1 in absolute value, with ≈ n²/2 comparisons, against ≈ n³/3 with S_GPC, and the number of flops depends only on n.')
     spune('GPPb', 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, pe când Gb se poate opri la un pivot nul.', 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, while Gb can stop at a zero pivot.')
     // fara pivotare, multiplicatorii trec de 1 pe aceleasi matrice
     let mari = 0
@@ -96,7 +98,7 @@ describe('faptele din "Când îl alegi"', () => {
       expect(subDiagonala(matrice(ruleaza('GPP', { A }), 'A')), unde).toBeLessThanOrEqual(1)
       expect(subDiagonala(matrice(ruleaza('S_GPP', { A, b }), 'A')), unde).toBeLessThanOrEqual(1)
       if (subDiagonala(matrice(ruleaza('G', { A }), 'A')) > 1) mari++
-      expect(flopi('GPP', { A }), unde).toBe(flopi('G', { A }))
+      expect([comparatii('GPP', { A }), comparatii('S_GPP', { A, b }), comparatii('GPC', { A })], unde).toEqual([(n * (n - 1)) / 2, (n * (n - 1)) / 2, (n * (n + 1) * (2 * n + 1)) / 6 - 1])
       expect(flopi('S_GPP', { A, b }), unde).toBe(flopi('S_GPP', { A: unitate(n), b: Array(n).fill(1) }))
       const [r, q] = [1 + Math.floor(2 * rnd()), 1 + Math.floor(2 * rnd())]
       const B = A.map((l, i) => l.map((x, j) => (i - j > r || j - i > q ? 0 : x)))
@@ -111,6 +113,11 @@ describe('faptele din "Când îl alegi"', () => {
     })
     expect(mari).toBeGreaterThan(150)
     expect(oprite).toBeGreaterThan(150)
+    // S_GPC nu compara nimic in afara apelului lui GPC
+    expect([algoritm('S_GPC')!.sursa.includes('GPC(A)'), comparatii('S_GPC', { A: [[1, 2], [3, 4]], b: [1, 1] })]).toEqual([true, 0])
+    const mare = { A: aleatoare(40, 40, generator(40)) }
+    expect(comparatii('GPP', mare) / (40 ** 2 / 2)).toBeCloseTo(1, 1)
+    expect(comparatii('GPC', mare) / (40 ** 3 / 3)).toBeCloseTo(1, 1)
     // la metodele iterative, flopii se schimba cu fiecare dintre ele: A, b si tol
     const start: Intrari & { A: M } = { A: [[4, 1], [2, 5]], b: [1, 2], x: [0, 0], tol: 1e-3, maxiter: 500 }
     for (const id of ['JACOBI', 'GS', 'KACZMARZ'])
