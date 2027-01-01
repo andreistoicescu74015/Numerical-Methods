@@ -20,8 +20,8 @@ const fisa: Fisa = {
   nume: { ro: 'S_HESS', en: 'S_HESS' },
   rezumat: { ro: 'x din Hx = b, cu H Hessenberg', en: 'x from Hx = b, with H Hessenberg' },
   descriere: {
-    ro: 'Rezolvă Hx = b când H este superior Hessenberg, adică are zerouri sub prima subdiagonală. Sunt trei pași, ca la S_GPP: triangularizează H cu GPP_HESS, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas cu UTRIS. Fiecare trecere k prin buclă atinge doar două elemente ale lui b, b_k și b_{k+1}. Multiplicatorii și U se scriu peste H, iar termenul liber transformat, peste b.',
-    en: 'Solves Hx = b when H is upper Hessenberg, that is, when it has zeros below the first subdiagonal. There are three steps, as in S_GPP: it triangularizes H with GPP_HESS, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system with UTRIS. Each pass k through the loop touches only two entries of b, b_k and b_{k+1}. The multipliers and U overwrite H, and the transformed right-hand side overwrites b.',
+    ro: 'Rezolvă Hx = b când H este superior Hessenberg, adică pătrată, cu zerouri sub prima subdiagonală. Sunt trei pași, ca la S_GPP: triangularizează H cu GPP_HESS, aplică aceleași interschimbări și aceiași multiplicatori pe b, apoi rezolvă sistemul superior triunghiular rămas cu UTRIS. Fiecare trecere k prin buclă atinge doar două elemente ale lui b, b_k și b_{k+1}. Multiplicatorii și U se scriu peste H, iar termenul liber transformat, peste b.',
+    en: 'Solves Hx = b when H is upper Hessenberg, that is, square with zeros below the first subdiagonal. There are three steps, as in S_GPP: it triangularizes H with GPP_HESS, applies the same swaps and the same multipliers to b, then solves the remaining upper triangular system with UTRIS. Each pass k through the loop touches only two entries of b, b_k and b_{k+1}. The multipliers and U overwrite H, and the transformed right-hand side overwrites b.',
   },
   echivalent: [
     {
