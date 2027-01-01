@@ -36,6 +36,6 @@ export const TEXTE_GRESELI = {
   // titlurile din engleză încep adesea cu "The", de aceea acolo stau între ghilimele
   notiunea: { ro: 'noțiunea {0}', en: 'the notion "{0}"' },
   // o intrare care nu ține de niciun algoritm și de nicio noțiune: la ea, apoi rândul lor din cuprins
-  doarAici: { ro: 'apare doar pe această pagină', en: 'appears only on this page' },
+  doarAici: { ro: 'nu apare în altă parte a aplicației', en: 'appears nowhere else in the app' },
   nicaieri: { ro: 'nicăieri în aplicație', en: 'nowhere in the app' },
 } satisfies Record<string, Text>

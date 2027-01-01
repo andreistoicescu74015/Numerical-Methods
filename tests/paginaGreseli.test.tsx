@@ -369,8 +369,11 @@ describe('drumurile din pagină', () => {
     expect(mergi).toHaveBeenCalledOnce()
   })
 
-  it('numai o intrare fără loc în aplicație nu are legătură', async () => {
-    const { lista } = await monteaza('ro')
-    expect([...lista.querySelectorAll('li')].map((li) => li.querySelector('button') !== null)).toEqual(TOATE.map((g) => g.la !== null))
+  it.each(LIMBI)('numai o intrare fără loc în aplicație nu are legătură, iar locul ei spune de ce (%s)', async (l) => {
+    const { lista } = await monteaza(l)
+    const intrari = [...lista.querySelectorAll('li')]
+    expect(intrari.map((li) => li.querySelector('button') !== null)).toEqual(TOATE.map((g) => g.la !== null))
+    const spuse = new Set(intrari.filter((li) => !li.querySelector('button')).map((li) => li.lastElementChild!.textContent))
+    expect([...spuse]).toEqual([{ ro: 'nu apare în altă parte a aplicației', en: 'appears nowhere else in the app' }[l]])
   })
 })
