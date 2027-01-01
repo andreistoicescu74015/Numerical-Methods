@@ -1,8 +1,9 @@
 // Unelte pentru testele de logica: algebra liniara marunta pe number[][], scrisa separat de
 // motor, si matrice aleatoare cu samanta fixa, pe clasele cerute de algoritmi. Generatoarele sunt in
 // src/biblioteca/generatoare.ts, de unde le iau si datele de test ale inregistrarilor.
-import { algoritm } from '../src/biblioteca'
+import { algoritm, type Algoritm } from '../src/biblioteca'
 import { ori, transpusa, unitate, type M } from '../src/biblioteca/generatoare'
+import { blocaj } from '../src/intrari'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { mesaj } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
@@ -47,6 +48,13 @@ export function ruleaza(id: string, intrari: Intrari): Rezultat {
   const rez = urma(parseaza(algoritm(id)!.sursa), intrari, { maxPasi: 2_000_000 })
   if (rez.final === 'eroare') throw new Error(`${id}: ${rez.eroare}`)
   return rez
+}
+
+// Tablourile de ordin n au forma ceruta de algoritm. Unul care isi taie matricele in blocuri n/2 x n/2 cere n par: la n
+// impar nu ruleaza, deci nu are niciun cost.
+export const acceptaOrdinul = (a: Algoritm, n: number): boolean => {
+  const linie = Array(n).fill(0).join(' ')
+  return !blocaj(a.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: i.tip === 'scalar' ? '0' : i.tip === 'vector' ? linie : Array(n).fill(linie).join('\n') })), a.intrari)
 }
 
 // Rularea s-a oprit la o impartire la zero, la o depasire sau la un radical dintr-un numar negativ, nu la un indice sau

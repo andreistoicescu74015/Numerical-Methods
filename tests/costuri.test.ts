@@ -9,7 +9,7 @@ import { dimensiuniForme, formeDin, numara } from '../src/motor/numarare'
 import { parseaza } from '../src/motor/parser'
 import { natura } from '../src/natura'
 import { formeDeTest, toateAleatoare } from '../src/teste'
-import { generator } from './ajutor'
+import { acceptaOrdinul, generator } from './ajutor'
 
 const exemplu = (id: string) => Object.fromEntries(algoritm(id)!.intrari.map((i) => [i.nume, i.exemplu]))
 // pseudocodul are o bucla "cat timp", la orice adancime
@@ -28,8 +28,9 @@ describe('costul în funcție de n', () => {
   it('fiecare algoritm direct are un punct pentru fiecare n pe care îl acceptă, cu flopi care cresc', () => {
     for (const a of BIBLIOTECA.filter(areCostPeN)) {
       const p = costuriPeN(a, exemplu(a.id))
-      // de la primul punct nu mai lipseste niciun n, iar algoritmul accepta formele pe care este testat
-      expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI.filter((n) => n >= p[0].n))
+      // de la primul punct nu mai lipseste niciun n acceptat de algoritm, iar el accepta formele pe care este testat
+      const puncte = p.map((x) => x.n)
+      expect(puncte, a.id).toEqual(DIMENSIUNI.filter((n) => n >= p[0].n && (puncte.includes(n) || acceptaOrdinul(a, n))))
       expect(p[0].n, a.id).toBeLessThanOrEqual(Math.max(DIMENSIUNI[0], nDeTest(a)))
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }

@@ -21,6 +21,7 @@ import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 import { masoara } from '../src/teste'
+import { acceptaOrdinul } from './ajutor'
 
 // Algoritmii testului, care se pot apela și compara. DEFLATIE: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o
 // trecere poate lua ramura mai ieftină. PRIN_APEL îl apelează, iar la NESTIUT m scade pe amândouă ramurile unui "dacă".
@@ -162,8 +163,9 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
       const c = cost(a.id)
       const s = scalatBiblioteca(a, exemplu(a.id))
       const numarati = (n: number) => numara(parseaza(a.sursa), s.forme(n), 0).flopi
-      // un cost care nu este la fel la n par și la n impar are câte un polinom pentru fiecare
-      const ajustari = c.flopi ? [c.flopi] : [0, 1].map((rest) => ajusteaza((k) => numarati(2 * k + rest)))
+      // un cost care nu este la fel la n par și la n impar are câte un polinom pentru fiecare, dintre cele pe care rulează algoritmul
+      const ajustari = c.flopi ? [c.flopi] : [0, 1].filter((rest) => acceptaOrdinul(a, 6 + rest)).map((rest) => ajusteaza((k) => numarati(2 * k + rest)))
+      expect(ajustari.length, a.id).toBeGreaterThan(0)
       // gradul este ordinul declarat, și când costul nu depinde de n (ordinul 0)
       for (const x of ajustari) expect(x && gradul(x.polinom), a.id).toBe(a.teste.cost.ordin)
       const diferente = peste(a, (n) => (c.flopi ? evalueaza(c.flopi.polinom, n) : numarati(n)), c.flopi?.deLa)
