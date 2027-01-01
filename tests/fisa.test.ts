@@ -142,7 +142,7 @@ describe('fișele algoritmilor', () => {
   })
 
   it('prețul stă în prima propoziție și când nimic din text nu îl anunță', () => {
-    for (const [id, cu, ro, en] of [['QR', 'GPP', 'costul este dublu', 'the cost is double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
+    for (const [id, cu, ro, en] of [['QR', 'GPP', 'costul este aproape dublu', 'the cost is almost double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
       const { castig } = CU_FISA.find((x) => x[0] === id)![2].legaturi.find((x) => x.cu === cu)!
       expect([peBloc(castig!.ro)[0], peBloc(castig!.en)[0]], `${id} și ${cu}`).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
     }
@@ -414,6 +414,11 @@ describe('fișele algoritmilor', () => {
 
     it('ce se câștigă față de alt algoritm rămâne adevărat și pe pagina lui: textul nu spune "aici"', () => {
       for (const { cu, castig } of f.legaturi) for (const l of ['ro', 'en'] as const) expect(castig?.[l] ?? '', `${id} și ${cu}`).not.toMatch(/(?<!\p{L})(?:aici|here)(?!\p{L})/iu)
+    })
+
+    it('factorul de creștere este explicat unde este numit, sau fișa trimite la noțiunea lui', () => {
+      const legate = [...f.notiuni, ...f.etape.flatMap((e) => e.notiuni ?? [])]
+      if (!legate.includes('stabilitate')) for (const t of texte(f)) for (const [l, nume, explicat] of [['ro', 'factorul de creștere', 'de câte ori'], ['en', 'the growth factor', 'how many times']] as const) if (t[l].includes(nume)) expect(t[l]).toContain(explicat)
     })
 
     it('prima propoziție despre ce se câștigă spune și prețul; la o variantă pentru o matrice cu structură, câți flopi rămân', () => {
