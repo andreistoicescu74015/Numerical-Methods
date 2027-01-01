@@ -78,8 +78,8 @@ const fisa: Fisa = {
     en: 'Triangularizes a 2 × 2 diagonal block of a quasi-upper triangular matrix S, if its eigenvalues are real. Such a matrix is block upper triangular, with diagonal blocks of order 1 or 2. The block, denoted G, stands on rows and columns k and k + 1. If the discriminant Δ = (g_11 − g_22)² + 4g_12g_21 is negative, the eigenvalues of G are complex conjugate, and S stays unchanged, with c = 1 and s = 0. Otherwise the algorithm computes an eigenvalue, λ = (β + sgn(β)√Δ)/2, where β is the sum of the two, and an eigenvector x of it. The rotation P = [c s; −s c] has the first column x/‖x‖, so PᵀGP has λ in the upper left corner and 0 below it. For the result to be similar to S, P is applied to the whole matrix: on the right, to columns k and k + 1, then Pᵀ on the left, to rows k and k + 1. When x comes out 0, the block is already upper triangular, with the same value on the diagonal, and nothing is rotated.',
   },
   precizie: {
-    ro: 'Dacă nu apar depășiri, elementul (k + 1, k), înlocuit la sfârșit cu 0, este de ordinul ε_M‖G‖, unde ε_M este precizia mașinii, deci S calculată este, până la rotunjiri, asemenea cu cea de la intrare. Când valorile proprii ale blocului sunt foarte apropiate și g_12g_21 < 0, semnul lui Δ poate ieși greșit, iar o pereche reală poate fi luată drept complexă sau invers.',
-    en: 'If no overflow or underflow occurs, the entry (k + 1, k), replaced by 0 at the end, is of the order of ε_M‖G‖, where ε_M is the machine precision, so the computed S is, up to roundings, similar to the one at the input. When the eigenvalues of the block are very close and g_12g_21 < 0, the sign of Δ can come out wrong, and a real pair can be taken for a complex one or the other way round.',
+    ro: 'Dacă nu apar depășiri, elementul (k + 1, k), înlocuit la sfârșit cu 0, este cel mult de ordinul ε_M‖G‖, unde ε_M este precizia mașinii, deci S calculată este, până la rotunjiri, asemenea cu cea de la intrare. Când valorile proprii ale blocului sunt foarte apropiate și g_12g_21 < 0, semnul lui Δ poate ieși greșit, iar o pereche reală poate fi luată drept complexă sau invers.',
+    en: 'If no overflow or underflow occurs, the entry (k + 1, k), replaced by 0 at the end, is at most of the order of ε_M‖G‖, where ε_M is the machine precision, so the computed S is, up to roundings, similar to the one at the input. When the eigenvalues of the block are very close and g_12g_21 < 0, the sign of Δ can come out wrong, and a real pair can be taken for a complex one or the other way round.',
   },
   echivalent: [
     {
@@ -367,7 +367,7 @@ dacă Δ ≥ 0 atunci    % altfel valorile proprii sunt complexe
     {
       linii: [5, 5],
       tex: '\\lambda = \\dfrac{\\beta + \\operatorname{sgn}(\\beta) \\sqrt{\\Delta}}{2}',
-      text: { ro: 'valoarea proprie cu modulul cel mai mare; când β = 0, cea pozitivă', en: 'the eigenvalue with the largest absolute value; when β = 0, the positive one' },
+      text: { ro: 'valoarea proprie cu modulul cel mai mare; când β = 0 și Δ > 0, cea pozitivă', en: 'the eigenvalue with the largest absolute value; when β = 0 and Δ > 0, the positive one' },
       notiuni: ['anulare'],
     },
     {
@@ -419,8 +419,8 @@ dacă Δ ≥ 0 atunci    % altfel valorile proprii sunt complexe
     {
       nume: 'P̃',
       text: {
-        ro: 'matricea unitate, cu P pe liniile și coloanele k și k + 1: rezultatul este P̃ᵀSP̃, cu S cea de la intrare; algoritmul nu o formează',
-        en: 'the identity matrix, with P on rows and columns k and k + 1: the result is P̃ᵀSP̃, with S the one at the input; the algorithm never forms it',
+        ro: 'matricea unitate, cu P pe liniile și coloanele k și k + 1; algoritmul nu o formează. Dacă S și k respectă ce li se cere, rezultatul este P̃ᵀSP̃, cu S cea de la intrare',
+        en: 'the identity matrix, with P on rows and columns k and k + 1; the algorithm never forms it. If S and k meet what is asked of them, the result is P̃ᵀSP̃, with S the one at the input',
       },
       calcul: (m) => {
         const [S, k, cs] = [tabloul(m.intrari, 'S'), m.intrari.k, pereche(m)]
