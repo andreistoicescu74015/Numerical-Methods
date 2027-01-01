@@ -14,7 +14,7 @@ const ALGORITM: Sursa = { doc: 'carte', loc: 'Algoritmul 5.1' }
 const CARTE: Sursa = { doc: 'carte', loc: 'secțiunea 5.3' }
 
 // Reflectorii pastrati in A: U_k in coloana k, cu β_k pe diagonala, iar V_(k+1) in linia k, cu γ_(k+1) langa ea. Ca
-// vederi exista de cand scalarul lor este calculat.
+// vederi exista de cand este scris scalarul lor, pe care liniile 6 si 14 il scriu dupa ce vectorul este in A.
 const reflectorulU = (A: Matrice, beta: number[], k: number): Matrice => reflectorPastrat(linii(transpusa(A))[k - 1], k, beta[k - 1])
 const reflectorulV = (A: Matrice, gama: number[], k: number): Matrice => reflectorPastrat(linii(A)[k - 1], k + 1, gama[k])
 
@@ -206,7 +206,7 @@ fie f[n], g[n-1], β[p], γ[n-1]
 pentru k = 1 : p
     [u, b] ← RFG(A(k:m, k), 1)    % U_k, pentru coloana k
     f_k ← u_1
-    β_k ← b; u_1 ← b; A(k:m, k) ← u    % vectorul întreg, în locul zerourilor
+    u_1 ← b; A(k:m, k) ← u; β_k ← b    % vectorul întreg, în locul zerourilor
     dacă β_k ≠ 0 atunci    % β_k = 0 înseamnă U_k = I
         pentru j = k+1 : n    % A ← U_k A
             ν ← (Σ_{i=k}^{m} a_ik a_ij) / β_k
@@ -214,7 +214,7 @@ pentru k = 1 : p
     dacă k < n-1 atunci
         [v, b] ← RFG(A(k, k+1:n)^T, 1)    % V_{k+1}, pentru linia k
         g_k ← v_1
-        γ_{k+1} ← b; v_1 ← b; A(k, k+1:n) ← v^T
+        v_1 ← b; A(k, k+1:n) ← v^T; γ_{k+1} ← b
         dacă γ_{k+1} ≠ 0 atunci
             pentru i = k+1 : m    % A ← A V_{k+1}
                 ν ← (Σ_{j=k+1}^{n} a_ij a_kj) / γ_{k+1}

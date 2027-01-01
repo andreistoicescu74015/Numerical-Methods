@@ -1,7 +1,12 @@
 // Fisele si naturile care pornesc de la reflectori: RF, GQR si JQ.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import { reflectorPastrat } from '../src/biblioteca/cmmp/_reflectori'
 import { abatere, definitiiDin, textAbatere } from '../src/intrari'
+import { moment } from '../src/moment'
+import { urma } from '../src/motor/interpretor'
+import { parseaza } from '../src/motor/parser'
+import { linii, type Matrice, type Vector } from '../src/motor/valori'
 
 // avertismentul de sub intrarea `nume`, cu textele scrise in campurile algoritmului
 const avertisment = (id: string, nume: string, texte: Record<string, string>) => {
@@ -10,6 +15,33 @@ const avertisment = (id: string, nume: string, texte: Record<string, string>) =>
   const gresit = abatere(defs, defs.findIndex((d) => d.nume === nume), a.intrari)
   return gresit && textAbatere('ro', gresit, nume)
 }
+
+describe('JQ', () => {
+  const jq = algoritm('JQ')!
+  const fisa = jq.fisa!
+
+  it('arată matricele U_k și V_(k+1) abia după ce vectorul lor este în A, deci mereu cele cu care se înmulțește', () => {
+    const program = parseaza(jq.sursa)
+    const vazute = { 'U_k': 0, 'V_(k+1)': 0 }
+    for (const e of fisa.exemple.filter((x) => x.final !== 'eroare')) {
+      const rez = urma(program, e.valori)
+      // dupa ce sunt scrisi, vectorii si scalarii nu se mai schimba, deci se citesc de la sfarsit
+      const [A, β, γ] = [linii(rez.stare.A as Matrice), (rez.stare['β'] as Vector).d, (rez.stare['γ'] as Vector).d]
+      // o rulare lunga se vede pe primii 400 de pasi
+      rez.pasi.slice(0, 400).forEach((_, pas) => {
+        const m = moment(fisa, program, rez, e.valori, pas)
+        const { k } = m.scalari
+        for (const nume of ['U_k', 'V_(k+1)'] as const) {
+          const U = fisa.vederi!.find((v) => v.nume === nume)!.calcul(m)
+          if (!U) continue
+          vazute[nume]++
+          expect(U, `${e.id}, pasul ${pas + 1}, ${nume}`).toEqual(nume === 'U_k' ? reflectorPastrat(A.map((l) => l[k - 1]), k, β[k - 1]) : reflectorPastrat(A[k - 1], k + 1, γ[k]))
+        }
+      })
+    }
+    expect(Math.min(...Object.values(vazute))).toBeGreaterThan(0)
+  })
+})
 
 describe('avertismentele unei perechi care nu dă un reflector', () => {
   it('scriu cele două numere la fel de scurt, dar cu destule cifre ca să se vadă că diferă', () => {
