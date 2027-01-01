@@ -1,7 +1,7 @@
 // Algoritmii care scriu inversa peste matrice (LINV, UINV, INV_GPP): ce nu vad testele care merg pe orice fisa.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
-import { moment } from '../src/moment'
+import { granite, moment } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
@@ -40,6 +40,29 @@ describe('inversele scrise peste matrice', () => {
     expect(rez.final).toBe('gata')
     expect(text.ro).toMatch(/; dacă A este nesingulară, .* este A⁻¹$/)
     expect(text.en).toMatch(/; if A is nonsingular, .* is A⁻¹$/)
+  })
+
+  it('INV_GPP: fiecare text al invariantului cere ca A să fie nesingulară, iar matricea lui GPP este cea cu zerouri în locul multiplicatorilor', () => {
+    const fisa = algoritm('INV_GPP')!.fisa!
+    const { invariant } = fisa
+    const A = fisa.exemple[0].valori.A as number[][]
+    const { program, rez } = ruleaza('INV_GPP', { A })
+    const momente = granite(program, rez).map((g) => moment(fisa, program, rez, { A }, g.pas))
+    expect(momente).toHaveLength(3)
+    for (const text of [...momente.map((m) => invariant!.text(m)), invariant!.seMentine!.text]) {
+      expect(text.ro).toMatch(/dacă A este nesingulară, X|^Fie A nesingulară/i)
+      expect(text.en).toMatch(/if A is nonsingular, X|^Let A be nonsingular/i)
+    }
+    // dupa prima trecere X este inversa matricei de dupa pasul 1 al lui GPP; in grila lui GPP, in coloana 1, stau multiplicatorii
+    const gpp = ruleaza('GPP', { A })
+    const dupa1 = linii(moment({}, gpp.program, gpp.rez, { A }, granite(gpp.program, gpp.rez)[1].pas).stare.A as Matrice)
+    const X = linii(fisa.vederi!.find((v) => v.nume === 'X')!.calcul(momente[1]) as Matrice)
+    expect(deLaI(ori(X, dupa1))).toBeGreaterThan(1)
+    expect(deLaI(ori(X, dupa1.map((l, i) => (i > 0 ? [0, ...l.slice(1)] : l))))).toBeLessThan(1e-12)
+    for (const t of [invariant!.text(momente[1]), invariant!.seMentine!.text]) {
+      expect(t.ro).toContain('cu zerouri în locul multiplicatorilor')
+      expect(t.en).toContain('with zeros in the place of the multipliers')
+    }
   })
 
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
