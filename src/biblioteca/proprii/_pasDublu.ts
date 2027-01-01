@@ -28,6 +28,14 @@ export const subSubdiagonala = (S: Matrice, liber: (i: number, j: number) => boo
     return i > j + 1 && !liber(i, j) ? Math.max(m, Math.abs(x)) : m
   }, 0)
 
+// Python: valorile proprii ale lui H′ față de ale lui H. Fiecare se compară cu cea mai apropiată din cealaltă listă: sortate,
+// două perechi complexe cu aceeași parte reală ies în ordinea dată de rotunjiri.
+export const ACELASI_SPECTRU = [
+  "# H' are valorile proprii ale lui H: distanta de la fiecare la cea mai apropiata din cealalta lista",
+  'dist = np.abs(np.subtract.outer(np.linalg.eigvals({H}), np.linalg.eigvals(H)))',
+  'print("{dif}", max(dist.min(axis=0).max(), dist.min(axis=1).max()))',
+]
+
 // Deplasările, ca valori de arătat: două numere reale, sau partea reală și cea imaginară ale unei perechi.
 export function randuriDeplasari(H: Matrice): Verificare[] {
   const { s, delta } = deplasari(H)

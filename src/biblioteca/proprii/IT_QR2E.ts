@@ -2,11 +2,10 @@ import { identitate, normaMax, produs, reflector, superior, transpusa } from '..
 import { vectorDin, type Matrice, type Tablou } from '../../motor/valori'
 import { matrice, reziduu, scara, vector } from '../../motor/verificare'
 import type { Sursa } from '../../surse'
-import { dif } from '../comun'
 import { cate, la, matrice as tabloul, vector as sirul } from '../factori'
 import type { Fisa, Invariant, Moment, Text, Vedere } from '../fisa'
 import * as gen from '../generatoare'
-import { matriceaM, randuriDeplasari, subSubdiagonala } from './_pasDublu'
+import { ACELASI_SPECTRU, matriceaM, randuriDeplasari, subSubdiagonala } from './_pasDublu'
 
 const SCHEMA: Sursa = { doc: 'slide', curs: 'V', titlu: 'Strategia pasilor dubli - schema de calcul' }
 const COMPANION: Sursa = { doc: 'slide', curs: 'V', titlu: 'Exemple numerice MP/MPI' }
@@ -297,8 +296,7 @@ pentru k = 1 : n-1
     '    p_np = H[-2, -2] * H[-1, -1] - H[-2, -1] * H[-1, -2]',
     '    Q_np, R_np = np.linalg.qr(H @ H - s_np * H + p_np * np.eye(ordin))',
     '    print("Q^T H Q cu np.linalg.qr =", Q_np.T @ H @ Q_np, sep="\\n")',
-    "# H' are valorile proprii ale lui H",
-    dif('np.sort_complex(np.linalg.eigvals({H}))', 'np.sort_complex(np.linalg.eigvals(H))'),
+    ...ACELASI_SPECTRU,
   ],
   verifica: (d) => {
     const H = matrice(d, 'H', 'intrari')

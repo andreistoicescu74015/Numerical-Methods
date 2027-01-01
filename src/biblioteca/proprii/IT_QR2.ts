@@ -7,7 +7,7 @@ import { dif } from '../comun'
 import { cate, la, matrice as tabloul, vector as sirul } from '../factori'
 import type { Fisa, Invariant, Moment, Text, Vedere } from '../fisa'
 import * as gen from '../generatoare'
-import { subSubdiagonala } from './_pasDublu'
+import { ACELASI_SPECTRU, subSubdiagonala } from './_pasDublu'
 
 const ALGORITM: Sursa = { doc: 'slide', curs: 'V', titlu: 'Pas dublu QR cu deplasare implicita pentru matrici reale' }
 const SCHEMA: Sursa = { doc: 'slide', curs: 'V', titlu: 'Pas dublu QR cu deplasare implicita - schema de calcul' }
@@ -478,8 +478,7 @@ dacă β ≠ 0 atunci    % altfel U_{n-1} este matricea unitate
     '        Q_np = Q_np @ (np.eye(ordin) - np.outer(u, u) / {b}[i])',
     dif('Q_np.T @ H @ Q_np', '{H}'),
     dif('Q_np.T @ Q_np', 'np.eye(ordin)'),
-    "# H' are valorile proprii ale lui H",
-    dif('np.sort_complex(np.linalg.eigvals({H}))', 'np.sort_complex(np.linalg.eigvals(H))'),
+    ...ACELASI_SPECTRU,
   ],
   verifica: (d) => {
     const H = matrice(d, 'H', 'intrari')
