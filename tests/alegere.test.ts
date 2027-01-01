@@ -36,6 +36,25 @@ const GRILA: M = unitate(16).map((l, i) => l.map((_, j) => (i === j ? 4 : (Math.
 const peNenule = (A: M, x: number[]) => A.map((l) => l.reduce((s, a, j) => (a === 0 ? s : s + a * x[j]), 0))
 
 describe('faptele din "Când îl alegi"', () => {
+  it('ce spune "Când îl alegi" nu mai spune o dată câștigul din aceeași fișă', () => {
+    for (const [id, cu, ro, en] of [
+      ['GPPb', 'Gb', 'cel mult 1 în modul', 'at most 1 in absolute value'],
+      ['ROTG', 'RFG', 'doar două linii', 'only two rows'],
+      ['GS', 'JACOBI', 'pozitiv definită', 'positive definite'],
+      ['KACZMARZ', 'GS', 'din orice pornire', 'from any start'],
+      ['KACZMARZ', 'S_GPP', 'o singură linie a lui A', 'a single row of A'],
+      ['CHOL_TRID', 'Gb', '2n − 1', '2n − 1'],
+    ]) {
+      const { alegere, legaturi } = algoritm(id)!.fisa!
+      const { castig } = legaturi.find((l) => l.cu === cu)!
+      expect([alegere!.ro, alegere!.en], id).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
+      expect([castig!.ro, castig!.en], `${id} și ${cu}`).toEqual([expect.not.stringContaining(ro), expect.not.stringContaining(en)])
+    }
+    // ce înseamnă convergența pătratică și unde lipsește spune doar câștigul
+    const { alegere, legaturi } = algoritm('MPI')!.fisa!
+    expect([alegere!.ro, legaturi[0].castig!.ro]).toEqual([expect.not.stringContaining('pătratică'), expect.stringContaining('pătratică')])
+  })
+
   it('G, S_G: cu |a_jj| mai mare decât suma celorlalte module, pe linii sau pe coloane, |u_ij| nu trece de dublul celui mai mare |a_ij|, chiar și fără pivotare; pe o matrice oarecare, da', () => {
     for (const id of ['G', 'S_G']) spune(id, 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |u_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.', 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |u_ij| is at most twice the largest |a_ij|, even without pivoting.')
     pentruToate((n, rnd, unde) => {

@@ -278,8 +278,8 @@ pentru k = 2 : n
         en: 'With r = q = 1, Gb triangularizes the same matrix without square roots and gives two factors, L with ones on the diagonal and U; here a single one is computed, from the symmetry.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, 3n − 3, și se adaugă n radicali; în schimb ajung 2n − 1 locații, pentru că T și L au doar două diagonale de păstrat.',
-        en: 'The flops are the same, 3n − 3, and n square roots are added; in exchange 2n − 1 locations are enough, because T and L have only two diagonals to store.',
+        ro: 'Flopii sunt aceiași, 3n − 3, și se adaugă n radicali, dar T și L au doar două diagonale de păstrat.',
+        en: 'The flops are the same, 3n − 3, and n square roots are added, but T and L have only two diagonals to store.',
       },
       intrari: (v) => ({ A: v.T, r: 1, q: 1 }),
     },
