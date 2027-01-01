@@ -98,9 +98,11 @@ export function rezolvareDirecta(d: DateVerificare, nume = 'A'): Verificare[] {
 // legatura cu cel al utilizatorului; null cand sirul nu se stabilizeaza (fara valoare dominanta).
 export function valoareDominanta(A: Matrice): number | null {
   const n = A.n
-  const rayleigh = (y: Vector) => {
+  // catul Rayleigh al lui y, care are norma 1, si reziduul ‖Ay - λy‖
+  const masoara = (y: Vector): [number, number] => {
     const Ay = matvec(A, y)
-    return y.d.reduce((s, x, i) => s + x * Ay.d[i], 0)
+    const lambda = y.d.reduce((s, x, i) => s + x * Ay.d[i], 0)
+    return [lambda, norma2(Ay.d.map((x, i) => x - lambda * y.d[i]))]
   }
   // pornirea si testul de oprire sunt cele din stangaDominant (src/naturi/pornire.ts), unde se
   // spune de ce: niciun vector propriu la stanga nu este perpendicular pe aceasta pornire
@@ -117,10 +119,12 @@ export function valoareDominanta(A: Matrice): number | null {
     if (k > 20 && mutare <= 1e-13) break
   }
   if (mutare > 1e-10) return null
-  let lambda = rayleigh(y)
+  let [lambda, rest] = masoara(y)
   // metoda puterii lasa in λ o eroare de ordinul lui √tol; cateva iteratii inverse cu deplasarea
   // Rayleigh (algoritmul MPI) o aduc la precizia masinii, ca referinta sa fie mai buna decat λ-ul
-  // verificat
+  // verificat. Cand valorile proprii sunt foarte rau conditionate, rotunjirile le pot duce insa departe de λ, pana la un numar
+  // care nu este valoare proprie, deci ramane iteratul cu cel mai mic reziduu
+  let referinta = lambda
   for (let k = 0; k < 8; k++) {
     const mu = lambda
     const B = matriceDin(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? mu : 0) - A.d[i * n + j])))
@@ -129,13 +133,14 @@ export function valoareDominanta(A: Matrice): number | null {
     const nz = norma2(z.d)
     if (!Number.isFinite(nz) || nz === 0) break
     y = vectorDin(z.d.map((x) => x / nz))
-    const nou = rayleigh(y)
+    const [nou, restNou] = masoara(y)
     if (!Number.isFinite(nou)) break
+    if (restNou < rest) [referinta, rest] = [nou, restNou]
     const gata = Math.abs(nou - lambda) <= 1e-15 * Math.max(1, Math.abs(nou))
     lambda = nou
     if (gata) break
   }
-  return lambda
+  return referinta
 }
 
 // Metodele iterative promit doar testul de oprire. Langa el se arata numarul de iteratii si, pentru o matrice patrata,

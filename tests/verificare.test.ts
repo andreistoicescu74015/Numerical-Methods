@@ -279,6 +279,27 @@ describe('verificările numerice', () => {
       }
   })
 
+  it('MP: pornit chiar din vectorul propriu dominant, cu valorile proprii foarte rău condiționate, niciun rând nu dă vina pe y, iar λ₁ aflată separat rămâne lângă cea adevărată', () => {
+    const alg = algoritm('MP')!
+    // Metoda puterii ajunge lângă valoarea dominantă, iar iterațiile inverse se pot depărta apoi de ea, până la un număr
+    // care nu este valoare proprie: 357.2, 817.8 și 100.2
+    const cazuri: [number, number[][], number[]][] = [
+      [200, [[1195, 0, 0, 0, 999, 0], [-3992, -801, 1000, 0, -1998, -1001], [-1000, 0, 198, 1000, 0, -2000], [4998, 2000, 0, 197, 1999, 2006], [-1000, 0, 0, 0, -804, 0], [2000, 1000, 0, 0, 0, 1200]], [0, -1, 0, 2, 0, 1]],
+      [10, [[5, 0, 0, 0, 0, 0], [-19998, 10009, 10000, -10001, 10001, -9999], [9999, 0, 8, 10001, -20003, 0], [-9996, 0, 0, 7, 9999, 0], [-10000, 0, 0, 0, 6, 0], [-29994, 10000, 0, -19997, 9997, -9990]], [0, 1, 0, 0, 0, 1]],
+      [200, [[-299801, 500002, -100000], [-100000, 200200, 0], [199999, -300000, 100198]], [2, 1, -1]],
+    ]
+    for (const [dominanta, A, y] of cazuri) {
+      // y este vector propriu exact: produsul are doar numere întregi
+      expect(A.map((l) => l.reduce((s, x, j) => s + x * y[j], 0))).toEqual(y.map((x) => dominanta * x))
+      expect(Math.abs(valoareDominanta(matriceDin(A))! - dominanta) / Math.hypot(...A.flat())).toBeLessThan(1e-7)
+      const intrari: Intrari = { A, y, tol: 1e-6, maxiter: 50 }
+      const rez = urma(parseaza(alg.sursa), intrari)
+      const v = verifica(alg, intrari, rez.stare, rez.scalari)
+      expect(v.at(-1)!.text.ro).toMatch(/^\|λ - λ₁\|/)
+      for (const x of v) if (x.fel === 'reziduu') expect(x.valoare, x.text.ro).toBeLessThanOrEqual(x.prag!)
+    }
+  })
+
   it('un program editat care nu mai produce formele așteptate nu aruncă', () => {
     expect(verifica(algoritm('G')!, { A: [[1, 2], [3, 4]] }, {}, {})).toEqual([])
   })
