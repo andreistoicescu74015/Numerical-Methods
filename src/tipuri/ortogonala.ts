@@ -113,8 +113,8 @@ const tip: TipMatrice = {
       },
       formula: '\\|VM\\|_F = \\|M\\|_F, \\qquad \\|MV\\|_F = \\|M\\|_F',
       motiv: {
-        ro: '‖M‖_F este radicalul sumei pătratelor tuturor elementelor lui M. Coloana j a lui VM este V înmulțită cu coloana j a lui M, iar V nu schimbă norma niciunui vector, deci suma pătratelor rămâne aceeași pe fiecare coloană. Pentru MV se iau liniile: o linie a lui MV, transpusă, este Vᵀ înmulțită cu linia lui M, transpusă, iar Vᵀ este și ea ortogonală. Nici norma spectrală nu se schimbă: ‖VMx‖ = ‖Mx‖ pentru orice x, iar la MV vectorul Vx are norma lui x și poate fi orice vector.',
-        en: '‖M‖_F is the square root of the sum of the squares of all the entries of M. Column j of VM is V times column j of M, and V does not change the norm of any vector, so the sum of the squares stays the same on every column. For MV the rows are taken: a row of MV, transposed, is Vᵀ times the row of M, transposed, and Vᵀ is orthogonal too. The spectral norm does not change either: ‖VMx‖ = ‖Mx‖ for every x, and for MV the vector Vx has the norm of x and can be any vector.',
+        ro: '‖M‖_F este radicalul sumei pătratelor tuturor elementelor lui M. Coloana j a lui VM este V înmulțită cu coloana j a lui M, iar V nu schimbă norma niciunui vector, deci suma pătratelor rămâne aceeași pe fiecare coloană. Pentru MV se iau liniile: o linie a lui MV, transpusă, este Vᵀ înmulțită cu linia lui M, transpusă, iar Vᵀ este și ea ortogonală. Nici norma spectrală, cea mai mare valoare a lui ‖Mx‖ pentru ‖x‖ = 1, nu se schimbă: ‖VMx‖ = ‖Mx‖ pentru orice x, iar la MV vectorul Vx are norma lui x și poate fi orice vector.',
+        en: '‖M‖_F is the square root of the sum of the squares of all the entries of M. Column j of VM is V times column j of M, and V does not change the norm of any vector, so the sum of the squares stays the same on every column. For MV the rows are taken: a row of MV, transposed, is Vᵀ times the row of M, transposed, and Vᵀ is orthogonal too. The spectral norm, the largest value of ‖Mx‖ for ‖x‖ = 1, does not change either: ‖VMx‖ = ‖Mx‖ for every x, and for MV the vector Vx has the norm of x and can be any vector.',
       },
       seFace: true,
       sursa: [{ doc: 'carte', loc: 'Propoziția 1.4' }],
@@ -265,8 +265,8 @@ const tip: TipMatrice = {
         en: 'The product y = Vx of an orthogonal matrix V and a vector x takes 2n² − n flops, as for any full matrix. If V is a reflector given by its vector, 4n flops are enough, and for a rotation 6 flops.',
       },
       motiv: {
-        ro: 'O linie plină cere n înmulțiri și n − 1 adunări. Reflectorul I − uuᵀ/β, cu β = ‖u‖²/2 calculat dinainte, se aplică prin y = x − νu, cu ν = uᵀx/β: numărul ν cere 2n flopi, iar scăderea lui νu încă 2n. Rotația schimbă doar două componente, fiecare cu două înmulțiri și o adunare.',
-        en: 'A full row takes n multiplications and n − 1 additions. The reflector I − uuᵀ/β, with β = ‖u‖²/2 computed beforehand, is applied by y = x − νu, with ν = uᵀx/β: the number ν takes 2n flops, and the subtraction of νu another 2n. The rotation changes only two components, each with two multiplications and one addition.',
+        ro: 'O linie plină cere n înmulțiri și n − 1 adunări. Reflectorul I − uuᵀ/β, cu β = ‖u‖²/2 calculat dinainte, se aplică prin y = x − νu, cu ν = uᵀx/β: numărul ν cere 2n flopi, iar scăderea lui νu încă 2n. Rotația, cu cosinusul și sinusul știute, schimbă doar două componente, fiecare cu două înmulțiri și o adunare.',
+        en: 'A full row takes n multiplications and n − 1 additions. The reflector I − uuᵀ/β, with β = ‖u‖²/2 computed beforehand, is applied by y = x − νu, with ν = uᵀx/β: the number ν takes 2n flops, and the subtraction of νu another 2n. The rotation, with the cosine and the sine known, changes only two components, each with two multiplications and one addition.',
       },
       numere: {
         '2n² − n': (n) => suma(1, n, () => suma(1, n, () => 1) + suma(2, n, () => 1)),
@@ -333,8 +333,8 @@ const tip: TipMatrice = {
         en: 'The singular value decomposition of an orthogonal matrix is written without any computation: V = V · I · I. So all the singular values are 1, and the condition number in the spectral norm is 1, the smallest possible.',
       },
       motiv: {
-        ro: 'V și I sunt ortogonale, iar în mijloc stă o matrice diagonală cu elemente pozitive, cum cere descompunerea. Numărul de condiționare este raportul dintre cea mai mare și cea mai mică valoare singulară. El este 1 și la multiplii nenuli ai matricelor ortogonale, dar la nicio altă matrice: dacă toate valorile singulare sunt egale cu σ, descompunerea este σ ori un produs de două matrice ortogonale.',
-        en: 'V and I are orthogonal, and in the middle there is a diagonal matrix with positive entries, as the decomposition asks. The condition number is the ratio between the largest and the smallest singular value. It is 1 for the nonzero multiples of orthogonal matrices too, but for no other matrix: if all the singular values are equal to σ, the decomposition is σ times a product of two orthogonal matrices.',
+        ro: 'V și I sunt ortogonale, iar în mijloc stă o matrice diagonală cu elemente pozitive, cum cere descompunerea. Elementele de pe diagonala ei sunt valorile singulare. Numărul de condiționare este raportul dintre cea mai mare și cea mai mică valoare singulară. El este 1 și la multiplii nenuli ai matricelor ortogonale, dar la nicio altă matrice: dacă toate valorile singulare sunt egale cu σ, descompunerea este σ ori un produs de două matrice ortogonale.',
+        en: 'V and I are orthogonal, and in the middle there is a diagonal matrix with positive entries, as the decomposition asks. The entries on its diagonal are the singular values. The condition number is the ratio between the largest and the smallest singular value. It is 1 for the nonzero multiples of orthogonal matrices too, but for no other matrix: if all the singular values are equal to σ, the decomposition is σ times a product of two orthogonal matrices.',
       },
       notiune: 'conditionare_dvs',
       proba: (A) => !are('singulara', A) && valoriProprii(ori(transpusa(A), A)).every((x) => aproape(x, 1)),
@@ -360,13 +360,13 @@ const tip: TipMatrice = {
       ce: 'cmmp',
       text: {
         ro: 'La o problemă de cele mai mici pătrate, înmulțirea cu o matrice ortogonală V nu schimbă mărimea reziduului: ‖V(b − Mx)‖ = ‖b − Mx‖ pentru orice x, deci nici soluția. De aceea algoritmul SQR poate aduce matricea M la o formă triunghiulară, cu reflectori, și rezolvă prin substituție ce rămâne.',
-        en: 'In a least squares problem, multiplying by an orthogonal matrix V does not change the size of the residual: ‖V(b − Mx)‖ = ‖b − Mx‖ for every x, hence neither the solution. This is why algorithm SQR can bring the matrix M to a triangular form, with reflectors, and solves what remains by substitution.',
+        en: 'In a least squares problem, multiplying by an orthogonal matrix V does not change the size of the residual: ‖V(b − Mx)‖ = ‖b − Mx‖ for every x, so it does not change the solution either. This is why algorithm SQR can bring the matrix M to a triangular form, with reflectors, and solve what remains by substitution.',
       },
       formula: '\\|V (b - M x)\\| = \\|b - M x\\|',
       semne: ({ n }) => ({ M: oMatrice(n), b: unVector(n), x: unVector(Math.max(1, n - 1)) }),
       motiv: {
-        ro: 'b − Mx este un vector, iar V îi păstrează norma. Cele două probleme, cu M și b sau cu VM și Vb, au deci aceeași valoare de făcut cât mai mică, pentru fiecare x, și ating minimul în același loc.',
-        en: 'b − Mx is a vector, and V keeps its norm. The two problems, with M and b or with VM and Vb, therefore have the same value to be made as small as possible, for every x, and reach the minimum at the same place.',
+        ro: 'Problema caută vectorul x pentru care ‖b − Mx‖ este cât mai mică. Cum b − Mx este un vector, V îi păstrează norma. Cele două probleme, cu M și b sau cu VM și Vb, au deci aceeași valoare de făcut cât mai mică, pentru fiecare x, și ating minimul în același loc.',
+        en: 'The problem looks for the vector x for which ‖b − Mx‖ is as small as possible. As b − Mx is a vector, V keeps its norm. The two problems, with M and b or with VM and Vb, therefore have the same value to be made as small as possible, for every x, and reach the minimum at the same place.',
       },
       notiune: 'cmmp',
     },

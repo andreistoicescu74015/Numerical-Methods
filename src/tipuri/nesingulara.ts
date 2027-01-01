@@ -405,8 +405,8 @@ const tip: TipMatrice = {
         en: 'A square matrix is nonsingular exactly when its smallest singular value, σ_n, is nonzero. The same σ_n is the distance, in the spectral norm, to the nearest singular matrix.',
       },
       motiv: {
-        ro: 'Rangul este numărul valorilor singulare nenule. Dacă matricea X este singulară, ea duce în 0 un vector x cu ‖x‖ = 1, deci distanța de la A la X este cel puțin ‖(A − X)x‖ = ‖Ax‖, care este cel puțin σ_n. Distanța aceasta se atinge: din descompunerea A = UΣVᵀ se scade doar termenul cu σ_n. Raportul dintre σ_1 și σ_n este numărul de condiționare.',
-        en: 'The rank is the number of nonzero singular values. If the matrix X is singular, it takes to 0 a vector x with ‖x‖ = 1, so the distance from A to X is at least ‖(A − X)x‖ = ‖Ax‖, which is at least σ_n. This distance is reached: from the decomposition A = UΣVᵀ only the term with σ_n is subtracted. The ratio between σ_1 and σ_n is the condition number.',
+        ro: 'Rangul este numărul valorilor singulare nenule. Dacă matricea X este singulară, ea duce în 0 un vector x cu ‖x‖ = 1, deci distanța de la A la X, adică cea mai mare valoare a lui ‖(A − X)y‖ pentru ‖y‖ = 1, este cel puțin ‖(A − X)x‖ = ‖Ax‖, care este cel puțin σ_n. Distanța aceasta se atinge: din descompunerea A = UΣVᵀ se scade doar termenul cu σ_n. Raportul dintre cea mai mare valoare singulară, σ_1, și σ_n este numărul de condiționare.',
+        en: 'The rank is the number of nonzero singular values. If the matrix X is singular, it takes to 0 a vector x with ‖x‖ = 1, so the distance from A to X, that is the largest value of ‖(A − X)y‖ for ‖y‖ = 1, is at least ‖(A − X)x‖ = ‖Ax‖, which is at least σ_n. This distance is reached: from the decomposition A = UΣVᵀ only the term with σ_n is subtracted. The ratio between the largest singular value, σ_1, and σ_n is the condition number.',
       },
       notiune: 'conditionare_dvs',
       sursa: [{ doc: 'slide', curs: 'VI', titlu: 'Utilizari ale DVS - 1', pentru: { ro: 'Rangul și valorile singulare', en: 'The rank and the singular values' } }],
