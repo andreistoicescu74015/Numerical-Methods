@@ -140,6 +140,7 @@ x ← 3`,
     iesiri: [],
   },
   { nume: 'fara_intrari', sursa: 'p_{k-1} ← 1\np_k ← 3\nτ ← 3 p_k - p_{k-1}', intrari: {}, iesiri: ['τ'] },
+  { nume: 'norma_frobenius', sursa: 'r ← ‖A‖_F', intrari: { A: [[3, 4], [0, 12]] }, iesiri: ['r'] },
   { nume: 'depasire', sursa: 't ← c c', intrari: { c: 1e200 }, iesiri: ['t'] },
   { nume: 'radical_din_negativ', sursa: 't ← √c', intrari: { c: -1 }, iesiri: ['t'] },
   // e este 0/0: conditia este falsa si x ar iesi neatins
@@ -170,7 +171,7 @@ function A = G(A)
     end
     % o impartire la 0 sau o depasire nu opreste MATLAB: da Inf sau NaN
     if ~all(isfinite(A(:)))
-        error('G:nefinit', 'rezultat infinit sau nedefinit');
+        error('G:nefinit', 'o valoare calculata este infinita sau nedefinita');
     end
 end
 `)
@@ -342,8 +343,8 @@ x(:) = 3;`)
     // o bucla din corpul alteia poate sa nu porneasca, deci scalarul ei nu se citeste
     expect(verificat(program('t ← 0\npentru i = 1 : c\n    e ← 1\n    cât timp e > 0.1\n        e ← e / 2\n        t ← t + e', { c: 1 }, ['t']))).toBe('t')
     expect(program('t ← c\nieși', { c: 1 }).cod).not.toContain('nefinit')
-    expect(program('L ← CHOL(A)', { A: [[1]] }, undefined, 'factor', 'en').cod).toContain("    % a division by 0 or an overflow does not stop MATLAB: it gives Inf or NaN\n    if ~all(isfinite(A(:)))\n        error('CHOL:nefinit', 'infinite or undefined result');\n    end\nend\n")
-    expect(corp(program('t ← √c', { c: 4 }))).toBe('t = realsqrt(c);')
+    expect(program('L ← CHOL(A)', { A: [[1]] }, undefined, 'factor', 'en').cod).toContain("    % a division by 0 or an overflow does not stop MATLAB: it gives Inf or NaN\n    if ~all(isfinite(A(:)))\n        error('CHOL:nefinit', 'a computed value is infinite or undefined');\n    end\nend\n")
+    expect(corp(program('t ← √c + √(c + 1)\ns ← √t', { c: 4 }))).toBe('% realsqrt se opreste la un numar negativ, unde sqrt ar da un numar complex\nt = realsqrt(c) + realsqrt(c+1);\ns = realsqrt(t);')
   })
 
   it('mesajul unui stop trece neschimbat prin formatul lui error', () => {

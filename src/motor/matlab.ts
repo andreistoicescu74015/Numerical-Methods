@@ -56,7 +56,8 @@ const COMENTARII = {
   pesteMulte: { ro: '{0} peste {1}: {2} stau in {3}', en: '{0} over {1}: {2} are stored in {3}' },
   faraValoare: { ro: 'ramane [] daca algoritmul se incheie inainte sa ii dea o valoare', en: 'stays [] if the algorithm ends before giving it a value' },
   nefinit: { ro: 'o impartire la 0 sau o depasire nu opreste MATLAB: da Inf sau NaN', en: 'a division by 0 or an overflow does not stop MATLAB: it gives Inf or NaN' },
-  mesajNefinit: { ro: 'rezultat infinit sau nedefinit', en: 'infinite or undefined result' },
+  mesajNefinit: { ro: 'o valoare calculata este infinita sau nedefinita', en: 'a computed value is infinite or undefined' },
+  radical: { ro: 'realsqrt se opreste la un numar negativ, unde sqrt ar da un numar complex', en: 'realsqrt stops at a negative number, where sqrt would give a complex one' },
   sgn: { ro: 'sgn(0) = 1; sign(0) = 0 din MATLAB ar duce la o impartire la 0', en: 'sgn(0) = 1; sign(0) = 0 of MATLAB would lead to a division by 0' },
 }
 
@@ -205,7 +206,7 @@ class Emitator extends EmitatorComun {
         this.folosesteSgn = true
         return `sgn(${args[0]})`
       case 'sqrt':
-        // sqrt da un numar complex pentru unul negativ si merge mai departe; realsqrt se opreste, ca interpretorul
+        // sqrt merge mai departe cu un numar complex; realsqrt se opreste, ca interpretorul
         return `realsqrt(${args[0]})`
       case 'linii':
         return `size(${args[0]}, 1)`
@@ -699,6 +700,10 @@ export function emiteMatlab(sursa: string, opt: OptiuniExport, apelata = false):
   const date = new Set([...numeIntrari, ...(A ? ['m', 'n'] : x ? ['n'] : [])])
   const { lipsa, laCapat } = valoriLaIesire(program, iesiri, date)
   if (!apelata) for (const n of lipsa) prolog.push({ nivel: 1, text: `${em.nume(n)} = [];`, nota: em.comentariu('faraValoare') })
+
+  // realsqrt nu este numele obisnuit: se explica o data, deasupra primei linii care il foloseste
+  const radical = em.linii.findIndex((l) => l.text.includes('realsqrt('))
+  if (radical >= 0) em.linii.splice(radical, 0, { nivel: em.linii[radical].nivel, text: `% ${em.comentariu('radical')}` })
 
   // MATLAB nu se opreste la o valoare care nu este un numar finit, deci la capat se uita functia la ce intoarce si la
   // scalarii din conditiile buclelor: cu un NaN in ea, conditia este falsa si bucla se incheie ca dupa o convergenta.

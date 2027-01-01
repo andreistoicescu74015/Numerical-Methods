@@ -101,7 +101,11 @@ function [d, probleme] = cuNormaDirecta(caz, folder)
     copii = fullfile(folder, 'norma_directa');
     if ~isfolder(copii), mkdir(copii); end
     scrie(fullfile(copii, [caz.functie '.m']), cod);
-    scrie(fullfile(copii, 'norma_directa.m'), sprintf('function r = norma_directa(x, ~)\n    r = sqrt(sum(abs(x(:)).^2));\nend\n'));
+    % numai norma unui vector si norma Frobenius se refac: norma spectrala a unei matrice sau una de alt ordin, scrisa din
+    % greseala, trebuie sa ramana gresita
+    scrie(fullfile(copii, 'norma_directa.m'), sprintf(['function r = norma_directa(x, varargin)\n' ...
+        '    if (nargin == 1 && min(size(x)) <= 1) || isequal(varargin, {''fro''})\n' ...
+        '        r = sqrt(sum(abs(x(:)).^2));\n    else\n        r = norm(x, varargin{:});\n    end\nend\n']));
     addpath(copii);
     clear(caz.functie);
     laLoc = onCleanup(@() inapoi(copii, caz.functie));
