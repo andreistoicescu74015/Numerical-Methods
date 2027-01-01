@@ -44,7 +44,7 @@ export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment,
   if (!pas) return []
   const indici = oprire.bucle.filter((b) => b.variabila !== null)
   const descrise = fisa?.variabile ?? {}
-  const nume = (fisa ? Object.keys(descrise) : Object.keys(pas.scalari).filter((n) => n !== 'm' && n !== 'n')).filter((n) => !(n in intrari) && !indici.some((b) => b.variabila === n))
+  const nume = Object.keys(fisa ? descrise : pas.scalari).filter((n) => !(n in intrari) && !indici.some((b) => b.variabila === n))
 
   // ultimul pas, până la oprire, care a scris scalarul; -1: niciunul
   const scrisLa = (n: string): number => {
@@ -60,7 +60,8 @@ export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment,
       .map((b) => `${b.variabila} = ${b.valoare}`)
       .join(', ')
   const scalari = nume
-    .filter((n) => n in pas.scalari)
+    // unul nescris încă nu are rând: m și n pornesc cu mărimile primei intrări, iar pseudocodul le poate da altele
+    .filter((n) => scrisLa(n) >= 0)
     .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n], la: deLa(n) || undefined }))
   const tablouri = nume
     .filter((n) => moment?.stare[n])

@@ -134,6 +134,13 @@ describe('rândurile', () => {
     expect(['the sum so far', 'the sum of the first i numbers', 'the sum up to a_ii', 'the sum in l_ki'].map(la)).toEqual([undefined, 'i = 3', 'i = 3', 'i = 3'])
   })
 
+  it('un scalar apare după ce îl scrie pseudocodul, nu cu valoarea dată dinainte lui m și n', () => {
+    // B are mai multe coloane decât A; prima linie scrie m, apoi l, apoi n
+    const d = rulare('matmul', { intrari: { A: [[1, 2], [3, 4], [5, 6]], B: [[1, 0, 2], [0, 1, 1]] } })
+    const scalari = (k: number) => scurt(d.randuri('element', k).filter((x) => x.fel === 'scalar'))
+    expect([1, 2, 3].map(scalari)).toEqual([[['m', '3']], [['m', '3'], ['l', '2']], [['m', '3'], ['l', '2'], ['n', '3']]])
+  })
+
   it('înainte de primul pas nu este nimic de arătat', async () => {
     const r = rulare('GPP').randuri('tact', 0)
     expect(r).toEqual([])
@@ -156,14 +163,17 @@ describe('rândurile', () => {
     expect(scurt(d.randuri('tact', 4, { scrie: scrieFractie }))).toContainEqual(['c', '3/5'])
   })
 
-  it('un pseudocod fără fișă are numele și valorile scalarilor, fără intrări, m și n', async () => {
+  it('un pseudocod fără fișă are numele și valorile scalarilor pe care îi scrie, fără intrări', async () => {
     const d = rulare('UTRISb')
-    const sursa = 's ← 0\npentru i = 1 : q\n    s ← s + i\nfie x[n]'
+    const sursa = 's ← 0\npentru i = 1 : q\n    s ← s + i\nfie x[n]\nm ← s'
     const program = parseaza(sursa)
     const rez = urma(program, d.date)
     const { tact, element } = opriri(program, rez, null)
-    const r = randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: tact[2], elemente: element, moment: null, ascuns: false })
+    const la = (k: number) => randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: tact.at(k)!, elemente: element, moment: null, ascuns: false })
+    const r = la(2)
     expect(scurt(r)).toEqual([['i', '1'], ['s', '1']])
+    // un m scris chiar de pseudocod este al lui
+    expect(scurt(la(-1)).map(([n]) => n)).toContain('m')
     expect(citite(await deseneaza(r))[1]).toEqual(['s', '1', ''])
   })
 })
