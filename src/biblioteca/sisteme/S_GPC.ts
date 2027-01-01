@@ -234,8 +234,8 @@ pentru k = n-1 : -1 : 1
         en: 'It triangularizes with GPC instead of GPP, so it swaps unknowns too, not only equations. After the substitution the unknowns are put back in place, with the vector q.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus pivotarea completă din S_GPC ține creșterea elementelor sub o margine mai mică decât cea parțială din S_GPP; în schimb S_GPC cere ≈ n³/3 comparații, nu ≈ n²/2, vectorul q și reașezarea necunoscutelor. Pentru x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, calculat cu 3 cifre, S_GPC dă (1, 1), iar S_GPP (0, 1); soluția exactă este ≈ (1.0001, 0.9999).',
-        en: 'The flops are the same, and from n = 3 on the complete pivoting of S_GPC keeps the growth of the entries under a smaller bound than the partial pivoting of S_GPP; in exchange S_GPC needs ≈ n³/3 comparisons, not ≈ n²/2, the vector q and the reordering of the unknowns. For x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, computed with 3 digits, S_GPC gives (1, 1), and S_GPP (0, 1); the exact solution is ≈ (1.0001, 0.9999).',
+        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus pivotarea completă din S_GPC ține, în calcul exact, creșterea elementelor sub o margine mai mică decât cea parțială din S_GPP; în schimb S_GPC cere ≈ n³/3 comparații, nu ≈ n²/2, vectorul q și reașezarea necunoscutelor. Pentru x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, calculat cu 3 cifre, S_GPC dă (1, 1), iar S_GPP (0, 1); soluția exactă este ≈ (1.0001, 0.9999).',
+        en: 'The flops are the same, and from n = 3 on the complete pivoting of S_GPC keeps, in exact arithmetic, the growth of the entries under a smaller bound than the partial pivoting of S_GPP; in exchange S_GPC needs ≈ n³/3 comparisons, not ≈ n²/2, the vector q and the reordering of the unknowns. For x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, computed with 3 digits, S_GPC gives (1, 1), and S_GPP (0, 1); the exact solution is ≈ (1.0001, 0.9999).',
       },
     },
   ],

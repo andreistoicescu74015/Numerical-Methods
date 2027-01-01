@@ -34,8 +34,8 @@ const fisa: Fisa = {
     en: 'In exact arithmetic the entries grow at most ≈ 3570 times at n = 100, and usually much less: at most 7 times on 60 matrices of order 100 with uniform entries in [−1, 1]. Also in exact arithmetic, a zero remaining block at step k shows that A has rank k − 1; with rounding, the block can come out very small instead of 0, so the rank cannot be read safely from the pivots.',
   },
   alegere: {
-    ro: 'Când se cere mai multă siguranță decât dă GPP: la n = 100, marginea creșterii elementelor este ≈ 3570, nu ≈ 6 · 10²⁹. Altfel GPP face doar ≈ n²/2 comparații, nu ≈ n³/3.',
-    en: 'When more safety is needed than GPP gives: at n = 100, the bound on the growth of the entries is ≈ 3570, not ≈ 6 · 10²⁹. Otherwise GPP makes only ≈ n²/2 comparisons, not ≈ n³/3.',
+    ro: 'Când se cere mai multă siguranță decât dă GPP: la n = 100, marginea creșterii elementelor este, în calcul exact, ≈ 3570, nu ≈ 6 · 10²⁹. Altfel GPP face doar ≈ n²/2 comparații, nu ≈ n³/3.',
+    en: 'When more safety is needed than GPP gives: at n = 100, the bound on the growth of the entries is, in exact arithmetic, ≈ 3570, not ≈ 6 · 10²⁹. Otherwise GPP makes only ≈ n²/2 comparisons, not ≈ n³/3.',
   },
   echivalent: [
     {
@@ -145,8 +145,8 @@ const fisa: Fisa = {
           en: 'In the header of algorithm GPC in the laboratory, the condition that A is nonsingular is missing.',
         },
         corect: {
-          ro: 'Pașii lui GPC nu se pot face pe orice matrice pătrată: când rangul lui A este cel mult n − 2, la un pas tot blocul rămas este nul, iar multiplicatorii ar fi 0 / 0. Pe o matrice nesingulară, în calcul exact, GPC ajunge la capăt.',
-          en: 'The steps of GPC cannot be done on every square matrix: when the rank of A is at most n − 2, at some step the whole remaining block is zero, and the multipliers would be 0 / 0. On a nonsingular matrix, in exact arithmetic, GPC runs to the end.',
+          ro: 'Pașii lui GPC nu se pot face pe orice matrice pătrată: în calcul exact, când rangul lui A este cel mult n − 2, la un pas tot blocul rămas este nul, iar multiplicatorii ar fi 0 / 0. Pe o matrice nesingulară, tot în calcul exact, GPC ajunge la capăt.',
+          en: 'The steps of GPC cannot be done on every square matrix: in exact arithmetic, when the rank of A is at most n − 2, at some step the whole remaining block is zero, and the multipliers would be 0 / 0. On a nonsingular matrix, also in exact arithmetic, GPC runs to the end.',
         },
       },
     },
@@ -337,8 +337,8 @@ pentru k = 1 : n-1
         en: 'The pivot is searched in the whole block A(k:n, k:n), not only in column k. Besides rows, columns are swapped too, recorded in the vector q, so the factorization is PAQ = LU, not PA = LU.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus GPC are o margine mai mică a creșterii elementelor (≈ 3570 la n = 100, față de 2ⁿ⁻¹ ≈ 6 · 10²⁹ la GPP); în schimb GPC face ≈ n³/3 comparații, nu ≈ n²/2, și are nevoie și de vectorul q. Pe A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], elementele cresc de 8 ori la GPP și de 2 ori la GPC.',
-        en: 'The flops are the same, and from n = 3 on GPC has a smaller bound on the growth of the entries (≈ 3570 at n = 100, against 2ⁿ⁻¹ ≈ 6 · 10²⁹ for GPP); in exchange GPC makes ≈ n³/3 comparisons, not ≈ n²/2, and also needs the vector q. On A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], the entries grow 8 times with GPP and 2 times with GPC.',
+        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus GPC are, în calcul exact, o margine mai mică a creșterii elementelor (≈ 3570 la n = 100, față de 2ⁿ⁻¹ ≈ 6 · 10²⁹ la GPP); în schimb GPC face ≈ n³/3 comparații, nu ≈ n²/2, și are nevoie și de vectorul q. Pe A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], elementele cresc de 8 ori la GPP și de 2 ori la GPC.',
+        en: 'The flops are the same, and from n = 3 on GPC has, in exact arithmetic, a smaller bound on the growth of the entries (≈ 3570 at n = 100, against 2ⁿ⁻¹ ≈ 6 · 10²⁹ for GPP); in exchange GPC makes ≈ n³/3 comparisons, not ≈ n²/2, and also needs the vector q. On A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], the entries grow 8 times with GPP and 2 times with GPC.',
       },
     },
   ],
