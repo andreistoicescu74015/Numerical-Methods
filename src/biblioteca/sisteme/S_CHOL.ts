@@ -36,8 +36,8 @@ const fisa: Fisa = {
     en: 'Rounding can stop the run also on a positive definite matrix, when it is close to one that is not: for A = [1 1.14; 1.14 1.3], computed with 3 digits, 0 comes out under the second square root of CHOL instead of 0.0004, and the algorithm wrongly says that A is not positive definite.',
   },
   alegere: {
-    ro: 'Când A este simetrică și pozitiv definită: factorizarea cere ≈ n³/3 flopi, față de ≈ 2n³/3 la S_GPP, și nicio pivotare. Pentru n ≤ 3, S_GPP face mai puțini flopi.',
-    en: 'When A is symmetric and positive definite: the factorization takes ≈ n³/3 flops, against ≈ 2n³/3 for S_GPP, and no pivoting. For n ≤ 3, S_GPP takes fewer flops.',
+    ro: 'Când A este simetrică și pozitiv definită, iar n ≥ 4: S_CHOL face mai puțini flopi decât S_GPP, iar când n este mare, de aproape două ori mai puțini.',
+    en: 'When A is symmetric and positive definite, and n ≥ 4: S_CHOL takes fewer flops than S_GPP, and only a little more than half as many when n is large.',
   },
   echivalent: [
     {
@@ -191,8 +191,8 @@ x ← UTRIS(L^T, y)`,
         en: 'CHOL takes the place of the Crout factorization, and Lᵀ that of U: a single factor is computed, and it stays in A. The factors are no longer taken out of A as two matrices, because the diagonal of L is stored and is the same in Lᵀ.',
       },
       castig: {
-        ro: 'Factorizarea face n(n − 1)(2n + 5)/6 ≈ n³/3 flopi în loc de n(n − 1)(4n + 1)/6 ≈ 2n³/3, dar și n radicali. Cele două sisteme triunghiulare costă la fel: la n = 8, S_CHOL face în total 324 de flopi, iar S_LU, 436. S_LU formează și L și U, două matrice în plus; S_CHOL lucrează pe loc.',
-        en: 'The factorization takes n(n − 1)(2n + 5)/6 ≈ n³/3 flops instead of n(n − 1)(4n + 1)/6 ≈ 2n³/3, but also n square roots. The two triangular systems cost the same: at n = 8, S_CHOL takes 324 flops in all, and S_LU 436. S_LU also forms L and U, two more matrices; S_CHOL works in place.',
+        ro: 'S_CHOL factorizează A cu n(n − 1)(2n + 5)/6 ≈ n³/3 flopi, iar S_LU, cu n(n − 1)(4n + 1)/6 ≈ 2n³/3, dar S_CHOL extrage și n radicali. Cele două sisteme triunghiulare costă la fel: la n = 8, S_CHOL face în total 324 de flopi, iar S_LU, 436. S_LU formează două matrice în plus, L și U, pe când S_CHOL scrie L peste A.',
+        en: 'S_CHOL factorizes A with n(n − 1)(2n + 5)/6 ≈ n³/3 flops, and S_LU with n(n − 1)(4n + 1)/6 ≈ 2n³/3, but S_CHOL also takes n square roots. The two triangular systems cost the same: at n = 8, S_CHOL takes 324 flops in all, and S_LU 436. S_LU forms two more matrices, L and U, while S_CHOL writes L over A.',
       },
     },
     {
@@ -203,8 +203,8 @@ x ← UTRIS(L^T, y)`,
         en: 'It writes A = LLᵀ from the lower triangle of A, without swapping equations; b is used only in the two triangular systems. S_GPP works on the whole matrix and applies to b the swaps and the multipliers of the elimination.',
       },
       castig: {
-        ro: 'Factorizarea face ≈ n³/3 flopi în loc de ≈ 2n³/3, fără căutarea pivotului și fără vectorul p, dar S_CHOL cere A simetrică și pozitiv definită, pe când S_GPP rezolvă, în calcul exact, orice sistem cu A nesingulară. La n = 8, S_CHOL face 324 de flopi, iar S_GPP, 428; la n ≤ 3, S_GPP face mai puțini.',
-        en: 'The factorization takes ≈ n³/3 flops instead of ≈ 2n³/3, without the search for the pivot and without the vector p, but S_CHOL needs A symmetric and positive definite, while S_GPP solves, in exact arithmetic, any system with A nonsingular. At n = 8, S_CHOL takes 324 flops, and S_GPP 428; for n ≤ 3, S_GPP takes fewer.',
+        ro: 'Factorizarea din S_CHOL face ≈ n³/3 flopi în loc de ≈ 2n³/3, fără căutarea pivotului și fără vectorul p, dar S_CHOL cere A simetrică și pozitiv definită, pe când S_GPP rezolvă, în calcul exact, orice sistem cu A nesingulară. La n = 8, S_CHOL face 324 de flopi, iar S_GPP, 428.',
+        en: 'The factorization in S_CHOL takes ≈ n³/3 flops instead of ≈ 2n³/3, without the search for the pivot and without the vector p, but S_CHOL needs A symmetric and positive definite, while S_GPP solves, in exact arithmetic, any system with A nonsingular. At n = 8, S_CHOL takes 324 flops, and S_GPP 428.',
       },
     },
   ],
