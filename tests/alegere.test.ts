@@ -221,6 +221,37 @@ describe('faptele din "Când îl alegi"', () => {
     expect(ruleaza('S_CHOL', { A: [[1, 2], [2, 1]], b: [3, 3] }).final).toBe('stop')
   })
 
+  it('CAINVB: un singur sistem dă cᵀA⁻¹b cu ≈ 2n³/3 flopi, iar inversa cere ≈ 2n³; când se cer toate elementele, câte un sistem pentru fiecare coloană cere mai mult decât inversa', () => {
+    spune('CAINVB', 'Când din A⁻¹ ai nevoie doar de numărul cᵀA⁻¹b: sistemul cere ≈ 2n³/3 flopi, iar inversa, ≈ 2n³. Dacă se cer toate elementele lui A⁻¹, se calculează inversa.', 'When all you need from A⁻¹ is the number cᵀA⁻¹b: the system takes ≈ 2n³/3 flops, and the inverse ≈ 2n³. If all the entries of A⁻¹ are asked for, the inverse is computed.')
+    // Inversa, cu o singura factorizare: coloana j a lui L⁻¹ are j − 1 zerouri in fata, deci se rezolva doar sistemul ramas.
+    const inversa = (A: M) => {
+      const n = A.length
+      const gpp = ruleaza('GPP', { A })
+      const F = matrice(gpp, 'A')
+      let cost = gpp.flopi
+      const coloane = A.map((_, j) => {
+        const y = ruleaza('LTRIS', { L: inferioara(F, true).slice(j).map((l) => l.slice(j)), b: unitate(n - j)[0] })
+        const x = ruleaza('UTRIS', { U: superioara(F, false), b: [...Array(j).fill(0), ...vec(y, 'x')] })
+        cost += y.flopi + x.flopi
+        return vec(x, 'x')
+      })
+      return { cost, X: transpusa(coloane) }
+    }
+    pentruToate((n, rnd, unde) => {
+      // dominanta pe coloane: GPP nu face nicio interschimbare
+      const A = transpusa(dominanta(n, rnd))
+      const [b, c] = [vector(n, rnd), vector(n, rnd)]
+      const { cost, X } = inversa(A)
+      expect(abatere(ori(A, X), unitate(n)), unde).toBeLessThan(1e-12)
+      const rez = ruleaza('CAINVB', { A, b, c })
+      expect(Math.abs(rez.scalari.α - c.reduce((s, x, i) => s + x * peVector(X, b)[i], 0)), unde).toBeLessThan(1e-12)
+      // chiar 2n³, cu impartirile la diagonala de 1 a lui L numarate si ele
+      expect([cost, rez.flopi < cost, n * flopi('S_GPP', { A, b }) > cost], unde).toEqual([2 * n ** 3, true, true])
+    })
+    const A = transpusa(dominanta(40, generator(40)))
+    expect(flopi('CAINVB', { A, b: A[0], c: A[1] }) / 40 ** 3).toBeCloseTo(2 / 3, 1)
+  })
+
   it('CHOL_TRID: de păstrat sunt 2n − 1 numere, cât are L, față de cele 3n − 2 pe care le lasă Gb', () => {
     spune('CHOL_TRID', 'Când T este tridiagonală, simetrică și pozitiv definită, iar memoria contează: de păstrat sunt 2n − 1 numere, față de 3n − 2 la Gb.', 'When T is tridiagonal, symmetric and positive definite, and memory matters: there are 2n − 1 numbers to store, against 3n − 2 with Gb.')
     for (const n of [2, 5, 12]) {
