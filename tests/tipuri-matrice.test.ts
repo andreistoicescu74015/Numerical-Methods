@@ -3,7 +3,7 @@
 // afirmație încercată pe matrice care au doar definiția tipului, fiecare exemplu refăcut. O încercare poate doar să
 // infirme; motivul îl citește cineva. Ce are de verificat în plus o pagină stă în tests/tipuri-<id>.test.ts.
 import katex from 'katex'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { algoritm, type Algoritm } from '../src/biblioteca'
 import type { Ipoteza, Legatura } from '../src/biblioteca/fisa'
 import { bucatiFormula } from '../src/componente/Formula'
@@ -462,30 +462,37 @@ describe('algoritmii unui tip', () => {
     for (const id of STRUCTURI) expect(lista([id], [conditii]), id).toEqual([])
   })
 
-  it('o natură care nu implică niciun tip, pentru că nu este a unei matrice pătrate, duce la primul tip cu același desen', () => {
-    // naturi care doar generează și pe care nicio fișă nu le cere țin locul unora noi, cât ține testul
-    const cuDesenul = (id: string, genereaza: (n: number, x: () => number) => Matrice) => {
-      const d = natura(id)!
-      const vechi = { ...d }
+  // paginile pe care ajunge un algoritm care cere natura `id`
+  const undeDuce = (id: string) => STRUCTURI.filter((x) => lista([x], [fisa('PROBA', 'A', [{ natura: id }])]).includes('PROBA cere'))
+
+  it('o natură care nu implică niciun tip, pentru că nu este a unei matrice pătrate, duce la primul tip cu același desen', async () => {
+    // Naturi care doar generează și pe care nicio fișă nu le cere țin locul unora noi, în module încărcate din nou:
+    // `tipulCerut` ține minte răspunsul, iar celelalte teste au nevoie de naturile adevărate.
+    const cuDesenul = async (id: string, tip: string, genereaza: (n: number, x: () => number) => Matrice) => {
+      vi.resetModules()
+      const noi = await import('../src/tipuri')
+      const d = (await import('../src/natura')).natura(id)!
       Object.assign(d, { implica: [], patrata: false, genereaza: ({ forma: [, n] }: { forma: number[] }, rnd: () => number) => genereaza(n, () => Math.floor(rnd() * 11) - 5) })
-      try {
-        return algoritmiiTipului(pagina(...STRUCTURI), [fisa('PROBA', 'H', [{ natura: id }, { natura: 'coloaneIndependente' }])]).map((x) => [x.fel, x.naturi, x.prin, x.inPlus])
-      } finally {
-        Object.assign(d, vechi)
-      }
+      // un algoritm cu matricea de același tip, dată de alte intrări: față de PROBA, câștigul lui nu vine din tip
+      const dat = { id: 'DAT', intrari: [], fisa: { intrari: [], legaturi: [{ cu: 'PROBA', fel: 'metoda', castig }], matrice: { naturi: [tip], text } } } as unknown as Algoritm
+      const b = [fisa('PROBA', 'H', [{ natura: id }, { natura: 'coloaneIndependente' }]), dat]
+      return noi.algoritmiiTipului(pagina(...STRUCTURI), b).map((x) => [x.fel, x.naturi, x.prin, x.inPlus, x.baza])
     }
     const din = (m: number, n: number, f: (i: number, j: number) => number) => Array.from({ length: m }, (_, i) => Array.from({ length: n }, (_, j) => f(i, j)))
     // superior Hessenberg cu n + 1 linii și n coloane
-    expect(cuDesenul('liniiDominante', (n, x) => din(n + 1, n, (i, j) => (i - j > 1 ? 0 : x())))).toEqual([['cere', ['hessenberg'], 'liniiDominante', ['coloaneIndependente']]])
+    expect(await cuDesenul('liniiDominante', 'hessenberg', (n, x) => din(n + 1, n, (i, j) => (i - j > 1 ? 0 : x())))).toEqual([['cere', ['hessenberg'], 'liniiDominante', ['coloaneIndependente'], undefined], ['data', ['hessenberg'], 'hessenberg', [], undefined]])
     // plină, dar simetrică
-    expect(cuDesenul('bandaLider', (n, x) => { const A = din(n, n, x); return din(n, n, (i, j) => A[Math.min(i, j)][Math.max(i, j)]) })).toEqual([['cere', ['simetrica'], 'bandaLider', ['coloaneIndependente']]])
+    const simetrica = (n: number, x: () => number) => { const A = din(n, n, x); return din(n, n, (i, j) => A[Math.min(i, j)][Math.max(i, j)]) }
+    expect(await cuDesenul('bandaLider', 'simetrica', simetrica)).toEqual([['cere', ['simetrica'], 'bandaLider', ['coloaneIndependente'], undefined], ['data', ['simetrica'], 'simetrica', [], undefined]])
+    // cea adevărată duce tot unde ducea
+    expect(undeDuce('bandaLider')).toEqual(['lider'])
   })
 
   it('orice natură cu zerouri sau cu simetrie, cerută de un algoritm, îl duce pe pagina unui tip', () => {
     for (const { id, tip: al, incalca } of NATURI) {
       if (al !== 'matrice' || !incalca) continue
       const { nenul, simetric } = desenTip(id, 5)!
-      if (simetric || nenul.flat().includes(false)) expect(STRUCTURI.filter((x) => lista([x], [fisa('PROBA', 'A', [{ natura: id }])]).includes('PROBA cere')), id).not.toEqual([])
+      if (simetric || nenul.flat().includes(false)) expect(undeDuce(id), id).not.toEqual([])
     }
   })
 
