@@ -233,8 +233,8 @@ const tip: TipMatrice = {
       },
       formula: '|\\det A| = |\\det U|',
       motiv: {
-        ro: 'La pasul k, pivotul este 0 numai dacă toată coloana k este 0 de la linia k în jos. Atunci primele k coloane ale matricei de lucru ar avea elemente nenule doar în primele k − 1 linii, deci ar fi liniar dependente, iar matricea de lucru ar fi singulară. Dar ea se obține din A prin interschimbări și scăderi de linii, adică prin înmulțire la stânga cu matrice nesingulare, deci este nesingulară. Așadar toți pivoții sunt nenuli, iar matricea de la sfârșit, U, este nesingulară.',
-        en: 'At step k, the pivot is 0 only if the whole column k is 0 from row k down. Then the first k columns of the working matrix would have nonzero entries only in the first k − 1 rows, so they would be linearly dependent, and the working matrix would be singular. But it is obtained from A by swaps and subtractions of rows, that is by multiplication on the left by nonsingular matrices, so it is nonsingular. So all the pivots are nonzero, and the matrix at the end, U, is nonsingular.',
+        ro: 'La pasul k, pivotul este 0 numai dacă toată coloana k este 0 de la linia k în jos. Atunci primele k coloane ale matricei de lucru ar avea elemente nenule doar în primele k − 1 linii, deci ar fi liniar dependente, iar matricea de lucru ar fi singulară. Dar ea se obține din A prin interschimbări și scăderi de linii, adică prin înmulțire la stânga cu matrice nesingulare, deci este nesingulară. Așadar toți pivoții sunt nenuli, iar matricea de la sfârșit, U, este nesingulară. L este și ea nesingulară, pentru că este triunghiulară, cu 1 pe diagonală.',
+        en: 'At step k, the pivot is 0 only if the whole column k is 0 from row k down. Then the first k columns of the working matrix would have nonzero entries only in the first k − 1 rows, so they would be linearly dependent, and the working matrix would be singular. But it is obtained from A by swaps and subtractions of rows, that is by multiplication on the left by nonsingular matrices, so it is nonsingular. So all the pivots are nonzero, and the matrix at the end, U, is nonsingular. L is nonsingular too, because it is triangular, with 1 on the diagonal.',
       },
       notiune: 'pivot',
       are: [{ factor: 'L', natura: 'nesingulara' }, { factor: 'U', natura: 'nesingulara' }],
@@ -265,8 +265,8 @@ const tip: TipMatrice = {
       },
       formula: '\\det A = \\prod_{k=1}^{n} d_k',
       motiv: {
-        ro: 'Eliminarea fără pivotare dă A = LU, iar simetria dă U = DLᵀ, cu pivoții pe diagonala lui D. Toți sunt nenuli, ca la A = LU. Pe o matrice singulară cu aceleași ipoteze factorizarea există și ea, dar cu d_n = 0.',
-        en: 'Elimination without pivoting gives A = LU, and the symmetry gives U = DLᵀ, with the pivots on the diagonal of D. They are all nonzero, as for A = LU. On a singular matrix with the same hypotheses the factorization exists too, but with d_n = 0.',
+        ro: 'Eliminarea fără pivotare dă A = LU, iar simetria dă U = DLᵀ, cu pivoții pe diagonala lui D. Toți sunt nenuli, ca la A = LU, iar L are pe diagonală numai 1. Pe o matrice singulară cu aceleași ipoteze factorizarea există și ea, dar cu d_n = 0.',
+        en: 'Elimination without pivoting gives A = LU, and the symmetry gives U = DLᵀ, with the pivots on the diagonal of D. They are all nonzero, as for A = LU, and L has only 1 on the diagonal. On a singular matrix with the same hypotheses the factorization exists too, but with d_n = 0.',
       },
       notiune: 'ldlt',
       are: [{ factor: 'L', natura: 'nesingulara' }, { factor: 'D', natura: 'nesingulara' }],
