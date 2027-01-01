@@ -47,7 +47,7 @@ const tip: TipMatrice = {
   titlu: { ro: 'Matrice tridiagonală', en: 'Tridiagonal matrix' },
   definitie: {
     ro: 'Doar zerouri în afara diagonalei și a celor două de lângă ea.',
-    en: 'Only zeros off the diagonal and the two next to it.',
+    en: 'Only zeros off the main diagonal and the two diagonals next to it.',
   },
   naturi: ['tridiagonala'],
   litere: { A: 'T', B: 'S' },
