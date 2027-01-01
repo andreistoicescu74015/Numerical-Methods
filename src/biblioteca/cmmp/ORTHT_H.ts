@@ -35,7 +35,7 @@ const fisa: Fisa = {
   problema: 'ortogonalizare',
   titlu: { ro: 'ORTHT_H, triangularizare ortogonală cu reflectori pe o matrice superior Hessenberg', en: 'ORTHT_H, orthogonal triangularization of an upper Hessenberg matrix with reflectors' },
   nume: { ro: 'ORTHT_H', en: 'ORTHT_H' },
-  rezumat: { ro: 'QR pe Hessenberg, cu reflectori', en: 'QR on Hessenberg, reflectors' },
+  rezumat: { ro: 'R prin reflectori, H Hessenberg', en: 'R by reflection, H Hessenberg' },
   descriere: {
     ro: 'Aduce o matrice superior Hessenberg H, cu n + 1 linii și n coloane, la forma superior triunghiulară R prin n reflectori Householder: U_n ··· U_1 H = R, deci H = QR cu Q = U_1 ··· U_n ortogonală. H are zerouri sub prima subdiagonală (h_ij = 0 pentru i > j + 1), deci în coloana k este de anulat un singur element, h_{k+1,k}. De aceea vectorul u_k are doar două componente care pot fi nenule, u_kk și u_{k+1,k}, iar pasul k schimbă doar liniile k și k + 1. R se scrie peste H, vectorii u_k în coloanele lui U, iar scalarii β_k = ‖u_k‖²/2 în vectorul β. Matricea Q nu se formează.',
     en: 'Brings an upper Hessenberg matrix H, with n + 1 rows and n columns, to upper triangular form R with n Householder reflectors: U_n ··· U_1 H = R, so H = QR with Q = U_1 ··· U_n orthogonal. H has zeros below the first subdiagonal (h_ij = 0 for i > j + 1), so column k has a single entry to annihilate, h_{k+1,k}. This is why the vector u_k has only two components that can be nonzero, u_kk and u_{k+1,k}, and step k changes only rows k and k + 1. R overwrites H, the vectors u_k go into the columns of U, and the scalars β_k = ‖u_k‖²/2 into the vector β. The matrix Q is not formed.',

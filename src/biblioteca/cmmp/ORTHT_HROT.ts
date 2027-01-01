@@ -54,7 +54,7 @@ const fisa: Fisa = {
   problema: 'ortogonalizare',
   titlu: { ro: 'ORTHT_HROT, triangularizare ortogonală cu rotații pe o matrice superior Hessenberg', en: 'ORTHT_HROT, orthogonal triangularization of an upper Hessenberg matrix with rotations' },
   nume: { ro: 'ORTHT_HROT', en: 'ORTHT_HROT' },
-  rezumat: { ro: 'QR pe Hessenberg, cu rotații', en: 'QR on Hessenberg, rotations' },
+  rezumat: { ro: 'R prin rotații, H Hessenberg', en: 'R by rotation, H Hessenberg' },
   descriere: {
     ro: 'Aduce o matrice superior Hessenberg H, cu n + 1 linii și n coloane, la forma superior triunghiulară R cu câte o rotație Givens pentru fiecare coloană: P_(n,n+1) ··· P_(2,3) P_(1,2) H = R, deci H = QR cu Q = P_(1,2)ᵀ P_(2,3)ᵀ ··· P_(n,n+1)ᵀ ortogonală. H are zerouri sub prima subdiagonală (h_ij = 0 pentru i > j + 1), deci în coloana k este de anulat un singur element, h_{k+1,k}. Cu ρ norma perechii (h_kk, h_{k+1,k}), c_k = h_kk / ρ și s_k = h_{k+1,k} / ρ, rotația P_(k,k+1) duce perechea în (ρ, 0); aceeași rotație se aplică apoi liniilor k și k + 1 din coloanele următoare. R se scrie peste H și are diagonala pozitivă, iar din fiecare rotație se păstrează două numere, c_k și s_k. Matricea Q nu se formează.',
     en: 'Brings an upper Hessenberg matrix H, with n + 1 rows and n columns, to upper triangular form R with one Givens rotation for each column: P_(n,n+1) ··· P_(2,3) P_(1,2) H = R, so H = QR with Q = P_(1,2)ᵀ P_(2,3)ᵀ ··· P_(n,n+1)ᵀ orthogonal. H has zeros below the first subdiagonal (h_ij = 0 for i > j + 1), so column k has a single entry to annihilate, h_{k+1,k}. With ρ the norm of the pair (h_kk, h_{k+1,k}), c_k = h_kk / ρ and s_k = h_{k+1,k} / ρ, the rotation P_(k,k+1) takes the pair into (ρ, 0); the same rotation is then applied to rows k and k + 1 in the next columns. R overwrites H and has a positive diagonal, and two numbers are kept from each rotation, c_k and s_k. The matrix Q is not formed.',
@@ -64,8 +64,8 @@ const fisa: Fisa = {
     en: 'When column k is a linear combination of the ones before it, or very close to one, h_kk can come out at step k, from rounding, as 0 or as a very small number; if h_{k+1,k} = 0 too, in the first case the run stops at the division by ρ, even if all the columns are linearly independent, and in the second it goes on and, when it gets to the end, H = QR up to rounding. The run also stops when the squares of the entries leave the range of double precision: for entries of the order of 10²⁰⁰, at the computation of ρ, and for entries of the order of 10⁻¹⁷⁰, where ρ = 0 comes out, at the division by it.',
   },
   alegere: {
-    ro: 'Când H este superior Hessenberg: o coloană are un singur element de anulat, iar pe fiecare dintre cele următoare o rotație face 6 flopi, față de 8 la reflectorul din ORTHT_H.',
-    en: 'When H is upper Hessenberg: a column has a single entry to annihilate, and on each of the next ones a rotation takes 6 flops, against 8 for the reflector of ORTHT_H.',
+    ro: 'Când nu se cer anume reflectorii: pe fiecare coloană j > k o rotație face 6 flopi, față de 8 la reflectorul din ORTHT_H.',
+    en: 'When reflectors are not asked for: on each column j > k a rotation takes 6 flops, against 8 for the reflector of ORTHT_H.',
   },
   echivalent: [
     {
