@@ -284,7 +284,7 @@ export type Problema =
   | 'factorizare'
   // solutia unui sistem Ax = b, cu o metoda directa sau prin iteratii
   | 'sistem'
-  // A⁻¹ sau, cand A nu este inversabila, A⁺
+  // A⁻¹ sau, cand A nu este inversabila, A⁺; sau o marime scrisa cu inversa si calculata fara a o forma
   | 'inversa'
   // determinantul unei matrice patrate
   | 'determinant'
