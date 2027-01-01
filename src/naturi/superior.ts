@@ -10,7 +10,7 @@ const natura: DefNatura = {
   meniu: { ordine: 60, titlu: { ro: 'superior triunghiulară', en: 'upper triangular' } },
   notiune: 'triunghiulara',
   // valorile proprii ale unei matrice triunghiulare sunt pe diagonală
-  implica: [{ id: 'hessenberg' }, { id: 'cuValoareReala' }],
+  implica: [{ id: 'cvasitriunghiulara' }, { id: 'cuValoareReala' }],
   abateri: {
     naturaSuperior: {
       ro: '{0} nu este superior triunghiulară: elementul ({1}, {2}) este {3}, iar sub diagonală trebuie să fie doar zerouri.',
