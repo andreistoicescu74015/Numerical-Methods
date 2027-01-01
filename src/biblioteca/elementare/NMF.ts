@@ -22,8 +22,8 @@ const fisa: Fisa = {
     en: 'Computes ‖A‖_F, the square root of the sum of the squares of all entries of A. The matrix is traversed row by row, ν adds up the squares, and the square root is taken at the end. It is the 2-norm of the long vector obtained by putting the entries of the matrix one after another, so it measures the size of the matrix the way the 2-norm measures the length of a vector.',
   },
   precizie: {
-    ro: 'Pătratele pot depăși, sau pot deveni 0, și când norma este un număr reprezentabil: în dublă precizie, pentru diag(3 · 10²⁰⁰, 4 · 10²⁰⁰), cu norma 5 · 10²⁰⁰, algoritmul se oprește, iar pentru diag(3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), cu norma 5 · 10⁻²⁰⁰, dă 0 fără niciun semnal. Amândouă se evită prin scalare: dacă A nu este nulă, elementele se împart întâi la cel mai mare modul din matrice, iar rezultatul se înmulțește la sfârșit cu el.',
-    en: 'The squares can overflow, or become 0, even when the norm is a representable number: in double precision, for diag(3 · 10²⁰⁰, 4 · 10²⁰⁰), whose norm is 5 · 10²⁰⁰, the algorithm stops, and for diag(3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), whose norm is 5 · 10⁻²⁰⁰, it gives 0 with no signal. Both are avoided by scaling: if A is not zero, the entries are first divided by the largest absolute value in the matrix, and the result is multiplied by it at the end.',
+    ro: 'Pătratele pot depăși, pot pierde cifre sau pot deveni 0, și când norma este un număr reprezentabil: în dublă precizie, pentru diag(3 · 10²⁰⁰, 4 · 10²⁰⁰), cu norma 5 · 10²⁰⁰, algoritmul se oprește, iar pentru diag(3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), cu norma 5 · 10⁻²⁰⁰, dă 0 fără niciun semnal. Depășirea și pierderea de cifre se evită prin scalare: dacă A nu este nulă, elementele se împart întâi la cel mai mare modul din matrice, iar rezultatul se înmulțește la sfârșit cu el.',
+    en: 'The squares can overflow, lose digits or become 0, even when the norm is a representable number: in double precision, for diag(3 · 10²⁰⁰, 4 · 10²⁰⁰), whose norm is 5 · 10²⁰⁰, the algorithm stops, and for diag(3 · 10⁻²⁰⁰, 4 · 10⁻²⁰⁰), whose norm is 5 · 10⁻²⁰⁰, it gives 0 with no signal. Overflow, underflow and the loss of digits are avoided by scaling: if A is not zero, the entries are first divided by the largest absolute value in the matrix, and the result is multiplied by it at the end.',
   },
   echivalent: [
     {
@@ -98,6 +98,16 @@ pentru i = 1 : m
         en: 'The squares, 9 · 10⁻⁴⁰⁰ and 16 · 10⁻⁴⁰⁰, are smaller than half of the smallest positive number representable in double precision, so they are rounded to 0, and ν comes out 0 with no signal. The true norm is 5 · 10⁻²⁰⁰.',
       },
       valori: { A: [[3e-200, 0], [0, 4e-200]] },
+      final: 'altRezultat',
+    },
+    {
+      id: 'cifre-pierdute',
+      titlu: { ro: 'pătrate aproape de 0: norma iese cu cifre greșite', en: 'squares close to 0: the norm comes out with wrong digits' },
+      explicatie: {
+        ro: 'Norma adevărată este 2.5 · 10⁻¹⁶². Cel mai mic număr pozitiv reprezentabil în dublă precizie este ≈ 4.94 · 10⁻³²⁴: pătratul (1.5 · 10⁻¹⁶²)² = 2.25 · 10⁻³²⁴ se rotunjește la 0, iar (2 · 10⁻¹⁶²)² = 4 · 10⁻³²⁴ se rotunjește la el. ν iese ≈ 2.22 · 10⁻¹⁶², cu 11% mai mic, fără niciun semnal.',
+        en: 'The true norm is 2.5 · 10⁻¹⁶². The smallest positive number representable in double precision is ≈ 4.94 · 10⁻³²⁴: the square (1.5 · 10⁻¹⁶²)² = 2.25 · 10⁻³²⁴ is rounded to 0, and (2 · 10⁻¹⁶²)² = 4 · 10⁻³²⁴ is rounded to it. ν comes out ≈ 2.22 · 10⁻¹⁶², 11% smaller, with no signal.',
+      },
+      valori: { A: [[1.5e-162, 2e-162]] },
       final: 'altRezultat',
     },
   ],
