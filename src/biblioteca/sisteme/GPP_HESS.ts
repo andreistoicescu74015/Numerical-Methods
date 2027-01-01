@@ -85,7 +85,7 @@ const fisa: Fisa = {
   surse: [
     { ...PROBLEMA, ce: 'pseudocod' },
     { ...ALGORITMUL_GPP, ce: 'teorie', pentru: { ro: 'Algoritmul adaptat', en: 'The algorithm adapted' } },
-    { doc: 'carte', loc: 'secțiunea 2.8', ce: 'teorie', pentru: { ro: 'Marginea 2ⁿ⁻¹ la o matrice oarecare', en: 'The bound 2ⁿ⁻¹ for a general matrix' } },
+    { doc: 'carte', loc: 'secțiunea 2.8', ce: 'teorie', pentru: { ro: 'Factorul de creștere la o matrice oarecare', en: 'The growth factor for a general matrix' } },
     { doc: 'carte', loc: 'Problema 2.13', ce: 'problema' },
     { ...LABORATOR, ce: 'problema' },
   ],
