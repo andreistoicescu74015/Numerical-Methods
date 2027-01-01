@@ -197,19 +197,20 @@ function Rand({ titlu, lista, intre = '; ', celMult = Infinity }: { titlu: strin
   )
 }
 
-// Locurile în care se rupe o formulă care nu încape, de la cel mai bun: între părțile despărțite prin \qquad, prin \quad,
-// între egalitățile despărțite prin ", \;\;", apoi după un semn de relație. ":" și "∈" nu sunt aici, pentru că "1 : n" și
-// "x ∈ V" se citesc dintr-o bucată.
-const PARTI = [/\s*\\qquad\b\s*/, /\s*\\quad\b\s*/, /(?<=,)\s+\\;\s*\\;\s*/]
-const RELATIE = /\s*(?:\\;\s*)?(?:[=<>]|\\(?:le|ge|neq?|approx|preceq|succeq|iff|Longrightarrow|leftarrow|leftrightarrow|to)\b)(?:\\;)?\s*/
+// Locurile în care se rupe o formulă care nu încape, de la cel mai bun: între părțile despărțite prin \qquad, după ⟺ sau ⟹,
+// între părțile despărțite prin \quad, între egalitățile despărțite prin ", \;\;", apoi după alt semn de relație. Egalitățile
+// dintr-un membru al unei echivalențe se citesc împreună: rupt înainte de ultima, rândul ei ar spune că doar ea este
+// echivalentă cu ce urmează. ":" și "∈" nu sunt aici, pentru că "1 : n" și "x ∈ V" se citesc dintr-o bucată.
+const PARTI = [/\s*\\qquad\b\s*/, /(?<=\\(?:iff|Longrightarrow)(?:\\;)?)\s+/, /\s*\\quad\b\s*/, /(?<=,)\s+\\;\s*\\;\s*/]
+const RELATIE = /\s*(?:\\;\s*)?(?:[=<>]|\\(?:le|ge|neq?|approx|preceq|succeq|leftarrow|leftrightarrow|to)\b)(?:\\;)?\s*/
 
 // Formula în cutii, una în alta, pe care stilul le așază pe rânduri: `parte` pentru fiecare despărțitură, `bucata` pentru ce
-// nu se mai rupe, `gol` între părți.
+// nu se mai rupe, `gol` între părți, în locul spațiului care le despărțea; ⟺ și ⟹ rămân la capătul părții dinaintea lor.
 function peBucati(tex: string, [desparte, ...restul] = PARTI): string {
-  if (desparte)
-    return taie(tex, desparte)
-      .bucati.map((parte) => `\\htmlClass{parte}{${peBucati(parte, restul)}}`)
-      .join('\\htmlClass{gol}{}')
+  if (desparte) {
+    const { bucati, separatori } = taie(tex, desparte)
+    return bucati.map((parte, k) => `\\htmlClass{parte}{${peBucati(parte, restul)}}${separatori[k] ? '\\htmlClass{gol}{}' : ''}`).join('')
+  }
   const { bucati, separatori } = taie(tex, RELATIE)
   return bucati.map((b, k) => `\\htmlClass{bucata}{${b} ${separatori[k] ?? ''}}`).join('')
 }

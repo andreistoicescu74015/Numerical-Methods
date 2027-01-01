@@ -321,7 +321,10 @@ describe('regulile care țin pe toate noțiunile', () => {
     const e = document.createElement('div')
     e.innerHTML = katex.renderToString(tex, { throwOnError: true, trust: true, strict: false, displayMode: true })
     const vazut = e.querySelector('.katex-html')!
-    return { vazut: vazut.textContent!, bucati: [...vazut.querySelectorAll('.bucata')].map((b) => b.textContent!), parti: [...vazut.querySelectorAll('.parte')].map((p) => p.textContent!) }
+    const parti = [...vazut.querySelectorAll('.parte')]
+    // în ce se rupe întâi o parte cu o echivalență sau cu o implicație
+    const membri = parti.filter((p) => /[⟺⟹]./.test(p.textContent!)).map((p) => [...p.children].filter((c) => c.matches('.parte')).map((c) => c.textContent!))
+    return { vazut: vazut.textContent!, bucati: [...vazut.querySelectorAll('.bucata')].map((b) => b.textContent!), parti: parti.map((p) => p.textContent!), membri, goluri: vazut.querySelectorAll('.gol').length }
   }
 
   it('fiecare formulă rămâne LaTeX valid și întreagă, tăiată doar după un semn de relație sau între părțile ei', async () => {
@@ -339,13 +342,16 @@ describe('regulile care țin pe toate noțiunile', () => {
         expect(c.bucati.join(''), `${n.id}: ${tex}`).toBe(c.vazut)
         // un interval (1 : n) și o apartenență (x ∈ V) nu se rup
         for (const b of c.bucati.slice(0, -1)) expect(b.at(-1), `${n.id}: ${b}`).not.toMatch(/[∈+−([]/)
+        // ⟺ și ⟹ leagă tot ce este de o parte și de alta a lor: se rupe la ele înainte de orice virgulă
+        for (const m of c.membri.flatMap((m) => m.slice(0, -1))) expect(m, `${n.id}: ${m}`).toMatch(/[⟺⟹]$/)
+        for (const b of c.bucati) expect(b, n.id).not.toMatch(/[⟺⟹]./)
         bucati += c.bucati.length
       })
     }
     expect(bucati).toBeGreaterThan(NOTIUNI.length)
   })
 
-  it('o parte lată se rupe întâi între egalitățile ei, iar o condiție rămâne cu ce urmează din ea', async () => {
+  it('o parte lată se rupe întâi la ⟺ și ⟹, apoi între egalitățile ei, iar o condiție rămâne cu ce urmează din ea', async () => {
     const parti = async (id: string) => {
       await deschide([id])
       return cutii(texte(inFata(), '.formula')[0]!).parti
@@ -353,6 +359,12 @@ describe('regulile care țin pe toate noțiunile', () => {
     expect(await parti('pseudoinversa_dvs')).toEqual(expect.arrayContaining(['AXA=A,', 'XAX=X,', '(AX)T=AX,', '(XA)T=XA']))
     expect(await parti('ordonare_dvs')).toEqual(expect.arrayContaining(['U(:,j)↔U(:,j+1),', 'V(:,j)↔V(:,j+1)']))
     expect(await parti('comutativitate_simetrice')).toEqual(expect.arrayContaining(['B=UΛB\u200bUT,']))
+    // rupt la virgulă, rândul al doilea ar spune că UᵀU = I este echivalent cu (AB)ᵀ = AB, ceea ce nu este adevărat
+    expect(await parti('comutativitate_simetrice')).toEqual(expect.arrayContaining(['AB=BA⟺', 'A=UΛA\u200bUT,B=UΛB\u200bUT,UTU=I⟺', '(AB)T=AB']))
+    // un gol stă doar în locul unui spațiu tăiat, aici \\qquad și două virgule; după ⟺ spațiul îl pune KaTeX
+    expect(cutii(texte(inFata(), '.formula')[0]!).goluri).toBe(3)
+    expect(await parti('matrice_rang1_dvs')).toEqual(expect.arrayContaining(['U1\u200bu=−σu\u200be1\u200b,', 'U1\u200bu=−σu\u200be1\u200b,V1\u200bv=−σv\u200be1\u200b⟹']))
+    expect(await parti('inegalitate_matrice')).toEqual(expect.arrayContaining(['λmax\u200b(D−1A)≤1']))
     // \\quad desparte ce este în aceeași parte, \\qquad părțile: "A = VΣVᵀ" ține de A = Aᵀ ⪰ 0
     expect(await parti('simetrica_dvs')).toEqual(expect.arrayContaining(['A=AT⪰0:σi\u200b=λi\u200b,A=VΣVT']))
   })
