@@ -164,6 +164,8 @@ describe('paginile tipurilor de matrice', () => {
         const unde = `${id}, "${o}"`
         expect([r.raspuns !== null, r.nespuse], `${unde}: nicio afirmație nu spune dacă tipul se păstrează: numește natura paginii în \`are\`, la fiecare factor, sau în \`nuAre\`. Despre un fel cuprins în altele, spune ce iese la fiecare parte a lui`).toEqual([true, []])
         expect(r.perechiNespuse.map((x) => x.join(' cu ')), `${unde}: rândul vorbește despre două matrice ale tipului, care pot fi de feluri diferite: scrie cu \`din\`, \`cu\` și \`nuAre\` că atunci tipul se pierde, sau cu \`are\` că se păstrează`).toEqual([])
+        // suma a două feluri diferite se citește la amândouă: la al doilea fel, pierderea o arată exemplul
+        if (o === 'suma') for (const a of t.afirmatii) if (a.operatie === o && a.nuAre && a.cu && tipul(t).includes(a.cu.natura)) expect(raspunsOperatie(t, o, a.cu.natura).raspuns, `${unde}, felul "${a.cu.natura}": rândul spune că se păstrează, iar sub el stă o afirmație care spune că nu: alege un exemplu al cărui rezultat să nu aibă nici felul acesta`).not.toBe('pastreaza')
         // Sub comutator, și celelalte naturi ale paginii: o afirmație fără `din` este despre toate. La o factorizare nu se cere:
         // U al unei matrice singulare este singular, L nu este la nicio matrice.
         if (t.naturi.length > 1 && (OPERATII[o] as readonly Factor[]).includes('X')) for (const fel of t.naturi) expect(raspunsOperatie(t, o, fel).nespuse, `${unde}: nicio afirmație nu spune ce se întâmplă cu felul`).toEqual([])

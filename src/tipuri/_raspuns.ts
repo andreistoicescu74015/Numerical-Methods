@@ -18,7 +18,7 @@ import { formateaza } from '../i18n'
 import { are, implicate, natura } from '../natura'
 import { TEXTE_TIPURI } from '../texte/tipuri'
 import { OPERATII, type Afirmatie, type Conditie, type Factor, type Latimi, type OperatieTip, type Rezultat, type Text, type TipMatrice } from './_forma'
-import { naturiSpuse } from './_operatii'
+import { naturiSpuse, nuAre } from './_operatii'
 
 type Pagina = Pick<TipMatrice, 'naturi' | 'tipul' | 'feluri' | 'litere' | 'afirmatii'>
 
@@ -172,6 +172,12 @@ function judecati(t: Pagina, operatie: OperatieTip, feluri: string[]): Judecata[
   })
 }
 
+// Suma nu ține seama de ordine: dacă o inferioară plus o superioară nu este inferioară, iar rezultatul din exemplu nu este
+// nici superioară, tipul se pierde la amândouă felurile. Enunțul o spune la primul; aici este același, citit de la `fel`.
+// Ipotezele lui erau despre prima matrice, deci rămâne doar ce arată exemplul.
+const cititeInvers = (t: Pagina, fel: string): Afirmatie[] =>
+  t.afirmatii.flatMap((a) => (a.operatie === 'suma' && a.nuAre && a.din && a.din !== fel && a.cu?.natura === fel && nuAre(fel, a.exemplu.rezultat.X!) ? [{ ...a, din: fel, daca: [], cu: { ...a.cu, natura: a.din }, nuAre: { natura: fel } }] : []))
+
 // ---------------------------------------------------------------- răspunsul și condițiile lui
 
 // Fără acestea operația nu se poate face. La GPP, la QR și la un pas QR nu este nimic: se pot face și pe matrice
@@ -218,7 +224,8 @@ const gol = (c: Caz) => !c.din.length && !c.daca.length && !c.cu && !c.parti?.le
 // `fel`: una dintre naturile paginii, când răspunsul este doar despre ea; lipsa: tipul din titlu, pe rândul operației.
 export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string): RaspunsOperatie {
   const intrebate = fel ? [fel] : tipul(t)
-  const toate = judecati(t, operatie, intrebate)
+  // pe rândul paginii, enunțul citit invers ar spune încă o dată același caz
+  const toate = judecati(fel ? { ...t, afirmatii: [...t.afirmatii, ...cititeInvers(t, fel)] } : t, operatie, intrebate)
   const hotarasc = toate.filter((j) => j.pastreaza.size || j.trece.size || j.pierde.size)
   const [da, trec, nu] = (['pastreaza', 'trece', 'pierde'] as const).map((care) => hotarasc.flatMap((j) => [...j[care].keys()]))
   const feluri = intrebate.filter((id) => [...da, ...trec, ...nu].includes(id))

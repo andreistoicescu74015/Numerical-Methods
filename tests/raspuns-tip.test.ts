@@ -504,6 +504,31 @@ describe('răspunsul unui singur fel, ales din comutator', () => {
     expect([undefined, ...t.naturi].map((fel) => randOperatie(t, 'produs', fel).afirmatii.length)).toEqual([3, 2, 2, 1])
   })
 
+  it('suma a două matrice de feluri diferite se citește la fel la amândouă felurile', () => {
+    const [jos, sus] = [[[1, 0], [1, 1]], [[1, 1], [0, 1]]]
+    const fiecare = da('suma', [una('inferior'), una('superior')])
+    const amestec = (A: Matrice, B: Matrice, rest = {}) => nu('suma', 'inferior', { din: 'inferior', ...cu('superior', 'W'), exemplu: { A, B, rezultat: calculeaza('suma', A, B) }, ...rest })
+    const unitate = nu('suma', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' })
+    const randurile = (l: 'ro' | 'en', ...a: Afirmatie[]) => [undefined, ...TRIUNGHI.naturi].map((fel) => inCuvinte(randOperatie(pagina(TRIUNGHI, a), 'suma', fel))[l])
+    const pierde = (fel: string) => `depinde | nu se păstrează la A + W, cu W ${fel} triunghiulară`
+    // [1 0; 1 1] + [1 1; 0 1] = [2 1; 1 2] nu are niciunul dintre cele două feluri
+    const pagini = [`depinde | nu se păstrează dacă fiecare dintre A și B este triunghiulară unitate; la A + W, cu W superior triunghiulară, dacă A este inferior triunghiulară`, pierde('superior'), pierde('inferior'), 'nu se păstrează']
+    expect(randurile('ro', fiecare, unitate, amestec(jos, sus))).toEqual(pagini)
+    expect(randurile('en', fiecare, unitate, amestec(jos, sus))[2]).toBe('depends | is not kept for A + W, with W lower triangular')
+    // ipoteza lui A din enunț nu trece la cealaltă matrice
+    expect(randurile('ro', fiecare, unitate, amestec(jos, sus, nesingulara))[2]).toBe(pierde('inferior'))
+    // scris și invers, nu se spune de două ori
+    expect(randurile('ro', fiecare, unitate, amestec(jos, sus), nu('suma', 'superior', { din: 'superior', ...cu('inferior', 'V'), exemplu: { A: sus, B: jos, rezultat: calculeaza('suma', sus, jos) } }))[2]).toBe('depinde | nu se păstrează la A + V, cu V inferior triunghiulară')
+    // I + [1 1; 0 1] este tot superior triunghiulară: exemplul nu arată că se pierde și felul acela
+    expect(randurile('ro', fiecare, unitate, amestec([[1, 0], [0, 1]], sus)).slice(1, 3)).toEqual([pierde('superior'), 'se păstrează'])
+    // o pierdere la suma cu o matrice de alt tip nu este despre celălalt fel
+    expect(randurile('ro', fiecare, unitate, amestec(jos, [[0, 1], [1, 0]], cu('simetrica', 'W'))).slice(1, 3)).toEqual(['depinde | nu se păstrează la A + W, cu W simetrică', 'se păstrează'])
+    // un enunț care spune ce are suma nu este o pierdere
+    expect(randurile('ro', fiecare, unitate, da('suma', ['oarecare'], { din: 'inferior', ...cu('superior', 'W') })).slice(1, 3)).toEqual(['se păstrează', 'se păstrează'])
+    // un produs ține seama de ordine
+    expect(randuri('produs')[2]).toBe('se păstrează')
+  })
+
   it('și o natură care nu este tipul din titlu are răspunsul ei', () => {
     const p = pagina(DEFINITA, [da('suma', [una('spd'), una('semidefinita')]), nu('G', 'U:simetrica', { din: 'spd' }), afirma('G', { nuMerge: true, din: 'semidefinita', exemplu: { A: [[0, 0], [0, 1]] } })])
     expect(DEFINITA.naturi.map((fel) => inCuvinte(randOperatie(p, 'suma', fel)).ro)).toEqual(['se păstrează', 'se păstrează'])
