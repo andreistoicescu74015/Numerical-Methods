@@ -133,8 +133,9 @@ describe('numele indicilor pe toată biblioteca', () => {
           for (const n of x.linii) expect(p.celule.some((c) => c.nume === t && c.i === n.de), `${a.id}, linia ${p.linie}: ${n.nume}`).toBe(true)
           for (const n of x.coloane) expect(p.celule.some((c) => c.nume === t && c.j === n.de), `${a.id}, linia ${p.linie}: ${n.nume}`).toBe(true)
         }
-        // A x și ‖x‖ iau tablouri întregi: acolo nu este niciun indice
+        // A x și ‖x‖ iau tablouri întregi, iar H(1:m, 1:m) ← W un bloc întreg: acolo nu este niciun indice
         const linie = a.sursa.split('\n')[p.linie - 1] ?? ''
+        if (/^\s*[A-Z]\([^(),]*:[^(),]*, [^(),]*:[^(),]*\) ← [A-Z]$/.test(linie)) continue
         const peElemente = (p.fel === 'atrib' || p.fel === 'schimb') && /_[a-zμ]{2}|_\{|[A-Z]\(/.test(linie) && p.celule.some((c) => c.j !== undefined)
         if (!peElemente) continue
         if (NUMARATI.includes(a.id)) pasi++

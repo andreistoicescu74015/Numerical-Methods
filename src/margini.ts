@@ -270,7 +270,11 @@ export function latimiTablou(t: Tablou, scrie: (x: number) => string = fmtCelula
 // oprire la alta. Intră și starea dinaintea primului pas, care este prima oprire.
 export function latimiColoane(rez: Rezultat, scrie: (x: number) => string = fmtCelula): Map<string, number[]> {
   const m = new Map<string, number[]>()
-  const pune = (nume: string, l: number[]) => m.set(nume, l.map((x, j) => Math.max(x, m.get(nume)?.[j] ?? 1)))
+  // un tablou făcut din nou poate avea mai puține coloane decât înainte: blocul activ W al algoritmului QR se micșorează
+  const pune = (nume: string, l: number[]) => {
+    const dinainte = m.get(nume) ?? []
+    m.set(nume, Array.from({ length: Math.max(l.length, dinainte.length) }, (_, j) => Math.max(l[j] ?? 1, dinainte[j] ?? 1)))
+  }
   for (const stare of [stareInitiala(rez), stareLa(rez, 0)]) for (const [nume, t] of Object.entries(stare)) pune(nume, latimiTablou(t, scrie))
   for (const p of rez.pasi) {
     for (const [nume, { nou }] of Object.entries(p.noi ?? {})) pune(nume, latimiTablou(nou, scrie))
