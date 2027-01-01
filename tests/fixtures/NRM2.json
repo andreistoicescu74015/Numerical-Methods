@@ -1,0 +1,60 @@
+{
+ "sursa": "python/mn/alg/NRM2.py",
+ "cazuri": [
+  {
+   "algoritm": "NRM2",
+   "descriere": "exemplul de pornire, norma 7",
+   "intrari": {
+    "x": [
+     2.0,
+     -3.0,
+     6.0
+    ]
+   },
+   "iesiri": {
+    "norm": 7.0
+   }
+  },
+  {
+   "algoritm": "NRM2",
+   "descriere": "n = 5, cu zecimale",
+   "intrari": {
+    "x": [
+     0.4,
+     -1.7,
+     0.0,
+     2.3,
+     -0.9
+    ]
+   },
+   "iesiri": {
+    "norm": 3.024896692450835
+   }
+  },
+  {
+   "algoritm": "NRM2",
+   "descriere": "o singura componenta, negativa",
+   "intrari": {
+    "x": [
+     -2.5
+    ]
+   },
+   "iesiri": {
+    "norm": 2.5
+   }
+  },
+  {
+   "algoritm": "NRM2",
+   "descriere": "vectorul nul",
+   "intrari": {
+    "x": [
+     0.0,
+     0.0
+    ]
+   },
+   "iesiri": {
+    "norm": 0.0
+   }
+  }
+ ]
+}
