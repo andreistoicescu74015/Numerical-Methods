@@ -42,6 +42,17 @@ const grup: GrupNotiuni = {
             en: '(U_kx)(k : m) = −‖x̃‖e_1, where x̃ has the components x(k : m) of x and 0 elsewhere: the sign is minus, and the norm is only that of this part of x.',
           },
         },
+        {
+          loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.13' },
+          scrie: {
+            ro: '"reflectorul U = I₂ − 2uuᵀ/‖u‖".',
+            en: '"reflectorul U = I₂ − 2uuᵀ/‖u‖" (the reflector U = I₂ − 2uuᵀ/‖u‖).',
+          },
+          corect: {
+            ro: 'Reflectorul dat de vectorul u este U = I₂ − 2uuᵀ/‖u‖²; altfel matricea nu este ortogonală decât pentru ‖u‖ = 1.',
+            en: 'The reflector given by the vector u is U = I₂ − 2uuᵀ/‖u‖²; otherwise the matrix is orthogonal only for ‖u‖ = 1.',
+          },
+        },
       ],
       sursa: [
         { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale' },

@@ -67,7 +67,7 @@ describe('panoul noțiunilor', () => {
     const notiune = await monteaza()
     const greseli = notiune('norma_p').querySelector<HTMLDetailsElement>('details.greseli')!
     expect(greseli.open).toBe(false)
-    expect(greseli.querySelector('summary')?.textContent).toBe('Greșeli ale surselor (2)')
+    expect(greseli.querySelector('summary')?.textContent).toBe(`Greșeli ale surselor (${notiuneaCuId('norma_p')!.greseli!.length})`)
     // indicele este un element al lui, nu un semn din text
     expect(greseli.querySelector('p sub')?.textContent).toBe('0')
     expect(greseli.querySelector('p')?.textContent).toMatch(/^Cursul I: "Pentru p = 0 seminorma ‖x‖0.*"\.Corect: ‖x‖0 nu este nici măcar o seminormă/)

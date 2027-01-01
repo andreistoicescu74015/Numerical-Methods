@@ -75,6 +75,17 @@ const grup: GrupNotiuni = {
             en: 'A norm is 0 only for x = 0. Without this condition, |x_1| would be a norm on R² too.',
           },
         },
+        {
+          loc: { doc: 'carte', loc: 'Problema 1.21' },
+          scrie: {
+            ro: 'Pentru ‖x‖_A = √(xᵀAx), cu A simetrică pozitiv definită: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A".',
+            en: 'For ‖x‖_A = √(xᵀAx), with A symmetric positive definite: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A" (the proof of the inequality ‖x + y‖_A ≤ ‖x‖_A‖y‖_A).',
+          },
+          corect: {
+            ro: 'Inegalitatea triunghiului are o sumă: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. Cu produsul nu este adevărată: pentru A = [1] și x = y = 1 ar spune 2 ≤ 1.',
+            en: 'The triangle inequality has a sum: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. With the product it is not true: for A = [1] and x = y = 1 it would say 2 ≤ 1.',
+          },
+        },
       ],
       sursa: [
         { doc: 'slide', curs: 'I', titlu: 'Notatii' },

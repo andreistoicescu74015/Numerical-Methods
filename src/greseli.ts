@@ -102,17 +102,6 @@ export const FARA_LOC: Greseala[] = [
     },
   },
   {
-    loc: { doc: 'seminar', nr: 3, loc: 'Problema 3.13' },
-    scrie: {
-      ro: '"reflectorul U = I₂ − 2uuᵀ/‖u‖".',
-      en: '"reflectorul U = I₂ − 2uuᵀ/‖u‖" (the reflector U = I₂ − 2uuᵀ/‖u‖).',
-    },
-    corect: {
-      ro: 'Reflectorul dat de vectorul u este U = I₂ − 2uuᵀ/‖u‖²; altfel matricea nu este ortogonală decât pentru ‖u‖ = 1.',
-      en: 'The reflector given by the vector u is U = I₂ − 2uuᵀ/‖u‖²; otherwise the matrix is orthogonal only for ‖u‖ = 1.',
-    },
-  },
-  {
     loc: { doc: 'carte', loc: 'Problema 1.15' },
     scrie: {
       ro: 'Pentru C = AB, cu A și B matrice bandă de lățimi p și q, elementele a_ik și b_kj pot fi amândouă nenule "dacă i + p > j − q sau i − p < j + q, ceea ce e echivalent cu |i − j| < p + q".',
@@ -121,17 +110,6 @@ export const FARA_LOC: Greseala[] = [
     corect: {
       ro: 'c_ij poate fi nenul doar dacă i + p ≥ j − q și i − p ≤ j + q, adică |i − j| ≤ p + q; lățimea lui C = AB este cel mult p + q. Pentru A = B = [1 1 0; 1 1 1; 0 1 1], cu p = q = 1, c_13 = 1.',
       en: 'c_ij can be nonzero only if i + p ≥ j − q and i − p ≤ j + q, that is |i − j| ≤ p + q; the width of C = AB is at most p + q. For A = B = [1 1 0; 1 1 1; 0 1 1], with p = q = 1, c_13 = 1.',
-    },
-  },
-  {
-    loc: { doc: 'carte', loc: 'Problema 1.21' },
-    scrie: {
-      ro: 'Pentru ‖x‖_A = √(xᵀAx), cu A simetrică pozitiv definită: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A".',
-      en: 'For ‖x‖_A = √(xᵀAx), with A symmetric positive definite: "Demonstrația inegalității ‖x + y‖_A ≤ ‖x‖_A‖y‖_A" (the proof of the inequality ‖x + y‖_A ≤ ‖x‖_A‖y‖_A).',
-    },
-    corect: {
-      ro: 'Inegalitatea triunghiului are o sumă: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. Cu produsul nu este adevărată: pentru A = [1] și x = y = 1 ar spune 2 ≤ 1.',
-      en: 'The triangle inequality has a sum: ‖x + y‖_A ≤ ‖x‖_A + ‖y‖_A. With the product it is not true: for A = [1] and x = y = 1 it would say 2 ≤ 1.',
     },
   },
   {
