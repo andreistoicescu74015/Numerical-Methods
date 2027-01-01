@@ -63,6 +63,18 @@ describe('grilele algoritmului', () => {
     expect(p.rulare(18)).toEqual({ compacta: true, spatiu: 0.75, randuri: true, derulata: null, alaturi: false })
   })
 
+  it('o matrice cu mai puțin de 6 coloane rămâne întreagă: celelalte grile trec pe alt rând, cât timp ecuația încape pe al ei', () => {
+    const peRanduri = { compacta: true, spatiu: 0.75, randuri: true, derulata: null, alaturi: false }
+    // MPI, cu 4 linii: A, apoi B · z = y
+    for (const loc of [LARG, INGUST]) expect(pagina('MPI').rulare(loc)).toEqual(peRanduri)
+    // S_GPP: A · x = b, apoi p
+    const sGpp = (n: number) => pagina('S_GPP', { A: plina(n), b: Array.from({ length: n }, (_, i) => i + 1) })
+    expect(sGpp(5).rulare(LARG)).toEqual(peRanduri)
+    // de la 6 în sus, A se derulează; tot așa când nici ecuația singură nu încape
+    expect(sGpp(6).rulare(LARG).derulata).toBe('A')
+    expect(sGpp(5).rulare(30).derulata).toBe('A')
+  })
+
   it('ce încape după regulă chiar încape: suma lățimilor și a spațiilor nu trece de scenă', () => {
     for (const id of ['G', 'S_GPP', 'QR', 'KACZMARZ', 'MP', 'MPI'])
       for (const loc of [20, INGUST, LARG, 60]) {

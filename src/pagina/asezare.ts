@@ -28,7 +28,9 @@ const SPATIU_MIC = 0.75
 // semnele "·" și "=" dintre grilele unei ecuații, și spațiul de lângă ele, când rândul are loc
 const SEMNE = 1.2
 export const SPATIU_ECUATIE = 0.6
-// sub atât, o matrice derulată în cutia ei nu mai are ce arăta
+// O matrice se derulează în cutia ei de la 6 coloane în sus; una mai mică rămâne întreagă, iar celelalte grile trec pe alt
+// rând, cât timp ecuația încape pe rândul ei. O cutie mai îngustă de 12 rem nu mai are ce arăta.
+const COLOANE_DERULATE = 6
 const CUTIE_MINIMA = 12
 
 type Sistem = Pick<NonNullable<Derivate['sistem']>, 'A' | 'x' | 'b'>
@@ -57,7 +59,10 @@ export function asazaRularea(grile: Map<string, DeAsezat>, sistem: Sistem | null
     if (spatiu !== null) return { compacta, spatiu, randuri: false, derulata: null, alaturi: false }
   }
   const [cea, ...restul] = lat(true).sort((a, b) => b[1] - a[1])
-  const derulata = loc - suma(restul.map(([, l]) => l)) - intre(SPATIU_MINIM) >= CUTIE_MINIMA
+  const inEcuatie = lat(true).filter(([nume]) => sistem && [sistem.A, sistem.x, sistem.b].includes(nume))
+  const incapRanduri = cea[1] <= loc && suma(inEcuatie.map(([, l]) => l)) + 4 * SPATIU_ECUATIE + SEMNE <= loc
+  const intreaga = grile.get(cea[0])!.latimi.length < COLOANE_DERULATE && incapRanduri
+  const derulata = !intreaga && loc - suma(restul.map(([, l]) => l)) - intre(SPATIU_MINIM) >= CUTIE_MINIMA
   return { compacta: true, spatiu: derulata ? SPATIU_MINIM : SPATIU_MIC, randuri: !derulata, derulata: derulata ? cea[0] : null, alaturi: false }
 }
 
