@@ -157,12 +157,16 @@ function textIesire({ stare, scalari }: Rezultat, nume: string): string {
   return textDinValoare(!t ? scalari[nume] : t.tip === 'matrice' ? liniileMatricei(t) : [...t.d]) || '0'
 }
 
+// Cati pasi pot avea impreuna rularile din care se iau intrarile date de alt algoritm: cat limita unei singure rulari
+const PASI_INCERCARI = 20000
+
 // Valori noi pentru intrarea k, cu dimensiunile ei si cu natura ceruta de algoritm, sau cu tipul
 // ales din meniu. `schimbare` da alt tip sau alte dimensiuni pentru intrarea k. Intrarile a caror
 // natura sau dimensiune depinde de ea (termenul liber al unui sistem compatibil, un vector cu
 // lungimea data de matrice, o matrice banda dupa o latime noua) si nu mai e respectata se
 // genereaza si ele din nou. Intrarile care sunt iesirile altui algoritm vin dintr-o rulare a lui, toate odata: valoarea
-// generata, cu forma si natura primei dintre ele, este prima intrare a acelui algoritm. Cu un tip ales din meniu pentru
+// generata, cu forma si natura primei dintre ele, este prima intrare a acelui algoritm. O rulare care nu ajunge la capat
+// nu da valori: se incearca alta, iar daca niciuna nu ajunge, intrarile raman cum erau. Cu un tip ales din meniu pentru
 // prima, algoritmul nu se ruleaza, pentru ca iesirea lui nu ar avea tipul: prima are tipul, iar celelalte vin din natura
 // lor, care trebuie sa dea o valoare potrivita cu orice matrice.
 export function aleatoare(
@@ -194,8 +198,14 @@ export function aleatoare(
     if (alta && prima && !prima.structura) {
       const { alg, toate } = alta
       const cerere = { tip: prima.tip, natura: cerinta(prima, cerute)!.natura, forma: (toate[0].i === k && schimbare.forma) || forma(prima) }
-      const r = urma(parseaza(alg.sursa), { ...toate[0].cu, [alg.intrari[0].nume]: genereaza(cerere, rnd) })
-      for (const { i, iesire } of toate) rez[i] = { ...rez[i], text: textIesire(r, iesire) }
+      const program = parseaza(alg.sursa)
+      for (let pasi = 0; pasi < PASI_INCERCARI; ) {
+        const r = urma(program, { ...toate[0].cu, [alg.intrari[0].nume]: genereaza(cerere, rnd) })
+        pasi += r.pasi.length
+        if (r.final !== 'gata') continue
+        for (const { i, iesire } of toate) rez[i] = { ...rez[i], text: textIesire(r, iesire) }
+        return
+      }
       return
     }
     // o intrare cu dimensiunea legata de alta o primeste de la ea; cu 'ordin', si liniile, si coloanele

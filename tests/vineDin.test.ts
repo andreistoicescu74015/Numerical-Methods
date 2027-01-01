@@ -78,6 +78,20 @@ describe('intrările date de alt algoritm', () => {
       }
   })
 
+  it('o rulare care nu ajunge la capăt nu dă valori: se încearcă alta, iar dacă nici una nu ajunge, intrările rămân cum erau', () => {
+    const dinLU = [{ nume: 'L', tip: 'matrice', exemplu: 0, descriere: text, vineDin: { algoritm: 'LU', iesire: 'A' } } satisfies Intrare]
+    // prima matrice încercată are a₁₁ = 0, pe care LU se oprește: 0.5 dă 0 între −5 și 5
+    const rnd = generator(9)
+    let apeluri = 0
+    const [L] = aleatoare([{ nume: 'L', tip: 'matrice', text: '0 1\n1 0' }], 0, dinLU, () => (apeluri++ < 4 ? 0.5 : rnd()))
+    expect(apeluri).toBeGreaterThan(4)
+    expect((intrariDinDefinitii([L]).L as number[][])[0][0]).not.toBe(0)
+    // QR pe o matrice de ordinul 40 trece de limita de pași a unei rulări
+    const mare = Array.from({ length: 40 }, (_, i) => Array.from({ length: 40 }, (_, j) => (i * j) % 7).join(' ')).join('\n')
+    const defs: Definitie[] = [{ nume: 'A', tip: 'matrice', text: mare }, { nume: 'β', tip: 'vector', text: '1 2 3' }]
+    expect(aleatoare(defs, 0, QR, generator(10))).toEqual(defs)
+  })
+
   it('când prima intrare și-a schimbat numele, celelalte se generează ca oricare alta', () => {
     const redenumita = [{ ...DEFS[0], nume: 'F' }, ...DEFS.slice(1)]
     const noi = aleatoare(redenumita, 1, QR, generator(7))
