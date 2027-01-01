@@ -35,13 +35,17 @@ const FORME = NATURI.filter((d) => d.meniu && d.incalca && !NU_FORME.includes(d.
 function greseliMatrice(f: Pick<Fisa, 'intrari' | 'problema' | 'matrice'>, valori: Valori[]): string[] {
   const m = f.matrice
   if (!m) return f.intrari.some((i) => i.tip === 'matrice') || ['produs', 'norma', 'transformare'].includes(f.problema) ? [] : ['nicio intrare nu este matrice: `matrice` spune care este cea a problemei']
-  const date = valori.flatMap(m.calcul)
+  // Un tip din meniu este al unei matrice pătrate. Una cu m ≠ n, ca J din descompunerea valorilor singulare, se judecă după
+  // pătratul din stânga sus, dacă în afara lui are doar zerouri.
+  const calculate = valori.flatMap(m.calcul)
+  const date = calculate.map((A) => A.slice(0, A[0].length).map((l) => l.slice(0, A.length)))
   // la limită este o rotunjire a calculului, nu altă formă
   const are = (id: string) => date.every((A) => incalca(id, A)?.laLimita ?? !incalca(id, A))
   const spuse = FORME.filter((id) => m.naturi.some((n) => implicate(n).has(id)))
   return [
     ...m.naturi.filter((n) => !FORME.includes(n)).map((n) => `"${n}" nu este un tip de formă din meniu`),
     ...m.naturi.filter((n) => m.naturi.some((x) => x !== n && implicate(x).has(n))).map((n) => `"${n}" este implicat de altul din listă`),
+    ...(calculate.some((A) => A.some((l, i) => l.some((x, j) => x !== 0 && (i >= l.length || j >= A.length)))) ? ['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'] : []),
     ...spuse.filter((id) => !are(id)).map((id) => `matricea nu are "${id}"`),
     ...FORME.filter((id) => are(id) && !spuse.includes(id)).map((id) => `matricea are și "${id}"`),
     ...(Object.values(m.text).some((t) => t.endsWith('.')) ? ['textul este o parte de propoziție, fără punct la sfârșit'] : []),
@@ -143,6 +147,11 @@ describe('fișele algoritmilor', () => {
     expect(greseliMatrice(cu(['tridiagonala'], J), fg)).toEqual(['matricea are și "bidiagonalaSup"', 'matricea are și "superior"'])
     expect(greseliMatrice(cu(['bidiagonalaSup', 'superior'], J), fg)).toEqual(['"superior" este implicat de altul din listă'])
     expect(greseliMatrice(cu(['tridiagonala', 'simetrica'], T, 'T, dată prin f și g.'), fg)).toEqual(['textul este o parte de propoziție, fără punct la sfârșit'])
+    // J cu o linie nulă în plus, apoi cu o coloană nulă în plus: tipul este al pătratului; cu un element nenul acolo, al niciunuia
+    for (const plus of [(A: number[][], x: number) => [...A, [x, 0, 0]], (A: number[][], x: number) => A.map((l, i) => [...l, i ? 0 : x])]) {
+      expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 0))), fg)).toEqual([])
+      expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 5))), fg)).toEqual(['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'])
+    }
     const faraMatrice = (problema: string) => greseliMatrice({ intrari: [{ nume: 'f', tip: 'vector' }], problema } as unknown as Fisa, fg).length
     expect([faraMatrice('sistem'), faraMatrice('transformare')]).toEqual([1, 0])
   })

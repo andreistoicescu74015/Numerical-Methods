@@ -308,7 +308,8 @@ export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
 // (src/contract.ts) nu il incearca pe alta matrice pe care o primeste, L sau U.
 export interface MatriceData {
   // Tipurile de forma pe care le are mereu, fara cele implicate de altul din lista: 'bidiagonalaSup' singura, dar
-  // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma.
+  // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma. La o
+  // matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt tipurile primelor n linii.
   naturi: [string, ...string[]]
   // care matrice este si ce intrari o dau, fara punct la sfarsit: "I + uvᵀ, dată prin u și v"
   text: Text
