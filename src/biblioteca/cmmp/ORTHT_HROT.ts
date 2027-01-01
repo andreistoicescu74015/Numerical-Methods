@@ -10,7 +10,7 @@ import { abatereProdus, factorR, verificaProdus } from './_nescalat'
 
 const ROTATIE: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - rotatii' }
 
-// P_(k,k+1), de ordinul n + 1, din c_k si s_k; cat timp ele nu sunt calculate, matricea unitate
+// P_(k,k+1), de ordinul n + 1, din c_k si s_k; cand amandoua sunt 0, ca la un pas sarit, matricea unitate
 function rotatia({ stare }: Pick<Moment, 'stare'>, k: number): Matrice {
   const [c, s] = [vector(stare, 'c').d, vector(stare, 's').d].map((v) => v[k - 1])
   const P = identitate(matrice(stare, 'H').m)
@@ -21,8 +21,8 @@ function rotatia({ stare }: Pick<Moment, 'stare'>, k: number): Matrice {
   scrie(P, c, k + 1, k + 1)
   return P
 }
-// Q = P_(1,2)ᵀ P_(2,3)ᵀ ··· din rotatiile calculate pana acum
-const factorulQ = (m: Pick<Moment, 'stare'>): Matrice => vector(m.stare, 'c').d.reduce((Q, _, k) => produs(Q, transpusa(rotatia(m, k + 1))), identitate(matrice(m.stare, 'H').m))
+// Q = P_(1,2)ᵀ P_(2,3)ᵀ ··· din primele `cate` rotatii
+const factorulQ = (m: Pick<Moment, 'stare'>, cate: number): Matrice => Array.from({ length: cate }, (_, k) => transpusa(rotatia(m, k + 1))).reduce(produs, identitate(matrice(m.stare, 'H').m))
 // c_k si s_k ale pasului curent sunt calculate amandoua
 const gata = (m: Moment): boolean => m.scalari.k !== undefined && m.scrise('s').has(`${m.scalari.k}:1`)
 
@@ -305,7 +305,8 @@ pentru k = 1 : n
     {
       nume: 'Q',
       text: { ro: 'produsul transpuselor rotațiilor de până acum, P_(1,2)ᵀ P_(2,3)ᵀ ···: H = QR la final', en: 'the product of the transposes of the rotations so far, P_(1,2)ᵀ P_(2,3)ᵀ ···: H = QR at the end' },
-      calcul: (m) => (m.stare.s ? factorulQ(m) : null),
+      // s_k se scrie dupa c_k: cat timp lipseste, c_k singur nu da o rotatie
+      calcul: (m) => (m.stare.s ? factorulQ(m, m.scrise('s').size) : null),
     },
   ],
   invariant,
@@ -343,7 +344,7 @@ pentru k = 1 : n
     'print("np.linalg.qr(H)[1] =", R_np, sep="\\n")',
     dif('{H}.T @ {H}', 'R_np.T @ R_np'),
   ],
-  verifica: (d: DateVerificare) => [...verificaProdus('H', matrice(d.intrari, 'H'), factorulQ(d), matrice(d.stare, 'H')), subDiagonala(d)],
+  verifica: (d: DateVerificare) => [...verificaProdus('H', matrice(d.intrari, 'H'), factorulQ(d, vector(d.stare, 's').n), matrice(d.stare, 'H')), subDiagonala(d)],
   teste: {
     forme: TESTE_H.forme,
     cost: { intrari: TESTE_H.deOrdin, ordin: 2, exact: true },
