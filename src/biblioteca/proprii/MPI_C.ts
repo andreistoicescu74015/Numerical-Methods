@@ -112,16 +112,9 @@ const fisa: Fisa = {
       },
     },
     {
-      greseala: {
-        loc: { doc: 'laborator', nr: 5, loc: 'relația (5.12)' },
-        scrie: {
-          ro: 'În laborator, deplasarea este numită μ în text, dar în relația de recurență scrie "y⁽ᵏ⁾ = ρ_k(λI − A)⁻¹y⁽ᵏ⁻¹⁾", iar sistemul de sub ea are tot λI − A.',
-          en: 'In the laboratory, the shift is called μ in the text, but the recurrence relation reads "y⁽ᵏ⁾ = ρ_k(λI − A)⁻¹y⁽ᵏ⁻¹⁾", and the system under it has λI − A too.',
-        },
-        corect: {
-          ro: 'Matricea este μI − A, cu μ deplasarea. Cu λ se notează valorile proprii, iar pentru o valoare proprie λ matricea λI − A este singulară, deci inversa ei nu există.',
-          en: 'The matrix is μI − A, with μ the shift. The letter λ denotes the eigenvalues, and for an eigenvalue λ the matrix λI − A is singular, so its inverse does not exist.',
-        },
+      text: {
+        ro: 'În laborator, deplasarea are două nume: μ în text și în algoritm, λ în relația de recurență, în sistemul (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ și în formula câtului Rayleigh care o alege, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Aici deplasarea este mereu μ, iar cu λ se notează valorile proprii; pentru o valoare proprie λ, matricea λI − A este singulară, deci inversa ei nu există.',
+        en: 'In the laboratory, the shift has two names: μ in the text and in the algorithm, λ in the recurrence relation, in the system (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ and in the formula of the Rayleigh quotient that chooses it, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Here the shift is always μ, and λ denotes the eigenvalues; for an eigenvalue λ, the matrix λI − A is singular, so its inverse does not exist.',
       },
     },
   ],
