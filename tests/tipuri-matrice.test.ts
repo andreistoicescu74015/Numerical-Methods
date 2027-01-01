@@ -162,7 +162,7 @@ describe('paginile tipurilor de matrice', () => {
       for (const o of new Set(t.afirmatii.map((a) => a.operatie))) {
         const r = raspunsOperatie(t, o)
         const unde = `${id}, "${o}"`
-        expect([r.raspuns !== null, r.nespuse], `${unde}: nicio afirmație nu spune dacă tipul se păstrează: numește natura paginii în \`are\`, la fiecare factor, sau în \`nuAre\``).toEqual([true, []])
+        expect([r.raspuns !== null, r.nespuse], `${unde}: nicio afirmație nu spune dacă tipul se păstrează: numește natura paginii în \`are\`, la fiecare factor, sau în \`nuAre\`. Despre un fel cuprins în altele, spune ce iese la fiecare parte a lui`).toEqual([true, []])
         expect(r.perechiNespuse.map((x) => x.join(' cu ')), `${unde}: rândul vorbește despre două matrice ale tipului, care pot fi de feluri diferite: scrie cu \`din\`, \`cu\` și \`nuAre\` că atunci tipul se pierde, sau cu \`are\` că se păstrează`).toEqual([])
         // Sub comutator, și celelalte naturi ale paginii: o afirmație fără `din` este despre toate. La o factorizare nu se cere:
         // U al unei matrice singulare este singular, L nu este la nicio matrice.

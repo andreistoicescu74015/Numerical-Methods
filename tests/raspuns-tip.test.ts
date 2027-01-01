@@ -282,6 +282,8 @@ describe('o pagină cu mai multe feluri', () => {
     // "nu este inferior triunghiulară" nu adaugă nimic la "este superior triunghiulară"
     const nuEste = (fel: string) => nu('transpusa', fel, { din: fel })
     expect(raspunsul(DOUA_FELURI, da('transpusa', transpusa), nuEste('inferior'), nuEste('superior'))).toBe('trece')
+    // și ce se spune despre una superior triunghiulară nu ia locul pierderii la una inferioară
+    expect(randul(DOUA_FELURI, da('pasQR', ['superior'], { din: 'superior' }), nu('pasQR', 'inferior', { din: 'inferior' })).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară')
     // dar când trece doar cu o condiție, pierderea rămâne
     expect(raspunsul(DOUA_FELURI, da('transpusa', ['superior'], { din: 'inferior', daca: ['simetrica'] }), nuEste('inferior'))).toBe('depinde')
     // o unitate nu este un fel în care să treacă o inferioară
@@ -441,8 +443,46 @@ describe('răspunsul unui singur fel, ales din comutator', () => {
     // suma a două unitate rămâne triunghiulară, dar are 2 pe diagonală
     expect(suma(da('suma', [una('inferior'), una('superior')], cuUnu))).toMatchObject({ raspuns: null, nespuse: ['triunghiularaUnitate'] })
     expect(suma(nu('suma', 'triunghiularaUnitate', cuUnu)).raspuns).toBe('nuPastreaza')
-    // o dată inferioară, o dată superioară: amândouă rămân unitate
-    expect(suma(da('suma', [una('inferior', 'triunghiularaUnitate'), una('superior')], cuUnu)).raspuns).toBe(null)
+  })
+
+  it('o parte a unui fel nu răspunde pentru tot felul: rândul spune despre care este vorba', () => {
+    const U = 'triunghiularaUnitate'
+    // despre cele unitate, pe părți: cele inferioare sau cele superioare
+    const jos = (o: OperatieTip, r: string[], rest = {}) => da(o, r, { din: 'inferior', daca: [U], ...rest })
+    const sus = (o: OperatieTip, r: string[], rest = {}) => da(o, r, { din: 'superior', daca: [U], ...rest })
+    const unitatea = (...a: Afirmatie[]) => {
+      const p = pagina(TRIUNGHI, a)
+      const { nespuse } = raspunsOperatie(p, a[0].operatie, U)
+      // ce lipsește sub comutator lipsește și pe rândul paginii
+      expect(raspunsOperatie(p, a[0].operatie).nespuse).toEqual(nespuse)
+      return [inCuvinte(randOperatie(p, a[0].operatie, U)).ro, ...nespuse]
+    }
+    // GPP pe [1 0; 2 1] dă U = [2 1; 0 -0.5], deci o inferioară unitate pierde tipul, iar o superioară unitate îl păstrează
+    const [gppSus, gppJos] = [sus('GPP', [`L:${U}`, `U:${U}`]), nu('GPP', `U:${U}`, { din: 'inferior', daca: [U] })]
+    expect(unitatea(gppSus)).toEqual(['se păstrează | dacă A este superior triunghiulară', U])
+    expect(unitatea(gppSus, gppJos)).toEqual(['depinde | se păstrează dacă A este superior triunghiulară'])
+    expect(unitatea(gppJos)).toEqual(['nu se păstrează | dacă A este inferior triunghiulară'])
+    expect(randul(TRIUNGHI, gppSus)).toEqual({ ro: 'se păstrează | dacă A este superior triunghiulară | pentru A triunghiulară unitate', en: 'is kept | if A is upper triangular | for A unit triangular' })
+    // la o singură matrice, cele două părți sunt tot felul
+    const g = [jos('G', [`L:${U}`, `U:${U}`]), sus('G', [`L:${U}`, `U:${U}`])]
+    expect(unitatea(...g)).toEqual(['se păstrează'])
+    expect(unitatea(g[0], da('G', [`L:${U}`, `U:${U}`], { din: U }))).toEqual(['se păstrează'])
+    // La două, nu: una inferioară și una superioară nu dau o unitate. Un enunț pentru fiecare parte spune cât unul singur.
+    const acelasiFel = 'se păstrează | dacă A și B sunt de același fel, inferior sau superior'
+    expect(unitatea(jos('produs', [U]), sus('produs', [U]))).toEqual([acelasiFel])
+    expect(unitatea(da('produs', [una('inferior', U), una('superior', U)], { daca: [U] }))).toEqual([acelasiFel])
+    for (const a of [[sus('produs', [U])], [sus('produs', [U]), sus('produs', [U])]]) expect(unitatea(...a)).toEqual(['se păstrează | dacă fiecare dintre A și B este superior triunghiulară', U])
+    expect(unitatea(da('produs', [una('inferior'), una('superior', U)], { daca: [U] }))).toEqual(['se păstrează | dacă fiecare dintre A și B este superior triunghiulară', U])
+    // cu o matrice de alt tip, doar A are o parte
+    const cuP = cu('permutare', 'P')
+    expect(unitatea(jos('produs', [U], cuP), sus('produs', [U], cuP))).toEqual(['se păstrează | la AP și PA, cu P matrice de permutare'])
+    expect(unitatea(sus('produs', [U], cuP))).toEqual(['se păstrează | la AP și PA, cu P matrice de permutare, dacă A este superior triunghiulară', U])
+    // părțile cu ipoteze diferite nu se adună
+    expect(unitatea(jos('inversa', [U]), sus('inversa', [U], { daca: [U, 'simetrica'] }))).toEqual(['se păstrează | dacă A este inferior triunghiulară; dacă A este superior triunghiulară și simetrică'])
+    // un fel cerut în `daca`, spus doar despre cele care sunt și de alt fel
+    const diagonale = da('inversa', ['inferior'], { din: 'superior', daca: ['inferior'] })
+    expect([raspunsul(DOUA_FELURI, diagonale), randul(DOUA_FELURI, diagonale).ro]).toEqual(['pastreaza, fără inferior', 'se păstrează | dacă A este superior triunghiulară | când se poate face: A nesingulară | pentru A inferior triunghiulară'])
+    expect(randul(TRIUNGHI, da('pasQR', [una('superior', 'inferior'), una(U, 'inferior')], { daca: ['inferior'] })).ro).toBe('se păstrează | dacă A este superior triunghiulară sau triunghiulară unitate | pentru A inferior triunghiulară')
   })
 
   it('un produs dintre feluri diferite contează la felul primului factor, iar enunțul se vede la amândouă', () => {
