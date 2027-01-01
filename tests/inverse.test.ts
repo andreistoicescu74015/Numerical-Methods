@@ -94,6 +94,12 @@ describe('inversele scrise peste matrice', () => {
     for (const [t, conditie] of [[text.ro, ro], [text.en, en]]) expect(t.indexOf(conditie), t).toBe(0)
   })
 
+  it('INV_GPP: UINV se oprește pe un U singular, deci textul lui U spune când scrie UINV inversa peste ea', () => {
+    expect(ruleaza('INV_GPP', { A: [[1, 2], [2, 4]] }).rez).toMatchObject({ final: 'eroare', eroareText: expect.stringContaining('UINV') })
+    const { text } = algoritm('INV_GPP')!.fisa!.vederi!.find((v) => v.nume === 'U')!
+    expect([text.ro, text.en]).toEqual([expect.stringContaining('când este nesingulară, UINV scrie'), expect.stringContaining('when it is nonsingular, UINV writes')])
+  })
+
   it('INV_GPP: pe o matrice singulară rularea poate ajunge la capăt, deci textul lui X cere ca A să fie nesingulară', () => {
     const { rez, text } = vederea('INV_GPP', { A: [[1, 2, 3], [4, 5, 6], [7, 8, 9]] }, 'X')
     expect(rez.final).toBe('gata')
