@@ -14,6 +14,7 @@ import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
 import { OPERATII, type Afirmatie, type Exemplu, type Factor, type Fapt, type Matrice, type OperatieTip, type Text, type TipMatrice } from '../src/tipuri/_forma'
 import { FaraMatrice, areRezultatul, auIpotezele, calculeaza, determinant, inOrdine, incearca, naturiSpuse, nuAre, valoriProprii } from '../src/tipuri/_operatii'
 import { TIPURI, algoritmiiTipului, cuprinde, definitii, desenTip, esteDeTip, esteSi, raspunsOperatie, textConfirmare, tip, tipDupaNatura, tipul, verificaTip } from '../src/tipuri'
+import { numele } from '../src/tipuri/_raspuns'
 import { TEXTE_TIPURI } from '../src/texte/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { cuSpectru, det, generator, maxim } from './ajutor'
@@ -132,8 +133,12 @@ describe('paginile tipurilor de matrice', () => {
       expect(feluri.map(([x]) => x).sort(), `${id}: \`feluri\``).toEqual(t.naturi.length > 1 ? [...t.naturi].sort() : [])
       for (const l of LIMBI) {
         expect(new Set(feluri.map(([, x]) => x[l])).size, id).toBe(feluri.length)
-        // patru butoane pe un rând de 352 px
-        for (const [x, nume] of feluri) expect(nume[l], `${id}: ${x}`).toMatch(/^\p{Ll}{1,12}$/u)
+        for (const [x, nume] of feluri) {
+          // patru butoane pe un rând de 352 px
+          expect(nume[l], `${id}: ${x}`).toMatch(/^\p{Ll}{1,12}$/u)
+          // un cuvânt din numele naturii: "inferior" la cea superioară ar fi o etichetă falsă
+          expect(numele(x, l).split(/[ ,]+/), `${id}: numele scurt al naturii "${x}"`).toContain(nume[l])
+        }
       }
     })
 
