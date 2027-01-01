@@ -227,9 +227,9 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
   // ipotezele care nu vin nici din tip, nici din ce cere operația
   const ipoteze = (a: Afirmatie) => (a.daca ?? []).filter((c) => typeof c !== 'string' || !(cerute.some((x) => areMereu(x, c)) || feluri.every((id) => areMereu(id, c))))
   const comune = hotarasc.length ? ipoteze(hotarasc[0].afirmatia).filter((c) => hotarasc.every((j) => ipoteze(j.afirmatia).some((x) => cheia(x) === cheia(c)))) : []
-  // `a` ține pe toate matricele despre care vorbește `b`
-  const laFelDeGenerala = (a: Afirmatie, b: Afirmatie) =>
-    ipoteze(a).every((c) => (b.daca ?? []).some((x) => cheia(x) === cheia(c))) && (!a.cu || (a.cu.natura === b.cu?.natura && (!a.cu.doar || a.cu.doar === b.cu.doar)))
+  // `a` ține pe toate matricele de felul `id` despre care vorbește `b`
+  const laFelDeGenerala = (a: Afirmatie, b: Afirmatie, id: string) =>
+    ipoteze(a).every((c) => (typeof c === 'string' && areMereu(id, c)) || (b.daca ?? []).some((x) => cheia(x) === cheia(c))) && (!a.cu || (a.cu.natura === b.cu?.natura && (!a.cu.doar || a.cu.doar === b.cu.doar)))
 
   const cazuri = (care: 'pastreaza' | 'trece' | 'pierde'): Caz[] => {
     // câte un rând pentru fiecare fel, cu aceleași condiții: părțile lui se adună, și din enunțuri separate
@@ -277,7 +277,7 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
       const cuprinde = (parti: Parti, x: string) => !!parti.get(id)?.some((y) => y === id || y === x)
       return despre.length > 0 && (CUPRINS[id] ?? [id]).some((x) => {
         const aici = despre.filter((j) => cuprinde(j.despre, x))
-        return !aici.length || aici.some(({ afirmatia: a }) => !toate.some((j) => (cuprinde(j.pastreaza, x) || cuprinde(j.trece, x)) && laFelDeGenerala(j.afirmatia, a)))
+        return !aici.length || aici.some(({ afirmatia: a }) => !toate.some((j) => (cuprinde(j.pastreaza, x) || cuprinde(j.trece, x)) && laFelDeGenerala(j.afirmatia, a, id)))
       })
     }),
     perechiNespuse: perechi.filter(([x, y]) => !spuse.includes(`${x} ${y}`)),

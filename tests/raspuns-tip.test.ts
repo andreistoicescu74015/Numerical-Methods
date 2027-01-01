@@ -354,7 +354,10 @@ describe('o pagină cu mai multe feluri', () => {
     expect(randul(DOUA_FELURI, da('suma', ['inferior'], { daca: ['inferior'] }))).toEqual({ ro: 'se păstrează | pentru A și B, fiecare inferior triunghiulară', en: 'is kept | for A and B, each lower triangular' })
     // și nu se spune de două ori
     const unitate = { din: 'triunghiularaUnitate', daca: ['triunghiularaUnitate'] }
-    expect(randul(TRIUNGHI, da('inversa', ['inferior'], { din: 'inferior' }), da('inversa', ['superior'], { din: 'superior' }), nu('inversa', 'triunghiularaUnitate', unitate)).ro).toBe('depinde | nu se păstrează dacă A este triunghiulară unitate | când se poate face: A nesingulară')
+    const amandoua = [da('inversa', ['inferior'], { din: 'inferior' }), da('inversa', ['superior'], { din: 'superior' })]
+    expect(randul(TRIUNGHI, ...amandoua, nu('inversa', 'triunghiularaUnitate', unitate)).ro).toBe('depinde | nu se păstrează dacă A este triunghiulară unitate | când se poate face: A nesingulară')
+    // nici nu lasă fără răspuns o afirmație care spune același fel prin `din`
+    expect(raspunsul(TRIUNGHI, ...amandoua, da('inversa', ['triunghiularaUnitate'], unitate), afirma('inversa', { seFace: true, din: 'triunghiularaUnitate' }))).toBe('pastreaza')
   })
 
   it('fiecare fel are răspunsul lui, iar cele diferite se spun pe rând', () => {
