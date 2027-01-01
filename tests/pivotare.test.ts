@@ -36,3 +36,26 @@ describe('verificarea lui GPC', () => {
     expect(terminate).toBeGreaterThan(30)
   })
 })
+
+describe('verificarea lui DET_GPP', () => {
+  const diag = (d: number[]) => d.map((x, i) => d.map((_, j) => (i === j ? x : 0)))
+
+  it('un determinant corect trece și când pivoții sunt foarte mari și foarte mici, în orice ordine; unul greșit cu 10⁻⁶ din el nu', () => {
+    for (const d of [[1e100, 1e200, 1e-250, 1e-250], [1e-100, 1e-150, 1e200, 1e200], [1e-250, 1e-50, 1e250, 1e250]]) {
+      const A = diag(d)
+      const { rez, trec } = randuri('DET_GPP', { A })
+      expect([rez.final, trec], d.join(', ')).toEqual(['gata', [true, true]])
+      const gresit = verifica(algoritm('DET_GPP')!, { A }, rez.stare, { ...rez.scalari, det: rez.scalari.det * (1 + 1e-6) })
+      expect(gresit.map((r) => r.valoare > PRAG), d.join(', ')).toEqual([true, true])
+    }
+  })
+
+  it('un determinant nenul care iese 0, reprezentabil (10⁻²⁰⁰) sau nu (10⁻⁴⁰⁰), se vede', () => {
+    for (const d of [[1e-200, 1e-200, 1e200], [1e-200, 1e-200]]) {
+      const A = diag(d)
+      const { rez } = randuri('DET_GPP', { A })
+      expect([rez.final, rez.scalari.det]).toEqual(['gata', 0])
+      expect(verifica(algoritm('DET_GPP')!, { A }, rez.stare, rez.scalari).map((r) => r.valoare), d.join(', ')).toEqual([1, 1])
+    }
+  })
+})

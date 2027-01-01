@@ -35,6 +35,24 @@ function determinant(linii: number[][]): number {
   return det
 }
 
+// x impartit pe rand la fiecare factor. Catul dupa cativa factori poate iesi din domeniu si cand x si rezultatul sunt in
+// el, deci se tine ca m · 2^e, cu |m| de ordinul lui 1.
+function impartit(x: number, factori: number[]): number {
+  if (x === 0) return 0
+  const desparte = (y: number): [number, number] => {
+    const e = Math.min(Math.floor(Math.log2(Math.abs(y))), 1023)
+    return [y / 2 ** e, e]
+  }
+  let [m, e] = desparte(x)
+  for (const f of factori) {
+    const [mf, ef] = desparte(f)
+    const [cat, ec] = desparte(m / mf)
+    m = cat
+    e += ec - ef
+  }
+  return m * 2 ** e
+}
+
 const fisa: Fisa = {
   id: 'DET_GPP',
   capitol: 'sisteme',
@@ -304,19 +322,17 @@ pentru k = 1 : n-1
   verifica: (d): Verificare[] => {
     const A = liniiDin(matrice(d, 'A', 'intrari'))
     const [F, p, det] = [matrice(d, 'U', 'stare'), vector(d, 'p', 'stare').d, d.scalari.det]
-    // (-1)^s det / (u_11 ... u_nn), impartit pe rand: produsul singur ar putea depasi, ca in algoritm
     const pivoti = A.map((_, k) => la(F, k + 1, k + 1))
-    const raport = pivoti.reduce((r, u) => r / u, p.reduce((r, pk, k) => (pk === k + 1 ? r : -r), det))
+    const cuSemn = p.reduce((r, pk, k) => (pk === k + 1 ? r : -r), det)
     // Liniile impartite la norma lor: determinantul lor este cel mult 1 in modul. Norma se ia dupa impartirea la cel mai
     // mare modul, ca patratele sa nu depaseasca.
     const mari = A.map((l) => normaMax(l) || 1)
     const norme = A.map((l, i) => Math.hypot(...l.map((x) => x / mari[i])) || 1)
-    const scalat = norme.reduce((r, x) => r / x, mari.reduce((r, x) => r / x, det))
     return [
       {
         text: { ro: 'det față de (−1)ˢ u_11 u_22 ··· u_nn, recalculat fără depășire', en: 'det against (−1)ˢ u_11 u_22 ··· u_nn, recomputed without overflow' },
         fel: 'reziduu',
-        valoare: pivoti.includes(0) ? Math.abs(det) : Math.abs(raport - 1),
+        valoare: pivoti.includes(0) ? Math.abs(det) : Math.abs(impartit(cuSemn, pivoti) - 1),
       },
       {
         text: {
@@ -324,7 +340,7 @@ pentru k = 1 : n-1
           en: 'det against the determinant recomputed with complete pivoting, relative to the product of the norms of the rows of A',
         },
         fel: 'reziduu',
-        valoare: Math.abs(scalat - determinant(A.map((l, i) => l.map((x) => x / mari[i] / norme[i])))),
+        valoare: Math.abs(impartit(det, [...mari, ...norme]) - determinant(A.map((l, i) => l.map((x) => x / mari[i] / norme[i])))),
       },
     ]
   },
