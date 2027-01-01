@@ -118,8 +118,8 @@ const fisa: Fisa = {
     en: 'Without pivoting, a pivot that is small against the entries below it can spoil the factors: for A = [10⁻⁴ 1; 1 1], computed with 3 digits, d_2 = 1 − 10⁴ is rounded to −10⁴, and the entry (2, 2) of LDLᵀ is 0 instead of 1. This does not happen for a positive definite matrix: in exact arithmetic, the remaining blocks have no entry larger in absolute value than the largest entry of A.',
   },
   alegere: {
-    ro: 'Când A este simetrică, dar nu pozitiv definită: CHOL se oprește, iar LDLT merge cât timp niciun pivot nu este 0. Un pivot mic poate însă strica factorii.',
-    en: 'When A is symmetric but not positive definite: CHOL stops, while LDLT goes on as long as no pivot is 0. A small pivot can spoil the factors, however.',
+    ro: 'Când A este simetrică, dar nu pozitiv definită: în calcul exact CHOL se oprește, iar LDLT merge dacă primii n − 1 pivoți sunt nenuli. Un pivot mic poate însă strica factorii.',
+    en: 'When A is symmetric but not positive definite: in exact arithmetic CHOL stops, while LDLT runs if the first n − 1 pivots are nonzero. A small pivot can spoil the factors, however.',
   },
   echivalent: [
     {
@@ -306,8 +306,8 @@ pentru k = 1 : n-1
         en: 'M_k is also applied on the right, transposed, so the matrix stays symmetric, and the loops go only through the lower triangle, i ≥ j. The pivot row is no longer read: its entries are those of column k, saved in t before the division.',
       },
       castig: {
-        ro: 'n(n − 1)(2n + 5)/6 ≈ n³/3 flopi în loc de n(n − 1)(4n + 1)/6 ≈ 2n³/3, cu un vector de lucru în plus, t: la n = 8, 196 în loc de 308, iar la n = 2, câte 3. Dacă din A se păstrează doar triunghiul inferior, ajung n(n + 1)/2 locații și t. Nici LDLT, nici G nu pivotează, deci amândoi se opresc când un pivot a_kk, cu k < n, este 0 și pot pierde cifre când este mic.',
-        en: 'n(n − 1)(2n + 5)/6 ≈ n³/3 flops instead of n(n − 1)(4n + 1)/6 ≈ 2n³/3, with one more work vector, t: at n = 8, 196 instead of 308, and at n = 2, 3 for each. If only the lower triangle of A is kept, n(n + 1)/2 locations and t are enough. Neither LDLT nor G pivots, so both stop when a pivot a_kk, with k < n, is 0, and can lose digits when it is small.',
+        ro: 'LDLT face n(n − 1)(2n + 5)/6 ≈ n³/3 flopi, iar G, n(n − 1)(4n + 1)/6 ≈ 2n³/3, dar LDLT are nevoie de un vector de lucru în plus, t. La n = 8 sunt 196 de flopi față de 308, iar la n = 2, câte 3. Dacă din A se păstrează doar triunghiul inferior, ajung n(n + 1)/2 locații și t. Nici LDLT, nici G nu pivotează, deci amândoi se opresc când un pivot a_kk, cu k < n, este 0 și pot pierde cifre când este mic.',
+        en: 'LDLT takes n(n − 1)(2n + 5)/6 ≈ n³/3 flops, and G n(n − 1)(4n + 1)/6 ≈ 2n³/3, but LDLT needs one more work vector, t. At n = 8 these are 196 flops against 308, and at n = 2, 3 for each. If only the lower triangle of A is kept, n(n + 1)/2 locations and t are enough. Neither LDLT nor G pivots, so both stop when a pivot a_kk, with k < n, is 0, and can lose digits when it is small.',
       },
     },
     {
@@ -318,8 +318,8 @@ pentru k = 1 : n-1
         en: 'The pivots stay in a separate factor, D, and no square roots are taken. For A positive definite, the factor of CHOL is L · diag(√d_1, ..., √d_n).',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, n(n − 1)(2n + 5)/6, fără cei n radicali, iar LDLT merge și pe matrice simetrice care nu sunt pozitiv definite, dar pe ele se poate opri la un pivot nul, iar unul mic poate strica factorii. CHOL se oprește pe orice astfel de matrice, cu un mesaj.',
-        en: 'The flops are the same, n(n − 1)(2n + 5)/6, without the n square roots, and LDLT also works on symmetric matrices that are not positive definite, but on them it can stop at a zero pivot, and a small one can spoil its factors. CHOL stops on any such matrix, with a message.',
+        ro: 'LDLT face aceiași flopi ca CHOL, n(n − 1)(2n + 5)/6, fără cei n radicali, dar nu are un mesaj pentru o matrice simetrică ce nu este pozitiv definită. O astfel de matrice se recunoaște, în calcul exact, după un pivot negativ sau nul.',
+        en: 'LDLT takes the same flops as CHOL, n(n − 1)(2n + 5)/6, without the n square roots, but it has no message for a symmetric matrix that is not positive definite. Such a matrix is recognized, in exact arithmetic, by a negative or zero pivot.',
       },
     },
   ],
