@@ -249,8 +249,8 @@ pentru k = 1 : p
         en: 'The Householder vector is not divided by σ: u_k is the one of QR times σ, and β_k is the one of QR times σ². The vectors sit in the columns of an array U, and zeros are written below the diagonal of A.',
       },
       castig: {
-        ro: 'Pentru m > n și fără pași săriți, TORT face cu mn − n²/2 − n/2 flopi mai puțin decât QR, pentru că nu împarte vectorii la σ, dar ține un tablou U de m × n numere în plus. În calcul exact, reflectorii și R sunt aceiași.',
-        en: 'For m > n and with no skipped steps, TORT does mn − n²/2 − n/2 fewer flops than QR, because it does not divide the vectors by σ, but keeps an extra array U of m × n numbers. In exact arithmetic, the reflectors and R are the same.',
+        ro: 'Pentru m > n și fără pași săriți, TORT face cu mn − n²/2 − n/2 flopi mai puțin decât QR, dar ține un tablou U de m × n numere în plus. La pasul k, el nu face cele m − k + 1 împărțiri la σ ale lui QR, iar QR nu calculează produsul σ u_kk. În calcul exact, reflectorii și R sunt aceiași.',
+        en: 'For m > n and with no skipped steps, TORT does mn − n²/2 − n/2 fewer flops than QR, but keeps an extra array U of m × n numbers. At step k, it does not do the m − k + 1 divisions by σ of QR, and QR does not compute the product σ u_kk. In exact arithmetic, the reflectors and R are the same.',
       },
     },
   ],

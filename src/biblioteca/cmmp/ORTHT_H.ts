@@ -345,8 +345,8 @@ pentru k = 1 : n
         en: 'The sum in σ has two terms, the vector u_k has two components, and the update of a column changes two rows, because below h_{k+1,k} there are only zeros. The vector is not divided by σ and sits in U, not below the diagonal. The test σ ≠ 0 is missing.',
       },
       castig: {
-        ro: 'ORTHT_H face 4n² + 2n flopi, față de ≈ 4n³/3 la QR pe aceeași matrice, dar se oprește la un pas k < n cu σ = 0, pe care QR îl sare. La n = 8 sunt 272 de flopi, față de 924.',
-        en: 'ORTHT_H takes 4n² + 2n flops, against ≈ 4n³/3 for QR on the same matrix, but it stops at a step k < n with σ = 0, which QR skips. For n = 8 there are 272 flops, against 924.',
+        ro: 'ORTHT_H face 4n² + 2n flopi, față de ≈ 4n³/3 + 7n²/2 la QR pe aceeași matrice, dar se oprește la un pas k < n cu σ = 0, pe care QR îl sare. La n = 8 sunt 272 de flopi, față de 924.',
+        en: 'ORTHT_H takes 4n² + 2n flops, against ≈ 4n³/3 + 7n²/2 for QR on the same matrix, but it stops at a step k < n with σ = 0, which QR skips. For n = 8 there are 272 flops, against 924.',
       },
       intrari: { H: 'A' },
     },
