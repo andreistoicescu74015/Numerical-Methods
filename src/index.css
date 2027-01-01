@@ -1843,6 +1843,10 @@ button.mic {
   text-align: right;
 }
 
+.panou.verificare .rezumat span {
+  white-space: nowrap;
+}
+
 .panou .continut {
   padding: 0 0.75rem 0.75rem;
   display: flex;

@@ -31,7 +31,16 @@ export function FilaIncearca({ problema, parcurs, vedere, d }: Props) {
 
   // verificarea: înainte de ultimul pas, la ultimul pas, sau după o oprire
   const stareVerificare = rulare?.rez.final !== 'gata' ? 'oprit' : d?.pas?.final === 'gata' ? 'gata' : 'inainte'
-  const rezumat = stareVerificare === 'inainte' ? t('verificareRezumatLaFinal') : stareVerificare === 'oprit' ? (verificari.length ? '' : t('verificareRezumatOprit')) : rezumatVerificare(verificari, limba)
+  const titlu = stareVerificare === 'inainte' ? t('verificareRezumatLaFinal') : stareVerificare === 'oprit' ? (verificari.length ? '' : t('verificareRezumatOprit')) : rezumatVerificare(verificari, limba)
+
+  // titlul poate trece pe două rânduri, dar nu prin mijlocul numărului cu care se încheie (2.21e-5)
+  const [, inceput, sfarsit] = /^(.* )?(.*)$/.exec(titlu)!
+  const rezumat = titlu && (
+    <>
+      {inceput}
+      <span>{sfarsit}</span>
+    </>
+  )
 
   return (
     <>

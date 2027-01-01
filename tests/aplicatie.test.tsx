@@ -1,4 +1,6 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -154,6 +156,9 @@ describe('aplicația montată', () => {
     await apasa(gazda, 'Rulează')
     await comanda(gazda, 'laSfarsit')
     expect(panou(gazda, 'verificare').querySelector('summary .rezumat')?.textContent).toMatch(/^reziduu ok, eroare 0\.\d+$/)
+    // numărul stă într-o bucată care nu se rupe la capătul rândului
+    expect(panou(gazda, 'verificare').querySelector('summary .rezumat span')?.textContent).toMatch(/^0\.\d+$/)
+    expect(readFileSync(join(__dirname, '../src/index.css'), 'utf8')).toMatch(/\.panou\.verificare \.rezumat span \{\s*white-space: nowrap;/)
   })
 
   it('panoul de verificare se deschide singur la ultimul pas, nu și la un algoritm ales de pe ultimul pas al altui program', async () => {
