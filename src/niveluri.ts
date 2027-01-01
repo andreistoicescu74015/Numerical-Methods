@@ -201,11 +201,16 @@ export function pasMare(rez: Rezultat, o: Oprire): PasMare {
   const noteaza = (w: Scriere) => scrieri.set(cheie(w), { ...w, vechi: (scrieri.get(cheie(w)) ?? w).vechi })
   const pasi = rez.pasi.slice(o.de, o.pana + 1)
   for (const p of pasi) {
-    // un tablou înlocuit întreg cu altul de aceeași formă are toate celulele scrise; unul creat acum sau cu
-    // altă formă ia locul a tot ce s-a notat despre cel vechi
+    // un tablou înlocuit cu altul de aceeași formă are scrise celulele pe care le spune pasul: toate sau, după un apel
+    // care scrie peste intrarea lui, doar cele atinse; unul creat acum sau cu altă formă ia locul a tot ce s-a notat
+    // despre cel vechi
+    const scriseAcum = new Set(p.celule.filter((c) => c.rol === 'scris').map(cheie))
     for (const [nume, { nou, vechi }] of Object.entries(p.noi ?? {})) {
       if (vechi && vechi.tip === nou.tip && vechi.n === nou.n && vechi.d.length === nou.d.length) {
-        nou.d.forEach((x, k) => noteaza({ nume, ...(nou.tip === 'matrice' ? { i: Math.floor(k / nou.n) + 1, j: (k % nou.n) + 1 } : { i: k + 1 }), vechi: vechi.d[k], nou: x }))
+        nou.d.forEach((x, k) => {
+          const w = { nume, ...(nou.tip === 'matrice' ? { i: Math.floor(k / nou.n) + 1, j: (k % nou.n) + 1 } : { i: k + 1 }), vechi: vechi.d[k], nou: x }
+          if (scriseAcum.has(cheie(w))) noteaza(w)
+        })
         continue
       }
       for (const harta of [celule, scrieri]) for (const [c, x] of harta) if (x.nume === nume) harta.delete(c)

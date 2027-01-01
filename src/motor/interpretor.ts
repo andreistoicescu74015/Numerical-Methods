@@ -637,12 +637,17 @@ class Interpretor implements InfoLatex, InfoScris {
       const iesire = alg.iesiri[k]
       const tablou = rez.stare[iesire]
       if (tablou) {
+        // A ← UINV(U), cu U peste A: iesirea este chiar tabloul dat, scris de algoritmul apelat doar in parte
+        const arg = s.args[alg.intrari.findIndex((i) => i.nume === iesire)]
+        const peLoc = arg?.tip === 'var' && this.rezolva(arg.nume) === t
         this.punTablou(t, cloneaza(tablou))
         // o valoare pastrata de algoritmul apelat (un multiplicator, o componenta a lui u) ramane pastrata
         const ultime = new Map<string, Celula>()
         for (const p of rez.pasi) for (const c of p.celule) if (c.rol === 'scris' && c.nume === iesire) ultime.set(`${c.i}:${c.j}`, c)
         for (const c of toateCelulele(t, tablou, 'scris')) {
           const u = ultime.get(`${c.i}:${c.j}`)
+          // celula neatinsa ramane ce era inainte de apel, si multiplicator
+          if (!u && peLoc) continue
           scrise.push(u?.mult ? { ...c, mult: true, litera: u.litera } : c)
         }
         return

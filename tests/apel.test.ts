@@ -7,6 +7,7 @@ import { algoritm } from '../src/biblioteca'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
+import { moment } from '../src/moment'
 import { abatereV, SURSA } from './ajutor'
 
 const A = [
@@ -42,6 +43,20 @@ describe('apelurile de algoritmi din bibliotecă', () => {
     expect(pastrate('F ← LU(A)', { A }, 'F')).toEqual([])
     // tinta este chiar intrarea: celula este si citita, si scrisa
     expect(pastrate('A ← G(A)', { A: [[2, 1], [1, 3]] }, 'A')).toEqual(['21 μ'])
+  })
+
+  it('un algoritm care scrie peste intrarea lui schimbă doar ce a scris: multiplicatorii lui GPP trec prin UINV', () => {
+    const laUINV = (ultima: string, tablou: string) => {
+      const program = parseaza(`U peste A\n[A, p] ← GPP(A)\n${ultima}`)
+      const rez = urma(program, { A })
+      expect(rez.final).toBe('gata')
+      const k = rez.pasi.map((p) => p.fel).lastIndexOf('apel')
+      const m = moment({}, program, rez, { A }, k)
+      return { scrise: rez.pasi[k].celule.flatMap((c) => (c.nume === tablou && c.rol === 'scris' ? [`${c.i}${c.j}`] : [])), pastrate: [...m.pastrate(tablou)].sort() }
+    }
+    expect(laUINV('A ← UINV(U)', 'A')).toEqual({ scrise: ['11', '12', '13', '22', '23', '33'], pastrate: ['2:1', '3:1', '3:2'] })
+    // un tablou nou este scris intreg, iar sub diagonala lui nu stau multiplicatori de folosit mai departe
+    expect(laUINV('X ← UINV(U)', 'X')).toEqual({ scrise: ['11', '12', '13', '21', '22', '23', '31', '32', '33'], pastrate: [] })
   })
 
   it('un tablou numit ca un algoritm rămâne tablou, o țintă cu indice nu primește un apel, iar expresiile-argument costă flopii lor', () => {
