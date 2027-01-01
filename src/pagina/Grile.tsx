@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef, type ReactNode, type UIEvent } from 'react'
 import { Formula } from '../componente/Formula'
 import { Grila, latimeGrila } from '../componente/Grila'
 import { Lentile } from '../componente/Lentile'
@@ -37,6 +37,9 @@ interface Props {
 // cât țin comutatoarele, unul sub altul, în rem
 const COMUTATOARE = { ro: 11.65, en: 13.65 }
 
+// Spune stilului cât s-a derulat cutia, ca numerele liniilor și numele indicilor să stea pe loc la stânga (index.css).
+const tineNumele = (cutie: HTMLElement) => cutie.style.setProperty('--derulat', `${cutie.scrollLeft}px`)
+
 // Tablourile rulării, așezate ca ecuație când algoritmul rezolvă un sistem, iar sub ele matricele din formulă.
 export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, film, latime, animat }: Props) {
   const { t, limba, tema } = usePreferinte()
@@ -68,18 +71,26 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
     return x?.tip === tablou.tip && x.n === tablou.n && x.d.length === tablou.d.length ? [stratMarimi(x, tema)] : []
   }
   const asezare = asazaRularea(new Map([...(d?.latimi ?? [])].map(([nume, latimi]) => [nume, { latimi, loc: margini(nume).loc }])), d?.sistemulRularii ?? null, COMUTATOARE[limba], latime)
-  // în cutia derulată se aduce în vedere celula pe care o scrie pasul, altfel cea pe care o citește
+  // În cutia derulată se aduce în vedere celula pe care o scrie pasul, altfel cea pe care o citește: la dreapta numerelor
+  // liniilor, care acoperă celulele trecute pe sub ele.
   const cutie = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const c = cutie.current
-    const celula = c?.querySelector('.rol-scris') ?? c?.querySelector('.rol-citit')
-    if (!c || !celula) return
-    const [a, b] = [celula.getBoundingClientRect(), c.getBoundingClientRect()]
+    if (!c) return
+    tineNumele(c)
+    const celula = c.querySelector('.rol-scris') ?? c.querySelector('.rol-citit')
+    if (!celula) return
+    const [a, b, numar] = [celula, c, c.querySelector('[role="rowheader"]')!].map((e) => e.getBoundingClientRect())
     if (a.right > b.right) c.scrollLeft += a.right - b.right
-    else if (a.left < b.left) c.scrollLeft -= b.left - a.left
+    else if (a.left < numar.right) c.scrollLeft -= numar.right - a.left
   }, [k, rulare, asezare.derulata])
   const grila = (nume: string, tablou: Tablou, necalculate?: ReadonlySet<string>): ReactNode => (
-    <div key={nume} ref={nume === asezare.derulata ? cutie : undefined} className={`cutie-grila${nume === asezare.derulata ? ' derulata' : ''}`}>
+    <div
+      key={nume}
+      {...(nume === asezare.derulata
+        ? { ref: cutie, className: 'cutie-grila derulata', onScroll: (e: UIEvent<HTMLDivElement>) => tineNumele(e.currentTarget) }
+        : { className: 'cutie-grila' })}
+    >
       <Grila
         nume={nume}
         tablou={tablou}

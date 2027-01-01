@@ -258,12 +258,31 @@ describe('așezarea grilelor', () => {
     expect(gazda.querySelector('.grile')!.classList.contains('pe-un-rand')).toBe(true)
   })
 
+  it('în cutia derulată, numerele liniilor și numele indicilor merg cu cât s-a derulat, deci rămân la vedere', async () => {
+    const n = 12
+    const gazda = await propriu('s ← a_11', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => 1 / (i + j + 1))) })
+    const cutie = gazda.querySelector<HTMLElement>('.cutie-grila.derulata')!
+    cutie.scrollLeft = 30
+    await act(async () => cutie.dispatchEvent(new Event('scroll')))
+    expect(cutie.style.getPropertyValue('--derulat')).toBe('30px')
+    // și când locul s-a schimbat fără niciun eveniment, ca la o fereastră lărgită și apoi îngustată la loc
+    cutie.scrollLeft = 10
+    await faraIntrebari(gazda)
+    await comanda(gazda, 'pasInainte')
+    expect(cutie.style.getPropertyValue('--derulat')).toBe('10px')
+    const css = readFileSync(join(__dirname, '../src/index.css'), 'utf8')
+    expect(css).toMatch(/\.derulata \.margine\.linii,\s*\.derulata \.rand > \.indice:first-child \{[^}]*translateX\(var\(--derulat/)
+    // pe hârtie cutia nu se derulează, deci nici ele nu se mută
+    expect(css.slice(css.indexOf('@media print'))).toMatch(/\.cutie-grila\.derulata \{[^}]*--derulat: 0px !important/)
+  })
+
   it('cutia derulată urmează pasul: celula scrisă de el ajunge în vedere, la dreapta și înapoi la stânga', async () => {
-    // jsdom nu așază nimic: cutia are 200 px, iar coloana j a lui A stă la 60 (j - 1), minus cât s-a derulat
+    // jsdom nu așază nimic: cutia are 200 px, coloana j a lui A stă la 60 (j - 1), minus cât s-a derulat, iar numerele
+    // liniilor stau pe loc, în primii 50 px
     const spion = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
       const j = Number(/^A\(\d+,(\d+)\)/.exec(this.getAttribute('aria-label') ?? '')?.[1])
       const x = j ? 60 * (j - 1) - this.closest('.cutie-grila')!.scrollLeft : 0
-      return new DOMRect(x, 0, j ? 60 : 200, 30)
+      return new DOMRect(x, 0, j ? 60 : this.getAttribute('role') === 'rowheader' ? 50 : 200, 30)
     })
     try {
       const n = 12
@@ -273,8 +292,8 @@ describe('așezarea grilelor', () => {
       // coloana 11 se încheie la 660
       expect(derulat()).toBe(460)
       await comanda(gazda, 'pasInainte')
-      // coloana 2 începe la 60
-      expect(derulat()).toBe(60)
+      // coloana 2 începe la 60, iar locul numerelor se termină la 50
+      expect(derulat()).toBe(10)
     } finally {
       spion.mockRestore()
     }

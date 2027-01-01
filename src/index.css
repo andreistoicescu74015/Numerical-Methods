@@ -1350,11 +1350,33 @@ button.mic {
   overflow-x: auto;
 }
 
-/* numele matricei ramane la vedere oricat s-ar derula */
+/* Numele matricei, numerele liniilor si numele indicilor de pe linii raman la vedere oricat s-ar derula: --derulat, cat
+   s-a derulat cutia, vine din src/pagina/Grile.tsx. Numele indicilor sunt asezate absolut in grila, deci `sticky` nu le-ar
+   tine. Fasia din ::before acopera celulele care trec pe sub ele. */
+.derulata {
+  isolation: isolate;
+}
+
 .derulata figcaption {
   position: sticky;
   left: 0;
   width: max-content;
+}
+
+.derulata .celule::before,
+.derulata .margine.linii,
+.derulata .rand > .indice:first-child {
+  z-index: 2;
+  transform: translateX(var(--derulat, 0px));
+}
+
+.derulata .celule::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  grid-column: 1 / 2;
+  inset: 0 0 0 -10rem;
+  background: var(--fundal);
 }
 
 .explicatie {
@@ -2750,6 +2772,18 @@ button.mai-mult {
 
   .celula {
     print-color-adjust: exact;
+  }
+
+  /* pe hartie nimic nu se deruleaza: matricea se vede intreaga, iar celelalte grile trec, la nevoie, sub ea */
+  .grile.pe-un-rand,
+  .pe-un-rand .rand-ecuatie {
+    flex-wrap: wrap;
+  }
+
+  .cutie-grila.derulata {
+    flex: none;
+    overflow: visible;
+    --derulat: 0px !important;
   }
 }
 
