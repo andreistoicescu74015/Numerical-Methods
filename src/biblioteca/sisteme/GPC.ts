@@ -41,8 +41,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.lapack.dgetc2(A)',
       diferenta: {
-        ro: 'Face aceeași factorizare, tot cu L și U într-un singur tablou, dar multiplicatorii sunt mutați odată cu liniile lor, iar liniile și coloanele aduse la pivot sunt numerotate de la 0. Dintre elementele cu același modul maxim îl alege pe ultimul în ordinea coloanelor, nu pe primul. Nu se oprește la un pivot nul: pune în locul lui un număr foarte mic, iar info este atunci nenul.',
-        en: 'It does the same factorization, also with L and U in a single array, but the multipliers are moved together with their rows, and the rows and columns brought to the pivot are numbered from 0. Among the entries with the same largest absolute value it picks the last one in column order, not the first. It does not stop at a zero pivot: it puts a very small number in its place, and info is then nonzero.',
+        ro: 'Face aceeași factorizare, tot cu L și U într-un singur tablou, dar multiplicatorii sunt mutați odată cu liniile lor, iar liniile și coloanele aduse la pivot sunt numerotate de la 0. Dintre elementele cu același modul maxim poate alege altul decât primul în ordinea coloanelor, deci la egalitate permutările și factorii pot ieși altfel. Nu se oprește la un pivot nul: pune în locul lui un număr foarte mic, iar info este atunci nenul.',
+        en: 'It does the same factorization, also with L and U in a single array, but the multipliers are moved together with their rows, and the rows and columns brought to the pivot are numbered from 0. Among the entries with the same largest absolute value it can pick another one than the first in column order, so on ties the permutations and the factors can come out different. It does not stop at a zero pivot: it puts a very small number in its place, and info is then nonzero.',
       },
     },
   ],
