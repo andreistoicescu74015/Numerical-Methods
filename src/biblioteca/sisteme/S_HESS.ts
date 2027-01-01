@@ -213,11 +213,7 @@ x ← UTRIS(H, b)    % UTRIS citește doar triunghiul superior`,
   conditionare: { matrice: 'H', exemple: ['D', 'T'] },
 
   numpy: fataDeSolve('H', '{x}'),
-  // randurile unui sistem rezolvat direct, cu matricea numita H
-  verifica: (d) => {
-    const cuH = (t: string) => t.replace('- Ax', '- Hx').replace(/^A(?= )/, 'H')
-    return rezolvareDirecta({ ...d, intrari: { ...d.intrari, A: d.intrari.H } }).map((r) => ({ ...r, text: { ro: cuH(r.text.ro), en: cuH(r.text.en) } }))
-  },
+  verifica: (d) => rezolvareDirecta(d, 'H'),
   teste: {
     cost: { intrari: (n, r) => ({ H: gen.cuNatura('hessenbergNesingulara', [n, n], r), b: gen.vector(n, r) }), ordin: 2, exact: true },
     stricat: ['b_{k+1} - h_{k+1,k} b_k', 'b_{k+1} + h_{k+1,k} b_k'],
