@@ -45,12 +45,12 @@ const fisa: Fisa = {
   nume: { ro: 'MM_MC', en: 'MM_MC' },
   rezumat: { ro: 'AB, aproximat din s extrageri', en: 'AB, approximated from s draws' },
   descriere: {
-    ro: 'Aproximează C = AB folosind doar câteva coloane ale lui A și liniile cu aceleași numere ale lui B. Produsul este o sumă de l matrice, AB = a_1 b_1ᵀ + ... + a_l b_lᵀ, unde a_i este coloana i a lui A, iar b_iᵀ linia i a lui B. În loc să le adune pe toate, metoda extrage la întâmplare s indici, indicele i cu probabilitatea p_i; pentru fiecare formează X = a_i b_iᵀ / p_i, iar rezultatul este media celor s matrice X. Împărțirea la p_i face ca media lui X, luată după toate extragerile posibile, să fie chiar AB: un termen extras rar intră cu o pondere mai mare. Indicii extrași sunt dați în vectorul t, deci aceleași intrări dau același C.',
-    en: 'Approximates C = AB using only a few columns of A and the rows of B with the same numbers. The product is a sum of l matrices, AB = a_1 b_1ᵀ + ... + a_l b_lᵀ, where a_i is column i of A and b_iᵀ is row i of B. Instead of adding them all, the method draws s indices at random, index i with probability p_i; for each it forms X = a_i b_iᵀ / p_i, and the result is the mean of the s matrices X. Dividing by p_i makes the mean of X, taken over all possible draws, exactly AB: a term that is rarely drawn enters with a larger weight. The drawn indices are given in the vector t, so the same inputs give the same C.',
+    ro: 'Aproximează C = AB folosind doar câteva coloane ale lui A și liniile cu aceleași numere ale lui B. Produsul este o sumă de l matrice, AB = a_1 b_1ᵀ + ... + a_l b_lᵀ, unde a_i este coloana i a lui A, iar b_iᵀ linia i a lui B. În loc să le adune pe toate, metoda extrage la întâmplare s indici, indicele i cu probabilitatea p_i; pentru fiecare formează X = a_i b_iᵀ / p_i, iar rezultatul este media celor s matrice X. Împărțirea la p_i face ca media lui X după toate extragerile posibile, fiecare socotită cu probabilitatea ei, să fie chiar AB: un termen extras rar intră cu o pondere mai mare. Indicii extrași sunt dați în vectorul t, deci aceleași intrări dau același C.',
+    en: 'Approximates C = AB using only a few columns of A and the rows of B with the same numbers. The product is a sum of l matrices, AB = a_1 b_1ᵀ + ... + a_l b_lᵀ, where a_i is column i of A and b_iᵀ is row i of B. Instead of adding them all, the method draws s indices at random, index i with probability p_i; for each it forms X = a_i b_iᵀ / p_i, and the result is the mean of the s matrices X. Dividing by p_i makes the mean of X over all possible draws, each weighted by its probability, exactly AB: a term that is rarely drawn enters with a larger weight. The drawn indices are given in the vector t, so the same inputs give the same C.',
   },
   precizie: {
-    ro: 'Distanța tipică dintre C și AB, adică radicalul mediei lui ‖C − AB‖_F² după toate extragerile posibile, scade doar ca 1/√s: ca să fie de 10 ori mai mică, este nevoie de 100 de ori mai multe extrageri. Algoritmul ajunge la capăt fără niciun semnal și când C este departe de AB, deci o singură rulare nu arată cât de bună este aproximarea.',
-    en: 'The typical distance between C and AB, that is the square root of the mean of ‖C − AB‖_F² over all possible draws, decreases only like 1/√s: to make it 10 times smaller, 100 times more draws are needed. The algorithm runs to the end with no signal also when C is far from AB, so a single run does not show how good the approximation is.',
+    ro: 'Distanța tipică dintre C și AB, adică radicalul mediei lui ‖C − AB‖_F² după toate extragerile posibile, cu probabilitățile lor, scade doar ca 1/√s: ca să fie de 10 ori mai mică, este nevoie de 100 de ori mai multe extrageri. Algoritmul ajunge la capăt fără niciun semnal și când C este departe de AB, deci o singură rulare nu arată cât de bună este aproximarea.',
+    en: 'The typical distance between C and AB, that is the square root of the mean of ‖C − AB‖_F² over all possible draws, weighted by their probabilities, decreases only like 1/√s: to make it 10 times smaller, 100 times more draws are needed. The algorithm runs to the end with no signal also when C is far from AB, so a single run does not show how good the approximation is.',
   },
   alegere: {
     ro: 'Când ajunge o aproximare a lui AB, iar l este mult mai mare decât numărul s de extrageri: costul scade de la 2mnl la (3s + 1)mn flopi, dar distanța tipică până la AB scade doar ca 1/√s.',
@@ -188,8 +188,8 @@ C ← C / s`,
       id: 'doua-extrageri',
       titlu: { ro: 'două extrageri: o aproximare slabă', en: 'two draws: a poor approximation' },
       explicatie: {
-        ro: 'Cu indicii 3 și 1, media este C = [1 0; 0 6], la distanța ‖C − AB‖_F = √28 ≈ 5.29 de AB = [5 2; 2 4]: termenul cel mai mare, a_2 b_2ᵀ = [4 2; 2 1], nu a fost extras. Algoritmul se termină normal, pentru că doar media după toate extragerile posibile este AB, nu rezultatul fiecărei rulări.',
-        en: 'With the indices 3 and 1, the mean is C = [1 0; 0 6], at the distance ‖C − AB‖_F = √28 ≈ 5.29 from AB = [5 2; 2 4]: the largest term, a_2 b_2ᵀ = [4 2; 2 1], was not drawn. The algorithm ends normally, because only the mean over all possible draws is AB, not the result of every run.',
+        ro: 'Cu indicii 3 și 1, media este C = [1 0; 0 6], la distanța ‖C − AB‖_F = √28 ≈ 5.29 de AB = [5 2; 2 4]: termenul cel mai mare, a_2 b_2ᵀ = [4 2; 2 1], nu a fost extras. Algoritmul se termină normal, pentru că doar media după toate extragerile posibile, cu probabilitățile lor, este AB, nu rezultatul fiecărei rulări.',
+        en: 'With the indices 3 and 1, the mean is C = [1 0; 0 6], at the distance ‖C − AB‖_F = √28 ≈ 5.29 from AB = [5 2; 2 4]: the largest term, a_2 b_2ᵀ = [4 2; 2 1], was not drawn. The algorithm ends normally, because only the mean over all possible draws, weighted by their probabilities, is AB, not the result of every run.',
       },
       valori: { A: [[1, 2, 0], [0, 1, 3]], B: [[1, 0], [2, 1], [0, 1]], p: [0.5, 0.25, 0.25], t: [3, 1] },
       final: 'gata',
@@ -218,8 +218,8 @@ C ← C / s`,
       id: 'termen-pierdut',
       titlu: { ro: 'un termen nenul cu probabilitatea 0 se pierde', en: 'a nonzero term with probability 0 is lost' },
       explicatie: {
-        ro: 'p_3 = 0, deci termenul a_3 b_3ᵀ = [0 0; 0 3] nu este extras niciodată. C iese [5 2; 2 1], iar tot [5 2; 2 1] este și media după toate extragerile posibile, nu AB = [5 2; 2 4]: oricâte extrageri s-ar face, c_22 rămâne în medie cu 3 mai mic, fără niciun semnal. La un termen nul, probabilitatea 0 nu schimbă media.',
-        en: 'p_3 = 0, so the term a_3 b_3ᵀ = [0 0; 0 3] is never drawn. C comes out [5 2; 2 1], and [5 2; 2 1] is also the mean over all possible draws, not AB = [5 2; 2 4]: however many draws are made, c_22 stays on average 3 too small, with no signal. For a zero term, probability 0 does not change the mean.',
+        ro: 'p_3 = 0, deci termenul a_3 b_3ᵀ = [0 0; 0 3] nu este extras niciodată. C iese [5 2; 2 1], iar tot [5 2; 2 1] este și media după toate extragerile posibile, cu probabilitățile lor, nu AB = [5 2; 2 4]: oricâte extrageri s-ar face, c_22 rămâne în medie cu 3 mai mic, fără niciun semnal. La un termen nul, probabilitatea 0 nu schimbă media.',
+        en: 'p_3 = 0, so the term a_3 b_3ᵀ = [0 0; 0 3] is never drawn. C comes out [5 2; 2 1], and [5 2; 2 1] is also the mean over all possible draws, weighted by their probabilities, not AB = [5 2; 2 4]: however many draws are made, c_22 stays on average 3 too small, with no signal. For a zero term, probability 0 does not change the mean.',
       },
       valori: { A: [[1, 2, 0], [0, 1, 3]], B: [[1, 0], [2, 1], [0, 1]], p: [0.5, 0.5, 0], t: [1, 2] },
       final: 'gata',
@@ -270,7 +270,7 @@ C ← C / s`,
     {
       linii: [6, 6],
       tex: 'X = \\dfrac{a_i\\, b_i^T}{p_i}',
-      text: { ro: 'produsul dintre coloana i a lui A și linia i a lui B, împărțit la p_i; iese o matrice m × n de rang cel mult 1, cu media AB după toate extragerile posibile', en: 'the product of column i of A and row i of B, divided by p_i; the result is an m × n matrix of rank at most 1, with mean AB over all possible draws' },
+      text: { ro: 'produsul dintre coloana i a lui A și linia i a lui B, împărțit la p_i; iese o matrice m × n de rang cel mult 1, cu media AB după toate extragerile posibile, cu probabilitățile lor', en: 'the product of column i of A and row i of B, divided by p_i; the result is an m × n matrix of rank at most 1, with mean AB over all possible draws, weighted by their probabilities' },
       notiuni: ['produs_exterior', 'estimator_nedeplasat'],
     },
     {
@@ -353,7 +353,7 @@ C ← C / s`,
         ? []
         : [
             { text: { ro: '‖C − AB‖_F / ‖AB‖_F, distanța relativă până la produsul exact', en: '‖C − AB‖_F / ‖AB‖_F, the relative distance to the exact product' }, fel: 'valoare', valoare: norma2(diferenta(C, exact)) / norma },
-            ...(medie === null ? [] : [{ text: { ro: 'distanța relativă tipică la s extrageri: radicalul mediei lui ‖C − AB‖_F² după toate extragerile posibile, împărțit la ‖AB‖_F', en: 'the typical relative distance for s draws: the square root of the mean of ‖C − AB‖_F² over all possible draws, divided by ‖AB‖_F' }, fel: 'valoare' as const, valoare: Math.sqrt(medie / t.n) / norma }]),
+            ...(medie === null ? [] : [{ text: { ro: 'distanța relativă tipică la s extrageri: radicalul mediei lui ‖C − AB‖_F² după toate extragerile posibile, cu probabilitățile lor, împărțit la ‖AB‖_F', en: 'the typical relative distance for s draws: the square root of the mean of ‖C − AB‖_F² over all possible draws, weighted by their probabilities, divided by ‖AB‖_F' }, fel: 'valoare' as const, valoare: Math.sqrt(medie / t.n) / norma }]),
           ]
     return [reziduu({ ro: 'C față de media matricelor a_i b_iᵀ / p_i, recalculată', en: 'C against the mean of the matrices a_i b_iᵀ / p_i, recomputed' }, C, impartita(S, t.n), marime), ...departare]
   },
