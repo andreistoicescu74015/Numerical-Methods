@@ -16,7 +16,7 @@ const zero: Zerouri['zero'] = (i, j) => i > j + 1
 
 // Formula si abaterea sunt cele ale lui GPP; in plus, matricea curenta trebuie sa ramana superior Hessenberg, pentru ca
 // pasul urmator lucreaza doar pe doua linii.
-const cuPivotare = invariantEliminare('H', ALGORITMUL_GPP, 'p')
+const cuPivotare = invariantEliminare('H', PROBLEMA, 'p')
 const subSubdiagonala = (S: Matrice, H: Matrice): number => {
   const maxim = (d: number[]) => d.reduce((m, x) => Math.max(m, Math.abs(x)), 0)
   return maxim(S.d.filter((_, q) => zero(Math.floor(q / S.n) + 1, (q % S.n) + 1, {}))) / Math.max(1, maxim(S.d), maxim(H.d))
