@@ -16,10 +16,11 @@
   color: var(--text);
 }
 
-/* numele, valoarea, ce ține: coloana valorilor se lărgește după cea mai lungă, până la un vector de patru numere */
+/* Numele, valoarea, ce ține. Coloana valorilor are mereu loc de un număr de 7 semne, cel mai lung din grile, ca textul să nu
+   se mute când valorile se schimbă; un vector mai lung trece pe rândul următor. */
 .legenda-variabile dl {
   display: grid;
-  grid-template-columns: max-content fit-content(7rem) minmax(0, 1fr);
+  grid-template-columns: max-content 3.6rem minmax(0, 1fr);
   gap: 0.4rem 0.9rem;
   margin: 0;
 }

@@ -1,9 +1,12 @@
 // @vitest-environment jsdom
 // Legenda variabilelor: ce rânduri are la o oprire, valorile lor și ce scrie fișa despre ele.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act } from 'react'
 import { createRoot } from 'react-dom/client'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { fmtCelula } from '../src/componente/Grila'
 import { LegendaVariabile, randuriVariabile, type RandVariabila } from '../src/componente/LegendaVariabile'
 import { scrieFractie } from '../src/fractie'
 import { moment } from '../src/moment'
@@ -207,6 +210,14 @@ describe('rândurile', () => {
     expect(scurt(la(-1)).map(([n]) => n)).toContain('m')
     expect(citite(await deseneaza(r))[1]).toEqual(['s', '1', ''])
   })
+})
+
+it('coloana valorilor are o lățime dată, în care încape orice număr din grile, ca textul să nu se mute de la o oprire la alta', () => {
+  const css = readFileSync(join(__dirname, '../src/componente/LegendaVariabile.css'), 'utf8')
+  const coloana = Number(/grid-template-columns: max-content ([\d.]+)rem minmax\(0, 1fr\)/.exec(css)?.[1])
+  const litera = Number(/font-size: ([\d.]+)rem/.exec(css)![1])
+  // un semn al lui IBM Plex Mono are 0.6em
+  for (const scris of [fmtCelula(-1 / 3), fmtCelula(-1.234e-5), scrieFractie(-123 / 97)]) expect(scris.length * 0.6 * litera, scris).toBeLessThanOrEqual(coloana)
 })
 
 describe.each(BIBLIOTECA.map((a) => a.id))('%s', (id) => {
