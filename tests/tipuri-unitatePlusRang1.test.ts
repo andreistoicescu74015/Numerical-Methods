@@ -117,6 +117,18 @@ describe('costurile din text, numărate pe calculele scrise din u și v', () => 
 
 describe('unde se termină forma I + uvᵀ', () => {
   const areForma = (A: M) => are('unitatePlusRang1', A)
+  it('inversa are vectorul spus în text, v; u poate rămâne și el: un reflector este propria lui inversă', () => {
+    const { text: spus } = tip.afirmatii.find((a) => a.operatie === 'inversa')!
+    expect([spus.ro.match(/cu același ([uv])/)?.[1], spus.en.match(/with the same ([uv])/)?.[1]]).toEqual(['v', 'v'])
+    for (const n of [2, 3, 5]) {
+      const [u, v] = [intregi(n), intregi(n)]
+      const s = u.reduce((t, x, i) => t + x * v[i], 0)
+      calculeaza('inversa', formata(u, v))!.X!.forEach((l, i) => l.forEach((x, j) => expect(x).toBeCloseTo((i === j ? 1 : 0) - (u[i] / (1 + s)) * v[j], 10)))
+    }
+    // I − uuᵀ/β, cu u = (1, 1) și β = 1
+    expect(calculeaza('inversa', formata([-1, -1], [1, 1]))!.X).toEqual(formata([-1, -1], [1, 1]))
+  })
+
   it('suma a două matrice nu o mai are niciodată de la n = 4 în sus; la n = 3 o poate avea', () => {
     for (let k = 0; k < 200; k++)
       for (const n of [4, 5]) expect(areForma(calculeaza('suma', formata(intregi(n), intregi(n)), formata(intregi(n), intregi(n)))!.X!)).toBe(false)

@@ -203,8 +203,8 @@ const tip: TipMatrice = {
       operatie: 'inversa',
       daca: ['nesingulara'],
       text: {
-        ro: 'Dacă matricea I + uvᵀ este nesingulară, adică vᵀu ≠ −1, inversa ei are tot forma I + uvᵀ, cu alt u.',
-        en: 'If the matrix I + uvᵀ is nonsingular, that is vᵀu ≠ −1, its inverse has the form I + uvᵀ too, with another u.',
+        ro: 'Dacă matricea I + uvᵀ este nesingulară, adică vᵀu ≠ −1, inversa ei are tot forma I + uvᵀ, cu același v.',
+        en: 'If the matrix I + uvᵀ is nonsingular, that is vᵀu ≠ −1, its inverse has the form I + uvᵀ too, with the same v.',
       },
       formula: 'A^{-1} = I - \\frac{u v^T}{1 + v^T u}',
       semne: uv,
