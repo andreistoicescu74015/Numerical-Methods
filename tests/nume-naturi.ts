@@ -10,6 +10,7 @@ export const LIMBI = ['ro', 'en'] as const satisfies Limba[]
 // pozitiv definită" înaintea lui "simetrică").
 export const NUME: Record<string, Record<Limba, RegExp>> = {
   lider: { ro: /submatric\p{L}*[^;:]*? lider[^;:]*?nesingular\p{L}*/iu, en: /leading principal submatri\p{L}*[^;:]*?nonsingular|nonsingular leading principal submatri\p{L}*/iu },
+  dominantaColoane: { ro: /strict diagonal dominant\p{L}* (?:și )?pe coloane/iu, en: /strictly column diagonally dominant/iu },
   dominanta: { ro: /strict diagonal dominant\p{L}*/iu, en: /strictly (?:row )?diagonally dominant/iu },
   cuValoareDominanta: { ro: /valo\p{L}+ propri\p{L}+ dominant\p{L}*/iu, en: /dominant eigenvalue\p{L}*/iu },
   spd: { ro: /(?:simetric\p{L}* și )?pozitiv definit\p{L}*/iu, en: /(?:symmetric (?:and )?)?positive definite/iu },

@@ -1,46 +1,100 @@
-// Ce spune pagina matricelor strict diagonal dominante despre cele zece operații, pe rândul fiecăreia, costurile ei față de
-// rulări și ce spun motivele despre dominanța pe coloane, care nu este o natură.
+// Ce spune pagina matricelor strict diagonal dominante despre cele zece operații, pe pagină și pe fel, costurile ei față de
+// rulări și ce spun motivele și textul de la început.
 import { describe, expect, it } from 'vitest'
-import { are, matriceIteratie, oricare, razaSpectrala } from '../src/natura'
+import { are, matriceIteratie, oricare } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/dominanta'
-import { dominanta, generator, ruleaza, transpusa } from './ajutor'
+import { dominanta, generator, ori, peVector, ruleaza, transpusa } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa } from './pagina-tip'
 
-it.each([
-  ['ro', {
-    transpusa: 'nu se păstrează',
-    suma: 'depinde | se păstrează dacă elementele diagonale ale lui A și B au același semn pe fiecare linie',
-    produs: 'depinde | se păstrează la DA, cu D diagonală, dacă D are diagonala nenulă',
-    inversa: 'nu se păstrează',
-    G: 'nu se păstrează',
-    GPP: 'nu se păstrează',
-    ldlt: 'nu se păstrează | când se poate face: A simetrică',
-    cholesky: 'nu se păstrează | când se poate face: A simetrică și pozitiv definită',
-    qr: 'nu se păstrează',
-    pasQR: 'nu se păstrează',
-  }],
-  ['en', {
-    transpusa: 'is not kept',
-    suma: 'depends | is kept if the diagonal entries of A and B have the same sign in every row',
-    produs: 'depends | is kept for DA, with D diagonal, if D has a nonzero diagonal',
-    inversa: 'is not kept',
-    G: 'is not kept',
-    GPP: 'is not kept',
-    ldlt: 'is not kept | when it can be done: A symmetric',
-    cholesky: 'is not kept | when it can be done: A symmetric and positive definite',
-    qr: 'is not kept',
-    pasQR: 'is not kept',
-  }],
-] as const)('se păstrează dominanța? rândurile celor zece operații, %s', (l, randuri) => {
+const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> = {
+  ro: {
+    pagina: {
+      transpusa: 'trece în felul celălalt',
+      suma: 'nu se păstrează',
+      produs: 'depinde | se păstrează la DA, cu D diagonală, dacă A este strict diagonal dominantă pe linii și D are diagonala nenulă; la AD, cu D diagonală, dacă A este strict diagonal dominantă pe coloane și D are diagonala nenulă',
+      inversa: 'nu se păstrează',
+      G: 'nu se păstrează',
+      GPP: 'nu se păstrează',
+      ldlt: 'depinde | se păstrează dacă A este strict diagonal dominantă pe coloane | când se poate face: A simetrică',
+      cholesky: 'depinde | se păstrează dacă A este strict diagonal dominantă pe coloane | când se poate face: A simetrică și pozitiv definită',
+      qr: 'nu se păstrează',
+      pasQR: 'nu se păstrează',
+    },
+    dominanta: {
+      transpusa: 'trece în felul celălalt',
+      suma: 'nu se păstrează',
+      produs: 'depinde | se păstrează la DA, cu D diagonală, dacă D are diagonala nenulă',
+      inversa: 'nu se păstrează',
+      G: 'nu se păstrează',
+      GPP: 'nu se păstrează',
+      ldlt: 'nu se păstrează | când se poate face: A simetrică',
+      cholesky: 'nu se păstrează | când se poate face: A simetrică și pozitiv definită',
+      qr: 'nu se păstrează',
+      pasQR: 'nu se păstrează',
+    },
+    dominantaColoane: {
+      transpusa: 'trece în felul celălalt',
+      suma: 'nu se păstrează',
+      produs: 'depinde | se păstrează la AD, cu D diagonală, dacă D are diagonala nenulă',
+      inversa: 'nu se păstrează',
+      G: 'nu se păstrează',
+      GPP: 'nu se păstrează',
+      ldlt: 'se păstrează | când se poate face: A simetrică',
+      cholesky: 'se păstrează | când se poate face: A simetrică și pozitiv definită',
+      qr: 'nu se păstrează',
+      pasQR: 'nu se păstrează',
+    },
+  },
+  en: {
+    pagina: {
+      transpusa: 'changes to the other kind',
+      suma: 'is not kept',
+      produs: 'depends | is kept for DA, with D diagonal, if A is strictly row diagonally dominant and D has a nonzero diagonal; for AD, with D diagonal, if A is strictly column diagonally dominant and D has a nonzero diagonal',
+      inversa: 'is not kept',
+      G: 'is not kept',
+      GPP: 'is not kept',
+      ldlt: 'depends | is kept if A is strictly column diagonally dominant | when it can be done: A symmetric',
+      cholesky: 'depends | is kept if A is strictly column diagonally dominant | when it can be done: A symmetric and positive definite',
+      qr: 'is not kept',
+      pasQR: 'is not kept',
+    },
+    dominanta: {
+      transpusa: 'changes to the other kind',
+      suma: 'is not kept',
+      produs: 'depends | is kept for DA, with D diagonal, if D has a nonzero diagonal',
+      inversa: 'is not kept',
+      G: 'is not kept',
+      GPP: 'is not kept',
+      ldlt: 'is not kept | when it can be done: A symmetric',
+      cholesky: 'is not kept | when it can be done: A symmetric and positive definite',
+      qr: 'is not kept',
+      pasQR: 'is not kept',
+    },
+    dominantaColoane: {
+      transpusa: 'changes to the other kind',
+      suma: 'is not kept',
+      produs: 'depends | is kept for AD, with D diagonal, if D has a nonzero diagonal',
+      inversa: 'is not kept',
+      G: 'is not kept',
+      GPP: 'is not kept',
+      ldlt: 'is kept | when it can be done: A symmetric',
+      cholesky: 'is kept | when it can be done: A symmetric and positive definite',
+      qr: 'is not kept',
+      pasQR: 'is not kept',
+    },
+  },
+}
+
+it.each(LIMBI.flatMap((l) => Object.keys(RANDURI[l]).map((x) => [x, l] as const)))('se păstrează dominanța? rândurile celor zece operații: %s, %s', (x, l) => {
   const rand = (o: OperatieTip) => {
-    const r = randOperatie(tip, o)
-    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+    const r = randOperatie(tip, o, x === 'pagina' ? undefined : x)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((y) => y?.[l] ?? []).join(' | ')
   }
-  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(RANDURI[l][x])
 })
 
 describe('costul unui sistem', () => {
@@ -56,18 +110,59 @@ describe('costul unui sistem', () => {
 
 describe('ce spun motivele', () => {
   const rnd = generator(21)
-  const deProba = Array.from({ length: 60 }, (_, k) => oricare('dominanta', [2 + (k % 5), 2 + (k % 5)], rnd) as Matrice)
+  const felurile = ['dominanta', 'dominantaColoane'] as const
+  const oMatrice = (fel: string, n: number) => oricare(fel, [n, n], rnd) as Matrice
+  const inVreunFel = (A: Matrice) => felurile.some((fel) => are(fel, A))
+  const plus = (A: Matrice, B: Matrice) => A.map((l, i) => l.map((x, j) => x + B[i][j]))
+  // B cu liniile sau coloanele înmulțite cu −1 unde diagonala ei are alt semn decât a lui A: dominanța rămâne
+  const cuSemneleLui = (A: Matrice, B: Matrice) => B.map((l, i) => l.map((x) => (A[i][i] * B[i][i] < 0 ? -x : x)))
 
-  it('pe coloane, Jacobi și Gauss-Seidel converg, iar L de la LDLᵀ și de la Cholesky este dominant', () => {
-    for (const A of deProba) for (const metoda of ['jacobi', 'gs'] as const) expect(razaSpectrala(matriceIteratie(transpusa(A), metoda))).toBeLessThan(1)
-    for (const A of [[[5, 0, 4], [0, 5, 4], [4, 4, 9]], [[25, 20], [20, 25]]])
-      for (const o of ['ldlt', 'cholesky'] as const) expect(are('dominanta', transpusa(calculeaza(o, A)!.L!)), o).toBe(true)
+  it('suma: două de același fel, cu aceleași semne pe diagonală, rămân de acel fel; una pe linii și una pe coloane, nu', () => {
+    for (const fel of felurile)
+      for (let k = 0; k < 200; k++) {
+        const [A, B] = [oMatrice(fel, 2 + (k % 5)), oMatrice(fel, 2 + (k % 5))]
+        const cuSemne = fel === 'dominanta' ? cuSemneleLui(A, B) : transpusa(cuSemneleLui(transpusa(A), transpusa(B)))
+        expect(are(fel, cuSemne)).toBe(true)
+        expect(are(fel, plus(A, cuSemne)), `${fel}: ${JSON.stringify([A, cuSemne])}`).toBe(true)
+      }
+    const [A, B] = [[[1, 0], [5, 6]], [[1, 5], [0, 6]]]
+    expect([are('dominanta', A), are('dominantaColoane', B), plus(A, B), inVreunFel(plus(A, B))]).toEqual([true, true, [[2, 5], [5, 12]], false])
   })
 
-  it('exemplele: 3/2, o scalare a coloanelor, una pozitiv definită care nu este dominantă', () => {
+  it('inversa: la ordinul 2 trece în felul celălalt, la ordinul 3 în exemple nu este în niciun fel', () => {
+    for (const [fel, altul] of [felurile, [...felurile].reverse()]) for (let k = 0; k < 100; k++) expect(are(altul, calculeaza('inversa', oMatrice(fel, 2))!.X!)).toBe(true)
+    const exemple = tip.afirmatii.filter((a) => a.operatie === 'inversa' && a.nuAre).map((a) => (a.exemplu as { rezultat: { X: Matrice } }).rezultat.X)
+    expect(exemple.map(inVreunFel)).toEqual([false, false])
+  })
+
+  it('pe coloane, cea mai mare eroare poate crește la un pas Jacobi; pe linii, nu', () => {
+    const maxim = (x: number[]) => Math.max(...x.map(Math.abs))
+    const A = [[2, 3], [1, 4]]
+    expect([are('dominantaColoane', A), peVector(matriceIteratie(A, 'jacobi'), [0, 1])]).toEqual([true, [-1.5, 0]])
+    for (let k = 0; k < 100; k++) {
+      const B = oMatrice('dominanta', 4)
+      const e = [1, -1, 1, 1]
+      for (const metoda of ['jacobi', 'gs'] as const) expect(maxim(peVector(matriceIteratie(B, metoda), e))).toBeLessThan(1)
+    }
+  })
+
+  it('I − cE este dominantă pe coloane când E are suma 1 pe fiecare coloană și 0 < c < 1', () => {
+    for (let k = 0; k < 100; k++) {
+      const n = 1 + (k % 6)
+      const M = Array.from({ length: n }, () => Array.from({ length: n }, () => Math.floor(rnd() * 5)))
+      M.forEach((l, j) => (l[j] += 1))
+      const suma = transpusa(M).map((c) => c.reduce((s, x) => s + x, 0))
+      const c = (1 + Math.floor(rnd() * 99)) / 100
+      expect(are('dominantaColoane', M.map((l, i) => l.map((x, j) => (i === j ? 1 : 0) - (c * x) / suma[j]))), JSON.stringify([M, c])).toBe(true)
+    }
+  })
+
+  it('exemplele: 3/2, o scalare care aduce dominanța, una pozitiv definită care nu este dominantă', () => {
     expect(calculeaza('G', [[2, 1], [3, 4]])!.L![1][0]).toBe(3 / 2)
-    const nu = [[2, 3], [1, 6]]
-    expect([are('dominanta', nu), are('dominanta', nu.map(([a, b]) => [a, b / 3]))]).toEqual([false, true])
-    expect([are('spd', [[1, 2], [2, 5]]), are('dominanta', [[1, 2], [2, 5]])]).toEqual([true, false])
+    const cuNumere = (d: number[], A: Matrice, peLinii: boolean) => (peLinii ? ori(d.map((x, i) => d.map((_, j) => (i === j ? x : 0))), A) : ori(A, d.map((x, i) => d.map((_, j) => (i === j ? x : 0)))))
+    const [AD, DA] = [[[2, 3], [1, 6]], [[2, 1], [3, 6]]]
+    expect([are('dominanta', AD), are('dominanta', cuNumere([1, 1 / 3], AD, false))]).toEqual([false, true])
+    expect([are('dominantaColoane', DA), are('dominantaColoane', cuNumere([1, 1 / 3], DA, true))]).toEqual([false, true])
+    expect([are('spd', [[1, 2], [2, 5]]), inVreunFel([[1, 2], [2, 5]])]).toEqual([true, false])
   })
 })
