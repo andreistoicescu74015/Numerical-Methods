@@ -46,6 +46,16 @@ describe('triangularizarea ortogonală', () => {
     expect(`${Q.text.ro} ${Q.text.en}`).not.toMatch(/U_k|la final|at the end/)
   })
 
+  it('componentele vectorilor Householder din U sunt valori păstrate la toate trei, deci au aceeași culoare, cea din legendă', () => {
+    for (const id of ['TORT', 'CMMP', 'ORTHT_H']) {
+      const f = algoritm(id)!.fisa!
+      const { m } = momente(f, f.exemple[0].valori).at(-1)!
+      const nenule = linii(m.stare.U as Matrice).flatMap((l, i) => l.flatMap((x, j) => (x === 0 ? [] : [`${i + 1}:${j + 1}`])))
+      expect(nenule.length, id).toBeGreaterThan(0)
+      expect([...m.pastrate('U')].filter((c) => nenule.includes(c)).sort(), id).toEqual(nenule)
+    }
+  })
+
   it('un pas sărit sau lipsă se vede, deși cu U_k = I produsul QR rămâne A: verificarea cere zerouri sub diagonala lui R, iar invariantul, în coloanele terminate', () => {
     const A = [[2, 3], [-1, 1], [2, -1]]
     const H = [[3, 0, 3], [4, 5, 4], [0, 4, 5], [0, 0, 4]]

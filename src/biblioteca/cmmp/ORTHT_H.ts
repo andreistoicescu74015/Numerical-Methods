@@ -75,6 +75,13 @@ const fisa: Fisa = {
       },
     },
     {
+      linii: [4, 5],
+      text: {
+        ro: 'Cele două componente ale lui u_k se scriu aici în coloana k a lui U, U(k, k) și U(k + 1, k). În seminar, liniile dau u_kk și u_{k+1,k}, fără să numească tabloul.',
+        en: 'The two components of u_k are written here into column k of U, U(k, k) and U(k + 1, k). In the seminar, the lines give u_kk and u_{k+1,k}, without naming the array.',
+      },
+    },
+    {
       linii: [8, 8],
       text: {
         ro: 'Linie adăugată: zeroul de sub diagonală, ca H să fie la sfârșit chiar R. În seminar, pseudocodul lasă acolo vechiul h_{k+1,k}; linia este în programul MATLAB al aceluiași algoritm.',
@@ -175,8 +182,8 @@ const fisa: Fisa = {
   sursa: `fie U[n+1, n], β[n]
 pentru k = 1 : n
     σ ← sgn(h_kk) √(h_kk^2 + h_{k+1,k}^2)
-    u_kk ← h_kk + σ
-    u_{k+1,k} ← h_{k+1,k}
+    U(k, k) ← u_kk = h_kk + σ
+    U(k+1, k) ← u_{k+1,k} = h_{k+1,k}
     β_k ← u_kk σ
     h_kk ← r_kk = -σ
     h_{k+1,k} ← 0
@@ -184,6 +191,7 @@ pentru k = 1 : n
         τ ← (u_kk h_kj + u_{k+1,k} h_{k+1,j}) / β_k
         h_kj ← h_kj - τ u_kk
         h_{k+1,j} ← h_{k+1,j} - τ u_{k+1,k}`,
+  pastrate: ['u'],
   variabile: {
     U: { ro: 'vectorii Householder nescalați: u_k în coloana k, nenul doar pe liniile k și k + 1', en: 'the unscaled Householder vectors: u_k in column k, nonzero only in rows k and k + 1' },
     β: { ro: 'β_k = σ u_kk = ‖u_k‖²/2', en: 'β_k = σ u_kk = ‖u_k‖²/2' },
