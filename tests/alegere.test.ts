@@ -4,8 +4,9 @@
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { BANDA_PIVOT_NUL, SPD_NEDOMINANTA } from '../src/contraexemple'
-import type { Intrari } from '../src/motor/interpretor'
+import { urma, type Intrari } from '../src/motor/interpretor'
 import { reflector, rezolva } from '../src/motor/numeric'
+import { parseaza } from '../src/motor/parser'
 import { linii, matriceDin, vectorDin } from '../src/motor/valori'
 import { abatere, abatereV, aleatoare, banda, coloana, cuSpectru, cuVectoriProprii, det, dominanta, generator, inferioara, maxim, norma, ori, peVector, pozitivDefinita, ruleaza, superioara, transpusa, unitate, matrice, vec, vector, type M } from './ajutor'
 
@@ -122,6 +123,22 @@ describe('faptele din "Când îl alegi"', () => {
     const start: Intrari & { A: M } = { A: [[4, 1], [2, 5]], b: [1, 2], x: [0, 0], tol: 1e-3, maxiter: 500 }
     for (const id of ['JACOBI', 'GS', 'KACZMARZ'])
       for (const [nume, v] of Object.entries({ A: [[4, 3], [3, 5]], b: [4, 2], tol: 1e-9 })) expect(flopi(id, { ...start, [nume]: v }), `${id}, ${nume}`).not.toBe(flopi(id, start))
+  })
+
+  it('GPC, S_GPC: unde elementele cresc la GPP cât permite marginea lui, la GPC rămân sub a lui; cu 3 cifre, S_GPC dă (1, 1) pe sistemul pe care S_GPP îl greșește', () => {
+    spune('GPC', 'Când se cere mai multă siguranță decât dă GPP: la n = 100, marginea creșterii elementelor este, în calcul exact, ≈ 3570, nu ≈ 6 · 10²⁹. Altfel GPP face doar ≈ n²/2 comparații, nu ≈ n³/3.', 'When more safety is needed than GPP gives: at n = 100, the bound on the growth of the entries is, in exact arithmetic, ≈ 3570, not ≈ 6 · 10²⁹. Otherwise GPP makes only ≈ n²/2 comparisons, not ≈ n³/3.')
+    spune('S_GPC', 'Când se cere mai multă siguranță decât dă S_GPP: pentru x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, cu 3 cifre, iese (1, 1), nu (0, 1). Altfel S_GPP face ≈ n²/2 comparații, nu ≈ n³/3.', 'When more safety is needed than S_GPP gives: for x_1 + 10⁴x_2 = 10⁴, x_1 + x_2 = 2, with 3 digits, (1, 1) comes out, not (0, 1). Otherwise S_GPP makes ≈ n²/2 comparisons, not ≈ n³/3.')
+    const margine = (n: number) => Math.sqrt(Array.from({ length: n - 1 }, (_, k) => (k + 2) ** (1 / (k + 1))).reduce((p, x) => p * x, n))
+    expect([margine(100), 2 ** 99 / 1e29]).toEqual([expect.closeTo(3570, 0), expect.closeTo(6, 0)])
+    const cresterea = (id: string, A: M) => maxim(superioara(matrice(ruleaza(id, { A }), 'A'), false)) / maxim(A)
+    for (const n of [4, 8, 12]) {
+      const A = unitate(n).map((l, i) => l.map((x, j) => (j === n - 1 ? 1 : j < i ? -1 : x)))
+      expect([cresterea('GPP', A), cresterea('GPC', A)], `n = ${n}`).toEqual([2 ** (n - 1), 2])
+    }
+    const x = (id: string, cifre?: number) => vec(urma(parseaza(algoritm(id)!.sursa), { A: [[1, 1e4], [1, 1]], b: [1e4, 2] }, { cifre }), 'x')
+    expect([x('S_GPC', 3), x('S_GPP', 3)]).toEqual([[1, 1], [0, 1]])
+    // greseala vine din rotunjirea la 3 cifre: in dubla precizie dau amandoua solutia
+    for (const id of ['S_GPC', 'S_GPP']) expect(abatereV(x(id), [1e4 / 9999, 9998 / 9999]), id).toBeLessThan(1e-11)
   })
 
   it('LU, S_LU: cu |a_jj| mai mare decât suma celorlalte module, pe linii sau pe coloane, |l_ij| nu trece de dublul celui mai mare |a_ij|, chiar și fără pivotare; pe o matrice oarecare, da', () => {
