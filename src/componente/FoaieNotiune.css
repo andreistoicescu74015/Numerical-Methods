@@ -151,12 +151,12 @@
    între bucăți. Ce nu încape nici așa se derulează în locul lui. */
 .foaie-notiune .formula {
   min-height: 0;
-  padding: 0.25rem 0 0.1rem;
+  padding: 0.15rem 0 0;
   font-size: 0.8rem;
 }
 
 .foaie-notiune .katex-display {
-  padding: 0.1rem 2px 0.1rem 0;
+  padding: 0 2px 0 0;
 }
 
 .foaie-notiune .katex-display > .katex {
