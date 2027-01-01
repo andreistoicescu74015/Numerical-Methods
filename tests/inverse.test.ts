@@ -120,6 +120,22 @@ describe('inversele scrise peste matrice', () => {
     }
   })
 
+  it.each(['LINV', 'UINV'])('%s: un element de la intrare al coloanei j este citit doar la calculul celui care îi ia locul, cum spune descrierea', (id) => {
+    const { descriere, intrari: [{ nume: T }], exemple } = algoritm(id)!.fisa!
+    const { rez } = ruleaza(id, exemple[0].valori)
+    const scrise = new Set<string>()
+    const citite: string[] = []
+    for (const { celule } of rez.pasi) {
+      const tinta = celule.find((c) => c.rol === 'scris')
+      if (!tinta) continue
+      // elementele intrarii citite aici, in afara de cel peste care se scrie: niciunul nu este din coloana j
+      for (const c of celule) if (c !== tinta && c.nume === T && !scrise.has(`${c.i}:${c.j}`)) citite.push(`${c.i}${c.j} la x_${tinta.i}${tinta.j}`)
+      scrise.add(`${tinta.i}:${tinta.j}`)
+    }
+    expect(citite).toEqual(id === 'LINV' ? ['22 la x_21', '32 la x_31', '33 la x_31', '33 la x_32'] : ['22 la x_23', '12 la x_13', '11 la x_13', '11 la x_12'])
+    expect([descriere.ro, descriere.en]).toEqual([expect.stringMatching(/doar la calculul lui x_ij, care îi ia apoi locul\.$/), expect.stringMatching(/only to compute x_ij, which then takes its place\.$/)])
+  })
+
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
     // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
     expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])
