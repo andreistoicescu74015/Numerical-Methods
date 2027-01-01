@@ -390,20 +390,7 @@ export function dinCost(c: Cost | EroareCost): Pick<Serie, 'polinom' | 'deLa' | 
 
 // Formulele de cost de pe slide-uri pentru algoritmi care nu sunt în bibliotecă, de pus pe
 // același grafic, cu slide-ul fiecăreia și cu ce se scrie sub grafic.
-export const FORMULE_CURS: (Serie & { sursa: Extract<Sursa, { doc: 'slide' }>; text: Text })[] = [
-  {
-    id: 'STRASSEN',
-    titlu: { ro: 'Strassen, un nivel de blocuri', en: 'Strassen, one level of blocks' },
-    polinom: polinom([3, 14, 8], [2, 18, 4]),
-    deLa: 2,
-    treceri: 'stiute',
-    sursa: { doc: 'slide', curs: 'II', titlu: 'Inmultirea matricilor' },
-    text: {
-      ro: 'N₁(n) = 14n³/8 + 18n²/4 pentru produsul cu 7 înmulțiri de blocuri n/2 × n/2, sub 2n³ pentru n > 18.',
-      en: 'N₁(n) = 14n³/8 + 18n²/4 for the product with 7 block multiplications of size n/2 × n/2, below 2n³ for n > 18.',
-    },
-  },
-]
+export const FORMULE_CURS: (Serie & { sursa: Extract<Sursa, { doc: 'slide' }>; text: Text })[] = []
 
 const seriiMemo = new Map<string, Serie | null>()
 

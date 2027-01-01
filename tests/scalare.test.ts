@@ -446,7 +446,8 @@ describe('formulele din curs', () => {
 
 describe('mai ieftin de la n', () => {
   it('Strassen cu un nivel de blocuri costă mai puțin decât 2n³ pentru n > 18, ca pe slide', () => {
-    const strassen = FORMULE_CURS.find((f) => f.id === 'STRASSEN')!.polinom
+    const strassen = polinom([3, 14, 8], [2, 18, 4])
+    for (const n of [2, 18, 20]) expect(evalueaza(strassen, n)).toBe(algoritm('STRASSEN')!.estimare({ forme: { A: [n, n], B: [n, n] }, scalari: {}, iteratii: 0 }))
     // la n = 18 cele doua costa la fel: nu e „mai putin”
     expect(maiIeftin(strassen, polinom([3, 2]))).toEqual({ fel: 'deLa', n: 19 })
     expect(maiIeftin(polinom([3, 2]), strassen)).toEqual({ fel: 'panaLa', n: 17 })
