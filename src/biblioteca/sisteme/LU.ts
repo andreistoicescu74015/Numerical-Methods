@@ -28,8 +28,8 @@ const fisa: Fisa = {
     en: 'Writes A = LU, with L lower triangular and U upper triangular with ones on the diagonal. At step k it computes column k of L, then row k of U, from the equality A = LU read entry by entry. L and U overwrite A; the unit diagonal of U is not stored.',
   },
   precizie: {
-    ro: 'Un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar erorile de rotunjire pot crește odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
-    en: 'An entry l_kk that is small against the rest of row k makes the entries of U very large, and the rounding errors can grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
+    ro: 'Un element l_kk mic față de numerele pe care le împarte face elementele lui U foarte mari, iar erorile de rotunjire pot crește odată cu ele. Fără pivotare se întâmplă și pe o matrice bine condiționată: în dublă precizie, pentru A = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
+    en: 'An entry l_kk that is small against the numbers it divides makes the entries of U very large, and the rounding errors can grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
   echivalent: [
     {
@@ -200,8 +200,8 @@ pentru k = 1 : n
         en: 'It factorizes A itself, not PA: it swaps no rows. The ones are on the diagonal of U, not on that of L.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p, dar LU se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare. Un l_kk mic față de restul liniei k poate strica factorii. În calcul exact, GPP merge până la capăt pe orice matrice nesingulară.',
-        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p, but LU stops at a zero l_kk, with k < n, also on nonsingular matrices. An l_kk that is small against the rest of row k can spoil the factors. In exact arithmetic, GPP runs to the end on any nonsingular matrix.',
+        ro: 'Flopii sunt aceiași, fără cele ≈ n²/2 comparații și fără vectorul p, dar LU se oprește la un l_kk nul, cu k < n, și pe matrice nesingulare. Un l_kk mic față de numerele pe care le împarte poate strica factorii. În calcul exact, GPP merge până la capăt pe orice matrice nesingulară.',
+        en: 'The flops are the same, without the ≈ n²/2 comparisons and without the vector p, but LU stops at a zero l_kk, with k < n, also on nonsingular matrices. An l_kk that is small against the numbers it divides can spoil the factors. In exact arithmetic, GPP runs to the end on any nonsingular matrix.',
       },
     },
   ],

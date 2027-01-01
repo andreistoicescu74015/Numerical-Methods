@@ -554,6 +554,17 @@ describe('matrice bandă', () => {
     })
   })
 
+  it('LU: un l_kk mic strică factorii doar față de numerele pe care le împarte, cum spun fișele, nu față de linia lui din L', () => {
+    // l_22 = 1 este de un milion de ori mai mic decât l_21, dar împarte doar 2, iar factorii ies exacți
+    const { d } = ruleaza('LU', { A: [[1, 1, 1], [1e6, 1e6 + 1, 1e6 + 2], [1, 2, 5]] }).stare.A
+    expect(d).toEqual([1, 1, 1, 1e6, 1, 2, 1, 1, 2])
+    for (const id of ['LU', 'S_LU']) {
+      const f = algoritm(id)!.fisa!
+      const texte = [f.precizie!, ...f.legaturi.flatMap((l) => l.castig ?? [])].filter((t) => / l_kk mic /.test(t.ro))
+      expect(texte.map((t) => [t.ro.includes('l_kk mic față de numerele pe care le împarte'), t.en.includes('l_kk that is small against the numbers it divides')]), id).toEqual([[true, true], [true, true]])
+    }
+  })
+
   it('UTRISb dă exact ce dă UTRIS pe o matrice superior triunghiulară bandă, iar flopii sunt n(2q + 1) pentru n mare', () => {
     pentruFiecare((n, rnd, unde) => {
       for (const q of [0, 1, 2]) {

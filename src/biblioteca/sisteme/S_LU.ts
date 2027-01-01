@@ -26,8 +26,8 @@ const fisa: Fisa = {
     en: 'Solves Ax = b in three steps. First it writes A = LU with algorithm LU (the Crout factorization). The system is then L(Ux) = b: with the notation y = Ux, it solves Ly = b by forward substitution, then Ux = y by back substitution. LU writes both factors over A, without the unit diagonal of U, so, before the two systems, L and U are taken out of A as two triangular matrices, and the diagonal of U is set to 1.',
   },
   precizie: {
-    ro: 'Fără pivotare, un element l_kk mic față de restul liniei k face elementele lui U foarte mari, iar rotunjirile pot strica soluția și la un sistem bine condiționat. În dublă precizie, pentru A = [10⁻²⁰ 1; 1 1] și b = (1, 2), x iese (0, 1), deși soluția exactă este foarte aproape de (1, 1).',
-    en: 'Without pivoting, an entry l_kk that is small against the rest of row k makes the entries of U very large, and rounding can spoil the solution even of a well-conditioned system. In double precision, for A = [10⁻²⁰ 1; 1 1] and b = (1, 2), x comes out (0, 1), although the exact solution is very close to (1, 1).',
+    ro: 'Fără pivotare, un element l_kk mic față de numerele pe care le împarte face elementele lui U foarte mari, iar rotunjirile pot strica soluția și la un sistem bine condiționat. În dublă precizie, pentru A = [10⁻²⁰ 1; 1 1] și b = (1, 2), x iese (0, 1), deși soluția exactă este foarte aproape de (1, 1).',
+    en: 'Without pivoting, an entry l_kk that is small against the numbers it divides makes the entries of U very large, and rounding can spoil the solution even of a well-conditioned system. In double precision, for A = [10⁻²⁰ 1; 1 1] and b = (1, 2), x comes out (0, 1), although the exact solution is very close to (1, 1).',
   },
   echivalent: [
     {
@@ -232,8 +232,8 @@ x ← UTRIS(U, y)`,
         en: 'It factorizes A itself, not PA: it swaps no equations.',
       },
       castig: {
-        ro: 'Lipsesc cele ≈ n²/2 comparații și vectorul p, dar S_LU se oprește la un l_kk nul și pe sisteme cu soluție unică. Un l_kk mic față de restul liniei k poate strica soluția. În calcul exact, S_GPP rezolvă orice sistem cu A nesingulară.',
-        en: 'The ≈ n²/2 comparisons and the vector p are not needed, but S_LU stops at a zero l_kk also on systems with a unique solution. An l_kk that is small against the rest of row k can spoil the solution. In exact arithmetic, S_GPP solves any system with A nonsingular.',
+        ro: 'Lipsesc cele ≈ n²/2 comparații și vectorul p, dar S_LU se oprește la un l_kk nul și pe sisteme cu soluție unică. Un l_kk mic față de numerele pe care le împarte poate strica soluția. În calcul exact, S_GPP rezolvă orice sistem cu A nesingulară.',
+        en: 'The ≈ n²/2 comparisons and the vector p are not needed, but S_LU stops at a zero l_kk also on systems with a unique solution. An l_kk that is small against the numbers it divides can spoil the solution. In exact arithmetic, S_GPP solves any system with A nonsingular.',
       },
     },
   ],
