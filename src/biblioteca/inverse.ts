@@ -57,8 +57,8 @@ export function verificaInversaTriunghiulara(d: DateVerificare, nume: string): V
       valoare = Math.max(valoare, Math.abs(termeni.reduce((s, x) => s + x, i === j ? -1 : 0)) / (marime || 1))
     }
   const text = {
-    ro: `${nume}X față de I, cu X inversa calculată; diferența de la fiecare element, împărțită la suma modulelor termenilor lui`,
-    en: `${nume}X against I, with X the computed inverse; the difference at each entry, divided by the sum of the absolute values of its terms`,
+    ro: `${nume}X față de I, cu X inversa calculată; cel mai mare raport dintre diferența de la un element și suma modulelor termenilor lui`,
+    en: `${nume}X against I, with X the computed inverse; the largest ratio of the difference at an entry to the sum of the absolute values of its terms`,
   }
   return [{ text, fel: 'reziduu', valoare }, ...eroareInversei(T, X, nume)]
 }

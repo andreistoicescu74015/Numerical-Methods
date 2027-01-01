@@ -42,6 +42,17 @@ describe('inversele scrise peste matrice', () => {
     expect(reziduul(id, intrari, algoritm(id)!.sursa.replace('-(Σ', '(Σ'))).toBeGreaterThan(0.1)
   })
 
+  it.each([['LINV', { L: [[2, 1], [1, 3]] }], ['UINV', { U: [[2, 1], [1, 3]] }]])('%s: rândul verificării arată un singur număr, cel mai mare dintre rapoartele elementelor, și o spune', (id, intrari) => {
+    const [[T, A]] = Object.entries(intrari)
+    const { rez } = ruleaza(id, intrari)
+    const X = linii(rez.stare[T] as Matrice)
+    const rapoarte = ori(A, X).flatMap((l, i) => l.map((x, j) => Math.abs(x - (i === j ? 1 : 0)) / A[i].reduce((s, a, k) => s + Math.abs(a * X[k][j]), 0)))
+    expect(new Set(rapoarte).size).toBeGreaterThan(1)
+    const [{ valoare, text }] = verifica(algoritm(id)!, intrari, rez.stare, rez.scalari)
+    expect(valoare).toBeCloseTo(Math.max(...rapoarte), 12)
+    expect([text.ro, text.en]).toEqual([expect.stringContaining('cel mai mare raport'), expect.stringContaining('the largest ratio')])
+  })
+
   it('verificarea unei inverse nu dă vina pe o rulare bună: linii și coloane de mărimi foarte diferite, un zero ieșit din rotunjiri', () => {
     const r = generator(5)
     for (let t = 0; t < 200; t++) {
