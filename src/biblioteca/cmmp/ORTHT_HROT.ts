@@ -60,8 +60,8 @@ const fisa: Fisa = {
     en: 'Brings an upper Hessenberg matrix H, with n + 1 rows and n columns, to upper triangular form R with one Givens rotation for each column: P_(n,n+1) ··· P_(2,3) P_(1,2) H = R, so H = QR with Q = P_(1,2)ᵀ P_(2,3)ᵀ ··· P_(n,n+1)ᵀ orthogonal. H has zeros below the first subdiagonal (h_ij = 0 for i > j + 1), so column k has a single entry to annihilate, h_{k+1,k}. With ρ the norm of the pair (h_kk, h_{k+1,k}), c_k = h_kk / ρ and s_k = h_{k+1,k} / ρ, the rotation P_(k,k+1) takes the pair into (ρ, 0); the same rotation is then applied to rows k and k + 1 in the next columns. R overwrites H and has a positive diagonal, and two numbers are kept from each rotation, c_k and s_k. The matrix Q is not formed.',
   },
   precizie: {
-    ro: 'Când coloana k este combinație liniară a celor dinainte, sau foarte aproape de una, h_kk poate ieși la pasul k, din rotunjiri, 0 sau un număr foarte mic. Dacă și h_{k+1,k} = 0, rularea se oprește în primul caz la împărțirea la ρ, chiar dacă toate coloanele sunt liniar independente, iar în al doilea merge mai departe, cu H = QR până la rotunjiri la sfârșit.',
-    en: 'When column k is a linear combination of the ones before it, or very close to one, h_kk can come out at step k, from rounding, as 0 or as a very small number. If h_{k+1,k} = 0 too, in the first case the run stops at the division by ρ, even if all the columns are linearly independent, and in the second it goes on, with H = QR up to rounding at the end.',
+    ro: 'Când coloana k este combinație liniară a celor dinainte, sau foarte aproape de una, h_kk poate ieși la pasul k, din rotunjiri, 0 sau un număr foarte mic; dacă și h_{k+1,k} = 0, rularea se oprește în primul caz la împărțirea la ρ, chiar dacă toate coloanele sunt liniar independente, iar în al doilea merge mai departe și, când ajunge la capăt, H = QR până la rotunjiri. Rularea se oprește și când pătratele elementelor ies din dubla precizie: la elemente de ordinul 10²⁰⁰, la calculul lui ρ, iar la elemente de ordinul 10⁻¹⁷⁰, unde iese ρ = 0, la împărțirea la el.',
+    en: 'When column k is a linear combination of the ones before it, or very close to one, h_kk can come out at step k, from rounding, as 0 or as a very small number; if h_{k+1,k} = 0 too, in the first case the run stops at the division by ρ, even if all the columns are linearly independent, and in the second it goes on and, when it gets to the end, H = QR up to rounding. The run also stops when the squares of the entries leave the range of double precision: for entries of the order of 10²⁰⁰, at the computation of ρ, and for entries of the order of 10⁻¹⁷⁰, where ρ = 0 comes out, at the division by it.',
   },
   alegere: {
     ro: 'Când H este superior Hessenberg: o coloană are un singur element de anulat, iar pe fiecare dintre cele următoare o rotație face 6 flopi, față de 8 la reflectorul din ORTHT_H.',
@@ -115,12 +115,12 @@ const fisa: Fisa = {
       greseala: {
         loc: PROBLEMA,
         scrie: {
-          ro: 'În seminar, din algoritmul cu rotații lipsește cazul ρ = 0, deși lui H i se cere doar să fie superior Hessenberg: când o coloană este combinație liniară a celor dinainte, pasul ei împarte la 0.',
-          en: 'In the seminar, the case ρ = 0 is missing from the algorithm with rotations, although H is only asked to be upper Hessenberg: when a column is a linear combination of the ones before it, its step divides by 0.',
+          ro: 'În seminar, din algoritmul cu rotații lipsește cazul ρ = 0, deși lui H i se cere doar să fie superior Hessenberg: în calcul exact, când o coloană este combinație liniară a celor dinainte, pasul ei împarte la 0.',
+          en: 'In the seminar, the case ρ = 0 is missing from the algorithm with rotations, although H is only asked to be upper Hessenberg: in exact arithmetic, when a column is a linear combination of the ones before it, its step divides by 0.',
         },
         corect: {
-          ro: 'Când ρ = 0 nu este nimic de anulat: c_k = 1 și s_k = 0, adică rotația este matricea unitate.',
-          en: 'When ρ = 0 there is nothing to annihilate: c_k = 1 and s_k = 0, that is the rotation is the identity matrix.',
+          ro: 'Când ρ = 0, trebuie luate c_k = 1 și s_k = 0, adică rotația este matricea unitate: în calcul exact, atunci nu este nimic de anulat.',
+          en: 'When ρ = 0, c_k = 1 and s_k = 0 must be taken, that is the rotation is the identity matrix: in exact arithmetic, there is then nothing to annihilate.',
         },
       },
     },
@@ -220,6 +220,16 @@ pentru k = 1 : n
         en: 'The entry h_21 is the first number of double precision larger than h_11 = 3.5, so columns 1 and 2 are not proportional, and all three are linearly independent. Rounded, however, c_1 and s_1 come out equal, so h_22 becomes −s_1 + c_1 = 0. Since h_32 is 0 from the start, at step 2 ρ = 0 and the run stops at the division by it. In exact arithmetic it would run to the end.',
       },
       valori: { H: [[3.5, 1, 1], [3.5000000000000004, 1, 2], [0, 0, 3], [0, 0, 4]] },
+      final: 'eroare',
+    },
+    {
+      id: 'foarte-mici',
+      titlu: { ro: 'elemente de ordinul 10⁻¹⁷⁰', en: 'entries of the order of 10⁻¹⁷⁰' },
+      explicatie: {
+        ro: 'Coloanele sunt liniar independente, dar pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci se rotunjesc la 0. La pasul 1 iese ρ = 0, iar rularea se oprește la împărțirea la el, în calculul lui c_1. Cu H împărțită la 3 · 10⁻¹⁷⁰, cel mai mare element al ei, rularea ajunge la capăt.',
+        en: 'The columns are linearly independent, but the squares of the entries, of the order of 10⁻³⁴⁰, are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so they are rounded to 0. At step 1 ρ = 0 comes out, and the run stops at the division by it, in the computation of c_1. With H divided by 3 · 10⁻¹⁷⁰, its largest entry, the run gets to the end.',
+      },
+      valori: { H: [[1e-170, 1e-170], [2e-170, 3e-170], [0, 1e-170]] },
       final: 'eroare',
     },
     {

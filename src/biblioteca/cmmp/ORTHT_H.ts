@@ -20,8 +20,8 @@ const invariant: Invariant = {
   seMentine: {
     formula: deLaQR.seMentine?.formula,
     text: {
-      ro: 'La începutul pasului k, primele k − 1 coloane au zerouri sub diagonală, iar matricea curentă este superior Hessenberg, deci în coloana k, de la diagonală în jos, doar h_kk și h_ik, cu i = k + 1, pot fi nenule. Vectorul u_k are aceste două elemente, cu σ adunat la primul, și zerouri în rest, deci U_k schimbă doar liniile k și i. Produsul scalar dintre u_k și coloana k este σ² + σ h_kk = σ u_kk = β_k, deci din coloana k se scade chiar u_k: pe diagonală rămâne −σ (instrucțiunea h_kk ← r_kk = −σ), iar sub ea, zero (instrucțiunea următoare). Ultimele două instrucțiuni scad din coloana j > k vectorul u_k înmulțit cu τ (împărțirea cere β_k ≠ 0). În primele k − 1 coloane liniile k și i au doar zerouri, deci nu se schimbă nimic. Zerourile de sub diagonală ocupă astfel primele k coloane, iar liniile de sub linia i nu s-au schimbat, deci matricea este tot superior Hessenberg. U_k este ortogonală, deci păstrează norma euclidiană a fiecărei coloane. Dacă la k = n iese σ = 0, coloana n are deja zerouri de la diagonală în jos, iar pasul nu schimbă nimic.',
-      en: 'At the start of step k, the first k − 1 columns have zeros below the diagonal, and the current matrix is upper Hessenberg, so in column k, from the diagonal down, only h_kk and h_ik, with i = k + 1, can be nonzero. The vector u_k has these two entries, with σ added to the first one, and zeros elsewhere, so U_k changes only rows k and i. The dot product of u_k and column k is σ² + σ h_kk = σ u_kk = β_k, so exactly u_k is subtracted from column k: −σ is left on the diagonal (the instruction h_kk ← r_kk = −σ), and zero below it (the next instruction). The last two instructions subtract the vector u_k times τ from column j > k (the division needs β_k ≠ 0). In the first k − 1 columns rows k and i have only zeros, so nothing changes. The zeros below the diagonal thus fill the first k columns, and the rows below row i have not changed, so the matrix is still upper Hessenberg. U_k is orthogonal, so it keeps the Euclidean norm of every column. If σ = 0 comes out at k = n, column n already has zeros from the diagonal down, and the step changes nothing.',
+      ro: 'La începutul pasului k, primele k − 1 coloane au zerouri sub diagonală, iar matricea curentă este superior Hessenberg, deci în coloana k, de la diagonală în jos, doar h_kk și h_ik, cu i = k + 1, pot fi nenule. Vectorul u_k are aceste două elemente, cu σ adunat la primul, și zerouri în rest, deci U_k schimbă doar liniile k și i. Produsul scalar dintre u_k și coloana k este σ² + σ h_kk = σ u_kk = β_k, deci din coloana k se scade chiar u_k: pe diagonală rămâne −σ (instrucțiunea h_kk ← r_kk = −σ), iar sub ea, zero (instrucțiunea următoare). Ultimele două instrucțiuni scad din coloana j > k vectorul u_k înmulțit cu τ (împărțirea cere β_k ≠ 0). În primele k − 1 coloane liniile k și i au doar zerouri, deci nu se schimbă nimic. Zerourile de sub diagonală ocupă astfel primele k coloane, iar liniile de sub linia i nu s-au schimbat, deci matricea este tot superior Hessenberg. U_k este ortogonală, deci păstrează norma euclidiană a fiecărei coloane. Dacă la k = n iese σ = 0, atunci, în calcul exact, coloana n are deja zerouri de la diagonală în jos, iar pasul nu schimbă nimic.',
+      en: 'At the start of step k, the first k − 1 columns have zeros below the diagonal, and the current matrix is upper Hessenberg, so in column k, from the diagonal down, only h_kk and h_ik, with i = k + 1, can be nonzero. The vector u_k has these two entries, with σ added to the first one, and zeros elsewhere, so U_k changes only rows k and i. The dot product of u_k and column k is σ² + σ h_kk = σ u_kk = β_k, so exactly u_k is subtracted from column k: −σ is left on the diagonal (the instruction h_kk ← r_kk = −σ), and zero below it (the next instruction). The last two instructions subtract the vector u_k times τ from column j > k (the division needs β_k ≠ 0). In the first k − 1 columns rows k and i have only zeros, so nothing changes. The zeros below the diagonal thus fill the first k columns, and the rows below row i have not changed, so the matrix is still upper Hessenberg. U_k is orthogonal, so it keeps the Euclidean norm of every column. If σ = 0 comes out at k = n, then, in exact arithmetic, column n already has zeros from the diagonal down, and the step changes nothing.',
     },
   },
 }
@@ -41,8 +41,8 @@ const fisa: Fisa = {
     en: 'Brings an upper Hessenberg matrix H, with n + 1 rows and n columns, to upper triangular form R with n Householder reflectors: U_n ··· U_1 H = R, so H = QR with Q = U_1 ··· U_n orthogonal. H has zeros below the first subdiagonal (h_ij = 0 for i > j + 1), so column k has a single entry to annihilate, h_{k+1,k}. This is why the vector u_k has only two components that can be nonzero, u_kk and u_{k+1,k}, and step k changes only rows k and k + 1. R overwrites H, the vectors u_k go into the columns of U, and the scalars β_k = ‖u_k‖²/2 into the vector β. The matrix Q is not formed.',
   },
   precizie: {
-    ro: 'Când coloana k este combinație liniară a celor dinainte, sau foarte aproape de una, h_kk poate ieși la pasul k, din rotunjiri, 0 sau un număr foarte mic. Dacă și h_{k+1,k} = 0, rularea se oprește în primul caz la împărțirea la β_k, pentru k < n, chiar dacă toate coloanele sunt liniar independente, iar în al doilea merge până la capăt, cu H = QR până la rotunjiri.',
-    en: 'When column k is a linear combination of the ones before it, or very close to one, h_kk can come out at step k, from rounding, as 0 or as a very small number. If h_{k+1,k} = 0 too, in the first case the run stops at the division by β_k, for k < n, even if all the columns are linearly independent, and in the second it runs to the end, with H = QR up to rounding.',
+    ro: 'Când coloana k este combinație liniară a celor dinainte, sau foarte aproape de una, h_kk poate ieși la pasul k, din rotunjiri, 0 sau un număr foarte mic; dacă și h_{k+1,k} = 0, rularea se oprește în primul caz la împărțirea la β_k, pentru k < n, chiar dacă toate coloanele sunt liniar independente, iar în al doilea merge mai departe și, când ajunge la capăt, H = QR până la rotunjiri. Rularea se oprește și când pătratele elementelor ies din dubla precizie: la elemente de ordinul 10²⁰⁰, la calculul lui σ, iar la elemente de ordinul 10⁻¹⁷⁰, unde iese σ = 0, la împărțirea la β_k, pentru k < n.',
+    en: 'When column k is a linear combination of the ones before it, or very close to one, h_kk can come out at step k, from rounding, as 0 or as a very small number; if h_{k+1,k} = 0 too, in the first case the run stops at the division by β_k, for k < n, even if all the columns are linearly independent, and in the second it goes on and, when it gets to the end, H = QR up to rounding. The run also stops when the squares of the entries leave the range of double precision: for entries of the order of 10²⁰⁰, at the computation of σ, and for entries of the order of 10⁻¹⁷⁰, where σ = 0 comes out, at the division by β_k, for k < n.',
   },
   alegere: {
     ro: 'Când se cer reflectorii, nu rotațiile: R este, în calcul exact și până la semnul liniilor, cea de la ORTHT_HROT, dar costă 4n² + 2n flopi, nu 3n² + 2n.',
@@ -134,12 +134,12 @@ const fisa: Fisa = {
       greseala: {
         loc: PROBLEMA,
         scrie: {
-          ro: 'În seminar, din algoritmul cu reflectori lipsește cazul σ = 0, deși lui H i se cere doar să fie superior Hessenberg: când o coloană k < n este combinație liniară a celor dinainte, β_k = 0, iar pasul împarte la el.',
-          en: 'In the seminar, the case σ = 0 is missing from the algorithm with reflectors, although H is only asked to be upper Hessenberg: when a column k < n is a linear combination of the ones before it, β_k = 0, and the step divides by it.',
+          ro: 'În seminar, din algoritmul cu reflectori lipsește cazul σ = 0, deși lui H i se cere doar să fie superior Hessenberg: în calcul exact, când o coloană k < n este combinație liniară a celor dinainte, β_k = 0, iar pasul împarte la el.',
+          en: 'In the seminar, the case σ = 0 is missing from the algorithm with reflectors, although H is only asked to be upper Hessenberg: in exact arithmetic, when a column k < n is a linear combination of the ones before it, β_k = 0, and the step divides by it.',
         },
         corect: {
-          ro: 'Când σ = 0 nu este nimic de anulat: β_k = 0, iar pasul trebuie sărit, adică U_k = I.',
-          en: 'When σ = 0 there is nothing to annihilate: β_k = 0, and the step must be skipped, that is U_k = I.',
+          ro: 'Când σ = 0, pasul trebuie sărit, cu β_k = 0, adică U_k = I: în calcul exact, atunci nu este nimic de anulat.',
+          en: 'When σ = 0, the step must be skipped, with β_k = 0, that is U_k = I: in exact arithmetic, there is then nothing to annihilate.',
         },
       },
     },
@@ -252,6 +252,16 @@ pentru k = 1 : n
         en: 'In double precision 0.2 is stored rounded, slightly larger, so 5 · 0.2 − 1 · 1 = 2⁻⁵⁴, not 0, and the columns are linearly independent. At step 2, however, the roundings give h_22 = 0, and h_32 is 0 from the start: β_2 = 0 and the run stops at the division by it. In exact arithmetic it would run to the end.',
       },
       valori: { H: [[5, 1, 1], [1, 0.2, 1], [0, 0, 3], [0, 0, 4]] },
+      final: 'eroare',
+    },
+    {
+      id: 'foarte-mici',
+      titlu: { ro: 'elemente de ordinul 10⁻¹⁷⁰', en: 'entries of the order of 10⁻¹⁷⁰' },
+      explicatie: {
+        ro: 'Coloanele sunt liniar independente, dar pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci se rotunjesc la 0. La pasul 1 ies σ = 0 și β_1 = 0, iar rularea se oprește la împărțirea la β_1. Cu H împărțită la 3 · 10⁻¹⁷⁰, cel mai mare element al ei, rularea ajunge la capăt.',
+        en: 'The columns are linearly independent, but the squares of the entries, of the order of 10⁻³⁴⁰, are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so they are rounded to 0. At step 1 σ = 0 and β_1 = 0 come out, and the run stops at the division by β_1. With H divided by 3 · 10⁻¹⁷⁰, its largest entry, the run gets to the end.',
+      },
+      valori: { H: [[1e-170, 1e-170], [2e-170, 3e-170], [0, 1e-170]] },
       final: 'eroare',
     },
     {
