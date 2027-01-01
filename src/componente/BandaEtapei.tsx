@@ -239,6 +239,7 @@ export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBand
   const { tex, text, notiuni } = etape[nr]
   const aici = `${oprire} ${text}`
   const [deschisaLa, setDeschisaLa] = useState<string | null>(null)
+  const butonul = useRef<HTMLButtonElement>(null)
   if (deschisaLa !== null && deschisaLa !== aici) setDeschisaLa(null)
   const a = asezare.etape[nr]
   const desfacuta = a.pliata && deschisaLa === aici
@@ -250,6 +251,13 @@ export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBand
     // tasta nu mai închide și altceva în pagină
     e.stopPropagation()
     setDeschisaLa(null)
+    // o noțiune care dispare nu ia cu ea și locul tastaturii
+    butonul.current!.focus()
+  }
+  // "+1" dispare când banda se desface, iar Esc se ascultă doar din ea: tastatura trece pe "mai puțin"
+  const laPlus = () => {
+    setDeschisaLa(aici)
+    butonul.current!.focus()
   }
 
   const formula = (rand: number[]) =>
@@ -277,14 +285,14 @@ export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBand
                   {notiuni.slice(0, a.etichete).map(eticheta)}
                   {!desfacuta && ascunse.length > 0 && (
                     // pentru maus, același lucru cu "mai mult"
-                    <button type="button" className="card-notiune banda-plus" tabIndex={-1} aria-label={`+${ascunse.length}: ${ascunse.map((n) => n.nume).join(', ')}`} onClick={() => setDeschisaLa(aici)}>
+                    <button type="button" className="card-notiune banda-plus" tabIndex={-1} aria-label={`+${ascunse.length}: ${ascunse.map((n) => n.nume).join(', ')}`} onClick={laPlus}>
                       +{ascunse.length}
                     </button>
                   )}
                 </span>
               )}
               {a.pliata && (
-                <button type="button" className="banda-buton" aria-expanded={desfacuta} onClick={() => setDeschisaLa(desfacuta ? null : aici)}>
+                <button ref={butonul} type="button" className="banda-buton" aria-expanded={desfacuta} onClick={() => setDeschisaLa(desfacuta ? null : aici)}>
                   {buton}
                 </button>
               )}

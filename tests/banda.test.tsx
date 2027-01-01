@@ -221,10 +221,21 @@ describe('"mai mult"', () => {
     expect(d.etichete()).toEqual(['Eliminarea gaussiană', '+1'])
   })
 
-  it('"+1" face același lucru', async () => {
+  it('"+1" face același lucru și lasă tastatura pe buton, deci Esc strânge banda la loc', async () => {
     const d = await deseneaza(G2)
     await apasa(d.banda().querySelector('.banda-plus'))
     expect(d.buton()!.getAttribute('aria-expanded')).toBe('true')
+    expect(document.activeElement).toBe(d.buton())
+  })
+
+  it('Esc pe noțiunea care dispare trece tastatura pe buton', async () => {
+    const d = await deseneaza(G2)
+    await apasa(d.buton())
+    const aDoua = d.banda().querySelectorAll<HTMLButtonElement>('button.card-notiune')[1]
+    aDoua.focus()
+    await act(async () => void aDoua.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(aDoua.isConnected).toBe(false)
+    expect(document.activeElement).toBe(d.buton())
   })
 
   it('se strânge cu Esc, fără ca tasta să ajungă și la pagină', async () => {
