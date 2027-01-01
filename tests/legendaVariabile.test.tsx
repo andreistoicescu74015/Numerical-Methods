@@ -53,7 +53,7 @@ describe('rândurile', () => {
     expect(scurt(r)).toEqual([['k', '1'], ['i_k', '3'], ['p', '3 0*']])
     const g = await deseneaza(r)
     expect(citite(g)).toEqual([
-      ['k', '1', 'indice de buclă, scris pe marginea grilei'],
+      ['k', '1', 'indice de buclă'],
       ['i_k', '3', 'linia celui mai mare element, în modul, din coloana k, de la diagonală în jos'],
       ['p', '(3, 0)', 'pk este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimicp2 nu are o valoare calculată'],
     ])

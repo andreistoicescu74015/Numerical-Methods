@@ -15,7 +15,8 @@ export const BANDA = {
 
 export const VARIABILE = {
   titlu: { ro: 'Variabile', en: 'Variables' },
-  indice: { ro: 'indice de buclă, scris pe marginea grilei', en: 'loop index, on the margin of the grid' },
+  // fără "pe marginea grilei": numele nu este acolo la o oprire care nu atinge nicio celulă a lui
+  indice: { ro: 'indice de buclă', en: 'loop index' },
   // înaintea textului unui scalar rămas de la alți indici; {0}: "k = 1" sau "k = 1, j = 3"
   la: { ro: 'la {0}:', en: 'at {0}:' },
   // în locul valorii unui tablou de numere
