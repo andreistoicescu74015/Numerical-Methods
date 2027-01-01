@@ -30,8 +30,8 @@ const vederi: Vedere[] = [
   {
     nume: 'Q',
     text: {
-      ro: 'Q = P_12ᵀP_23ᵀ ··· din rotațiile calculate până acum; algoritmul nu o formează. La sfârșit, H − μI = QR și H′ = QᵀHQ',
-      en: 'Q = P_12ᵀP_23ᵀ ··· from the rotations computed so far; the algorithm never forms it. At the end, H − μI = QR and H′ = QᵀHQ',
+      ro: 'Q = P_12ᵀP_23ᵀ ··· din rotațiile calculate până acum; algoritmul nu o formează. Dacă H este superior Hessenberg, la sfârșit H − μI = QR și H′ = QᵀHQ',
+      en: 'Q = P_12ᵀP_23ᵀ ··· from the rotations computed so far; the algorithm never forms it. If H is upper Hessenberg, at the end H − μI = QR and H′ = QᵀHQ',
     },
     calcul: (m) => {
       const [H, j] = [patrata(m), rotatii(m)]
@@ -41,8 +41,8 @@ const vederi: Vedere[] = [
   {
     nume: 'R',
     text: {
-      ro: 'R = Qᵀ(H − μI), cu H cea de la intrare; în grilă, înmulțirile la dreapta scriu RQ peste ea',
-      en: 'R = Qᵀ(H − μI), with H the one at the input; in the grid, the multiplications on the right write RQ over it',
+      ro: 'R = Qᵀ(H − μI), cu H cea de la intrare. Dacă H este superior Hessenberg, în grilă înmulțirile la dreapta scriu RQ peste ea',
+      en: 'R = Qᵀ(H − μI), with H the one at the input. If H is upper Hessenberg, in the grid the multiplications on the right write RQ over it',
     },
     calcul: (m) => {
       const [H, j] = [patrata(m), rotatii(m)]
