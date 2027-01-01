@@ -448,6 +448,8 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('inferior', 'superior', 'triunghiularaUnitate'), b)).toEqual([{ id: 'PROBA', fel: 'cere', intrare: 'R', naturi: ['superior'], prin: 'superiorBanda', inPlus: ['diagonalaNenula'], baza: 'G', castig }])
     // nu și la tipurile mai largi: la ele stă doar un algoritm care le cere sau care este adaptat la ele
     for (const id of STRUCTURI.filter((x) => x !== 'superior')) expect(lista([id], b), id).not.toContain('PROBA cere')
+    // tridiagonalaSpd implică tridiagonala, deși desenul ei, simetric, nu este al niciunui tip
+    expect(STRUCTURI.filter((id) => lista([id], [cuR('PROBA', 'tridiagonalaSpd')]).includes('PROBA cere'))).toEqual(['tridiagonala'])
     // tipul cerut și cu numele lui trece înainte
     expect(algoritmiiTipului(pagina('superior'), [cuR('DOUA', 'superiorBanda', 'superior')])).toMatchObject([{ prin: 'superior', inPlus: ['superiorBanda'] }])
     // față de o bază care cere și ea tipul, prin altă natură, câștigul nu vine din el
