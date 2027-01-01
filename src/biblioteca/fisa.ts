@@ -311,7 +311,7 @@ export interface MatriceData {
   // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma. La o
   // matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt tipurile primelor n linii.
   naturi: [string, ...string[]]
-  // care matrice este si ce intrari o dau, fara punct la sfarsit: "I + uvᵀ, dată prin u și v"
+  // care matrice este si ce intrari o dau, fiecare cu numele ei, fara punct la sfarsit: "I + uvᵀ, dată prin vectorii u și v"
   text: Text
   // matricea, calculata din intrari; toate, cand sunt mai multe: factorii unui produs
   calcul: (v: Valori) => number[][][]
@@ -378,7 +378,8 @@ export interface Fisa {
   intrari: Intrare[]
   // primul este cel de pornire
   exemple: [Exemplu, ...Exemplu[]]
-  // lipsa: matricea problemei este prima intrare matrice, iar tipul ei se citeste din `ipoteze`
+  // lipsa: matricea problemei este o intrare, iar tipul ei se citeste din `ipoteze`, sau problema nu porneste de la o
+  // matrice (norma unui vector, un reflector)
   matrice?: MatriceData
   // numele iesirilor, in ordinea in care le intoarce un apel si functia Python
   iesiri: string[]

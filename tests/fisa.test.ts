@@ -26,21 +26,31 @@ const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
   return { program, rez: urma(program, v, { cifre }) }
 }
 const cade = (a: Algoritm, v: Valori, rez: Rezultat, cifre?: number) => verifica(a, v, rez.stare, rez.scalari, cifre).some((r) => r.fel === 'reziduu' && !(r.valoare <= (r.prag ?? PRAG)))
-// Tipurile de formă din meniu: ce poziții sunt 0, simetria, I + uvᵀ. Cele care vorbesc despre valori sunt ipoteze ale
-// intrărilor, iar o bandă are nevoie de lățimi, care nu sunt aici.
+// Tipurile din meniu pe care le poate declara `matrice`. Dintre celelalte, 'oarecare' nu cere nimic, o bandă are nevoie de
+// lățimi, care nu sunt aici, iar că matricea este nesingulară, are submatricele lider nesingulare, este diagonal dominantă
+// sau are o valoare proprie dominantă ține de ipotezele intrărilor.
 const NU_FORME = ['oarecare', 'banda', 'nesingulara', 'singulara', 'lider', 'dominanta', 'cuValoareDominanta']
 const FORME = NATURI.filter((d) => d.meniu && d.incalca && !NU_FORME.includes(d.id)).map((d) => d.id)
 // Ce este greșit în `matrice` a unei fișe, pe valorile date. Tipurile declarate, cu cele implicate de ele, sunt exact
-// tipurile de formă ale matricei calculate din intrări: niciunul fals, niciunul prea larg, niciunul uitat.
-function greseliMatrice(f: Pick<Fisa, 'intrari' | 'problema' | 'matrice'>, valori: Valori[]): string[] {
+// tipurile de formă ale matricei calculate din intrări: niciunul fals, niciunul prea larg, niciunul uitat. Textul numește
+// intrările din care se calculează ea, și numai pe ele.
+function greseliMatrice(f: Fisa, date: Valori[]): string[] {
   const m = f.matrice
   if (!m) return f.intrari.some((i) => i.tip === 'matrice') || ['produs', 'norma', 'transformare'].includes(f.problema) ? [] : ['nicio intrare nu este matrice: `matrice` spune care este cea a problemei']
+  // Și cu semnul fiecărui tablou schimbat, dacă ipotezele o permit: numai cu f pozitiv, Σ ar părea mereu pozitiv definită.
+  const negat = (x: Valori[string]) => (typeof x === 'number' ? -x : x.map((e) => (typeof e === 'number' ? -e : e.map((y) => -y)))) as Valori[string]
+  const schimbate = date.flatMap((v) => f.intrari.filter((i) => i.tip !== 'scalar').map(({ nume }) => ({ ...v, [nume]: negat(v[nume]) })))
+  const valori = [...date, ...schimbate.filter((v) => !incalcate(f, v, natura).length)]
+  const citite = new Set<string>()
+  for (const v of valori) m.calcul(new Proxy(v, { get: (o, nume) => (citite.add(String(nume)), o[String(nume)]) }))
+  const numita = (nume: string, t: string) => new RegExp(`(?<![\\p{L}\\d])${nume}(?![\\p{L}\\d])`, 'u').test(t)
+  const chiarEa = (nume: string) => valori.every((v) => JSON.stringify(m.calcul(v)) === JSON.stringify([v[nume]]))
   // Un tip din meniu este al unei matrice pătrate. Una cu m ≠ n, ca J din descompunerea valorilor singulare, se judecă după
   // pătratul din stânga sus, dacă în afara lui are doar zerouri.
   const calculate = valori.flatMap(m.calcul)
-  const date = calculate.map((A) => A.slice(0, A[0].length).map((l) => l.slice(0, A.length)))
+  const patrate = calculate.map((A) => A.slice(0, A[0].length).map((l) => l.slice(0, A.length)))
   // la limită este o rotunjire a calculului, nu altă formă
-  const are = (id: string) => date.every((A) => incalca(id, A)?.laLimita ?? !incalca(id, A))
+  const are = (id: string) => patrate.every((A) => incalca(id, A)?.laLimita ?? !incalca(id, A))
   const spuse = FORME.filter((id) => m.naturi.some((n) => implicate(n).has(id)))
   return [
     ...m.naturi.filter((n) => !FORME.includes(n)).map((n) => `"${n}" nu este un tip de formă din meniu`),
@@ -48,6 +58,8 @@ function greseliMatrice(f: Pick<Fisa, 'intrari' | 'problema' | 'matrice'>, valor
     ...(calculate.some((A) => A.some((l, i) => l.some((x, j) => x !== 0 && (i >= l.length || j >= A.length)))) ? ['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'] : []),
     ...spuse.filter((id) => !are(id)).map((id) => `matricea nu are "${id}"`),
     ...FORME.filter((id) => are(id) && !spuse.includes(id)).map((id) => `matricea are și "${id}"`),
+    ...f.intrari.filter((i) => chiarEa(i.nume)).map((i) => `matricea este chiar intrarea ${i.nume}: fișa nu are nevoie de \`matrice\``),
+    ...f.intrari.filter(({ nume }) => Object.values(m.text).some((t) => numita(nume, t) !== citite.has(nume))).map(({ nume }) => (citite.has(nume) ? `textul nu numește ${nume}, din care se calculează matricea` : `textul numește ${nume}, din care nu se calculează matricea`)),
     ...(Object.values(m.text).some((t) => t.endsWith('.')) ? ['textul este o parte de propoziție, fără punct la sfârșit'] : []),
   ]
 }
@@ -132,7 +144,8 @@ describe('fișele algoritmilor', () => {
   })
 
   it('matricea dată prin alte intrări: tipul greșit, prea larg, uitat sau nedeclarat', () => {
-    const cu = (naturi: string[], calcul: (v: Valori) => number[][][], ro = 'T, dată prin f și g') => ({ intrari: [], problema: 'sistem', matrice: { naturi, text: { ro, en: '' }, calcul } }) as unknown as Fisa
+    const cu = (naturi: string[], calcul: (v: Valori) => number[][][], ro = 'T, dată prin f și g', ...intrari: [string, 'vector' | 'matrice', ...string[]][]) =>
+      ({ intrari: intrari.map(([nume, tip, ...x]) => ({ nume, tip, ipoteze: x.map((natura) => ({ natura })) })), problema: 'sistem', matrice: { naturi, text: { ro, en: ro.replace('dată prin', 'given by').replace(' și ', ' and ') }, calcul } }) as unknown as Fisa
     const din = (n: number, g: (i: number, j: number) => number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => g(i, j)))
     const plusRang1 = (v: Valori) => [din(3, (i, j) => +(i === j) + (v.u as number[])[i] * (v.v as number[])[j])]
     const T = (v: Valori) => [din(3, (i, j) => (i === j ? (v.f as number[])[i] : Math.abs(i - j) === 1 ? (v.g as number[])[Math.min(i, j)] : 0))]
@@ -152,6 +165,20 @@ describe('fișele algoritmilor', () => {
       expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 0))), fg)).toEqual([])
       expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 5))), fg)).toEqual(['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'])
     }
+    // rotunjirile lui uvᵀ lasă I + uvᵀ la limită, ceea ce nu este altă formă
+    expect(greseliMatrice(cu(['unitatePlusRang1'], plusRang1), [{ u: [0.1, 0.2, 0.3], v: [0.7, 0.1, 0.3] }])).toEqual([])
+    // Σ numai pe valori pozitive: cu semnul schimbat se vede că nu este mereu pozitiv definită
+    const sigma = (...naturi: string[]) => cu(naturi, (v) => T({ f: v.f, g: [0, 0] }), 'Σ, dată prin f', ['f', 'vector'])
+    expect(greseliMatrice(sigma('diagonala'), [{ f: [1, 3, 2] }])).toEqual([])
+    expect(greseliMatrice(sigma('diagonala', 'spd'), [{ f: [1, 3, 2] }]).sort()).toEqual(['matricea nu are "semidefinita"', 'matricea nu are "spd"'])
+    // un semn schimbat pe care ipotezele nu îl permit nu se încearcă: −L nu mai are 1 pe diagonală
+    const L = { L: [[1, 0, 0], [2, 1, 0], [-1, 3, 1]] }
+    const transpusa = (v: Valori) => [din(3, (i, j) => (v.L as number[][])[j][i])]
+    expect(greseliMatrice(cu(['triunghiularaUnitate', 'superior'], transpusa, 'Lᵀ, dată prin L', ['L', 'matrice', 'triunghiularaUnitate']), [L])).toEqual([])
+    // matricea este o intrare, deci tipul ei se citește din ipotezele ei
+    expect(greseliMatrice(cu(['triunghiularaUnitate', 'inferior'], (v) => [v.L as number[][]], 'L, dată prin L', ['L', 'matrice', 'triunghiularaUnitate']), [L])).toEqual(['matricea este chiar intrarea L: fișa nu are nevoie de `matrice`'])
+    // textul numește altă intrare decât cele din care se calculează matricea
+    expect(greseliMatrice(cu(['tridiagonala', 'simetrica'], T, 'T, dată prin f și h', ['f', 'vector'], ['g', 'vector'], ['h', 'vector']), fg.map((v) => ({ ...v, h: [1] })))).toEqual(['textul nu numește g, din care se calculează matricea', 'textul numește h, din care nu se calculează matricea'])
     const faraMatrice = (problema: string) => greseliMatrice({ intrari: [{ nume: 'f', tip: 'vector' }], problema } as unknown as Fisa, fg).length
     expect([faraMatrice('sistem'), faraMatrice('transformare')]).toEqual([1, 0])
   })
