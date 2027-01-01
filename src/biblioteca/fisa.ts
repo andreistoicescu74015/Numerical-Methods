@@ -129,8 +129,7 @@ export interface Legatura {
   // ce este altfel aici fata de celalalt
   schimbare: Text
   // Ce se castiga sau ce se pierde: flopi, memorie, stabilitate. Prima propozitie spune castigul si pretul, pentru ca
-  // blocul "De reținut" o poate arata doar pe ea. Se poate citi si pe pagina celuilalt algoritm, deci ii numeste pe
-  // amandoi, fara "aici".
+  // blocul "De reținut" o poate arata doar pe ea. Se poate citi si pe pagina celuilalt algoritm, deci nu spune "aici".
   castig?: Text
   // Cum se obtin intrarile celuilalt din cele de aici: numele care difera ({ T: 'A' }), sau o functie,
   // cand matricea celuilalt nu este o intrare de aici (A = I + uvᵀ, din u si v). Lipsa: aceleasi nume.
