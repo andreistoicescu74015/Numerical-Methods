@@ -197,6 +197,13 @@ describe('comparația cu alt algoritm', () => {
     expect(diferenta(ruleazaPe(algoritm('GPPb')!, { A, r: 1, q: 1 }, 0), gpp)).toEqual({ nume: 'A', altaOrdine: 'linii' })
   })
 
+  it('factorii calculați de CROUT_HESS pe exemplul lui sunt cei ai lui LU: panoul spune diferența, 0', () => {
+    const hess = algoritm('CROUT_HESS')!
+    const { H } = hess.fisa!.exemple[0].valori as Intrari
+    const lu = compatibili('CROUT_HESS', definitiiPe(hess, { H })).find((r) => r.alg.id === 'LU')!
+    expect(diferenta(ruleazaPe(hess, { H }, 0), ruleazaPe(lu.alg, lu.intrari({ H })!, 0), lu.numeAici)).toEqual({ nume: 'H', valoare: 0 })
+  })
+
   it('interschimbările se citesc din ce a făcut rularea, nu dintr-un vector cu un anumit nume, și numără și coloanele', () => {
     // eliminarea cu pivotare completa, cu rezultatul lui GPP: liniile in p, coloanele in q
     const GPC = {

@@ -319,6 +319,7 @@ pentru k = 2 : n
   zerouri: { tablou: 'H', zero: (i, j) => i > j + 1 },
   vederi,
   invariant,
+  matriceRezultat: 'crout',
 
   numpy: [
     '# NumPy nu are factorizarea Crout: se verifica H = LU cu L, U luate din rezultat',

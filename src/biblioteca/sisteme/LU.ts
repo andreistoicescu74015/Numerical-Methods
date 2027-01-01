@@ -212,6 +212,7 @@ pentru k = 1 : n
 
   vederi: factoriCrout('A'),
   invariant: invariantCrout('A', ALGORITM),
+  matriceRezultat: 'crout',
 
   numpy: [
     '# NumPy nu are factorizarea Crout: se verifica A = LU cu L, U luate din rezultat',
