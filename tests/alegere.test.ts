@@ -7,7 +7,7 @@ import { BANDA_PIVOT_NUL, SPD_NEDOMINANTA } from '../src/contraexemple'
 import type { Intrari } from '../src/motor/interpretor'
 import { reflector, rezolva } from '../src/motor/numeric'
 import { linii, matriceDin, vectorDin } from '../src/motor/valori'
-import { abatere, abatereV, aleatoare, banda, coloana, cuSpectru, cuVectoriProprii, dominanta, generator, inferioara, maxim, norma, ori, peVector, pozitivDefinita, ruleaza, superioara, transpusa, unitate, matrice, vec, vector, type M } from './ajutor'
+import { abatere, abatereV, aleatoare, banda, coloana, cuSpectru, cuVectoriProprii, det, dominanta, generator, inferioara, maxim, norma, ori, peVector, pozitivDefinita, ruleaza, superioara, transpusa, unitate, matrice, vec, vector, type M } from './ajutor'
 
 const spune = (id: string, ro: string, en: string) => {
   const { alegere } = algoritm(id)!.fisa!
@@ -62,13 +62,13 @@ describe('faptele din "Când îl alegi"', () => {
     expect(ruleaza('GPPb', { A, r: 1, q: 1 }).final).toBe('gata')
   })
 
-  it('GPP, S_GPP, GPPb: pe o matrice oarecare multiplicatorii rămân cel mult 1, cu flopii lui G, aceiași la orice A de ordinul n; banda se lărgește cu cel mult r diagonale', () => {
+  it('GPP, S_GPP, GPPb: pe o matrice oarecare multiplicatorii rămân cel mult 1, cu flopii lui G, aceiași la orice A de ordinul n; GPPb merge și unde Gb se oprește la un pivot nul', () => {
     spune('GPP', 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G.', 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, for the same flops as G.')
     spune('S_GPP', 'Când despre A se știe doar că este nesingulară: multiplicatorii rămân cel mult 1 în modul, iar numărul de flopi depinde doar de n, pe când la metodele iterative depinde și de A, b și tol.', 'When A is only known to be nonsingular: the multipliers stay at most 1 in absolute value, and the number of flops depends only on n, while for the iterative methods it also depends on A, b and tol.')
-    spune('GPPb', 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, iar banda se lărgește cu cel mult r diagonale.', 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, and the band widens by at most r diagonals.')
+    spune('GPPb', 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, pe când Gb se poate opri la un pivot nul.', 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, while Gb can stop at a zero pivot.')
     // fara pivotare, multiplicatorii trec de 1 pe aceleasi matrice
     let mari = 0
-    let largite = 0
+    let oprite = 0
     pentruToate((n, rnd, unde) => {
       const A = aleatoare(n, n, rnd)
       const b = vector(n, rnd)
@@ -78,13 +78,18 @@ describe('faptele din "Când îl alegi"', () => {
       expect(flopi('GPP', { A }), unde).toBe(flopi('G', { A }))
       expect(flopi('S_GPP', { A, b }), unde).toBe(flopi('S_GPP', { A: unitate(n), b: Array(n).fill(1) }))
       const [r, q] = [1 + Math.floor(2 * rnd()), 1 + Math.floor(2 * rnd())]
-      const F = matrice(ruleaza('GPPb', { A: A.map((l, i) => l.map((x, j) => (i - j > r || j - i > q ? 0 : x))), r, q }), 'A')
-      expect(subDiagonala(F), unde).toBeLessThanOrEqual(1)
-      expect(maxim(F.map((l, i) => l.filter((_, j) => j - i > q + r))), unde).toBe(0)
-      if (maxim(F.map((l, i) => l.filter((_, j) => j - i > q))) > 0) largite++
+      const B = A.map((l, i) => l.map((x, j) => (i - j > r || j - i > q ? 0 : x)))
+      // cu primul pivot 0, matricea este aproape mereu tot nesingulara
+      B[0][0] = 0
+      const rez = ruleaza('GPPb', { A: B, r, q })
+      expect([rez.final, subDiagonala(matrice(rez, 'A')) <= 1], unde).toEqual(['gata', true])
+      if (Math.abs(det(B)) > 1e-9) {
+        oprite++
+        expect(() => ruleaza('Gb', { A: B, r, q }), unde).toThrow()
+      }
     })
     expect(mari).toBeGreaterThan(150)
-    expect(largite).toBeGreaterThan(100)
+    expect(oprite).toBeGreaterThan(150)
     // la metodele iterative, flopii se schimba cu fiecare dintre ele: A, b si tol
     const start: Intrari & { A: M } = { A: [[4, 1], [2, 5]], b: [1, 2], x: [0, 0], tol: 1e-3, maxiter: 500 }
     for (const id of ['JACOBI', 'GS', 'KACZMARZ'])

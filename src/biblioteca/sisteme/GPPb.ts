@@ -28,8 +28,8 @@ const fisa: Fisa = {
     en: 'GPP adapted to a banded matrix: the pivot is searched only from the diagonal down to r positions below it, because column k has zeros further down. After the swap, the pivot row can have nonzero entries up to column k + q + r, so the update goes that far: the band above the diagonal widens from q to at most q + r. Complete pivoting is not used here, because it also swaps columns, and then the band is in general no longer kept.',
   },
   alegere: {
-    ro: 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, iar banda se lărgește cu cel mult r diagonale.',
-    en: 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, and the band widens by at most r diagonals.',
+    ro: 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, pe când Gb se poate opri la un pivot nul.',
+    en: 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, while Gb can stop at a zero pivot.',
   },
   echivalent: [
     {
@@ -290,8 +290,8 @@ pentru k = 1 : n-1
         en: 'Before the elimination, at every step, the row of the entry with the largest absolute value in the band of column k is brought to the place of the pivot.',
       },
       castig: {
-        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, cu multiplicatori de cel mult 1 în modul, dar deasupra diagonalei lui U pot avea elemente nenule primele q + r diagonale, nu doar primele q. În PA = LU, matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
-        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, with multipliers of at most 1 in absolute value, but above the diagonal of U the first q + r diagonals can hold nonzero entries, not only the first q. In PA = LU, the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
+        ro: 'În calcul exact merge până la capăt pe orice matrice bandă nesingulară, dar deasupra diagonalei lui U pot avea elemente nenule primele q + r diagonale, nu doar primele q. În PA = LU, matricea L nu mai este, în general, bandă: are cel mult r elemente nenule sub diagonală pe fiecare coloană, dar interschimbările următoare le pot muta mai jos.',
+        en: 'In exact arithmetic it runs to the end on any nonsingular banded matrix, but above the diagonal of U the first q + r diagonals can hold nonzero entries, not only the first q. In PA = LU, the matrix L is in general no longer banded: it has at most r nonzero entries below the diagonal in each column, but the later swaps can move them further down.',
       },
     },
   ],
