@@ -44,7 +44,8 @@ function greseliMatrice(f: Fisa, date: Valori[]): string[] {
   const valori = [...date, ...schimbate.filter((v) => !incalcate(f, v, natura).length)]
   const citite = new Set<string>()
   for (const v of valori) m.calcul(new Proxy(v, { get: (o, nume) => (citite.add(String(nume)), o[String(nume)]) }))
-  const numita = (nume: string, t: string) => new RegExp(`(?<![\\p{L}\\d])${nume}(?![\\p{L}\\d])`, 'u').test(t)
+  // "a" urmat de alt cuvânt decât "și" sau "and" este articolul, nu intrarea a: "given by a lower triangular matrix L"
+  const numita = (nume: string, t: string) => new RegExp(`(?<![\\p{L}\\d])${nume}(?![\\p{L}\\d]${nume === 'a' ? '| (?!și |and )\\p{L}' : ''})`, 'u').test(t)
   const chiarEa = (nume: string) => valori.every((v) => JSON.stringify(m.calcul(v)) === JSON.stringify([v[nume]]))
   // Un tip din meniu este al unei matrice pătrate. La una cu m ≠ n, ca J din descompunerea valorilor singulare, se compară doar
   // tiparele de zerouri, pe pătratul din stânga sus, dacă în afara lui are doar zerouri: simetrică, ortogonală sau pozitiv
@@ -186,6 +187,13 @@ describe('fișele algoritmilor', () => {
     expect(greseliMatrice(cu(['triunghiularaUnitate', 'inferior'], (v) => [v.L as number[][]], 'L, dată prin L', ['L', 'matrice', 'triunghiularaUnitate']), [L])).toEqual(['matricea este chiar intrarea L: fișa nu are nevoie de `matrice`'])
     // textul numește altă intrare decât cele din care se calculează matricea
     expect(greseliMatrice(cu(['tridiagonala', 'simetrica'], T, 'T, dată prin f și h', ['f', 'vector'], ['g', 'vector'], ['h', 'vector']), fg.map((v) => ({ ...v, h: [1] })))).toEqual(['textul nu numește g, din care se calculează matricea', 'textul numește h, din care nu se calculează matricea'])
+    // articolul englez nu este vectorul a
+    const numite = (ro: string, en: string, [d, s]: string) => {
+      const f = cu(['tridiagonala', 'simetrica'], (v) => T({ f: v[d], g: v[s] }), ro, [d, 'vector'], [s, 'vector'])
+      return greseliMatrice({ ...f, matrice: { ...f.matrice!, text: { ro, en } } }, fg.map((v) => ({ [d]: v.f, [s]: v.g })))
+    }
+    expect(numite('T, dată prin f și a', 'T, given by a vector f', 'fa')).toEqual(['textul nu numește a, din care se calculează matricea'])
+    expect(['T, given by a vector f and by a', 'T, given by a and f', 'T, given by a, f'].map((en) => numite('T, dată prin a și f', en, 'fa'))).toEqual([[], [], []])
     const faraMatrice = (problema: string) => greseliMatrice({ intrari: [{ nume: 'f', tip: 'vector' }], problema } as unknown as Fisa, fg).length
     expect([faraMatrice('sistem'), faraMatrice('transformare')]).toEqual([1, 0])
   })
