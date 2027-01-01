@@ -153,6 +153,11 @@ describe('fișele algoritmilor', () => {
     expect([propozitii(diferenta!.ro)[0], propozitii(diferenta!.en)[0]]).toEqual([expect.stringMatching(/^Este altă factorizare: pivotează /), expect.stringMatching(/^It is another factorization: it pivots /)])
   })
 
+  it('un rezumat despre valori și vectori proprii numește valoarea cu termenul întreg, în amândouă limbile', () => {
+    // vectorul se poate spune "al ei"; "valoarea unui vector" nu este un termen
+    for (const [id, , { rezumat }] of CU_FISA) if (/eigen/.test(rezumat.en)) expect(rezumat.ro, id).toMatch(/valoare(?:a)? proprie|vector propriu pentru \|λ\|/)
+  })
+
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {
     expect(TITLURI.IV.map(norma)).toContain(norma('Rezolvarea de sisteme liniare: m ≠ n'))
   })
