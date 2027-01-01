@@ -30,8 +30,8 @@ const fisa: Fisa = {
     en: 'Gaussian elimination in which, at step k, the pivot is the entry with the largest absolute value in the whole remaining block, A(k:n, k:n), not only in column k. Its row is swapped with row k and its column with column k, then elimination goes on as in algorithm G. The vector p records the row brought up at each step, and the vector q the column. At the end PAQ = LU: P makes the row swaps, Q the column swaps, and L has ones on the diagonal and the multipliers below it, each column of them being permuted by the row swaps of the later steps.',
   },
   precizie: {
-    ro: 'În calcul exact elementele cresc de cel mult ≈ 3570 de ori la n = 100, iar de obicei mult mai puțin: de cel mult 7 ori la 60 de matrice de ordinul 100 cu elemente uniforme în [−1, 1]. Tot în calcul exact, un bloc rămas nul la pasul k arată că A are rangul k − 1; cu rotunjiri, blocul poate ieși foarte mic în loc de 0, deci rangul nu se poate citi sigur din pivoți.',
-    en: 'In exact arithmetic the entries grow at most ≈ 3570 times at n = 100, and usually much less: at most 7 times on 60 matrices of order 100 with uniform entries in [−1, 1]. Also in exact arithmetic, a zero remaining block at step k shows that A has rank k − 1; with rounding, the block can come out very small instead of 0, so the rank cannot be read safely from the pivots.',
+    ro: 'În calcul exact elementele cresc de cel mult ≈ 3570 de ori la n = 100, iar de obicei mult mai puțin: de cel mult 7 ori la 60 de matrice de ordinul 100 cu elemente uniforme în [−1, 1]. Tot în calcul exact, un bloc rămas nul la pasul k arată că A are rangul k − 1; cu rotunjiri, blocul poate ieși foarte mic în loc de 0, deci rangul nu se poate citi sigur din pivoți, sau 0 la o matrice nesingulară, iar atunci GPC se oprește la împărțire.',
+    en: 'In exact arithmetic the entries grow at most ≈ 3570 times at n = 100, and usually much less: at most 7 times on 60 matrices of order 100 with uniform entries in [−1, 1]. Also in exact arithmetic, a zero remaining block at step k shows that A has rank k − 1; with rounding, the block can come out very small instead of 0, so the rank cannot be read safely from the pivots, or 0 for a nonsingular matrix, and then GPC stops at the division.',
   },
   alegere: {
     ro: 'Când se cere mai multă siguranță decât dă GPP: la n = 100, marginea creșterii elementelor este, în calcul exact, ≈ 3570, nu ≈ 6 · 10²⁹. Altfel GPP face doar ≈ n²/2 comparații, nu ≈ n³/3.',
@@ -259,6 +259,17 @@ pentru k = 1 : n-1
         en: 'Rows 2 and 3 are multiples of row 1. After step 1 the remaining block is zero, so at step 2 there is no nonzero pivot left: the multiplier would be 0 / 0, and the algorithm stops at the division. The current matrix is already upper triangular, with a single nonzero row, as many as the rank of A.',
       },
       valori: { A: [[1, 2, 3], [2, 4, 6], [3, 6, 9]] },
+      final: 'eroare',
+    },
+    {
+      id: 'aproape-singulara-3-cifre',
+      titlu: { ro: 'nesingulară, dar GPC se oprește, cu 3 cifre', en: 'nonsingular, but GPC stops, with 3 digits' },
+      explicatie: {
+        ro: 'det A = 4 · 10⁻⁶, deci A este nesingulară, dar foarte aproape de una singulară. Cu 3 cifre multiplicatorii 1/3 și 2/3 se rotunjesc la 0.333 și 0.667, iar produsul 0.667 · 2 = 1.334 la 1.33. Scăderile de la pasul 1 lasă astfel numai zerouri: 0.333 − 0.333, 0.666 − 0.666, 0.667 − 0.667 și 1.33 − 1.33. La pasul 2 nu mai există niciun pivot nenul, iar algoritmul se oprește la împărțire. În calcul exact ar ajunge la capăt.',
+        en: 'det A = 4 · 10⁻⁶, so A is nonsingular, but very close to a singular matrix. With 3 digits the multipliers 1/3 and 2/3 are rounded to 0.333 and 0.667, and the product 0.667 · 2 = 1.334 to 1.33. The subtractions of step 1 thus leave only zeros: 0.333 − 0.333, 0.666 − 0.666, 0.667 − 0.667 and 1.33 − 1.33. At step 2 there is no nonzero pivot left, and the algorithm stops at the division. In exact arithmetic it would run to the end.',
+      },
+      valori: { A: [[3, 1, 2], [1, 0.333, 0.666], [2, 0.667, 1.33]] },
+      cifre: 3,
       final: 'eroare',
     },
   ],
