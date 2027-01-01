@@ -18,6 +18,12 @@ export const NUME_OPERATII: Record<OperatieTip, { lung: Text; scurt: Text }> = {
 }
 
 export const TEXTE_TIPURI = {
+  // Ce înseamnă cele trei răspunsuri, spus o singură dată, deasupra rândurilor: "nu se păstrează" nu înseamnă "niciodată".
+  raspunsurile: {
+    ro: '"Se păstrează" înseamnă că rezultatul are tipul pentru orice matrice a tipului care îndeplinește condițiile de pe rând; "nu se păstrează", că există o astfel de matrice pentru care rezultatul nu îl mai are; "depinde", că rândul spune când se păstrează sau când nu. La o factorizare, rezultatul înseamnă toți factorii, în afară de permutarea P.',
+    en: '"Is kept" means that the result has the type for every matrix of the type that meets the conditions on the row; "is not kept", that there is such a matrix for which the result no longer has it; "depends", that the row says when it is kept or when it is not. For a factorization, the result means all the factors except the permutation P.',
+  },
+
   // răspunsurile; cheia este cea din `RaspunsOperatie`
   pastreaza: { ro: 'se păstrează', en: 'is kept' },
   // o inferior triunghiulară devine superior triunghiulară, sau invers

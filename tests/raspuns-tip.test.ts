@@ -11,7 +11,8 @@ import { calculeaza, nuAre } from '../src/tipuri/_operatii'
 import { BENZI, CERE, DIN_DEFINITIE } from '../src/tipuri/_raspuns'
 import { generator } from './ajutor'
 import { LIMBI } from './nume-naturi'
-import { OPERATIA } from './pagina-tip'
+import { OPERATIA, greseliLimbi } from './pagina-tip'
+import { greseliText, intreaga, netradus } from './tipare'
 
 const text = { ro: '', en: '' }
 const afirma = (operatie: OperatieTip, rest: object) => ({ operatie, text, motiv: text, ...rest }) as Afirmatie
@@ -560,6 +561,15 @@ describe('verificarea și bifa din lista tipurilor', () => {
     const triunghi = { definitie: { ro: 'Doar zerouri de o parte.', en: 'Only zeros on one side.' }, confirmare: { inferior: { ro: '{0} este inferior triunghiulară: sus sunt doar zerouri.', en: '{0} is lower triangular: only zeros above.' } } }
     expect(da(triunghi, 'inferior')).toEqual(['A este inferior triunghiulară: sus sunt doar zerouri.', 'A is lower triangular: only zeros above.'])
   })
+})
+
+it('cele trei răspunsuri sunt explicate o dată, în amândouă limbile, chiar cu cuvintele de pe rând', () => {
+  const t = TEXTE_TIPURI.raspunsurile
+  for (const l of LIMBI) {
+    for (const r of ['pastreaza', 'nuPastreaza', 'depinde'] as const) expect(t[l].toLowerCase(), r).toContain(`"${TEXTE_TIPURI[r][l]}"`)
+    expect([greseliText(t[l], l), intreaga(t[l])]).toEqual([[], true])
+  }
+  expect([netradus(t), greseliLimbi(t)]).toEqual([false, []])
 })
 
 describe('numele operațiilor', () => {
