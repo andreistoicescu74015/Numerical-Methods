@@ -318,6 +318,19 @@ describe('tastatura', () => {
     expect(document.activeElement).toBe(p.lista.querySelector('h2'))
   })
 
+  it('după o întoarcere, Tab pleacă de la intrarea cu chenar, oriunde ar sta ea în fereastră', async () => {
+    for (const sus of [0, 300, 500]) {
+      const p = await monteaza('ro', { intors: { sursa: 'carte', nr: 55, sus } })
+      expect(await p.tasta('Tab')).toEqual({ prevenita: false })
+      expect(document.activeElement, String(sus)).toBe(p.intrarea('carte-55'))
+      // derulată afară, nu mai este locul de plecare
+      await p.deruleaza(p.intrarea('carte-70').offsetTop)
+      await p.tasta('Tab')
+      expect(document.activeElement).toBe(p.intrarea('carte-70'))
+      await demonteaza()
+    }
+  })
+
   it('Shift+Tab de pe o intrare sau de pe un titlu duce la rândul marcat în cuprins, iar de pe o legătură, la cea dinainte', async () => {
     const p = await monteaza('ro')
     await p.apasa(p.cuprins().find((b) => b.textContent!.startsWith('Seminarul'))!)

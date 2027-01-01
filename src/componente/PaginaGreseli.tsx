@@ -92,13 +92,14 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
     if (intors) setLaIntoarsa(seVede(element(intors.sursa, intors.nr)))
   }
 
-  // Lista se derulează și fără focus, deci Tab pleacă de la intrarea la care se citește, nu de unde a rămas focusul; doar o
-  // legătură care se vede își păstrează vecinele. Shift+Tab de pe o intrare sau de pe un titlu duce la rândul din cuprins.
+  // Lista se derulează și fără focus, deci Tab pleacă de la intrarea la care se citește, nu de unde a rămas focusul; doar
+  // dintr-o intrare care se vede pleacă de la ea. Shift+Tab de pe o intrare sau de pe un titlu duce la rândul din cuprins.
   const laTab = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key !== 'Tab') return
     const deLa = e.target as HTMLElement
     if (lista.current!.contains(deLa)) {
-      if (deLa.matches('button') && seVede(deLa.closest('li')!)) return
+      const intrare = deLa.closest('li')
+      if (intrare && seVede(intrare) && !(deLa === intrare && e.shiftKey)) return
       if (e.shiftKey) {
         e.preventDefault()
         e.currentTarget.querySelector<HTMLElement>('nav [aria-current]')!.focus()
