@@ -284,8 +284,8 @@ cât timp m > 1
       id: 'pereche-luata-drept-reala',
       titlu: { ro: 'pereche complexă luată drept două valori reale', en: 'a complex pair taken for two real values' },
       explicatie: {
-        ro: 'Valorile proprii sunt 1 ± 0.158i. Elementul de sub diagonală este mic, 0.005, doar pentru că cel de deasupra ei, 5, este mare: produsul lor, 0.025, este pătratul părții imaginare. Primul pas duce |h_21| la 5, al doilea îl aduce înapoi la 0.005, sub tol = 10⁻². Rularea pune 0 în locul lui și se încheie fără niciun semnal cu H = [1 5; 0 1], adică de două ori valoarea proprie 1. Cu tol = 10⁻³, aceeași rulare se oprește la maxiter.',
-        en: 'The eigenvalues are 1 ± 0.158i. The entry below the diagonal is small, 0.005, only because the one above it, 5, is large: their product, 0.025, is the square of the imaginary part. The first step takes |h_21| to 5, the second brings it back to 0.005, below tol = 10⁻². The run puts 0 in its place and ends with no signal with H = [1 5; 0 1], that is the eigenvalue 1 twice. With tol = 10⁻³, the same run stops at maxiter.',
+        ro: 'Valorile proprii sunt 1 ± 0.158i. Elementul de sub diagonală, −0.005, este mic în modul doar pentru că cel de deasupra ei, 5, este mare: produsul lor este −0.025, iar părțile imaginare sunt ±√0.025. Primul pas duce |h_21| la 5, al doilea îl aduce înapoi la 0.005, sub tol = 10⁻². Rularea pune 0 în locul lui și se încheie fără niciun semnal cu H = [1 5; 0 1], adică de două ori valoarea proprie 1. Cu tol = 10⁻³, aceeași rulare se oprește la maxiter.',
+        en: 'The eigenvalues are 1 ± 0.158i. The entry below the diagonal, −0.005, is small in absolute value only because the one above it, 5, is large: their product is −0.025, and the imaginary parts are ±√0.025. The first step takes |h_21| to 5, the second brings it back to 0.005, below tol = 10⁻². The run puts 0 in its place and ends with no signal with H = [1 5; 0 1], that is the eigenvalue 1 twice. With tol = 10⁻³, the same run stops at maxiter.',
       },
       valori: { A: [[1, 5], [-0.005, 1]], tol: 0.01, maxiter: 30 },
       final: 'gata',
