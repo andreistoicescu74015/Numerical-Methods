@@ -17,7 +17,7 @@ describe('verificarea lui GPC', () => {
   it('un pivot care nu este cel mai mare din blocul lui se vede și când este cel mai mare din coloana și din linia lui', () => {
     const A = [[2, 1, 1], [1, 5, 0], [1, 0, 9]]
     expect(randuri('GPC', { A }).trec).toEqual([true, true])
-    // căutarea nu mai schimbă alegerea: pivoții rămân 2 și 4.5, iar blocurile lor au 9 și 8.44
+    // căutarea nu mai schimbă alegerea: pivoții rămân 2 și 4.5, iar blocurile lor au 9 și 8.5
     const fara = randuri('GPC', { A }, { schimba: (s) => s.replace('|a_ij| > |a_{i_k, j_k}|', '|a_ij| > 1000 |a_{i_k, j_k}|') })
     expect([fara.rez.stare.p.d, fara.rez.stare.q.d, fara.trec]).toEqual([[1, 2], [1, 2], [true, false]])
   })
