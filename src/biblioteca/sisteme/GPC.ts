@@ -212,10 +212,10 @@ pentru k = 1 : n-1
     },
     {
       id: 'crestere-mica',
-      titlu: { ro: 'matricea pe care elementele cresc cel mai mult la GPP', en: 'the matrix on which the entries grow the most with GPP' },
+      titlu: { ro: 'o matrice pe care elementele cresc la GPP cât permite marginea', en: 'a matrix on which the entries grow with GPP as much as the bound allows' },
       explicatie: {
-        ro: 'La pasul 1 toate elementele nenule au modulul 1, deci pivotul rămâne a_11, primul dintre ele. La pasul 2 cel mai mare element al blocului rămas este 2, în coloana 4: coloanele 2 și 4 se schimbă între ele, iar de aici înainte niciun element nu mai trece de 2. U iese [1 1 0 0; 0 2 1 0; 0 0 −2 1; 0 0 0 −2]. La GPP ultima coloană a lui U iese (1, 2, 4, 8): elementele cresc de 8 ori, cât este marginea 2ⁿ⁻¹.',
-        en: 'At step 1 all nonzero entries have absolute value 1, so the pivot stays a_11, the first of them. At step 2 the largest entry of the remaining block is 2, in column 4: columns 2 and 4 are swapped, and from here on no entry exceeds 2. U comes out [1 1 0 0; 0 2 1 0; 0 0 −2 1; 0 0 0 −2]. With GPP the last column of U comes out (1, 2, 4, 8): the entries grow 8 times, as much as the bound 2ⁿ⁻¹.',
+        ro: 'La pasul 1 toate elementele nenule au modulul 1, deci pivotul rămâne a_11, primul dintre ele. La pasul 2 cel mai mare element al blocului rămas este 2, în coloana 4: coloanele 2 și 4 se schimbă între ele, iar de aici înainte niciun element nu mai trece de 2. La pasul 3 se schimbă între ele și coloanele 3 și 4, deci q = (1, 4, 4). U iese [1 1 0 0; 0 2 1 0; 0 0 −2 1; 0 0 0 −2]. La GPP ultima coloană a lui U iese (1, 2, 4, 8): elementele cresc de 8 ori, cât este marginea 2ⁿ⁻¹.',
+        en: 'At step 1 all nonzero entries have absolute value 1, so the pivot stays a_11, the first of them. At step 2 the largest entry of the remaining block is 2, in column 4: columns 2 and 4 are swapped, and from here on no entry exceeds 2. At step 3 columns 3 and 4 are swapped too, so q = (1, 4, 4). U comes out [1 1 0 0; 0 2 1 0; 0 0 −2 1; 0 0 0 −2]. With GPP the last column of U comes out (1, 2, 4, 8): the entries grow 8 times, as much as the bound 2ⁿ⁻¹.',
       },
       valori: { A: [[1, 0, 0, 1], [-1, 1, 0, 1], [-1, -1, 1, 1], [-1, -1, -1, 1]] },
       sursa: { doc: 'carte', loc: 'Problema 2.24' },
