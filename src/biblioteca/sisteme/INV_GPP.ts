@@ -132,8 +132,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.inv(A, assume_a="general")',
       diferenta: {
-        ro: 'Calculează aceeași inversă și estimează și numărul de condiționare al lui A: când A este foarte rău condiționată, dă avertismentul LinAlgWarning. Argumentul assume_a și avertismentul există din SciPy 1.17; fără assume_a, metoda se alege după structura lui A.',
-        en: 'It computes the same inverse and also estimates the condition number of A: when A is very ill conditioned, it gives the warning LinAlgWarning. The argument assume_a and the warning exist from SciPy 1.17 on; without assume_a, the method is chosen by the structure of A.',
+        ro: 'Calculează aceeași inversă și estimează și numărul de condiționare al lui A: când A este foarte rău condiționată, dă avertismentul LinAlgWarning. Argumentul assume_a și avertismentul există din SciPy 1.17; tot de atunci, fără assume_a, metoda se alege după structura lui A.',
+        en: 'It computes the same inverse and also estimates the condition number of A: when A is very ill conditioned, it gives the warning LinAlgWarning. The argument assume_a and the warning exist from SciPy 1.17 on; since then, without assume_a, the method is chosen by the structure of A.',
       },
     },
   ],

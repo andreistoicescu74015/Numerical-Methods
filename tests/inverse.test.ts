@@ -121,6 +121,8 @@ describe('inversele scrise peste matrice', () => {
     for (const id of ['LINV', 'UINV', 'INV_GPP']) {
       const { diferenta } = algoritm(id)!.fisa!.echivalent!.find((e) => e.apel.startsWith('scipy.linalg.inv('))!
       expect([diferenta!.ro, diferenta!.en], id).toEqual([expect.stringMatching(/assume_a .*din SciPy 1\.17(?!\.\d)/), expect.stringMatching(/assume_a .*from SciPy 1\.17 on/)])
+      // nici alegerea dupa structura nu exista inainte
+      if (/fără assume_a/.test(diferenta!.ro)) expect([diferenta!.ro, diferenta!.en], id).toEqual([expect.stringContaining('tot de atunci, fără assume_a'), expect.stringContaining('since then, without assume_a')])
     }
   })
 
