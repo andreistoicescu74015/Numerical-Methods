@@ -414,17 +414,18 @@ cât timp e > tol
     const aproape = ceaMaiApropiata(A, mu)
     return [
       { text: { ro: 'λ = yᵀAy, câtul Rayleigh al lui y', en: 'λ = yᵀAy, the Rayleigh quotient of y' }, fel: 'valoare', valoare: lambda, precis: true },
-      // distanta pana la raspunsul adevarat: depinde si de vectorii proprii ai lui A si de pornire, nu numai de tol
+      // Distanta pana la raspunsul adevarat: depinde si de vectorii proprii ai lui A si de pornire, nu numai de tol. Este
+      // impartita la ‖A‖_F, ca reziduul de mai jos: valoarea proprie cautata poate fi 0.
       ...(aproape === null
         ? []
         : [
             {
               text: {
-                ro: 'λ față de valoarea proprie a lui A cea mai apropiată de μ, aflată separat, cu metoda puterii aplicată lui (μI - A)⁻¹: abaterea relativă',
-                en: 'λ against the eigenvalue of A closest to μ, found separately, with the power method applied to (μI - A)⁻¹: the relative gap',
+                ro: 'λ față de valoarea proprie a lui A cea mai apropiată de μ, aflată separat, cu metoda puterii aplicată lui (μI - A)⁻¹: diferența, împărțită la ‖A‖_F',
+                en: 'λ against the eigenvalue of A closest to μ, found separately, with the power method applied to (μI - A)⁻¹: the difference, divided by ‖A‖_F',
               },
               fel: 'eroare' as const,
-              valoare: Math.abs(lambda - aproape) / (Math.abs(aproape) || 1),
+              valoare: Math.abs(lambda - aproape) / nA,
             },
           ]),
       { text: { ro: 'e = |1 - |zᵀy|| la oprire, față de tol', en: 'e = |1 - |zᵀy|| at the stop, against tol' }, fel: 'reziduu', valoare: e, prag: tol },

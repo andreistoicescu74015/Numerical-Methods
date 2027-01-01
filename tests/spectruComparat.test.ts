@@ -1,5 +1,5 @@
-// Comparatia cu valorile proprii calculate separat nu da o alarma falsa cand doua perechi complexe au aceeasi parte
-// reala, deci ordinea lor in doua liste vine din rotunjiri.
+// Comparatia cu valorile proprii calculate separat nu da o alarma falsa: nici cand doua perechi complexe au aceeasi
+// parte reala, deci ordinea lor in doua liste vine din rotunjiri, nici cand valoarea proprie cautata este 0.
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
@@ -7,6 +7,7 @@ import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
 import type { Matrice } from '../src/motor/valori'
+import { verifica } from '../src/motor/verificare'
 
 const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
 
@@ -43,5 +44,16 @@ describe('valorile proprii comparate cu cele calculate separat', () => {
     // trei la HQR, doua la IT_QRE
     expect(diferente).toHaveLength(18 * 5)
     expect(Math.max(...diferente)).toBeLessThan(1e-9)
+  })
+
+  it('distanța lui MPI_C până la valoarea proprie cea mai apropiată de μ este mică și când acea valoare este 0', () => {
+    const alg = algoritm('MPI_C')!
+    // matrice singulare, cu 0 mai aproape de μ decat celelalte valori proprii
+    for (const [A, μ] of [[[[1, 1], [1, 1]], 0.25], [[[3, 1], [6, 2]], 0.2], [[[1, 2], [2, 4]], 0.3]] as const) {
+      const intrari = { A: A.map((l) => [...l]), y: [1, 0], μ, tol: 1e-10, maxiter: 50 }
+      const rez = urma(parseaza(alg.sursa), intrari)
+      const eroare = verifica(alg, intrari, rez.stare, rez.scalari).find((r) => r.fel === 'eroare')
+      expect([rez.final, eroare!.valoare < 1e-4], `${JSON.stringify(A)}: ${eroare!.valoare}`).toEqual(['gata', true])
+    }
   })
 })
