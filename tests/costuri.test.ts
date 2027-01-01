@@ -28,9 +28,8 @@ describe('costul în funcție de n', () => {
   it('fiecare algoritm direct are un punct pentru fiecare n pe care îl acceptă, cu flopi care cresc', () => {
     for (const a of BIBLIOTECA.filter(areCostPeN)) {
       const p = costuriPeN(a, exemplu(a.id))
-      // de la primul punct nu mai lipseste niciun n acceptat de algoritm, iar el accepta formele pe care este testat
-      const puncte = p.map((x) => x.n)
-      expect(puncte, a.id).toEqual(DIMENSIUNI.filter((n) => n >= p[0].n && (puncte.includes(n) || acceptaOrdinul(a, n))))
+      // de la primul punct are cate unul la fiecare n acceptat de algoritm, iar el accepta formele pe care este testat
+      expect(p.map((x) => x.n), a.id).toEqual(DIMENSIUNI.filter((n) => n >= p[0].n && acceptaOrdinul(a, n)))
       expect(p[0].n, a.id).toBeLessThanOrEqual(Math.max(DIMENSIUNI[0], nDeTest(a)))
       for (let k = 1; k < p.length; k++) expect(p[k].flopi, `${a.id}, n = ${p[k].n}`).toBeGreaterThan(p[k - 1].flopi)
     }

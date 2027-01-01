@@ -3,11 +3,12 @@
 // src/biblioteca/generatoare.ts, de unde le iau si datele de test ale inregistrarilor.
 import { algoritm, type Algoritm } from '../src/biblioteca'
 import { ori, transpusa, unitate, type M } from '../src/biblioteca/generatoare'
-import { blocaj } from '../src/intrari'
+import { blocaj, type Definitie } from '../src/intrari'
 import { urma, type Intrari, type Rezultat } from '../src/motor/interpretor'
 import { mesaj } from '../src/motor/mesaje'
 import { parseaza } from '../src/motor/parser'
 import { linii } from '../src/motor/valori'
+import { scalatBiblioteca } from '../src/scalare'
 
 export { aleatoare, banda, cuSpectru, dominanta, generator, inferioara, ori, ortogonala, peVector, pozitivDefinita, superioara, transpusa, unitate, vector, type M } from '../src/biblioteca/generatoare'
 
@@ -50,11 +51,16 @@ export function ruleaza(id: string, intrari: Intrari): Rezultat {
   return rez
 }
 
-// Tablourile de ordin n au forma ceruta de algoritm. Unul care isi taie matricele in blocuri n/2 x n/2 cere n par: la n
-// impar nu ruleaza, deci nu are niciun cost.
+// Tablourile de ordin n, cu formele pe care se masoara costul (o linie in plus la SQR), au forma ceruta de algoritm. Unul
+// care isi taie matricele in blocuri n/2 x n/2 cere n par: la n impar nu ruleaza, deci nu are niciun cost.
 export const acceptaOrdinul = (a: Algoritm, n: number): boolean => {
-  const linie = Array(n).fill(0).join(' ')
-  return !blocaj(a.intrari.map((i) => ({ nume: i.nume, tip: i.tip, text: i.tip === 'scalar' ? '0' : i.tip === 'vector' ? linie : Array(n).fill(linie).join('\n') })), a.intrari)
+  const forme = scalatBiblioteca(a, Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu]))).forme(n)
+  const linie = (k: number) => Array(k).fill(0).join(' ')
+  const defs = a.intrari.map(({ nume, tip }): Definitie => {
+    const f = forme[nume]
+    return { nume, tip, text: f.tip === 'scalar' ? '0' : f.tip === 'vector' ? linie(f.n) : Array(f.m).fill(linie(f.n)).join('\n') }
+  })
+  return !blocaj(defs, a.intrari)
 }
 
 // Rularea s-a oprit la o impartire la zero, la o depasire sau la un radical dintr-un numar negativ, nu la un indice sau
