@@ -384,6 +384,9 @@ describe('codul Python emis din pseudocod', () => {
     const cuApeluri = emite('S_LU')
     expect(cuApeluri.match(/^@np\.errstate\(.*\)\ndef \w+/gm)!.map((l) => l.split('def ')[1])).toEqual(['LU', 'LTRIS', 'UTRIS', 'S_LU'])
     expect(cuApeluri.split('opreste functia')).toHaveLength(2)
+    // explicatia sta chiar deasupra decoratorului, dupa pozitiile lui GPP; randul despre norma, la functia care are una
+    const comentarii = emitePython(parseaza('[U, p] ← GPP(A)\nr ← ‖b‖'), { nume: 'f', intrari: [{ nume: 'A', tip: 'matrice' }, { nume: 'b', tip: 'vector' }] }).cod.match(/^(?:#.*\n)+(?=@np)/gm)
+    expect(comentarii).toEqual(['# GPP: p: pozitii numarate de la 0\n# o impartire la 0, o depasire sau un rezultat nedefinit opreste functia\n', '# la o norma, depasirea se vede de la NumPy 2.3\n'])
     expect(cod).toContain('    A = np.array(A, dtype=float)')
     expect(cod).toContain('    n = A.shape[0]')
     expect(cod).toContain('    for k in range(n - 1):')

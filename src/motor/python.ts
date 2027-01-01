@@ -985,7 +985,7 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   const folosesteSgn = em.folosesteSgn || [...apelate.values()].some((c) => c.folosesteSgn)
   const sgn = folosesteSgn ? ['def sgn(x):', `    # ${COMENTARII.sgn[limba]}`, '    return 1.0 if x >= 0 else -1.0', '', ''] : []
   const numele = (c: CodPython) => /^def (.*?)\(/.exec(c.functie[1])![1]
-  const functiiApelate = [...apelate.values()].flatMap((c) => [...(c.indici.length > 0 ? [`# ${numele(c)}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : []), ...c.functie, '', ''])
+  const functiiApelate = [...apelate.values()].map((c) => ({ pozitii: c.indici.length > 0 ? [`# ${numele(c)}: ${COMENTARII.pozitii[limba].replace('{0}', c.indici.map((n) => c.iesiriPython[c.iesiri.indexOf(n)]).join(', '))}`] : [], linii: [...c.functie, '', ''] }))
   // Apelul cu valorile din vizualizator, ca in laborator: datele, apelul, apoi print pe fiecare rezultat.
   const exemplu: string[] = []
   const valori = opt.exemplu
@@ -1010,9 +1010,10 @@ export function emitePython(program: Program, opt: OptiuniPython): CodPython {
   // functia intoarce aceleasi iesiri la sfarsit si la fiecare "ieși", emis ca un `return` gol
   const intoarce = iesiri.length > 0 ? `return ${iesiri.map((n) => em.nume(n)).join(', ')}` : 'return'
   const corp = [...prolog, ...em.linii.map((l) => (l.trimStart() === 'return' ? l.replace('return', intoarce) : l)), ...(iesiri.length > 0 ? [`    ${intoarce}`] : [])]
-  // decoratorul este explicat o data, deasupra primei functii care il are
-  const functii = [...functiiApelate, ...corp]
-  const oprire = [`# ${COMENTARII.oprire[limba]}`, ...(functii.some((l) => l.includes('np.linalg.norm(')) ? [`# ${COMENTARII.oprireNorma[limba]}`] : [])]
-  const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...oprire, ...functii, ...exemplu, ''].join('\n')
+  // decoratorul este explicat o data, chiar deasupra lui, la prima functie; ce tine de norma, la prima care are una
+  const functii = [...functiiApelate, { pozitii: [], linii: corp }]
+  const cuNorma = functii.findIndex((f) => f.linii.some((l) => l.includes('np.linalg.norm(')))
+  const scrise = functii.flatMap((f, k) => [...f.pozitii, ...(k === 0 ? [`# ${COMENTARII.oprire[limba]}`] : []), ...(k === cuNorma ? [`# ${COMENTARII.oprireNorma[limba]}`] : []), ...f.linii])
+  const cod = [...antet, 'import numpy as np', '', '', ...sgn, ...scrise, ...exemplu, ''].join('\n')
   return { cod, functie: corp, folosesteSgn, iesiri, tipuriIesiri: iesiri.map((n) => em.tipuri.get(n) ?? 'scalar'), indici, iesiriPython: iesiri.map((n) => em.nume(n)), rezultateExemplu: rezultate, apelate }
 }
