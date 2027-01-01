@@ -144,15 +144,15 @@ describe('faptele din "Când îl alegi"', () => {
     }
   })
 
-  it('JACOBI: o trecere citește doar x vechi, deci componentele se pot calcula în orice ordine, și dă același rezultat fără zerouri; la GS, ordinea contează', () => {
-    spune('JACOBI', 'Când A este mare, cu multe zerouri, și strict diagonal dominantă pe linii: o trecere poate sări peste zerouri, iar componentele noi ale lui x se pot calcula toate deodată.', 'When A is large, with many zeros, and strictly row diagonally dominant: a sweep can skip the zeros, and the new components of x can all be computed at once.')
+  it('JACOBI: pe o matrice strict diagonal dominantă pe linii converge din orice pornire; o trecere citește doar x vechi, deci componentele se pot calcula în orice ordine, și dă același rezultat fără zerouri; la GS, ordinea contează', () => {
+    spune('JACOBI', 'Când A este mare și strict diagonal dominantă pe linii, cu multe zerouri, peste care o trecere poate sări: în calcul exact converge din orice pornire, iar componentele noi se pot calcula deodată.', 'When A is large and strictly row diagonally dominant, with many zeros, which a sweep can skip: in exact arithmetic it converges from any start, and the new components of x can all be computed at once.')
     const invers = <T>(x: T[]): T[] => [...x].reverse()
     const trecere = (id: string, A: M, b: number[], x: number[]) => vec(ruleaza(id, { A, b, x, tol: 0, maxiter: 1 }), 'x')
     let altfel = 0
     pentruToate((n, rnd, unde) => {
       const A = dominanta(n, rnd)
       const [b, x] = [vector(n, rnd), vector(n, rnd)]
-      expect(ruleaza('JACOBI', { A, b, x, tol: 1e-9, maxiter: 5000 }).final, unde).toBe('gata')
+      for (const marime of [1, 1e6]) expect(ruleaza('JACOBI', { A, b, x: x.map((v) => marime * v), tol: 1e-9, maxiter: 5000 }).final, unde).toBe('gata')
       // ecuatiile si necunoscutele luate de la ultima la prima
       const deLaCoada = (id: string) => invers(trecere(id, invers(A.map(invers)), invers(b), invers(x)))
       expect(abatereV(deLaCoada('JACOBI'), trecere('JACOBI', A, b, x)), unde).toBeLessThan(1e-12)
@@ -165,8 +165,8 @@ describe('faptele din "Când îl alegi"', () => {
     expect(abatereV(trecere('JACOBI', GRILA, b, x), fara0)).toBeLessThan(1e-14)
   })
 
-  it('GS: pe o matrice simetrică și pozitiv definită converge din orice pornire, iar Jacobi poate să diveargă', () => {
-    spune('GS', 'Când A este mare, cu multe zerouri, simetrică și pozitiv definită: în calcul exact, Gauss-Seidel converge din orice pornire, pe când Jacobi poate să diveargă.', 'When A is large, with many zeros, symmetric and positive definite: in exact arithmetic, Gauss-Seidel converges from any start, while Jacobi can diverge.')
+  it('GS: pe o matrice simetrică și pozitiv definită converge din orice pornire, iar Jacobi poate să diveargă; o trecere dă același rezultat fără zerouri', () => {
+    spune('GS', 'Când A este mare, simetrică și pozitiv definită, cu multe zerouri, peste care o trecere poate sări: în calcul exact converge din orice pornire, pe când Jacobi poate să diveargă.', 'When A is large, symmetric and positive definite, with many zeros, which a sweep can skip: in exact arithmetic it converges from any start, while Jacobi can diverge.')
     pentruToate((n, rnd, unde) => {
       const x = vector(n, rnd).map((v) => 1000 * v)
       expect(ruleaza('GS', { A: pozitivDefinita(n, rnd), b: vector(n, rnd), x, tol: 1e-9, maxiter: 5000 }).final, unde).toBe('gata')
@@ -177,6 +177,11 @@ describe('faptele din "Când îl alegi"', () => {
     const jacobi = ruleaza('JACOBI', { ...sistem, x: [0, 0, 0] })
     expect(jacobi.final).toBe('stop')
     expect(maxim([vec(jacobi, 'x')])).toBeGreaterThan(1e6)
+    // pe grila, cu doar cele 64 de elemente nenule
+    const [b, x] = [vector(16, generator(1)), vector(16, generator(2))]
+    const y = [...x]
+    GRILA.forEach((l, i) => (y[i] = (b[i] - l.reduce((s, a, j) => (j === i || a === 0 ? s : s + a * y[j]), 0)) / l[i]))
+    expect(abatereV(vec(ruleaza('GS', { A: GRILA, b, x, tol: 0, maxiter: 1 }), 'x'), y)).toBeLessThan(1e-14)
   })
 
   it('KACZMARZ: pe un sistem dreptunghiular cu soluție converge din orice pornire, iar un pas citește doar linia i; GS nu merge pe el', () => {

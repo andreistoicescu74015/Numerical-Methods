@@ -24,8 +24,8 @@ const fisa: Fisa = {
     en: `Solves Ax = b by successive approximations. In each iteration, that is in each sweep through all equations, equation i is solved for x_i, with the other unknowns taken from the previous sweep. The new values are collected in y and replace x only at the end of the sweep. ${REPETARE.en}`,
   },
   alegere: {
-    ro: 'Când A este mare, cu multe zerouri, și strict diagonal dominantă pe linii: o trecere poate sări peste zerouri, iar componentele noi ale lui x se pot calcula toate deodată.',
-    en: 'When A is large, with many zeros, and strictly row diagonally dominant: a sweep can skip the zeros, and the new components of x can all be computed at once.',
+    ro: 'Când A este mare și strict diagonal dominantă pe linii, cu multe zerouri, peste care o trecere poate sări: în calcul exact converge din orice pornire, iar componentele noi se pot calcula deodată.',
+    en: 'When A is large and strictly row diagonally dominant, with many zeros, which a sweep can skip: in exact arithmetic it converges from any start, and the new components of x can all be computed at once.',
   },
 
   surse: [

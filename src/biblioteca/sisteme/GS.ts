@@ -25,8 +25,8 @@ const fisa: Fisa = {
     en: `Solves Ax = b by successive approximations, like the Jacobi method, but every new component is used at once: in equation i, the unknowns x_1, ..., x_(i-1) already hold the values of the current sweep. This is why x is updated in place, without a second vector. One iteration is a sweep through all equations. ${REPETARE.en}`,
   },
   alegere: {
-    ro: 'Când A este mare, cu multe zerouri, simetrică și pozitiv definită: în calcul exact, Gauss-Seidel converge din orice pornire, pe când Jacobi poate să diveargă.',
-    en: 'When A is large, with many zeros, symmetric and positive definite: in exact arithmetic, Gauss-Seidel converges from any start, while Jacobi can diverge.',
+    ro: 'Când A este mare, simetrică și pozitiv definită, cu multe zerouri, peste care o trecere poate sări: în calcul exact converge din orice pornire, pe când Jacobi poate să diveargă.',
+    en: 'When A is large, symmetric and positive definite, with many zeros, which a sweep can skip: in exact arithmetic it converges from any start, while Jacobi can diverge.',
   },
 
   surse: [
@@ -271,8 +271,8 @@ cât timp e > tol
         en: 'A new component is used in the very sweep in which it was computed, not only in the next one.',
       },
       castig: {
-        ro: 'O trecere costă la fel și nu mai este nevoie de un al doilea vector, dar de la trei necunoscute în sus sunt și matrice pe care Jacobi converge și Gauss-Seidel nu. Gauss-Seidel converge sigur și când A este simetrică și pozitiv definită, unde Jacobi poate să diveargă. La două necunoscute ρ(L⁻¹U) = ρ(D⁻¹N)², deci, când metodele converg, Gauss-Seidel ajunge la aceeași toleranță cu aproximativ jumătate din treceri.',
-        en: 'A sweep costs the same and a second vector is no longer needed, but from three unknowns up there are also matrices on which Jacobi converges and Gauss-Seidel does not. Gauss-Seidel is also certain to converge when A is symmetric and positive definite, where Jacobi can diverge. With two unknowns ρ(L⁻¹U) = ρ(D⁻¹N)², so, when the methods converge, Gauss-Seidel reaches the same tolerance in about half the sweeps.',
+        ro: 'O trecere costă la fel și nu mai este nevoie de un al doilea vector, dar de la trei necunoscute în sus sunt și matrice pe care Jacobi converge și Gauss-Seidel nu. La două necunoscute ρ(L⁻¹U) = ρ(D⁻¹N)², deci, când metodele converg, Gauss-Seidel ajunge la aceeași toleranță cu aproximativ jumătate din treceri.',
+        en: 'A sweep costs the same and a second vector is no longer needed, but from three unknowns up there are also matrices on which Jacobi converges and Gauss-Seidel does not. With two unknowns ρ(L⁻¹U) = ρ(D⁻¹N)², so, when the methods converge, Gauss-Seidel reaches the same tolerance in about half the sweeps.',
       },
     },
     FATA_DE_S_GPP,
