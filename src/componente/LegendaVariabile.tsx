@@ -19,6 +19,8 @@ export interface RandVariabila {
   text?: Fisa['variabile'][string]
   // "k = 1, j = 3": indicii de la care a rămas un scalar, dintre cei numiți în textul lui, când nu sunt cei ai opririi
   la?: string
+  // indicii din `la` sunt ai unei iterații mai vechi decât cea a opririi
+  dinainte?: boolean
 }
 
 interface LaOprire {
@@ -54,15 +56,20 @@ export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment,
   // Un indice este numit în text singur, "coloana k", sau într-un indice de jos, a_ik. Se caută în engleză: în română, "i" este
   // și pronume.
   const numit = (v: string, text = '') => new RegExp(`(?<!\\p{L})${v}(?!\\p{L})|_\\p{L}*${v}`, 'u').test(text)
-  const deLa = (n: string): string =>
-    elemente[oprireaLa(elemente, scrisLa(n))].bucle
-      .filter((b) => b.variabila !== null && numit(b.variabila, descrise[n]?.en) && !indici.some((x) => x.variabila === b.variabila && x.valoare === b.valoare))
+  const deLa = (n: string): Pick<RandVariabila, 'la' | 'dinainte'> => {
+    const scris = elemente[oprireaLa(elemente, scrisLa(n))].bucle
+    // la o altă trecere a buclei "cât timp", același k = 1 este al altei eliminări
+    const dinainte = scris.some((b) => b.variabila === null && oprire.bucle.some((x) => x.linie === b.linie && x.valoare !== b.valoare))
+    const la = scris
+      .filter((b) => b.variabila !== null && numit(b.variabila, descrise[n]?.en) && (dinainte || !indici.some((x) => x.variabila === b.variabila && x.valoare === b.valoare)))
       .map((b) => `${b.variabila} = ${b.valoare}`)
       .join(', ')
+    return la ? { la, dinainte: dinainte || undefined } : {}
+  }
   const scalari = nume
     // unul nescris încă nu are rând: m și n pornesc cu mărimile primei intrări, iar pseudocodul le poate da altele
     .filter((n) => scrisLa(n) >= 0)
-    .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n], la: deLa(n) || undefined }))
+    .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n], ...deLa(n) }))
   // Un vector de poziții, ca p al pivotării, se citește mai ușor scris pe un rând; orice alt tablou, în grila lui. Se
   // cunoaște după toată rularea, ca rândul să aibă aceeași formă la orice oprire: numere între 1 și mărimea celui mai mare
   // tablou, puse fără flopi. Un apel, [U, p] ← GPP(A), nu spune ai cui sunt flopii lui.
@@ -102,7 +109,7 @@ export function LegendaVariabile({ randuri }: { randuri: RandVariabila[] }) {
     <section className="legenda-variabile">
       <h2>{x('titlu')}</h2>
       <dl>
-        {randuri.map(({ nume, fel, valori, text, la }) => {
+        {randuri.map(({ nume, fel, valori, text, la, dinainte }) => {
           const lipsa = (valori ?? []).flatMap((v, k) => (v.calculata ? [] : [`${nume}_${k + 1}`]))
           return (
             <div key={nume}>
@@ -119,7 +126,7 @@ export function LegendaVariabile({ randuri }: { randuri: RandVariabila[] }) {
                 {fel === 'tablou' && valori && ')'}
               </dd>
               <dd>
-                {la && <span className="la-pasul">{x('la', la)} </span>}
+                {la && <span className="la-pasul">{x(dinainte ? 'laDinainte' : 'la', la)} </span>}
                 {fel === 'indice' ? x('indice') : text && <Scris text={text[limba]} />}
                 {lipsa.length > 0 && (
                   <span className="necalculat">

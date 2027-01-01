@@ -21,6 +21,7 @@ export const VARIABILE = {
   indice: { ro: 'indice de buclă', en: 'loop index' },
   // înaintea textului unui scalar rămas de la alți indici; {0}: "k = 1" sau "k = 1, j = 3"
   la: { ro: 'la {0}:', en: 'at {0}:' },
+  laDinainte: { ro: 'la {0}, într-o iterație anterioară:', en: 'at {0}, in an earlier iteration:' },
   // în locul valorii unui tablou de numere
   inGrila: { ro: 'în grilă', en: 'in the grid' },
   // {0}: pozițiile, "p_2" sau "p_2, p_3"; fără "încă": o rulare oprită nu le mai calculează

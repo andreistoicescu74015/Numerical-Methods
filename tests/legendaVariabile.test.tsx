@@ -157,6 +157,33 @@ describe('rândurile', () => {
     expect(d.randuri('tact', -1).find((x) => x.nume === 's')!.la).toBeUndefined()
   })
 
+  it('un scalar rămas dintr-o iterație anterioară o spune, și când indicele are aceeași valoare', async () => {
+    const d = rulare('MPI', { intrari: { A: [[2, 1], [1, 3]], y: [1, 0], tol: 1e-6, maxiter: 30 } })
+    const unde = (nivel: Nivel, linie: number, trecere: number) =>
+      d.toate[nivel].findIndex((o) => o.pana >= 0 && d.rez.pasi[o.pana].linie === linie && o.bucle[0]?.valoare === trecere)
+    const l_k = (nivel: Nivel, k: number) => {
+      const { la, dinainte } = d.randuri(nivel, k).find((x) => x.nume === 'l_k')!
+      return [la, dinainte]
+    }
+    // y^T z, în a doua iterație: eliminarea ei nu a început
+    expect(l_k('tact', unde('tact', 6, 2))).toEqual(['k = 1', true])
+    // antetul eliminării are deja k = 1, același cu al ultimului l_k; linia 13 îl scrie pe al lui
+    const antet = unde('element', 12, 2)
+    expect(d.randuri('element', antet).find((x) => x.nume === 'k')!.valori![0].text).toBe('1')
+    expect([l_k('element', antet), l_k('element', antet + 1)]).toEqual([['k = 1', true], [undefined, undefined]])
+    // după eliminare, în aceeași iterație, și după buclă, unde nicio iterație nu mai este în lucru
+    expect([l_k('tact', unde('tact', 30, 1)), l_k('tact', -1)]).toEqual([['k = 1', undefined], ['k = 1', undefined]])
+    // e nu numește niciun indice: textul lui spune singur de la ce iterație este
+    expect(d.randuri('element', antet).find((x) => x.nume === 'e')).not.toHaveProperty('dinainte', true)
+
+    const scris = []
+    for (const limba of ['ro', 'en']) {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      scris.push((await deseneaza(d.randuri('element', antet))).querySelector('.la-pasul')!.textContent)
+    }
+    expect(scris).toEqual(['la k = 1, într-o iterație anterioară: ', 'at k = 1, in an earlier iteration: '])
+  })
+
   it('un text care nu numește indicele rămâne singur', () => {
     const program = parseaza('s ← 0\npentru i = 1 : 3\n    s ← s + i\nt ← s')
     const rez = urma(program, {})
