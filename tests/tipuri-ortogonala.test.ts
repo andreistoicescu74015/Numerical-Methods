@@ -1,0 +1,105 @@
+// Ce spune pagina matricei ortogonale și nu vede testul comun: rândurile celor zece operații, determinantul unei rotații și
+// al unui reflector, costurile lor și cele două cazuri rare ale sumei.
+import { describe, expect, it } from 'vitest'
+import { are } from '../src/natura'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
+import { calculeaza, determinant } from '../src/tipuri/_operatii'
+import tip from '../src/tipuri/ortogonala'
+import { generator, norma, ortogonala, peVector, transpusa, vector } from './ajutor'
+import { LIMBI } from './nume-naturi'
+import { costDupa, valoare } from './pagina-tip'
+
+type M = number[][]
+
+it.each([
+  ['ro', {
+    transpusa: 'se păstrează',
+    suma: 'nu se păstrează',
+    produs: 'se păstrează',
+    inversa: 'se păstrează',
+    G: 'nu se păstrează | când se poate face: V cu submatricele lider nesingulare | se poate opri',
+    GPP: 'nu se păstrează',
+    ldlt: 'nu se păstrează | când se poate face: V simetrică, cu submatricele lider nesingulare',
+    cholesky: `fără enunț | ${tip.faraAfirmatie.cholesky!.ro}`,
+    qr: 'se păstrează',
+    pasQR: 'se păstrează',
+  }],
+  ['en', {
+    transpusa: 'is kept',
+    suma: 'is not kept',
+    produs: 'is kept',
+    inversa: 'is kept',
+    G: 'is not kept | when it can be done: V with nonsingular leading submatrices | can stop',
+    GPP: 'is not kept',
+    ldlt: 'is not kept | when it can be done: V symmetric, with nonsingular leading submatrices',
+    cholesky: `no statement | ${tip.faraAfirmatie.cholesky!.en}`,
+    qr: 'is kept',
+    pasQR: 'is kept',
+  }],
+] as const)('se păstrează tipul? rândurile celor zece operații, %s', (l, randuri) => {
+  const rand = (o: OperatieTip) => {
+    const r = randOperatie(tip, o)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+  }
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+})
+
+describe('o rotație și un reflector', () => {
+  const rnd = generator(12)
+  // I, cu [c s; −s c] pe liniile și coloanele k și i
+  const rotatie = (n: number, k: number, i: number, unghi: number): M => {
+    const P: M = Array.from({ length: n }, (_, a) => Array.from({ length: n }, (_, b) => (a === b ? 1 : 0)))
+    ;[P[k][k], P[k][i], P[i][k], P[i][i]] = [Math.cos(unghi), Math.sin(unghi), -Math.sin(unghi), Math.cos(unghi)]
+    return P
+  }
+  // y ← x − νu, cu ν = uᵀx/β, iar β = ‖u‖²/2 este știut; numără flopii
+  const cuReflector = (u: number[], x: number[]) => {
+    const beta = u.reduce((s, z) => s + z * z, 0) / 2
+    let [flopi, s] = [0, 0]
+    u.forEach((z, i) => ((flopi += i ? 2 : 1), (s = i ? s + z * x[i] : z * x[i])))
+    const nu = s / beta
+    flopi++
+    return { y: x.map((z, i) => ((flopi += 2), z - nu * u[i])), flopi }
+  }
+  const matriceaReflectorului = (u: number[]): M => transpusa(u.map((_, j) => cuReflector(u, u.map((_, i) => (i === j ? 1 : 0))).y))
+
+  it.each([2, 3, 5])('n = %i: au determinantul 1, respectiv −1, iar costurile din text sunt cele numărate', (n) => {
+    const P = rotatie(n, 0, n - 1, 1.1)
+    const [u, x] = [vector(n, rnd), vector(n, rnd)]
+    const U = matriceaReflectorului(u)
+    expect([are('ortogonala', P), are('ortogonala', U), are('simetrica', U.map((l) => l.map((e) => Math.round(e * 1e12) / 1e12)))]).toEqual([true, true, true])
+    // numărul scris în text înaintea fiecăreia
+    const semnul = tip.fapte.find((f) => f.ce === 'determinant')!.text
+    const scris = (l: 'ro' | 'en', dupa: RegExp) => Number(semnul[l].match(dupa)![1].replace('−', '-'))
+    for (const [l, rotatia, reflectorul] of [['ro', /(−?1) pentru o rotație/, /(−?1) pentru un reflector/], ['en', /(−?1) for a rotation/, /(−?1) for a reflector/]] as const) {
+      expect(determinant(P)).toBeCloseTo(scris(l, rotatia), 12)
+      expect(determinant(U)).toBeCloseTo(scris(l, reflectorul), 12)
+    }
+    const { y, flopi } = cuReflector(u, x)
+    peVector(U, x).forEach((e, i) => expect(y[i]).toBeCloseTo(e, 12))
+    expect(norma(y)).toBeCloseTo(norma(x), 12)
+    const cost = tip.fapte.find((f) => f.ce === 'produsVector')!.text
+    for (const l of LIMBI) {
+      expect(valoare(costDupa(cost[l], 'reflector', l), n)).toBe(flopi)
+      // două componente, fiecare cx + sy
+      expect(valoare(costDupa(cost[l], l === 'ro' ? 'rotație' : 'rotation', l), n)).toBe(2 * 3)
+    }
+  })
+
+  it('I plus rotația cu 120 de grade este rotația cu 60 de grade, deci o sumă poate fi și ea ortogonală', () => {
+    const [grade120, grade60] = [rotatie(2, 0, 1, (2 * Math.PI) / 3), rotatie(2, 0, 1, Math.PI / 3)]
+    const S = calculeaza('suma', [[1, 0], [0, 1]], grade120)!.X!
+    S.forEach((l, i) => l.forEach((x, j) => expect(x).toBeCloseTo(grade60[i][j], 12)))
+    expect(are('ortogonala', S)).toBe(true)
+  })
+
+  it('factorul U este ortogonal doar când V este diagonală: pe matrice pline nu iese niciodată', () => {
+    for (let k = 0; k < 50; k++) {
+      const V = ortogonala(4, rnd)
+      for (const o of ['G', 'GPP'] as const) expect(are('ortogonala', calculeaza(o, V)!.U!)).toBe(false)
+    }
+    // o permutare cu semne: PV este diagonală
+    expect(are('ortogonala', calculeaza('GPP', [[0, -1, 0], [0, 0, 1], [1, 0, 0]])!.U!)).toBe(true)
+  })
+})
