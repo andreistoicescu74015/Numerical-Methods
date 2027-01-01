@@ -52,8 +52,8 @@ const fisa: Fisa = {
     en: 'Brings a matrix A of type m × n, with m ≥ n, to the upper bidiagonal form J = UᵀAV, with U and V orthogonal. Outside the diagonal of J, which is kept in the vector f, and the entries right above it, kept in g, there are only zeros, and J has the singular values of A. At step k, a reflector U_k applied on the left annihilates column k below the diagonal, as in QR. Then, as long as k < n − 1, a reflector V_(k+1) applied on the right annihilates row k from column k + 2 on; it does not change the first k columns, so the zeros below the diagonal stay. The Householder vectors are kept in A, in place of the zeros. At the end U = U_1 ··· U_p, with p = min(m − 1, n), and V = V_2 ··· V_(n−1) are formed from them, from the last reflector to the first.',
   },
   precizie: {
-    ro: 'Normele se calculează fără scalare: un element peste ≈ 10¹⁵⁴ care intră într-o normă oprește rularea, iar când toate elementele sunt sub ≈ 10⁻¹⁶² pătratele lor devin 0, reflectorii ies toți I și J rămâne, fără niciun semnal, doar cu elementele lui A de pe diagonală și imediat de deasupra ei. Împărțirea unei matrice nenule la cel mai mare |a_ij|, urmată la sfârșit de înmulțirea lui f și g cu el, evită amândouă cazurile.',
-    en: 'The norms are computed without scaling: an entry above ≈ 10¹⁵⁴ that enters a norm stops the run, and when all entries are below ≈ 10⁻¹⁶² their squares become 0, all the reflectors come out I and J is left, with no signal, with only the entries of A on the diagonal and right above it. Dividing a nonzero matrix by the largest |a_ij|, followed at the end by multiplying f and g by it, avoids both cases.',
+    ro: 'Normele se calculează din pătrate, fără scalare: un element peste ≈ 10¹⁵⁴ oprește rularea când intră într-o normă, iar norma unui vector cu toate elementele sub ≈ 10⁻¹⁵⁴ își pierde cifrele sau iese 0, deci f, g, U și V pot fi greșite fără niciun semnal. Pe unele matrice de rang 1 cu elemente obișnuite, ce lasă rotunjirile după primii pași coboară și el sub 10⁻¹⁵⁴: U sau V iese atunci neortogonală, dar valorile singulare ale lui J și produsul UJVᵀ rămân corecte până la rotunjiri.',
+    en: 'The norms are computed from squares, without scaling: an entry above ≈ 10¹⁵⁴ stops the run when it enters a norm, and the norm of a vector with all entries below ≈ 10⁻¹⁵⁴ loses its digits or comes out 0, so f, g, U and V can be wrong with no signal. On some rank one matrices with ordinary entries, what rounding leaves after the first steps falls below 10⁻¹⁵⁴ too: U or V then comes out not orthogonal, but the singular values of J and the product UJVᵀ stay correct up to rounding.',
   },
 
   surse: [
@@ -306,10 +306,20 @@ pentru k = n-2 : -1 : 1
       id: 'depasire-inferioara',
       titlu: { ro: 'elemente foarte mici: depășire inferioară', en: 'very small entries: underflow' },
       explicatie: {
-        ro: 'Pătratele de ordinul 10⁻³³⁹ sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci norma coloanei iese 0 și U_1 = I. f și g rămân elementele de pe diagonală și de deasupra ei, iar 4 · 10⁻¹⁷⁰ de sub diagonală se pierde, fără niciun semnal. Funcția norm din MATLAB R2025b evită depășirea, deci codul MATLAB al algoritmului dă acolo J bună.',
-        en: 'The squares of the order of 10⁻³³⁹ are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so the norm of the column comes out 0 and U_1 = I. f and g are left with the entries on the diagonal and above it, and 4 · 10⁻¹⁷⁰ below the diagonal is lost, with no signal. The function norm of MATLAB R2025b avoids the underflow, so the MATLAB code of the algorithm gives the right J there.',
+        ro: 'Pătratele de ordinul 10⁻³³⁹ sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci norma coloanei iese 0 și U_1 = I. f și g rămân elementele de pe diagonală și de deasupra ei, iar 4 · 10⁻¹⁷⁰ de sub diagonală se pierde, fără niciun semnal. Pentru A împărțită la cel mai mare element, 4 · 10⁻¹⁷⁰, algoritmul dă J bună, care apoi se înmulțește cu el. Funcția norm din MATLAB R2025b evită depășirea, deci codul MATLAB al algoritmului dă și pentru A însăși J bună.',
+        en: 'The squares of the order of 10⁻³³⁹ are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so the norm of the column comes out 0 and U_1 = I. f and g are left with the entries on the diagonal and above it, and 4 · 10⁻¹⁷⁰ below the diagonal is lost, with no signal. For A divided by its largest entry, 4 · 10⁻¹⁷⁰, the algorithm gives the right J, which is then multiplied by it. The function norm of MATLAB R2025b avoids the underflow, so the MATLAB code of the algorithm gives the right J for A itself too.',
       },
       valori: { A: [[3e-170, 1e-170], [4e-170, 2e-170]] },
+      final: 'altRezultat',
+    },
+    {
+      id: 'rang-1',
+      titlu: { ro: 'rang 1: U iese neortogonală', en: 'rank 1: U comes out not orthogonal' },
+      explicatie: {
+        ro: 'Liniile sunt pe rând 2(1, 3, 5, ..., 21) și (1, 3, 5, ..., 21), deci A are rangul 1 și o singură valoare singulară nenulă, √30 · √1771 ≈ 230.5, pe care o are și J. După primul pas rămân doar rotunjiri, iar fiecare pas le face de vreo 10¹⁶ ori mai mici. La pasul 11, elementele coloanei sunt de ordinul 10⁻¹⁶², pătratele lor nu mai au nicio cifră sigură și U_11 nu este ortogonală. De aceea UᵀU diferă de I cu 0.25, fără niciun semnal, deși UJVᵀ = A până la rotunjiri. Codul Python și codul MATLAB ale algoritmului calculează normele altfel, deci rotunjirile sunt altele, iar U poate ieși acolo ortogonală.',
+        en: 'The rows are in turn 2(1, 3, 5, ..., 21) and (1, 3, 5, ..., 21), so A has rank 1 and a single nonzero singular value, √30 · √1771 ≈ 230.5, which J has too. After the first step only rounding errors are left, and every step makes them about 10¹⁶ times smaller. At step 11, the entries of the column are of the order of 10⁻¹⁶², their squares have no digit that is certain and U_11 is not orthogonal. This is why UᵀU differs from I by 0.25, with no signal, although UJVᵀ = A up to rounding. The Python and the MATLAB code of the algorithm compute the norms in another way, so the rounding errors are different, and U can come out orthogonal there.',
+      },
+      valori: { A: Array.from({ length: 12 }, (_, i) => Array.from({ length: 11 }, (_, j) => (i % 2 ? 1 : 2) * (2 * j + 1))) },
       final: 'altRezultat',
     },
   ],
