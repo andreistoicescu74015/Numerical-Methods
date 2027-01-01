@@ -300,6 +300,15 @@ describe('verificările numerice', () => {
     }
   })
 
+  it('valoarea dominantă de referință vine din iteratul cu cel mai mic reziduu, nu din ultimul mai bun decât primul', () => {
+    const A = [[-9799, -19997, -9999], [9999, 20197, 9999], [-1, -10001, -9801]]
+    const y = [49994999, -49995000, 49990001]
+    // y este vector propriu exact al lui 200; valorile proprii sunt 200, 199 și 198
+    expect(A.map((l) => l.reduce((s, x, j) => s + x * y[j], 0))).toEqual(y.map((x) => 200 * x))
+    // un iterat de după cel mai bun este la 8 · 10⁻⁵ de 200, tot mai bun decât primul
+    expect(Math.abs(valoareDominanta(matriceDin(A))! - 200)).toBeLessThan(1e-5)
+  })
+
   it('un program editat care nu mai produce formele așteptate nu aruncă', () => {
     expect(verifica(algoritm('G')!, { A: [[1, 2], [3, 4]] }, {}, {})).toEqual([])
   })
