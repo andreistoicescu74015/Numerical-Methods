@@ -231,6 +231,17 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
   const laFelDeGenerala = (a: Afirmatie, b: Afirmatie, id: string) =>
     ipoteze(a).every((c) => (typeof c === 'string' && areMereu(id, c)) || (b.daca ?? []).some((x) => cheia(x) === cheia(c))) && (!a.cu || (a.cu.natura === b.cu?.natura && (!a.cu.doar || a.cu.doar === b.cu.doar)))
 
+  // Toate matricele cazului `c` sunt și ale cazului `b`: lângă "dacă A este simetrică", "dacă A este simetrică și
+  // nesingulară" nu adaugă nimic.
+  const acoperit = (c: Caz, b: Caz): boolean =>
+    (b.cu ? !!c.cu && areMereu(c.cu.natura, b.cu.natura) && (!b.cu.doar || b.cu.doar === c.cu.doar) : !c.cu) &&
+    (c.din.length ? c.din : feluri).every((id) =>
+      (c.parti?.length ? c.parti : [id]).every((x) => {
+        const sigur = (alta: string) => [id, x, ...c.daca.filter((y) => typeof y === 'string')].some((y) => areMereu(y, alta))
+        return (!b.din.length || b.din.some(sigur)) && (!b.parti?.length || b.parti.some(sigur)) && b.daca.every((d) => (typeof d === 'string' ? sigur(d) : c.daca.some((y) => cheia(y) === cheia(d))))
+      }),
+    )
+
   const cazuri = (care: 'pastreaza' | 'trece' | 'pierde'): Caz[] => {
     // câte un rând pentru fiecare fel, cu aceleași condiții: părțile lui se adună, și din enunțuri separate
     const peFel = new Map<string, Omit<Caz, 'din' | 'parti'> & { id: string; parti: string[] }>()
@@ -250,7 +261,8 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
       rez.set(k, { din: [...(rez.get(k)?.din ?? []), id], daca, cu, parti })
     }
     const lista = [...rez.values()].map((c) => (acopera(feluri, c.din) ? { ...c, din: [] } : c))
-    return lista.some(gol) ? [] : lista
+    // din două care spun același lucru rămâne primul
+    return lista.some(gol) ? [] : lista.filter((c, k) => !lista.some((b, j) => acoperit(c, b) && (j < k || !acoperit(b, c))))
   }
   const trecToate = trec.length > 0 && !nu.length && acopera(feluri, trec)
   const candDa = trecToate ? cazuri('trece') : cazuri('pastreaza')

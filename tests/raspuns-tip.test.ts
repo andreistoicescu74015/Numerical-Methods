@@ -567,6 +567,41 @@ describe('condițiile de pe rând', () => {
     expect(randul(['simetrica'], da('produs', ['simetrica'], cu('diagonala', 'D', 'AB')), da('produs', ['simetrica'], { daca: [nenula] }), lipsa).ro).toBe('depinde | se păstrează la AD, cu D diagonală; dacă U are diagonala nenulă')
   })
 
+  it('un caz cuprins în altul de pe rând nu se mai spune', () => {
+    const pas = (...daca: Conditie[][]) => randul(TRID, ...daca.map((x) => da('pasQR', ['tridiagonala'], { daca: x })), nu('pasQR', 'tridiagonala')).ro.replace('depinde | se păstrează ', '')
+    expect(pas(['simetrica'], ['simetrica', 'nesingulara'])).toBe('dacă A este simetrică')
+    expect(pas(['simetrica', 'nesingulara'], ['simetrica'])).toBe('dacă A este simetrică')
+    // și când o ipoteză vine din alta: una pozitiv definită este simetrică
+    expect(pas(['spd'], ['simetrica'])).toBe('dacă A este simetrică')
+    // două feluri de a spune același caz: rămâne primul
+    expect(pas(['spd'], ['simetrica', 'spd'])).toBe('dacă A este simetrică și pozitiv definită')
+    const [comuta, nenula] = [conditie('AB = BA', 'AB = BA'), conditie('A are diagonala nenulă', 'A has a nonzero diagonal')]
+    expect(pas([comuta, 'nesingulara'], [comuta])).toBe('dacă AB = BA')
+    // niciunul nu îl cuprinde pe celălalt
+    expect(pas(['simetrica'], [nenula])).toBe('dacă A este simetrică; dacă A are diagonala nenulă')
+    expect(pas(['simetrica', nenula], ['simetrica', comuta])).toBe('dacă A este simetrică și A are diagonala nenulă; dacă A este simetrică și AB = BA')
+    // un produs cu o matrice mai îngustă, sau într-o singură ordine
+    const produs = (...rest: object[]) => randul(TRID, ...rest.map((x) => da('produs', ['tridiagonala'], x)), nu('produs', 'tridiagonala')).ro.replace('depinde | se păstrează ', '')
+    expect(produs(cu('diagonala', 'D'), cu('superior', 'U'))).toBe('la AU și UA, cu U superior triunghiulară')
+    expect(produs(cu('superior', 'U', 'AB'), cu('diagonala', 'D'))).toBe('la AU, cu U superior triunghiulară; la AD și DA, cu D diagonală')
+    expect(produs(cu('superior', 'U'), cu('diagonala', 'D', 'BA'))).toBe('la AU și UA, cu U superior triunghiulară')
+    // două matrice ale tipului, una lângă alta, nu sunt un produs cu o matrice de alt tip
+    expect(produs({ daca: ['simetrica'] }, { daca: ['simetrica'], ...cu('diagonala', 'D') })).toBe('dacă fiecare dintre A și B este simetrică; la AD și DA, cu D diagonală, dacă A este simetrică')
+    expect(produs(cu('diagonala', 'D'), { daca: ['simetrica'] })).toBe('la AD și DA, cu D diagonală; dacă fiecare dintre A și B este simetrică')
+    // o superioară unitate este superioară
+    const U = 'triunghiularaUnitate'
+    const gpp = [da('GPP', ['L:diagonala'], { din: 'superior', ...nesingulara }), nu('GPP', 'U:inferior', { din: 'inferior', ...nesingulara }), da('GPP', [`L:${U}`, `U:${U}`], { din: 'superior', daca: [U] }), nu('GPP', `U:${U}`, { din: 'inferior', daca: [U] })]
+    expect(randul(TRIUNGHI, ...gpp).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară și nesingulară')
+    // iar una inferioară, nu
+    const qr = [da('qr', ['Q:diagonala'], { din: 'superior', ...nesingulara }), da('qr', [`Q:${U}`, `R:${U}`], { din: 'inferior', daca: [U] }), nu('qr', 'Q:inferior', { din: 'inferior', ...nesingulara })]
+    expect(randul(TRIUNGHI, ...qr).ro).toBe('depinde | se păstrează dacă A este superior triunghiulară și nesingulară; dacă A este inferior triunghiulară și triunghiulară unitate')
+    // o parte a cazului "de același fel", dar nu invers
+    const unitate = (din: string, daca: Conditie[] = []) => da('produs', din ? [U] : [{ din: 'inferior', natura: U }, { din: 'superior', natura: U }], { ...(din && { din }), daca: [U, ...daca] })
+    const produsU = (...a: Afirmatie[]) => inCuvinte(randOperatie(pagina(TRIUNGHI, [...a, nu('produs', U, { din: U })]), 'produs', U)).ro.replace('depinde | se păstrează ', '')
+    expect(produsU(unitate(''), unitate('inferior', ['simetrica']))).toBe('dacă A și B sunt de același fel, inferior sau superior')
+    expect(produsU(unitate('inferior'), unitate('', ['simetrica']))).toBe('dacă fiecare dintre A și B este inferior triunghiulară; dacă fiecare dintre A și B este simetrică și A și B sunt de același fel, inferior sau superior')
+  })
+
   it('un răspuns care vine numai dintr-un caz anume îl spune', () => {
     expect(randul(TRID, da('produs', ['tridiagonala'], cu('diagonala', 'D')))).toEqual({ ro: 'se păstrează | la AD și DA, cu D diagonală', en: 'is kept | for AD and DA, with D diagonal' })
     expect(randul(TRID, da('produs', ['tridiagonala'], cu('diagonala', 'D')), da('produs', ['tridiagonala'])).ro).toBe('se păstrează')
