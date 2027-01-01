@@ -17,7 +17,7 @@ const fisa: Fisa = {
   ordine: 20,
   fel: 'iterativ',
   problema: 'sistem',
-  titlu: { ro: 'Gauss-Seidel', en: 'Gauss-Seidel' },
+  titlu: { ro: 'GS, metoda Gauss-Seidel', en: 'GS, the Gauss-Seidel method' },
   nume: { ro: 'Gauss-Seidel', en: 'Gauss-Seidel' },
   rezumat: { ro: 'x din Ax = b, cu x_i nou folosit imediat', en: 'x from Ax = b, each new x_i used at once' },
   descriere: {

@@ -434,6 +434,10 @@ describe('fișele algoritmilor', () => {
         }
     })
 
+    it('titlul nu este doar un nume: după id sau după numele scurt urmează ce face algoritmul', () => {
+      for (const l of ['ro', 'en'] as const) expect(f.titlu[l]).toMatch(/\S \S/)
+    })
+
     it('prima propoziție despre ce se câștigă spune și prețul; la o variantă pentru o matrice cu structură, câți flopi rămân', () => {
       for (const { cu, fel, castig } of f.legaturi)
         for (const [l, pret, flopi] of [['ro', /(?<!\p{L})(?:în schimb|însă)(?!\p{L})/iu, 'flopi'], ['en', /\b(?:in exchange|on the other hand|however,|though)(?!\w)|, however/i, 'flops']] as const) {

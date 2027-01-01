@@ -16,7 +16,7 @@ const fisa: Fisa = {
   ordine: 10,
   fel: 'iterativ',
   problema: 'sistem',
-  titlu: { ro: 'Jacobi', en: 'Jacobi' },
+  titlu: { ro: 'JACOBI, metoda Jacobi', en: 'JACOBI, the Jacobi method' },
   nume: { ro: 'Jacobi', en: 'Jacobi' },
   rezumat: { ro: 'x din Ax = b, cu x_i doar din x vechi', en: 'x from Ax = b, x_i only from the old x' },
   descriere: {

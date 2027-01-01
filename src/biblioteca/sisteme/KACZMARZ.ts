@@ -15,7 +15,7 @@ const fisa: Fisa = {
   ordine: 30,
   fel: 'iterativ',
   problema: 'sistem',
-  titlu: { ro: 'Kaczmarz', en: 'Kaczmarz' },
+  titlu: { ro: 'KACZMARZ, metoda Kaczmarz', en: 'KACZMARZ, the Kaczmarz method' },
   nume: { ro: 'Kaczmarz', en: 'Kaczmarz' },
   rezumat: { ro: 'x din Ax = b, prin proiecții', en: 'x from Ax = b, by projections' },
   descriere: {
