@@ -8,6 +8,7 @@ import type { Etapa } from '../componente/Operatii'
 import { ecuatia, linieEcuatie, type Ecuatie } from '../ecuatie'
 import { latimiColoane, latimiTablou, marginiOpriri, type Margini } from '../margini'
 import { moment } from '../moment'
+import type { Instr, Program } from '../motor/ast'
 import { evaluari, operatiiPeLinii, variabilePeLinie, type Evaluare } from '../motor/analiza'
 import { stareLa, urma, type Pas, type Rezultat } from '../motor/interpretor'
 import type { Limba } from '../motor/mesaje'
@@ -59,6 +60,8 @@ export interface Derivate extends DinRulare {
   gata: Pozitii
   pastrate: Pozitii
   householder: Pozitii
+  // celulele tablourilor declarate cu "fie" care nu au primit încă o valoare; în tablou au 0
+  necalculate: Pozitii
   // numele indicilor pe marginile fiecărui tablou al rulării
   margini: Map<string, Margini>
   // sistemul A x = b al algoritmului, cât timp matricea și termenul liber sunt între tablouri: grilele lor
@@ -122,16 +125,18 @@ function incheieri(rez: Rezultat): { scrieri: Map<string, UltimaScriere>; citiri
 
 type Incheieri = ReturnType<typeof incheieri>
 
+// adaugă celula "nume:i:j" între cele ale tabloului ei
+function adauga(tinta: Pozitii, cheie: string) {
+  const [nume, i, j] = cheie.split(':')
+  if (!tinta.has(nume)) tinta.set(nume, new Set())
+  tinta.get(nume)!.add(`${i}:${j}`)
+}
+
 // Celulele terminate înaintea pasului k.
 function terminate(rez: Rezultat, { scrieri, citiri }: Incheieri, k: number): Pick<Derivate, 'gata' | 'pastrate' | 'householder'> {
   const gata: Pozitii = new Map()
   const pastrate: Pozitii = new Map()
   const householder: Pozitii = new Map()
-  const adauga = (tinta: Pozitii, cheie: string) => {
-    const [nume, i, j] = cheie.split(':')
-    if (!tinta.has(nume)) tinta.set(nume, new Set())
-    tinta.get(nume)!.add(`${i}:${j}`)
-  }
   // "gata" se citește din ce lipsește mai departe din urmă: nicio altă scriere. La o rulare oprită (stop sau
   // eroare) urma este tăiată, deci lipsa nu spune nimic și nicio celulă nu este "gata".
   const intreaga = rez.final === 'gata'
@@ -145,10 +150,39 @@ function terminate(rez: Rezultat, { scrieri, citiri }: Incheieri, k: number): Pi
   return { gata, pastrate, householder }
 }
 
+// liniile care își citesc ținta, ca o sumă adunată termen cu termen: c_ij ← c_ij + a_ik b_kj
+const liniiCareAduna = (lista: Instr[]): number[] =>
+  lista.flatMap((s) => {
+    if (s.tip === 'atrib') return JSON.stringify(s.expr).includes(JSON.stringify(s.tinta)) ? [s.linie] : []
+    return liniiCareAduna('corp' in s ? s.corp : s.tip === 'daca' ? [...s.atunci, ...(s.altfel ?? [])] : [])
+  })
+
+// Cât așteaptă o celulă "nume:i:j" declarată cu "fie" prima ei valoare: de la pasul `de` până înaintea pasului `pana`. Nu
+// așteaptă una citită înainte să fie scrisă: 0 este chiar valoarea ei, de la care pornește suma (c_ij la matmul). Nici una
+// pe care nu o scrie niciun pas: rămâne zero (deasupra diagonalei lui L la S_LU). La o rulare oprită nu se știe ce ar fi
+// scris pașii următori, deci o celulă fără valoare rămâne una care așteaptă.
+function asteptari(program: Program, rez: Rezultat): { cheie: string; de: number; pana: number }[] {
+  const incheiate: ReturnType<typeof asteptari> = []
+  const deschise = new Map<string, number>()
+  const aduna = new Set(liniiCareAduna(program.instr))
+  rez.pasi.forEach((p, idx) => {
+    for (const c of p.celule) {
+      const cheie = `${c.nume}:${c.i}:${c.j ?? 1}`
+      const de = deschise.get(cheie)
+      if (p.fel === 'fie') deschise.set(cheie, de ?? idx)
+      else if (de !== undefined) {
+        if (c.rol === 'scris' && !aduna.has(p.linie)) incheiate.push({ cheie, de, pana: idx })
+        deschise.delete(cheie)
+      }
+    }
+  })
+  return rez.final === 'gata' ? incheiate : [...incheiate, ...[...deschise].map(([cheie, de]) => ({ cheie, de, pana: Infinity }))]
+}
+
 // sistemul algoritmului, dacă matricea și termenul liber sunt între tablourile din `stare`
 const sistemulDin = ({ ecuatie: e }: Algoritm, stare: Record<string, Tablou>): Derivate['sistem'] => (e && stare[e.A]?.tip === 'matrice' && stare[e.b]?.tip === 'vector' ? e : null)
 
-function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { incheieri: Incheieri; marginile: Map<string, Margini>[] } {
+function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { incheieri: Incheieri; asteptarile: ReturnType<typeof asteptari>; marginile: Map<string, Margini>[] } {
   const { rez, program, intrari } = r
   const dinBiblioteca = !!alg && eSursa(alg, r.din.sursa)
   const iteratii = evaluari(rez.pasi)
@@ -170,6 +204,7 @@ function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { inchei
     variabile: variabilePeLinie(program),
     verificari: deVerificat ? verifica(alg, intrari, rez.stare, rez.scalari, r.din.cifre || undefined) : [],
     incheieri: incheieri(rez),
+    asteptarile: asteptari(program, rez),
   }
 }
 
@@ -182,7 +217,7 @@ export function deriva(r: RulareCurenta, alg: Algoritm | null, k: number): Deriv
     calculate = { alg, date: dinRulare(r, alg) }
     CALCULATE.set(r, calculate)
   }
-  const { incheieri: capete, marginile, ...date } = calculate.date
+  const { incheieri: capete, asteptarile, marginile, ...date } = calculate.date
   const { rez, program, intrari } = r
   const pas: Pas | undefined = rez.pasi[k]
   const stare = stareLa(rez, k)
@@ -207,7 +242,10 @@ export function deriva(r: RulareCurenta, alg: Algoritm | null, k: number): Deriv
     if (linie !== null && linie <= A.m && linie <= b.n) ecuatie = { linie, curenta: ecuatia(A, b, x?.tip === 'vector' ? x : null, sistem.x, linie, sistem.triunghi) }
   }
 
-  return { ...date, stare, pas, tablouri, ...terminate(rez, capete, k), margini: marginile[oprireaLa(date.opriri.element, k)], sistem, ecuatie, moment: alg ? moment(alg.fisa ?? {}, program, rez, intrari, k) : null }
+  const necalculate: Pozitii = new Map()
+  for (const { cheie, de, pana } of asteptarile) if (de <= k && k < pana) adauga(necalculate, cheie)
+
+  return { ...date, stare, pas, tablouri, ...terminate(rez, capete, k), necalculate, margini: marginile[oprireaLa(date.opriri.element, k)], sistem, ecuatie, moment: alg ? moment(alg.fisa ?? {}, program, rez, intrari, k) : null }
 }
 
 // peste atâtea tacte, matricele din formulă se citesc doar la sfârșitul iterațiilor

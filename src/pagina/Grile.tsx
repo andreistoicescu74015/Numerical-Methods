@@ -90,7 +90,8 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
         zerouri={d?.zerouri?.get(nume)}
         latimi={d?.latimi.get(nume)}
         margini={margini(nume)}
-        necalculate={necalculate}
+        // la numere, o astfel de celulă își arată 0 din tablou; semnul zero ar spune că acolo este un zero al matricei
+        necalculate={necalculate ?? (film ? d?.necalculate.get(nume) : undefined)}
         straturi={straturi(nume, tablou)}
         ecuatie={inSistem(nume) ? d?.ecuatie?.linie : undefined}
         pasIdx={k}

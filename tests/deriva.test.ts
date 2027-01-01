@@ -52,6 +52,37 @@ describe('celulele terminate', () => {
   })
 })
 
+describe('celulele declarate cu "fie" care nu au încă valoare', () => {
+  const peParcurs = (p: StareProblema, nume: string) => {
+    const r = rulata(p)
+    return r.rez.pasi.map((_, k) => obiect(deriva(r, algoritm(p.id) ?? null, k).necalculate)[nume] ?? [])
+  }
+
+  it('la GPP, p_k așteaptă până la linia care îl scrie', () => {
+    const r = rulata(problema('GPP'))
+    const p = peParcurs(problema('GPP'), 'p')
+    // "fie p[n-1]" este primul pas, iar p_k ← i_k, la linia 5, scrie pe rând p_1 și p_2
+    const scrieri = r.rez.pasi.flatMap((x, k) => (x.linie === 5 ? [k] : []))
+    expect(p[0]).toEqual(['1:1', '2:1'])
+    expect(scrieri.map((k) => [p[k - 1], p[k]])).toEqual([[['1:1', '2:1'], ['2:1']], [['2:1'], []]])
+    expect(p.at(-1)).toEqual([])
+  })
+
+  it('un zero pe care algoritmul îl folosește sau nu îl schimbă niciodată nu așteaptă nimic', () => {
+    // c_ij ← c_ij + a_ik b_kj pornește de la 0
+    expect(peParcurs(problema('matmul'), 'C').flat()).toEqual([])
+    // y_2 se citește înainte să fie scris
+    expect(peParcurs(propriu('fie y[2]\ns ← y_2\ny_2 ← 3\ny_1 ← s'), 'y')).toEqual([['1:1'], ['1:1'], ['1:1'], [], []])
+    // deasupra diagonalei lui L, la S_LU
+    const L = peParcurs(problema('S_LU'), 'L')
+    expect(L[1]).toEqual(['1:1', '2:1', '2:2', '3:1', '3:2', '3:3'])
+  })
+
+  it('la o rulare oprită, o celulă fără valoare rămâne așa până la capăt', () => {
+    expect(peParcurs(propriu('fie y[2]\ny_1 ← 1\nstop'), 'y').at(-1)).toEqual(['2:1'])
+  })
+})
+
 describe('crestăturile de pe urmă', () => {
   it('una mare la fiecare pas al buclei exterioare, una mică la fiecare scriere, una la oprire', () => {
     // pasii: antet i = 1, scriere, antet i = 2, scriere, final

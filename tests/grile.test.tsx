@@ -97,6 +97,19 @@ describe('comutatorul grilelor', () => {
     expect(legenda()[3]).toBe(SEMNE.nou + TEXTE_STRUCTURA.nou.en)
   })
 
+  it('Structură: o celulă declarată cu "fie" și încă nescrisă este goală, nu un zero, iar în Valori își arată 0', async () => {
+    const gazda = await la('/?algoritm=GPP&pas=24')
+    await faraIntrebari(gazda)
+    await act(async () => gazda.querySelector<HTMLInputElement>('.comutatoare .bifa input')!.click())
+    const legenda = () => [...gazda.querySelectorAll('.legenda li')].map((l) => l.textContent).includes('încă necalculat')
+    expect([semne(gazda, 'p'), legenda()]).toEqual(['30', false])
+    await apasa(gazda, 'Structură')
+    // p_1 = 3; p_2 nu este încă ales
+    expect([semne(gazda, 'p'), celule(gazda, 'p')[1].title, legenda()]).toEqual(['×', 'p(2): încă necalculat', true])
+    await comanda(gazda, 'laSfarsit')
+    expect([semne(gazda, 'p'), legenda()]).toEqual(['××', false])
+  })
+
   it('când semnele sunt citite din valorile rulării, pagina o spune, dar numai în poziția Structură', async () => {
     // pe numere puțin schimbate condiția nu mai este adevărată, deci nicio rulare vecină nu face aceiași pași
     const gazda = await propriu('dacă a_11 = 1 atunci\n    a_12 ← 0', { A: [[1, 2], [3, 4]] })
