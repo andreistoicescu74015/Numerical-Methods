@@ -167,8 +167,8 @@ const fisa: Fisa = {
           en: 'About A symmetric, the course writes "Daca dispunem de factorizarea LU a matricii A = LU, atunci din simetria A = Aᵀ se observa ca U = Lᵀ" (if we have the LU factorization A = LU of the matrix, then the symmetry A = Aᵀ shows that U = Lᵀ).',
         },
         corect: {
-          ro: 'Pentru A simetrică și L cu 1 pe diagonală, U = DLᵀ, cu D = diag(u_11, ..., u_nn), deci U diferă de Lᵀ când D nu este matricea unitate. Dacă A este și nesingulară, în A = LDU, cu 1 și pe diagonala lui U, U este Lᵀ. Pentru A = [2 4; 4 7], L = [1 0; 2 1] și U = [2 4; 0 −1], iar Lᵀ = [1 2; 0 1].',
-          en: 'For A symmetric and L with ones on the diagonal, U = DLᵀ, with D = diag(u_11, ..., u_nn), so U differs from Lᵀ when D is not the identity matrix. If A is nonsingular too, in A = LDU, with ones on the diagonal of U as well, U is Lᵀ. For A = [2 4; 4 7], L = [1 0; 2 1] and U = [2 4; 0 −1], while Lᵀ = [1 2; 0 1].',
+          ro: 'Pentru A simetrică și L cu 1 pe diagonală, U = DLᵀ, cu D = diag(u_11, ..., u_nn), deci U diferă de Lᵀ când D nu este matricea unitate: pentru A = [2 4; 4 7], L = [1 0; 2 1] și U = [2 4; 0 −1], iar Lᵀ = [1 2; 0 1]. Dacă A este și nesingulară, Lᵀ este ultimul factor din A = LDU, factorizarea în care și el are 1 pe diagonală.',
+          en: 'For A symmetric and L with ones on the diagonal, U = DLᵀ, with D = diag(u_11, ..., u_nn), so U differs from Lᵀ when D is not the identity matrix: for A = [2 4; 4 7], L = [1 0; 2 1] and U = [2 4; 0 −1], while Lᵀ = [1 2; 0 1]. If A is nonsingular too, Lᵀ is the last factor of A = LDU, the factorization in which it also has ones on the diagonal.',
         },
       },
     },
