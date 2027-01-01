@@ -75,8 +75,8 @@ const fisa: Fisa = {
     en: 'The test |h_(m,m−1)| < tol is absolute: each deflation changes the matrix by less than tol, so tol is chosen according to the size of the entries of A. An eigenvalue that repeats and has fewer linearly independent eigenvectors than the number of times it repeats may come out with an error much larger than tol: for A = [−4 0 8; −8 3 9; −4 −1 9] and tol = 10⁻¹⁰, the double value 2 comes out as 1.99997 and 2.00003.',
   },
   alegere: {
-    ro: 'Când toate valorile proprii ale lui A sunt reale: ajung pași simpli, cu deplasări reale. La o pereche complexă, de regulă rularea se oprește la maxiter, cu perechea nedespărțită într-un bloc 2 × 2.',
-    en: 'When all the eigenvalues of A are real: single steps with real shifts are enough. With a complex pair, as a rule the run stops at maxiter, with the pair unsplit in a 2 × 2 block.',
+    ro: 'Când toate valorile proprii ale lui A sunt reale: de regulă ajung pași simpli, cu deplasări reale. La o pereche complexă, de regulă se oprește la maxiter, cu perechea nedespărțită într-un bloc 2 × 2.',
+    en: 'When all the eigenvalues of A are real: as a rule, single steps with real shifts are enough. With a complex pair, as a rule the run stops at maxiter, with the pair unsplit in a 2 × 2 block.',
   },
   echivalent: [
     {
@@ -274,8 +274,8 @@ cât timp m > 1
       id: 'pereche-complexa',
       titlu: { ro: 'două valori proprii complexe', en: 'two complex eigenvalues' },
       explicatie: {
-        ro: 'Valorile proprii sunt 3, 1 și −1 ± i. Valoarea 1 se separă după 5 iterații, apoi |h_32| nu mai scade: trece din aproximativ 0.61 în aproximativ 1.59 și înapoi, iar rularea se oprește la maxiter. Pe poziția (1, 1) este 3, iar blocul de pe liniile și coloanele 2 și 3 are urma −2 și determinantul 2, deci valorile lui proprii sunt −1 ± i. Cu un bloc 2 × 2 pentru perechea complexă, H are structura unei forme Schur reale.',
-        en: 'The eigenvalues are 3, 1 and −1 ± i. The value 1 separates after 5 iterations, then |h_32| no longer decreases: it goes from about 0.61 to about 1.59 and back, and the run stops at maxiter. Position (1, 1) holds 3, and the block on rows and columns 2 and 3 has trace −2 and determinant 2, so its eigenvalues are −1 ± i. With a 2 × 2 block for the complex pair, H has the structure of a real Schur form.',
+        ro: 'Valorile proprii sunt 3, 1 și −1 ± i. Valoarea 1 se separă după 5 iterații, apoi |h_32| nu mai scade: trece din aproximativ 0.61 în aproximativ 1.59 și înapoi, iar rularea se oprește la maxiter. Pe poziția (1, 1) este 3, iar blocul de pe liniile și coloanele 2 și 3 are urma −2 și determinantul 2, deci valorile lui proprii sunt −1 ± i. Cu un bloc 2 × 2 pentru perechea complexă, H are structura unei forme Schur reale, până la h_21 ≈ −1.6 · 10⁻²¹, care nu a fost înlocuit cu 0.',
+        en: 'The eigenvalues are 3, 1 and −1 ± i. The value 1 separates after 5 iterations, then |h_32| no longer decreases: it goes from about 0.61 to about 1.59 and back, and the run stops at maxiter. Position (1, 1) holds 3, and the block on rows and columns 2 and 3 has trace −2 and determinant 2, so its eigenvalues are −1 ± i. With a 2 × 2 block for the complex pair, H has the structure of a real Schur form, up to h_21 ≈ −1.6 · 10⁻²¹, which was not replaced by 0.',
       },
       valori: { A: [[2, 3, 2, -6], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0]], tol: 1e-10, maxiter: 40 },
       final: 'stop',
