@@ -10,7 +10,7 @@ import { parseaza } from '../src/motor/parser'
 import { emitePython, type OptiuniPython } from '../src/motor/python'
 import { inEngleza } from '../src/motor/traducere'
 
-// Conditia lui GQR de pe slide (capturi/dosare/d3/GQR.md): la k > s elementul β_k nu exista, iar
+// Conditia lui GQR de pe slide: la k > s elementul β_k nu exista, iar
 // prima parte, pe contoare, il fereste pe al doilea de citire.
 const CU_PAZA = `s ← lungime(β)
 t ← 0
