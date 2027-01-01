@@ -69,14 +69,14 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.lapack.dgbtrf(ab, 1, n - 1)',
       diferenta: {
-        ro: 'În calcul exact face aceiași pași, cu multiplicatorii nemutați, ca GPP_HESS; în dublă precizie, când elementele comparate au modulele egale sau aproape egale, rotunjirile pot face să aleagă altă linie. Primește H pe diagonale, într-un tablou ab cu n + 2 linii și n coloane: h_ij stă pe linia n + 1 + i − j, în coloana j, numărate de la 1. Liniile aduse la pivot sunt numerotate de la 0. La un pivot nul nu se oprește: merge până la capăt și întoarce în info indicele k al primului u_kk nul.',
+        ro: 'În calcul exact face aceiași pași, cu multiplicatorii nemutați, ca GPP_HESS; în dublă precizie, când elementele comparate au modulele egale sau aproape egale, rotunjirile pot face funcția să aleagă altă linie. Primește H pe diagonale, într-un tablou ab cu n + 2 linii și n coloane: h_ij stă pe linia n + 1 + i − j, în coloana j, numărate de la 1. Liniile aduse la pivot sunt numerotate de la 0. La un pivot nul nu se oprește: merge până la capăt și întoarce în info indicele k al primului u_kk nul.',
         en: 'In exact arithmetic it does the same steps, with the multipliers not moved, as GPP_HESS; in double precision, when the entries compared have equal or nearly equal absolute values, rounding can make it choose another row. It takes H by diagonals, in an array ab with n + 2 rows and n columns: h_ij sits in row n + 1 + i − j, column j, counted from 1. The rows brought to the pivot are numbered from 0. It does not stop at a zero pivot: it runs to the end and returns in info the index k of the first u_kk equal to 0.',
       },
     },
     {
       apel: 'scipy.linalg.lu_factor(H)',
       diferenta: {
-        ro: 'În calcul exact dă aceleași interschimbări și același U, dar lucrează pe matricea plină, cu ≈ 2n³/3 flopi. În dublă precizie, când elementele comparate au modulele egale sau aproape egale, rotunjirile pot face să aleagă altă linie. Multiplicatorii sunt mutați odată cu liniile lor, iar liniile aduse la pivot sunt numerotate de la 0.',
+        ro: 'În calcul exact dă aceleași interschimbări și același U, dar lucrează pe matricea plină, cu ≈ 2n³/3 flopi. În dublă precizie, când elementele comparate au modulele egale sau aproape egale, rotunjirile pot face funcția să aleagă altă linie. Multiplicatorii sunt mutați odată cu liniile lor, iar liniile aduse la pivot sunt numerotate de la 0.',
         en: 'In exact arithmetic it gives the same swaps and the same U, but it works on the full matrix, with ≈ 2n³/3 flops. In double precision, when the entries compared have equal or nearly equal absolute values, rounding can make it choose another row. The multipliers are moved together with their rows, and the rows brought to the pivot are numbered from 0.',
       },
     },
