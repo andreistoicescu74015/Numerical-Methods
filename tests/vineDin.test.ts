@@ -92,6 +92,17 @@ describe('intrările date de alt algoritm', () => {
     expect(aleatoare(defs, 0, QR, generator(10))).toEqual(defs)
   })
 
+  it('odată cu ele se schimbă și intrările legate de oricare dintre ele, nu doar de cea apăsată', () => {
+    // b are atâtea componente câte linii are A, iar A scrisă aici are 2, mai puține decât coloane
+    const cuNatura = [dinQR('A', 'matrice', { natura: 'coloaneIndependente' }), ...QR.slice(1)]
+    const noi = aleatoare([{ ...DEFS[0], text: '1 2 3\n4 5 6' }, { ...DEFS[1], text: '1' }, { ...DEFS[2], text: '1 2' }], 1, cuNatura, generator(11))
+    expect([forma(noi[0]), forma(noi[1])[0], forma(noi[2])[0]]).toEqual([[4, 3], 3, 4])
+    // la RF, y are lungimea lui u, iar u scris aici are 4 componente
+    const rf = algoritm('RF')!
+    const scrise = definitiiDin(rf).map((d) => (d.nume === 'u' ? { ...d, text: '1 2 3 4' } : d))
+    expect(aleatoare(scrise, 1, rf.intrari, generator(12)).map((d) => forma(d)[0])).toEqual([4, 1, 4])
+  })
+
   it('când prima intrare și-a schimbat numele, celelalte se generează ca oricare alta', () => {
     const redenumita = [{ ...DEFS[0], nume: 'F' }, ...DEFS.slice(1)]
     const noi = aleatoare(redenumita, 1, QR, generator(7))

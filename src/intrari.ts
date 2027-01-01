@@ -190,7 +190,8 @@ export function aleatoare(
     const toate = rez.flatMap((d, i) => (din(d)?.algoritm === alg.id ? [{ i, ...din(d)! }] : []))
     return rez[toate[0].i].tip !== alg.intrari[0].tip ? null : { alg, toate }
   }
-  const noua = (idx: number) => {
+  // genereaza intrarea `idx` si da toate intrarile schimbate odata cu ea
+  const noua = (idx: number): number[] => {
     const d = rez[idx]
     const c = cerinta(d, cerute)
     const alta = rularea(idx)
@@ -204,9 +205,9 @@ export function aleatoare(
         pasi += r.pasi.length
         if (r.final !== 'gata') continue
         for (const { i, iesire } of toate) rez[i] = { ...rez[i], text: textIesire(r, iesire) }
-        return
+        return toate.map(({ i }) => i)
       }
-      return
+      return []
     }
     // o intrare cu dimensiunea legata de alta o primeste de la ea; cu 'ordin', si liniile, si coloanele
     const data = c?.dimensiune ? dimensiuneData(c.dimensiune[1], valoare(dupaNume(rez, c.dimensiune[0]))) : null
@@ -216,12 +217,12 @@ export function aleatoare(
     const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(rez, n)))
     const cerere = { tip: d.tip, natura, forma: ceruta ?? dorita ?? forma(d), cu, siCu, latimi: latimiPentru(c, rez) }
     rez[idx] = { ...d, text: textDinValoare(genereaza(cerere, rnd)) }
-    if (alta && d === prima) alta.toate.slice(1).forEach(({ i }) => noua(i))
+    return [idx, ...(alta && d === prima ? alta.toate.slice(1).flatMap(({ i }) => noua(i)) : [])]
   }
-  noua(k)
+  const schimbate = noua(k)
   rez.forEach((d, idx) => {
     const c = cerinta(d, cerute)
-    if (idx === k || !c || (!c.natura && !c.dimensiune) || !depinde(c, rez[k].nume.trim())) return
+    if (schimbate.includes(idx) || !c || (!c.natura && !c.dimensiune) || !schimbate.some((i) => depinde(c, rez[i].nume.trim()))) return
     const v = valoare(d)
     if (v === undefined || primaAbatere(v, c, rez) || abatereDimensiune(rez, idx, cerute)) noua(idx)
   })
