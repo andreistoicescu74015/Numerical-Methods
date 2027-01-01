@@ -113,8 +113,9 @@ function ipoteze(a: Algoritm, intrare: string): { cerute: string[]; suficiente: 
 
 // Tipul din meniu de care ține o ipoteză: natura ei, dacă este în meniu, altfel primul și cel mai apropiat tip din `implica`
 // (superior Hessenberg, la una cvasi-superior triunghiulară). Un tip este al unei matrice pătrate, deci o natură a
-// matricelor cu n + 1 linii și n coloane nu îl poate implica: pentru ea, primul tip cu același desen. O condiție fără
-// zerouri și fără simetrie (diagonala nenulă, coloanele independente) nu ține de niciun tip, deci rămâne ea însăși.
+// matricelor cu n + 1 linii și n coloane nu îl poate implica: pentru ea, primul tip cu același desen în primele n
+// linii; una plină sub un triunghi superior nu se vede. O condiție fără zerouri și fără simetrie (diagonala nenulă, coloanele
+// independente) nu ține de niciun tip, deci rămâne ea însăși.
 const tipuriCerute = new Map<string, string>()
 function tipulCerut(id: string): string {
   const desen = (x: string) => JSON.stringify(desenTip(x, 5))
