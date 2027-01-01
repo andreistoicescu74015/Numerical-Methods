@@ -430,6 +430,10 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
 })
 
 describe('formulele din curs', () => {
+  it('o formulă din curs este a unui algoritm care nu este în bibliotecă: altfel panoul l-ar arăta de două ori, cu același id', () => {
+    expect(FORMULE_CURS.filter((f) => BIBLIOTECA.some((a) => a.id === f.id)).map((f) => f.id)).toEqual([])
+  })
+
   it('fiecare are slide-ul ei, al cursului lui, iar textul de sub grafic spune cursul, nu titlul slide-ului', () => {
     for (const { id, sursa, text } of FORMULE_CURS) {
       expect((TITLURI as Record<string, string[]>)[sursa.curs].map((t) => t.trim()), id).toContain(sursa.titlu)

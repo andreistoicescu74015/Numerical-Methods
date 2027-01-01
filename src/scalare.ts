@@ -403,30 +403,6 @@ export const FORMULE_CURS: (Serie & { sursa: Extract<Sursa, { doc: 'slide' }>; t
       en: 'N₁(n) = 14n³/8 + 18n²/4 for the product with 7 block multiplications of size n/2 × n/2, below 2n³ for n > 18.',
     },
   },
-  {
-    id: 'INV_GPP',
-    titlu: { ro: 'INV_GPP, inversa unei matrice', en: 'INV_GPP, the inverse of a matrix' },
-    polinom: polinom([3, 2]),
-    deLa: 2,
-    treceri: 'stiute',
-    sursa: { doc: 'slide', curs: 'III', titlu: 'Calculul inversei unei matrice' },
-    text: {
-      ro: '≈ 2n³ flopi, de aproximativ trei ori cât rezolvarea unui sistem de aceeași dimensiune.',
-      en: '≈ 2n³ flops, about three times the solution of a system of the same size.',
-    },
-  },
-  {
-    id: 'LINV',
-    titlu: { ro: 'LINV, inversa unei matrice triunghiulare', en: 'LINV, the inverse of a triangular matrix' },
-    polinom: polinom([3, 1, 3]),
-    deLa: 2,
-    treceri: 'stiute',
-    sursa: { doc: 'slide', curs: 'II', titlu: 'Inversarea matricelor triunghiulare' },
-    text: {
-      ro: 'n³/3 operații.',
-      en: 'n³/3 operations.',
-    },
-  },
 ]
 
 const seriiMemo = new Map<string, Serie | null>()
