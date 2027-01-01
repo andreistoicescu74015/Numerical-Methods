@@ -342,8 +342,8 @@ pentru k = n-1 : -1 : 1
       linii: [2, 2],
       tex: 'M_{n-1} P_{n-1} \\cdots M_1 P_1 A = U',
       text: {
-        ro: 'eliminarea gaussiană cu pivotare parțială (GPP): U rămâne în triunghiul superior al lui A, multiplicatorii sub diagonală, iar p reține interschimbările',
-        en: 'Gaussian elimination with partial pivoting (GPP): U stays in the upper triangle of A, the multipliers below the diagonal, and p records the swaps',
+        ro: 'eliminarea gaussiană cu pivotare parțială (GPP); U rămâne în triunghiul superior al lui A, multiplicatorii sub diagonală, iar p reține interschimbările',
+        en: 'Gaussian elimination with partial pivoting (GPP); U stays in the upper triangle of A, the multipliers below the diagonal, and p records the swaps',
       },
       notiuni: ['eliminare', 'pivot'],
     },
@@ -360,8 +360,8 @@ pentru k = n-1 : -1 : 1
       linii: [6, 7],
       tex: 'g_i = \\mu_{ik}, \\quad i = k+1 : n',
       text: {
-        ro: 'multiplicatorii pasului k se salvează în g, pentru că locul lor este luat la următoarele linii de elementele inversei',
-        en: 'the multipliers of step k are saved in g, because in the next lines their place is taken by entries of the inverse',
+        ro: 'multiplicatorii pasului k se salvează în g; la următoarele linii, locul lor este luat de elementele inversei',
+        en: 'the multipliers of step k are saved in g; in the next lines, their place is taken by entries of the inverse',
       },
       notiuni: ['memorie'],
     },

@@ -144,8 +144,8 @@ pentru j = 1 : n
       linii: [3, 3],
       tex: 'x_{jj} = 1 / l_{jj}',
       text: {
-        ro: 'ecuația j a sistemului L x_j = e_j este l_jj x_jj = 1, pentru că elementele coloanei j de deasupra lui x_jj sunt 0',
-        en: 'equation j of the system L x_j = e_j is l_jj x_jj = 1, because the entries of column j above x_jj are 0',
+        ro: 'x_jj vine din ecuația j a sistemului L x_j = e_j; ea este l_jj x_jj = 1, pentru că elementele coloanei j de deasupra lui x_jj sunt 0',
+        en: 'x_jj comes from equation j of the system L x_j = e_j; it is l_jj x_jj = 1, because the entries of column j above x_jj are 0',
       },
       notiuni: ['inversa_triunghiulara', 'baza_standard'],
     },
