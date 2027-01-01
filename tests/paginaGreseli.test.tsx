@@ -9,7 +9,7 @@ import { formateaza } from '../src/i18n'
 import { notiune } from '../src/notiuni'
 import { Preferinte } from '../src/preferinte'
 import { TEXTE_GRESELI } from '../src/texte/greseli'
-import { despreEvaluare, greseli, type GresealaAratata, type GresealaSursei } from '../src/toate-greselile'
+import { despreEvaluare, greseli, type GresealaAratata } from '../src/toate-greselile'
 import { cumSeVede } from './scris'
 import { TIPARE, greseliSursa } from './tipare'
 
@@ -338,11 +338,8 @@ describe('drumurile din pagină', () => {
     expect(mergi).toHaveBeenCalledOnce()
   })
 
-  it('o intrare fără loc în aplicație și una al cărei algoritm nu are pagină nu au legătură', async () => {
-    const text = { ro: 'Scrie "x".', en: 'It says "x".' }
-    const una: GresealaSursei = { sursa: 'seminar', titlu: { ro: 'Seminarul', en: 'The seminar' }, greseli: [null, { fel: 'algoritm', id: 'NUEXISTA' } as const].map((la) => ({ loc: text, scrie: text, corect: text, la })) }
-    const { lista } = await monteaza('ro', { surse: [una] })
-    expect(lista.querySelectorAll('li button').length).toBe(0)
-    expect([...lista.querySelectorAll('li > :last-child')].map((x) => x.textContent)).toEqual(['apare doar pe această pagină', 'algoritmul NUEXISTA: pagina nu este încă în aplicație'])
+  it('numai o intrare fără loc în aplicație nu are legătură', async () => {
+    const { lista } = await monteaza('ro')
+    expect([...lista.querySelectorAll('li')].map((li) => li.querySelector('button') !== null)).toEqual(TOATE.map((g) => g.la !== null))
   })
 })

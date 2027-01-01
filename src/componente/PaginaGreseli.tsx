@@ -1,5 +1,4 @@
 import { memo, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { algoritm } from '../biblioteca'
 import { notiune } from '../notiuni'
 import { usePreferinte } from '../preferinte'
 import { useTexte } from '../texte/_comun'
@@ -279,12 +278,11 @@ const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, 
   )
 })
 
-// Locul din aplicație la care se vede o intrare. Numai un algoritm din bibliotecă are o pagină care se deschide.
+// Locul din aplicație la care se vede o intrare.
 function Unde({ la, onClick }: { la: GresealaAratata['la']; onClick: (e: HTMLElement) => void }) {
   const t = useTexte(TEXTE_GRESELI)
   const nume = useNume()
   if (!la) return <p className="loc">{t('doarAici')}</p>
-  if (la.fel === 'algoritm' && !algoritm(la.id)) return <p className="loc">{t('faraPagina', la.id)}</p>
   return (
     <button type="button" className="loc" onClick={(e) => onClick(e.currentTarget)}>
       {t('seVede')}{' '}

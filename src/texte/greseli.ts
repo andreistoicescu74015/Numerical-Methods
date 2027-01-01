@@ -35,7 +35,6 @@ export const TEXTE_GRESELI = {
   algoritmul: { ro: 'algoritmul {0}', en: 'algorithm {0}' },
   // titlurile din engleză încep adesea cu "The", de aceea acolo stau între ghilimele
   notiunea: { ro: 'noțiunea {0}', en: 'the notion "{0}"' },
-  faraPagina: { ro: 'algoritmul {0}: pagina nu este încă în aplicație', en: 'algorithm {0}: its page is not in the app yet' },
   // o intrare care nu ține de niciun algoritm și de nicio noțiune: la ea, apoi rândul lor din cuprins
   doarAici: { ro: 'apare doar pe această pagină', en: 'appears only on this page' },
   nicaieri: { ro: 'nicăieri în aplicație', en: 'nowhere in the app' },
