@@ -268,9 +268,10 @@ export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBand
       <Scris text={n.nume} />
     </button>
   )
+  const scris = x(desfacuta ? 'maiPutin' : 'maiMult')
   const buton = (
     <>
-      <Unghi /> {x(desfacuta ? 'maiPutin' : 'maiMult')}
+      <Unghi /> {scris}
     </>
   )
   return (
@@ -285,15 +286,15 @@ export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBand
                 <span className="banda-etichete">
                   {notiuni.slice(0, a.etichete).map(eticheta)}
                   {!desfacuta && ascunse.length > 0 && (
-                    // pentru maus, același lucru cu "mai mult"
-                    <button type="button" className="card-notiune banda-plus" tabIndex={-1} aria-label={`+${ascunse.length}: ${ascunse.map((n) => n.nume).join(', ')}`} onClick={laPlus}>
+                    // pentru maus, același lucru cu "mai mult"; starea îl deosebește de butonul unei noțiuni
+                    <button type="button" className="card-notiune banda-plus" tabIndex={-1} aria-expanded={false} aria-label={`+${ascunse.length}: ${ascunse.map((n) => n.nume).join(', ')}`} onClick={laPlus}>
                       +{ascunse.length}
                     </button>
                   )}
                 </span>
               )}
               {a.pliata && (
-                <button ref={butonul} type="button" className="banda-buton" aria-expanded={desfacuta} onClick={() => setDeschisaLa(desfacuta ? null : aici)}>
+                <button ref={butonul} type="button" className="banda-buton" aria-label={x('despre', scris, nr + 1)} aria-expanded={desfacuta} onClick={() => setDeschisaLa(desfacuta ? null : aici)}>
                   {buton}
                 </button>
               )}

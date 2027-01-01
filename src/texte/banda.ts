@@ -11,6 +11,8 @@ export const BANDA = {
   // butonul care desface ce nu încape
   maiMult: { ro: 'mai mult', en: 'more' },
   maiPutin: { ro: 'mai puțin', en: 'less' },
+  // numele butonului pentru un cititor de ecran; {0}: ce scrie pe el, {1}: a câta etapă
+  despre: { ro: '{0} despre etapa {1}', en: '{0} about stage {1}' },
 } satisfies Dictionar
 
 export const VARIABILE = {

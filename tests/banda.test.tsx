@@ -221,6 +221,18 @@ describe('"mai mult"', () => {
     expect(d.etichete()).toEqual(['Eliminarea gaussiană', '+1'])
   })
 
+  it('pentru un cititor de ecran, butonul spune despre ce este mai mult, iar "+1", că desface ceva', async () => {
+    const nume = (d: Awaited<ReturnType<typeof deseneaza>>) => [d.buton()!.getAttribute('aria-label'), d.buton()!.getAttribute('aria-expanded')]
+    const d = await deseneaza(G2)
+    const plus = d.banda().querySelector('.banda-plus')!
+    expect([plus.getAttribute('aria-label'), plus.getAttribute('aria-expanded')]).toEqual(['+1: Matrice inferior triunghiulară elementară (ITE)', 'false'])
+    expect(nume(d)).toEqual(['mai mult despre etapa 2', 'false'])
+    await apasa(d.buton())
+    expect(nume(d)).toEqual(['mai puțin despre etapa 2', 'true'])
+    window.history.replaceState(null, '', '/?limba=en')
+    expect(nume(await deseneaza(<Gazda etape={ale('G', 'en')} nr={1} latime={608} />))).toEqual(['more about stage 2', 'false'])
+  })
+
   it('"+1" face același lucru și lasă tastatura pe buton, deci Esc strânge banda la loc', async () => {
     const d = await deseneaza(G2)
     await apasa(d.banda().querySelector('.banda-plus'))
