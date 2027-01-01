@@ -94,8 +94,8 @@ const fisa: Fisa = {
   nume: { ro: 'CROUT_HESS', en: 'CROUT_HESS' },
   rezumat: { ro: 'H = LU, cu H Hessenberg', en: 'H = LU, with H Hessenberg' },
   descriere: {
-    ro: 'Factorizarea Crout H = LU, cu 1 pe diagonala lui U, pentru o matrice superior Hessenberg, adică una pătrată, cu zerouri sub prima subdiagonală. L iese inferior bidiagonală: are diagonala, cu elementele l_kk, și subdiagonala, care este chiar subdiagonala lui H. La început l_11 = h_11, iar linia 1 a lui U este linia 1 a lui H împărțită la l_11. Apoi, la fiecare pas k = 2 : n, se calculează un singur element al lui L, l_kk, iar din suma lui Crout pentru linia k a lui U rămâne un singur produs. L și U se scriu peste H; diagonala de 1 a lui U nu se memorează.',
-    en: 'The Crout factorization H = LU, with ones on the diagonal of U, for an upper Hessenberg matrix, that is a square one with zeros below the first subdiagonal. L comes out lower bidiagonal: it has the diagonal, with the entries l_kk, and the subdiagonal, which is the subdiagonal of H itself. At the start l_11 = h_11, and row 1 of U is row 1 of H divided by l_11. Then, at each step k = 2 : n, a single entry of L is computed, l_kk, and a single product remains from the Crout sum for row k of U. L and U overwrite H; the unit diagonal of U is not stored.',
+    ro: 'Factorizarea Crout H = LU, cu 1 pe diagonala lui U, pentru o matrice superior Hessenberg, adică una pătrată, cu zerouri sub prima subdiagonală. L iese inferior bidiagonală: are diagonala, cu elementele l_kk, și subdiagonala, care este chiar subdiagonala lui H. La început l_11 = h_11, iar linia 1 a lui U este linia 1 a lui H împărțită la l_11. Apoi, la fiecare pas k = 2 : n, se calculează un singur element al lui L, l_kk, iar, pentru k < n, din suma lui Crout pentru linia k a lui U rămâne un singur produs. L și U se scriu peste H; diagonala de 1 a lui U nu se memorează.',
+    en: 'The Crout factorization H = LU, with ones on the diagonal of U, for an upper Hessenberg matrix, that is a square one with zeros below the first subdiagonal. L comes out lower bidiagonal: it has the diagonal, with the entries l_kk, and the subdiagonal, which is the subdiagonal of H itself. At the start l_11 = h_11, and row 1 of U is row 1 of H divided by l_11. Then, at each step k = 2 : n, a single entry of L is computed, l_kk, and, for k < n, a single product remains from the Crout sum for row k of U. L and U overwrite H; the unit diagonal of U is not stored.',
   },
   precizie: {
     ro: 'Fără pivotare, un element l_kk mic față de numerele pe care le împarte face elementele liniei k a lui U foarte mari, iar rotunjirile pot strica factorii și la o matrice bine condiționată. În dublă precizie, pentru H = [10⁻²⁰ 1; 1 1], produsul LU are pe poziția (2, 2) numărul 0 în loc de 1.',
@@ -293,8 +293,8 @@ pentru k = 2 : n
       cu: 'LU',
       fel: 'structura',
       schimbare: {
-        ro: 'Din coloana k a lui L se calculează doar l_kk, pentru că l_{k+1,k} este chiar h_{k+1,k}, iar mai jos sunt zerouri; din sumele lui Crout rămâne câte un singur produs. Prima linie a lui U se împarte separat, înaintea buclei principale.',
-        en: 'From column k of L only l_kk is computed, because l_{k+1,k} is h_{k+1,k} itself, and further down there are zeros; a single product remains from each of the Crout sums. The first row of U is divided separately, before the main loop.',
+        ro: 'Prima coloană a lui L este cea a lui H, deci nu se calculează, iar prima linie a lui U se împarte separat, înaintea buclei principale. De la k = 2, din coloana k a lui L se calculează doar l_kk, pentru că, la k < n, l_{k+1,k} este chiar h_{k+1,k}, iar mai jos sunt zerouri; din fiecare sumă a lui Crout rămâne un singur produs.',
+        en: 'The first column of L is that of H, so it is not computed, and the first row of U is divided separately, before the main loop. From k = 2 on, only l_kk is computed from column k of L, because, for k < n, l_{k+1,k} is h_{k+1,k} itself, and further down there are zeros; a single product remains from each Crout sum.',
       },
       castig: {
         ro: 'Costul scade de la ≈ 2n³/3 la 3n(n − 1)/2 flopi, cu aceiași factori și cu aceeași condiție: submatricele lider principale H[1], ..., H[n−1] nesingulare. La n = 8 sunt 84 de flopi în loc de 308.',
