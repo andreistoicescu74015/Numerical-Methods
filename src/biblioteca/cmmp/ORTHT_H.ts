@@ -52,8 +52,8 @@ const fisa: Fisa = {
     {
       apel: 'numpy.linalg.qr(H)',
       diferenta: {
-        ro: 'Calculează R, până la semnul liniilor, pentru orice matrice: nu folosește zerourile lui H, deci doar pentru R face ≈ 4n³/3 flopi. Întoarce Q și R ca două matrice, Q cu n + 1 linii și n coloane și R pătrată, nu vectorii Householder și β.',
-        en: 'It computes R, up to the sign of its rows, for any matrix: it does not use the zeros of H, so for R alone it takes ≈ 4n³/3 flops. It returns Q and R as two matrices, Q with n + 1 rows and n columns and R square, not the Householder vectors and β.',
+        ro: 'Calculează aceeași factorizare H = QR, pentru orice matrice, nu doar pentru una superior Hessenberg; când coloanele sunt liniar independente, R este, în calcul exact, cea de aici până la semnul liniilor. Întoarce Q și R ca două matrice, Q cu n + 1 linii și n coloane și R pătrată, fără ultima linie, nulă, nu vectorii Householder și β.',
+        en: 'It computes the same factorization H = QR, for any matrix, not only for an upper Hessenberg one; when the columns are linearly independent, R is, in exact arithmetic, the one here up to the sign of its rows. It returns Q and R as two matrices, Q with n + 1 rows and n columns and R square, without the last row, which is zero, not the Householder vectors and β.',
       },
     },
   ],
