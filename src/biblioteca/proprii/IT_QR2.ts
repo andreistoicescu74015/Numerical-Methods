@@ -298,7 +298,7 @@ dacă β ≠ 0 atunci    % altfel U_{n-1} este matricea unitate
     },
     {
       id: 'reductibila',
-      titlu: { ro: 'un zero pe subdiagonală: pasul schimbă doar semne', en: 'a zero on the subdiagonal: the step only changes signs' },
+      titlu: { ro: 'h_21 = 0: pasul schimbă doar semne', en: 'h_21 = 0: the step only changes signs' },
       explicatie: {
         ro: 'h_21 = 0, deci w = (1, 0, 0) este deja un multiplu al lui e_1, iar reflectorii schimbă doar semne: elementele lui H′ au aceleași module ca ale lui H. H′ este asemenea cu H, dar nu este rezultatul pasului explicit, care schimbă blocul de pe liniile 2 : 4. Un pas folositor se face pe acel bloc, care nu are zerouri pe subdiagonală.',
         en: 'h_21 = 0, so w = (1, 0, 0) is already a multiple of e_1, and the reflectors only change signs: the entries of H′ have the same absolute values as those of H. H′ is similar to H, but it is not the result of the explicit step, which changes the block on rows 2 : 4. A useful step is made on that block, which has no zeros on the subdiagonal.',
@@ -386,13 +386,13 @@ dacă β ≠ 0 atunci    % altfel U_{n-1} este matricea unitate
     {
       linii: [7, 9],
       tex: 'H(1\\!:\\!3,\\, j) \\leftarrow H(1\\!:\\!3,\\, j) - \\nu\\, w, \\qquad \\nu = \\dfrac{w^T H(1\\!:\\!3,\\, j)}{\\beta}',
-      text: { ro: 'înmulțirea la stânga, H ← U_1H: se schimbă liniile 1, 2 și 3', en: 'the multiplication on the left, H ← U_1H: rows 1, 2 and 3 change' },
+      text: { ro: 'înmulțirea la stânga, H ← U_1H: se schimbă liniile 1, 2 și 3; poate apărea un element nenul în (3, 1)', en: 'the multiplication on the left, H ← U_1H: rows 1, 2 and 3 change; a nonzero entry can appear in (3, 1)' },
       notiuni: ['proceduri_hr_gr'],
     },
     {
       linii: [10, 12],
       tex: 'H(r,\\, 1\\!:\\!3) \\leftarrow H(r,\\, 1\\!:\\!3) - \\nu\\, w^T, \\qquad \\nu = \\dfrac{H(r,\\, 1\\!:\\!3)\\, w}{\\beta}',
-      text: { ro: 'înmulțirea la dreapta, H ← HU_1: se schimbă coloanele 1, 2 și 3; pot apărea elemente nenule în (3, 1) și, când n ≥ 4, în (4, 1) și (4, 2)', en: 'the multiplication on the right, H ← HU_1: columns 1, 2 and 3 change; nonzero entries can appear in (3, 1) and, when n ≥ 4, in (4, 1) and (4, 2)' },
+      text: { ro: 'înmulțirea la dreapta, H ← HU_1: se schimbă coloanele 1, 2 și 3; când n ≥ 4, pot apărea elemente nenule și în (4, 1) și (4, 2)', en: 'the multiplication on the right, H ← HU_1: columns 1, 2 and 3 change; when n ≥ 4, nonzero entries can appear in (4, 1) and (4, 2) too' },
       notiuni: ['asemanare'],
     },
     {
