@@ -14,7 +14,6 @@ import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { opriri, type Nivel } from '../src/niveluri'
 import { Preferinte } from '../src/preferinte'
-import { VARIABILE } from '../src/texte/banda'
 
 function rulare(id: string, { intrari, cifre }: { intrari?: Intrari; cifre?: number } = {}) {
   const fisa = algoritm(id)!.fisa!
@@ -66,7 +65,12 @@ describe('rândurile', () => {
   it('mai multe poziții necalculate se numesc toate, cu acordul lor', async () => {
     const A = [[2, 1, 0, 0, 1], [1, 3, 1, 0, 0], [0, 1, 4, 1, 0], [0, 0, 1, 5, 1], [1, 0, 0, 1, 6]]
     const r = rulare('GPP', { intrari: { A } }).randuri('tact', 4)
-    expect((await deseneaza(r)).querySelector('.necalculat')!.textContent).toBe('p2, p3, p4 nu au o valoare calculată')
+    const scris = []
+    for (const limba of ['ro', 'en']) {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      scris.push((await deseneaza(r)).querySelector('.necalculat')!.textContent)
+    }
+    expect(scris).toEqual(['p2, p3, p4 nu au o valoare calculată', 'p2, p3, p4 have no computed value'])
   })
 
   it('o poziție la care rularea oprită nu a mai ajuns nu este anunțată ca și cum ar urma', async () => {
@@ -103,6 +107,26 @@ describe('rândurile', () => {
       for (const k of de.toate.element.keys()) expect(scurt(de.randuri('element', k, { ascuns: true })).find(([n]) => n === nume)?.[1] ?? null, `${nume}, pasul ${k}`).toBeNull()
   })
 
+  it('un vector de poziții are numere întregi între 1 și mărimea celui mai mare tablou', () => {
+    const descriere = { ro: 'textul', en: 'the text' }
+    // valorile de la sfârșit ale tabloului făcut de pseudocod; null: în grilă
+    const pe = (sursa: string, intrari: Intrari, nume = 'x') => {
+      const program = parseaza(sursa)
+      const rez = urma(program, intrari)
+      const { element } = opriri(program, rez, null)
+      const fisa = { ...algoritm('GPP')!.fisa!, variabile: { [nume]: descriere } }
+      return scurt(randuriVariabile({ fisa, rez, intrari, oprire: element.at(-1)!, elemente: element, moment: moment(fisa, program, rez, intrari, element.at(-1)!.pana), ascuns: false }))[0][1]
+    }
+    const copie = (b: number[], alte: Intrari = {}) => pe('x ← b', { b, ...alte })
+    expect(copie([2, 1])).toBe('2 1')
+    expect([copie([1.5, 2]), copie([0, 1]), copie([3, 1])]).toEqual([null, null, null])
+    // 3 este o linie sau o coloană a lui A
+    expect([copie([3, 1], { A: [[1, 2, 3], [4, 5, 6]] }), copie([3, 1], { A: [[1, 2], [3, 4], [5, 6]] })]).toEqual(['3 1', '3 1'])
+    // o matrice, și un vector în care nu s-a scris nimic
+    expect(pe('B ← A', { A: [[1, 2], [2, 1]] }, 'B')).toBeNull()
+    expect(pe('fie y[2]\nx ← b', { b: [2, 1] }, 'y')).toBeNull()
+  })
+
   it('un vector de poziții întors de un apel se scrie și el pe rând', () => {
     const program = parseaza('[U, p] ← GPP(A)')
     const date = { A: [[0, 1], [2, 3]] }
@@ -137,6 +161,8 @@ describe('rândurile', () => {
     // la element, antetul buclei are deja k = 2, iar i_k este încă al lui k = 1
     const antet = d.toate.element.findIndex((o) => d.rez.pasi[o.pana]?.fel === 'antet' && o.linii[0] === 3 && o.bucle[0].valoare === 2)
     expect(i_k('element', antet)).toEqual(['3', 'k = 1'])
+    // altă valoare a lui k nu este altă iterație
+    expect(d.randuri('element', antet).find((x) => x.nume === 'i_k')!.dinainte).toBeUndefined()
 
     const scris = async (limba: 'ro' | 'en') => {
       window.history.replaceState(null, '', `/?limba=${limba}`)
@@ -188,11 +214,13 @@ describe('rândurile', () => {
     const program = parseaza('s ← 0\npentru i = 1 : 3\n    s ← s + i\nt ← s')
     const rez = urma(program, {})
     const { element } = opriri(program, rez, null)
-    const la = (en: string) => {
-      const fisa = { ...algoritm('GPP')!.fisa!, variabile: { s: { ro: en, en } } }
+    const la = (en: string, ro = en) => {
+      const fisa = { ...algoritm('GPP')!.fisa!, variabile: { s: { ro, en } } }
       return randuriVariabile({ fisa, rez, intrari: {}, oprire: element.at(-1)!, elemente: element, moment: null, ascuns: false })[0].la
     }
-    expect(['the sum so far', 'the sum of the first i numbers', 'the sum up to a_ii', 'the sum in l_ki'].map(la)).toEqual([undefined, 'i = 3', 'i = 3', 'i = 3'])
+    expect(['the sum so far', 'the sum of the first i numbers', 'the sum up to a_ii', 'the sum in l_ki'].map((en) => la(en))).toEqual([undefined, 'i = 3', 'i = 3', 'i = 3'])
+    // o literă dintr-un cuvânt nu este indicele, iar în română "i" este și pronume
+    expect([la('the sum in total'), la('the digits of pi'), la('the sum so far', 'suma, cât i s-a adunat')]).toEqual([undefined, undefined, undefined])
   })
 
   it('un scalar apare după ce îl scrie pseudocodul, nu cu valoarea dată dinainte lui m și n', () => {
@@ -233,6 +261,8 @@ describe('rândurile', () => {
     const la = (k: number) => randuriVariabile({ fisa: null, rez, intrari: d.date, oprire: tact.at(k)!, elemente: element, moment: null, ascuns: false })
     const r = la(2)
     expect(scurt(r)).toEqual([['i', '1'], ['s', '1']])
+    // după buclă, indicele ei este un scalar ca oricare altul
+    expect(scurt(la(-1))).toContainEqual(['i', String(d.date.q)])
     // un m scris chiar de pseudocod este al lui
     expect(scurt(la(-1)).map(([n]) => n)).toContain('m')
     expect(citite(await deseneaza(r))[1]).toEqual(['s', '1', ''])
@@ -261,7 +291,7 @@ describe.each(BIBLIOTECA.map((a) => a.id))('%s', (id) => {
       window.history.replaceState(null, '', `/?limba=${limba}`)
       const scrise = citite(await deseneaza(ultimul))
       expect(scrise).toHaveLength(ultimul.length)
-      for (const [k, r] of ultimul.entries()) if (r.fel === 'indice') expect(scrise[k][2]).toBe(VARIABILE.indice[limba])
+      for (const [k, r] of ultimul.entries()) if (r.fel === 'indice') expect(scrise[k][2]).toBe({ ro: 'indice de buclă', en: 'loop index' }[limba])
     }
   })
 })
