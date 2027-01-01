@@ -3,6 +3,7 @@
 // amandoua limbile, textul intreg: unul schimbat oriunde pica, iar faptul lui se verifica din nou.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import { cuNatura } from '../src/biblioteca/generatoare'
 import { BANDA_PIVOT_NUL, SPD_NEDOMINANTA } from '../src/contraexemple'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { reflector, rezolva } from '../src/motor/numeric'
@@ -174,6 +175,31 @@ describe('faptele din "Când îl alegi"', () => {
     expect(flopi('G', { A }) / ((2 * 40 ** 3) / 3)).toBeCloseTo(1, 1)
     expect(flopi('CHOL', { A }) / flopi('G', { A })).toBeCloseTo(0.5, 1)
     expect(ruleaza('CHOL', { A: [[1, 2], [2, 1]] }).final).toBe('stop')
+  })
+
+  it('LDLT: pe o matrice simetrică ce nu este pozitiv definită, CHOL se oprește, iar LDLT dă A = LDLᵀ dacă primii n − 1 pivoți sunt nenuli; un pivot strică factorii când este mic față de ce are sub el, nu când este mic în sine', () => {
+    spune('LDLT', 'Când A este simetrică, dar nu pozitiv definită: în calcul exact CHOL se oprește, iar LDLT merge dacă primii n − 1 pivoți sunt nenuli. Un pivot mic față de elementele de sub el poate strica factorii.', 'When A is symmetric but not positive definite: in exact arithmetic CHOL stops, while LDLT runs if the first n − 1 pivots are nonzero. A pivot small against the entries below it can spoil the factors.')
+    const produs = (A: M) => {
+      const F = matrice(ruleaza('LDLT', { A }), 'A')
+      const L = inferioara(F, true)
+      return { d: F.map((l, i) => l[i]), A: ori(L, transpusa(L).map((l, i) => l.map((x) => F[i][i] * x))) }
+    }
+    let nedefinite = 0
+    pentruToate((n, rnd, unde) => {
+      // cu numere intregi, deci LDLT le calculeaza exact
+      const A = cuNatura('simetricaLider', [n, n], rnd)
+      const r = produs(A)
+      expect(r.A, unde).toEqual(A)
+      const pozitiva = r.d.every((d) => d > 0)
+      if (!pozitiva) nedefinite++
+      expect(ruleaza('CHOL', { A }).final, unde).toBe(pozitiva ? 'gata' : 'stop')
+    })
+    expect(nedefinite).toBeGreaterThan(150)
+    // un pivot nul opreste rularea, in afara de ultimul
+    expect(() => ruleaza('LDLT', { A: [[0, 1], [1, 0]] })).toThrow()
+    expect(produs([[1, 2], [2, 4]])).toEqual({ d: [1, 0], A: [[1, 2], [2, 4]] })
+    expect(produs([[1e-20, 1e-20], [1e-20, -1]]).A).toEqual([[1e-20, 1e-20], [1e-20, -1]])
+    expect(produs([[1e-20, 1], [1, 1]]).A).toEqual([[1e-20, 1], [1, 0]])
   })
 
   it('CHOL_TRID: de păstrat sunt 2n − 1 numere, cât are L, față de cele 3n − 2 pe care le lasă Gb', () => {
