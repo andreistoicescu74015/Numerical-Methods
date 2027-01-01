@@ -61,7 +61,7 @@ const fisa: Fisa = {
 
   surse: [
     { ...PRODUS, ce: 'teorie' },
-    { ...CARTE, ce: 'teorie', pentru: { ro: 'Recursia, memoria și precizia', en: 'The recursion, the memory and the accuracy' } },
+    { ...CARTE, ce: 'teorie', pentru: { ro: 'Recursia, memoria și stabilitatea mai slabă', en: 'The recursion, the memory and the weaker stability' } },
     { ...PRODUS, ce: 'cost' },
   ],
   fataDeSursa: [
@@ -101,8 +101,8 @@ const fisa: Fisa = {
           en: 'About the cost of the recursive application, with the recurrence N(n) = 7N(n/2) + 18n²/4 stopped at N(n_0) = 2n_0³, the course book asks for a proof that "N(n) = (2n_0³ + 6n_0²)/n_0^(log 7) · n^(log 7) − 6n_0²".',
         },
         corect: {
-          ro: 'Ultimul termen este 6n², iar logaritmul este în baza 2: N(n) = (2n_0³ + 6n_0²)(n/n_0)^(log₂7) − 6n². Pentru n_0 = 1 și n = 2 recurența dă 7 · 2 + 18 = 32 de flopi, iar formula cu 6n_0² ar da 50.',
-          en: 'The last term is 6n², and the logarithm is in base 2: N(n) = (2n_0³ + 6n_0²)(n/n_0)^(log₂7) − 6n². For n_0 = 1 and n = 2 the recurrence gives 7 · 2 + 18 = 32 flops, and the formula with 6n_0² would give 50.',
+          ro: 'Ultimul termen este 6n², iar logaritmul este în baza 2: N(n) = (2n_0³ + 6n_0²)(n/n_0)^(log₂7) − 6n². Pentru n_0 = 1 și n = 2 recurența dă 7 · 2 + 18 = 32 de flopi, iar formula cu 6n_0², cu logaritmul în baza 2, ar da 50.',
+          en: 'The last term is 6n², and the logarithm is in base 2: N(n) = (2n_0³ + 6n_0²)(n/n_0)^(log₂7) − 6n². For n_0 = 1 and n = 2 the recurrence gives 7 · 2 + 18 = 32 flops, and the formula with 6n_0², with the logarithm in base 2, would give 50.',
         },
       },
     },
@@ -158,8 +158,8 @@ C(k+1:n, k+1:n) ← M1 - M5 + M6 + M7`,
       id: 'ordin-2',
       titlu: { ro: 'ordinul 2: fiecare bloc este un număr', en: 'order 2: every block is a number' },
       explicatie: {
-        ro: 'M_1 = (1 + 4)(5 + 8) = 65, M_2 = (2 − 4)(7 + 8) = −30, M_3 = 4 (7 − 5) = 8, M_4 = (1 + 2) 8 = 24, M_5 = (3 + 4) 5 = 35, M_6 = 1 (6 − 8) = −2 și M_7 = (3 − 1)(5 + 6) = 22. De aici c_11 = 65 − 30 + 8 − 24 = 19, c_12 = 24 − 2 = 22, c_21 = 8 + 35 = 43 și c_22 = 65 − 35 − 2 + 22 = 50, ca la produsul obișnuit: 7 înmulțiri în loc de 8, dar 18 adunări și scăderi în loc de 4. Se numără 7 · 2 + 18 = 32 de flopi, față de 16 la matmul, pentru că matmul pornește fiecare sumă de la 0, deci la fiecare înmulțire are și o adunare.',
-        en: 'M_1 = (1 + 4)(5 + 8) = 65, M_2 = (2 − 4)(7 + 8) = −30, M_3 = 4 (7 − 5) = 8, M_4 = (1 + 2) 8 = 24, M_5 = (3 + 4) 5 = 35, M_6 = 1 (6 − 8) = −2 and M_7 = (3 − 1)(5 + 6) = 22. Hence c_11 = 65 − 30 + 8 − 24 = 19, c_12 = 24 − 2 = 22, c_21 = 8 + 35 = 43 and c_22 = 65 − 35 − 2 + 22 = 50, as with the usual product: 7 multiplications instead of 8, but 18 additions and subtractions instead of 4. The count is 7 · 2 + 18 = 32 flops, against 16 for matmul, because matmul starts every sum from 0, so each multiplication comes with an addition.',
+        ro: 'M_1 = (1 + 4)(5 + 8) = 65, M_2 = (2 − 4)(7 + 8) = −30, M_3 = 4 (7 − 5) = 8, M_4 = (1 + 2) 8 = 24, M_5 = (3 + 4) 5 = 35, M_6 = 1 (6 − 8) = −2 și M_7 = (3 − 1)(5 + 6) = 22. De aici c_11 = 65 − 30 + 8 − 24 = 19, c_12 = 24 − 2 = 22, c_21 = 8 + 35 = 43 și c_22 = 65 − 35 − 2 + 22 = 50, ca la produsul obișnuit: 7 înmulțiri în loc de 8, dar 18 adunări și scăderi în loc de 4. Se numără 7 · 2 + 18 = 32 de flopi, față de 8 · 2 = 16 la matmul, deci cele 18 adunări și scăderi costă mai mult decât înmulțirea economisită. În ambele numere o înmulțire contează 2 flopi, pentru că matmul pornește fiecare sumă de la 0, deci la fiecare înmulțire are și o adunare.',
+        en: 'M_1 = (1 + 4)(5 + 8) = 65, M_2 = (2 − 4)(7 + 8) = −30, M_3 = 4 (7 − 5) = 8, M_4 = (1 + 2) 8 = 24, M_5 = (3 + 4) 5 = 35, M_6 = 1 (6 − 8) = −2 and M_7 = (3 − 1)(5 + 6) = 22. Hence c_11 = 65 − 30 + 8 − 24 = 19, c_12 = 24 − 2 = 22, c_21 = 8 + 35 = 43 and c_22 = 65 − 35 − 2 + 22 = 50, as with the usual product: 7 multiplications instead of 8, but 18 additions and subtractions instead of 4. The count is 7 · 2 + 18 = 32 flops, against 8 · 2 = 16 for matmul, so the 18 additions and subtractions cost more than the multiplication saved. In both numbers a multiplication counts as 2 flops, because matmul starts every sum from 0, so each multiplication comes with an addition.',
       },
       valori: { A: [[1, 2], [3, 4]], B: [[5, 6], [7, 8]] },
       final: 'gata',
