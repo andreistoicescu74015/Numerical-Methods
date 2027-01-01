@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { reflectorPastrat } from '../src/biblioteca/cmmp/_reflectori'
 import { abatere, definitiiDin, textAbatere } from '../src/intrari'
-import { moment } from '../src/moment'
+import { granite, moment } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice, type Vector } from '../src/motor/valori'
@@ -35,6 +35,18 @@ describe('GQR', () => {
       }
       expect(Math.max(...reziduuri(β.length))).toBeLessThan(1e-14)
       for (let cati = 1; cati < β.length; cati++) expect(Math.max(...reziduuri(cati)), `${JSON.stringify(A)}, ${cati}`).toBeGreaterThan(0.1)
+    }
+  })
+
+  // cuvantul are un inteles in legenda grilei: nu se mai schimba
+  it('enunțul invariantului nu numește "gata" o coloană pe care pașii care urmează o mai schimbă', () => {
+    const program = parseaza(gqr.sursa)
+    for (const e of fisa.exemple.filter((x) => x.final !== 'eroare')) {
+      const rez = urma(program, e.valori)
+      for (const g of granite(program, rez, fisa.bucla)) {
+        const { ro, en } = fisa.invariant!.text(moment(fisa, program, rez, e.valori, g.pas))
+        expect([/\bgata\b/.test(ro), /\bdone\b/.test(en)], ro).toEqual([g.final, g.final])
+      }
     }
   })
 })

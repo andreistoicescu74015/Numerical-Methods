@@ -320,8 +320,8 @@ pentru k = n : -1 : 1
       const { c, n, p, s } = locul(m)
       if (c === 0)
         return {
-          ro: 'Nicio coloană nu este gata: produsul pornește de la primele n coloane ale matricei unitate. Deasupra diagonalei A are deja zerourile lor, iar sub ea stau încă vectorii Householder.',
-          en: 'No column is done yet: the product starts from the first n columns of the identity matrix. Above the diagonal A already has their zeros, and below it the Householder vectors are still there.',
+          ro: 'Nicio coloană nu este încă scrisă: produsul pornește de la primele n coloane ale matricei unitate. Deasupra diagonalei A are deja zerourile lor, iar sub ea stau încă vectorii Householder.',
+          en: 'No column is written yet: the product starts from the first n columns of the identity matrix. Above the diagonal A already has their zeros, and below it the Householder vectors are still there.',
         }
       if (c === n) return { ro: 'Toate coloanele sunt gata: A este Q′, adică primele n coloane ale lui Q = U_1 ··· U_s.', en: 'All columns are done: A is Q′, that is the first n columns of Q = U_1 ··· U_s.' }
       const produsul =
@@ -331,8 +331,8 @@ pentru k = n : -1 : 1
             ? { ro: `ale produsului de până acum, în care a intrat doar reflectorul U_${s}`, en: `those of the product so far, which contains only the reflector U_${s}` }
             : { ro: `ale produsului de până acum, în care au intrat reflectorii de la U_${s} până la U_${p}`, en: `those of the product so far, which contains the reflectors from U_${s} down to U_${p}` }
       return {
-        ro: `${cate(c, 'Ultima coloană a lui A este gata: elementele ei sunt', 'Ultimele {0} coloane ale lui A sunt gata: elementele lor sunt')} ${produsul.ro}. Deasupra liniei ${p} sunt doar zerouri. În celelalte coloane, sub diagonală, stau încă vectorii reflectorilor care urmează.`,
-        en: `${cate(c, 'The last column of A is done: its entries are', 'The last {0} columns of A are done: their entries are')} ${produsul.en}. Above row ${p} there are only zeros. In the other columns, below the diagonal, the vectors of the reflectors still to come are kept.`,
+        ro: `${cate(c, 'Ultima coloană a lui A este scrisă: elementele ei sunt', 'Ultimele {0} coloane ale lui A sunt scrise: elementele lor sunt')} ${produsul.ro}. ${cate(c, 'Pașii care urmează o mai pot schimba; deasupra liniei', 'Pașii care urmează le mai pot schimba; deasupra liniei')} ${p} ${cate(c, 'are', 'au')} doar zerouri. În celelalte coloane, sub diagonală, stau încă vectorii reflectorilor care urmează.`,
+        en: `${cate(c, 'The last column of A is written: its entries are', 'The last {0} columns of A are written: their entries are')} ${produsul.en}. ${cate(c, 'The steps still to come can change it; above row', 'The steps still to come can change them; above row')} ${p} ${cate(c, 'it has', 'they have')} only zeros. In the other columns, below the diagonal, the vectors of the reflectors still to come are kept.`,
       }
     },
     abatere: (m) => {
