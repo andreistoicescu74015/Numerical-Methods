@@ -1,0 +1,118 @@
+// Ce spune pagina matricei nesingulare și nu vede testul comun: rândurile celor zece operații, și ale fiecărui fel, matricea
+// din `rost`, costurile după algoritmi și distanța până la cea mai apropiată matrice singulară.
+import { describe, expect, it } from 'vitest'
+import { algoritm } from '../src/biblioteca'
+import { are, oricare } from '../src/natura'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
+import { calculeaza, valoriProprii } from '../src/tipuri/_operatii'
+import tip from '../src/tipuri/nesingulara'
+import { det, generator, matrice, ori, ruleaza, transpusa } from './ajutor'
+import { LIMBI } from './nume-naturi'
+
+type M = number[][]
+const lider = { ro: 'când se poate face: A cu submatricele lider nesingulare', en: 'when it can be done: A with nonsingular leading submatrices' }
+const lideriSimetrica = { ro: 'când se poate face: A simetrică, cu submatricele lider nesingulare', en: 'when it can be done: A symmetric, with nonsingular leading submatrices' }
+const rand = (o: OperatieTip, l: 'ro' | 'en', fel?: string) => {
+  const r = randOperatie(tip, o, fel)
+  return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+}
+const toate = (l: 'ro' | 'en', fel?: string) => Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o, l, fel)]))
+
+it.each([
+  ['ro', 'se păstrează', 'nu se păstrează', 'se poate opri', 'când se poate face: A simetrică și pozitiv definită'],
+  ['en', 'is kept', 'is not kept', 'can stop', 'when it can be done: A symmetric and positive definite'],
+] as const)('se păstrează tipul? rândurile celor zece operații, %s', (l, da, nu, opri, spd) => {
+  const randuri = {
+    transpusa: da,
+    suma: nu,
+    produs: da,
+    inversa: da,
+    G: `${da} | ${lider[l]} | ${opri}`,
+    GPP: da,
+    ldlt: `${da} | ${lideriSimetrica[l]} | ${opri}`,
+    cholesky: `${da} | ${spd}`,
+    qr: da,
+    pasQR: da,
+  }
+  expect(toate(l)).toEqual(randuri)
+  // comutatorul pe "nesingulară" spune același lucru ca pagina: acesta este tipul din titlu
+  expect(toate(l, 'nesingulara')).toEqual(randuri)
+})
+
+it.each([
+  ['ro', 'se păstrează', 'nu se păstrează', 'se poate opri', 'enunțuri doar despre: nesingulară', 'la AM și MA, cu M pătrată'],
+  ['en', 'is kept', 'is not kept', 'can stop', 'statements only about: nonsingular', 'for AM and MA, with M square'],
+] as const)('rândurile unei matrice singulare, %s', (l, da, nu, opri, doar, cuOricare) => {
+  // la G răspunsul este enunțul: dintre factori doar U este singular, L nu este la nicio matrice
+  const { G: _, ...randuri } = toate(l, 'singulara')
+  expect(randOperatie(tip, 'G', 'singulara').afirmatii.flatMap((a) => a.are ?? [])).toEqual([{ factor: 'U', natura: 'singulara' }])
+  expect(randuri).toEqual({
+    transpusa: da,
+    suma: nu,
+    // cu oricare altă matrice pătrată, nu doar cu una singulară
+    produs: `${da} | ${cuOricare}`,
+    // enunțul de sub rând spune că nu are inversă
+    inversa: '',
+    GPP: opri,
+    ldlt: doar,
+    cholesky: doar,
+    qr: doar,
+    pasQR: doar,
+  })
+  expect(randOperatie(tip, 'inversa', 'singulara').afirmatii.map((a) => a.nuMerge)).toEqual([true])
+})
+
+describe('ce spun textele, pe matrice anume', () => {
+  it('[1 2 3; 4 5 6; 7 8 9] este singulară, dar ultimul pivot al lui GPP iese foarte mic, nu 0', () => {
+    const A = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+    for (const l of LIMBI) expect(tip.rost[l]).toContain('[1 2 3; 4 5 6; 7 8 9]')
+    expect(are('singulara', A)).toBe(true)
+    const u33 = Math.abs(matrice(ruleaza('GPP', { A }), 'A')[2][2])
+    expect(u33).toBeGreaterThan(0)
+    expect(u33).toBeLessThan(1e-14)
+  })
+
+  it('orice matrice nesingulară este suma a două singulare: prima linie și celelalte', () => {
+    const rnd = generator(3)
+    for (const n of [2, 3, 5]) {
+      const A = oricare('nesingulara', [n, n], rnd) as M
+      const [B, C] = [0, 1].map((k) => A.map((l, i) => (Number(i > 0) === k ? l : l.map(() => 0))))
+      expect([are('singulara', B), are('singulara', C), calculeaza('suma', B, C)!.X]).toEqual([true, true, A])
+    }
+  })
+
+  it('pe o matrice de rang cel mult n − 2, eliminarea cu pivotare parțială se oprește sigur', () => {
+    const rnd = generator(8)
+    for (let k = 0; k < 40; k++) {
+      const [u, v] = [0, 1].map(() => Array.from({ length: 4 }, () => [Math.floor(rnd() * 5) - 2, Math.floor(rnd() * 5) - 2]))
+      expect(calculeaza('GPP', ori(u, transpusa(v)))).toBeNull()
+    }
+  })
+
+  it('distanța până la cea mai apropiată matrice singulară este σ_n', () => {
+    const rnd = generator(21)
+    for (const n of [2, 3, 4]) {
+      const A = oricare('nesingulara', [n, n], rnd) as M
+      const sigma = Math.sqrt(valoriProprii(ori(transpusa(A), A))[0])
+      // vectorul z cu ‖Az‖ = σ_n, prin iterații inverse pe AᵀA; A − (Az)zᵀ îl duce în 0
+      const G = calculeaza('inversa', ori(transpusa(A), A))!.X!
+      let z = Array.from({ length: n }, (_, i) => 1 + i / 7)
+      for (let k = 0; k < 3000; k++) {
+        const y = G.map((l) => l.reduce((s, x, j) => s + x * z[j], 0))
+        z = y.map((x) => x / Math.hypot(...y))
+      }
+      const Az = A.map((l) => l.reduce((s, x, j) => s + x * z[j], 0))
+      expect(Math.hypot(...Az)).toBeCloseTo(sigma, 6)
+      expect(det(A.map((l, i) => l.map((x, j) => x - Az[i] * z[j])))).toBeCloseTo(0, 6)
+    }
+  })
+
+  it('costul lui S_GPP este ≈ 2n³/3, iar ce scrie pagina despre el este socotit pe aceiași pași', () => {
+    const n = 1000
+    const f = tip.fapte.find((x) => x.numere?.['2n³/3'])!
+    expect(f.numere!['2n³/3'](n) / algoritm('S_GPP')!.estimare({ forme: { A: [n, n], b: [n, 1] }, scalari: {}, iteratii: 0 })).toBeCloseTo(1, 2)
+    // inversa costă de aproximativ trei ori cât eliminarea
+    expect(f.numere!['2n³'](n) / f.numere!['2n³/3'](n)).toBeCloseTo(3, 1)
+  })
+})
