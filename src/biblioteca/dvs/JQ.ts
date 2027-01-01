@@ -276,8 +276,8 @@ pentru k = n-2 : -1 : 1
       id: 'coloana-nula',
       titlu: { ro: 'prima coloană nulă: β_1 = 0', en: 'zero first column: β_1 = 0' },
       explicatie: {
-        ro: 'La pasul 1 nu este nimic de anulat: RFG dă β_1 = 0, deci U_1 = I și f_1 = 0. La pasul 2, norma lui (3, 4) dă f_2 = −5, iar g_1 = 1. Un 0 în f arată că A are și valoarea singulară 0; cealaltă este √26.',
-        en: 'At step 1 there is nothing to annihilate: RFG gives β_1 = 0, so U_1 = I and f_1 = 0. At step 2, the norm of (3, 4) gives f_2 = −5, and g_1 = 1. A 0 in f shows that A also has the singular value 0; the other one is √26.',
+        ro: 'La pasul 1, coloana 1 este nulă, cu tot cu a_11: RFG dă β_1 = 0, deci U_1 = I și f_1 = 0. La pasul 2, norma lui (3, 4) dă f_2 = −5, iar g_1 = 1. Un 0 în f arată că A are și valoarea singulară 0; cealaltă este √26.',
+        en: 'At step 1, column 1 is zero, a_11 included: RFG gives β_1 = 0, so U_1 = I and f_1 = 0. At step 2, the norm of (3, 4) gives f_2 = −5, and g_1 = 1. A 0 in f shows that A also has the singular value 0; the other one is √26.',
       },
       valori: { A: [[0, 1], [0, 3], [0, 4]] },
       final: 'gata',
@@ -423,7 +423,8 @@ pentru k = n-2 : -1 : 1
         ro: 'La începutul pasului k, matricea curentă are forma bidiagonală în primele k − 1 linii și coloane. U_k schimbă doar liniile k, ..., m, unde aceste coloane au zerouri, deci forma lor rămâne; el face f_k pe diagonală și zerouri sub ea. Instrucțiunea a_ij ← a_ij − ν a_ik îl aplică pe coloanele j > k. Dacă k < n − 1, V_(k+1) schimbă doar coloanele k + 1, ..., n: în linia k face g_k și zerouri după el, iar primele k − 1 linii, care au elemente nenule cel mult până în coloana k, rămân cum sunt. Instrucțiunea a_ij ← a_ij − ν a_kj îl aplică pe liniile i > k. Forma bidiagonală cuprinde astfel și linia și coloana k. Când β_k sau γ_(k+1) este 0, reflectorul este I, iar zerourile erau deja acolo.',
         en: 'At the start of step k, the current matrix has the bidiagonal form in its first k − 1 rows and columns. U_k changes only rows k, ..., m, where these columns have zeros, so their form stays; it makes f_k on the diagonal and zeros below it. The instruction a_ij ← a_ij − ν a_ik applies it to the columns j > k. If k < n − 1, V_(k+1) changes only columns k + 1, ..., n: in row k it makes g_k and zeros after it, and the first k − 1 rows, which have nonzero entries at most up to column k, stay as they are. The instruction a_ij ← a_ij − ν a_kj applies it to the rows i > k. The bidiagonal form thus covers row k and column k too. When β_k or γ_(k+1) is 0, the reflector is I, and the zeros were already there.',
       },
-      formula: 'A_k = U_k A_{k-1} V_{k+1} = U_k \\cdots U_1\\, A\\, V_2 \\cdots V_{k+1}',
+      // ultimele doua linii nu cer un reflector la dreapta
+      formula: 'A_k = U_k A_{k-1} V_{k+1}, \\qquad V_{k+1} = I \\;\\; (k \\ge n-1)',
     },
     tex: (m) => {
       const { c, U, V } = folositi(m)
@@ -435,10 +436,12 @@ pentru k = n-2 : -1 : 1
       const stanga = cate(c, 'reflectorul U_1', 'reflectorii de la U_1 până la U_{0}')
       const left = cate(c, 'the reflector U_1', 'the reflectors from U_1 to U_{0}')
       const dreapta = laDreapta === 0 ? '' : laDreapta === 1 ? ' și la dreapta cu V_2' : ` și la dreapta cu reflectorii de la V_2 până la V_${laDreapta + 1}`
+      // β_k si γ_(k+1) stau chiar pe locul lui f_k si g_k
+      const vectori = { ro: `În grilă, pe coloana fiecărui pas încheiat stă vectorul lui U_k, cu β_k pe locul lui f_k${laDreapta ? ', iar pe linia lui, pentru k < n − 1, vectorul lui V_(k+1), cu γ_(k+1) pe locul lui g_k' : ''}.`, en: `In the grid, the column of every completed step holds the vector of U_k, with β_k in the place of f_k${laDreapta ? ', and its row, for k < n − 1, the vector of V_(k+1), with γ_(k+1) in the place of g_k' : ''}.` }
       const right = laDreapta === 0 ? '' : laDreapta === 1 ? ' and on the right by V_2' : ` and on the right by the reflectors from V_2 to V_${laDreapta + 1}`
       return {
-        ro: `Matricea curentă este A înmulțită la stânga cu ${stanga}${dreapta}. ${cate(c, 'Prima coloană și prima linie au', 'Primele {0} coloane și linii au')} forma bidiagonală: în afara elementelor lui f și ale lui g sunt doar zerouri. În grilă, în locul lor stau vectorii Householder.`,
-        en: `The current matrix is A multiplied on the left by ${left}${right}. ${cate(c, 'The first column and the first row have', 'The first {0} columns and rows have')} the bidiagonal form: outside the entries of f and g there are only zeros. In the grid, the Householder vectors are kept in their place.`,
+        ro: `Matricea curentă este A înmulțită la stânga cu ${stanga}${dreapta}. ${cate(c, 'Prima coloană și prima linie au', 'Primele {0} coloane și linii au')} forma bidiagonală: în afara elementelor lui f și ale lui g sunt doar zerouri. ${vectori.ro}`,
+        en: `The current matrix is A multiplied on the left by ${left}${right}. ${cate(c, 'The first column and the first row have', 'The first {0} columns and rows have')} the bidiagonal form: outside the entries of f and g there are only zeros. ${vectori.en}`,
       }
     },
     abatere: (m) => {
