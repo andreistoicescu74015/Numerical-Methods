@@ -334,8 +334,9 @@ pentru i = 1 : n
     'H_np = R_np @ Q_np + depl * np.eye(ordin)',
     'print("R Q + mu I cu np.linalg.qr =", H_np, sep="\\n")',
     dif('np.abs({H})', 'np.abs(H_np)'),
-    '# pasul este o asemanare: aceleasi valori proprii',
-    dif('np.sort_complex(np.linalg.eigvals({H}))', 'np.sort_complex(np.linalg.eigvals(H))'),
+    '# pasul este o asemanare: aceleasi valori proprii. Distanta de la fiecare la cea mai apropiata din cealalta lista',
+    'dist = np.abs(np.subtract.outer(np.linalg.eigvals({H}), np.linalg.eigvals(H)))',
+    'print("{dif}", max(dist.min(axis=0).max(), dist.min(axis=1).max()))',
   ],
   verifica: (d) => {
     const H = matrice(d, 'H', 'intrari')

@@ -330,9 +330,10 @@ pentru k = 1 : n-2
     dif('{Q}.T @ A @ {Q}', '{A}'),
     dif('{Q}.T @ {Q}', 'np.eye(A.shape[0])'),
     'print("cel mai mare element de sub subdiagonala lui H:", np.max(np.abs(np.tril({A}, -2))))',
-    '# aceleasi valori proprii',
+    '# aceleasi valori proprii: distanta de la fiecare la cea mai apropiata din cealalta lista',
     'print("np.linalg.eigvals(A) =", np.sort_complex(np.linalg.eigvals(A)))',
-    dif('np.sort_complex(np.linalg.eigvals({A}))', 'np.sort_complex(np.linalg.eigvals(A))'),
+    'dist = np.abs(np.subtract.outer(np.linalg.eigvals({A}), np.linalg.eigvals(A)))',
+    'print("{dif}", max(dist.min(axis=0).max(), dist.min(axis=1).max()))',
   ],
   verifica: (d) => {
     const A = matrice(d, 'A', 'intrari')
