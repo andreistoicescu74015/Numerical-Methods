@@ -419,7 +419,7 @@ describe('algoritmii unui tip', () => {
     const sgpp = fisa('S_GPP', 'A', [{ natura: 'nesingulara' }])
     const cuVectori = (id: string, naturi: string[], legaturi: Partial<Legatura>[] = []) => ({ id, intrari: [{ nume: 'u', tip: 'vector' }], fisa: { intrari: [], legaturi, matrice: { naturi, text } } }) as unknown as Algoritm
     const suv = cuVectori('S_UV', ['unitatePlusRang1'], [{ cu: 'S_GPP', fel: 'structura', intrari: (v) => v, castig }])
-    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, suv])).toEqual([{ id: 'S_UV', fel: 'cere', matrice: text, naturi: ['unitatePlusRang1'], prin: 'unitatePlusRang1', inPlus: [], baza: 'S_GPP', castig }])
+    expect(algoritmiiTipului(pagina('unitatePlusRang1'), [sgpp, suv])).toEqual([{ id: 'S_UV', fel: 'data', matrice: text, naturi: ['unitatePlusRang1'], prin: 'unitatePlusRang1', inPlus: [], baza: 'S_GPP', castig }])
     expect(algoritmiiTipului(pagina('simetrica'), [sgpp, suv])).toEqual([])
     // tipul nu ține de legătură: fără bază în bibliotecă rândul rămâne, fără câștig
     expect(algoritmiiTipului(pagina('unitatePlusRang1'), [suv])).toMatchObject([{ id: 'S_UV', baza: undefined }])
@@ -427,6 +427,12 @@ describe('algoritmii unui tip', () => {
     const pas = cuVectori('IT_QRSIM', ['tridiagonala', 'simetrica'])
     expect(algoritmiiTipului(pagina('tridiagonala'), [pas])).toMatchObject([{ naturi: ['tridiagonala'], inPlus: ['simetrica'] }])
     expect(algoritmiiTipului(pagina('simetrica'), [pas])).toMatchObject([{ naturi: ['simetrica'], inPlus: ['tridiagonala'] }])
+    // stă după cei care cer tipul de la o intrare și înaintea celor adaptați la unul mai larg
+    const peBanda = fisa('S_GPPb', 'A', [{ natura: 'banda' }, { natura: 'nesingulara' }], [{ cu: 'S_GPP', fel: 'structura', castig }])
+    expect(lista(['tridiagonala'], [sgpp, peBanda, pas, cholTrid])).toEqual(['CHOL_TRID cere', 'IT_QRSIM data', 'S_GPPb adaptat'])
+    // două tipuri ale aceleiași pagini sunt pe un singur rând, iar relația de structură trece înaintea celeilalte
+    const diag = cuVectori('DIAG', ['bidiagonalaInf', 'bidiagonalaSup'], [{ cu: 'CHOL', fel: 'metoda', castig: text }, { cu: 'S_GPP', fel: 'structura', castig }])
+    expect(algoritmiiTipului(pagina('bidiagonalaInf', 'bidiagonalaSup'), [chol, sgpp, diag])).toMatchObject([{ id: 'DIAG', naturi: ['bidiagonalaInf', 'bidiagonalaSup'], baza: 'S_GPP', castig }])
     // o rudă cu același tip nu dă câștigul lui
     expect(algoritmiiTipului(pagina('tridiagonala'), [pas, cuVectori('ALTUL', ['tridiagonala'], [{ cu: 'IT_QRSIM', fel: 'metoda', castig }])])[1]).toMatchObject({ id: 'ALTUL', baza: undefined })
   })
@@ -445,7 +451,7 @@ describe('algoritmii unui tip', () => {
     expect(algoritmiiTipului(pagina('superior'), [fisa('G', 'A', [{ natura: 'superior' }]), cuR('PROBA', 'superiorBanda')])[1]).toMatchObject({ id: 'PROBA', fel: 'cere', baza: undefined })
     // nici când matricea algoritmului o dau alte intrări
     const dat = { id: 'DAT', intrari: [], fisa: { intrari: [], legaturi: [{ cu: 'PROBA', fel: 'metoda', castig }], matrice: { naturi: ['superior'], text } } } as unknown as Algoritm
-    expect(algoritmiiTipului(pagina('superior'), [...b, dat])[1]).toMatchObject({ id: 'DAT', fel: 'cere', baza: undefined })
+    expect(algoritmiiTipului(pagina('superior'), [...b, dat])[1]).toMatchObject({ id: 'DAT', fel: 'data', baza: undefined })
     // o condiție fără zerouri și fără simetrie nu este a niciunui tip cu pagină
     const conditii = fisa('CONDITII', 'A', ['patrata', 'diagonalaNenula', 'liniiNenule', 'coloaneIndependente'].map((x) => ({ natura: x })))
     for (const id of STRUCTURI.filter((x) => x !== 'oarecare')) expect(lista([id], [conditii]), id).toEqual([])

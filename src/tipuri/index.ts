@@ -82,16 +82,19 @@ export const cuprinde = (t: Pick<TipMatrice, 'naturi'>): Inrudita[] => inrudite(
 export interface AlgoritmDeTip {
   id: string
   // 'cere': o ipoteză a lui este chiar tipul sau o natură care nu este în meniu, cu desenul tipului (`tipulCerut`);
+  // 'data': nu cere tipul de la nicio intrare; matricea problemei o dau alte intrări (`matrice`) și are mereu tipul;
   // 'suficient': tipul este condiția cu care reușește sigur;
   // 'adaptat': folosește zerourile sau simetria unui tip mai larg, din care face parte și acesta (Gb la tridiagonală)
-  fel: 'cere' | 'suficient' | 'adaptat'
-  // intrarea în care se pune matricea; lipsa: matricea nu este o intrare, iar `matrice` spune care este și ce intrări o dau
+  fel: 'cere' | 'data' | 'suficient' | 'adaptat'
+  // intrarea în care se pune matricea; lipsa: doar la 'data'
   intrare?: string
+  // doar la 'data': care este matricea și ce intrări o dau
   matrice?: Text
-  // naturile paginii pentru care ține rândul și ipoteza algoritmului care îi leagă de ele
+  // naturile paginii pentru care ține rândul și ipoteza algoritmului care îi leagă de ele; la 'data', primul tip al matricei
+  // care este pe pagină
   naturi: string[]
   prin: string
-  // ce mai cere de la aceeași intrare și tipul nu dă
+  // ce mai cere de la aceeași intrare și tipul nu dă; la 'data', ce mai este mereu matricea
   inPlus: string[]
   // algoritmul care nu cere tipul și ce se câștigă față de el: cel din care este adaptat sau, pentru unul care cere
   // chiar tipul, și o altă metodă (Cholesky față de eliminare)
@@ -140,17 +143,18 @@ const dinMatrice = (a: Algoritm, naturi: string[], biblioteca: Algoritm[]): Algo
   const [prin] = ale
   const areTipul = (b: Algoritm) => b.fisa?.matrice?.naturi.includes(prin) || b.intrari.some((i) => i.tip === 'matrice' && ipoteze(b, i.nume).cerute.some((x) => tipulCerut(x) === prin))
   const l = (['structura', 'metoda'] as const).flatMap((fel) => a.fisa!.legaturi.filter((x) => x.fel === fel)).find((x) => biblioteca.some((b) => b.id === x.cu && !areTipul(b)))
-  return [{ id: a.id, fel: 'cere', matrice: m.text, naturi: ale, prin, inPlus: m.naturi.filter((x) => !deLa(prin).includes(x)), baza: l?.cu, castig: l?.castig }]
+  return [{ id: a.id, fel: 'data', matrice: m.text, naturi: ale, prin, inPlus: m.naturi.filter((x) => !deLa(prin).includes(x)), baza: l?.cu, castig: l?.castig }]
 }
 
 // Ce se află direct pe o matrice triunghiulară: un sistem și inversa prin substituție, determinantul și valorile proprii
 // de pe diagonală, iar o eliminare nu are ce pregăti.
 const DIRECT_PE_TRIUNGHI: (Problema | undefined)[] = ['triangularizare', 'factorizare', 'sistem', 'inversa', 'determinant', 'valoriProprii']
 
-const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'suficient', 'adaptat']
+const FELURI: AlgoritmDeTip['fel'][] = ['cere', 'data', 'suficient', 'adaptat']
 
-// Algoritmii care folosesc tipul: întâi cei care îl cer, apoi cei pe care îi garantează, la urmă cei adaptați la un
-// tip mai larg. Un algoritm care merge pe orice matrice pătrată sau nesingulară nu folosește tipul, deci lipsește.
+// Algoritmii care folosesc tipul: întâi cei care îl cer, apoi cei cu matricea dată de alte intrări, cei pe care îi
+// garantează, la urmă cei adaptați la un tip mai larg. Un algoritm care merge pe orice matrice pătrată sau nesingulară nu
+// folosește tipul, deci lipsește.
 export function algoritmiiTipului(t: Pick<TipMatrice, 'naturi'>, biblioteca: Algoritm[] = BIBLIOTECA): AlgoritmDeTip[] {
   const nenule = (id: string) => desenTip(id, 5)?.nenul ?? []
   // `alta` cere zerouri pe care natura `id` nu le are: algoritmul este al unui tip mai îngust
