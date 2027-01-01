@@ -1303,13 +1303,16 @@ button.mic {
 }
 
 .grilele-rularii.alaturi {
-  flex-direction: row-reverse;
+  flex-direction: row;
   justify-content: space-between;
   align-items: flex-start;
   column-gap: 0.75rem;
 }
 
+/* comutatoarele sunt primele in pagina; prin `order`, nu prin row-reverse: ce nu ar incapea iese la dreapta, unde scena se
+   deruleaza, nu la stanga */
 .alaturi .comutatoare {
+  order: 1;
   flex-direction: column;
   align-items: flex-end;
   flex: none;

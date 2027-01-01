@@ -48,6 +48,14 @@ describe('grilele algoritmului', () => {
     expect(asazaRularea(j.grile, false, COMUTATOARE.ro, INGUST).spatiu).toBeGreaterThan(ingust.spatiu)
   })
 
+  it('un sistem oprit înainte să își creeze necunoscuta are și el trei grile de așezat', () => {
+    // a_11 = 0, deci S_G se oprește la primul multiplicator; x stă gol între A și b
+    const oprit = (n: number) => pagina('S_G', { A: Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i + j === 0 ? 0 : i === j ? n + 1 : 1))), b: Array.from({ length: n }, (_, i) => i + 1) })
+    expect([...oprit(4).grile.keys()].sort()).toEqual(['A', 'b', 'x'])
+    // comutatoarele stau lângă grile numai dacă încap toate trei: la 2 linii da, la 4 nu
+    expect([oprit(2).rulare(INGUST).alaturi, oprit(4).rulare(INGUST).alaturi, oprit(4).rulare(LARG).alaturi, oprit(5).rulare(LARG).alaturi]).toEqual([true, false, true, false])
+  })
+
   it('când nici celulele mici nu încap pe un rând, matricea cea mai lată se derulează în cutia ei, cât timp rămâne lizibilă', () => {
     const p = pagina('GPP', { A: plina(8), b: plina(8)[0] })
     expect(p.rulare(INGUST)).toEqual({ compacta: true, spatiu: 0.4, derulata: 'A', alaturi: false })

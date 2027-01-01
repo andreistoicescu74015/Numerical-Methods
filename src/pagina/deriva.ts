@@ -35,7 +35,8 @@ interface DinRulare {
   iteratii: Evaluare[]
   // crestăturile de pe urmă
   marcaje: Marcaj[]
-  // cel mai lung text din fiecare coloană a fiecărui tablou, pe toată urma
+  // Cel mai lung text din fiecare coloană a fiecărui tablou, pe toată urma. Intră și necunoscuta sistemului pe care o
+  // rulare oprită nu a mai creat-o: grilele o arată goală, deci ține și ea loc.
   latimi: Map<string, number[]>
   // opririle parcursului, la fiecare nivel
   opriri: Opriri
@@ -150,15 +151,18 @@ function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { inchei
   const iteratii = evaluari(rez.pasi)
   const o = opriri(program, rez, dinBiblioteca ? alg.etape : null)
   const e = dinBiblioteca ? alg.ecuatie : null
+  const cuEcuatie = !!e && rez.stare[e.A]?.tip === 'matrice' && rez.stare[e.b]?.tip === 'vector'
+  const latimi = latimiColoane(rez)
+  if (cuEcuatie && !latimi.has(e.x)) latimi.set(e.x, [1])
   // o metodă iterativă oprită de maxiter are și ea o stare de verificat: reziduul de la oprire
   const deVerificat = !!alg && (rez.final === 'gata' || (rez.final === 'stop' && alg.fel === 'iterativ'))
   return {
     dinBiblioteca,
     iteratii,
     marcaje: crestaturi(rez, iteratii.length > 0),
-    latimi: latimiColoane(rez),
+    latimi,
     opriri: o,
-    cuEcuatie: !!e && rez.stare[e.A]?.tip === 'matrice' && rez.stare[e.b]?.tip === 'vector',
+    cuEcuatie,
     marginile: marginiOpriri(program, rez, o, 'element'),
     zerouri: dinBiblioteca ? zerouriStiute(alg, intrari) : null,
     variabile: variabilePeLinie(program),

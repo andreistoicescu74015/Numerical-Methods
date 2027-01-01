@@ -120,6 +120,16 @@ describe('restul paginii', () => {
     expect(la(propriu('y ← 0 y', { y: [0.12345, 1] })).latimi.get('y')).toEqual(['0.1235'.length])
   })
 
+  it('necunoscuta pe care o rulare oprită nu a mai creat-o ține loc între tablouri, la orice pas', () => {
+    // a_11 = 0: S_G se oprește înainte de x ← b
+    const valori = { A: [[0, 1], [1, 1]], b: [1, 2] }
+    const oprit = problema('S_G', valori)
+    expect(la(oprit).stare.x).toBeUndefined()
+    for (const k of [0, undefined]) expect(la(oprit, k).latimi.get('x')).toEqual([1])
+    // un pseudocod propriu nu are sistem
+    expect([...la(propriu('b_1 ← 1 / a_11', valori)).latimi.keys()].sort()).toEqual(['A', 'b'])
+  })
+
   it('un pseudocod editat pierde ce ține de algoritmul din bibliotecă, dar verificarea lui rămâne', () => {
     const editat = (id: string) => ({ ...problema(id), sursa: `${problema(id).sursa}\ns ← 0` })
     expect(la(problema('Gb')).dinBiblioteca).toBe(true)
