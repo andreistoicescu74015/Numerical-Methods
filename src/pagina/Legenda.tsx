@@ -19,10 +19,12 @@ interface Props {
   zerouri: boolean
   // o grilă are celule goale: elemente care nu au încă valoare
   goale: boolean
+  // sub grilele algoritmului stau și matricele din formulă
+  formula: boolean
 }
 
 // Culorile grilelor, cu explicația lor la cerere.
-export function Legenda({ lentila, proprii, zerouri, goale }: Props) {
+export function Legenda({ lentila, proprii, zerouri, goale, formula }: Props) {
   const { t, tema } = usePreferinte()
   const s = useTexte(TEXTE_STRUCTURA)
   const paleta = PALETA[tema]
@@ -67,6 +69,7 @@ export function Legenda({ lentila, proprii, zerouri, goale }: Props) {
         <summary>{t('ceInseamna')}</summary>
         <ul>
           {lentila === 'structura' && <li>{s('legenda')}</li>}
+          {lentila === 'structura' && formula && <li>{t('legendaFormula')}</li>}
           {ROLURI.map((rol) => (
             <li key={rol}>{t(EXPLICATII[rol])}</li>
           ))}

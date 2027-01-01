@@ -167,6 +167,10 @@ export const TEXTE = {
     en: 'Read-only grids computed from the state at the current step: the factors the algorithm writes over A (L, U, R, the Householder vectors) or the matrices it uses without forming them (Q, μI − A, D⁻¹N). The pseudocode stays the one of the course.',
   },
   vedereGol: { ro: 'încă necalculat', en: 'not computed yet' },
+  legendaFormula: {
+    ro: 'Semnele sunt doar ale tablourilor algoritmului: matricele din formulă își arată numerele și în poziția Structură.',
+    en: 'Only the arrays of the algorithm have signs: the matrices of the formula show their numbers in the position Structure too.',
+  },
   legendaGol: {
     ro: 'element care nu are încă valoare (celulă goală, contur întrerupt), al unei matrice din formulă, al necunoscutei sistemului sau, în poziția Structură, al unui tablou declarat cu "fie"; în aceste grile un 0 scris este chiar zero',
     en: 'an entry that has no value yet (empty cell, dashed outline), of a matrix of the formula, of the unknown of the system or, in the position Structure, of an array declared with "let"; in these grids a written 0 is really zero',

@@ -6,6 +6,7 @@ import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { text } from '../src/i18n'
 import { PALETA_MARIMI, lentilaDePornire } from '../src/straturi'
 import { parseaza } from '../src/motor/parser'
 import { SEMNE } from '../src/structura'
@@ -92,9 +93,19 @@ describe('comutatorul grilelor', () => {
     // legenda spune semnele, în amândouă limbile
     const legenda = () => [...gazda.querySelectorAll('.legenda.semne li')].map((l) => l.textContent)
     expect(legenda()).toEqual((['nenul', 'zero', 'umplut', 'nou'] as const).map((x) => SEMNE[x] + TEXTE_STRUCTURA[x].ro))
-    expect(gazda.querySelector('.legenda-explicatii')!.textContent).toContain(TEXTE_STRUCTURA.legenda.ro)
+    const explicatii = () => gazda.querySelector('.legenda-explicatii')!.textContent
+    expect(explicatii()).toContain(TEXTE_STRUCTURA.legenda.ro)
+    // și că L și U își păstrează numerele, cât se văd
+    expect(explicatii()).toContain(text('ro', 'legendaFormula'))
+    const bifa = gazda.querySelector<HTMLInputElement>('.comutatoare .bifa input')!
+    await act(async () => bifa.click())
+    expect(explicatii()).not.toContain(text('ro', 'legendaFormula'))
+    await act(async () => bifa.click())
     await apasa(gazda, 'EN')
     expect(legenda()[3]).toBe(SEMNE.nou + TEXTE_STRUCTURA.nou.en)
+    expect(explicatii()).toContain(text('en', 'legendaFormula'))
+    await apasa(gazda, 'Magnitudes')
+    expect(explicatii()).not.toContain(text('en', 'legendaFormula'))
   })
 
   it('Structură: o celulă declarată cu "fie" și încă nescrisă este goală, nu un zero, iar în Valori își arată 0', async () => {
