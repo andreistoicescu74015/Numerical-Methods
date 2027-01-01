@@ -1,8 +1,8 @@
-// Fisele si naturile care pornesc de la reflectori: RF, GQR si JQ.
+// Fisele si naturile care pornesc de la reflectori si de la rotatii: RF, GQR, JQ si ROT.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { reflectorPastrat } from '../src/biblioteca/cmmp/_reflectori'
-import { abatere, definitiiDin, textAbatere } from '../src/intrari'
+import { abatere, aleatoare, definitiiDin, intrariDinDefinitii, textAbatere } from '../src/intrari'
 import { granite, moment } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -10,6 +10,7 @@ import { linii, type Matrice, type Vector } from '../src/motor/valori'
 import { verifica } from '../src/motor/verificare'
 import { deRetinut } from '../src/pagina/deRetinut'
 import { FELURI } from '../src/texte/despre'
+import { generator } from './ajutor'
 
 // avertismentul de sub intrarea `nume`, cu textele scrise in campurile algoritmului
 const avertisment = (id: string, nume: string, texte: Record<string, string>) => {
@@ -80,6 +81,20 @@ describe('JQ', () => {
       })
     }
     expect(Math.min(...Object.values(vazute))).toBeGreaterThan(0)
+  })
+})
+
+describe('ROT', () => {
+  it('"aleator" dă un z pe care îl lasă ROTG, de fiecare fel: 1, s și 1/c', () => {
+    const rotg = parseaza(algoritm('ROTG')!.sursa)
+    const intregi = Array.from({ length: 11 }, (_, i) => i - 5)
+    // pe x = (0, 0) vectorul ramane neschimbat, deci z este chiar x_2 = 0
+    const lasate = new Set(intregi.flatMap((a) => intregi.map((b) => (urma(rotg, { x: [a, b] }).stare.x as Vector).d[1])))
+    const rot = algoritm('ROT')!
+    const rnd = generator(3)
+    const date = Array.from({ length: 300 }, () => intrariDinDefinitii(aleatoare(definitiiDin(rot), 0, rot.intrari, rnd)).z as number)
+    expect(date.filter((z) => !lasate.has(z))).toEqual([])
+    for (const fel of [(z: number) => z === 1, (z: number) => z !== 0 && Math.abs(z) < 1, (z: number) => z > 1, (z: number) => z < -1]) expect(date.some(fel), String(fel)).toBe(true)
   })
 })
 

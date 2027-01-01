@@ -90,7 +90,7 @@ y_2 ← c y_2 - s t`,
   },
 
   intrari: [
-    { nume: 'z', tip: 'scalar', descriere: { ro: 'numărul în care ROTG păstrează rotația', en: 'the number in which ROTG keeps the rotation' } },
+    { nume: 'z', tip: 'scalar', descriere: { ro: 'numărul în care ROTG păstrează rotația', en: 'the number in which ROTG keeps the rotation' }, aleator: 'rotatiePastrata' },
     { nume: 'y', tip: 'vector', descriere: { ro: 'vectorul care se rotește', en: 'the vector to rotate' }, ipoteze: [{ natura: 'pereche', sursa: ALGORITM }] },
   ],
   exemple: [
