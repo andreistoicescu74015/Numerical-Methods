@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { algoritm, type Algoritm } from '../src/biblioteca'
 import type { Ipoteza, Legatura } from '../src/biblioteca/fisa'
 import { bucatiFormula } from '../src/componente/Formula'
-import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, natura, oricare } from '../src/natura'
+import { NATURI, STRUCTURI, TEXTE_ABATERI, are, genereaza, implicate, natura, oricare } from '../src/natura'
 import { NOTIUNI, notiune } from '../src/notiuni'
 import { randSursa } from '../src/notiuni/_sursa'
 import { cuvinteFaraEngleza, type LocSursa } from '../src/surse'
@@ -488,11 +488,14 @@ describe('algoritmii unui tip', () => {
     expect(undeDuce('bandaLider')).toEqual(['lider'])
   })
 
-  it('orice natură cu zerouri sau cu simetrie, cerută de un algoritm, îl duce pe pagina unui tip', () => {
+  it('orice natură cu zerouri sau cu simetrie, cerută de un algoritm, îl duce pe pagina unui tip, iar dintre tipurile ei este cel mai apropiat', () => {
     for (const { id, tip: al, incalca } of NATURI) {
       if (al !== 'matrice' || !incalca) continue
       const { nenul, simetric } = desenTip(id, 5)!
       if (simetric || nenul.flat().includes(false)) expect(undeDuce(id), id).not.toEqual([])
+      // niciun alt tip al ei nu îl implică pe acesta, deci nu este mai apropiat: `implica` le scrie în ordine
+      const altele = [...implicate(id).keys()].filter((x) => natura(x)?.meniu)
+      expect(undeDuce(id).flatMap((t) => altele.filter((x) => x !== t && implicate(x).has(t))), id).toEqual([])
     }
   })
 
