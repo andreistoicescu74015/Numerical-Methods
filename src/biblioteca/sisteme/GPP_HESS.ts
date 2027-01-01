@@ -249,7 +249,7 @@ pentru k = 1 : n-1
     {
       linii: [7, 8],
       tex: 'H \\leftarrow P_k H',
-      text: { ro: 'dacă pivotul stă pe linia k + 1, ea se interschimbă cu linia k de la coloana k încolo; în primele k − 1 coloane amândouă liniile au deja zerouri, deci matricea rămâne superior Hessenberg', en: 'if the pivot is in row k + 1, that row is swapped with row k from column k on; in the first k − 1 columns both rows already have zeros, so the matrix stays upper Hessenberg' },
+      text: { ro: 'dacă pivotul stă pe linia k + 1, ea se interschimbă cu linia k de la coloana k încolo; în primele k − 1 coloane amândouă liniile au deja zerouri (în grilă, acolo stă multiplicatorul pasului dinainte, care rămâne pe loc), deci matricea rămâne superior Hessenberg', en: 'if the pivot is in row k + 1, that row is swapped with row k from column k on; in the first k − 1 columns both rows already have zeros (in the grid, the multiplier of the previous step sits there and stays in place), so the matrix stays upper Hessenberg' },
       notiuni: ['permutare_elementara'],
       matrice: matricePk('H', 'p'),
     },
