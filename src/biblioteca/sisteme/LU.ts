@@ -32,8 +32,8 @@ const fisa: Fisa = {
     en: 'An entry l_kk that is small against the numbers it divides makes the entries of U very large, and the rounding errors can grow with them. Without pivoting this also happens on a well-conditioned matrix: in double precision, for A = [10⁻²⁰ 1; 1 1], the product LU has in position (2, 2) the number 0 instead of 1.',
   },
   alegere: {
-    ro: 'Când A este strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare.',
-    en: 'When A is strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting.',
+    ro: 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |l_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.',
+    en: 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |l_ij| is at most twice the largest |a_ij|, even without pivoting.',
   },
   echivalent: [
     {

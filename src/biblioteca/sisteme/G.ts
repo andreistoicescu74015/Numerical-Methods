@@ -31,8 +31,8 @@ const fisa: Fisa = {
     en: 'The bound on the rounding errors grows with the entries computed during the elimination, and without pivoting they can grow arbitrarily large: a pivot that is small against the entries below it gives large multipliers. For A = [10⁻⁴ 1; 1 1], computed with 3 significant digits, the multiplier is 10⁴ and u_22 = 1 − 10⁴ is rounded to −10⁴, so the entry (2, 2) of LU is 0 instead of 1.',
   },
   alegere: {
-    ro: 'Când pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare.',
-    en: 'When in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting.',
+    ro: 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |u_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.',
+    en: 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |u_ij| is at most twice the largest |a_ij|, even without pivoting.',
   },
 
   surse: [

@@ -18,10 +18,15 @@ const pentruToate = (f: (n: number, rnd: () => number, unde: string) => void) =>
   const rnd = generator(2027)
   for (let n = 2; n <= 9; n++) for (let k = 0; k < 25; k++) f(n, rnd, `n = ${n}, runda ${k}`)
 }
-// strict diagonal dominanta pe coloane
-const peColoane = (n: number, rnd: () => number): M => transpusa(dominanta(n, rnd))
+// dominanta pe linii cu foarte putin, ca elementele sa creasca pana aproape de dublu, si cu linii de marimi diferite
+const abiaDominanta = (n: number, rnd: () => number): M =>
+  aleatoare(n, n, rnd).map((l, i) => {
+    const [suma, marime] = [l.reduce((s, x, j) => (j === i ? s : s + Math.abs(x)), 0), 10 ** (3 * rnd())]
+    return l.map((x, j) => marime * (j === i ? Math.sign(x || 1) * 1.001 * suma : x))
+  })
+// dublul, cu loc pentru rotunjiri
+const DUBLUL = 2 + 1e-12
 const subDiagonala = (F: M) => maxim(F.map((l, i) => l.slice(0, i)))
-const pesteDiagonala = (F: M) => maxim(F.map((l, i) => l.slice(i + 1)))
 const nenule = (F: M) => F.flat().filter((x) => x !== 0).length
 const flopi = (id: string, intrari: Intrari) => ruleaza(id, intrari).flopi
 const tridiagonala = (n: number): M => unitate(n).map((l, i) => l.map((_, j) => (i === j ? 4 : Math.abs(i - j) === 1 ? -1 : 0)))
@@ -31,19 +36,16 @@ const GRILA: M = unitate(16).map((l, i) => l.map((_, j) => (i === j ? 4 : (Math.
 const peNenule = (A: M, x: number[]) => A.map((l) => l.reduce((s, a, j) => (a === 0 ? s : s + a * x[j]), 0))
 
 describe('faptele din "Când îl alegi"', () => {
-  it('G, S_G: cu |a_jj| mai mare decât suma modulelor din coloană, multiplicatorii rămân cel mult 1 fără pivotare, iar GPP nu schimbă linii; cu dominanța doar pe linii, nu', () => {
-    for (const id of ['G', 'S_G']) spune(id, 'Când pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare.', 'When in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting.')
+  it('G, S_G: cu |a_jj| mai mare decât suma celorlalte module, pe linii sau pe coloane, |u_ij| nu trece de dublul celui mai mare |a_ij|, chiar și fără pivotare; pe o matrice oarecare, da', () => {
+    for (const id of ['G', 'S_G']) spune(id, 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |u_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.', 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |u_ij| is at most twice the largest |a_ij|, even without pivoting.')
     pentruToate((n, rnd, unde) => {
-      const A = peColoane(n, rnd)
-      const F = matrice(ruleaza('G', { A }), 'A')
-      expect(subDiagonala(F), unde).toBeLessThanOrEqual(1)
-      expect(subDiagonala(matrice(ruleaza('S_G', { A, b: vector(n, rnd) }), 'A')), unde).toBeLessThanOrEqual(1)
-      const gpp = ruleaza('GPP', { A })
-      expect(vec(gpp, 'p'), unde).toEqual(Array.from({ length: n - 1 }, (_, k) => k + 1))
-      expect(abatere(matrice(gpp, 'A'), F), unde).toBe(0)
+      for (const A of [abiaDominanta(n, rnd), transpusa(abiaDominanta(n, rnd))])
+        for (const [id, intrari] of [['G', { A }], ['S_G', { A, b: vector(n, rnd) }]] as const) expect(maxim(superioara(matrice(ruleaza(id, intrari), 'A'), false)), `${id}, ${unde}`).toBeLessThanOrEqual(DUBLUL * maxim(A))
     })
-    const A = [[2, 1], [5, 7]]
-    expect([subDiagonala(matrice(ruleaza('G', { A }), 'A')), vec(ruleaza('GPP', { A }), 'p')]).toEqual([2.5, [2]])
+    // dublul este atins la limita; multiplicatorii, scrisi sub diagonala, pot fi oricat de mari cand dominanta este pe linii
+    expect(maxim(superioara(matrice(ruleaza('G', { A: [[1.001, 1], [-1, 1.001]] }), 'A'), false))).toBeGreaterThan(1.99)
+    expect(matrice(ruleaza('G', { A: [[1e-3, 0], [1, 2]] }), 'A')).toEqual([[1e-3, 0], [1000, 2]])
+    expect(maxim(superioara(matrice(ruleaza('G', { A: [[1e-3, 1], [1, 1]] }), 'A'), false))).toBe(999)
   })
 
   it('Gb: pe o astfel de matrice bandă, GPPb dă aceiași factori, iar la r = q = 1 face 5n − 7 flopi, nu 3n − 3; fără dominanță, Gb se poate opri', () => {
@@ -96,14 +98,17 @@ describe('faptele din "Când îl alegi"', () => {
       for (const [nume, v] of Object.entries({ A: [[4, 3], [3, 5]], b: [4, 2], tol: 1e-9 })) expect(flopi(id, { ...start, [nume]: v }), `${id}, ${nume}`).not.toBe(flopi(id, start))
   })
 
-  it('LU, S_LU: cu A strict diagonal dominantă pe linii, elementele lui U rămân cel mult 1 fără pivotare; cu l_11 mic, nu', () => {
-    for (const id of ['LU', 'S_LU']) spune(id, 'Când A este strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare.', 'When A is strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting.')
+  it('LU, S_LU: cu |a_jj| mai mare decât suma celorlalte module, pe linii sau pe coloane, |l_ij| nu trece de dublul celui mai mare |a_ij|, chiar și fără pivotare; pe o matrice oarecare, da', () => {
+    for (const id of ['LU', 'S_LU']) spune(id, 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |l_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.', 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |l_ij| is at most twice the largest |a_ij|, even without pivoting.')
     pentruToate((n, rnd, unde) => {
-      const A = dominanta(n, rnd)
-      expect(pesteDiagonala(matrice(ruleaza('LU', { A }), 'A')), unde).toBeLessThanOrEqual(1)
-      expect(maxim(matrice(ruleaza('S_LU', { A, b: vector(n, rnd) }), 'U')), unde).toBe(1)
+      for (const A of [abiaDominanta(n, rnd), transpusa(abiaDominanta(n, rnd))]) {
+        const L = inferioara(matrice(ruleaza('LU', { A }), 'A'), false)
+        expect(maxim(L), unde).toBeLessThanOrEqual(DUBLUL * maxim(A))
+        expect(maxim(matrice(ruleaza('S_LU', { A, b: vector(n, rnd) }), 'L')), unde).toBe(maxim(L))
+      }
     })
-    expect(pesteDiagonala(matrice(ruleaza('LU', { A: [[1e-3, 1], [1, 1]] }), 'A'))).toBe(1000)
+    expect(maxim(inferioara(matrice(ruleaza('LU', { A: [[1.001, 1], [-1, 1.001]] }), 'A'), false))).toBeGreaterThan(1.99)
+    expect(maxim(inferioara(matrice(ruleaza('LU', { A: [[1e-3, 1], [1, 1]] }), 'A'), false))).toBe(999)
   })
 
   it('CHOL: pe o matrice simetrică și pozitiv definită face jumătate din flopii lui G când n crește și nu are nevoie de pivotare: |l_ij| ≤ √a_ii; pe una care nu este pozitiv definită se oprește', () => {

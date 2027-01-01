@@ -32,8 +32,8 @@ const fisa: Fisa = {
     en: 'Without pivoting, a pivot that is small against the entries below it gives large multipliers, and at the subtraction the numbers in the rows below can be lost in rounding: x can come out completely wrong, although the system is well conditioned and the algorithm runs to the end. For A = [δ 1; 1 1] and b = (1, 2), with 3 digits δ = 10⁻⁴ is enough, and in double precision, δ = 10⁻²⁰.',
   },
   alegere: {
-    ro: 'Când pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare.',
-    en: 'When in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting.',
+    ro: 'Când pe fiecare linie sau pe fiecare coloană a lui A, |a_jj| depășește suma modulelor celorlalte elemente: în calcul exact, |u_ij| este cel mult dublul celui mai mare |a_ij|, chiar și fără pivotare.',
+    en: 'When in every row or in every column of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, |u_ij| is at most twice the largest |a_ij|, even without pivoting.',
   },
 
   surse: [
