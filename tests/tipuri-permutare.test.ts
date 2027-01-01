@@ -1,0 +1,71 @@
+// Ce spune pagina matricei de permutare și nu vede testul comun: rândurile celor zece operații și propozițiile din
+// `faraAfirmatie`, care vorbesc despre semne, încercate pe toate matricele de permutare de ordin cel mult 5.
+import { describe, expect, it } from 'vitest'
+import { are } from '../src/natura'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
+import { calculeaza } from '../src/tipuri/_operatii'
+import tip from '../src/tipuri/permutare'
+import { ori, transpusa, unitate } from './ajutor'
+
+type M = number[][]
+const { ldlt, cholesky, qr, pasQR } = tip.faraAfirmatie
+
+it.each([
+  ['ro', 'se păstrează', 'nu se păstrează', 'când se poate face: A cu submatricele lider nesingulare | se poate opri', 'fără enunț'],
+  ['en', 'is kept', 'is not kept', 'when it can be done: A with nonsingular leading submatrices | can stop', 'no statement'],
+] as const)('se păstrează tipul? rândurile celor zece operații, %s', (l, da, nu, G, fara) => {
+  const rand = (o: OperatieTip) => {
+    const r = randOperatie(tip, o)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+  }
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual({
+    transpusa: da,
+    suma: nu,
+    produs: da,
+    inversa: da,
+    G: `${da} | ${G}`,
+    GPP: da,
+    ldlt: `${fara} | ${ldlt![l]}`,
+    cholesky: `${fara} | ${cholesky![l]}`,
+    qr: `${fara} | ${qr![l]}`,
+    pasQR: `${fara} | ${pasQR![l]}`,
+  })
+})
+
+// toate matricele de permutare de ordin n
+const permutari = (n: number): M[] => {
+  const ordini = (x: number[]): number[][] => (x.length ? x.flatMap((e, k) => ordini(x.filter((_, i) => i !== k)).map((r) => [e, ...r])) : [[]])
+  const I = unitate(n)
+  return ordini(I.map((_, i) => i)).map((o) => o.map((i) => I[i]))
+}
+const module = (A: M) => A.map((l) => l.map(Math.abs))
+
+describe('toate matricele de permutare de ordin n', () => {
+  it.each([1, 2, 3, 4, 5])('n = %i: factorizarea QR și un pas QR, cu orice semne', (n) => {
+    for (const A of permutari(n)) {
+      expect(are('permutare', A)).toBe(true)
+      const { Q, R, X } = calculeaza('pasQR', A)!
+      // diagonala pozitivă
+      expect([Q, R, X]).toEqual([A, unitate(n), A])
+      for (let b = 0; b < 2 ** n; b++) {
+        const S = unitate(n).map((l, i) => l.map((x) => (b >> i) % 2 ? -x + 0 : x))
+        const [Qs, Rs] = [ori(Q!, S), ori(S, R!)]
+        expect(module(ori(Qs, Rs).map((l, i) => l.map((x, j) => x - A[i][j])))).toEqual(A.map((l) => l.map(() => 0)))
+        // R diagonală, cu 1 sau −1; Q și RQ au elementele lui A, cu alte semne
+        expect([module(Rs), module(Qs), module(ori(Rs, Qs))]).toEqual([unitate(n), A, A])
+      }
+    }
+  })
+
+  it.each([1, 2, 3, 4, 5])('n = %i: doar I are submatricele lider principale nesingulare, și doar I este pozitiv definită', (n) => {
+    const care = (id: string) => permutari(n).filter((A) => are(id, A))
+    expect([care('lider'), care('spd')]).toEqual([[unitate(n)], [unitate(n)]])
+  })
+
+  it('în exemplul produsului, BA este transpusa lui AB, iar ordinea contează', () => {
+    const { A, B, rezultat } = tip.afirmatii.find((a) => a.operatie === 'produs')!.exemplu as { A: M; B: M; rezultat: { X: M } }
+    expect(ori(B, A)).toEqual(transpusa(rezultat.X))
+    expect(ori(B, A)).not.toEqual(rezultat.X)
+  })
+})
