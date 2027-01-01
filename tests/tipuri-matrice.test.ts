@@ -292,12 +292,14 @@ describe('paginile tipurilor de matrice', () => {
     it('are un desen, iar un element nenul din afara lui oprește verificarea și este numit', () => {
       for (const x of t.naturi) {
         const d = desenTip(x, 5)!
-        const afara = d.nenul.flatMap((l, i) => l.flatMap((e, j) => (e ? [] : [[i, j]])))
+        // Lățimile unei benzi se citesc din matrice, deci un element singur, oriunde ar fi, doar o lățește: o opresc numai
+        // cele două colțuri împreună.
+        const afara = x === 'banda' ? [[[0, 4], [4, 0]]] : d.nenul.flatMap((l, i) => l.flatMap((e, j) => (e ? [] : [[[i, j]]])))
         const A = genereaza({ tip: 'matrice', natura: x, forma: [5, 5] }, generator(3)) as Matrice
         expect(verificaTip(t, A).find((y) => y.natura === x)!.abatere, id).toBeNull()
-        for (const [i, j] of afara) {
-          const r = verificaTip(t, A.map((l, a) => l.map((e, b) => (a === i && b === j ? 7 : e)))).find((y) => y.natura === x)!
-          expect(r.elemente, `${id}: natura "${x}", elementul (${i + 1}, ${j + 1}); cheia "${r.abatere?.cheie}" lipsește din ELEMENTE`).toContainEqual([i + 1, j + 1])
+        for (const pozitii of afara) {
+          const r = verificaTip(t, A.map((l, a) => l.map((e, b) => (pozitii.some(([i, j]) => a === i && b === j) ? 7 : e)))).find((y) => y.natura === x)!
+          for (const [i, j] of pozitii) expect(r.elemente, `${id}: natura "${x}", elementul (${i + 1}, ${j + 1}); cheia "${r.abatere?.cheie}" lipsește din ELEMENTE`).toContainEqual([i + 1, j + 1])
         }
       }
     })
