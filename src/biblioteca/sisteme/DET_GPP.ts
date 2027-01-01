@@ -227,8 +227,8 @@ pentru k = 1 : n-1
       id: 'depasire-inferioara',
       titlu: { ro: 'pivoți foarte mici: depășire inferioară', en: 'very small pivots: underflow' },
       explicatie: {
-        ro: 'A este nesingulară, cu numărul de condiționare 1, iar det A = 10⁻⁴⁰⁰. Numărul acesta este mai mic decât cel mai mic număr pozitiv reprezentabil în dublă precizie, deci produsul iese 0, fără niciun semnal, ca la o matrice singulară.',
-        en: 'A is nonsingular, with the condition number 1, and det A = 10⁻⁴⁰⁰. This number is smaller than the smallest positive number representable in double precision, so the product comes out 0, with no signal, as for a singular matrix.',
+        ro: 'A este nesingulară, cu numărul de condiționare 1, iar det A = 10⁻⁴⁰⁰. Numărul acesta este mai mic decât jumătate din cel mai mic număr pozitiv reprezentabil în dublă precizie, deci produsul se rotunjește la 0, fără niciun semnal, ca la o matrice singulară.',
+        en: 'A is nonsingular, with the condition number 1, and det A = 10⁻⁴⁰⁰. This number is smaller than half of the smallest positive number representable in double precision, so the product is rounded to 0, with no signal, as for a singular matrix.',
       },
       valori: { A: [[1e-200, 0], [0, 1e-200]] },
       final: 'altRezultat',

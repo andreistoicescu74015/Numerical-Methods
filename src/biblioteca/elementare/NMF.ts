@@ -94,8 +94,8 @@ pentru i = 1 : m
       id: 'depasire-inferioara',
       titlu: { ro: 'elemente foarte mici: depășire inferioară', en: 'very small entries: underflow' },
       explicatie: {
-        ro: 'Pătratele, 9 · 10⁻⁴⁰⁰ și 16 · 10⁻⁴⁰⁰, sunt mai mici decât cel mai mic număr pozitiv reprezentabil în dublă precizie, deci devin 0, iar ν iese 0 fără niciun semnal. Norma adevărată este 5 · 10⁻²⁰⁰.',
-        en: 'The squares, 9 · 10⁻⁴⁰⁰ and 16 · 10⁻⁴⁰⁰, are smaller than the smallest positive number representable in double precision, so they become 0, and ν comes out 0 with no signal. The true norm is 5 · 10⁻²⁰⁰.',
+        ro: 'Pătratele, 9 · 10⁻⁴⁰⁰ și 16 · 10⁻⁴⁰⁰, sunt mai mici decât jumătate din cel mai mic număr pozitiv reprezentabil în dublă precizie, deci se rotunjesc la 0, iar ν iese 0 fără niciun semnal. Norma adevărată este 5 · 10⁻²⁰⁰.',
+        en: 'The squares, 9 · 10⁻⁴⁰⁰ and 16 · 10⁻⁴⁰⁰, are smaller than half of the smallest positive number representable in double precision, so they are rounded to 0, and ν comes out 0 with no signal. The true norm is 5 · 10⁻²⁰⁰.',
       },
       valori: { A: [[3e-200, 0], [0, 4e-200]] },
       final: 'altRezultat',
