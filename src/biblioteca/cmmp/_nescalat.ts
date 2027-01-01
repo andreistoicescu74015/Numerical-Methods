@@ -4,7 +4,7 @@ import { diferenta, identitate, normaMax, produs, reflector, transpusa } from '.
 import { vectorDin, type Matrice, type Tablou } from '../../motor/valori'
 import { reziduu, scara, type DateVerificare, type Verificare } from '../../motor/verificare'
 import { grila, la, matrice, vector } from '../factori'
-import type { Moment, Vedere } from '../fisa'
+import type { Moment, Text, Vedere } from '../fisa'
 
 // U_k de ordinul dat: cel al lui U, sau numarul de linii al matricei pe care se aplica, cand ea nu are forma ceruta
 function reflectorul({ stare }: Pick<Moment, 'stare'>, k: number, ordin = matrice(stare, 'U').m): Matrice {
@@ -37,10 +37,10 @@ export const factorR = (A: string): Vedere => ({
 
 // Q = U_1 ··· U_k din vectorii calculati pana acum
 export const factorulQ = (m: Pick<Moment, 'stare'>, ordin: number): Matrice => vector(m.stare, 'β').d.reduce((Q, _, k) => produs(Q, reflectorul(m, k + 1, ordin)), identitate(ordin))
-// `A`: matricea de la intrare, pentru text
-export const factorQ = (A: string): Vedere => ({
+// `A`: matricea de la intrare, pentru textul lui Q cat timp reflectorii se calculeaza; `text`: cand ei exista deja toti
+export const factorQ = (A: string, text: Text = { ro: `Q = U₁ ⋯ U_k, reconstruit din U și β: ${A} = QR la final`, en: `Q = U₁ ⋯ U_k, rebuilt from U and β: ${A} = QR at the end` }): Vedere => ({
   nume: 'Q',
-  text: { ro: `Q = U₁ ⋯ U_k, reconstruit din U și β: ${A} = QR la final`, en: `Q = U₁ ⋯ U_k, rebuilt from U and β: ${A} = QR at the end` },
+  text,
   calcul: (m) => (m.stare.β ? factorulQ(m, matrice(m.intrari, A).m) : null),
 })
 

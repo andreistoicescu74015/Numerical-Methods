@@ -33,4 +33,15 @@ describe('triangularizarea ortogonală', () => {
       })
     expect(ortogonale.size).toBe(2)
   })
+
+  it('CMMP: Q arătată este deja întreagă când k pornește din nou de la 1, deci textul ei nu numește pasul k și nu amână A = QR', () => {
+    const f = algoritm('CMMP')!.fisa!
+    const [Q] = f.vederi!
+    for (const e of f.exemple.filter((x) => x.final !== 'eroare')) {
+      const aratate = momente(f, e.valori).flatMap(({ m }) => (Q.calcul(m) ? [{ Q: tabloul(Q.calcul(m))!, R: linii(m.stare.R as Matrice) }] : []))
+      expect(aratate.length, e.id).toBeGreaterThan(3)
+      for (const x of aratate) expect(abatere(ori(x.Q, x.R), e.valori.A as M), e.id).toBeLessThan(1e-13)
+    }
+    expect(`${Q.text.ro} ${Q.text.en}`).not.toMatch(/U_k|la final|at the end/)
+  })
 })

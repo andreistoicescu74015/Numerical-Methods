@@ -247,7 +247,8 @@ x ← UTRIS(R(1:n, :), b(1:n))`,
     },
   ],
 
-  vederi: [factorQ('A')],
+  // in bucla k porneste din nou de la 1, dar Q ramane produsul tuturor reflectorilor
+  vederi: [factorQ('A', { ro: 'produsul tuturor reflectorilor dați de TORT, în ordine, reconstruit din U și β: A = QR', en: 'the product of all the reflectors given by TORT, in order, rebuilt from U and β: A = QR' })],
   invariant,
   // aceeasi problema, deci aceleasi desene: solutia CMMP printre dreptele ecuatiilor
   scene: sqr.scene,
