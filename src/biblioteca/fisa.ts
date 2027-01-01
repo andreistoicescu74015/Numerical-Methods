@@ -308,9 +308,9 @@ export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
 // (src/contract.ts) nu il incearca pe alta matrice pe care o primeste, L sau U.
 export interface MatriceData {
   // Tipurile de forma pe care le are mereu, fara cele implicate de altul din lista: 'bidiagonalaSup' singura, dar
-  // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma. La o
-  // matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt doar tiparele de zerouri ale
-  // primelor n linii: simetrica, ortogonala sau pozitiv definita nu poate fi.
+  // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara nu se declara, nici cand este mereu: la I + wwᵀ o
+  // spune spd. La o matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt doar tiparele de
+  // zerouri ale primelor n linii: simetrica, ortogonala sau pozitiv definita nu poate fi.
   naturi: [string, ...string[]]
   // care matrice este si ce intrari o dau, fiecare cu numele ei, fara punct la sfarsit: "I + uvᵀ, dată prin vectorii u și v"
   text: Text
@@ -379,8 +379,9 @@ export interface Fisa {
   intrari: Intrare[]
   // primul este cel de pornire
   exemple: [Exemplu, ...Exemplu[]]
-  // lipsa: matricea problemei este o intrare, iar tipul ei se citeste din `ipoteze`, sau problema nu porneste de la o
-  // matrice (norma unui vector, un reflector)
+  // Lipsa: matricea problemei este o intrare, iar tipul ei se citeste din `ipoteze`, sau problema nu porneste de la o
+  // matrice (norma unui vector, un reflector), sau o intrare este ce a lasat alt algoritm (R si vectorii u_k, de la QR),
+  // iar matricea de la care a pornit el nu are un tip de forma.
   matrice?: MatriceData
   // numele iesirilor, in ordinea in care le intoarce un apel si functia Python
   iesiri: string[]

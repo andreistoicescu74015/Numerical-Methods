@@ -28,8 +28,8 @@ const ruleaza = (sursa: string, v: Valori, cifre?: number) => {
 }
 const cade = (a: Algoritm, v: Valori, rez: Rezultat, cifre?: number) => verifica(a, v, rez.stare, rez.scalari, cifre).some((r) => r.fel === 'reziduu' && !(r.valoare <= (r.prag ?? PRAG)))
 // Tipurile din meniu pe care le poate declara `matrice`. Dintre celelalte, 'oarecare' nu cere nimic, o bandă are nevoie de
-// lățimi, care nu sunt aici, iar că matricea este nesingulară, are submatricele lider nesingulare, este diagonal dominantă
-// sau are o valoare proprie dominantă ține de ipotezele intrărilor.
+// lățimi, care nu sunt aici, iar restul (nesingulară, singulară, cu submatricele lider nesingulare, diagonal dominantă, cu o
+// valoare proprie dominantă) nu se declară nici când sunt adevărate la orice intrări: că I + wwᵀ este nesingulară o spune spd.
 const NU_FORME = ['oarecare', 'banda', 'nesingulara', 'singulara', 'lider', 'dominanta', 'cuValoareDominanta']
 const FORME = NATURI.filter((d) => d.meniu && d.incalca && !NU_FORME.includes(d.id)).map((d) => d.id)
 // Ce este greșit în `matrice` a unei fișe, pe valorile date. Tipurile declarate, cu cele implicate de ele, sunt exact
@@ -38,7 +38,9 @@ const FORME = NATURI.filter((d) => d.meniu && d.incalca && !NU_FORME.includes(d.
 function greseliMatrice(f: Fisa, date: Valori[]): string[] {
   const m = f.matrice
   if (!m) return f.intrari.some((i) => i.tip === 'matrice') || ['produs', 'norma', 'transformare'].includes(f.problema) ? [] : ['nicio intrare nu este matrice: `matrice` spune care este cea a problemei']
-  // Și cu semnul fiecărui tablou schimbat, dacă ipotezele o permit: numai cu f pozitiv, Σ ar părea mereu pozitiv definită.
+  // Și cu semnul fiecărui tablou schimbat, dacă o permit ipotezele pe care le verifică o natură: numai cu f pozitiv, Σ ar părea
+  // mereu pozitiv definită. O ipoteză scrisă doar ca text nu oprește schimbarea, deci o intrare al cărei semn contează, sau una
+  // cu indici, are nevoie de o natură.
   const negat = (x: Valori[string]) => (typeof x === 'number' ? -x : x.map((e) => (typeof e === 'number' ? -e : e.map((y) => -y)))) as Valori[string]
   const schimbate = date.flatMap((v) => f.intrari.filter((i) => i.tip !== 'scalar').map(({ nume }) => ({ ...v, [nume]: negat(v[nume]) })))
   const valori = [...date, ...schimbate.filter((v) => !incalcate(f, v, natura).length)]
