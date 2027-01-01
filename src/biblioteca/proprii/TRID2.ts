@@ -129,15 +129,29 @@ const fisa: Fisa = {
     {
       linii: [8, 10],
       text: {
-        ro: 'Linii adăugate: când |λ − g_11| > |λ − g_22|, x se ia din prima linie a sistemului (G − λI)x = 0. În curs se ia mereu din a doua, x = (λ − g_22, g_21), corect în calcul exact. Când g_21 este foarte mic și λ foarte aproape de g_22, amândouă componentele acestui x sunt însă foarte mici, iar prima, o diferență, pierde cifre: pe blocul [1 5; 10⁻¹³ 3], elementul care se înlocuiește cu 0 ar avea modulul 6.1 · 10⁻⁵, față de mai puțin de 10⁻¹⁶ aici.',
-        en: 'Added lines: when |λ − g_11| > |λ − g_22|, x is taken from the first row of the system (G − λI)x = 0. In the course it is always taken from the second, x = (λ − g_22, g_21), which is right in exact arithmetic. When g_21 is very small and λ very close to g_22, however, both components of this x are very small, and the first, a difference, loses digits: on the block [1 5; 10⁻¹³ 3], the entry replaced by 0 would have absolute value 6.1 · 10⁻⁵, against less than 10⁻¹⁶ here.',
+        ro: 'Linii adăugate: când |λ − g_11| > |λ − g_22|, x se ia din prima linie a sistemului (G − λI)x = 0. În curs se ia mereu din a doua, x = (λ − g_22, g_21). Când g_21 este foarte mic și λ foarte aproape de g_22, amândouă componentele acestui x sunt foarte mici, iar prima, o diferență, pierde cifre: pe blocul [1 5; 10⁻¹³ 3], elementul care se înlocuiește cu 0 ar avea modulul 6.1 · 10⁻⁵, față de mai puțin de 10⁻¹⁶ aici.',
+        en: 'Added lines: when |λ − g_11| > |λ − g_22|, x is taken from the first row of the system (G − λI)x = 0. In the course it is always taken from the second, x = (λ − g_22, g_21). When g_21 is very small and λ very close to g_22, both components of this x are very small, and the first, a difference, loses digits: on the block [1 5; 10⁻¹³ 3], the entry replaced by 0 would have absolute value 6.1 · 10⁻⁵, against less than 10⁻¹⁶ here.',
+      },
+    },
+    {
+      linii: [8, 10],
+      greseala: {
+        loc: ALGORITM,
+        scrie: {
+          ro: 'În curs, x = (λ_1 − g_22, g_21) este numit vector propriu al lui G pentru orice bloc cu valori proprii reale: lipsește condiția ca el să fie nenul.',
+          en: 'In the course, x = (λ_1 − g_22, g_21) is called an eigenvector of G for every block with real eigenvalues: the condition that it is nonzero is missing.',
+        },
+        corect: {
+          ro: 'Când g_21 = 0 și λ_1 = g_22, x este nul, deci nu este vector propriu și nu dă direcția primei coloane a lui P: pentru G = [1 5; 0 3], λ_1 = 3 și x = (0, 0). Dacă g_11 ≠ g_22, prima linie a sistemului dă atunci un vector propriu, (g_12, λ_1 − g_11), aici (5, 2). Dacă g_11 = g_22, λ_1 este deja în colțul din stânga sus și nu este nimic de rotit.',
+          en: 'When g_21 = 0 and λ_1 = g_22, x is zero, so it is not an eigenvector and gives no direction for the first column of P: for G = [1 5; 0 3], λ_1 = 3 and x = (0, 0). If g_11 ≠ g_22, the first row of the system then gives an eigenvector, (g_12, λ_1 − g_11), here (5, 2). If g_11 = g_22, λ_1 is already in the upper left corner and there is nothing to rotate.',
+        },
       },
     },
     {
       linii: [11, 13],
       text: {
-        ro: 'În curs, c și s sunt rezultatul apelului Gr(x). Aici sunt calculate pe loc: r este norma lui x, iar c = x_1/r și s = −x_2/r fac ca Pᵀx = (r, 0). Testul r ≠ 0 este adăugat: în curs nu se spune ce dă Gr pentru x = 0, caz care apare la un bloc superior triunghiular cu aceeași valoare pe diagonală.',
-        en: 'In the course, c and s are the result of the call Gr(x). Here they are computed in place: r is the norm of x, and c = x_1/r and s = −x_2/r give Pᵀx = (r, 0). The test r ≠ 0 is added: the course does not say what Gr gives for x = 0, a case that appears for an upper triangular block with the same value on the diagonal.',
+        ro: 'În curs, c și s sunt rezultatul apelului Gr(x). Aici sunt calculate pe loc: r este norma lui x, iar c = x_1/r și s = −x_2/r fac ca Pᵀx = (r, 0). Testul r ≠ 0 este adăugat: în curs nu se spune ce dă Gr pentru x = 0. Cu x luat din linia cu |λ − g_ii| mai mare, cazul acesta apare la un bloc superior triunghiular cu aceeași valoare pe diagonală.',
+        en: 'In the course, c and s are the result of the call Gr(x). Here they are computed in place: r is the norm of x, and c = x_1/r and s = −x_2/r give Pᵀx = (r, 0). The test r ≠ 0 is added: the course does not say what Gr gives for x = 0. With x taken from the row with the larger |λ − g_ii|, this case appears for an upper triangular block with the same value on the diagonal.',
       },
     },
     {
