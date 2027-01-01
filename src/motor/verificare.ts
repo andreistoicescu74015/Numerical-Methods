@@ -104,8 +104,10 @@ export function valoareDominanta(A: Matrice): number | null {
     const lambda = y.d.reduce((s, x, i) => s + x * Ay.d[i], 0)
     return [lambda, norma2(Ay.d.map((x, i) => x - lambda * y.d[i]))]
   }
-  // pornirea si testul de oprire sunt cele din stangaDominant (src/naturi/pornire.ts), unde se
-  // spune de ce: niciun vector propriu la stanga nu este perpendicular pe aceasta pornire
+  // Niciun vector propriu la stanga al unei matrice cu numere rationale nu este perpendicular pe aceasta pornire, ale carei
+  // componente sunt puteri ale lui e cu exponenti rationali diferiti. Partea ei pe vectorul dominant poate fi insa prea mica
+  // pentru a se vedea: cand valorile proprii sunt foarte rau conditionate (s-a vazut doar la matrice cu elemente de cel putin
+  // 10⁵), sirul se poate opri la vectorul alteia, iar referinta este atunci acea valoare
   let y = vectorDin(Array.from({ length: n }, (_, i) => Math.exp((i + 1) / (n + 1))))
   let mutare = Infinity
   for (let k = 0; k < 5000; k++) {
