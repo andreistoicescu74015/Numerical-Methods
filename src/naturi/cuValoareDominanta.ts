@@ -1,8 +1,8 @@
 // Matrice cu o valoare proprie dominantă: una nenulă, cu modulul strict mai mare decât al oricărei alte
 // valori proprii (cursul V). Poate fi multiplă, ca la matricea unitate: metoda puterii ajunge atunci la un
 // vector propriu al ei.
-import { ROTUNJIRI, abatere, intregi, laLimita, latimiBanda, matrice, oarecare, pana, sigurPozitivDefinita, type Abatere, type DefNatura } from './_comun'
-import { spectru } from './_spectru'
+import { ROTUNJIRI, abatere, asimetrie, intregi, laLimita, latimiBanda, matrice, oarecare, pana, sigurPozitivDefinita, type Abatere, type DefNatura } from './_comun'
+import { capeteNeopuse, spectru } from './_spectru'
 import { asemenea } from './asemenea'
 import { verifica as faraOrtogonalitate } from './ortogonala'
 
@@ -18,7 +18,8 @@ export function verifica(A: number[][]): Abatere | null {
     if (sus === jos) cate = sus ? 'maiMulte' : 'nule'
     else if (!intregi(A) && Math.abs(sus - jos) <= ROTUNJIRI * Math.max(sus, jos)) cate = 'nesigur'
   } else if (ortogonalaDeparteDeI(A)) cate = 'maiMulte'
-  else if (!sigurPozitivDefinita(A)) cate = spectru(A) // la una pozitiv definită, toate valorile proprii sunt pozitive
+  // la una pozitiv definită, toate valorile proprii sunt pozitive
+  else if (!sigurPozitivDefinita(A) && (asimetrie(A, '') || !capeteNeopuse(A))) cate = spectru(A)
   if (cate === 'una') return null
   if (cate === 'nesigur') return laLimita('naturaAproapeValoareDominanta')
   return abatere(cate === 'nule' ? 'naturaToateNule' : 'naturaValoareDominanta')

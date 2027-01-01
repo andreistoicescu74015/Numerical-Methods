@@ -854,6 +854,23 @@ describe('valoarea proprie dominantă', () => {
     expect(vd([[1, 1e-16], [2e-16, 1]])).toBe('la limită')
   })
 
+  it('la o matrice simetrică contează doar dacă cea mai mare și cea mai mică valoare proprie sunt opuse, oricât de apropiate ar fi primele două', () => {
+    // valorile proprii 1, 0.9999997 și -0.4
+    expect(vd([[0.253071904903, -0.623704896094, -0.314308491737], [-0.623704896094, 0.479189605908, -0.262456202806], [-0.314308491737, -0.262456202806, 0.867738189189]])).toBe('da')
+    // [0 B; Bᵀ 0], cu liniile și coloanele amestecate la fel, are valorile proprii ±σ_i(B), chiar pentru numerele păstrate
+    const rnd = generator(83)
+    for (let k = 0; k < 300; k++) {
+      const m = 1 + (k % 5)
+      const B = Array.from({ length: m }, () => Array.from({ length: m }, () => (2 * rnd() - 1) * 10 ** (k % 7)))
+      const ordine = Array.from({ length: 2 * m }, (_, i) => [rnd(), i]).sort(([a], [b]) => a - b).map(([, i]) => i)
+      const A = ordine.map((i) => ordine.map((j) => ((i < m) === (j < m) ? 0 : i < m ? B[i][j - m] : B[j][i - m])))
+      expect(vd(A), JSON.stringify(A)).not.toBe('da')
+      // cu tot spectrul mutat cu o parte din o mie, cea mai mare valoare este dominantă
+      const mutat = 1e-3 * Math.max(...B.flat().map(Math.abs))
+      expect(vd(A.map((l, i) => l.map((x, j) => (i === j ? x + mutat : x)))), JSON.stringify(A)).toBe('da')
+    }
+  })
+
   it('la limită: două valori proprii pe care rotunjirile le pot uni, despărți sau face egale în modul', () => {
     // [1.1 0.1; -0.1 0.9] are valoarea dublă 1, dar elementele păstrate dau două valori apropiate
     const limita = [[[1.1, 0.1], [-0.1, 0.9]], [[1, -1e-9], [1e-9, 1]].map((l, i) => l.map((x, j) => (i === j ? x + 0.1 : x)))]

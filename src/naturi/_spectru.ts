@@ -1,5 +1,6 @@
 // Câte valori proprii au cel mai mare modul și dacă este vreuna reală, judecat pe polinomul caracteristic. Un polinom este
 // aici lista coeficienților lui, întregi (BigInt), de la cel al puterii celei mai mari.
+import { ROTUNJIRI } from './_comun'
 import { caIntregi, cmmdc } from './_exact'
 
 type Polinom = bigint[]
@@ -226,6 +227,38 @@ export function areValoareReala(A: number[][]): boolean | null {
   }
   const areMutat = (s: bigint) => [1n, -1n].some((t) => areRadacinaPozitiva(c.map((x, k) => t ** BigInt(k) * x + s * (mutare?.[k] ?? 0n))))
   return areMutat(1n) ? true : areMutat(-1n) ? null : false
+}
+
+// Cea mai mică și cea mai mare valoare proprie a lui A simetrice. O rotație Jacobi face 0 elementele (p, q) și (q, p) și
+// micșorează suma pătratelor celor din afara diagonalei; după câteva treceri, pe diagonală sunt valorile proprii.
+function capeteleSpectrului(A: number[][]): [number, number] {
+  const S = A.map((l) => [...l])
+  const neglijabil = 1e-17 * Math.max(...A.flat().map(Math.abs))
+  for (let trecere = 0, roteste = true; roteste && trecere < 50; trecere++) {
+    roteste = false
+    for (let p = 0; p < S.length; p++)
+      for (let q = p + 1; q < S.length; q++) {
+        if (Math.abs(S[p][q]) <= neglijabil) continue
+        roteste = true
+        const r = (S[q][q] - S[p][p]) / (2 * S[p][q])
+        const t = (r < 0 ? -1 : 1) / (Math.abs(r) + Math.hypot(r, 1))
+        const c = 1 / Math.hypot(t, 1)
+        for (const l of S) [l[p], l[q]] = [c * (l[p] - t * l[q]), c * (t * l[p] + l[q])]
+        for (let k = 0; k < S.length; k++) [S[p][k], S[q][k]] = [c * (S[p][k] - t * S[q][k]), c * (t * S[p][k] + S[q][k])]
+        S[p][q] = S[q][p] = 0
+      }
+  }
+  const valori = S.map((l, i) => l[i])
+  return [Math.min(...valori), Math.max(...valori)]
+}
+
+// A simetrică are sigur o valoare proprie dominantă când capetele spectrului nu sunt opuse: valorile ei proprii sunt reale,
+// deci două diferite au același modul doar ca λ și -λ. Două apropiate, de același semn, nu contează: cea mai mare este
+// dominantă și dacă sunt egale. Schimbarea elementelor cu câteva rotunjiri mută fiecare capăt cu cel mult atâtea rotunjiri din
+// ‖A‖; pragul lasă loc și rotunjirilor din rotații.
+export function capeteNeopuse(A: number[][]): boolean {
+  const [jos, sus] = capeteleSpectrului(A)
+  return Math.abs(jos + sus) > 16 * A.length * ROTUNJIRI * Math.hypot(...A.flat())
 }
 
 // Polinomul m de cel mai mic grad, cu primul coeficient 1, pentru care m(A)y = 0: linia j este [Aʲy | e_j], din care se
