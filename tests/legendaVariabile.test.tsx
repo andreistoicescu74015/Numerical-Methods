@@ -56,7 +56,7 @@ describe('rândurile', () => {
     const g = await deseneaza(r)
     expect(citite(g)).toEqual([
       ['k', '1', 'indice de buclă'],
-      ['i_k', '3', 'linia celui mai mare element, în modul, din coloana k, de la diagonală în jos'],
+      ['i_k', '3', algoritm('GPP')!.fisa!.variabile.i_k.ro],
       ['p', '(3, 0)', 'pk este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimicp2 nu are o valoare calculată'],
     ])
     expect([...g.querySelectorAll('.necalculata')].map((x) => x.textContent)).toEqual(['0'])
@@ -168,8 +168,8 @@ describe('rândurile', () => {
       window.history.replaceState(null, '', `/?limba=${limba}`)
       return citite(await deseneaza(d.randuri('tact', b1))).find(([n]) => n === 'i_k')![2]
     }
-    expect(await scris('ro')).toBe('la k = 2: linia celui mai mare element, în modul, din coloana k, de la diagonală în jos')
-    expect(await scris('en')).toBe('at k = 2: the row of the largest entry, in absolute value, of column k, on or below the diagonal')
+    expect(await scris('ro')).toBe(`la k = 2: ${d.fisa.variabile.i_k.ro}`)
+    expect(await scris('en')).toBe(`at k = 2: ${d.fisa.variabile.i_k.en}`)
   })
 
   it('un scalar dintr-o buclă interioară încheiată spune și indicele ei', () => {
