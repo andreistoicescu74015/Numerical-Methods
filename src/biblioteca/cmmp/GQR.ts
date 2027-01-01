@@ -51,12 +51,12 @@ const fisa: Fisa = {
   nume: { ro: 'GQR', en: 'GQR' },
   rezumat: { ro: 'Q′ din A = Q′R′, din reflectori', en: 'Q′ of A = Q′R′, from reflectors' },
   descriere: {
-    ro: 'Algoritmul QR nu formează matricea Q: lasă sub diagonala lui A vectorii Householder u_k și, separat, scalarii β_k. GQR pornește de la această ieșire, pentru m ≥ n, și scrie în A primele n coloane ale lui Q = U_1 ··· U_s. Ele formează Q′, cu coloane ortonormale, din factorizarea A₀ = Q′R′, unde A₀ este matricea dată lui QR. Se pornește de la primele n coloane ale matricei unitate și se aplică reflectorii în ordine inversă, de la U_s la U_1. La pasul k, coloanele k + 1, ..., n sunt deja înmulțite cu reflectorii de după U_k și primesc reflectorul U_k, iar coloana k, care era e_k, devine e_k − u_k, sau rămâne e_k când β_k = 0. În ordinea aceasta coloanele lucrate au zerouri deasupra liniei k, deci U_k schimbă doar liniile k, ..., m. R′, aflată în triunghiul superior al lui A, se pierde: dacă mai este nevoie de ea, se copiază înainte.',
-    en: 'Algorithm QR does not form the matrix Q: it leaves the Householder vectors u_k below the diagonal of A and, separately, the scalars β_k. GQR starts from this output, for m ≥ n, and writes into A the first n columns of Q = U_1 ··· U_s. They form Q′, with orthonormal columns, of the factorization A₀ = Q′R′, where A₀ is the matrix given to QR. It starts from the first n columns of the identity matrix and applies the reflectors in reverse order, from U_s to U_1. At step k, columns k + 1, ..., n are already multiplied by the reflectors after U_k and receive the reflector U_k, and column k, which was e_k, becomes e_k − u_k, or stays e_k when β_k = 0. In this order the columns worked on have zeros above row k, so U_k changes only rows k, ..., m. R′, stored in the upper triangle of A, is lost: if it is still needed, it is copied beforehand.',
+    ro: 'Algoritmul QR nu formează matricea Q: lasă în coloana k a lui A, sub diagonală, vectorul Householder u_k fără prima lui componentă nenulă, iar pe aceasta, β_k, separat. GQR pornește de la această ieșire, pentru m ≥ n, și scrie în A primele n coloane ale lui Q = U_1 ··· U_s. Ele formează Q′, cu coloane ortonormale, din factorizarea A₀ = Q′R′, unde A₀ este matricea dată lui QR. Se pornește de la primele n coloane ale matricei unitate și se aplică reflectorii în ordine inversă, de la U_s la U_1. La pasul k, coloanele k + 1, ..., n sunt deja înmulțite cu reflectorii de după U_k și primesc reflectorul U_k, iar coloana k, care era e_k, devine e_k − u_k, sau rămâne e_k la un pas fără reflector: când β_k = 0 și, pentru m = n, la k = n. În ordinea aceasta, la pasul k, primele k − 1 coloane ale produsului sunt încă ale matricei unitate și U_k nu le schimbă, deci se calculează doar coloanele k, ..., n. R′, aflată în triunghiul superior al lui A, se pierde: dacă mai este nevoie de ea, se copiază înainte.',
+    en: 'Algorithm QR does not form the matrix Q: it leaves in column k of A, below the diagonal, the Householder vector u_k without its first nonzero component, and that component, β_k, separately. GQR starts from this output, for m ≥ n, and writes into A the first n columns of Q = U_1 ··· U_s. They form Q′, with orthonormal columns, of the factorization A₀ = Q′R′, where A₀ is the matrix given to QR. It starts from the first n columns of the identity matrix and applies the reflectors in reverse order, from U_s to U_1. At step k, columns k + 1, ..., n are already multiplied by the reflectors after U_k and receive the reflector U_k, and column k, which was e_k, becomes e_k − u_k, or stays e_k at a step with no reflector: when β_k = 0 and, for m = n, at k = n. In this order, at step k, the first k − 1 columns of the product are still those of the identity matrix and U_k does not change them, so only columns k, ..., n are computed. R′, stored in the upper triangle of A, is lost: if it is still needed, it is copied beforehand.',
   },
   precizie: {
-    ro: 'Când reflectorii sunt dați de QR, coloanele lui Q′ ies ortonormale până la rotunjiri oricare ar fi A₀, și când coloanele ei sunt aproape dependente: Q′ calculată diferă, în norma Frobenius, de primele n coloane ale unei matrice ortogonale cu cel mult de ordinul m n ε_M √n, unde ε_M este precizia mașinii.',
-    en: 'When the reflectors are given by QR, the columns of Q′ come out orthonormal up to rounding whatever A₀ is, even when its columns are close to dependent: the computed Q′ differs, in the Frobenius norm, from the first n columns of an orthogonal matrix by at most the order of m n ε_M √n, where ε_M is the machine precision.',
+    ro: 'Când reflectorii sunt dați de QR, iar pătratele din normele calculate de el nu sunt nici prea mari, nici prea mici pentru a fi reprezentate cu toate cifrele, coloanele lui Q′ ies ortonormale până la rotunjiri chiar dacă ale lui A₀ sunt aproape dependente: Q′ calculată diferă, în norma Frobenius, de primele n coloane ale unei matrice ortogonale cu cel mult de ordinul m n ε_M √n, unde ε_M este precizia mașinii.',
+    en: 'When the reflectors are given by QR, and the squares in the norms it computes are neither too large nor too small to be represented with all their digits, the columns of Q′ come out orthonormal up to rounding even if those of A₀ are close to dependent: the computed Q′ differs, in the Frobenius norm, from the first n columns of an orthogonal matrix by at most the order of m n ε_M √n, where ε_M is the machine precision.',
   },
   echivalent: [
     {
@@ -86,8 +86,8 @@ const fisa: Fisa = {
     {
       linii: [1, 1],
       text: {
-        ro: 'Linie adăugată: declarația că u_ik se citește din A. În curs o spune antetul algoritmului.',
-        en: 'Added line: the declaration that u_ik is read from A. In the course the header of the algorithm says it.',
+        ro: 'Linie adăugată: declarația că u_ik se citește din A. În curs o spune antetul algoritmului QR, de la a cărui ieșire pornește GQR.',
+        en: 'Added line: the declaration that u_ik is read from A. In the course the header of algorithm QR says it, and GQR starts from its output.',
       },
     },
     {
@@ -138,7 +138,7 @@ pentru k = n : -1 : 1
     {
       nume: 'A',
       tip: 'matrice',
-      descriere: { ro: 'm × n, dată de QR: în coloana k, sub diagonală, vectorul u_k fără prima lui componentă nenulă, β_k', en: 'm × n, given by QR: in column k, below the diagonal, the vector u_k without its first nonzero component, β_k' },
+      descriere: { ro: 'dată de QR, cu vectorii u_k sub diagonală, m × n', en: 'given by QR, with the vectors u_k below the diagonal, m × n' },
       ipoteze: [{ natura: 'inalta', sursa: FACTORIZARE }, { natura: 'iesireQR', sursa: TRIANGULARIZARE }],
       cu: 'β',
       aleator: 'iesireQR',
@@ -179,8 +179,8 @@ pentru k = n : -1 : 1
       id: 'coloana-nula',
       titlu: { ro: 'prima coloană nulă: β_1 = 0', en: 'zero first column: β_1 = 0' },
       explicatie: {
-        ro: 'A și β sunt date de QR pe A₀ = [0 1; 0 3; 0 4], unde la pasul 1 nu a fost nimic de anulat, deci β_1 = 0 și U_1 = I. La k = 2 coloana 2 devine (0, −0.6, −0.8), iar la k = 1 coloana 1 este e_1. Coloanele lui Q′ sunt ortonormale și Q′R′ = A₀, dar ele generează mai mult decât Im A₀, care are dimensiunea 1.',
-        en: 'A and β are given by QR on A₀ = [0 1; 0 3; 0 4], where at step 1 there was nothing to annihilate, so β_1 = 0 and U_1 = I. At k = 2 column 2 becomes (0, −0.6, −0.8), and at k = 1 column 1 is e_1. The columns of Q′ are orthonormal and Q′R′ = A₀, but they generate more than Im A₀, which has dimension 1.',
+        ro: 'A și β sunt date de QR pe A₀ = [0 1; 0 3; 0 4], unde coloana 1 este nulă, cu tot cu a_11, deci β_1 = 0 și U_1 = I. La k = 2 coloana 2 devine (0, −0.6, −0.8), iar la k = 1 coloana 1 este e_1. Coloanele lui Q′ sunt ortonormale și Q′R′ = A₀, dar ele generează mai mult decât Im A₀, care are dimensiunea 1.',
+        en: 'A and β are given by QR on A₀ = [0 1; 0 3; 0 4], where column 1 is zero, a_11 included, so β_1 = 0 and U_1 = I. At k = 2 column 2 becomes (0, −0.6, −0.8), and at k = 1 column 1 is e_1. The columns of Q′ are orthonormal and Q′R′ = A₀, but they generate more than Im A₀, which has dimension 1.',
       },
       valori: { A: [[0, 1], [0, -5], [0, 0.8]], β: [0, 1.6] },
       final: 'gata',
