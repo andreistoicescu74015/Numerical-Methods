@@ -112,6 +112,19 @@ describe('foaia deschisă dintr-o etichetă', () => {
     expect(cereri).toEqual([['capitol', 'I', 'zerouri'], ['algoritm', 'Gb']])
   })
 
+  it('numele rândului cu algoritmi este la singular când este unul singur', async () => {
+    for (const limba of ['ro', 'en'] as const) {
+      if (limba === 'en') inEngleza()
+      for (const unul of [true, false]) {
+        const n = NOTIUNI.find((n) => (unul ? legaturi(n.id).algoritmi.length === 1 : legaturi(n.id).algoritmi.length > 1))!
+        await deschide([n.id])
+        const numele = { ro: ['Apare la algoritmul', 'Apare la algoritmii'], en: ['Appears in the algorithm', 'Appears in the algorithms'] }[limba]
+        expect(texte(rand(numele[unul ? 0 : 1]), 'a'), n.id).toEqual(legaturi(n.id).algoritmi)
+        expect(rand(numele[unul ? 1 : 0]), n.id).toBeUndefined()
+      }
+    }
+  })
+
   it('fără pagina capitolului, locul se citește, dar nu se apasă', async () => {
     await deschide(['banda'], { onCapitol: undefined })
     const loc = inFata().querySelector('.foaie-loc')!

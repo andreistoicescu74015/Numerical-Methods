@@ -12,7 +12,8 @@ export const FOAIE = {
   // {0}: câte noțiuni nu se văd
   inca: { ro: 'și încă {0}', en: 'and {0} more' },
   maiPutine: { ro: 'arată mai puține', en: 'show fewer' },
-  // nu "o folosesc": o noțiune poate spune și ce nu merge la un algoritm
+  // pentru unul și pentru mai mulți; nu "o folosesc": o noțiune poate spune și ce nu merge la un algoritm
+  algoritm: { ro: 'Apare la algoritmul', en: 'Appears in the algorithm' },
   algoritmi: { ro: 'Apare la algoritmii', en: 'Appears in the algorithms' },
   sursa: { ro: 'Sursa', en: 'Source' },
   greseli: { ro: 'Greșeli din materiale ({0})', en: 'Mistakes in the course materials ({0})' },

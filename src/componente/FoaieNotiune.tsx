@@ -138,7 +138,7 @@ function Continut({ id, ascuns, titlu, din, onInapoi, onNotiune, onAlgoritm, onC
       <Rand titlu={x('sprijina')} lista={sprijina.map(legatura)} />
       <Rand titlu={x('duceLa')} lista={duceLa.map(legatura)} celMult={DUCE_LA} />
       <Rand
-        titlu={x('algoritmi')}
+        titlu={x(algoritmi.length === 1 ? 'algoritm' : 'algoritmi')}
         intre=", "
         lista={algoritmi.map((a) => (
           <Legatura key={a} catre={`algoritm=${a}`} titlu={algoritm(a)!.titlu[limba]} onDeschide={() => onAlgoritm(a)}>
