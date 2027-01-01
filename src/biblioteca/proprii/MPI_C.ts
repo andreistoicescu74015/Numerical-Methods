@@ -45,8 +45,8 @@ const fisa: Fisa = {
     en: 'At the stop with e ≤ tol, up to rounding, ‖Ay − λy‖₂ ≤ |μ − λ| √(2 tol) / (1 − tol), where λ = yᵀAy is computed from the vector at the stop: the residual decreases like √tol, not like tol. The test compares only two consecutive vectors, so if the start has a very small part in the sought eigenspace, the run can stop near an eigenvector of another value: for A = [2 0; 0 5], μ = 2.1, y = (0.001, 1) and tol = 10⁻³ it stops after one iteration near the one of 5.',
   },
   alegere: {
-    ro: 'Când se știe o aproximare μ a valorii proprii căutate: de regulă ajunge la cea mai apropiată de μ, dacă este una singură; MPI poate găsi alta. Cu μ departe de ea, face de regulă mai multe iterații.',
-    en: 'When an approximation μ of the sought eigenvalue is known: as a rule it reaches the one closest to μ, if only one is; MPI may find another. With μ far from it, as a rule it takes more iterations.',
+    ro: 'Când se știe o aproximare μ a valorii proprii căutate: de regulă ajunge la cea mai apropiată de μ, dacă este una singură. MPI poate găsi alta, dar, cu μ departe, face de regulă mai puține iterații.',
+    en: 'When an approximation μ of the sought eigenvalue is known: as a rule it reaches the one closest to μ, if only one is. MPI may find another, but with μ far away it takes, as a rule, fewer iterations.',
   },
   echivalent: [
     {
