@@ -27,6 +27,7 @@ const ARE: Record<Exclude<Structura, 'oarecare'>, string[]> = {
   hessenberg: ['propHessenbergSup', 'propNesingulara', 'propLider'],
   hessenbergInf: ['propHessenbergInf', 'propNesingulara', 'propLider'],
   dominanta: ['propDominanta', 'propNesingulara', 'propLider'],
+  dominantaColoane: ['propNesingulara', 'propLider'],
   ortogonala: ['propOrtogonala', 'propNesingulara'],
   permutare: ['propPermutare', 'propOrtogonala', 'propNesingulara'],
   unitatePlusRang1: ['propUnitatePlusRang1', 'propNesingulara'],

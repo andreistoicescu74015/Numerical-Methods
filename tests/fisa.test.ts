@@ -32,7 +32,7 @@ const cade = (a: Algoritm, v: Valori, rez: Rezultat, cifre?: number) => verifica
 // Tipurile din meniu pe care le poate declara `matrice`. Dintre celelalte, 'oarecare' nu cere nimic, o bandă are nevoie de
 // lățimi, care nu sunt aici, iar restul (nesingulară, singulară, cu submatricele lider nesingulare, diagonal dominantă, cu o
 // valoare proprie dominantă) nu se declară nici când sunt adevărate la orice intrări: că I + wwᵀ este nesingulară o spune spd.
-const NU_FORME = ['oarecare', 'banda', 'nesingulara', 'singulara', 'lider', 'dominanta', 'cuValoareDominanta']
+const NU_FORME = ['oarecare', 'banda', 'nesingulara', 'singulara', 'lider', 'dominanta', 'dominantaColoane', 'cuValoareDominanta']
 const FORME = NATURI.filter((d) => d.meniu && d.incalca && !NU_FORME.includes(d.id)).map((d) => d.id)
 // Ce este greșit în `matrice` a unei fișe, pe valorile date. Tipurile declarate, cu cele implicate de ele, sunt exact
 // tipurile de formă ale matricei calculate din intrări: niciunul fals, niciunul prea larg, niciunul uitat. Textul numește

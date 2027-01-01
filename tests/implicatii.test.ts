@@ -7,6 +7,7 @@ import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { NATURI, STRUCTURI, are, genereaza, implicate, incalca, matriceIteratie, natura, oricare, rang, razaSpectrala, type DefNatura, type Natura, type Valoare } from '../src/natura'
 import { textSursa } from '../src/surse'
+import { calculeaza } from '../src/tipuri/_operatii'
 import TITLURI from '../src/titluri-slide.json'
 import { generator, norma, peVector, transpusa } from './ajutor'
 
@@ -156,6 +157,7 @@ describe('valorile care au doar definiția naturii', () => {
     ['hessenbergInf', 'cu un pivot nul', (A) => !are('lider', A)],
     ['banda', 'cu lățimi mai mari decât 2', (A) => A[3][0] !== 0],
     ['dominanta', 'cu dominanța la limită', (A) => A.some((l: number[], i: number) => Math.abs(l[i]) <= 2 * l.reduce((s, x, j) => s + (i === j ? 0 : Math.abs(x)), 0))],
+    ['dominantaColoane', 'cu dominanța la limită', (A) => A.some((_: number[], j: number) => Math.abs(A[j][j]) <= 2 * A.reduce((s: number, l: number[], i: number) => s + (i === j ? 0 : Math.abs(l[j])), 0))],
     ['lider', 'singulară', (A) => rang(A) < 4, 30],
     ['spd', 'cu a_11 care nu este pătrat perfect', (A) => !Number.isInteger(Math.sqrt(A[0][0]))],
     ['semidefinita', 'de rang cel mult 1', (A) => rang(A) <= 1],
@@ -201,7 +203,7 @@ describe('valorile care au doar definiția naturii', () => {
     }
     const DIAGONALA_NENULA = ['diagonalaNenula', 'lider', 'nesingulara']
     expect(inPlus).toEqual({
-      diagonala: ['diagonalaNenula', 'dominanta', 'lider', 'nesingulara'],
+      diagonala: ['diagonalaNenula', 'dominanta', 'dominantaColoane', 'lider', 'nesingulara'],
       inferior: DIAGONALA_NENULA,
       superior: DIAGONALA_NENULA,
       bidiagonalaInf: DIAGONALA_NENULA,
@@ -245,6 +247,9 @@ describe('valorile care au doar definiția naturii', () => {
     expect(Q.some((x) => rotatii.includes(String(x)))).toBe(true)
     expect(Q.some((x) => !rotatii.includes(String(x)))).toBe(true)
     expect([natura('ortogonala')!.aleator!.ro, natura('ortogonala')!.aleator!.en]).toEqual([expect.stringMatching(/unele cu semnul schimbat$/), expect.stringMatching(/some of them with the sign changed$/)])
+    // pe coloane, pivotul pe care îl alege pivotarea parțială este mereu cel de pe diagonală
+    for (let k = 0; k < NR; k++) expect(calculeaza('GPP', genereaza({ tip: 'matrice', natura: 'dominantaColoane', forma: [2 + (k % 5), 2] }, rnd) as number[][])!.P!.every((l, i) => l[i] === 1)).toBe(true)
+    expect(natura('dominantaColoane')!.aleator!.ro).toMatch(/pivotarea parțială nu schimbă nicio linie$/)
   })
 
   it('o matrice ortogonală generată are cel puțin jumătate din elemente nenule, și la ordinul 8, cu cel mult trei zecimale', () => {

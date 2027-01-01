@@ -356,6 +356,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['simetrica', [[2, 1], [5, 7]], undefined, 'naturaNesimetrica', [2, 1, 5, 1]],
     // pe linia 2, 3 nu este mai mare decat 1 + 2
     ['dominanta', [[4, 1, 2], [1, 3, 2], [0, 0, 1]], undefined, 'naturaDominanta', [2, 3, 3]],
+    // pe coloana 2, 3 nu este mai mare decat 1 + 2, desi pe linii este dominanta
+    ['dominantaColoane', [[4, 1, 0], [1, 3, 0], [0, 2, 3]], undefined, 'naturaDominantaColoane', [2, 3, 3]],
     ['ortogonala', [[1, 1], [0, 1]], undefined, 'naturaColoaneOblice', [1, 2, 1]],
     ['ortogonala', [[2, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 2]],
     ['ortogonala', [[1.0000001, 0], [0, 1]], undefined, 'naturaColoanaNorma', [1, 1.0000001]],
@@ -407,6 +409,7 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     // 0.7 + 0.1 = 0.8 pe hârtie, dar 0.7999999999999999 în dublă precizie; 0.1 + 0.3 = 0.4 și acolo
     ['dominanta', [[0.8, -0.7, -0.1], [-0.7, 0.8, -0.1], [-0.1, -0.7, 0.8]], undefined, 'naturaAproapeDominanta', [1, 0.8]],
     ['dominanta', [[2, 1, 0], [0.1, 0.4, 0.3], [0, 0, 1]], undefined, 'naturaAproapeDominanta', [2, 0.4]],
+    ['dominantaColoane', [[2, 0.1, 0], [1, 0.4, 0], [0, 0.3, 1]], undefined, 'naturaAproapeDominantaColoane', [2, 0.4]],
     // QᵀQ = (1 + 10⁻¹⁰) I; apoi o rotație cu 1/√2 scris cu 10 zecimale
     ['ortogonala', [[1, -0.00001], [0.00001, 1]], undefined, 'naturaAproapeOrtogonala', []],
     ['ortogonala', [[0.7071067812, 0.7071067812], [-0.7071067812, 0.7071067812]], undefined, 'naturaAproapeOrtogonala', []],
@@ -507,6 +510,22 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     expect(incalca('dominanta', [[0.7999999999, 0.7, 0.1], [0, 1, 0], [0, 0, 1]])?.cheie).toBe('naturaDominanta')
     // o linie care sigur nu o are se spune înaintea uneia la limită
     expect(incalca('dominanta', [[0.8, 0.7, 0.1], [2, 1, 0], [0, 0, 1]])?.args[0]).toBe(2)
+  })
+
+  it('dominanța pe coloane este cea pe linii a transpusei: același răspuns, cu numărul coloanei în locul liniei', () => {
+    const rnd = generator(71)
+    const stari = { da: 0, nu: 0, limita: 0 }
+    for (let k = 0; k < 600; k++) {
+      const n = 1 + (k % 6)
+      // dominante, cu suma modulelor de pe coloană egală cu elementul diagonal, în zecimi, și oarecare
+      const M = oricare(k % 3 === 2 ? 'patrata' : 'dominantaColoane', [n, n], rnd) as number[][]
+      const suma = (j: number) => M.reduce((s, l, i) => s + (i === j ? 0 : Math.abs(l[j])), 0)
+      const A = M.map((l, i) => l.map((x, j) => (k % 3 === 1 ? (i === j ? suma(j) : x) / 10 : k % 3 === 2 && i === j ? 3 * x : x)))
+      const [pe, peLinii] = [incalca('dominantaColoane', A), incalca('dominanta', A[0].map((_, j) => A.map((l) => l[j])))]
+      expect(pe && { ...pe, cheie: pe.cheie.replace('Coloane', '') }, JSON.stringify(A)).toEqual(peLinii)
+      stari[!pe ? 'da' : pe.laLimita ? 'limita' : 'nu']++
+    }
+    for (const cate of Object.values(stari)) expect(cate).toBeGreaterThan(10)
   })
 
   it('răspunsul nu ține de mărimea elementelor: A și cA au aceleași naturi', () => {
@@ -630,6 +649,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     ['hessenberg', [[1, 2, 3], [4, 5, 6], [0, 8, 9]], undefined],
     ['simetrica', [[1, 2], [2, -5]], undefined],
     ['dominanta', [[2, 1], [5, 7]], undefined],
+    // pe linia 1, 2 este mai mic decat 5
+    ['dominantaColoane', [[2, 5], [1, 7]], undefined],
     // rotația cu cos = 0.6 și sin = 0.8
     ['ortogonala', [[0.6, -0.8], [0.8, 0.6]], undefined],
     // 1/√2 cu 15 zecimale, cât scrie MATLAB cu format long
@@ -1016,6 +1037,7 @@ describe('naturile din src/naturi', () => {
     expect(spus('singulara')).toEqual(['singulară | singular', undefined])
     // cartea numește și dominanța pe coloane
     expect(spus('dominanta')).toEqual(['strict diagonal dominantă pe linii | strictly row diagonally dominant', undefined])
+    expect(spus('dominantaColoane')).toEqual(['strict diagonal dominantă pe coloane | strictly column diagonally dominant', undefined])
     // A[n] = A nu este cerută: [1 2; 2 4] are natura
     expect(spus('lider')[1]).toContain('k = 1 : n-1')
     expect(are('lider', [[1, 2], [2, 4]])).toBe(true)
@@ -1090,7 +1112,7 @@ describe('naturile din src/naturi', () => {
   })
 
   it('meniul de tip își păstrează ordinea', () => {
-    expect(STRUCTURI).toEqual(['oarecare', 'simetrica', 'spd', 'semidefinita', 'diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'banda', 'hessenberg', 'hessenbergInf', 'dominanta', 'ortogonala', 'permutare', 'unitatePlusRang1', 'nesingulara', 'lider', 'cuValoareDominanta', 'singulara'])
+    expect(STRUCTURI).toEqual(['oarecare', 'simetrica', 'spd', 'semidefinita', 'diagonala', 'inferior', 'superior', 'triunghiularaUnitate', 'bidiagonalaInf', 'bidiagonalaSup', 'tridiagonala', 'banda', 'hessenberg', 'hessenbergInf', 'dominanta', 'dominantaColoane', 'ortogonala', 'permutare', 'unitatePlusRang1', 'nesingulara', 'lider', 'cuValoareDominanta', 'singulara'])
     const locuri = STRUCTURI.map((s) => naturaDupaId(s)!.meniu!.ordine)
     expect(new Set(locuri).size).toBe(locuri.length)
   })
