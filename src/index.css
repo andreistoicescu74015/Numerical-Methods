@@ -434,9 +434,12 @@ button.mic {
   padding: 0.75rem 0.5rem 0.75rem 1rem;
 }
 
+/* bara de derulare sta in marginea din dreapta, cu locul ei pastrat si cat nu se vede; --bara, latimea ei, vine din
+   src/pagina/Scena.tsx */
 .scena {
   grid-area: scena;
-  padding: 0.75rem 1rem;
+  padding: 0.75rem max(0px, 1rem - var(--bara, 0px)) 0.75rem 1rem;
+  scrollbar-gutter: stable;
 }
 
 /* randul filelor sta pe loc; se deruleaza continutul celei din fata */

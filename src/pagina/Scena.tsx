@@ -23,15 +23,17 @@ interface Props {
   d: Derivate | null
 }
 
-// Lățimea scenei, în rem, fără marginile ei. Se ia lățimea întreagă a zonei, nu cea rămasă lângă bara de derulare: bara
-// poate apărea sau dispărea chiar din cauza așezării. Până la prima măsurare, și în jsdom, este cea de la 1440 px.
+// Lățimea scenei, în rem, fără marginile ei. Bara de derulare are mereu locul ei (index.css), iar marginea din dreapta se
+// îngustează cu cât ține bara (--bara): lățimea rămâne aceeași și când bara apare sau dispare chiar din cauza așezării.
+// Până la prima măsurare, și în jsdom, este cea de la 1440 px.
 function useLatimeaScenei() {
   const [latime, setLatime] = useState(38)
   const ref = useCallback((el: HTMLElement | null) => {
     if (!el || typeof ResizeObserver === 'undefined') return
     const masoara = () => {
+      el.style.setProperty('--bara', `${el.offsetWidth - el.clientWidth}px`)
       const s = getComputedStyle(el)
-      setLatime((el.offsetWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / parseFloat(getComputedStyle(document.documentElement).fontSize))
+      setLatime((el.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight)) / parseFloat(getComputedStyle(document.documentElement).fontSize))
     }
     masoara()
     const o = new ResizeObserver(masoara)

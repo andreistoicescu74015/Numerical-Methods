@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Grilele paginii: ce arată celulele la fiecare poziție a comutatorului, legenda ei și cum stau grilele în scenă.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { EditorView } from '@codemirror/view'
 import { act } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -161,6 +163,33 @@ describe('așezarea grilelor', () => {
       await comanda(gazda, capat)
       expect([alaturi(), spatiu()]).toEqual([false, inceput])
     }
+  })
+
+  it('bara de derulare a scenei stă în marginea ei din dreapta: grilele au același loc cu ea și fără ea', async () => {
+    // jsdom nu așază nimic și nu citește index.css: scena are 560 px, ca la 1280, cu marginile de 16 px
+    const masurata = async (bara: number) => {
+      Object.assign(globalThis, { ResizeObserver: class { observe() {} disconnect() {} } })
+      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(560)
+      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(560 - bara)
+      const stil = window.getComputedStyle.bind(window)
+      vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+        if (el === document.documentElement) return { fontSize: '16px' } as CSSStyleDeclaration
+        if (!el.classList.contains('scena')) return stil(el)
+        return { paddingLeft: '16px', paddingRight: `${16 - parseFloat((el as HTMLElement).style.getPropertyValue('--bara') || '0')}px` } as CSSStyleDeclaration
+      })
+      try {
+        const gazda = await la('/?algoritm=JACOBI')
+        return [gazda.querySelector<HTMLElement>('.scena')!.style.getPropertyValue('--bara'), gazda.querySelector<HTMLElement>('.grile')!.style.columnGap, gazda.querySelectorAll('.grila.compacta').length]
+      } finally {
+        vi.restoreAllMocks()
+        Reflect.deleteProperty(globalThis, 'ResizeObserver')
+      }
+    }
+    expect(await masurata(0)).toEqual(['0px', '0.55rem', 0])
+    expect(await masurata(15)).toEqual(['15px', '0.55rem', 0])
+    const regula = /\n\.scena \{([^}]*)\}/.exec(readFileSync(join(__dirname, '../src/index.css'), 'utf8'))![1]
+    expect(regula).toMatch(/padding: [^;]*1rem - var\(--bara/)
+    expect(regula).toContain('scrollbar-gutter: stable')
   })
 
   it('o matrice prea lată se derulează în cutia ei, cu vectorii lângă ea', async () => {
