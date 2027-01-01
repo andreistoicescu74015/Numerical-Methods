@@ -6,6 +6,7 @@
 // src/teste.ts.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, marimiDin, type Algoritm } from '../src/biblioteca'
+import { cuNatura } from '../src/biblioteca/generatoare'
 import { N_EXACT, N_MARE, N_MIC, masoara, testeaza, type Masurat, type RaportTeste } from '../src/teste'
 import { aleatoare, banda, generator, ruleaza } from './ajutor'
 
@@ -134,6 +135,21 @@ pentru k = 2 : r
       expect([final, flopi, algoritm('Gb')!.estimare(marimiDin(intrari))], `n = ${n}`).toEqual(['gata', n * n - 1, n * n - 1])
     }
     expect(algoritm('Gb')!.fisa!.legaturi.find((l) => l.cu === 'G')!.castig!.ro).toContain('n² − 1 flopi')
+  })
+
+  it('un sistem bandă cu Gb, multiplicatorii aplicați lui b și UTRISb: cel mult câți flopi spune câștigul lui Gb, care numește lățimile', () => {
+    for (const [n, r, q] of [[8, 1, 1], [12, 2, 1], [16, 3, 5], [15, 1, 4]]) {
+      const rnd = generator(n)
+      const gb = ruleaza('Gb', { A: cuNatura('bandaLider', [n, n], rnd, [r, q]), r, q })
+      const U = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (j < i ? 0 : gb.stare.A.d[i * n + j])))
+      const x = ruleaza('UTRISb', { U, b: Array<number>(n).fill(1), q })
+      // o înmulțire și o scădere pentru fiecare multiplicator
+      const peB = Array.from({ length: n - 1 }, (_, k) => 2 * Math.min(r, n - 1 - k)).reduce((s, c) => s + c, 0)
+      expect([gb.final, x.final], `n = ${n}`).toEqual(['gata', 'gata'])
+      expect(gb.flopi + peB + x.flopi, `n = ${n}, r = ${r}, q = ${q}`).toBeLessThanOrEqual(n * (2 * r * q + 3 * r + 2 * q + 1))
+    }
+    const { castig } = algoritm('Gb')!.fisa!.legaturi.find((l) => l.cu === 'G')!
+    expect([castig!.ro, castig!.en]).toEqual([expect.stringMatching(/bandă de lățimi r și q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flopi/), expect.stringMatching(/banded with widths r and q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flops/)])
   })
 
   it('QR pe o matrice lată: formula cu rolurile lui m și n schimbate', () => {
