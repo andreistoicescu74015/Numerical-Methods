@@ -1,6 +1,6 @@
 // Cum stau grilele în scenă, după cât loc au: distanța dintre ele, mărimea celulelor, locul comutatoarelor și al
-// explicațiilor. Totul se hotărăște din toate tablourile rulării, deci nimic nu se mută de la un pas la altul. Lățimile
-// sunt în rem.
+// explicațiilor. Totul se hotărăște din toate tablourile rulării, deci este la fel la orice pas; doar un tablou nou care
+// stă înaintea altora le împinge când apare. Lățimile sunt în rem.
 import { latimeGrila } from '../componente/Grila'
 import type { Margini } from '../margini'
 import type { Derivate } from './deriva'
