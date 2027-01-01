@@ -7,6 +7,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/banda'
+import hessenberg from '../src/tipuri/hessenberg'
 import { banda, generator, ruleaza, superioara } from './ajutor'
 import { LIMBI, type Limba } from './nume-naturi'
 
@@ -60,8 +61,9 @@ describe('lățimile spuse în cuvinte sunt cele din formulă', () => {
   })
 })
 
-// Care linii, care coloane, ce rang și până la ce k: cuvintele despre blocul inversei, citite și calculate pe matrice.
-describe.each([['banda', tip]] as const)('%s: blocul inversei are rangul spus în cuvinte', (natura, pagina) => {
+// Care linii, care coloane, ce rang și până la ce k: cuvintele despre blocul inversei, citite și calculate pe matrice. O
+// matrice superior Hessenberg este o bandă cu r = 1, iar blocul ei este cel de sub diagonală.
+describe.each([['banda', tip], ['hessenberg', hessenberg]] as const)('%s: blocul inversei are rangul spus în cuvinte', (natura, pagina) => {
   const TIPAR = {
     ro: /blocul din (primele|ultimele) (.+?) linii și (primele|ultimele) (.+?) coloane ale .*? are rangul (\w+), pentru orice k de la 1 la (.+?)\.$/u,
     en: /the block of the (first|last) (.+?) rows and the (first|last) (.+?) columns of .*? has rank (\w+), for every k from 1 to (.+?)\.$/u,
