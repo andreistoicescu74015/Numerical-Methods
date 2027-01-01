@@ -70,9 +70,13 @@ describe('grilele algoritmului', () => {
     // S_GPP: A · x = b, apoi p
     const sGpp = (n: number) => pagina('S_GPP', { A: plina(n), b: Array.from({ length: n }, (_, i) => i + 1) })
     expect(sGpp(5).rulare(LARG)).toEqual(peRanduri)
-    // de la 6 în sus, A se derulează; tot așa când nici ecuația singură nu încape
-    expect(sGpp(6).rulare(LARG).derulata).toBe('A')
+    // de la 6 în sus, A se derulează, și când singură pe rândul ei ar încăpea
+    const sase = pagina('GPP', { A: plina(6), b: [1, 2, 3, 4, 5, 6] })
+    expect(latimeGrila(sase.grile.get('A')!.latimi, sase.grile.get('A')!.loc, true)).toBeLessThan(INGUST)
+    expect(sase.rulare(INGUST).derulata).toBe('A')
+    // se derulează și una mai mică, dacă nu încape pe rândul ei: ecuația întreagă sau, pe un telefon, chiar matricea
     expect(sGpp(5).rulare(30).derulata).toBe('A')
+    expect(pagina('G', { A: plina(5) }).rulare(18).derulata).toBe('A')
   })
 
   it('ce încape după regulă chiar încape: suma lățimilor și a spațiilor nu trece de scenă', () => {

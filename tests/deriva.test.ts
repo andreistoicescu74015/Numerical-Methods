@@ -73,6 +73,8 @@ describe('celulele declarate cu "fie" care nu au încă valoare', () => {
     expect(peParcurs(problema('matmul'), 'C').flat()).toEqual([])
     // y_2 se citește înainte să fie scris
     expect(peParcurs(propriu('fie y[2]\ns ← y_2\ny_2 ← 3\ny_1 ← s'), 'y')).toEqual([['1:1'], ['1:1'], ['1:1'], [], []])
+    // y_2 nu este nici scris, nici citit
+    expect(peParcurs(propriu('fie y[2]\ny_1 ← 1'), 'y')).toEqual([['1:1'], [], []])
     // deasupra diagonalei lui L, la S_LU
     const L = peParcurs(problema('S_LU'), 'L')
     expect(L[1]).toEqual(['1:1', '2:1', '2:2', '3:1', '3:2', '3:3'])
