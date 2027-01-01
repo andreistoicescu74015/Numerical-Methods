@@ -44,13 +44,18 @@ export const factorQ = (A: string, text: Text = { ro: `Q = U₁ ⋯ U_k, reconst
   calcul: (m) => (m.stare.β ? factorulQ(m, matrice(m.intrari, A).m) : null),
 })
 
+// cel mai mare element in modul din pozitiile alese, fata de cel mai mare element al matricei de la intrare
+export const fataDe = (A: Matrice, A0: Matrice, ales: (i: number, j: number) => boolean): number => normaMax(A.d.filter((_, q) => ales(Math.floor(q / A.n) + 1, (q % A.n) + 1))) / scara(A0.d)
+
 // Cat difera `curent`, o matrice sau un vector, de `initial` inmultit la stanga cu matricele primilor c pasi, fata de cel mai
-// mare element al lui `initial`
+// mare element al lui `initial`. La o matrice se uita si sub diagonala primelor c coloane, unde trebuie sa fie zerouri: un
+// pas sarit are matricea unitate, deci produsul singur nu l-ar arata.
 export function abatereProdus(c: number, matricea: (k: number) => Matrice, initial: Tablou, curent: Tablou): number {
   const coloane = (t: Tablou): Matrice => (t.tip === 'matrice' ? t : { tip: 'matrice', m: t.n, n: 1, d: t.d })
   let W = coloane(initial)
   for (let k = 1; k <= c; k++) W = produs(matricea(k), W)
-  return normaMax(diferenta(W, coloane(curent))) / scara(initial.d)
+  const sub = curent.tip === 'matrice' ? fataDe(curent, coloane(initial), (i, j) => i > j && j <= c) : 0
+  return Math.max(normaMax(diferenta(W, coloane(curent))) / scara(initial.d), sub)
 }
 export const abatereReflectori = (m: Moment, initial: Tablou, curent: Tablou): number => abatereProdus(m.completi, (k) => reflectorul(m, k, initial.tip === 'matrice' ? initial.m : initial.n), initial, curent)
 
@@ -61,6 +66,13 @@ export const verificaProdus = (A: string, A0: Matrice, Q: Matrice, R: Matrice): 
 ]
 export const verificaReflectori = (d: DateVerificare, A: string, R = A): Verificare[] =>
   verificaProdus(A, matrice(d.intrari, A), factorulQ(d, matrice(d.intrari, A).m), matrice(d.stare, R))
+
+// R este la sfarsit superior triunghiulara: A = QR tine si cand un pas este sarit, cu U_k = I, desi nu a anulat nimic
+export const subDiagonala = (d: DateVerificare, A: string): Verificare => ({
+  text: { ro: `elementele lui R de sub diagonală față de ${A}`, en: `the entries of R below the diagonal against ${A}` },
+  fel: 'reziduu',
+  valoare: fataDe(matrice(d.stare, A), matrice(d.intrari, A), (i, j) => i > j),
+})
 
 // Flopii lui TORT pe o matrice m × n, cand niciun pas nu se sare: la pasul k, 2(m − k + 1) pentru σ, 2 pentru u_kk si β_k
 // si 4(m − k + 1) pentru fiecare coloana j > k. Pentru m > n suma este 2mn² − 2n³/3 + n² + 5n/3.

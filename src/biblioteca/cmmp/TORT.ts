@@ -4,7 +4,7 @@ import { cate, invariantQR, matrice } from '../factori'
 import type { Fisa, Invariant } from '../fisa'
 import * as gen from '../generatoare'
 import { EXEMPLU_QR, TRIANGULARIZARE } from './_comun'
-import { abatereReflectori, factorQ, factorR, flopiTORT, reflectorulPasului, verificaReflectori } from './_nescalat'
+import { abatereReflectori, factorQ, factorR, flopiTORT, reflectorulPasului, subDiagonala, verificaReflectori } from './_nescalat'
 import qr from './QR'
 
 const ALGORITM: Sursa = { doc: 'laborator', nr: 4, loc: 'Algoritmul 4.4' }
@@ -256,7 +256,7 @@ pentru k = 1 : p
     'print("np.linalg.qr(A)[1] =", R_np, sep="\\n")',
     dif('{A}.T @ {A}', 'R_np.T @ R_np'),
   ],
-  verifica: (d) => verificaReflectori(d, 'A'),
+  verifica: (d) => [...verificaReflectori(d, 'A'), subDiagonala(d, 'A')],
   teste: {
     forme: [{ A: [3, 2] }, { A: [4, 4] }, { A: [2, 4] }, { A: [5, 3] }],
     cost: { intrari: (n, r) => ({ A: gen.aleatoare(2 * n, n, r) }), ordin: 3, exact: true },

@@ -5,8 +5,8 @@ import type { Sursa } from '../../surse'
 import { dif } from '../comun'
 import { cate, la, matrice, vector } from '../factori'
 import type { Fisa, Forma, Invariant, Moment } from '../fisa'
-import { MATRICEA_H, NICIUN_PAS, PROBLEMA, TESTE_H, ZEROURI_H, subDiagonala, subSubdiagonala } from './_hessenberg'
-import { abatereProdus, factorR, verificaProdus } from './_nescalat'
+import { MATRICEA_H, NICIUN_PAS, PROBLEMA, TESTE_H, ZEROURI_H, subSubdiagonala } from './_hessenberg'
+import { abatereProdus, factorR, subDiagonala, verificaProdus } from './_nescalat'
 
 const ROTATIE: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - rotatii' }
 
@@ -344,7 +344,7 @@ pentru k = 1 : n
     'print("np.linalg.qr(H)[1] =", R_np, sep="\\n")',
     dif('{H}.T @ {H}', 'R_np.T @ R_np'),
   ],
-  verifica: (d: DateVerificare) => [...verificaProdus('H', matrice(d.intrari, 'H'), factorulQ(d, vector(d.stare, 's').n), matrice(d.stare, 'H')), subDiagonala(d)],
+  verifica: (d: DateVerificare) => [...verificaProdus('H', matrice(d.intrari, 'H'), factorulQ(d, vector(d.stare, 's').n), matrice(d.stare, 'H')), subDiagonala(d, 'H')],
   teste: {
     forme: TESTE_H.forme,
     cost: { intrari: TESTE_H.deOrdin, ordin: 2, exact: true },

@@ -2,8 +2,8 @@ import { dif } from '../comun'
 import { cate, invariantQR, matrice } from '../factori'
 import type { Fisa, Invariant } from '../fisa'
 import { ALGORITM_QR, TRIANGULARIZARE } from './_comun'
-import { MATRICEA_H, NICIUN_PAS, PROBLEMA, PROGRAME, TESTE_H, ZEROURI_H, subDiagonala, subSubdiagonala } from './_hessenberg'
-import { abatereReflectori, factorQ, factorR, reflectorulPasului, verificaReflectori } from './_nescalat'
+import { MATRICEA_H, NICIUN_PAS, PROBLEMA, PROGRAME, TESTE_H, ZEROURI_H, subSubdiagonala } from './_hessenberg'
+import { abatereReflectori, factorQ, factorR, reflectorulPasului, subDiagonala, verificaReflectori } from './_nescalat'
 
 // Formulele sunt cele de la QR; in plus, matricea curenta trebuie sa ramana superior Hessenberg.
 const deLaQR = invariantQR('H', 'β', TRIANGULARIZARE)
@@ -344,7 +344,7 @@ pentru k = 1 : n
     'print("np.linalg.qr(H)[1] =", R_np, sep="\\n")',
     dif('{H}.T @ {H}', 'R_np.T @ R_np'),
   ],
-  verifica: (d) => [...verificaReflectori(d, 'H'), subDiagonala(d)],
+  verifica: (d) => [...verificaReflectori(d, 'H'), subDiagonala(d, 'H')],
   teste: {
     forme: TESTE_H.forme,
     cost: { intrari: TESTE_H.deOrdin, ordin: 2, exact: true },
