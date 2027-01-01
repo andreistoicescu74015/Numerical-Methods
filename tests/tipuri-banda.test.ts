@@ -1,0 +1,139 @@
+// Ce spune pagina benzii și nu vede testul comun: rândurile celor zece operații, lățimile spuse în cuvinte față de cele
+// din formulă, costurile în n, r și q față de flopii rulărilor lui Gb, GPPb și UTRISb.
+import { describe, expect, it } from 'vitest'
+import { are, oricare, rang } from '../src/natura'
+import { latimiBanda } from '../src/naturi/_comun'
+import { randOperatie } from '../src/tipuri'
+import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
+import { calculeaza } from '../src/tipuri/_operatii'
+import tip from '../src/tipuri/banda'
+import { banda, generator, ruleaza, superioara } from './ajutor'
+import { LIMBI, type Limba } from './nume-naturi'
+
+const RANDURI: Record<'ro' | 'en', Record<OperatieTip, string>> = {
+  ro: {
+    transpusa: 'se păstrează',
+    suma: 'se păstrează',
+    produs: 'depinde | se păstrează la AD și DA, cu D diagonală',
+    inversa: 'nu se păstrează | când se poate face: A nesingulară',
+    G: 'se păstrează | când se poate face: A cu submatricele lider nesingulare | se poate opri',
+    GPP: 'nu se păstrează | pentru A nesingulară',
+    ldlt: 'se păstrează | când se poate face: A simetrică, cu submatricele lider nesingulare',
+    cholesky: 'se păstrează | când se poate face: A simetrică și pozitiv definită',
+    qr: 'nu se păstrează | pentru A nesingulară',
+    pasQR: 'depinde | se păstrează dacă A este simetrică | pentru A nesingulară',
+  },
+  en: {
+    transpusa: 'is kept',
+    suma: 'is kept',
+    produs: 'depends | is kept for AD and DA, with D diagonal',
+    inversa: 'is not kept | when it can be done: A nonsingular',
+    G: 'is kept | when it can be done: A with nonsingular leading submatrices | can stop',
+    GPP: 'is not kept | for A nonsingular',
+    ldlt: 'is kept | when it can be done: A symmetric, with nonsingular leading submatrices',
+    cholesky: 'is kept | when it can be done: A symmetric and positive definite',
+    qr: 'is not kept | for A nonsingular',
+    pasQR: 'depends | is kept if A is symmetric | for A nonsingular',
+  },
+}
+it.each(LIMBI)('se păstrează tipul? rândurile celor zece operații, %s', (l) => {
+  const rand = (o: OperatieTip) => {
+    const r = randOperatie(tip, o)
+    return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
+  }
+  expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(RANDURI[l])
+})
+
+// Testul comun nu compară literele r, q, s, p dintr-un text cu nimic: aici, ce urmează după fiecare "cel mult" este, în
+// ordine, ce stă după fiecare ">" din formulă.
+describe('lățimile spuse în cuvinte sunt cele din formulă', () => {
+  const MARGINE = '(max\\([rqsp], [rqsp]\\)|[rqsp](?: \\+ [rqsp])?)(?![\\p{L}\\d])'
+  const inText = (t: string, l: Limba) => [...t.matchAll(new RegExp(`${l === 'ro' ? 'cel mult' : 'at most'} ${MARGINE}`, 'gu'))].map((m) => m[1])
+  const inFormula = (f: string) => [...f.matchAll(new RegExp(`> \\\\?${MARGINE}`, 'gu'))].map((m) => m[1])
+  const cuLatimi = tip.afirmatii.flatMap((a, k) => (a.are?.some((r) => r.latimi) ? [[`${k + 1}, ${a.operatie}`, a] as const] : []))
+  it('sunt la fiecare operație care dă o bandă', () => expect(new Set(cuLatimi.map(([, a]) => a.operatie))).toEqual(new Set(['transpusa', 'suma', 'produs', 'G', 'GPP', 'ldlt', 'cholesky', 'qr', 'pasQR'])))
+  it.each(cuLatimi)('afirmația %s', (_, a) => {
+    // produsul cu o matrice diagonală are altă formulă; lățimile rămân ale lui A
+    const asteptate = a.cu ? ['r', 'q'] : inFormula(a.formula!)
+    expect(asteptate.length).toBeGreaterThan(0)
+    for (const l of LIMBI) expect(inText(a.text[l], l), a.text[l]).toEqual(asteptate)
+  })
+})
+
+// Care linii, care coloane, ce rang și până la ce k: cuvintele despre blocul inversei, citite și calculate pe matrice.
+describe.each([['banda', tip]] as const)('%s: blocul inversei are rangul spus în cuvinte', (natura, pagina) => {
+  const TIPAR = {
+    ro: /blocul din (primele|ultimele) (.+?) linii și (primele|ultimele) (.+?) coloane ale .*? are rangul (\w+), pentru orice k de la 1 la (.+?)\.$/u,
+    en: /the block of the (first|last) (.+?) rows and the (first|last) (.+?) columns of .*? has rank (\w+), for every k from 1 to (.+?)\.$/u,
+  }
+  const text = pagina.afirmatii.find((a) => a.operatie === 'inversa' && a.seFace)!.text
+  it.each(LIMBI)('%s', (l) => {
+    const [, linii, cateLinii, coloane, cateColoane, rangul, pana] = text[l].match(TIPAR[l])!
+    const rnd = generator(17)
+    let incercate = 0
+    for (let t = 0; t < 150; t++) {
+      const n = 2 + (t % 5)
+      const A = oricare(natura, [n, n], rnd) as Matrice
+      if (!are('nesingulara', A)) continue
+      const X = calculeaza('inversa', A)!.X!
+      const q = latimiBanda(A)[1]
+      const cat = (e: string, k: number) => new Function('n', 'k', 'q', `return ${e.replace(/−/gu, '-')}`)(n, k, q) as number
+      const bucata = <T>(x: T[], care: string, c: number) => (care === 'primele' || care === 'first' ? x.slice(0, c) : x.slice(x.length - c))
+      for (let k = 1; k <= Math.min(cat(pana, 0), n - 1); k++) {
+        const bloc = bucata(X, linii, cat(cateLinii, k)).map((r) => bucata(r, coloane, cat(cateColoane, k)))
+        expect(rang(bloc), `k = ${k}, ${JSON.stringify(A)}`).toBe(cat(rangul, k))
+        incercate++
+      }
+    }
+    expect(incercate).toBeGreaterThan(100)
+  })
+})
+
+// prima expresie în n, r și q de după un nume: "n(2rq + r)", "2nr", calculată
+const marginea = (text: string, dupa: string, v: Record<'n' | 'r' | 'q', number>): number => {
+  const k = text.indexOf(dupa)
+  expect(k, `${dupa}: ${text}`).toBeGreaterThanOrEqual(0)
+  const e = text.slice(k + dupa.length).match(/n\([^()]*\)|\d?nr/u)![0]
+  return new Function('n', 'r', 'q', `return ${e.replace(/²/gu, '**2').replace(/([nrq)2-9])(?=[nrq(])/gu, '$1*')}`)(v.n, v.r, v.q)
+}
+const fapt = (cuvinte: string) => tip.fapte.find((f) => f.text.ro.includes(cuvinte))!
+
+describe.each([[3, 1, 1], [6, 2, 1], [7, 0, 3], [7, 3, 0], [8, 3, 4], [40, 2, 3], [40, 1, 1]])('costurile la n = %i, r = %i, q = %i', (n, r, q) => {
+  const A = banda(n, r, q, generator(n + r + q))
+  const [b, v] = [Array(n).fill(1), { n, r, q }]
+  const inapoi = (lat: number) => ruleaza('UTRISb', { U: superioara(banda(n, 0, lat, generator(1)), false), b, q: lat }).flopi
+  // Ly = b, cu 1 pe diagonală: o înmulțire și o scădere pentru fiecare multiplicator, cel mult r pe coloană
+  const inainte = Array.from({ length: n }, (_, k) => 2 * Math.min(r, n - 1 - k)).reduce((s, x) => s + x, 0)
+  // costul numărat nu trece de cel scris, iar la n mult mai mare decât lățimile este aproape de el
+  const sub = (numarat: number, scris: number) => {
+    expect(numarat).toBeLessThanOrEqual(scris)
+    if (n === 40) expect(numarat).toBeGreaterThan(0.85 * scris)
+  }
+  it.each(LIMBI)('fără pivotare, %s', (l) => {
+    const t = fapt('algoritmul Gb').text[l]
+    const gb = ruleaza('Gb', { A, r, q }).flopi
+    sub(gb, marginea(t, l === 'ro' ? 'algoritmul Gb' : 'algorithm Gb', v))
+    sub(inainte, marginea(t, 'Ly = b', v))
+    sub(inapoi(q), marginea(t, 'UTRISb', v))
+    sub(gb + inainte + inapoi(q), marginea(t, 'Ax = b', v))
+  })
+  it.each(LIMBI)('cu pivotare parțială, %s', (l) => {
+    const t = fapt('algoritmul GPPb').text[l]
+    const gppb = ruleaza('GPPb', { A, r, q }).flopi
+    const u = inapoi(Math.min(q + r, n - 1))
+    sub(gppb, marginea(t, l === 'ro' ? 'algoritmul GPPb' : 'algorithm GPPb', v))
+    sub(inainte, marginea(t, 'Ly = Pb', v))
+    sub(u, marginea(t, 'UTRISb', v))
+    sub(gppb + inainte + u, marginea(t, 'Ax = b', v))
+    // comparațiile pentru pivot: câte una pentru fiecare element de sub diagonală, în bandă
+    sub(inainte / 2, marginea(t, l === 'ro' ? 'plus cel mult' : 'plus at most', v))
+  })
+  it.each(LIMBI)('un produs cu un vector și factorizarea Cholesky, %s', (l) => {
+    const peLinii = A.map((_, i) => 2 * (Math.min(i, r) + 1 + Math.min(n - 1 - i, q)) - 1).reduce((s, x) => s + x, 0)
+    sub(peLinii, marginea(fapt('Produsul y = Ax').text[l], 'vector x', v))
+    const pasi = Array.from({ length: n }, (_, k) => Math.min(r, n - 1 - k))
+    const t = fapt('factorizarea Cholesky').text[l]
+    sub(pasi.reduce((s, m) => s + m + m * (m + 1), 0), marginea(t, 'Cholesky', v))
+    sub(pasi.reduce((s, m) => s + m * (2 * m + 1), 0), marginea(t, l === 'ro' ? 'față de' : 'against', { ...v, q: r }))
+  })
+})
