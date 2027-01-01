@@ -36,7 +36,8 @@ function determinant(linii: number[][]): number {
 }
 
 // x impartit pe rand la fiecare factor. Catul dupa cativa factori poate iesi din domeniu si cand x si rezultatul sunt in
-// el, deci se tine ca m · 2^e, cu |m| de ordinul lui 1.
+// el, deci se tine ca m · 2^e, cu |m| de ordinul lui 1. La cel mai mare numar reprezentabil, log2 iese rotunjit 1024, iar
+// 2^1024 depaseste: de aceea e este cel mult 1023.
 function impartit(x: number, factori: number[]): number {
   if (x === 0) return 0
   const desparte = (y: number): [number, number] => {
