@@ -204,8 +204,8 @@ export interface RaspunsOperatie {
   // un fel cuprins în altele, despre care nu se spune nimic deși acelea se păstrează: suma a două matrice triunghiulare
   // unitate este triunghiulară, dar nu unitate. Pe rândul operației nu rămâne niciunul: altfel pagina nu este gata.
   nespuse: string[]
-  // La o sumă sau la un produs care păstrează fiecare fel: perechile de feluri diferite despre care nu se spune nimic. Suma
-  // dintre o inferior și o superior triunghiulară nu este triunghiulară, deci pagina o spune, cu `cu`.
+  // La o sumă sau la un produs care păstrează fiecare fel: perechile de feluri diferite la care nu se răspunde. Suma dintre
+  // o inferior și o superior triunghiulară nu este triunghiulară, deci pagina o spune, cu `cu`.
   perechiNespuse: [string, string][]
 }
 
@@ -243,8 +243,9 @@ export function raspunsOperatie(t: Pagina, operatie: OperatieTip, fel?: string):
   const candDa = trecToate ? cazuri('trece') : cazuri('pastreaza')
   const cazuriCandNu = nu.length > 0 && !candDa.length
 
-  // perechile (stânga, dreapta) despre care spune ceva o afirmație cu o matrice de alt fel; la o sumă ordinea nu contează
-  const spuse = toate.flatMap(({ afirmatia: a, despre }) => despre.flatMap((id) => (a.cu ? [...(a.cu.doar === 'BA' ? [] : [`${id} ${a.cu.natura}`]), ...(a.cu.doar === 'AB' ? [] : [`${a.cu.natura} ${id}`])] : [])))
+  // Perechile (stânga, dreapta) la care răspunde o afirmație cu o matrice de alt fel; la o sumă ordinea nu contează. "Este
+  // tridiagonală", despre suma a două bidiagonale de feluri diferite, este adevărat și nu spune că tipul se pierde.
+  const spuse = hotarasc.flatMap(({ afirmatia: a, ...j }) => [...j.pastreaza, ...j.trece, ...j.pierde].flatMap((id) => (a.cu ? [...(a.cu.doar === 'BA' ? [] : [`${id} ${a.cu.natura}`]), ...(a.cu.doar === 'AB' ? [] : [`${a.cu.natura} ${id}`])] : [])))
   const perechi = DOI.includes(operatie) && da.length && !candDa.length ? intrebate.flatMap((x) => intrebate.map((y): [string, string] => [x, y])).filter(([x, y]) => !inrudite(x, y)) : []
 
   return {

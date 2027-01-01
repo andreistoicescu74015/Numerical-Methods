@@ -328,6 +328,11 @@ describe('o pagină cu mai multe feluri', () => {
     })
     // o unitate este deja inferioară sau superioară: nu este o pereche de feluri diferite
     expect(raspunsul(TRIUNGHI, fiecare('suma'), amestec('suma', 'inferior', 'superior'), nu('suma', 'triunghiularaUnitate', { din: 'triunghiularaUnitate' }))).toBe('depinde')
+    // o afirmație adevărată care nu spune dacă tipul se păstrează nu răspunde: suma a două bidiagonale este tridiagonală
+    const bidiagonale = { naturi: ['bidiagonalaInf', 'bidiagonalaSup'], tipul: ['bidiagonalaInf', 'bidiagonalaSup'] }
+    const sume = (...a: Afirmatie[]) => raspunsul(bidiagonale, da('suma', [una('bidiagonalaInf'), una('bidiagonalaSup')]), ...a)
+    expect(sume(da('suma', ['tridiagonala'], { din: 'bidiagonalaInf', ...cu('bidiagonalaSup', 'W') }))).toBe('pastreaza, fără bidiagonalaInf cu bidiagonalaSup, fără bidiagonalaSup cu bidiagonalaInf')
+    expect(sume(da('suma', ['tridiagonala'], { din: 'bidiagonalaInf', ...cu('bidiagonalaSup', 'W') }), amestec('suma', 'bidiagonalaInf', 'bidiagonalaSup'))).toBe('depinde')
     // la un produs contează ordinea
     const produs = (...a: Afirmatie[]) => raspunsul(DOUA_FELURI, fiecare('produs'), ...a)
     expect(produs(amestec('produs', 'inferior', 'superior', 'AB'))).toBe('depinde, fără superior cu inferior')
