@@ -252,6 +252,25 @@ describe('faptele din "Când îl alegi"', () => {
     expect(flopi('CAINVB', { A, b: A[0], c: A[1] }) / 40 ** 3).toBeCloseTo(2 / 3, 1)
   })
 
+  it('INV_GPP: pentru A⁻¹b și pentru cᵀA⁻¹b ajunge un singur sistem, de aproximativ trei ori mai ieftin când n este mare, nu și la n = 3; când se cer toate elementele, câte un sistem pentru fiecare coloană cere mai mult decât inversa', () => {
+    spune('INV_GPP', 'Când se cer chiar elementele inversei. Pentru x = A⁻¹b sau pentru numărul cᵀA⁻¹b ajunge un singur sistem cu A, de aproximativ trei ori mai ieftin când n este mare.', 'When the entries of the inverse themselves are needed. For x = A⁻¹b or for the number cᵀA⁻¹b a single system with A is enough, about three times cheaper when n is large.')
+    pentruToate((n, rnd, unde) => {
+      const A = dominanta(n, rnd)
+      const [b, c] = [vector(n, rnd), vector(n, rnd)]
+      const inversa = ruleaza('INV_GPP', { A })
+      const x = peVector(matrice(inversa, 'A'), b)
+      expect(abatereV(vec(ruleaza('S_GPP', { A, b }), 'x'), x), unde).toBeLessThan(1e-12)
+      expect(Math.abs(ruleaza('CAINVB', { A, b, c }).scalari.α - c.reduce((s, v, i) => s + v * x[i], 0)), unde).toBeLessThan(1e-12)
+      expect(n * flopi('S_GPP', { A, b }), unde).toBeGreaterThan(inversa.flopi)
+    })
+    const raport = (n: number) => {
+      const [inversa, sistem] = ['INV_GPP', 'S_GPP'].map((id) => algoritm(id)!.estimare({ forme: { A: [n, n] }, scalari: {}, iteratii: 0 }))
+      return inversa / sistem
+    }
+    expect(raport(500)).toBeCloseTo(3, 1)
+    expect(raport(3)).toBeLessThan(1.5)
+  })
+
   it('CHOL_TRID: de păstrat sunt 2n − 1 numere, cât are L, față de cele 3n − 2 pe care le lasă Gb', () => {
     spune('CHOL_TRID', 'Când T este tridiagonală, simetrică și pozitiv definită, iar memoria contează: de păstrat sunt 2n − 1 numere, față de 3n − 2 la Gb.', 'When T is tridiagonal, symmetric and positive definite, and memory matters: there are 2n − 1 numbers to store, against 3n − 2 with Gb.')
     for (const n of [2, 5, 12]) {
