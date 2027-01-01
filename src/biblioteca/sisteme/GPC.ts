@@ -311,7 +311,7 @@ pentru k = 1 : n-1
       linii: [13, 14],
       tex: 'A \\leftarrow A\\, Q_k',
       text: {
-        ro: 'coloanele k și j_k se interschimbă pe toate liniile, deci și în liniile deja terminate ale lui U; multiplicatorii pașilor dinainte stau în coloane mai mici ca k și nu sunt atinși',
+        ro: 'coloanele k și j_k se interschimbă pe toate liniile, deci și pe cele terminate ale lui U; multiplicatorii pașilor dinainte stau în coloane mai mici ca k și nu sunt atinși',
         en: 'columns k and j_k are swapped in all rows, so also in the finished rows of U; the multipliers of the earlier steps sit in columns before k and are not touched',
       },
       matrice: {
@@ -330,8 +330,8 @@ pentru k = 1 : n-1
       linii: [17, 19],
       tex: 'A \\leftarrow M_k A',
       text: {
-        ro: 'din fiecare linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei',
-        en: 'from every row below the pivot, the pivot row times the multiplier of that row is subtracted',
+        ro: 'din orice linie de sub pivot se scade linia pivotului înmulțită cu multiplicatorul ei',
+        en: 'from each row below the pivot, its multiplier times the pivot row is subtracted',
       },
       notiuni: ['eliminare', 'ite'],
       matrice: matriceMk('A'),

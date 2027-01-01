@@ -177,8 +177,8 @@ pentru k = n-1 : -1 : 1
       linii: [3, 6],
       tex: 'b \\leftarrow M_k P_k\\, b, \\quad k = 1 : n-1',
       text: {
-        ro: 'aceleași interschimbări de linii și aceiași multiplicatori se aplică termenului liber, care se scrie peste b',
-        en: 'the same row swaps and the same multipliers are applied to the right-hand side, which overwrites b',
+        ro: 'aceleași interschimbări de linii și aceiași multiplicatori se aplică lui b; termenul liber transformat se scrie peste b',
+        en: 'the same row swaps and the same multipliers are applied to b; the transformed right-hand side overwrites b',
       },
       notiuni: ['parte_dreapta_multipla'],
     },
@@ -186,8 +186,8 @@ pentru k = n-1 : -1 : 1
       linii: [7, 7],
       tex: 'U y = b',
       text: {
-        ro: 'sistemul superior triunghiular se rezolvă prin substituție înapoi (UTRIS), care citește doar triunghiul superior; soluția lui, y, are necunoscutele în ordinea dată de interschimbările de coloane',
-        en: 'the upper triangular system is solved by back substitution (UTRIS), which reads only the upper triangle; its solution, y, has the unknowns in the order given by the column swaps',
+        ro: 'sistemul superior triunghiular se rezolvă prin substituție înapoi (UTRIS); UTRIS citește doar triunghiul superior, iar soluția sistemului, y, are necunoscutele în ordinea dată de interschimbările de coloane',
+        en: 'the upper triangular system is solved by back substitution (UTRIS); UTRIS reads only the upper triangle, and the solution of the system, y, has the unknowns in the order given by the column swaps',
       },
       notiuni: ['substitutie'],
     },
@@ -195,8 +195,8 @@ pentru k = n-1 : -1 : 1
       linii: [8, 9],
       tex: 'x = Q_1 Q_2 \\cdots Q_{n-1}\\, y',
       text: {
-        ro: 'interschimbările de coloane se aplică lui y de la ultima spre prima, pentru că Q_(n−1) stă chiar lângă y; necunoscutele ajung în ordinea inițială',
-        en: 'the column swaps are applied to y from the last to the first, because Q_(n−1) stands right next to y; the unknowns get back to their original order',
+        ro: 'interschimbările de coloane se aplică lui y de la ultima spre prima; Q_(n−1) stă chiar lângă y, deci se aplică întâi, iar necunoscutele ajung în ordinea inițială',
+        en: 'the column swaps are applied to y from the last to the first; Q_(n−1) stands right next to y, so it is applied first, and the unknowns get back to their original order',
       },
       notiuni: ['permutare_elementara'],
     },
