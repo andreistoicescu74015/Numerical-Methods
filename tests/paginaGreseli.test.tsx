@@ -193,16 +193,16 @@ describe('stările paginii', () => {
     expect(p.sus()).toBe(`Cursul III, greșeala ${gs.prima + 1} din ${III.greseli.length}`)
   })
 
-  it('cuprinsul care nu încape aduce la vedere grupa deschisă, apoi rândul marcat', async () => {
-    const aduse: Element[] = []
-    HTMLElement.prototype.scrollIntoView = function () {
-      aduse.push(this)
+  it('cuprinsul care nu încape aduce la vedere doar rândul marcat, nu toată grupa lui', async () => {
+    const aduse: [Element, unknown][] = []
+    HTMLElement.prototype.scrollIntoView = function (cum) {
+      aduse.push([this, cum])
     }
     try {
       const p = await monteaza('ro')
       await p.deruleaza(p.intrarea('carte-79').offsetTop)
-      const rand = document.querySelector('nav li [aria-current]')!
-      expect(aduse.slice(-2)).toEqual([rand.closest('section'), rand])
+      expect(aduse.at(-1)).toEqual([document.querySelector('nav li [aria-current]'), { block: 'nearest' }])
+      expect(aduse.every(([e]) => e.matches('button'))).toBe(true)
     } finally {
       Reflect.deleteProperty(HTMLElement.prototype, 'scrollIntoView')
     }

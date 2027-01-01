@@ -171,15 +171,15 @@ interface PropsCuprins {
 }
 
 // Sursele, cu grupa la care se citește deschisă. Titlul unei noțiuni se scrie întreg, pe două rânduri când este lung.
-// Cuprinsul care nu încape se derulează singur, întreg: întâi la grupa deschisă, apoi la rândul la care se citește.
+// Cuprinsul care nu încape se derulează singur, întreg, doar cât să se vadă rândul la care se citește: sursele de deasupra
+// rămân la vedere cât au loc.
 function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
   const { limba } = usePreferinte()
   const t = useTexte(TEXTE_GRESELI)
   const cuprins = useRef<HTMLElement>(null)
   const deschisa = curent?.sursa ?? surse[0].sursa
   useLayoutEffect(() => {
-    const rand = cuprins.current!.querySelector('[aria-current]')!
-    for (const e of [rand.closest('section')!, rand]) e.scrollIntoView?.({ block: 'nearest' })
+    cuprins.current!.querySelector('[aria-current]')!.scrollIntoView?.({ block: 'nearest' })
   }, [curent])
   return (
     <nav className="greseli-cuprins" aria-label={t('cuprins')} ref={cuprins}>
