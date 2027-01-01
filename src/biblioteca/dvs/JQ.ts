@@ -81,8 +81,8 @@ const fisa: Fisa = {
     {
       linii: [7, 10],
       text: {
-        ro: 'Înmulțirea la stânga cu U_k, în carte procedura Hcs, este scrisă pe coloane, ca la QR. Condiția β_k ≠ 0 este adăugată: β_k = 0 înseamnă U_k = I, iar ν ar cere o împărțire la 0.',
-        en: 'The multiplication by U_k on the left, procedure Hcs in the book, is written by columns, as in QR. The condition β_k ≠ 0 is added: β_k = 0 means U_k = I, and ν would need a division by 0.',
+        ro: 'Înmulțirea la stânga cu U_k, în carte procedura Hcs, este scrisă pe coloane, ca la QR. Condiția β_k ≠ 0 este adăugată: β_k = 0 înseamnă U_k = I, iar ν ar cere o împărțire la 0. Testul "Dacă k < n atunci" al cărții, de dinaintea înmulțirii, nu mai este aici: la k = n, bucla după j nu are niciun pas.',
+        en: 'The multiplication by U_k on the left, procedure Hcs in the book, is written by columns, as in QR. The condition β_k ≠ 0 is added: β_k = 0 means U_k = I, and ν would need a division by 0. The test "Dacă k < n atunci" (if k < n then) of the book, before the multiplication, is no longer here: at k = n, the loop over j has no step.',
       },
     },
     {
@@ -186,12 +186,12 @@ const fisa: Fisa = {
       greseala: {
         loc: { doc: 'laborator', nr: 6, loc: 'Algoritmul 6.4' },
         scrie: {
-          ro: 'Din algoritmul JQ al laboratorului lipsește cazul în care coloana sau linia de anulat este deja nulă: atunci σ = 0, deci β sau γ este 0, iar τ se calculează împărțind la el.',
-          en: 'In algorithm JQ of the laboratory the case in which the column or the row to annihilate is already zero is missing: then σ = 0, so β or γ is 0, and τ is computed by dividing by it.',
+          ro: 'Din algoritmul JQ al laboratorului lipsește cazul în care coloana k este nulă de la a_kk în jos sau linia k de la a_(k,k+1) încolo: atunci σ = 0, deci β sau γ este 0, iar τ se calculează împărțind la el. Lipsește și valoarea lui sign(0): cu sign(0) = 0, ca în MATLAB, σ iese 0 și când numai primul element, a_kk sau a_(k,k+1), este nul.',
+          en: 'In algorithm JQ of the laboratory the case in which column k is zero from a_kk down, or row k from a_(k,k+1) on, is missing: then σ = 0, so β or γ is 0, and τ is computed by dividing by it. The value of sign(0) is missing too: with sign(0) = 0, as in MATLAB, σ comes out 0 also when only the first entry, a_kk or a_(k,k+1), is zero.',
         },
         corect: {
-          ro: 'Pentru σ = 0 reflectorul este matricea unitate, iar înmulțirile cu el se sar. Pentru A = [0 1; 0 3; 0 4], algoritmul scris împarte la 0 chiar la primul pas.',
-          en: 'For σ = 0 the reflector is the identity matrix, and the multiplications by it are skipped. For A = [0 1; 0 3; 0 4], the algorithm as written divides by 0 at the very first step.',
+          ro: 'Pentru o coloană sau o linie nulă reflectorul este matricea unitate, iar înmulțirile cu el se sar; în rest se ia sign(0) = 1. Algoritmul scris împarte la 0 chiar la primul pas pentru A = [0 1; 0 3; 0 4], iar cu sign(0) = 0 și pentru A = [0 1; 3 0; 4 0].',
+          en: 'For a zero column or row the reflector is the identity matrix, and the multiplications by it are skipped; otherwise sign(0) is taken as 1. The algorithm as written divides by 0 at the very first step for A = [0 1; 0 3; 0 4] and, with sign(0) = 0, for A = [0 1; 3 0; 4 0] too.',
         },
       },
     },
