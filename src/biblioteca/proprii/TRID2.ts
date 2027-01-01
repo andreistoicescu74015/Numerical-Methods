@@ -175,8 +175,8 @@ const fisa: Fisa = {
           en: 'In the course, x "este un vector propriu asociat valorii proprii λ ∈ Λ(G) data de" (is an eigenvector associated with the eigenvalue λ ∈ Λ(G) given by) the formula of λ_1, and further on the same vector is called x_1.',
         },
         corect: {
-          ro: 'Este o singură valoare proprie, λ_1, cea din colțul din stânga sus al lui PᵀGP, și un singur vector propriu al ei, x_1 = (λ_1 − g_22, g_21).',
-          en: 'There is a single eigenvalue, λ_1, the one in the upper left corner of PᵀGP, and a single eigenvector of it, x_1 = (λ_1 − g_22, g_21).',
+          ro: 'Numele λ și λ_1 sunt ale aceleiași valori proprii, cea din colțul din stânga sus al lui PᵀGP, iar x și x_1 ale aceluiași vector, (λ_1 − g_22, g_21), care este vector propriu când nu este nul.',
+          en: 'The names λ and λ_1 stand for the same eigenvalue, the one in the upper left corner of PᵀGP, and x and x_1 for the same vector, (λ_1 − g_22, g_21), which is an eigenvector when it is not zero.',
         },
       },
     },
