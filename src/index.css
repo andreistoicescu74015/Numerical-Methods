@@ -1408,6 +1408,11 @@ button.mic {
   column-gap: 1rem;
 }
 
+/* o explicatie nu se rupe intre cele doua coloane */
+.explicatii.jos .explicatie {
+  break-inside: avoid;
+}
+
 .grila {
   margin: 0;
 }

@@ -209,6 +209,10 @@ describe('așezarea grilelor', () => {
     }
   })
 
+  it('în cele două coloane de sub grile, o explicație nu se rupe', async () => {
+    expect(readFileSync(join(__dirname, '../src/index.css'), 'utf8')).toMatch(/\.explicatii\.jos \.explicatie \{\s*break-inside: avoid;/)
+  })
+
   it('bara de derulare a scenei stă în marginea ei din dreapta: grilele au același loc cu ea și fără ea', async () => {
     const masurata = (bara: number) =>
       cuScenaDe(528, bara, async () => {
