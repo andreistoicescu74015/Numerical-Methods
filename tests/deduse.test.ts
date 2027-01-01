@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { dinFisa, incalcate, randuriSursa } from '../src/biblioteca/deduse'
 import type { Fisa } from '../src/biblioteca/fisa'
+import { TEXTE } from '../src/i18n'
 import { natura } from '../src/natura'
 
 const FISA = algoritm('GPP')!.fisa!
@@ -35,10 +36,12 @@ describe('forma de citit a unei fișe', () => {
 
   it('partea "Sursa" are locul invariantului, sau spune că este demonstrat în aplicație, înaintea exemplului', () => {
     const randuri = (id: string) => randuriSursa(algoritm(id)!.fisa!).slice(-2)
-    expect(randuri('G')).toEqual([{ ro: 'Proprietatea care rămâne adevărată: Cursul III.', en: 'What stays true: Course III.' }, { ro: 'Exemplul: Cursul III.', en: 'Example: Course III.' }])
-    expect(randuri('MPI')[0]).toEqual({ ro: 'Proprietatea care rămâne adevărată: demonstrată în aplicație.', en: 'What stays true: proved in the application.' })
+    expect(randuri('G')).toEqual([{ ro: 'Ce rămâne adevărat: Cursul III.', en: 'What stays true: Course III.' }, { ro: 'Exemplul: Cursul III.', en: 'Example: Course III.' }])
+    expect(randuri('MPI')[0]).toEqual({ ro: 'Ce rămâne adevărat: demonstrat în aplicație.', en: 'What stays true: proved in the application.' })
+    // aceleași cuvinte ca titlul panoului care îl arată
+    for (const l of ['ro', 'en'] as const) expect(randuri('MPI')[0][l].startsWith(`${TEXTE.invariant[l]}: `)).toBe(true)
     // fără invariant, rândul lipsește
-    expect(randuriSursa(algoritm('matvec')!.fisa!).filter((r) => r.ro.startsWith('Proprietatea'))).toEqual([])
+    expect(randuriSursa(algoritm('matvec')!.fisa!).filter((r) => r.ro.startsWith(TEXTE.invariant.ro))).toEqual([])
   })
 
   it('o etapă care înmulțește cu o matrice spune care este matricea', () => {

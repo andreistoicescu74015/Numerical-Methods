@@ -33,7 +33,7 @@ const rand = (eticheta: Text, loc: Text): Text => ({ ro: `${eticheta.ro}: ${loc.
 // este gasit si demonstrat aici (`seMentine`).
 export const randuriSursa = (f: Fisa): Text[] => [
   ...f.surse.map((s) => rand(s.pentru ?? ETICHETE[s.ce], textSursa(s))),
-  ...(f.invariant ? [rand({ ro: 'Proprietatea care rămâne adevărată', en: 'What stays true' }, f.invariant.sursa ? textSursa(f.invariant.sursa) : { ro: 'demonstrată în aplicație', en: 'proved in the application' })] : []),
+  ...(f.invariant ? [rand({ ro: 'Ce rămâne adevărat', en: 'What stays true' }, f.invariant.sursa ? textSursa(f.invariant.sursa) : { ro: 'demonstrat în aplicație', en: 'proved in the application' })] : []),
   rand({ ro: 'Exemplul', en: 'Example' }, f.exemple[0].sursa ? textSursa(f.exemple[0].sursa) : { ro: 'ales pentru aplicație', en: 'chosen for the application' }),
 ]
 
