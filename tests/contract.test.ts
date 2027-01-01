@@ -56,7 +56,8 @@ describe('tabelul scris', () => {
   it('fiecare rând numește un algoritm care primește matricea problemei și tipuri din meniu, iar o celulă are numere care se leagă', () => {
     expect(IDURI.length).toBeGreaterThan(0)
     for (const id of IDURI) {
-      expect([!!algoritm(id), primesteMatricea(al(id))], id).toEqual([true, true])
+      const a = algoritm(id)
+      expect(a && primesteMatricea(a), id).toBe(true)
       expect(Object.keys(CELULE[id]).filter((tip) => !STRUCTURI.includes(tip)), id).toEqual([])
     }
     for (const { id, tip, v } of masurate) {
