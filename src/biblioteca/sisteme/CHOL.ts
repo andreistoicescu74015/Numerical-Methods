@@ -29,8 +29,8 @@ const fisa: Fisa = {
     en: 'In double precision α can come out ≤ 0 also for a very ill-conditioned positive definite matrix, and the algorithm then says, wrongly, that it is not. This happens on the Hilbert matrix of order 13, with the entries 1/(i + j − 1): at the last step α should be positive, of the order of 10⁻¹⁵, but, with the sum computed first and subtracted at the end, as here, it comes out ≈ −7 · 10⁻¹⁶.',
   },
   alegere: {
-    ro: 'Când A este simetrică și pozitiv definită: face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, și nu are nevoie de pivotare.',
-    en: 'When A is symmetric and positive definite: it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and needs no pivoting.',
+    ro: 'Când A este simetrică și pozitiv definită: face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, iar pe o astfel de matrice niciuna nu are nevoie de pivotare.',
+    en: 'When A is symmetric and positive definite: it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and on such a matrix neither needs pivoting.',
   },
   echivalent: [
     {

@@ -48,7 +48,7 @@ describe('faptele din "Când îl alegi"', () => {
     expect(maxim(superioara(matrice(ruleaza('G', { A: [[1e-3, 1], [1, 1]] }), 'A'), false))).toBe(999)
   })
 
-  it('Gb: pe o astfel de matrice bandă, GPPb dă aceiași factori, iar la r = q = 1 face 5n − 7 flopi, nu 3n − 3; fără dominanță, Gb se poate opri', () => {
+  it('Gb: pe o matrice bandă cu |a_jj| mai mare decât suma celorlalte module din coloană, GPPb dă aceiași factori, iar la r = q = 1 face 5n − 7 flopi, nu 3n − 3; fără dominanță, Gb se poate opri', () => {
     spune('Gb', 'Când A este bandă și pe fiecare coloană j, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, GPPb dă aceiași factori, dar cu r = q = 1 face ≈ 5n flopi, nu ≈ 3n.', 'When A is banded and in every column j, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, GPPb gives the same factors, but for r = q = 1 in ≈ 5n flops, not ≈ 3n.')
     pentruToate((n, rnd, unde) => {
       for (const [r, q] of [[1, 1], [2, 1], [1, 3]]) {
@@ -111,14 +111,21 @@ describe('faptele din "Când îl alegi"', () => {
     expect(maxim(inferioara(matrice(ruleaza('LU', { A: [[1e-3, 1], [1, 1]] }), 'A'), false))).toBe(999)
   })
 
-  it('CHOL: pe o matrice simetrică și pozitiv definită face jumătate din flopii lui G când n crește și nu are nevoie de pivotare: |l_ij| ≤ √a_ii; pe una care nu este pozitiv definită se oprește', () => {
-    spune('CHOL', 'Când A este simetrică și pozitiv definită: face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, și nu are nevoie de pivotare.', 'When A is symmetric and positive definite: it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and needs no pivoting.')
+  it('CHOL: pe o matrice simetrică și pozitiv definită face jumătate din flopii lui G când n crește, iar elementele nu cresc la niciuna: |l_ij| ≤ √a_ii și |u_ij| ≤ max a_ii; pe una care nu este pozitiv definită se oprește', () => {
+    spune('CHOL', 'Când A este simetrică și pozitiv definită: face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, iar pe o astfel de matrice niciuna nu are nevoie de pivotare.', 'When A is symmetric and positive definite: it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and on such a matrix neither needs pivoting.')
+    let mari = 0
     pentruToate((n, rnd, unde) => {
-      const A = pozitivDefinita(n, rnd)
+      // cu liniile si coloanele inmultite cu numere de marimi foarte diferite, multiplicatorii lui G sunt mari, dar U nu
+      const d = Array.from({ length: n }, () => 10 ** (4 * rnd() - 2))
+      const A = pozitivDefinita(n, rnd).map((l, i) => l.map((v, j) => d[i] * v * d[j]))
       const rez = ruleaza('CHOL', { A })
+      const F = matrice(ruleaza('G', { A }), 'A')
+      expect(maxim(superioara(F, false)), unde).toBeLessThanOrEqual((1 + 1e-12) * maxim(A))
+      if (subDiagonala(F) > 1) mari++
       expect(rez.final, unde).toBe('gata')
-      inferioara(matrice(rez, 'A'), false).forEach((l, i) => expect(norma(l), unde).toBeCloseTo(Math.sqrt(A[i][i]), 12))
+      inferioara(matrice(rez, 'A'), false).forEach((l, i) => expect(Math.abs(norma(l) / Math.sqrt(A[i][i]) - 1), unde).toBeLessThan(1e-12))
     })
+    expect(mari).toBeGreaterThan(100)
     const A = pozitivDefinita(40, generator(40))
     expect(flopi('CHOL', { A }) / (40 ** 3 / 3)).toBeCloseTo(1, 0)
     expect(flopi('G', { A }) / ((2 * 40 ** 3) / 3)).toBeCloseTo(1, 1)
