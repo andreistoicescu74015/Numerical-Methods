@@ -1,0 +1,61 @@
+{
+ "sursa": "python/mn/alg/NRMINF.py",
+ "cazuri": [
+  {
+   "algoritm": "NRMINF",
+   "descriere": "exemplul de pornire, maximul dat de o componenta negativa",
+   "intrari": {
+    "x": [
+     3.0,
+     -7.0,
+     2.0
+    ]
+   },
+   "iesiri": {
+    "norm": 7.0
+   }
+  },
+  {
+   "algoritm": "NRMINF",
+   "descriere": "doua module egale",
+   "intrari": {
+    "x": [
+     4.0,
+     -4.0,
+     1.0
+    ]
+   },
+   "iesiri": {
+    "norm": 4.0
+   }
+  },
+  {
+   "algoritm": "NRMINF",
+   "descriere": "maximul pe ultima componenta",
+   "intrari": {
+    "x": [
+     0.3,
+     -1.2,
+     0.0,
+     2.6
+    ]
+   },
+   "iesiri": {
+    "norm": 2.6
+   }
+  },
+  {
+   "algoritm": "NRMINF",
+   "descriere": "vectorul nul",
+   "intrari": {
+    "x": [
+     0.0,
+     0.0
+    ]
+   },
+   "iesiri": {
+    "norm": 0.0
+   }
+  }
+ ]
+}
