@@ -213,8 +213,8 @@ describe('faptele din "Când îl alegi"', () => {
     })
   })
 
-  it('QR: reflectorii păstrează norma reziduului, deci x rămâne același; matricele eliminării schimbă norma și pe x', () => {
-    spune('QR', 'Când se cere x cu ‖b − Ax‖ minimă, pentru m > n: reflectorii păstrează norma reziduului b − Ax, deci x rămâne același; matricele eliminării, în general, nu o păstrează.', 'When the x with ‖b − Ax‖ minimal is asked for, with m > n: reflectors keep the norm of the residual b − Ax, so x stays the same; the matrices of elimination in general do not keep it.')
+  it('QR: reflectorii aplicați lui A și b păstrează norma reziduului, deci x rămâne același; matricele eliminării schimbă norma și pe x; cu coloane dependente, x nu este unul singur', () => {
+    spune('QR', 'Când se cere x cu ‖b − Ax‖ minimă, cu m > n și coloane liniar independente: reflectorii aplicați lui A și b păstrează norma, deci x rămâne același; matricele eliminării, în general, nu o păstrează.', 'When the x with ‖b − Ax‖ minimal is asked for, with m > n and linearly independent columns: reflectors applied to A and b keep the norm, so x stays the same; elimination in general does not keep it.')
     const minim = (A: M, b: number[]) => rezolva(matriceDin(ori(transpusa(A), A)), vectorDin(peVector(transpusa(A), b)))!.d
     const rest = (A: M, b: number[], x: number[]) => norma(peVector(A, x).map((v, i) => b[i] - v))
     pentruToate((n, rnd, unde) => {
@@ -233,6 +233,10 @@ describe('faptele din "Când îl alegi"', () => {
     // A = (1, 1), b = (1, 0): x = 1/2; un pas de eliminare duce la (1, 0) si (1, -1), unde x este 1
     expect([minim([[1], [1]], [1, 0]), minim([[1], [0]], [1, -1])]).toEqual([[0.5], [1]])
     expect([rest([[1], [1]], [1, 0], [0]), rest([[1], [0]], [1, -1], [0])]).toEqual([1, Math.SQRT2])
+    // cu coloanele egale, x = (2, 0) si x = (0, 2) dau aceeasi norma, cea minima, iar SQR se opreste
+    const egale = [[1, 1], [1, 1], [1, 1]]
+    expect([[2, 0], [0, 2]].map((x) => peVector(transpusa(egale), peVector(egale, x).map((v, i) => b[i] - v)))).toEqual([[0, 0], [0, 0]])
+    expect(() => ruleaza('SQR', { A: egale, b })).toThrow()
   })
 
   it('MP: cu celelalte valori proprii de zece ori mai mici și cea dominantă fără repetare ajung puține iterații din orice pornire la întâmplare; cu una apropiată sau cu cea dominantă repetată, multe; produsul Ay nu are nevoie de zerouri', () => {
