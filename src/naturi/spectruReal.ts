@@ -60,8 +60,8 @@ const natura: DefNatura = {
   notiune: 'spectru',
   abateri: {
     naturaSpectruReal: {
-      ro: '{0} are și valori proprii complexe. Ele nu pot fi pe diagonala unei matrice reale superior triunghiulare, deci {0} nu este asemenea cu niciuna.',
-      en: '{0} also has complex eigenvalues. They cannot stand on the diagonal of a real upper triangular matrix, so {0} is similar to none.',
+      ro: '{0} are valori proprii care nu sunt reale. Ele nu pot fi pe diagonala unei matrice reale superior triunghiulare, deci {0} nu este asemenea cu niciuna.',
+      en: '{0} has eigenvalues that are not real. They cannot stand on the diagonal of a real upper triangular matrix, so {0} is similar to none.',
     },
   },
   incalca: (A) => (A.length !== A[0].length || toateReale(A) ? null : abatere('naturaSpectruReal')),
