@@ -34,7 +34,7 @@ const vederi: Vedere[] = [
   },
   {
     nume: 'D',
-    text: { ro: 'matricea curentă, D_(k+1), fără elementele lui L și cu partea de deasupra diagonalei luată din cea de dedesubt; la sfârșit este D', en: 'the current matrix, D_(k+1), without the entries of L and with the part above the diagonal taken from the one below it; at the end it is D' },
+    text: { ro: 'matricea curentă, fără elementele lui L și cu partea de deasupra diagonalei luată din cea de dedesubt; pentru A simetrică, după ce pasul k se încheie este D_(k+1), iar la sfârșit este D', en: 'the current matrix, without the entries of L and with the part above the diagonal taken from the one below it; for A symmetric, once step k is complete it is D_(k+1), and at the end it is D' },
     calcul: (m) => {
       const S = tabloul(m.stare, 'A')
       return grila(S.n, S.n, curenta(m)).tablou
@@ -110,8 +110,8 @@ const fisa: Fisa = {
   nume: { ro: 'LDLT', en: 'LDLT' },
   rezumat: { ro: 'A = LDLᵀ, cu A simetrică', en: 'A = LDLᵀ, with A symmetric' },
   descriere: {
-    ro: 'Pentru o matrice simetrică, scrie A = LDLᵀ, cu L inferior triunghiulară cu 1 pe diagonală și D diagonală. Este eliminarea gaussiană fără pivotare, făcută doar în triunghiul inferior. La pasul k, elementele coloanei k de sub diagonală se salvează în vectorul t, apoi se împart la pivotul a_kk și devin elementele l_ik ale lui L; din fiecare element a_ij al blocului rămas, cu i ≥ j > k, se scade l_ik t_j. La sfârșit, D stă pe diagonala lui A, iar L, sub ea; triunghiul de deasupra diagonalei nu este nici citit, nici scris. În calcul exact, A este pozitiv definită exact când toate elementele de pe diagonala lui D sunt pozitive.',
-    en: 'For a symmetric matrix, writes A = LDLᵀ, with L lower triangular with ones on the diagonal and D diagonal. It is Gaussian elimination without pivoting, done only in the lower triangle. At step k, the entries of column k below the diagonal are saved in the vector t, then they are divided by the pivot a_kk and become the entries l_ik of L; from each entry a_ij of the remaining block, with i ≥ j > k, l_ik t_j is subtracted. At the end, D sits on the diagonal of A, and L below it; the triangle above the diagonal is neither read nor written. In exact arithmetic, A is positive definite exactly when all the diagonal entries of D are positive.',
+    ro: 'Pentru o matrice simetrică ale cărei submatrice lider A[1], ..., A[n−1] sunt nesingulare, scrie A = LDLᵀ, cu L inferior triunghiulară cu 1 pe diagonală și D diagonală. Este eliminarea gaussiană fără pivotare, făcută doar în triunghiul inferior. La pasul k, elementele coloanei k de sub diagonală se salvează în vectorul t, apoi se împart la pivotul a_kk și devin elementele l_ik ale lui L; din fiecare element a_ij al blocului rămas, cu i ≥ j > k, se scade l_ik t_j. La sfârșit, D stă pe diagonala lui A, iar L, sub ea; triunghiul de deasupra diagonalei nu este nici citit, nici scris. În calcul exact, A este pozitiv definită exact când toate elementele de pe diagonala lui D sunt pozitive.',
+    en: 'For a symmetric matrix whose leading submatrices A[1], ..., A[n−1] are nonsingular, writes A = LDLᵀ, with L lower triangular with ones on the diagonal and D diagonal. It is Gaussian elimination without pivoting, done only in the lower triangle. At step k, the entries of column k below the diagonal are saved in the vector t, then they are divided by the pivot a_kk and become the entries l_ik of L; from each entry a_ij of the remaining block, with i ≥ j > k, l_ik t_j is subtracted. At the end, D sits on the diagonal of A, and L below it; the triangle above the diagonal is neither read nor written. In exact arithmetic, A is positive definite exactly when all the diagonal entries of D are positive.',
   },
   precizie: {
     ro: 'Fără pivotare, un pivot mic față de elementele de sub el poate strica factorii: pentru A = [10⁻⁴ 1; 1 1], calculat cu 3 cifre, d_2 = 1 − 10⁴ se rotunjește la −10⁴, iar elementul (2, 2) al lui LDLᵀ este 0 în loc de 1. La o matrice pozitiv definită nu se întâmplă așa: în calcul exact, blocurile rămase nu au niciun element mai mare în modul decât cel mai mare element al lui A.',
@@ -153,8 +153,8 @@ const fisa: Fisa = {
           en: 'In the course, the system has "A inversabila si simetrica" (A invertible and symmetric), and at the algorithm the condition on the leading principal submatrices is missing.',
         },
         corect: {
-          ro: 'Algoritmul merge până la capăt exact când A[1], ..., A[n−1] sunt nesingulare. A = [0 1; 1 0] este inversabilă și simetrică, dar primul pivot este 0, iar împărțirea la el nu se poate face.',
-          en: 'The algorithm runs to the end exactly when A[1], ..., A[n−1] are nonsingular. A = [0 1; 1 0] is invertible and symmetric, but the first pivot is 0, and dividing by it is not possible.',
+          ro: 'În calcul exact, algoritmul merge până la capăt dacă A[1], ..., A[n−1] sunt nesingulare și numai atunci. A = [0 1; 1 0] este inversabilă și simetrică, dar primul pivot este 0, iar împărțirea la el nu se poate face.',
+          en: 'In exact arithmetic, the algorithm runs to the end if A[1], ..., A[n−1] are nonsingular, and only then. A = [0 1; 1 0] is invertible and symmetric, but the first pivot is 0, and dividing by it is not possible.',
         },
       },
     },
