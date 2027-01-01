@@ -425,7 +425,7 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
 
   it('o rulare oprită nu are costul formulei: rămâne doar formula', () => {
     const oprita = `${DIN_DATE}\n    stop 'gata'`
-    expect(panou(oprita, DEPINDE).textContent).toMatch(/o formulă în n\. În curs: ≈ n flopi pe trecere\.$/)
+    expect(panou(oprita, DEPINDE).textContent).toMatch(/o formulă în n\. Costul algoritmului: ≈ n flopi pe trecere\.$/)
   })
 })
 

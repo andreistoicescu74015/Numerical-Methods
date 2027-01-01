@@ -136,7 +136,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   // arata formula de cost a algoritmului. Tot de date depind cand numaratoarea nu mai iese dintr-o bucla pe contoare
   // din care rularea a iesit.
   if (areEroare(cost) ? cost.cheie === 'buclaInfinita' && rez.final === 'gata' : cost.laN0.treceri === 'dinDate') {
-    const estimat = alg && (rez.final === 'gata' ? text('estimat', alg.cost[limba], Math.round(alg.estimare(marimiDin(intrari, nrIteratii(rez), rez.scalari))), rez.flopi) : t('scalareInCurs', alg.cost[limba]))
+    const estimat = alg && (rez.final === 'gata' ? text('estimat', alg.cost[limba], Math.round(alg.estimare(marimiDin(intrari, nrIteratii(rez), rez.scalari))), rez.flopi) : t('scalareCost', alg.cost[limba]))
     return (
       <p className="ajutor">
         {text('treceriDinDate')}
@@ -282,7 +282,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
               : cuIter
                 ? t('scalareDominantIter', iter, textDominant(ajustare.polinom), exponent(grad), 10 ** grad)
                 : t('scalareDominant', textDominant(ajustare.polinom), exponent(grad), 10 ** grad)}
-            {alg && ` ${t('scalareInCurs', alg.cost[limba])}`}
+            {alg && ` ${t('scalareCost', alg.cost[limba])}`}
           </p>
           <p className="ajutor">
             {verificare}
