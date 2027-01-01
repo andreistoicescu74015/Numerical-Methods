@@ -85,22 +85,33 @@ describe('costurile din text, numărate pe calculele scrise din u și v', () => 
     spus('o matrice pătrată M', { ro: 'din u și v în', en: 'from u and v in' }, m.flopi())
   })
 
-  it.each([1, 2, 5, 8])('n = %i: factorul Cholesky al lui I + uvᵀ cu u = v, pe coloane', (n) => {
-    const w = intregi(n)
+  // `intaiV`: întâi noul v_i, apoi elementul factorului, v_k înmulțit cu el; altfel elementul iese din vechiul v_i
+  const factorul = (w: number[], intaiV: boolean) => {
     const r = numarator()
     let radicali = 0
     const [L, v] = [w.map(() => w.map(() => 0)), [...w]]
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < w.length; k++) {
       L[k][k] = Math.sqrt(r.cu(2, 1 + v[k] * v[k]))
       radicali++
-      for (let i = k + 1; i < n; i++) {
+      for (let i = k + 1; i < w.length; i++) {
+        if (!intaiV) L[i][k] = r.cu(2, (v[k] * v[i]) / L[k][k])
         v[i] = r.cu(1, v[i] / L[k][k])
-        L[i][k] = r.cu(1, v[k] * v[i])
+        if (intaiV) L[i][k] = r.cu(1, v[k] * v[i])
       }
     }
-    calculeaza('cholesky', formata(w, w))!.L!.forEach((l, i) => l.forEach((e, j) => expect(L[i][j]).toBeCloseTo(e, 10)))
-    for (const l of LIMBI) expect(valoare(costDupa(text('Dacă u = v')[l], l === 'ro' ? 'se calculează în' : 'is computed in', l), n)).toBe(r.flopi())
-    expect(radicali).toBe(n)
+    return { L, flopi: r.flopi(), radicali }
+  }
+  it.each([1, 2, 5, 8])('n = %i: factorul Cholesky al lui I + uvᵀ cu u = v, pe coloane, în cele două ordini', (n) => {
+    const w = intregi(n)
+    const [scurt, lung] = [factorul(w, true), factorul(w, false)]
+    for (const { L } of [scurt, lung]) calculeaza('cholesky', formata(w, w))!.L!.forEach((l, i) => l.forEach((e, j) => expect(L[i][j]).toBeCloseTo(e, 10)))
+    const { motiv } = tip.fapte.find((f) => f.text.ro.includes('Dacă u = v'))!
+    for (const l of LIMBI) {
+      expect(valoare(costDupa(text('Dacă u = v')[l], l === 'ro' ? 'ajung' : 'Cholesky factor', l), n)).toBe(scurt.flopi)
+      // "aproximativ 3n²/2": numărul exact este n(3n + 1)/2
+      expect(valoare(costDupa(motiv[l], l === 'ro' ? 'trei operații pe linie' : 'three operations per row', l), n) + n / 2).toBe(lung.flopi)
+    }
+    expect([scurt.radicali, lung.radicali]).toEqual([n, n])
   })
 })
 

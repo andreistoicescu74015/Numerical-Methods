@@ -482,8 +482,8 @@ const tip: TipMatrice = {
       daca: [U_EGAL_V],
       valori: (n, rnd) => ((w) => [dinVectori(w, w)])(intregi(n, rnd)),
       text: {
-        ro: 'Dacă u = v, matricea I + uvᵀ este simetrică și pozitiv definită, oricare ar fi vectorul. Factorul ei Cholesky se calculează în n² + n flopi și n radicali, față de aproximativ n³/3 flopi la o matrice oarecare.',
-        en: 'If u = v, the matrix I + uvᵀ is symmetric and positive definite, whatever the vector is. Its Cholesky factor is computed in n² + n flops and n square roots, against about n³/3 flops for an arbitrary matrix.',
+        ro: 'Dacă u = v, matricea I + uvᵀ este simetrică și pozitiv definită, oricare ar fi vectorul. Pentru factorul ei Cholesky ajung n² + n flopi și n radicali, față de aproximativ n³/3 flopi la o matrice simetrică și pozitiv definită oarecare.',
+        en: 'If u = v, the matrix I + uvᵀ is symmetric and positive definite, whatever the vector is. For its Cholesky factor n² + n flops and n square roots are enough, against about n³/3 flops for an arbitrary symmetric positive definite matrix.',
       },
       formula: 'x^T A x = \\|x\\|^2 + (v^T x)^2',
       semne: ({ n, A }) => {
@@ -493,11 +493,12 @@ const tip: TipMatrice = {
         return { x: coloana(unVector(n).map((x) => x + 0.5)), v: coloana(M[r].map((x) => (radical ? x / radical : 0))) }
       },
       motiv: {
-        ro: 'xᵀAx este o sumă de două pătrate, iar primul este 0 numai pentru x = 0. Factorul din A = LLᵀ se calculează coloană cu coloană, iar după coloana k blocul rămas este tot de forma I + uvᵀ cu u = v, cu vectorul împărțit la √(1 + v_k²). Pasul k cere deci 2 flopi și un radical pentru elementul de pe diagonală, iar pentru fiecare linie de sub ea o împărțire, noul v_i, și o înmulțire, elementul v_k v_i al factorului.',
-        en: 'xᵀAx is a sum of two squares, and the first is 0 only for x = 0. The factor of A = LLᵀ is computed column by column, and after column k the remaining block is again of the form I + uvᵀ with u = v, with the vector divided by √(1 + v_k²). Step k therefore takes 2 flops and a square root for the diagonal entry, and for every row below it one division, the new v_i, and one multiplication, the entry v_k v_i of the factor.',
+        ro: 'xᵀAx este o sumă de două pătrate, iar primul este 0 numai pentru x = 0. Factorul din A = LLᵀ se calculează coloană cu coloană, iar după coloana k blocul rămas este tot de forma I + uvᵀ cu u = v, cu vectorul împărțit la √(1 + v_k²). Pasul k cere deci 2 flopi și un radical pentru elementul de pe diagonală, iar pentru fiecare linie i de sub ea o împărțire, noul v_i, și o înmulțire: elementul (i, k) al factorului este v_k înmulțit cu noul v_i. Dacă el se calculează din vechiul v_i, ca v_k v_i/√(1 + v_k²), și abia apoi se împarte v_i, sunt trei operații pe linie, iar în total aproximativ 3n²/2 flopi.',
+        en: 'xᵀAx is a sum of two squares, and the first is 0 only for x = 0. The factor of A = LLᵀ is computed column by column, and after column k the remaining block is again of the form I + uvᵀ with u = v, with the vector divided by √(1 + v_k²). Step k therefore takes 2 flops and a square root for the diagonal entry, and for every row i below it one division, the new v_i, and one multiplication: entry (i, k) of the factor is v_k times the new v_i. If it is computed from the old v_i, as v_k v_i/√(1 + v_k²), and only then v_i is divided, there are three operations per row, and about 3n²/2 flops in total.',
       },
       numere: {
         'n² + n': (n) => suma(1, n, (k) => 2 + suma(k + 1, n, () => 2)),
+        '3n²/2': (n) => suma(1, n, (k) => 2 + suma(k + 1, n, () => 3)),
         n: (n) => suma(1, n, () => 1),
         'n³/3': (n) => suma(1, n, (k) => 2 * (k - 1) + suma(k + 1, n, () => 2 * (k - 1) + 1)),
         '2': () => 1 + 1,
