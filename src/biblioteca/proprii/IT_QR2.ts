@@ -123,6 +123,10 @@ const fisa: Fisa = {
     ro: 'Când cele două deplasări sunt foarte aproape de două valori proprii diferite ale lui H sau, amândouă, de una dublă, ultimul reflector se construiește din elemente foarte mici, iar el și H′ pot avea multe cifre greșite față de calculul exact. H′ este și atunci ortogonal asemenea cu H, până la rotunjiri.',
     en: 'When the two shifts are very close to two different eigenvalues of H or, both of them, to a double one, the last reflector is built from very small entries, and it and H′ can have many wrong digits compared with exact arithmetic. Even then H′ is orthogonally similar to H, up to roundings.',
   },
+  alegere: {
+    ro: 'Când H nu are zerouri pe prima subdiagonală: costul pasului crește ca n², nu ca n³, ca la IT_QR2E. Dacă are, pasul se face pe un bloc diagonal de ordin cel puțin 3 care nu are.',
+    en: 'When H has no zeros on the first subdiagonal: the cost of the step grows like n², not like n³, as for IT_QR2E. If H has some, the step is made on a diagonal block of order at least 3 with none.',
+  },
 
   surse: [
     { ...ALGORITM, ce: 'pseudocod' },
@@ -438,7 +442,7 @@ dacă β ≠ 0 atunci    % altfel U_{n-1} este matricea unitate
   legaturi: [
     {
       cu: 'IT_QR2E',
-      fel: 'structura',
+      fel: 'metoda',
       schimbare: {
         ro: 'Nu formează matricea M și nu o factorizează: pornește de la w, începutul primei ei coloane, și reface forma superior Hessenberg cu reflectori de ordin 3, care lucrează doar pe trei linii și trei coloane.',
         en: 'It does not form the matrix M and does not factorize it: it starts from w, the beginning of its first column, and restores the upper Hessenberg form with reflectors of order 3, which work only on three rows and three columns.',
