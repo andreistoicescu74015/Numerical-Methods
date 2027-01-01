@@ -18,6 +18,15 @@ function cuReflectorii(A: Matrice, beta: number[], p: number, dreapta: Matrice):
   for (let k = Math.min(beta.length, A.m, A.n); k >= p; k--) W = produs(reflectorPastrat(linii(T)[k - 1], k, beta[k - 1]), W)
   return W
 }
+// β cu câte un scalar pentru fiecare reflector: unul care lipsește se reface din coloana k. Din ‖u_k‖² = 2β_k iese
+// β_k = 1 + √(1 − r²), cu r norma părții de sub diagonală; când r = 0, rămâne 0, adică U_k = I.
+function totBeta(A: Matrice, beta: number[]): number[] {
+  const refacut = (k: number) => {
+    const r2 = linii(A).slice(k).reduce((s, l) => s + l[k - 1] ** 2, 0)
+    return r2 === 0 ? 0 : 1 + Math.sqrt(Math.max(0, 1 - r2))
+  }
+  return [...beta, ...Array.from({ length: Math.max(0, Math.min(A.m - 1, A.n) - beta.length) }, (_, i) => refacut(beta.length + i + 1))]
+}
 // primele n coloane ale matricei unitate de ordinul m
 const unitateInalta = (m: number, n: number): Matrice => matriceDin(linii(identitate(m)).map((l) => l.slice(0, n)))
 // Ce lasa QR din [2 3; −1 1; 2 −1]. −√10, elementul lui R′ pe care algoritmul nu il citeste, are 15 cifre, ca exemplul de
@@ -200,11 +209,11 @@ pentru k = n : -1 : 1
       id: 'un-beta-lipsa',
       titlu: { ro: 'β mai scurt decât numărul reflectorilor', en: 'β shorter than the number of reflectors' },
       explicatie: {
-        ro: 'A este cea din exemplul cu 3 linii și 2 coloane, dar lipsește β_2, deci pasul k = 2 se face ca pentru U_2 = I. Q′ iese din primele două coloane ale lui U_1: ele sunt ortonormale, dar a doua coloană a lui Q′R′ este (−0.387, −3.285, 0.245), nu (3, 1, −1), și nimic nu semnalează asta.',
-        en: 'A is the one of the example with 3 rows and 2 columns, but β_2 is missing, so step k = 2 is done as for U_2 = I. Q′ is made of the first two columns of U_1: they are orthonormal, but the second column of Q′R′ is (−0.387, −3.285, 0.245), not (3, 1, −1), and nothing signals it.',
+        ro: 'A este cea din exemplul cu 3 linii și 2 coloane, dar lipsește β_2, deci pasul k = 2 se face ca pentru U_2 = I. Q′ iese din primele două coloane ale lui U_1: ele sunt ortonormale, dar a doua coloană a lui Q′R′ este (−0.387, −3.285, 0.245), nu (3, 1, −1). Rularea ajunge la capăt fără nicio eroare; verificarea reface β_2 din coloana 2 a lui A și arată că Q′ nu este produsul celor doi reflectori.',
+        en: 'A is the one of the example with 3 rows and 2 columns, but β_2 is missing, so step k = 2 is done as for U_2 = I. Q′ is made of the first two columns of U_1: they are orthonormal, but the second column of Q′R′ is (−0.387, −3.285, 0.245), not (3, 1, −1). The run reaches its end with no error; the check rebuilds β_2 from column 2 of A and shows that Q′ is not the product of the two reflectors.',
       },
       valori: { A: DATA_DE_QR, β: [5 / 3] },
-      final: 'gata',
+      final: 'altRezultat',
     },
   ],
   iesiri: ['A'],
@@ -357,7 +366,7 @@ pentru k = n : -1 : 1
     const [F, Q] = [matrice(d, 'A', 'intrari'), matrice(d, 'A', 'stare')]
     return [
       reziduu({ ro: 'Q′ᵀQ′ față de I', en: 'Q′ᵀQ′ against I' }, produs(transpusa(Q), Q), identitate(Q.n)),
-      reziduu({ ro: 'Q′ față de primele n coloane ale lui U_1 ··· U_s, cu reflectorii formați ca matrice', en: 'Q′ against the first n columns of U_1 ··· U_s, with the reflectors formed as matrices' }, Q, cuReflectorii(F, vector(d, 'β', 'intrari').d, 1, unitateInalta(F.m, F.n))),
+      reziduu({ ro: 'Q′ față de primele n coloane ale produsului celor min(m − 1, n) reflectori, formați ca matrice', en: 'Q′ against the first n columns of the product of the min(m − 1, n) reflectors, formed as matrices' }, Q, cuReflectorii(F, totBeta(F, vector(d, 'β', 'intrari').d), 1, unitateInalta(F.m, F.n))),
     ]
   },
   teste: {

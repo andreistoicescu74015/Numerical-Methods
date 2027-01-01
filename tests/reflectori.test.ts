@@ -7,6 +7,7 @@ import { moment } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice, type Vector } from '../src/motor/valori'
+import { verifica } from '../src/motor/verificare'
 import { deRetinut } from '../src/pagina/deRetinut'
 import { FELURI } from '../src/texte/despre'
 
@@ -17,6 +18,26 @@ const avertisment = (id: string, nume: string, texte: Record<string, string>) =>
   const gresit = abatere(defs, defs.findIndex((d) => d.nume === nume), a.intrari)
   return gresit && textAbatere('ro', gresit, nume)
 }
+
+describe('GQR', () => {
+  const gqr = algoritm('GQR')!
+  const fisa = gqr.fisa!
+
+  it('verificarea vede un β care lipsește: îl reface din coloana lui, oricare ar fi el', () => {
+    const qr = parseaza(algoritm('QR')!.sursa)
+    for (const A of [[[2, 3], [-1, 1], [2, -1]], [[2, -1, 1], [-1, 3, 0], [2, 4, 0]], [[0, 1, 2], [3, 0, 1], [4, 1, 1], [0, 2, 5]]]) {
+      const r = urma(qr, { A })
+      const [F, β] = [linii(r.stare.A as Matrice), (r.stare['β'] as Vector).d]
+      const reziduuri = (cati: number) => {
+        const v = { A: F, β: β.slice(0, cati) }
+        const g = urma(parseaza(gqr.sursa), v)
+        return verifica(gqr, v, g.stare, g.scalari).map((x) => x.valoare)
+      }
+      expect(Math.max(...reziduuri(β.length))).toBeLessThan(1e-14)
+      for (let cati = 1; cati < β.length; cati++) expect(Math.max(...reziduuri(cati)), `${JSON.stringify(A)}, ${cati}`).toBeGreaterThan(0.1)
+    }
+  })
+})
 
 describe('JQ', () => {
   const jq = algoritm('JQ')!
