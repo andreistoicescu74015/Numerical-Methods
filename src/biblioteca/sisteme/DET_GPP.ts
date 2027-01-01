@@ -281,20 +281,7 @@ pentru k = 1 : n-1
   ],
   notiuni: ['nesingulara', 'depasire'],
 
-  legaturi: [
-    {
-      cu: 'GPP',
-      fel: 'continua',
-      schimbare: {
-        ro: 'Pornește de la U și p întoarse de GPP: înmulțește diagonala lui U, apoi schimbă semnul pentru fiecare p_k ≠ k.',
-        en: 'It starts from U and p returned by GPP: it multiplies the diagonal of U, then changes the sign for every p_k ≠ k.',
-      },
-      castig: {
-        ro: 'DET_GPP dă și determinantul, cu doar n înmulțiri în plus față de GPP.',
-        en: 'DET_GPP also gives the determinant, with only n more multiplications than GPP.',
-      },
-    },
-  ],
+  legaturi: [],
 
   // PA = LU, deci det P · det A = det L · det U
   vederi: [

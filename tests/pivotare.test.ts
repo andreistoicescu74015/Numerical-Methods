@@ -1,6 +1,7 @@
 // Verificarea algoritmilor cu pivotare pe rulări alese: un algoritm greșit se vede, iar unul corect nu este acuzat.
 import { describe, expect, it } from 'vitest'
-import { algoritm } from '../src/biblioteca'
+import { BIBLIOTECA, algoritm } from '../src/biblioteca'
+import { inventar } from '../src/motor/emitator'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica } from '../src/motor/verificare'
@@ -35,6 +36,14 @@ describe('verificarea lui GPC', () => {
     }
     expect(terminate).toBeGreaterThan(30)
   })
+})
+
+it('un algoritm nu scrie o relație cu unul pe care îl apelează: apelul se citește din pseudocod', () => {
+  const scrise = BIBLIOTECA.flatMap((a) => {
+    const { apeluri } = inventar(parseaza(a.sursa))
+    return a.fisa!.legaturi.filter((l) => apeluri.has(l.cu)).map((l) => `${a.id}: ${l.cu}`)
+  })
+  expect(scrise).toEqual([])
 })
 
 describe('verificarea lui DET_GPP', () => {
