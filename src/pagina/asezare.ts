@@ -3,6 +3,7 @@
 // sunt în rem.
 import { latimeGrila } from '../componente/Grila'
 import type { Margini } from '../margini'
+import type { Derivate } from './deriva'
 
 export interface DeAsezat {
   // cel mai lung text din fiecare coloană, pe toată rularea
@@ -30,31 +31,34 @@ export const SPATIU_ECUATIE = 0.6
 // sub atât, o matrice derulată în cutia ei nu mai are ce arăta
 const CUTIE_MINIMA = 12
 
+type Sistem = Pick<NonNullable<Derivate['sistem']>, 'A' | 'x' | 'b'>
+
 export interface AsezareaRularii {
   compacta: boolean
   spatiu: number
-  // Grila care se derulează în cutia ei, când nici celulele mici nu încap pe un rând. null: niciuna; dacă tot nu încap,
-  // trec pe mai multe rânduri.
+  // nici celulele mici nu încap pe un rând: grilele trec pe mai multe
+  randuri: boolean
+  // în loc de mai multe rânduri, grila care se derulează în cutia ei, lângă celelalte
   derulata: string | null
   // comutatoarele stau la dreapta grilelor, nu pe un rând al lor, deasupra
   alaturi: boolean
 }
 
-// Grilele algoritmului: de mărime obișnuită cât încap pe un rând, fie și mai apropiate. `ecuatie`: trei dintre ele sunt
-// un sistem A · x = b; `comutatoare`: cât loc cer ele, unul sub altul.
-export function asazaRularea(grile: Map<string, DeAsezat>, ecuatie: boolean, comutatoare: number, loc: number): AsezareaRularii {
-  const intre = (x: number) => (ecuatie ? x * (grile.size - 3) + 4 * Math.min(SPATIU_ECUATIE, x) + SEMNE : x * (grile.size - 1))
+// Grilele algoritmului: de mărime obișnuită cât încap pe un rând, fie și mai apropiate. `sistem`: cele trei care stau ca
+// ecuație, A · x = b, dacă sunt; `comutatoare`: cât loc cer ele, unul sub altul.
+export function asazaRularea(grile: Map<string, DeAsezat>, sistem: Sistem | null, comutatoare: number, loc: number): AsezareaRularii {
+  const intre = (x: number) => (sistem ? x * (grile.size - 3) + 4 * Math.min(SPATIU_ECUATIE, x) + SEMNE : x * (grile.size - 1))
   const lat = (compacta: boolean) => [...grile].map(([nume, g]) => [nume, latime(g, compacta)] as const)
   const ocupat = (compacta: boolean) => (x: number) => suma(lat(compacta).map(([, l]) => l)) + intre(x)
   const langa = spatiul(SPATIU, ocupat(false), loc - SPATIU_MIC - comutatoare, SPATIU_MIC)
-  if (langa !== null) return { compacta: false, spatiu: langa, derulata: null, alaturi: true }
+  if (langa !== null) return { compacta: false, spatiu: langa, randuri: false, derulata: null, alaturi: true }
   for (const compacta of [false, true]) {
     const spatiu = spatiul(compacta ? SPATIU_MIC : SPATIU, ocupat(compacta), loc)
-    if (spatiu !== null) return { compacta, spatiu, derulata: null, alaturi: false }
+    if (spatiu !== null) return { compacta, spatiu, randuri: false, derulata: null, alaturi: false }
   }
   const [cea, ...restul] = lat(true).sort((a, b) => b[1] - a[1])
   const derulata = loc - suma(restul.map(([, l]) => l)) - intre(SPATIU_MINIM) >= CUTIE_MINIMA
-  return { compacta: true, spatiu: derulata ? SPATIU_MINIM : SPATIU_MIC, derulata: derulata ? cea[0] : null, alaturi: false }
+  return { compacta: true, spatiu: derulata ? SPATIU_MINIM : SPATIU_MIC, randuri: !derulata, derulata: derulata ? cea[0] : null, alaturi: false }
 }
 
 export interface AsezareaFormulei {

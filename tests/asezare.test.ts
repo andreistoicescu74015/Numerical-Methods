@@ -17,14 +17,14 @@ function pagina(id: string, valori?: Intrari) {
   const d = deriva(r, alg, 0)
   const grile = new Map([...d.latimi].map(([nume, latimi]): [string, DeAsezat] => [nume, { latimi, loc: d.margini.get(nume)?.loc }]))
   const formula = [...latimiFormula(r, alg, d.opriri).values()].map((latimi) => ({ latimi }))
-  return { grile, formula, rulare: (loc: number, limba: 'ro' | 'en' = 'ro') => asazaRularea(grile, d.cuEcuatie, COMUTATOARE[limba], loc) }
+  return { grile, formula, rulare: (loc: number, limba: 'ro' | 'en' = 'ro') => asazaRularea(grile, d.sistemulRularii, COMUTATOARE[limba], loc) }
 }
 const TRIDIAGONALA = [[1, 2, 0, 0, 0], [3, 1, 1, 0, 0], [0, 4, 1, 2, 0], [0, 0, 1, 3, 1], [0, 0, 0, 2, 1]]
 const plina = (n: number) => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 7 * n : ((3 * i + 5 * j) % 11) - 5)))
 
 describe('grilele algoritmului', () => {
   it('trei linii: celule obișnuite și comutatoarele la dreapta, la amândouă lățimile', () => {
-    for (const loc of [LARG, INGUST]) expect(pagina('GPP').rulare(loc)).toEqual({ compacta: false, spatiu: 1.25, derulata: null, alaturi: true })
+    for (const loc of [LARG, INGUST]) expect(pagina('GPP').rulare(loc)).toEqual({ compacta: false, spatiu: 1.25, randuri: false, derulata: null, alaturi: true })
     // în engleză comutatoarele sunt mai late: grilele se apropie ca ele să rămână alături
     const en = pagina('GPP').rulare(INGUST, 'en')
     expect([en.alaturi, en.compacta]).toEqual([true, false])
@@ -40,12 +40,12 @@ describe('grilele algoritmului', () => {
 
   it('un sistem: la 1280 grilele se apropie înainte să se micșoreze', () => {
     const j = pagina('JACOBI')
-    expect(j.rulare(LARG)).toEqual({ compacta: false, spatiu: 1.25, derulata: null, alaturi: false })
+    expect(j.rulare(LARG)).toEqual({ compacta: false, spatiu: 1.25, randuri: false, derulata: null, alaturi: false })
     const ingust = j.rulare(INGUST)
     expect(ingust.compacta).toBe(false)
     expect(ingust.spatiu).toBeLessThan(1.25)
     // semnele ecuației și spațiul de lângă ele țin și ele loc: aceleași grile, fără ele, ar sta mai rar
-    expect(asazaRularea(j.grile, false, COMUTATOARE.ro, INGUST).spatiu).toBeGreaterThan(ingust.spatiu)
+    expect(asazaRularea(j.grile, null, COMUTATOARE.ro, INGUST).spatiu).toBeGreaterThan(ingust.spatiu)
   })
 
   it('un sistem oprit înainte să își creeze necunoscuta are și el trei grile de așezat', () => {
@@ -58,9 +58,9 @@ describe('grilele algoritmului', () => {
 
   it('când nici celulele mici nu încap pe un rând, matricea cea mai lată se derulează în cutia ei, cât timp rămâne lizibilă', () => {
     const p = pagina('GPP', { A: plina(8), b: plina(8)[0] })
-    expect(p.rulare(INGUST)).toEqual({ compacta: true, spatiu: 0.4, derulata: 'A', alaturi: false })
+    expect(p.rulare(INGUST)).toEqual({ compacta: true, spatiu: 0.4, randuri: false, derulata: 'A', alaturi: false })
     // pe un telefon nu ar mai rămâne loc pentru ea: grilele trec pe mai multe rânduri
-    expect(p.rulare(18)).toEqual({ compacta: true, spatiu: 0.75, derulata: null, alaturi: false })
+    expect(p.rulare(18)).toEqual({ compacta: true, spatiu: 0.75, randuri: true, derulata: null, alaturi: false })
   })
 
   it('ce încape după regulă chiar încape: suma lățimilor și a spațiilor nu trece de scenă', () => {

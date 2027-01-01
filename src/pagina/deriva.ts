@@ -40,8 +40,8 @@ interface DinRulare {
   latimi: Map<string, number[]>
   // opririle parcursului, la fiecare nivel
   opriri: Opriri
-  // sistemul algoritmului se vede pe grile, măcar de la un pas încolo
-  cuEcuatie: boolean
+  // sistemul algoritmului, când se vede pe grile măcar de la un pas încolo; `sistem` este cel de la pasul curent
+  sistemulRularii: Derivate['sistem']
   // pozițiile care sunt zero știut dinainte, pentru o matrice bandă
   zerouri: Pozitii | null
   // variabilele de pe fiecare linie a pseudocodului
@@ -145,15 +145,17 @@ function terminate(rez: Rezultat, { scrieri, citiri }: Incheieri, k: number): Pi
   return { gata, pastrate, householder }
 }
 
+// sistemul algoritmului, dacă matricea și termenul liber sunt între tablourile din `stare`
+const sistemulDin = ({ ecuatie: e }: Algoritm, stare: Record<string, Tablou>): Derivate['sistem'] => (e && stare[e.A]?.tip === 'matrice' && stare[e.b]?.tip === 'vector' ? e : null)
+
 function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { incheieri: Incheieri; marginile: Map<string, Margini>[] } {
   const { rez, program, intrari } = r
   const dinBiblioteca = !!alg && eSursa(alg, r.din.sursa)
   const iteratii = evaluari(rez.pasi)
   const o = opriri(program, rez, dinBiblioteca ? alg.etape : null)
-  const e = dinBiblioteca ? alg.ecuatie : null
-  const cuEcuatie = !!e && rez.stare[e.A]?.tip === 'matrice' && rez.stare[e.b]?.tip === 'vector'
+  const sistemulRularii = dinBiblioteca ? sistemulDin(alg, rez.stare) : null
   const latimi = latimiColoane(rez)
-  if (cuEcuatie && !latimi.has(e.x)) latimi.set(e.x, [1])
+  if (sistemulRularii && !latimi.has(sistemulRularii.x)) latimi.set(sistemulRularii.x, [1])
   // o metodă iterativă oprită de maxiter are și ea o stare de verificat: reziduul de la oprire
   const deVerificat = !!alg && (rez.final === 'gata' || (rez.final === 'stop' && alg.fel === 'iterativ'))
   return {
@@ -162,7 +164,7 @@ function dinRulare(r: RulareCurenta, alg: Algoritm | null): DinRulare & { inchei
     marcaje: crestaturi(rez, iteratii.length > 0),
     latimi,
     opriri: o,
-    cuEcuatie,
+    sistemulRularii,
     marginile: marginiOpriri(program, rez, o, 'element'),
     zerouri: dinBiblioteca ? zerouriStiute(alg, intrari) : null,
     variabile: variabilePeLinie(program),
@@ -193,8 +195,7 @@ export function deriva(r: RulareCurenta, alg: Algoritm | null, k: number): Deriv
     .sort((a, b) => ordine(a) - ordine(b) || a.localeCompare(b))
     .map((n) => [n, stare[n]] as const)
 
-  const e = date.dinBiblioteca && alg?.ecuatie ? alg.ecuatie : null
-  const sistem = e && stare[e.A]?.tip === 'matrice' && stare[e.b]?.tip === 'vector' ? e : null
+  const sistem = date.dinBiblioteca ? sistemulDin(alg!, stare) : null
   let ecuatie: Derivate['ecuatie'] = null
   if (sistem) {
     const A = stare[sistem.A] as Matrice

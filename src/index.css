@@ -1334,7 +1334,8 @@ button.mic {
 
 /* o matrice prea lata si cu celule mici se deruleaza in cutia ei, langa celelalte */
 .grile.pe-un-rand,
-.pe-un-rand .ecuatie {
+.pe-un-rand .ecuatie,
+.pe-un-rand .rand-ecuatie {
   flex-wrap: nowrap;
   min-width: 0;
 }
@@ -1436,17 +1437,23 @@ button.mic {
 }
 
 /* grilele sistemului, asezate ca ecuatie A · x = b; operatorii stau la mijlocul celulelor */
-.ecuatie {
+.rand-ecuatie {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   gap: 0.6rem;
 }
 
-.ecuatie .titlu-ecuatie {
-  flex-basis: 100%;
+/* randul titlului; celelalte grile de pe acelasi rand ii lasa si ele locul, ca liniile lor sa stea in dreptul ecuatiei */
+.titlu-ecuatie {
+  height: 1.5rem;
+  margin-bottom: 0.3rem;
   font-size: 0.9rem;
   color: var(--text-sters);
+}
+
+.cu-titlu > .cutie-grila {
+  margin-top: 1.8rem;
 }
 
 .ecuatie .op {

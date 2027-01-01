@@ -67,7 +67,7 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
     // un tablou făcut chiar de pasul ascuns nu are cu ce se măsura
     return x?.tip === tablou.tip && x.n === tablou.n && x.d.length === tablou.d.length ? [stratMarimi(x, tema)] : []
   }
-  const asezare = asazaRularea(new Map([...(d?.latimi ?? [])].map(([nume, latimi]) => [nume, { latimi, loc: margini(nume).loc }])), !!d?.cuEcuatie, COMUTATOARE[limba], latime)
+  const asezare = asazaRularea(new Map([...(d?.latimi ?? [])].map(([nume, latimi]) => [nume, { latimi, loc: margini(nume).loc }])), d?.sistemulRularii ?? null, COMUTATOARE[limba], latime)
   // în cutia derulată se aduce în vedere celula pe care o scrie pasul, altfel cea pe care o citește
   const cutie = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -140,25 +140,27 @@ export function Grile({ rulare, parcurs, vedere, d, dinFormula, latimiFormula, f
             </label>
           )}
         </div>
-        <div className={`grile${asezare.derulata ? ' pe-un-rand' : ''}`} style={{ columnGap: `${asezare.spatiu}rem` }}>
+        <div className={`grile${asezare.derulata ? ' pe-un-rand' : ''}${d?.sistemulRularii?.tex && !asezare.randuri ? ' cu-titlu' : ''}`} style={{ columnGap: `${asezare.spatiu}rem` }}>
           {d && sistem ? (
             <>
               {grilele((nume) => !inSistem(nume) && esteIntrare(nume))}
-              <div className="ecuatie" role="group" aria-label={t('ecuatieGrup', `${sistem.A} ${sistem.x} = ${sistem.b}`)} style={{ columnGap: `${Math.min(SPATIU_ECUATIE, asezare.spatiu)}rem` }}>
+              <div className="ecuatie" role="group" aria-label={t('ecuatieGrup', `${sistem.A} ${sistem.x} = ${sistem.b}`)}>
                 {sistem.tex && (
                   <div className="titlu-ecuatie">
                     <Formula tex={sistem.tex} inline />
                   </div>
                 )}
-                {grila(sistem.A, d.stare[sistem.A])}
-                <span className="op" aria-hidden="true">
-                  ·
-                </span>
-                {d.stare[sistem.x] ? grila(sistem.x, d.stare[sistem.x]) : goala(sistem.x, (d.stare[sistem.b] as Vector).n)}
-                <span className="op" aria-hidden="true">
-                  =
-                </span>
-                {grila(sistem.b, d.stare[sistem.b])}
+                <div className="rand-ecuatie" style={{ columnGap: `${Math.min(SPATIU_ECUATIE, asezare.spatiu)}rem` }}>
+                  {grila(sistem.A, d.stare[sistem.A])}
+                  <span className="op" aria-hidden="true">
+                    ·
+                  </span>
+                  {d.stare[sistem.x] ? grila(sistem.x, d.stare[sistem.x]) : goala(sistem.x, (d.stare[sistem.b] as Vector).n)}
+                  <span className="op" aria-hidden="true">
+                    =
+                  </span>
+                  {grila(sistem.b, d.stare[sistem.b])}
+                </div>
               </div>
               {grilele((nume) => !inSistem(nume) && !esteIntrare(nume))}
             </>

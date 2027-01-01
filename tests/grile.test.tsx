@@ -28,6 +28,26 @@ const celule = (gazda: HTMLElement, nume: string, unde = '.grile:not(.vederi-gri
 const semne = (gazda: HTMLElement, nume: string) => celule(gazda, nume).map((c) => c.textContent).join('')
 const rgb = (h: string) => `rgb(${[1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)).join(', ')})`
 
+// Pagina cu o scenă de `px` pixeli între marginile ei de 16, cu o bară de derulare de `bara`: jsdom nu așază nimic și nu
+// citește index.css, unde marginea din dreapta se îngustează cu --bara.
+async function cuScenaDe<T>(px: number, bara: number, f: () => Promise<T>): Promise<T> {
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} disconnect() {} } })
+  vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(px + 32)
+  vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(px + 32 - bara)
+  const stil = window.getComputedStyle.bind(window)
+  vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
+    if (el === document.documentElement) return { fontSize: '16px' } as CSSStyleDeclaration
+    if (!el.classList.contains('scena')) return stil(el)
+    return { paddingLeft: '16px', paddingRight: `${16 - parseFloat((el as HTMLElement).style.getPropertyValue('--bara') || '0')}px` } as CSSStyleDeclaration
+  })
+  try {
+    return await f()
+  } finally {
+    vi.restoreAllMocks()
+    Reflect.deleteProperty(globalThis, 'ResizeObserver')
+  }
+}
+
 beforeEach(() => {
   localStorage.clear()
   document.body.innerHTML = ''
@@ -166,30 +186,31 @@ describe('așezarea grilelor', () => {
   })
 
   it('bara de derulare a scenei stă în marginea ei din dreapta: grilele au același loc cu ea și fără ea', async () => {
-    // jsdom nu așază nimic și nu citește index.css: scena are 560 px, ca la 1280, cu marginile de 16 px
-    const masurata = async (bara: number) => {
-      Object.assign(globalThis, { ResizeObserver: class { observe() {} disconnect() {} } })
-      vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(560)
-      vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(560 - bara)
-      const stil = window.getComputedStyle.bind(window)
-      vi.spyOn(window, 'getComputedStyle').mockImplementation((el) => {
-        if (el === document.documentElement) return { fontSize: '16px' } as CSSStyleDeclaration
-        if (!el.classList.contains('scena')) return stil(el)
-        return { paddingLeft: '16px', paddingRight: `${16 - parseFloat((el as HTMLElement).style.getPropertyValue('--bara') || '0')}px` } as CSSStyleDeclaration
-      })
-      try {
+    const masurata = (bara: number) =>
+      cuScenaDe(528, bara, async () => {
         const gazda = await la('/?algoritm=JACOBI')
         return [gazda.querySelector<HTMLElement>('.scena')!.style.getPropertyValue('--bara'), gazda.querySelector<HTMLElement>('.grile')!.style.columnGap, gazda.querySelectorAll('.grila.compacta').length]
-      } finally {
-        vi.restoreAllMocks()
-        Reflect.deleteProperty(globalThis, 'ResizeObserver')
-      }
-    }
+      })
     expect(await masurata(0)).toEqual(['0px', '0.55rem', 0])
     expect(await masurata(15)).toEqual(['15px', '0.55rem', 0])
     const regula = /\n\.scena \{([^}]*)\}/.exec(readFileSync(join(__dirname, '../src/index.css'), 'utf8'))![1]
     expect(regula).toMatch(/padding: [^;]*1rem - var\(--bara/)
     expect(regula).toContain('scrollbar-gutter: stable')
+  })
+
+  it('titlul ecuației stă pe rândul lui, nu între grile, și celelalte grile îi lasă locul de la primul pas', async () => {
+    const gazda = await la('/?algoritm=MPI')
+    await comanda(gazda, 'laSfarsit')
+    const ecuatie = gazda.querySelector('.ecuatie')!
+    expect([...ecuatie.children].map((c) => c.className)).toEqual(['titlu-ecuatie', 'rand-ecuatie'])
+    expect(nume(gazda, '.rand-ecuatie')).toEqual(['B', 'z', 'y'])
+    // pe o scenă destul de lată, A stă pe rândul ecuației; înainte de fie B[n,n] titlul nu există încă
+    await cuScenaDe(1088, 15, async () => {
+      const larga = await la('/?algoritm=MPI')
+      expect([larga.querySelector('.titlu-ecuatie'), !!larga.querySelector('.grile.cu-titlu')]).toEqual([null, true])
+      await alege(larga, 'S_G')
+      expect(larga.querySelector('.cu-titlu')).toBeNull()
+    })
   })
 
   it('o matrice prea lată se derulează în cutia ei, cu vectorii lângă ea', async () => {
