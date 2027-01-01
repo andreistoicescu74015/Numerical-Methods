@@ -293,8 +293,8 @@ pentru k = 2 : n
       cu: 'LU',
       fel: 'structura',
       schimbare: {
-        ro: 'Prima coloană a lui L este cea a lui H, deci nu se calculează, iar prima linie a lui U se împarte separat, înaintea buclei principale. De la k = 2, din coloana k a lui L se calculează doar l_kk, pentru că, la k < n, l_{k+1,k} este chiar h_{k+1,k}, iar mai jos sunt zerouri; din fiecare sumă a lui Crout rămâne un singur produs.',
-        en: 'The first column of L is that of H, so it is not computed, and the first row of U is divided separately, before the main loop. From k = 2 on, only l_kk is computed from column k of L, because, for k < n, l_{k+1,k} is h_{k+1,k} itself, and further down there are zeros; a single product remains from each Crout sum.',
+        ro: 'Prima coloană a lui L este cea a lui H, deci nu se calculează, iar prima linie a lui U se împarte separat, înaintea buclei principale. De la k = 2, din coloana k a lui L se calculează doar l_kk, pentru că, la k < n, l_{k+1,k} este chiar h_{k+1,k}, iar mai jos sunt zerouri; din fiecare sumă a lui Crout care se mai calculează rămâne un singur produs.',
+        en: 'The first column of L is that of H, so it is not computed, and the first row of U is divided separately, before the main loop. From k = 2 on, only l_kk is computed from column k of L, because, for k < n, l_{k+1,k} is h_{k+1,k} itself, and further down there are zeros; a single product remains from each Crout sum that is still computed.',
       },
       castig: {
         ro: 'Costul scade de la ≈ 2n³/3 la 3n(n − 1)/2 flopi, cu aceiași factori și cu aceeași condiție: submatricele lider principale H[1], ..., H[n−1] nesingulare. La n = 8 sunt 84 de flopi în loc de 308.',
