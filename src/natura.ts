@@ -79,11 +79,11 @@ export function razaSpectrala(B: number[][]): number {
 const cuPatru = (rho: number): number => Number(rho.toPrecision(4))
 export const scrieRaza = (rho: number): number => (Math.abs(rho - 1) < 0.01 ? cuPatru(rho) : Number(rho.toPrecision(3)))
 
-// De ce parte a lui 1 este raza: 1 peste, -1 sub, iar 0 când este prea aproape ca să spună dacă metoda converge. Se judecă
-// numărul scris, ca de la același număr să nu se tragă două concluzii. ‖Bᵏ‖^(1/k) cu k = 2¹⁶ iese din rotunjiri și din
-// puterile lui k cu cel mult 5 · 10⁻⁴ mai mare decât raza, deci pragul lasă loc și ei, și rotunjirii de aici.
-const PRAG_RAZA = 1e-3
-export const fataDeUnu = (rho: number): -1 | 0 | 1 => (Math.abs(cuPatru(rho) - 1) < PRAG_RAZA * 1.001 ? 0 : rho < 1 ? -1 : 1)
+// De ce parte a lui 1 este raza: -1 sub, 1 peste, iar 0 când numărul calculat nu o spune. Se judecă numărul scris, ca de la
+// același număr să nu se tragă două concluzii. Cel calculat, ‖Bᵏ‖^(1/k) cu k = 2¹⁶, nu este niciodată sub rază, pentru că
+// ρᵏ este raza lui Bᵏ, deci cel mult ‖Bᵏ‖: scris sub 1, metoda converge. Peste rază poate fi cu până la 1.5 · 10⁻³, măsurat
+// pe blocuri Jordan de ordin 8, deci 1 și 1.001 pot veni și de la o rază de sub 1.
+export const fataDeUnu = (rho: number): -1 | 0 | 1 => (cuPatru(rho) < 1 ? -1 : cuPatru(rho) < 1.0015 ? 0 : 1)
 
 // Matricea de iteratie a metodei Jacobi, D⁻¹N = I - D⁻¹A, si a metodei Gauss-Seidel, L⁻¹U, cu
 // A = L - U: L este triunghiul inferior cu diagonala, U minus partea de deasupra diagonalei.

@@ -186,7 +186,7 @@ describe('starea ipotezelor pe valorile scrise', () => {
     expect(raza('JACOBI', [[4, 1], [1, 4]])).toMatchObject({ stare: 'tine', rho: expect.closeTo(0.25, 3) })
     // la [1 a; a 1], raza este |a|: hotărăște pragul comun cu nota de sub matrice
     const cuRaza = (a: number) => raza('JACOBI', [[1, a], [a, 1]]).stare
-    expect([0.998, 0.9995, 1, 1.0005, 1.002].map(cuRaza)).toEqual(['tine', 'laLimita', 'laLimita', 'laLimita', 'incalcata'])
+    expect([0.998, 0.9995, 1, 1.0005, 1.002].map(cuRaza)).toEqual(['tine', 'tine', 'laLimita', 'laLimita', 'incalcata'])
     const cuZero = raza('JACOBI', [[0, 1], [1, 1]])
     expect([cuZero.stare, cuZero.rho]).toEqual(['necunoscut', undefined])
   })

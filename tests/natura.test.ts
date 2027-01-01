@@ -3,6 +3,7 @@
 // intrari aleatoare este bateria din src/teste.ts, cu formele din inregistrarea fiecarui algoritm.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
+import { TEXTE } from '../src/i18n'
 import { abatere, aleatoare, blocaj, definitiiDin, faraGarantie, forma, incalcaIn, intrariDinDefinitii, textAbatere, textDinValoare, valoareDinText, type Definitie } from '../src/intrari'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
@@ -753,6 +754,8 @@ describe('valorile scrise de mână care nu au natura cerută', () => {
     expect(faraGarantie(A('1 1\n1 1.0000000001'), 0, gs)!.cheie).toBe('garantieGSLaLimita')
     // simetrică și singulară doar cum este scrisă: nu se poate hotărî dacă este pozitiv definită, dar dominantă sigur nu este
     expect([faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, jacobi)!.cheie, faraGarantie(A('0.1 0.3\n0.3 0.9'), 0, gs)!.cheie]).toEqual(['garantieJacobi', 'garantieGSLaLimita'])
+    // nu este sigur niciuna, deci textul nu întreabă care dintre ele este
+    expect([TEXTE.garantieGSLaLimita.ro, TEXTE.garantieGSLaLimita.en]).toEqual([expect.stringContaining('are măcar una dintre proprietățile'), expect.stringContaining('has at least one of these properties')])
     // fara dominanta, dar cu ρ < 1, deci Jacobi converge totusi: [1 0.6; 0.7 0.5], ρ = √(0.6 · 0.7 / 0.5)
     expect(faraGarantie(A('1 0.6\n0.7 0.5'), 0, jacobi)!.rho).toBeCloseTo(Math.sqrt(0.84), 3)
     // alte intrari si alti algoritmi nu au o astfel de conditie

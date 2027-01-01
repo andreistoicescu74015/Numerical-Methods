@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest'
 import { aleatoare, forma, valoareDinText, type Definitie } from '../src/intrari'
 import { algoritm } from '../src/biblioteca'
 import { TEXTE } from '../src/i18n'
-import { STRUCTURI, are, cerePatrata, fataDeUnu, genereaza, proprietati, scrieRaza, type Structura } from '../src/natura'
+import { STRUCTURI, are, cerePatrata, fataDeUnu, genereaza, proprietati, razaSpectrala, scrieRaza, type Structura } from '../src/natura'
 import { generator } from './ajutor'
 
 const chei = (A: number[][], it?: 'jacobi' | 'gs') => proprietati(A, it).map((p) => p.cheie)
@@ -142,6 +142,14 @@ describe('tipurile de matrice din meniu', () => {
     const concluzii = new Map<number, Set<number>>()
     for (let r = 0.98; r < 1.02; r += 0.00007) concluzii.set(scrieRaza(r), (concluzii.get(scrieRaza(r)) ?? new Set()).add(fataDeUnu(r)))
     for (const [scris, c] of concluzii) expect(c.size, String(scris)).toBe(1)
+    // Numărul calculat nu este sub rază nici la matrice departe de normale, unde puterile cresc întâi mult: pe un bloc Jordan
+    // raza este elementul de pe diagonală.
+    for (const n of [2, 3, 5, 8])
+      for (const r of [0.9985, 0.9999, 1]) {
+        const calculata = razaSpectrala(Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? r : j === i + 1 ? 50 : 0))))
+        expect([calculata >= r, calculata < r + 1.5e-3], `n = ${n}, raza ${r}`).toEqual([true, true])
+        expect(fataDeUnu(calculata), `n = ${n}, raza ${r}`).toBeLessThan(1)
+      }
   })
 
   it('butoanele de dimensiune: matricea primește forma cerută, iar b o urmează', () => {
