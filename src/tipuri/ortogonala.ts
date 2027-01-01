@@ -226,8 +226,8 @@ const tip: TipMatrice = {
       },
       formula: 'RQ = R V R, \\qquad |(RQ)_{ij}| = |v_{ij}|',
       motiv: {
-        ro: 'R este diagonală, cu 1 și −1 pe diagonală, deci R⁻¹ = R, Q = VR și RQ = RVR. Elementul (i, j) al acestui produs este r_ii v_ij r_jj. Un șir de pași QR fără deplasare stă deci pe loc: modulele elementelor nu se schimbă niciodată, iar valorile proprii nu apar. Cu o deplasare μ, factorizarea se face pe V − μI, care în general nu mai este ortogonală.',
-        en: 'R is diagonal, with 1 and −1 on the diagonal, so R⁻¹ = R, Q = VR and RQ = RVR. Entry (i, j) of this product is r_ii v_ij r_jj. A sequence of QR steps without a shift therefore stays in place: the absolute values of the entries never change, and the eigenvalues do not appear. With a shift μ, the factorization is made on V − μI, which in general is no longer orthogonal.',
+        ro: 'R este diagonală, cu 1 și −1 pe diagonală, deci R⁻¹ = R, Q = VR și RQ = RVR. Elementul (i, j) al acestui produs este r_ii v_ij r_jj. Un șir de pași QR fără deplasare stă deci pe loc: modulele elementelor nu se schimbă niciodată, iar valorile proprii nu ajung toate pe diagonală, dacă V nu este deja diagonală. Cu o deplasare μ, factorizarea se face pe V − μI, care în general nu mai este ortogonală.',
+        en: 'R is diagonal, with 1 and −1 on the diagonal, so R⁻¹ = R, Q = VR and RQ = RVR. Entry (i, j) of this product is r_ii v_ij r_jj. A sequence of QR steps without a shift therefore stays in place: the absolute values of the entries never change, and the eigenvalues do not all reach the diagonal, unless V is already diagonal. With a shift μ, the factorization is made on V − μI, which in general is no longer orthogonal.',
       },
       notiune: 'proprii_ortogonala',
       are: [{ natura: 'ortogonala' }],

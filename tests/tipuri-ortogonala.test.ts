@@ -94,6 +94,19 @@ describe('o rotație și un reflector', () => {
     expect(are('ortogonala', S)).toBe(true)
   })
 
+  it('un pas QR nu duce valorile proprii pe diagonală: ele au modulul 1, iar acolo unul este mai mic, dacă V nu este diagonală', () => {
+    const { motiv } = tip.afirmatii.find((a) => a.operatie === 'pasQR')!
+    expect([motiv.ro.includes('dacă V nu este deja diagonală'), motiv.en.includes('unless V is already diagonal')]).toEqual([true, true])
+    const celMaiMic = (A: M) => Math.min(...A.map((l, i) => Math.abs(l[i])))
+    for (let k = 0; k < 50; k++) {
+      const V = ortogonala(4, rnd)
+      const X = calculeaza('pasQR', V)!.X!
+      expect(celMaiMic(V)).toBeLessThan(1 - 1e-9)
+      expect(celMaiMic(X)).toBeCloseTo(celMaiMic(V), 9)
+    }
+    expect(calculeaza('pasQR', [[1, 0], [0, -1]])!.X).toEqual([[1, 0], [0, -1]])
+  })
+
   it('factorul U este ortogonal doar când V este diagonală: pe matrice pline nu iese niciodată', () => {
     for (let k = 0; k < 50; k++) {
       const V = ortogonala(4, rnd)
