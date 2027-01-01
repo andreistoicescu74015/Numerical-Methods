@@ -235,8 +235,8 @@ describe('faptele din "Când îl alegi"', () => {
     expect([rest([[1], [1]], [1, 0], [0]), rest([[1], [0]], [1, -1], [0])]).toEqual([1, Math.SQRT2])
   })
 
-  it('MP: cu celelalte valori proprii de zece ori mai mici ajung puține iterații din orice pornire la întâmplare; cu una apropiată, multe; produsul Ay nu are nevoie de zerouri', () => {
-    spune('MP', 'Când se cere un vector propriu al valorii proprii dominante, iar celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar produsul Ay poate sări peste zerourile lui A.', 'When an eigenvector of the dominant eigenvalue is asked for, and the others are much smaller in absolute value: from almost any start it converges fast, and the product Ay can skip the zeros of A.')
+  it('MP: cu celelalte valori proprii de zece ori mai mici și cea dominantă fără repetare ajung puține iterații din orice pornire la întâmplare; cu una apropiată sau cu cea dominantă repetată, multe; produsul Ay nu are nevoie de zerouri', () => {
+    spune('MP', 'Când se cere un vector propriu al valorii proprii dominante, iar ea nu se repetă și celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar Ay poate sări peste zerouri.', 'When an eigenvector of the dominant eigenvalue is sought, this value does not repeat, and the others are much smaller in absolute value: from almost any start it converges fast, and Ay can skip zeros.')
     let [repede, incet] = [0, 1000]
     pentruToate((n, rnd, unde) => {
       const samanta = Math.floor(rnd() * 1e6)
@@ -253,6 +253,19 @@ describe('faptele din "Când îl alegi"', () => {
     })
     expect(repede).toBeLessThanOrEqual(12)
     expect(incet).toBeGreaterThan(50)
+    // si pe o matrice care nu este simetrica, cu un bloc Jordan al valorii 1, de ordinul n - 1, in locul celorlalte valori
+    pentruToate((n, rnd, unde) => {
+      if (n > 6) return
+      const { T, invers } = cuVectoriProprii(Array(n).fill(1), rnd)
+      const J = unitate(n).map((l, i) => l.map((v, j) => (i === 0 ? 10 * v : j === i + 1 ? 1 : v)))
+      const A = ori(ori(T, J), invers)
+      const rez = ruleaza('MP', { A, y: vector(n, rnd), tol: 1e-12, maxiter: 200 })
+      expect([rez.final, norma(peVector(A, vec(rez, 'y')).map((z, i) => z - 10 * vec(rez, 'y')[i])) < 1e-3 * norma(A.flat())], unde).toEqual(['gata', true])
+      expect(rez.scalari.i, unde).toBeLessThanOrEqual(20)
+    })
+    // 10 se repeta si are un singur vector propriu, e_1: la oprire, y este inca departe de el
+    const repetata = ruleaza('MP', { A: [[10, 1, 0], [0, 10, 0], [0, 0, 1]], y: [1, 1, 1], tol: 1e-6, maxiter: 200 })
+    expect([repetata.final, repetata.scalari.i > 50, Math.abs(vec(repetata, 'y')[1]) > 0.1]).toEqual(['gata', true, true])
     const y = vector(16, generator(3))
     expect(abatereV(peNenule(GRILA, y), peVector(GRILA, y))).toBe(0)
     // "aproape": pornita chiar dintr-un vector al altei valori, ramane acolo
