@@ -337,8 +337,8 @@ pentru k = 1 : n-1
         en: 'The pivot is searched in the whole block A(k:n, k:n), not only in column k. Besides rows, columns are swapped too, recorded in the vector q, so the factorization is PAQ = LU, not PA = LU.',
       },
       castig: {
-        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus GPC are, în calcul exact, o margine mai mică a creșterii elementelor (≈ 3570 la n = 100, față de 2ⁿ⁻¹ ≈ 6 · 10²⁹ la GPP); în schimb GPC face ≈ n³/3 comparații, nu ≈ n²/2, și are nevoie și de vectorul q. Pe A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], elementele cresc de 8 ori la GPP și de 2 ori la GPC.',
-        en: 'The flops are the same, and from n = 3 on GPC has, in exact arithmetic, a smaller bound on the growth of the entries (≈ 3570 at n = 100, against 2ⁿ⁻¹ ≈ 6 · 10²⁹ for GPP); in exchange GPC makes ≈ n³/3 comparisons, not ≈ n²/2, and also needs the vector q. On A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1], the entries grow 8 times with GPP and 2 times with GPC.',
+        ro: 'Flopii sunt aceiași, iar de la n = 3 în sus GPC are, în calcul exact, o margine mai mică a creșterii elementelor (≈ 3570 la n = 100, față de 2ⁿ⁻¹ ≈ 6 · 10²⁹ la GPP); în schimb GPC face ≈ n³/3 comparații, nu ≈ n²/2, și are nevoie și de vectorul q. Pe A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1] elementele cresc de 8 ori la GPP și de 2 ori la GPC.',
+        en: 'The flops are the same, and from n = 3 on GPC has, in exact arithmetic, a smaller bound on the growth of the entries (≈ 3570 at n = 100, against 2ⁿ⁻¹ ≈ 6 · 10²⁹ for GPP); in exchange GPC makes ≈ n³/3 comparisons, not ≈ n²/2, and also needs the vector q. On A = [1 0 0 1; −1 1 0 1; −1 −1 1 1; −1 −1 −1 1] the entries grow 8 times with GPP and 2 times with GPC.',
       },
     },
   ],
