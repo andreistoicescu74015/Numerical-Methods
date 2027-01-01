@@ -10,14 +10,14 @@ const natura: DefNatura = {
   notiune: 'reflector',
   abateri: {
     naturaScalarReflector: {
-      ro: 'Cu acest {0}, I − uuᵀ/{0} nu este un reflector: jumătate din {0}² + u_2² + ... + u_m² este {1}, nu {0}.',
-      en: 'With this {0}, I − uuᵀ/{0} is not a reflector: half of {0}² + u_2² + ... + u_m² is {1}, not {0}.',
+      ro: 'Cu acest {0}, I − uuᵀ/{0} nu este un reflector: jumătate din {0}² + u_2² + ... + u_m² este {1}, nu {0} = {2}.',
+      en: 'With this {0}, I − uuᵀ/{0} is not a reflector: half of {0}² + u_2² + ... + u_m² is {1}, not {0} = {2}.',
     },
   },
   incalca(v, { cu: [u] }) {
     if (!esteVector(u)) return null
     const j = nuEsteReflector(u.slice(1), v)
-    return j === null ? null : abatere('naturaScalarReflector', j)
+    return j === null ? null : abatere('naturaScalarReflector', ...j)
   },
 }
 

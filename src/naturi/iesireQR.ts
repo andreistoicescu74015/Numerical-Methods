@@ -19,7 +19,7 @@ const natura: DefNatura = {
     if (!esteVector(beta)) return null
     for (let k = 0; k < Math.min(beta.length, v[0].length); k++) {
       const j = nuEsteReflector(v.slice(k + 1).map((l) => l[k]), beta[k])
-      if (j !== null) return abatere('naturaReflectori', k + 1, j, beta[k])
+      if (j !== null) return abatere('naturaReflectori', k + 1, ...j)
     }
     return null
   },
