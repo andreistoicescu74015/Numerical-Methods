@@ -20,7 +20,7 @@ export const VARIABILE = {
   la: { ro: 'la {0}:', en: 'at {0}:' },
   // în locul valorii unui tablou de numere
   inGrila: { ro: 'în grilă', en: 'in the grid' },
-  // {0}: pozițiile, "p_2" sau "p_2, p_3"
-  necalculat: { ro: '{0} nu este încă calculat', en: '{0} is not computed yet' },
-  necalculate: { ro: '{0} nu sunt încă calculate', en: '{0} are not computed yet' },
+  // {0}: pozițiile, "p_2" sau "p_2, p_3"; fără "încă": o rulare oprită nu le mai calculează
+  necalculat: { ro: '{0} nu are o valoare calculată', en: '{0} has no computed value' },
+  necalculate: { ro: '{0} nu au o valoare calculată', en: '{0} have no computed value' },
 } satisfies Dictionar

@@ -55,7 +55,7 @@ describe('rândurile', () => {
     expect(citite(g)).toEqual([
       ['k', '1', 'indice de buclă, scris pe marginea grilei'],
       ['i_k', '3', 'linia celui mai mare element, în modul, din coloana k, de la diagonală în jos'],
-      ['p', '(3, 0)', 'pk este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimicp2 nu este încă calculat'],
+      ['p', '(3, 0)', 'pk este linia adusă pe locul k la pasul k; k, dacă nu s-a schimbat nimicp2 nu are o valoare calculată'],
     ])
     expect([...g.querySelectorAll('.necalculata')].map((x) => x.textContent)).toEqual(['0'])
   })
@@ -63,7 +63,21 @@ describe('rândurile', () => {
   it('mai multe poziții necalculate se numesc toate, cu acordul lor', async () => {
     const A = [[2, 1, 0, 0, 1], [1, 3, 1, 0, 0], [0, 1, 4, 1, 0], [0, 0, 1, 5, 1], [1, 0, 0, 1, 6]]
     const r = rulare('GPP', { intrari: { A } }).randuri('tact', 4)
-    expect((await deseneaza(r)).querySelector('.necalculat')!.textContent).toBe('p2, p3, p4 nu sunt încă calculate')
+    expect((await deseneaza(r)).querySelector('.necalculat')!.textContent).toBe('p2, p3, p4 nu au o valoare calculată')
+  })
+
+  it('o poziție la care rularea oprită nu a mai ajuns nu este anunțată ca și cum ar urma', async () => {
+    // coloana 1 este zero, deci împărțirea la pivot oprește rularea la k = 1
+    const d = rulare('GPP', { intrari: { A: [[0, 1, 2], [0, 3, 4], [0, 5, 7]] } })
+    const r = d.randuri('tact', -1)
+    expect(d.rez.final).toBe('eroare')
+    expect(scurt(r)).toContainEqual(['p', '1 0*'])
+    const scris = []
+    for (const limba of ['ro', 'en']) {
+      window.history.replaceState(null, '', `/?limba=${limba}`)
+      scris.push((await deseneaza(r)).querySelector('.necalculat')!.textContent)
+    }
+    expect(scris).toEqual(['p2 nu are o valoare calculată', 'p2 has no computed value'])
   })
 
   it('JACOBI: întâi scalarii, apoi tablourile; x, o intrare, lipsește', () => {
