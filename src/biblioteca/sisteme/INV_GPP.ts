@@ -190,12 +190,25 @@ const fisa: Fisa = {
       greseala: {
         loc: CARTE,
         scrie: {
-          ro: 'În cartea cursului, comentariile de la cele două sume sunt "relația (2.45), primele k linii" și "relația (2.45), celelalte linii".',
-          en: 'In the course book, the comments next to the two sums are "relația (2.45), primele k linii" (relation (2.45), the first k rows) and "relația (2.45), celelalte linii" (relation (2.45), the other rows).',
+          ro: 'În cartea cursului, comentariile de la cele două sume sunt "relația (2.45), primele k linii" și "relația (2.45), celelalte linii", iar în textul de deasupra algoritmului multiplicatorii coloanei curente sunt "necesari pentru calculul din (2.45)".',
+          en: 'In the course book, the comments next to the two sums are "relația (2.45), primele k linii" (relation (2.45), the first k rows) and "relația (2.45), celelalte linii" (relation (2.45), the other rows), and in the text above the algorithm the multipliers of the current column are "necesari pentru calculul din (2.45)" (needed for the computation in (2.45)).',
         },
         corect: {
           ro: 'Relația care dă elementele lui X M_k este (2.44). Numărul (2.45) îl are o relație de mai târziu, de la condiționarea sistemelor: x̂ = x + Δx, unde Δx este perturbația soluției.',
           en: 'The relation that gives the entries of X M_k is (2.44). The number (2.45) belongs to a later relation, at the conditioning of systems: x̂ = x + Δx, where Δx is the perturbation of the solution.',
+        },
+      },
+    },
+    {
+      greseala: {
+        loc: { doc: 'carte', loc: 'secțiunea 2.6' },
+        scrie: {
+          ro: 'Despre algoritmul INV_GPP, cartea cursului scrie: "memoria utilizată M_(INV_GPP) = n²".',
+          en: 'About algorithm INV_GPP, the course book writes: "memoria utilizată M_(INV_GPP) = n²" (the memory used).',
+        },
+        corect: {
+          ro: 'Pe lângă cele n² locații ale lui A, algoritmul folosește vectorii p și g, de câte n − 1 componente, numiți chiar în carte înaintea lui. În total sunt n² + 2(n − 1) ≈ n² locații.',
+          en: 'Besides the n² locations of A, the algorithm uses the vectors p and g, with n − 1 components each, which the book itself names before it. In all there are n² + 2(n − 1) ≈ n² locations.',
         },
       },
     },
