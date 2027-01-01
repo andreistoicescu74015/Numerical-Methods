@@ -68,15 +68,15 @@ const fisa: Fisa = {
     en: 'Computes the determinant of A. It triangularizes A with GPP, multiplies the entries on the diagonal of U, then changes the sign of the product once for every step at which GPP swapped two different rows (p_k ≠ k). The row subtractions of the elimination do not change the determinant, and every swap of two rows changes its sign.',
   },
   precizie: {
-    ro: 'În dublă precizie produsul pivoților poate ieși din domeniul numerelor reprezentabile, deși A este nesingulară: pentru diag(10⁻²⁰⁰, 10⁻²⁰⁰) determinantul, 10⁻⁴⁰⁰, iese 0, iar pentru diag(10²⁰⁰, 10²⁰⁰) algoritmul se oprește la înmulțire. Depășirea se evită dacă se adună logaritmii modulelor pivoților și se ține semnul separat.',
-    en: 'In double precision the product of the pivots can leave the range of representable numbers, although A is nonsingular: for diag(10⁻²⁰⁰, 10⁻²⁰⁰) the determinant, 10⁻⁴⁰⁰, comes out 0, and for diag(10²⁰⁰, 10²⁰⁰) the algorithm stops at the multiplication. This is avoided by adding the logarithms of the absolute values of the pivots and keeping the sign separately.',
+    ro: 'În dublă precizie produsul pivoților, chiar și doar al primilor, poate ieși din domeniul numerelor reprezentabile, deși A este nesingulară: pentru diag(10⁻²⁰⁰, 10⁻²⁰⁰) determinantul, 10⁻⁴⁰⁰, iese 0, iar pentru diag(10²⁰⁰, 10²⁰⁰, 10⁻²⁰⁰), cu determinantul 10²⁰⁰, algoritmul se oprește la înmulțire. Dacă niciun pivot nu este 0, depășirea se evită adunând logaritmii modulelor pivoților și ținând semnul separat.',
+    en: 'In double precision the product of the pivots, even of only the first ones, can leave the range of representable numbers, although A is nonsingular: for diag(10⁻²⁰⁰, 10⁻²⁰⁰) the determinant, 10⁻⁴⁰⁰, comes out 0, and for diag(10²⁰⁰, 10²⁰⁰, 10⁻²⁰⁰), whose determinant is 10²⁰⁰, the algorithm stops at the multiplication. If no pivot is 0, overflow and underflow are avoided by adding the logarithms of the absolute values of the pivots and keeping the sign separately.',
   },
   echivalent: [
     {
       apel: 'numpy.linalg.det(A)',
       diferenta: {
-        ro: 'Folosește tot o factorizare cu pivotare parțială, dar nu se oprește la un pivot nul: întoarce 0. La depășire întoarce inf, cu un avertisment.',
-        en: 'It also uses a factorization with partial pivoting, but does not stop at a zero pivot: it returns 0. On overflow it returns inf, with a warning.',
+        ro: 'Folosește tot o factorizare cu pivotare parțială, dar nu se oprește la un pivot nul: întoarce 0. Pentru diag(10²⁰⁰, 10²⁰⁰, 10⁻²⁰⁰) dă ≈ 10²⁰⁰, iar când determinantul însuși depășește, întoarce inf, cu un avertisment.',
+        en: 'It also uses a factorization with partial pivoting, but does not stop at a zero pivot: it returns 0. For diag(10²⁰⁰, 10²⁰⁰, 10⁻²⁰⁰) it gives ≈ 10²⁰⁰, and when the determinant itself overflows, it returns inf, with a warning.',
       },
     },
     {
@@ -237,10 +237,10 @@ pentru k = 1 : n-1
       id: 'depasire-superioara',
       titlu: { ro: 'pivoți foarte mari: depășire superioară', en: 'very large pivots: overflow' },
       explicatie: {
-        ro: 'GPP ajunge la capăt, dar det A = 10⁴⁰⁰ este mai mare decât orice număr reprezentabil în dublă precizie, așa că rularea se oprește la a doua înmulțire a pivoților.',
-        en: 'GPP runs to the end, but det A = 10⁴⁰⁰ is larger than any number representable in double precision, so the run stops at the second multiplication of the pivots.',
+        ro: 'GPP ajunge la capăt, dar produsul primilor doi pivoți, 10⁴⁰⁰, este mai mare decât orice număr reprezentabil în dublă precizie, așa că rularea se oprește la a doua înmulțire. Determinantul însuși, 10²⁰⁰, este reprezentabil.',
+        en: 'GPP runs to the end, but the product of the first two pivots, 10⁴⁰⁰, is larger than any number representable in double precision, so the run stops at the second multiplication. The determinant itself, 10²⁰⁰, is representable.',
       },
-      valori: { A: [[1e200, 0], [0, 1e200]] },
+      valori: { A: [[1e200, 0, 0], [0, 1e200, 0], [0, 0, 1e-200]] },
       final: 'eroare',
     },
   ],
