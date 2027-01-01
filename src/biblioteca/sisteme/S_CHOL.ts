@@ -32,8 +32,8 @@ const fisa: Fisa = {
     en: 'Solves Ax = b when A is symmetric and positive definite, in three steps. First it writes A = LLᵀ with algorithm CHOL, which leaves L in the lower triangle of A. The system is then L(Lᵀx) = b: with the notation y = Lᵀx, it solves Ly = b by forward substitution, then Lᵀx = y by back substitution. A single triangular factor serves both: L for the first system and its transpose for the second. If CHOL finds that A is not positive definite, it stops, and S_CHOL stops with it.',
   },
   precizie: {
-    ro: 'Rotunjirile pot opri rularea și la o matrice pozitiv definită, când ea este aproape de una care nu este: pentru A = [1 1.14; 1.14 1.3], calculat cu 3 cifre, sub al doilea radical din CHOL iese 0 în loc de 0.0004, iar algoritmul spune greșit că A nu este pozitiv definită.',
-    en: 'Rounding can stop the run also on a positive definite matrix, when it is close to one that is not: for A = [1 1.14; 1.14 1.3], computed with 3 digits, 0 comes out under the second square root of CHOL instead of 0.0004, and the algorithm wrongly says that A is not positive definite.',
+    ro: 'Rotunjirile pot opri rularea și la o matrice pozitiv definită, când ea este aproape de una care nu este: pentru A = [1 1.14; 1.14 1.3], calculat cu 3 cifre, sub al doilea radical din CHOL iese 0 în loc de 0.0004, iar algoritmul spune greșit că A nu este pozitiv definită. Rotunjirile pot și ascunde că A nu este pozitiv definită: pentru A = [2 2; 2 2], care este singulară, în dublă precizie, sub al doilea radical din CHOL iese ≈ 4.4 · 10⁻¹⁶ în loc de 0, iar S_CHOL ajunge la capăt, fără niciun semnal, deși sistemul nu are soluție unică.',
+    en: 'Rounding can stop the run also on a positive definite matrix, when it is close to one that is not: for A = [1 1.14; 1.14 1.3], computed with 3 digits, 0 comes out under the second square root of CHOL instead of 0.0004, and the algorithm wrongly says that A is not positive definite. Rounding can also hide that A is not positive definite: for A = [2 2; 2 2], which is singular, in double precision, ≈ 4.4 · 10⁻¹⁶ comes out under the second square root of CHOL instead of 0, and S_CHOL runs to the end, with no signal, although the system has no unique solution.',
   },
   alegere: {
     ro: 'Când A este simetrică și pozitiv definită, iar n ≥ 4: S_CHOL face mai puțini flopi decât S_GPP, iar când n este mare, de aproape două ori mai puțini.',
@@ -135,6 +135,16 @@ x ← UTRIS(L^T, y)`,
         en: 'CHOL reads only the lower triangle, so it does not see that a_12 = 1 differs from a_21 = 2. S_CHOL runs to the end, with no signal, with x = (0.6875, 1.125), the solution of the system with the matrix [4 2; 2 5]. The solution of Ax = b is (1, 1).',
       },
       valori: { A: [[4, 1], [2, 5]], b: [5, 7] },
+      final: 'altRezultat',
+    },
+    {
+      id: 'singulara',
+      titlu: { ro: 'rotunjirile ascund că A este singulară', en: 'rounding hides that A is singular' },
+      explicatie: {
+        ro: 'A este simetrică, dar singulară, deci nu este pozitiv definită, iar sistemul nu are nicio soluție. În calcul exact, la pasul 2 CHOL ar găsi α = 2 − (√2)² = 0 și s-ar opri. În dublă precizie, l_21 = 2/√2 iese puțin mai mic decât √2, deci α ≈ 4.4 · 10⁻¹⁶ și l_22 ≈ 2.1 · 10⁻⁸: S_CHOL ajunge la capăt, fără niciun semnal, cu x ≈ (−2.25 · 10¹⁵, 2.25 · 10¹⁵).',
+        en: 'A is symmetric but singular, so it is not positive definite, and the system has no solution. In exact arithmetic, at step 2 CHOL would find α = 2 − (√2)² = 0 and stop. In double precision, l_21 = 2/√2 comes out slightly smaller than √2, so α ≈ 4.4 · 10⁻¹⁶ and l_22 ≈ 2.1 · 10⁻⁸: S_CHOL runs to the end, with no signal, with x ≈ (−2.25 · 10¹⁵, 2.25 · 10¹⁵).',
+      },
+      valori: { A: [[2, 2], [2, 2]], b: [1, 2] },
       final: 'altRezultat',
     },
     {
