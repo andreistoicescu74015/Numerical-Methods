@@ -64,8 +64,8 @@ const invariant: Invariant = {
     return c < tabloul(m.stare, 'H').n - 1
       ? qt
       : {
-          ro: `${qt.ro} Cu toți reflectorii, Q_${c} este Q din M = QR, iar matricea este H′; dacă H este superior Hessenberg, și H′ este, până la rotunjiri.`,
-          en: `${qt.en} With all the reflectors, Q_${c} is the Q of M = QR and the matrix is H′; if H is upper Hessenberg, so is H′, up to roundings.`,
+          ro: `${qt.ro} Cu toți reflectorii, Q_${c} este Q din M = QR, iar matricea este H′; dacă H este superior Hessenberg, și H′ este, în calcul exact.`,
+          en: `${qt.en} With all the reflectors, Q_${c} is the Q of M = QR and the matrix is H′; if H is upper Hessenberg, so is H′, in exact arithmetic.`,
         }
   },
   seMentine: {
@@ -79,9 +79,7 @@ const invariant: Invariant = {
     const [H, S] = [tabloul(m.intrari, 'H'), tabloul(m.stare, 'H')]
     const Q = produsul(tabloul(m.stare, 'M'), sirul(m.stare, 'β').d, m.completi)
     const fata = normaMax(asemanare(Q, H).d.map((x, k) => x - S.d[k]))
-    // zerourile rămân ale lui H′ doar când H le avea
-    const zerouri = m.completi === H.n - 1 && subSubdiagonala(H) === 0 ? subSubdiagonala(S) : 0
-    return Math.max(fata, zerouri) / scara(H.d)
+    return fata / scara(H.d)
   },
 }
 
@@ -100,8 +98,8 @@ const fisa: Fisa = {
     en: 'Merges two consecutive QR steps for eigenvalues into a single one, on an upper Hessenberg matrix H. Their shifts, μ_1 and μ_2, are the eigenvalues of the 2 × 2 block in the lower right corner of H. They can be complex conjugate, but they enter the computation only through their sum, s, and their product, p, which are real. The matrix M = H² − sH + pI = (H − μ_1I)(H − μ_2I) is formed, M = QR is factorized, and H is replaced by H′ = QᵀHQ, which has the same eigenvalues and is again upper Hessenberg. The matrix Q is not formed: the reflectors of the factorization are applied in turn, on the left and on the right of H. Repeated, the step makes, as a rule, one of the last two subdiagonal entries tend to 0, so that an eigenvalue or a 2 × 2 block splits off at the bottom. For n ≤ 2 the matrix stays unchanged: for n = 2, s and p are the very sum and product of the eigenvalues of H, so M is zero, and for n = 1 there is no 2 × 2 block.',
   },
   precizie: {
-    ro: 'Când H este superior Hessenberg, elementele de sub prima subdiagonală a lui H′ sunt 0 în calcul exact, dar algoritmul le calculează, nu scrie zerouri, deci ele ies, de regulă, de ordinul rotunjirilor.',
-    en: 'When H is upper Hessenberg, the entries below the first subdiagonal of H′ are 0 in exact arithmetic, but the algorithm computes them instead of writing zeros, so as a rule they come out of the order of the roundings.',
+    ro: 'Când H este superior Hessenberg, elementele de sub prima subdiagonală a lui H′ sunt 0 în calcul exact, dar algoritmul le calculează, nu scrie zerouri, deci ele ies, de regulă, de ordinul rotunjirilor. Când primele coloane ale lui M ies foarte mici, după o anulare, ele pot fi mult mai mari.',
+    en: 'When H is upper Hessenberg, the entries below the first subdiagonal of H′ are 0 in exact arithmetic, but the algorithm computes them instead of writing zeros, so as a rule they come out of the order of the roundings. When the first columns of M come out very small, after a cancellation, they can be much larger.',
   },
   alegere: {
     ro: 'Când blocul 2 × 2 din dreapta jos al lui H are valori proprii complexe: amândouă devin deplasări, iar calculele rămân reale. Dacă H este ireductibilă, IT_QR2 face pasul cu mai puțini flopi.',
@@ -233,6 +231,16 @@ pentru k = 1 : n-1
       final: 'gata',
     },
     {
+      id: 'blocuri-egale',
+      titlu: { ro: 'primele două coloane ale lui M, foarte mici', en: 'the first two columns of M, very small' },
+      explicatie: {
+        ro: 'Cele două blocuri [1 2; 3 4] de pe diagonală sunt egale, iar între ele stă doar h_32 = 10⁻⁸. Termenii primelor două coloane ale lui M, de ordinul 10, aproape se anulează: rămân numere de ordinul 10⁻⁸, cu rotunjirile termenilor în ele. De aceea elementele lui H′ de sub prima subdiagonală au modulul până la 7.1 · 10⁻⁸, nu de ordinul 10⁻¹⁶. H′ este totuși QᵀHQ, până la rotunjiri. IT_QR2 scrie zerouri în aceste poziții.',
+        en: 'The two blocks [1 2; 3 4] on the diagonal are equal, and between them there is only h_32 = 10⁻⁸. The terms of the first two columns of M, of the order of 10, almost cancel: numbers of the order of 10⁻⁸ are left, with the roundings of the terms in them. So the entries of H′ below the first subdiagonal have absolute values up to 7.1 · 10⁻⁸, not of the order of 10⁻¹⁶. H′ is still QᵀHQ, up to roundings. IT_QR2 writes zeros in these positions.',
+      },
+      valori: { H: [[1, 2, 1, 0], [3, 4, 0, 1], [0, 1e-8, 1, 2], [0, 0, 3, 4]] },
+      final: 'gata',
+    },
+    {
       id: 'ordin-2',
       titlu: { ro: 'n = 2: nimic de făcut', en: 'n = 2: nothing to do' },
       explicatie: {
@@ -297,14 +305,22 @@ pentru k = 1 : n-1
     const nou = matrice(d, 'H', 'stare')
     if (H.n <= 2) return [reziduu({ ro: 'H′ față de H', en: 'H′ against H' }, nou, H)]
     const F = matrice(d, 'M', 'stare')
-    const Q = produsul(F, vector(d, 'β', 'stare').d)
+    const [Q, R] = [produsul(F, vector(d, 'β', 'stare').d), superior(F, true)]
     const { M, marime } = matriceaM(H)
     return [
-      reziduu({ ro: 'QR față de M = H² − sH + pI, cu Q și R din M și β', en: 'QR against M = H² − sH + pI, with Q and R from M and β' }, produs(Q, superior(F, true)), M, marime),
+      reziduu({ ro: 'QR față de M = H² − sH + pI, cu Q și R din M și β', en: 'QR against M = H² − sH + pI, with Q and R from M and β' }, produs(Q, R), M, marime),
       reziduu({ ro: 'QᵀHQ față de H′', en: 'QᵀHQ against H′' }, asemanare(Q, H), nou, scara(H.d)),
+      // În calcul exact H′R = RH, superior Hessenberg când H este. Când o coloană a lui M iese mult mai mică decât termenii ei,
+      // rotunjirile lor îi strică direcția, iar zerourile lui H′ ies cu atât mai mari, oricum s-ar face factorizarea; în H′R
+      // ele sunt înmulțite la loc cu mărimea coloanei.
+      {
+        text: { ro: 'H′R față de 0 sub prima subdiagonală, raportat la mărimea lui H și a termenilor lui M', en: 'H′R against 0 below the first subdiagonal, relative to the size of H and of the terms of M' },
+        fel: 'reziduu',
+        valoare: subSubdiagonala(produs(nou, R)) / (scara(H.d) * marime),
+      },
       {
         text: { ro: 'cel mai mare modul al unui element de sub prima subdiagonală a lui H′, față de cel mai mare din H', en: 'the largest absolute value of an entry below the first subdiagonal of H′, against the largest in H' },
-        fel: 'reziduu',
+        fel: 'valoare',
         valoare: subSubdiagonala(nou) / scara(H.d),
       },
       ...randuriDeplasari(H),
