@@ -75,6 +75,8 @@ export interface Intrare {
   aleator?: string
   // Intrarea este o iesire a altui algoritm: u si β ale lui RF sunt date de RFG. "aleator" il ruleaza pe o valoare a primei
   // lui intrari si ii ia iesirea `iesire`, odata cu celelalte intrari care vin de la el; `cu` da restul intrarilor lui.
+  // Cand prima dintre ele este o matrice, tipul ei se poate alege din meniu; atunci algoritmul nu se ruleaza, deci natura
+  // fiecareia dintre celelalte trebuie sa genereze o valoare potrivita cu orice matrice: la GQR, β cu zerouri.
   vineDin?: IntrareAzi['vineDin']
   // intrarile de care depinde o ipoteza, latimile benzii, dimensiunea luata de la alta intrare, ca in `Algoritm`
   cu?: IntrareAzi['cu']

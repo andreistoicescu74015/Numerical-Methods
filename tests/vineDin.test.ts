@@ -2,8 +2,10 @@
 // toate din aceeasi rulare, ca perechea (u, β) sau (A, β) sa se potriveasca.
 import { describe, expect, it } from 'vitest'
 import { BIBLIOTECA, algoritm, type Intrare } from '../src/biblioteca'
-import { aleatoare, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
-import { generator } from './ajutor'
+import { abatere, abatereDimensiune, aleatoare, definitiiDin, forma, intrariDinDefinitii, type Definitie } from '../src/intrari'
+import { verifica } from '../src/motor/verificare'
+import { STRUCTURI } from '../src/natura'
+import { generator, ruleaza } from './ajutor'
 
 const text = { ro: '', en: '' }
 const dinQR = (nume: string, tip: Intrare['tip'], rest: Partial<Intrare> = {}): Intrare => ({ nume, tip, exemplu: 0, descriere: text, vineDin: { algoritm: 'QR', iesire: nume }, ...rest })
@@ -51,12 +53,29 @@ describe('intrările date de alt algoritm', () => {
     expect(aleatoare(DEFS, 0, QR, generator(9), { forma: [1, 1] })[1].text).toBe('0')
   })
 
-  it('natura primei intrări este a valorii care se dă algoritmului, iar un tip ales din meniu nu mai trece prin el', () => {
+  it('natura primei intrări este a valorii care se dă algoritmului', () => {
     const cuNatura = [dinQR('A', 'matrice', { natura: 'coloaneIndependente' }), ...QR.slice(1)]
     expect(forma(aleatoare(DEFS, 0, cuNatura, generator(4), { forma: [3, 3] })[0])).toEqual([4, 3])
-    const aleasa = aleatoare(DEFS, 0, QR, generator(5), { structura: 'diagonala' })
-    expect((intrariDinDefinitii(aleasa).A as number[][]).every((l, i) => l.every((x, j) => i === j || x === 0))).toBe(true)
-    expect(aleatoare(aleasa, 1, QR, generator(6))[0].text).toBe(aleasa[0].text)
+  })
+
+  it('un tip ales din meniu pentru prima nu mai trece prin algoritm, iar celelalte se generează și ele, potrivite cu ea', () => {
+    // fiecare algoritm a cărui primă intrare de acest fel este o matrice, deci are meniu de tip
+    const cu = BIBLIOTECA.flatMap((a) => a.intrari.flatMap((i, k) => (i.vineDin && i.tip === 'matrice' ? [{ a, k }] : [])))
+    expect(cu.map(({ a }) => a.id)).toContain('GQR')
+    for (const { a, k } of cu)
+      for (const tip of STRUCTURI) {
+        const unde = `${a.id}, ${tip}`
+        const aleasa = aleatoare(definitiiDin(a), k, a.intrari, generator(5), { structura: tip })
+        const altaData = aleatoare(aleasa, k, a.intrari, generator(6))
+        for (const defs of [aleasa, altaData]) {
+          for (let i = 0; i < defs.length; i++) expect(abatere(defs, i, a.intrari) ?? abatereDimensiune(defs, i, a.intrari), unde).toBeNull()
+          const v = intrariDinDefinitii(defs)
+          const r = ruleaza(a.id, v)
+          for (const x of verifica(a, v, r.stare, r.scalari)) if (x.fel === 'reziduu') expect(x.valoare, `${unde}: ${x.text.ro}`).toBeLessThan(1e-9)
+        }
+        // pe alta dintre ele, "aleator" lasă matricea cu tipul ales
+        for (const [j, i] of a.intrari.entries()) if (j !== k && i.vineDin) expect(aleatoare(aleasa, j, a.intrari, generator(7))[k].text, unde).toBe(aleasa[k].text)
+      }
   })
 
   it('când prima intrare și-a schimbat numele, celelalte se generează ca oricare alta', () => {

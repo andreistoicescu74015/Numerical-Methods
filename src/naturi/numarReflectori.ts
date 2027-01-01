@@ -7,7 +7,7 @@ const cati = (A: number[][]): number => Math.max(1, Math.min(A.length - 1, A[0].
 const natura: DefNatura = {
   id: 'numarReflectori',
   tip: 'vector',
-  aleator: { ro: 'aleator: dat de QR, odată cu A', en: 'random: given by QR, together with A' },
+  aleator: { ro: 'aleator: dat de QR, odată cu A; când tipul lui A este ales din meniu, zerouri', en: 'random: given by QR, together with A; when the type of A is chosen from the menu, zeros' },
   enunt: { ro: 'cu min(m − 1, n) componente', en: 'with min(m − 1, n) components' },
   notiune: 'qr',
   abateri: {

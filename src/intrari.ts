@@ -162,8 +162,9 @@ function textIesire({ stare, scalari }: Rezultat, nume: string): string {
 // natura sau dimensiune depinde de ea (termenul liber al unui sistem compatibil, un vector cu
 // lungimea data de matrice, o matrice banda dupa o latime noua) si nu mai e respectata se
 // genereaza si ele din nou. Intrarile care sunt iesirile altui algoritm vin dintr-o rulare a lui, toate odata: valoarea
-// generata, cu forma si natura primei dintre ele, este prima intrare a acelui algoritm. Un tip ales din meniu pentru ea o
-// scoate din regula, pentru ca iesirea nu ar avea tipul.
+// generata, cu forma si natura primei dintre ele, este prima intrare a acelui algoritm. Cu un tip ales din meniu pentru
+// prima, algoritmul nu se ruleaza, pentru ca iesirea lui nu ar avea tipul: prima are tipul, iar celelalte vin din natura
+// lor, care trebuie sa dea o valoare potrivita cu orice matrice.
 export function aleatoare(
   definitii: Definitie[],
   k: number,
@@ -176,25 +177,24 @@ export function aleatoare(
     const { structura: _, ...fara } = rez[k]
     rez[k] = schimbare.structura === null ? fara : { ...fara, structura: schimbare.structura }
   }
-  // Rularea care da intrarea `idx`: algoritmul si toate intrarile care vin de la el. null cand intrarea nu vine de la altul,
-  // cand prima dintre ele are un tip ales din meniu si cand nu mai este aici, pentru ca si-a schimbat numele sau felul.
+  // Rularea care da intrarea `idx`: algoritmul si toate intrarile care vin de la el. null cand intrarea nu vine de la altul
+  // si cand prima dintre ele nu mai este aici, pentru ca si-a schimbat numele sau felul.
   const rularea = (idx: number) => {
     const din = (d: Definitie) => cerinta(d, cerute)?.vineDin
     const alg = algoritm(din(rez[idx])?.algoritm ?? '')
     if (!alg) return null
     const toate = rez.flatMap((d, i) => (din(d)?.algoritm === alg.id ? [{ i, ...din(d)! }] : []))
-    const prima = rez[toate[0].i]
-    return prima.structura || prima.tip !== alg.intrari[0].tip ? null : { alg, toate }
+    return rez[toate[0].i].tip !== alg.intrari[0].tip ? null : { alg, toate }
   }
   const noua = (idx: number) => {
     const d = rez[idx]
     const c = cerinta(d, cerute)
     const alta = rularea(idx)
-    if (alta) {
+    const prima = alta && rez[alta.toate[0].i]
+    if (alta && prima && !prima.structura) {
       const { alg, toate } = alta
-      const { i: prima, cu } = toate[0]
-      const valoarea = genereaza({ tip: rez[prima].tip, natura: cerinta(rez[prima], cerute)!.natura, forma: (prima === k && schimbare.forma) || forma(rez[prima]) }, rnd)
-      const r = urma(parseaza(alg.sursa), { ...cu, [alg.intrari[0].nume]: valoarea })
+      const cerere = { tip: prima.tip, natura: cerinta(prima, cerute)!.natura, forma: (toate[0].i === k && schimbare.forma) || forma(prima) }
+      const r = urma(parseaza(alg.sursa), { ...toate[0].cu, [alg.intrari[0].nume]: genereaza(cerere, rnd) })
       for (const { i, iesire } of toate) rez[i] = { ...rez[i], text: textIesire(r, iesire) }
       return
     }
@@ -206,6 +206,7 @@ export function aleatoare(
     const [cu, ...siCu] = numeCu(c).map((n) => valoare(dupaNume(rez, n)))
     const cerere = { tip: d.tip, natura, forma: ceruta ?? dorita ?? forma(d), cu, siCu, latimi: latimiPentru(c, rez) }
     rez[idx] = { ...d, text: textDinValoare(genereaza(cerere, rnd)) }
+    if (alta && d === prima) alta.toate.slice(1).forEach(({ i }) => noua(i))
   }
   noua(k)
   rez.forEach((d, idx) => {
