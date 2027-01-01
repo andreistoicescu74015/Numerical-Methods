@@ -63,10 +63,12 @@
   flex: none;
 }
 
+/* apăsat pe toată înălțimea rândului, nu doar pe litere */
 .banda-buton {
   flex: none;
   display: inline-flex;
   align-items: center;
+  min-height: 1.5rem;
   gap: 0.25rem;
   padding: 0;
   border: none;

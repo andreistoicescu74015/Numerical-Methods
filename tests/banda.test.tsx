@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Banda etapei: ce scrie la fiecare fișă și ce se strânge când nu încape, în ordinea lui.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import { act, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -303,6 +305,12 @@ const MASURATE: [string, Masuri, number][] = [
 ]
 
 describe('înălțimea benzii', () => {
+  it('"mai mult" se apasă pe toată înălțimea rândului lui, fără să-l înalțe', () => {
+    const css = readFileSync(join(__dirname, '../src/componente/BandaEtapei.css'), 'utf8')
+    const inalt = (clasa: string) => Number(new RegExp(`^\\.${clasa} \\{[^}]*min-height: ([\\d.]+)rem`, 'm').exec(css)?.[1])
+    expect([inalt('banda-rand'), inalt('banda-buton')]).toEqual([1.5, 1.5])
+  })
+
   it.each(MASURATE)('%s: cea desenată, la amândouă lățimile', (_, m, inaltime) => {
     for (const latime of [528, 608]) expect(aseazaEtapa(m, { ...CAPETE, loc: latime - 34 }).inaltime).toBe(inaltime)
   })
