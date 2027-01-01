@@ -39,8 +39,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.lapack.dgesc2(lu, b, ipiv, jpiv)',
       diferenta: {
-        ro: 'Face aceiași pași de după triangularizare, pe factorii lu, ipiv și jpiv dați de scipy.linalg.lapack.dgetc2(A), care pivotează și ea complet. Întoarce și numărul scale: când x ar putea depăși, rezolvă sistemul cu termenul liber înmulțit cu scale, cel mult 1.',
-        en: 'It does the same steps after the triangularization, on the factors lu, ipiv and jpiv given by scipy.linalg.lapack.dgetc2(A), which also pivots completely. It returns the number scale as well: when x could overflow, it solves the system with the right-hand side multiplied by scale, at most 1.',
+        ro: 'Rezolvă sistemul pornind de la factorii lu, ipiv și jpiv dați de scipy.linalg.lapack.dgetc2(A), care pivotează și ea complet; face întâi toate interschimbările de linii pe b, apoi scăderile, pentru că acolo multiplicatorii au fost mutați odată cu liniile lor. Întoarce și numărul scale: când x ar putea depăși, rezolvă sistemul cu termenul liber înmulțit cu scale, cel mult 1.',
+        en: 'It solves the system from the factors lu, ipiv and jpiv given by scipy.linalg.lapack.dgetc2(A), which also pivots completely; it first makes all the row swaps on b, then the subtractions, because there the multipliers were moved together with their rows. It returns the number scale as well: when x could overflow, it solves the system with the right-hand side multiplied by scale, at most 1.',
       },
     },
     {
