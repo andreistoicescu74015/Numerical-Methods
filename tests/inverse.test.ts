@@ -148,6 +148,18 @@ describe('inversele scrise peste matrice', () => {
     expect([descriere.ro, descriere.en]).toEqual([expect.stringMatching(/doar la calculul lui x_ij, care îi ia apoi locul\.$/), expect.stringMatching(/only to compute x_ij, which then takes its place\.$/)])
   })
 
+  it('LINV și UINV: ecuația j se reduce la x_jj numai pe o matrice triunghiulară, chiar dacă elementele de pe partea cealaltă a coloanei sunt 0', () => {
+    // coloana 1 a lui LINV, coloana 2 a lui UINV: dincolo de diagonala coloana nu are niciun element, deci zerourile ei nu ajung
+    for (const [id, exemplu, j, ro, en] of [['LINV', 'element-deasupra-diagonalei', 0, 'L este inferior triunghiulară', 'L is lower triangular'], ['UINV', 'element-sub-diagonala', 1, 'U este superior triunghiulară', 'U is upper triangular']] as const) {
+      const { exemple, etape, intrari: [{ nume: T }] } = algoritm(id)!.fisa!
+      const A = exemple.find((e) => e.id === exemplu)!.valori[T] as number[][]
+      const x = linii(ruleaza(id, { [T]: A }).rez.stare[T] as Matrice).map((l) => l[j])
+      expect(A[j][j] * x[j]).toBe(1)
+      expect(ori([A[j]], x.map((e) => [e]))[0][0]).not.toBe(1)
+      expect([etape[0].text.ro, etape[0].text.en]).toEqual([expect.stringContaining(`pentru că ${ro}`), expect.stringContaining(`because ${en}`)])
+    }
+  })
+
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
     // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
     expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])

@@ -125,8 +125,8 @@ pentru j = n : -1 : 1
       linii: [3, 3],
       tex: 'x_{jj} = 1 / u_{jj}',
       text: {
-        ro: 'x_jj vine din ecuația j a sistemului U x_j = e_j; ea este u_jj x_jj = 1, pentru că elementele coloanei j de sub x_jj sunt 0',
-        en: 'x_jj comes from equation j of the system U x_j = e_j; it is u_jj x_jj = 1, because the entries of column j below x_jj are 0',
+        ro: 'x_jj vine din ecuația j a sistemului U x_j = e_j; ea este u_jj x_jj = 1, pentru că U este superior triunghiulară, iar elementele coloanei j de sub x_jj sunt 0',
+        en: 'x_jj comes from equation j of the system U x_j = e_j; it is u_jj x_jj = 1, because U is upper triangular and the entries of column j below x_jj are 0',
       },
       notiuni: ['inversa_triunghiulara', 'baza_standard'],
     },
