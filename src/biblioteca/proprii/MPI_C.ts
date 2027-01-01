@@ -113,8 +113,8 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'În laborator, deplasarea are două nume: μ în text și în algoritm, λ în relația de recurență, în sistemul (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ și în formula câtului Rayleigh care o alege, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Aici deplasarea este mereu μ, iar cu λ se notează valorile proprii; pentru o valoare proprie λ, matricea λI − A este singulară, deci inversa ei nu există.',
-        en: 'In the laboratory, the shift has two names: μ in the text and in the algorithm, λ in the recurrence relation, in the system (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ and in the formula of the Rayleigh quotient that chooses it, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Here the shift is always μ, and λ denotes the eigenvalues; for an eigenvalue λ, the matrix λI − A is singular, so its inverse does not exist.',
+        ro: 'În laborator, deplasarea are două nume: μ în text și în algoritm, λ în relația de recurență, în sistemul (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ și în formula câtului Rayleigh care o alege, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Aici deplasarea este mereu μ, iar cu λ se notează o valoare proprie sau aproximarea ei, yᵀAy; pentru o valoare proprie λ, matricea λI − A este singulară, deci inversa ei nu există.',
+        en: 'In the laboratory, the shift has two names: μ in the text and in the algorithm, λ in the recurrence relation, in the system (λI − A)y⁽ᵏ⁾ = y⁽ᵏ⁻¹⁾ and in the formula of the Rayleigh quotient that chooses it, λ = (y⁽ᵏ⁻¹⁾)ᵀAy⁽ᵏ⁻¹⁾. Here the shift is always μ, and λ denotes an eigenvalue or its approximation, yᵀAy; for an eigenvalue λ, the matrix λI − A is singular, so its inverse does not exist.',
       },
     },
   ],
