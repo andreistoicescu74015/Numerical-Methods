@@ -10,7 +10,8 @@ import { verifica } from './motor/verificare'
 import { definitiiPe, dupaNume, relatii, type Relatie } from './relatii'
 
 // Problemele cu o singura intrebare: doi algoritmi care le rezolva dau acelasi x, aceeasi inversa, oricare le-ar fi
-// metoda. Un sistem are un singur raspuns numai cand A este nesingulara: vezi `Rulat.maiMulteSolutii`.
+// metoda. Un sistem are cel mult un raspuns numai cand coloanele lui A sunt liniar independente, adica, la o matrice
+// patrata, cand A este nesingulara: vezi `Rulat.maiMulteSolutii`.
 const UN_RASPUNS: Problema[] = ['sistemTriunghiular', 'sistem', 'inversa', 'determinant', 'rang']
 // Problemele care strang mai multe intrebari, fiecare cu raspunsul ei: y = Ax si y = y + Ax, norma 1 si norma Frobenius,
 // cele mai mici patrate cu si fara un termen in plus. Ca doi algoritmi raspund la aceeasi o spune relatia scrisa intre ei.
@@ -71,8 +72,9 @@ export interface Rulat {
   iteratii: number
   // evaluarile conditiei de oprire, pentru curbele suprapuse ale celor doua rulari
   puncte: Evaluare[]
-  // sistemul rezolvat are o matrice singulara, cum spune randul erorii din verificare: doua metode pot ajunge la doua
-  // solutii diferite, amandoua bune
+  // Sistemul rezolvat are o matrice singulara, cum spune randul erorii din verificare: doua metode pot ajunge la doua
+  // solutii diferite, amandoua bune. Randul acela este numai la un sistem patrat, deci unul cu mai multe necunoscute decat
+  // ecuatii nu este recunoscut.
   maiMulteSolutii?: boolean
 }
 

@@ -169,7 +169,13 @@ describe('comparația cu alt algoritm', () => {
     expect(solutia).toMatchObject({ nume: 'x' })
     expect((solutia as { valoare: number }).valoare).toBeLessThan(1e-10)
     // cu A singulara sunt o infinitate: GS ajunge la (2, 0), Kaczmarz la (1, 1)
-    expect(dif('GS', 'KACZMARZ', cuA([[1, 1], [1, 1]], [2, 2]))).toEqual([null, null])
+    const singular = cuA([[1, 1], [1, 1]], [2, 2])
+    expect(dif('GS', 'KACZMARZ', singular)).toEqual([null, null])
+    // pagina are rularea ei, facuta fara verificare: ajunge ca una dintre cele doua sa stie, oricare
+    const gs = rulat(algoritm('GS')!, urma(parseaza(algoritm('GS')!.sursa), singular))
+    const kaczmarz = ruleazaPe(algoritm('KACZMARZ')!, singular, 0)
+    expect([gs.maiMulteSolutii, kaczmarz.maiMulteSolutii]).toEqual([undefined, true])
+    expect([diferenta(gs, kaczmarz), diferenta(kaczmarz, gs)]).toEqual([null, null])
   })
 
   it('matricele rezultat cu liniile în altă ordine nu se compară: pivotarea a făcut alte interschimbări', () => {
