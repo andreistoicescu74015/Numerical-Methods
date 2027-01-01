@@ -71,13 +71,15 @@ const rotatiaEtapei = (transpus: boolean): Vedere => ({
 // Bucla principala este cea a rotatiilor la stanga: enuntul spune cum H − μI devine R.
 const invariant: Invariant = {
   tex: ({ completi: c }) => (c === 0 ? 'R_0 = H - \\mu I_n' : `R_{${c}} = ${c === 1 ? '' : c === 2 ? 'P_{23} ' : `P_{${c},${c + 1}} \\cdots `}P_{12}\\, (H - \\mu I_n)`),
-  text: ({ completi: c }): Text =>
-    c === 0
+  text: ({ completi: c, intrari }): Text => {
+    if (tabloul(intrari, 'H').n === 1) return { ro: 'H are ordinul 1, deci nu este nicio rotație de făcut: R = H − μI = 0.', en: 'H has order 1, so there is no rotation to make: R = H − μI = 0.' }
+    return c === 0
       ? { ro: 'Deplasarea μ s-a scăzut de pe diagonală, deci în grilă este H − μI; nicio rotație nu s-a aplicat încă.', en: 'The shift μ was subtracted from the diagonal, so the grid holds H − μI; no rotation has been applied yet.' }
       : {
           ro: `Dacă H este superior Hessenberg, matricea curentă este H − μI înmulțită la stânga cu ${cate(c, 'prima rotație, P_12,', 'primele {0} rotații')} și are zerouri sub diagonală în ${cate(c, 'prima coloană', 'primele {0} coloane')}. Cu toate cele n − 1 rotații, ea este R.`,
           en: `If H is upper Hessenberg, the current matrix is H − μI multiplied on the left by ${cate(c, 'the first rotation, P_12,', 'the first {0} rotations')} and has zeros below the diagonal in ${cate(c, 'the first column', 'the first {0} columns')}. With all the n − 1 rotations, it is R.`,
-        },
+        }
+  },
   seMentine: {
     text: {
       ro: 'Pasul k schimbă doar liniile k și k + 1. În coloanele de dinaintea coloanei k, cele două linii au doar zerouri: h_(k,k−1) a fost anulat la pasul dinainte, iar celelalte elemente erau 0 pentru că H este superior Hessenberg; deci rotația nu schimbă nimic acolo. În coloana k, sub diagonală este nenul cel mult elementul de pe linia k + 1: c_k = h_kk/ρ și s_k = h_(k+1,k)/ρ sunt alese astfel încât −s_k h_kk + c_k h_(k+1,k) = 0, iar pe diagonală rămâne ρ. Pe coloanele j > k, bucla după j înmulțește cele două linii cu rotația. Zerourile de sub diagonală ocupă astfel primele k coloane. Dacă ρ = 0, coloana k le are deja, iar rotația este matricea unitate.',

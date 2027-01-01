@@ -29,6 +29,7 @@ const invariant: Invariant = {
   tex: () => '(Q^T A\\, Q)_{ij} = h_{ij}, \\quad i \\le j, \\qquad Q^T Q = I_n',
   text: (m): Text => {
     const [c, separate] = [m.completi, tabloul(m.stare, 'H').n - (m.scalari.m ?? 0)]
+    if (tabloul(m.intrari, 'A').n === 1) return { ro: 'A are ordinul 1, deci nu este niciun pas QR de făcut: H = A, iar singura valoare proprie este elementul ei.', en: 'A has order 1, so there is no QR step to make: H = A, and the only eigenvalue is its entry.' }
     if (c === 0) return { ro: 'HQR a dat o matrice ortogonală Q și H = QᵀAQ, superior Hessenberg, unde A este matricea de la intrare. Niciun pas QR nu s-a făcut încă.', en: 'HQR has given an orthogonal matrix Q and H = QᵀAQ, upper Hessenberg, where A is the matrix at the input. No QR step has been made yet.' }
     const [ro, en] =
       separate === 0
