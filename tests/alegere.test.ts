@@ -1,6 +1,6 @@
 // Faptele pe care se sprijina textele "Când îl alegi" (campul `alegere` al fisei): fiecare test ruleaza algoritmul acolo unde
 // textul spune sa fie ales si, langa el, un caz unde faptul nu mai tine. Testul incepe cu cuvintele pe care le verifica, in
-// amandoua limbile: un text schimbat pica, iar faptul lui se verifica din nou.
+// amandoua limbile, textul intreg: unul schimbat oriunde pica, iar faptul lui se verifica din nou.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { BANDA_PIVOT_NUL, SPD_NEDOMINANTA } from '../src/contraexemple'
@@ -11,7 +11,7 @@ import { abatere, abatereV, aleatoare, banda, coloana, cuSpectru, cuVectoriPropr
 
 const spune = (id: string, ro: string, en: string) => {
   const { alegere } = algoritm(id)!.fisa!
-  expect([alegere!.ro, alegere!.en], id).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
+  expect([alegere!.ro, alegere!.en], id).toEqual([ro, en])
 }
 // de la ordinul 2 la 9, cate 25 de matrice
 const pentruToate = (f: (n: number, rnd: () => number, unde: string) => void) => {
@@ -32,7 +32,7 @@ const peNenule = (A: M, x: number[]) => A.map((l) => l.reduce((s, a, j) => (a ==
 
 describe('faptele din "Când îl alegi"', () => {
   it('G, S_G: cu |a_jj| mai mare decât suma modulelor din coloană, multiplicatorii rămân cel mult 1 fără pivotare, iar GPP nu schimbă linii; cu dominanța doar pe linii, nu', () => {
-    for (const id of ['G', 'S_G']) spune(id, 'pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare', 'in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting')
+    for (const id of ['G', 'S_G']) spune(id, 'Când pe fiecare coloană j a lui A, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, multiplicatorii rămân cel mult 1 în modul și fără pivotare.', 'When in every column j of A, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, the multipliers stay at most 1 in absolute value even without pivoting.')
     pentruToate((n, rnd, unde) => {
       const A = peColoane(n, rnd)
       const F = matrice(ruleaza('G', { A }), 'A')
@@ -47,7 +47,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('Gb: pe o astfel de matrice bandă, GPPb dă aceiași factori, iar la r = q = 1 face 5n − 7 flopi, nu 3n − 3; fără dominanță, Gb se poate opri', () => {
-    spune('Gb', 'GPPb dă aceiași factori, dar cu r = q = 1 face ≈ 5n flopi, nu ≈ 3n', 'GPPb gives the same factors, but for r = q = 1 in ≈ 5n flops, not ≈ 3n')
+    spune('Gb', 'Când A este bandă și pe fiecare coloană j, |a_jj| este mai mare decât suma modulelor celorlalte elemente: în calcul exact, GPPb dă aceiași factori, dar cu r = q = 1 face ≈ 5n flopi, nu ≈ 3n.', 'When A is banded and in every column j, |a_jj| exceeds the sum of the absolute values of the other entries: in exact arithmetic, GPPb gives the same factors, but for r = q = 1 in ≈ 5n flops, not ≈ 3n.')
     pentruToate((n, rnd, unde) => {
       for (const [r, q] of [[1, 1], [2, 1], [1, 3]]) {
         const A = transpusa(banda(n, q, r, rnd))
@@ -63,9 +63,9 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('GPP, S_GPP, GPPb: pe o matrice oarecare multiplicatorii rămân cel mult 1, cu flopii lui G, aceiași la orice A de ordinul n; banda se lărgește cu cel mult r diagonale', () => {
-    spune('GPP', 'multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G', 'the multipliers stay at most 1 in absolute value, for the same flops as G')
-    spune('S_GPP', 'multiplicatorii rămân cel mult 1 în modul, iar numărul de flopi depinde doar de n, pe când la metodele iterative depinde și de A, b și tol', 'the multipliers stay at most 1 in absolute value, and the number of flops depends only on n, while for the iterative methods it also depends on A, b and tol')
-    spune('GPPb', 'multiplicatorii rămân cel mult 1 în modul, iar banda se lărgește cu cel mult r diagonale', 'the multipliers stay at most 1 in absolute value, and the band widens by at most r diagonals')
+    spune('GPP', 'Când despre A se știe doar că este nesingulară, nu și că este bandă sau simetrică și pozitiv definită: multiplicatorii rămân cel mult 1 în modul, la aceiași flopi ca G.', 'When A is only known to be nonsingular, not to be banded or symmetric and positive definite: the multipliers stay at most 1 in absolute value, for the same flops as G.')
+    spune('S_GPP', 'Când despre A se știe doar că este nesingulară: multiplicatorii rămân cel mult 1 în modul, iar numărul de flopi depinde doar de n, pe când la metodele iterative depinde și de A, b și tol.', 'When A is only known to be nonsingular: the multipliers stay at most 1 in absolute value, and the number of flops depends only on n, while for the iterative methods it also depends on A, b and tol.')
+    spune('GPPb', 'Când despre A se știe doar că este bandă și nesingulară: multiplicatorii rămân cel mult 1 în modul, iar banda se lărgește cu cel mult r diagonale.', 'When A is only known to be banded and nonsingular: the multipliers stay at most 1 in absolute value, and the band widens by at most r diagonals.')
     // fara pivotare, multiplicatorii trec de 1 pe aceleasi matrice
     let mari = 0
     let largite = 0
@@ -92,7 +92,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('LU, S_LU: cu A strict diagonal dominantă pe linii, elementele lui U rămân cel mult 1 fără pivotare; cu l_11 mic, nu', () => {
-    for (const id of ['LU', 'S_LU']) spune(id, 'strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare', 'strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting')
+    for (const id of ['LU', 'S_LU']) spune(id, 'Când A este strict diagonal dominantă pe linii: în calcul exact, elementele lui U rămân cel mult 1 în modul și fără pivotare.', 'When A is strictly row diagonally dominant: in exact arithmetic, the entries of U stay at most 1 in absolute value even without pivoting.')
     pentruToate((n, rnd, unde) => {
       const A = dominanta(n, rnd)
       expect(pesteDiagonala(matrice(ruleaza('LU', { A }), 'A')), unde).toBeLessThanOrEqual(1)
@@ -102,7 +102,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('CHOL: pe o matrice simetrică și pozitiv definită face jumătate din flopii lui G când n crește și nu are nevoie de pivotare: |l_ij| ≤ √a_ii; pe una care nu este pozitiv definită se oprește', () => {
-    spune('CHOL', 'face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, și nu are nevoie de pivotare', 'it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and needs no pivoting')
+    spune('CHOL', 'Când A este simetrică și pozitiv definită: face ≈ n³/3 flopi, față de ≈ 2n³/3 la eliminarea gaussiană, și nu are nevoie de pivotare.', 'When A is symmetric and positive definite: it takes ≈ n³/3 flops, against ≈ 2n³/3 for Gaussian elimination, and needs no pivoting.')
     pentruToate((n, rnd, unde) => {
       const A = pozitivDefinita(n, rnd)
       const rez = ruleaza('CHOL', { A })
@@ -117,7 +117,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('CHOL_TRID: de păstrat sunt 2n − 1 numere, cât are L, față de cele 3n − 2 pe care le lasă Gb', () => {
-    spune('CHOL_TRID', 'de păstrat sunt 2n − 1 numere, față de 3n − 2 la Gb', 'there are 2n − 1 numbers to store, against 3n − 2 with Gb')
+    spune('CHOL_TRID', 'Când T este tridiagonală, simetrică și pozitiv definită, iar memoria contează: de păstrat sunt 2n − 1 numere, față de 3n − 2 la Gb.', 'When T is tridiagonal, symmetric and positive definite, and memory matters: there are 2n − 1 numbers to store, against 3n − 2 with Gb.')
     for (const n of [2, 5, 12]) {
       const T = tridiagonala(n)
       expect(nenule(inferioara(matrice(ruleaza('CHOL_TRID', { T }), 'T'), false))).toBe(2 * n - 1)
@@ -128,7 +128,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('JACOBI: o trecere citește doar x vechi, deci componentele se pot calcula în orice ordine, și dă același rezultat fără zerouri; la GS, ordinea contează', () => {
-    spune('JACOBI', 'o trecere poate sări peste zerouri, iar componentele noi ale lui x se pot calcula toate deodată', 'a sweep can skip the zeros, and the new components of x can all be computed at once')
+    spune('JACOBI', 'Când A este mare, cu multe zerouri, și strict diagonal dominantă pe linii: o trecere poate sări peste zerouri, iar componentele noi ale lui x se pot calcula toate deodată.', 'When A is large, with many zeros, and strictly row diagonally dominant: a sweep can skip the zeros, and the new components of x can all be computed at once.')
     const invers = <T>(x: T[]): T[] => [...x].reverse()
     const trecere = (id: string, A: M, b: number[], x: number[]) => vec(ruleaza(id, { A, b, x, tol: 0, maxiter: 1 }), 'x')
     let altfel = 0
@@ -149,7 +149,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('GS: pe o matrice simetrică și pozitiv definită converge din orice pornire, iar Jacobi poate să diveargă', () => {
-    spune('GS', 'simetrică și pozitiv definită: în calcul exact, Gauss-Seidel converge din orice pornire, pe când Jacobi poate să diveargă', 'symmetric and positive definite: in exact arithmetic, Gauss-Seidel converges from any start, while Jacobi can diverge')
+    spune('GS', 'Când A este mare, cu multe zerouri, simetrică și pozitiv definită: în calcul exact, Gauss-Seidel converge din orice pornire, pe când Jacobi poate să diveargă.', 'When A is large, with many zeros, symmetric and positive definite: in exact arithmetic, Gauss-Seidel converges from any start, while Jacobi can diverge.')
     pentruToate((n, rnd, unde) => {
       const x = vector(n, rnd).map((v) => 1000 * v)
       expect(ruleaza('GS', { A: pozitivDefinita(n, rnd), b: vector(n, rnd), x, tol: 1e-9, maxiter: 5000 }).final, unde).toBe('gata')
@@ -163,7 +163,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('KACZMARZ: pe un sistem dreptunghiular cu soluție converge din orice pornire, iar un pas citește doar linia i; GS nu merge pe el', () => {
-    spune('KACZMARZ', 'dreptunghiulară, fără linii nule, iar Ax = b are soluție: în calcul exact converge din orice pornire, citind la un pas o singură linie a lui A', 'rectangular, with no zero rows, and Ax = b has a solution: in exact arithmetic it converges from any start, reading a single row of A at a step')
+    spune('KACZMARZ', 'Când A este dreptunghiulară, fără linii nule, iar Ax = b are soluție: în calcul exact converge din orice pornire, citind la un pas o singură linie a lui A.', 'When A is rectangular, with no zero rows, and Ax = b has a solution: in exact arithmetic it converges from any start, reading a single row of A at a step.')
     const rnd = generator(11)
     for (const [m, n] of [[2, 3], [3, 2], [2, 5], [5, 2], [6, 2], [3, 6]])
       for (let k = 0; k < 10; k++) {
@@ -182,8 +182,8 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('RFG, ROTG: un reflector anulează tot ce este sub poziția k, o rotație un singur element și schimbă doar două linii', () => {
-    spune('RFG', 'toate componentele unui vector de sub o poziție dată: un singur reflector le face 0 pe toate, pe când ROTG anulează câte una', 'all the components of a vector below a given position are to be annihilated: a single reflector makes them all 0, while ROTG annihilates one at a time')
-    spune('ROTG', 'aplicată la stânga, rotația schimbă doar două linii, deci zerourile din celelalte rămân', 'applied from the left, the rotation changes only two rows, so the zeros of the others stay')
+    spune('RFG', 'Când sunt de anulat toate componentele unui vector de sub o poziție dată: un singur reflector le face 0 pe toate, pe când ROTG anulează câte una.', 'When all the components of a vector below a given position are to be annihilated: a single reflector makes them all 0, while ROTG annihilates one at a time.')
+    spune('ROTG', 'Când este de anulat un singur element al unei matrice: aplicată la stânga, rotația schimbă doar două linii, deci zerourile din celelalte rămân.', 'When a single entry of a matrix is to be annihilated: applied from the left, the rotation changes only two rows, so the zeros of the others stay.')
     const reflectorul = (x: number[], k: number) => {
       const rez = ruleaza('RFG', { x, k })
       const u = vec(rez, 'x').map((v, i) => (i < k - 1 ? 0 : i === k - 1 ? rez.scalari.β : v))
@@ -214,7 +214,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('QR: reflectorii păstrează norma reziduului, deci x rămâne același; matricele eliminării schimbă norma și pe x', () => {
-    spune('QR', 'pentru m > n: reflectorii păstrează norma reziduului b − Ax, deci x rămâne același; matricele eliminării, în general, nu o păstrează', 'with m > n: reflectors keep the norm of the residual b − Ax, so x stays the same; the matrices of elimination in general do not keep it')
+    spune('QR', 'Când se cere x cu ‖b − Ax‖ minimă, pentru m > n: reflectorii păstrează norma reziduului b − Ax, deci x rămâne același; matricele eliminării, în general, nu o păstrează.', 'When the x with ‖b − Ax‖ minimal is asked for, with m > n: reflectors keep the norm of the residual b − Ax, so x stays the same; the matrices of elimination in general do not keep it.')
     const minim = (A: M, b: number[]) => rezolva(matriceDin(ori(transpusa(A), A)), vectorDin(peVector(transpusa(A), b)))!.d
     const rest = (A: M, b: number[], x: number[]) => norma(peVector(A, x).map((v, i) => b[i] - v))
     pentruToate((n, rnd, unde) => {
@@ -236,7 +236,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('MP: cu celelalte valori proprii de zece ori mai mici ajung puține iterații din orice pornire la întâmplare; cu una apropiată, multe; produsul Ay nu are nevoie de zerouri', () => {
-    spune('MP', 'un vector propriu al valorii proprii dominante, iar celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar produsul Ay poate sări peste zerourile lui A', 'an eigenvector of the dominant eigenvalue is asked for, and the others are much smaller in absolute value: from almost any start it converges fast, and the product Ay can skip the zeros of A')
+    spune('MP', 'Când se cere un vector propriu al valorii proprii dominante, iar celelalte au modulul mult mai mic: din aproape orice pornire converge repede, iar produsul Ay poate sări peste zerourile lui A.', 'When an eigenvector of the dominant eigenvalue is asked for, and the others are much smaller in absolute value: from almost any start it converges fast, and the product Ay can skip the zeros of A.')
     let [repede, incet] = [0, 1000]
     pentruToate((n, rnd, unde) => {
       const samanta = Math.floor(rnd() * 1e6)
@@ -260,7 +260,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('MPI: aproape de un vector propriu eroarea scade cu pătratul ei, deci ajung puține iterații; la o valoare fără destui vectori proprii, doar liniar', () => {
-    spune('MPI', 'Când y este deja aproape de un vector propriu: convergența este, în general, pătratică, deci ajung puține iterații', 'When y is already near an eigenvector: the convergence is in general quadratic, so few iterations are enough')
+    spune('MPI', 'Când y este deja aproape de un vector propriu: convergența este, în general, pătratică, deci ajung puține iterații.', 'When y is already near an eigenvector: the convergence is in general quadratic, so few iterations are enough.')
     // distanta de la y, de norma 1, la dreapta vectorului v, dupa o singura iteratie pornita din v + δ w
     const dupaUna = (A: M, v: number[], w: number[], delta: number) => {
       const y = vec(ruleaza('MPI', { A, y: v.map((x, i) => x + delta * w[i]), tol: 0, maxiter: 0 }), 'y')
