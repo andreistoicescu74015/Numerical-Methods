@@ -63,18 +63,31 @@ export function randuriVariabile({ fisa, rez, intrari, oprire, elemente, moment,
     // unul nescris încă nu are rând: m și n pornesc cu mărimile primei intrări, iar pseudocodul le poate da altele
     .filter((n) => scrisLa(n) >= 0)
     .map((n): RandVariabila => ({ nume: n, fel: 'scalar', valori: [{ text: ascuns && pas.scalarScris?.nume === n ? '?' : scrie(pas.scalari[n]), calculata: true }], text: descrise[n], la: deLa(n) || undefined }))
+  // Un vector de poziții, ca p al pivotării, se citește mai ușor scris pe un rând; orice alt tablou, în grila lui. Se
+  // cunoaște după toată rularea, ca rândul să aibă aceeași formă la orice oprire: numere între 1 și mărimea celui mai mare
+  // tablou, puse fără flopi. Un apel, [U, p] ← GPP(A), nu spune ai cui sunt flopii lui.
+  const marime = Math.max(...Object.values(rez.stare).map((t) => (t.tip === 'vector' ? t.n : Math.max(t.m, t.n))))
+  const dePozitii = (n: string): boolean => {
+    let scrise = 0
+    for (const [k, p] of rez.pasi.entries()) {
+      const valori = [...(p.fel === 'fie' ? [] : (p.noi?.[n]?.nou.d ?? [])), ...p.scrieri.filter((w) => w.nume === n).map((w) => w.nou)]
+      if (!valori.length) continue
+      if (p.fel !== 'apel' && p.flopi > (rez.pasi[k - 1]?.flopi ?? 0)) return false
+      if (!valori.every((v) => Number.isInteger(v) && v >= 1 && v <= marime)) return false
+      scrise += valori.length
+    }
+    return rez.stare[n]?.tip === 'vector' && scrise > 0
+  }
   const tablouri = nume
     .filter((n) => moment?.stare[n])
     .map((n): RandVariabila => {
       const t = moment!.stare[n]
-      // un vector de poziții, ca p al pivotării, se citește mai ușor scris pe un rând; unul cu zecimale, în grila lui
-      const intregi = t.tip === 'vector' && rez.stare[n]?.d.every(Number.isInteger)
       const scrise = moment!.scrise(n)
       const ascunse = new Set(ascuns ? pas.scrieri.filter((w) => w.nume === n).map((w) => w.i) : [])
       return {
         nume: n,
         fel: 'tablou',
-        valori: intregi ? t.d.map((v, k) => ({ text: ascunse.has(k + 1) ? '?' : scrie(v), calculata: scrise.has(`${k + 1}:1`) || moment!.dinApel(n) })) : undefined,
+        valori: dePozitii(n) ? t.d.map((v, k) => ({ text: ascunse.has(k + 1) ? '?' : scrie(v), calculata: scrise.has(`${k + 1}:1`) || moment!.dinApel(n) })) : undefined,
         text: descrise[n],
       }
     })

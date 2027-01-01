@@ -71,13 +71,30 @@ describe('rândurile', () => {
     expect(r.map((x) => [x.nume, x.fel, !!x.valori])).toEqual([['e', 'scalar', true], ['k', 'scalar', true], ['r', 'tablou', false], ['y', 'tablou', false]])
   })
 
-  it('un vector cu valori întregi se scrie pe rând, unul cu zecimale se vede în grilă', async () => {
+  it('doar un vector de poziții se scrie pe rând; altul se vede în grilă, și când are numere întregi', async () => {
     const d = rulare('QR')
-    const r = d.randuri('tact', -2)
-    expect(d.rez.stare['β'].d.every(Number.isInteger)).toBe(false)
-    expect(r.find((x) => x.nume === 'β')!.valori).toBeUndefined()
-    expect(citite(await deseneaza(r)).find(([n]) => n === 'β')![1]).toBe('în grilă')
-    expect(scurt(rulare('matvec').randuri('tact', 1)).at(-1)).toEqual(['y', expect.stringMatching(/^-?\d+ 0\* 0\* 0\*$/)])
+    expect(citite(await deseneaza(d.randuri('tact', -2))).find(([n]) => n === 'β')![1]).toBe('în grilă')
+    const exemplul = (id: string, nr: number) => rulare(id, { intrari: algoritm(id)!.fisa!.exemple[nr].valori })
+    // soluția cu numere între 1 și n; reziduul unei rulări care diverge, cu numere întregi peste 10⁵
+    const [x, r] = [exemplul('UTRISb', 0), exemplul('JACOBI', algoritm('JACOBI')!.fisa!.exemple.findIndex((e) => e.id === 'raza-peste-1'))]
+    expect(x.rez.stare.x.d.every((v) => Number.isInteger(v) && v >= 1 && v <= x.rez.stare.x.d.length)).toBe(true)
+    expect(r.rez.stare.r.d.every((v) => Number.isInteger(v) && Math.abs(v) > 1e5)).toBe(true)
+    // la fiecare oprire, deci nici sub o întrebare nu se citește ce trebuie aflat
+    // x = (0.4, 0.2), întors de un apel, care nu spune ai cui sunt flopii lui
+    const apel = rulare('S_LU', { intrari: { A: [[2, 1], [1, 3]], b: [1, 1] } })
+    for (const [de, nume] of [[x, 'x'], [r, 'r'], [r, 'y'], [rulare('matvec'), 'y'], [apel, 'x']] as const)
+      for (const k of de.toate.element.keys()) expect(scurt(de.randuri('element', k, { ascuns: true })).find(([n]) => n === nume)?.[1] ?? null, `${nume}, pasul ${k}`).toBeNull()
+  })
+
+  it('un vector de poziții întors de un apel se scrie și el pe rând', () => {
+    const program = parseaza('[U, p] ← GPP(A)')
+    const date = { A: [[0, 1], [2, 3]] }
+    const rez = urma(program, date)
+    const { element } = opriri(program, rez, null)
+    const descriere = { ro: 'permutarea', en: 'the permutation' }
+    const fisa = { ...algoritm('GPP')!.fisa!, variabile: { U: descriere, p: descriere } }
+    const r = randuriVariabile({ fisa, rez, intrari: date, oprire: element[1], elemente: element, moment: moment(fisa, program, rez, date, 0), ascuns: false })
+    expect(scurt(r)).toEqual([['U', null], ['p', '2']])
   })
 
   it('la nivelul element apar indicii tuturor buclelor în care este pasul', () => {
