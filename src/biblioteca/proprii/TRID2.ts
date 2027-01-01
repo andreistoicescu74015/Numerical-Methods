@@ -220,7 +220,7 @@ dacă Δ ≥ 0 atunci    % altfel valorile proprii sunt complexe
     β: { ro: 'urma blocului, adică suma valorilor lui proprii', en: 'the trace of the block, that is the sum of its eigenvalues' },
     Δ: { ro: 'discriminantul, pătratul diferenței valorilor proprii; negativ când ele sunt complexe', en: 'the discriminant, the square of the difference of the eigenvalues; negative when they are complex' },
     λ: { ro: 'valoarea proprie care ajunge în colțul din stânga sus al blocului', en: 'the eigenvalue that ends up in the upper left corner of the block' },
-    x: { ro: 'un vector propriu al blocului pentru λ', en: 'an eigenvector of the block for λ' },
+    x: { ro: 'un vector propriu al blocului pentru λ, sau 0 când nu este nimic de rotit', en: 'an eigenvector of the block for λ, or 0 when there is nothing to rotate' },
     δ: { ro: 'λ − g_11, diferența de pe diagonală din prima linie a lui G − λI, cu semn schimbat', en: 'λ − g_11, the diagonal difference in the first row of G − λI, with the sign changed' },
     r: { ro: 'norma lui x; 0 înseamnă că nu este nimic de rotit', en: 'the norm of x; 0 means that there is nothing to rotate' },
     τ: { ro: 'copia primului element al perechii rotite, folosită după ce peste el s-a scris', en: 'the copy of the first entry of the rotated pair, used after that entry was overwritten' },
@@ -373,7 +373,7 @@ dacă Δ ≥ 0 atunci    % altfel valorile proprii sunt complexe
     {
       linii: [6, 10],
       tex: '(G - \\lambda I_2)\\, x = 0',
-      text: { ro: 'un vector propriu x, din linia sistemului cu |λ − g_ii| mai mare; la egalitate, din a doua', en: 'an eigenvector x, from the row of the system with the larger |λ − g_ii|; when they are equal, from the second' },
+      text: { ro: 'un vector propriu x, din linia sistemului cu |λ − g_ii| mai mare; la egalitate, din a doua. Dacă x iese 0, blocul este deja superior triunghiular', en: 'an eigenvector x, from the row of the system with the larger |λ − g_ii|; when they are equal, from the second. If x comes out 0, the block is already upper triangular' },
       notiuni: ['valoare_proprie'],
     },
     {
