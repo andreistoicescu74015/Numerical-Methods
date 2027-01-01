@@ -151,8 +151,8 @@ pentru j = n : -1 : 1
         en: 'U is already triangular, so elimination, swaps and the vectors p and g are not needed: column j of the inverse is found directly, by substitution, from row j up.',
       },
       castig: {
-        ro: 'UINV face (n³ + 2n)/3 flopi, față de 2n³ − 2n² + n la INV_GPP, dar cere ca matricea să fie superior triunghiulară. La n = 3 sunt 11 în loc de 39, la n = 8, 176 în loc de 904, iar când n este mare, de aproximativ șase ori mai puțini.',
-        en: 'UINV takes (n³ + 2n)/3 flops, against 2n³ − 2n² + n for INV_GPP, but it requires an upper triangular matrix. That is 11 instead of 39 for n = 3, 176 instead of 904 for n = 8, and about six times fewer when n is large.',
+        ro: 'UINV face (n³ + 2n)/3 flopi, față de 2n³ − 2n² + n la INV_GPP. La n = 3 sunt 11 în loc de 39, la n = 8, 176 în loc de 904, iar când n este mare, de aproximativ șase ori mai puțini.',
+        en: 'UINV takes (n³ + 2n)/3 flops, against 2n³ − 2n² + n for INV_GPP. That is 11 instead of 39 for n = 3, 176 instead of 904 for n = 8, and about six times fewer when n is large.',
       },
       intrari: { U: 'A' },
     },

@@ -1,6 +1,6 @@
 // Algoritmii care scriu inversa peste matrice (LINV, UINV, INV_GPP): ce nu vad testele care merg pe orice fisa.
 import { describe, expect, it } from 'vitest'
-import { algoritm } from '../src/biblioteca'
+import { algoritm, marimiDin } from '../src/biblioteca'
 import { invariant } from '../src/invarianti'
 import { granite, moment } from '../src/moment'
 import { urma, type Intrari } from '../src/motor/interpretor'
@@ -150,12 +150,24 @@ describe('inversele scrise peste matrice', () => {
     }
   })
 
-  it.each([['LINV', 'INV_GPP', 'dar cere ca matricea', 'but it requires'], ['UINV', 'INV_GPP', 'dar cere ca matricea', 'but it requires'], ['UINV', 'LINV', 'același cost', 'the same cost']])('%s față de %s: prima propoziție numește amândoi algoritmii și spune ce se câștigă și ce se cere', (id, cu, ro, en) => {
+  it('UINV față de LINV: o singură propoziție, cu numele amândurora și costul comun', () => {
+    const { castig } = algoritm('UINV')!.fisa!.legaturi.find((l) => l.cu === 'LINV')!
+    expect(castig).toEqual({ ro: 'UINV și LINV au același cost, (n³ + 2n)/3 flopi.', en: 'UINV and LINV have the same cost, (n³ + 2n)/3 flops.' })
+  })
+
+  it.each([
+    ['LINV', 'INV_GPP', '(n³ + 2n)/3', '2n³ − 2n² + n la INV_GPP', '2n³ − 2n² + n for INV_GPP', 6, 'de aproximativ șase ori mai puțini', 'about six times fewer'],
+    ['UINV', 'INV_GPP', '(n³ + 2n)/3', '2n³ − 2n² + n la INV_GPP', '2n³ − 2n² + n for INV_GPP', 6, 'de aproximativ șase ori mai puțini', 'about six times fewer'],
+    ['MM_LU', 'matmul', 'n(n + 1)(2n + 1)/3', '2n³ la înmulțirea obișnuită a matricelor', '2n³ for the ordinary matrix product', 3, 'de aproape trei ori mai puțini', 'almost three times fewer'],
+  ])('%s față de %s: prima propoziție are costul amândurora, iar numerele de după ea sunt cele numărate de rulări', (id, cu, cost, ro, en, limita, maiPutini, fewer) => {
     const { castig } = algoritm(id)!.fisa!.legaturi.find((l) => l.cu === cu)!
-    for (const [t, ce] of [[castig!.ro, ro], [castig!.en, en]]) {
-      const [prima] = t.split(/(?<=\.) /)
-      for (const x of [id, cu, '(n³ + 2n)/3', ce]) expect(prima).toContain(x)
-    }
+    const flopi = (a: string, n: number) => ruleaza(a, algoritm(a)!.teste.cost.intrari(n, generator(n))).rez.flopi
+    const [mic, mare] = [3, 8].map((n) => [flopi(id, n), flopi(cu, n)])
+    // ce matrice se cere nu este un pret: blocul "De reținut" o spune la "Merge pe"
+    expect(castig!.ro).toContain(`${id} face ${cost} flopi, față de ${ro}. La n = 3 sunt ${mic[0]} în loc de ${mic[1]}, la n = 8, ${mare[0]} în loc de ${mare[1]}, iar când n este mare, ${maiPutini}.`)
+    expect(castig!.en).toContain(`${id} takes ${cost} flops, against ${en}. That is ${mic[0]} instead of ${mic[1]} for n = 3, ${mare[0]} instead of ${mare[1]} for n = 8, and ${fewer} when n is large.`)
+    const estimat = (a: string) => algoritm(a)!.estimare(marimiDin(algoritm(a)!.teste.cost.intrari(200, generator(200))))
+    expect(Math.abs(estimat(cu) / estimat(id) - limita)).toBeLessThan(0.05)
   })
 
   it.each(['LINV', 'UINV'])('%s: cât timp se calculează coloana j, un element de la intrare al ei este citit doar la calculul celui care îi ia locul, cum spune descrierea', (id) => {

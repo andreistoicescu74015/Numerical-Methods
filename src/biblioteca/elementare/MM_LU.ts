@@ -150,8 +150,8 @@ pentru i = 1 : n
         en: 'The sum over k stops at min(i, j), not at n, and the loop over j is split in two at the diagonal, so that the limit needs no comparison. The entries are computed by rows, not by columns.',
       },
       castig: {
-        ro: 'MM_LU face n(n + 1)(2n + 1)/3 flopi, față de 2n³ la înmulțirea obișnuită a matricelor, dar cere ca L să fie inferior triunghiulară și U superior triunghiulară. La n = 3 sunt 28 în loc de 54, la n = 8, 408 în loc de 1024, iar când n este mare, de aproape trei ori mai puțini. Memoria este aceeași, pentru că L, U și A se țin ca matrice întregi.',
-        en: 'MM_LU takes n(n + 1)(2n + 1)/3 flops, against 2n³ for the ordinary matrix product, but it requires L lower triangular and U upper triangular. That is 28 instead of 54 for n = 3, 408 instead of 1024 for n = 8, and almost three times fewer when n is large. The memory is the same, because L, U and A are kept as whole matrices.',
+        ro: 'MM_LU face n(n + 1)(2n + 1)/3 flopi, față de 2n³ la înmulțirea obișnuită a matricelor. La n = 3 sunt 28 în loc de 54, la n = 8, 408 în loc de 1024, iar când n este mare, de aproape trei ori mai puțini. Memoria este aceeași, pentru că L, U și A se țin ca matrice întregi.',
+        en: 'MM_LU takes n(n + 1)(2n + 1)/3 flops, against 2n³ for the ordinary matrix product. That is 28 instead of 54 for n = 3, 408 instead of 1024 for n = 8, and almost three times fewer when n is large. The memory is the same, because L, U and A are kept as whole matrices.',
       },
       intrari: { L: 'A', U: 'B' },
     },
