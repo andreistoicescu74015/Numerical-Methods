@@ -82,7 +82,8 @@ export const cuprinde = (t: Pick<TipMatrice, 'naturi'>): Inrudita[] => inrudite(
 export interface AlgoritmDeTip {
   id: string
   // 'cere': o ipoteză a lui este chiar tipul sau o natură care nu este în meniu și ține de el (`tipulCerut`);
-  // 'data': nu cere tipul de la nicio intrare; matricea problemei o dau alte intrări (`matrice`) și are mereu tipul;
+  // 'data': nu cere tipul de la nicio intrare; matricea problemei o dau alte intrări (`matrice`) și are mereu tipul sau, când
+  // nu este pătrată, zerourile lui în primele n linii;
   // 'suficient': tipul este condiția cu care reușește sigur;
   // 'adaptat': folosește zerourile sau simetria unui tip mai larg, din care face parte și acesta (Gb la tridiagonală)
   fel: 'cere' | 'data' | 'suficient' | 'adaptat'

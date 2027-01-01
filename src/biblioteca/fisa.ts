@@ -309,7 +309,8 @@ export type Ecuatie = NonNullable<AlgoritmAzi['ecuatie']>
 export interface MatriceData {
   // Tipurile de forma pe care le are mereu, fara cele implicate de altul din lista: 'bidiagonalaSup' singura, dar
   // 'tridiagonala' si 'simetrica' amandoua. Ca este nesingulara este o ipoteza a intrarilor, nu un tip de forma. La o
-  // matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt tipurile primelor n linii.
+  // matrice m × n cu m > n, care sub primele n linii are doar zerouri (J din A = UJVᵀ), sunt doar tiparele de zerouri ale
+  // primelor n linii: simetrica, ortogonala sau pozitiv definita nu poate fi.
   naturi: [string, ...string[]]
   // care matrice este si ce intrari o dau, fiecare cu numele ei, fara punct la sfarsit: "I + uvᵀ, dată prin vectorii u și v"
   text: Text

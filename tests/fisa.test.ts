@@ -16,6 +16,7 @@ import { NATURI, implicate, incalca, natura } from '../src/natura'
 import { notiune } from '../src/notiuni'
 import { PRECIZII } from '../src/stare-pagina'
 import { cuvinteFaraEngleza, textSursa } from '../src/surse'
+import { desenTip } from '../src/tipuri'
 import TITLURI from '../src/titluri-slide.json'
 import { generator } from './ajutor'
 import { TIPARE, areCuvinte, autoriNumiti, greseliSursa, greseliText, intreaga, netradus, propozitii } from './tipare'
@@ -45,19 +46,22 @@ function greseliMatrice(f: Fisa, date: Valori[]): string[] {
   for (const v of valori) m.calcul(new Proxy(v, { get: (o, nume) => (citite.add(String(nume)), o[String(nume)]) }))
   const numita = (nume: string, t: string) => new RegExp(`(?<![\\p{L}\\d])${nume}(?![\\p{L}\\d])`, 'u').test(t)
   const chiarEa = (nume: string) => valori.every((v) => JSON.stringify(m.calcul(v)) === JSON.stringify([v[nume]]))
-  // Un tip din meniu este al unei matrice pătrate. Una cu m ≠ n, ca J din descompunerea valorilor singulare, se judecă după
-  // pătratul din stânga sus, dacă în afara lui are doar zerouri.
+  // Un tip din meniu este al unei matrice pătrate. La una cu m ≠ n, ca J din descompunerea valorilor singulare, se compară doar
+  // tiparele de zerouri, pe pătratul din stânga sus, dacă în afara lui are doar zerouri: simetrică, ortogonală sau pozitiv
+  // definită nu poate fi.
   const calculate = valori.flatMap(m.calcul)
+  const patrata = calculate.every((A) => A.length === A[0].length)
+  const posibile = patrata ? FORME : FORME.filter((id) => desenTip(id, 5)!.nenul.flat().includes(false))
   const patrate = calculate.map((A) => A.slice(0, A[0].length).map((l) => l.slice(0, A.length)))
   // la limită este o rotunjire a calculului, nu altă formă
   const are = (id: string) => patrate.every((A) => incalca(id, A)?.laLimita ?? !incalca(id, A))
-  const spuse = FORME.filter((id) => m.naturi.some((n) => implicate(n).has(id)))
+  const spuse = posibile.filter((id) => m.naturi.some((n) => implicate(n).has(id)))
   return [
-    ...m.naturi.filter((n) => !FORME.includes(n)).map((n) => `"${n}" nu este un tip de formă din meniu`),
+    ...m.naturi.filter((n) => !posibile.includes(n)).map((n) => `"${n}" nu este un tip ${FORME.includes(n) ? 'al unei matrice care nu este pătrată' : 'de formă din meniu'}`),
     ...m.naturi.filter((n) => m.naturi.some((x) => x !== n && implicate(x).has(n))).map((n) => `"${n}" este implicat de altul din listă`),
     ...(calculate.some((A) => A.some((l, i) => l.some((x, j) => x !== 0 && (i >= l.length || j >= A.length)))) ? ['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'] : []),
     ...spuse.filter((id) => !are(id)).map((id) => `matricea nu are "${id}"`),
-    ...FORME.filter((id) => are(id) && !spuse.includes(id)).map((id) => `matricea are și "${id}"`),
+    ...posibile.filter((id) => are(id) && !spuse.includes(id)).map((id) => `matricea are și "${id}"`),
     ...f.intrari.filter((i) => chiarEa(i.nume)).map((i) => `matricea este chiar intrarea ${i.nume}: fișa nu are nevoie de \`matrice\``),
     ...f.intrari.filter(({ nume }) => Object.values(m.text).some((t) => numita(nume, t) !== citite.has(nume))).map(({ nume }) => (citite.has(nume) ? `textul nu numește ${nume}, din care se calculează matricea` : `textul numește ${nume}, din care nu se calculează matricea`)),
     ...(Object.values(m.text).some((t) => t.endsWith('.')) ? ['textul este o parte de propoziție, fără punct la sfârșit'] : []),
@@ -165,6 +169,9 @@ describe('fișele algoritmilor', () => {
       expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 0))), fg)).toEqual([])
       expect(greseliMatrice(cu(['bidiagonalaSup'], (v) => J(v).map((A) => plus(A, 5))), fg)).toEqual(['matricea nu este pătrată și are elemente nenule în afara pătratului din stânga sus: niciun tip din meniu nu o descrie'])
     }
+    // T cu o linie nulă în plus nu mai este simetrică: rămâne tiparul de zerouri
+    const inalta = (...naturi: string[]) => greseliMatrice(cu(naturi, (v) => T(v).map((A) => [...A, [0, 0, 0]])), fg)
+    expect([inalta('tridiagonala'), inalta('tridiagonala', 'simetrica')]).toEqual([[], ['"simetrica" nu este un tip al unei matrice care nu este pătrată']])
     // rotunjirile lui uvᵀ lasă I + uvᵀ la limită, ceea ce nu este altă formă
     expect(greseliMatrice(cu(['unitatePlusRang1'], plusRang1), [{ u: [0.1, 0.2, 0.3], v: [0.7, 0.1, 0.3] }])).toEqual([])
     // Σ numai pe valori pozitive: cu semnul schimbat se vede că nu este mereu pozitiv definită
