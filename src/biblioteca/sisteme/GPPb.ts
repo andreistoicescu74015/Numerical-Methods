@@ -247,8 +247,8 @@ pentru k = 1 : n-1
       linii: [6, 7],
       tex: 'A(k,\\, k\\!:\\!q_1) \\leftrightarrow A(i_k,\\, k\\!:\\!q_1), \\qquad q_1 = \\min(k + q + r,\\, n)',
       text: {
-        ro: 'interschimbarea liniilor k și i_k, A ← P_k A; ea poate aduce în linia k elemente nenule până la coloana k + q + r; multiplicatorii din coloanele dinainte rămân pe loc',
-        en: 'the swap of rows k and i_k, A ← P_k A; it can bring into row k nonzero entries up to column k + q + r; the multipliers of the earlier columns stay in place',
+        ro: 'liniile k și i_k se interschimbă de la coloana k încolo; este A ← P_k A, care poate aduce în linia k elemente nenule până la coloana k + q + r; multiplicatorii din coloanele dinainte rămân pe loc',
+        en: 'rows k and i_k are swapped from column k onwards; this is A ← P_k A, which can bring into row k nonzero entries up to column k + q + r; the multipliers of the earlier columns stay in place',
       },
       matrice: matricePk('A', 'p'),
     },

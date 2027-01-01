@@ -142,7 +142,7 @@ describe('fișele algoritmilor', () => {
   })
 
   it('prețul stă în prima propoziție și când nimic din text nu îl anunță', () => {
-    for (const [id, cu, ro, en] of [['S_LU', 'S_G', 'n flopi mai mult', 'n more flops'], ['QR', 'GPP', 'costul este aproape dublu', 'the cost is almost double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
+    for (const [id, cu, ro, en] of [['S_LU', 'S_G', 'n flopi mai mult', 'n more flops'], ['QR', 'GPP', 'costul este puțin peste dublu', 'the cost is slightly more than double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
       const { castig } = CU_FISA.find((x) => x[0] === id)![2].legaturi.find((x) => x.cu === cu)!
       expect([peBloc(castig!.ro)[0], peBloc(castig!.en)[0]], `${id} și ${cu}`).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
     }
@@ -156,6 +156,13 @@ describe('fișele algoritmilor', () => {
   it('un rezumat despre valori și vectori proprii numește valoarea cu termenul întreg, în amândouă limbile', () => {
     // vectorul se poate spune "al ei"; "valoarea unui vector" nu este un termen
     for (const [id, , { rezumat }] of CU_FISA) if (/eigen/.test(rezumat.en)) expect(rezumat.ro, id).toMatch(/valoare(?:a)? proprie|vector propriu pentru \|λ\|/)
+  })
+
+  it('etapa care interschimbă linii spune de la ce coloană, chiar în partea care rămâne când banda o pliază', () => {
+    for (const id of ['GPP', 'GPPb', 'S_GPP']) {
+      const { text } = CU_FISA.find((x) => x[0] === id)![2].etape[1]
+      expect([text.ro.split(';')[0], text.en.split(';')[0]], id).toEqual(['liniile k și i_k se interschimbă de la coloana k încolo', 'rows k and i_k are swapped from column k onwards'])
+    }
   })
 
   it('un titlu de slide are semnul lui, deci o fișă poate numi slide-ul "m ≠ n"', () => {

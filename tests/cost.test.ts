@@ -149,7 +149,7 @@ pentru k = 2 : r
       expect(gb.flopi + peB + x.flopi, `n = ${n}, r = ${r}, q = ${q}`).toBeLessThanOrEqual(n * (2 * r * q + 3 * r + 2 * q + 1))
     }
     const { castig } = algoritm('Gb')!.fisa!.legaturi.find((l) => l.cu === 'G')!
-    expect([castig!.ro, castig!.en]).toEqual([expect.stringMatching(/bandă de lățimi r și q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flopi/), expect.stringMatching(/banded with widths r and q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flops/)])
+    expect([castig!.ro, castig!.en]).toEqual([expect.stringMatching(/un sistem Ax = b cu A nesingulară, bandă de lățimi r și q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flopi/), expect.stringMatching(/banded with widths r and q, .* n\(2rq \+ 3r \+ 2q \+ 1\) flops/)])
   })
 
   it('QR față de eliminare, la m = n: costul se apropie de dublu doar când n crește, cum spune câștigul', () => {
@@ -157,7 +157,7 @@ pentru k = 2 : r
     const [mic, mediu, mare] = [3, 10, 60].map(raport)
     expect([mic > 3, mediu > 2.3, mare > 2 && mare < 2.1]).toEqual([true, true, true])
     const { castig } = algoritm('QR')!.fisa!.legaturi.find((l) => l.cu === 'GPP')!
-    expect([castig!.ro, castig!.en]).toEqual([expect.stringContaining('când m = n este mare, costul este aproape dublu'), expect.stringContaining('when m = n is large the cost is almost double')])
+    expect([castig!.ro, castig!.en]).toEqual([expect.stringContaining('când m = n este mare, costul este puțin peste dublu'), expect.stringContaining('when m = n is large the cost is slightly more than double')])
   })
 
   it('UTRISb cu q = 1: 3n − 2 flopi, cât spune câștigul față de UTRIS', () => {
