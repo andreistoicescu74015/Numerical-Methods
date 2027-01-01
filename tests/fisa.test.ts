@@ -179,6 +179,8 @@ describe('fișele algoritmilor', () => {
     const sigma = (...naturi: string[]) => cu(naturi, (v) => T({ f: v.f, g: [0, 0] }), 'Σ, dată prin f', ['f', 'vector'])
     expect(greseliMatrice(sigma('diagonala'), [{ f: [1, 3, 2] }])).toEqual([])
     expect(greseliMatrice(sigma('diagonala', 'spd'), [{ f: [1, 3, 2] }]).sort()).toEqual(['matricea nu are "semidefinita"', 'matricea nu are "spd"'])
+    // la fel când elementele vin dintr-o matrice
+    expect(greseliMatrice(cu(['diagonala', 'spd'], (v) => T({ f: (v.F as number[][])[0], g: [0, 0] }), 'Σ, dată prin F', ['F', 'matrice']), [{ F: [[1, 3, 2]] }]).sort()).toEqual(['matricea nu are "semidefinita"', 'matricea nu are "spd"'])
     // un semn schimbat pe care ipotezele nu îl permit nu se încearcă: −L nu mai are 1 pe diagonală
     const L = { L: [[1, 0, 0], [2, 1, 0], [-1, 3, 1]] }
     const transpusa = (v: Valori) => [din(3, (i, j) => (v.L as number[][])[j][i])]
@@ -194,6 +196,10 @@ describe('fișele algoritmilor', () => {
     }
     expect(numite('T, dată prin f și a', 'T, given by a vector f', 'fa')).toEqual(['textul nu numește a, din care se calculează matricea'])
     expect(['T, given by a vector f and by a', 'T, given by a and f', 'T, given by a, f'].map((en) => numite('T, dată prin a și f', en, 'fa'))).toEqual([[], [], []])
+    // nici o literă dintr-un cuvânt, iar textul englez se verifică și el
+    expect(numite('T, dată prin diagonala f', 'T, given by f and g', 'fg')).toEqual(['textul nu numește g, din care se calculează matricea'])
+    expect(numite('T, dată prin f, care este diagonala', 'T, given by f and a', 'fa')).toEqual(['textul nu numește a, din care se calculează matricea'])
+    expect(numite('T, dată prin f și g', 'T, given by f', 'fg')).toEqual(['textul nu numește g, din care se calculează matricea'])
     const faraMatrice = (problema: string) => greseliMatrice({ intrari: [{ nume: 'f', tip: 'vector' }], problema } as unknown as Fisa, fg).length
     expect([faraMatrice('sistem'), faraMatrice('transformare')]).toEqual([1, 0])
   })
