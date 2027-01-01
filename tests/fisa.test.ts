@@ -142,7 +142,7 @@ describe('fișele algoritmilor', () => {
   })
 
   it('prețul stă în prima propoziție și când nimic din text nu îl anunță', () => {
-    for (const [id, cu, ro, en] of [['QR', 'GPP', 'costul este aproape dublu', 'the cost is almost double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
+    for (const [id, cu, ro, en] of [['S_LU', 'S_G', 'n flopi mai mult', 'n more flops'], ['QR', 'GPP', 'costul este aproape dublu', 'the cost is almost double'], ['KACZMARZ', 'S_GPP', 'n/12 treceri', 'n/12 sweeps'], ['GS', 'JACOBI', 'Gauss-Seidel nu', 'Gauss-Seidel does not']]) {
       const { castig } = CU_FISA.find((x) => x[0] === id)![2].legaturi.find((x) => x.cu === cu)!
       expect([peBloc(castig!.ro)[0], peBloc(castig!.en)[0]], `${id} și ${cu}`).toEqual([expect.stringContaining(ro), expect.stringContaining(en)])
     }

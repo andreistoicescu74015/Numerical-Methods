@@ -220,8 +220,8 @@ x ← UTRIS(U, y)`,
         en: 'It first computes the factors L and U, without b, then solves two triangular systems; S_G applies the multipliers to b, then solves a single system. The ones are on the diagonal of U, not on that of L.',
       },
       castig: {
-        ro: 'Cere aceleași condiții de la A și pierde cifre la fel când un pivot este mic. Costă cu n flopi mai mult, împărțirile la diagonala de 1 a lui U, și formează L și U ca două matrice în plus, pe când S_G lucrează pe loc, peste A și b. Nici pentru alt termen liber cu aceeași matrice nu câștigă: la S_LU se rezolvă din nou cele două sisteme, în 2n² flopi, iar la S_G se refac pașii pe b și substituția, în 2n² − n flopi.',
-        en: 'It asks the same conditions of A and loses digits in the same way when a pivot is small. It costs n more flops, the divisions by the unit diagonal of U, and it forms L and U as two more matrices, while S_G works in place, over A and b. It gains nothing for another right-hand side with the same matrix either: S_LU solves the two systems again, in 2n² flops, and S_G repeats the steps on b and the substitution, in 2n² − n flops.',
+        ro: 'S_LU costă cu n flopi mai mult, împărțirile la diagonala de 1 a lui U, și formează L și U ca două matrice în plus, pe când S_G lucrează pe loc, peste A și b. Cere aceleași condiții de la A și pierde cifre la fel când un pivot este mic. Nici pentru alt termen liber cu aceeași matrice nu câștigă: la S_LU se rezolvă din nou cele două sisteme, în 2n² flopi, iar la S_G se refac pașii pe b și substituția, în 2n² − n flopi.',
+        en: 'S_LU costs n more flops, the divisions by the unit diagonal of U, and it forms L and U as two more matrices, while S_G works in place, over A and b. It asks the same conditions of A and loses digits in the same way when a pivot is small. It gains nothing for another right-hand side with the same matrix either: S_LU solves the two systems again, in 2n² flops, and S_G repeats the steps on b and the substitution, in 2n² − n flops.',
       },
     },
     {
