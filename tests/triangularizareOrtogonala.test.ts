@@ -7,7 +7,7 @@ import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice } from '../src/motor/valori'
 import { verifica } from '../src/motor/verificare'
-import { abatere, ori, transpusa, unitate, type M } from './ajutor'
+import { abatere, aleatoare, generator, ori, ruleaza, transpusa, unitate, vector, type M } from './ajutor'
 
 const FISE = ['TORT', 'CMMP', 'ORTHT_H', 'ORTHT_HROT'].map((id) => algoritm(id)!.fisa!)
 
@@ -53,6 +53,35 @@ describe('triangularizarea ortogonală', () => {
       const nenule = linii(m.stare.U as Matrice).flatMap((l, i) => l.flatMap((x, j) => (x === 0 ? [] : [`${i + 1}:${j + 1}`])))
       expect(nenule.length, id).toBeGreaterThan(0)
       expect([...m.pastrate('U')].filter((c) => nenule.includes(c)).sort(), id).toEqual(nenule)
+    }
+  })
+
+  it('flopii din "ce se câștigă" sunt cei numărați, iar textele spun de unde vin', () => {
+    const rnd = generator(2027)
+    // flopii liniilor date ale pseudocodului, adunati peste toti pasii
+    const peLinii = (id: string, intrari: Intrari, ...care: number[]) => {
+      const { pasi } = ruleaza(id, intrari)
+      return pasi.reduce((s, p, k) => s + (!care.length || care.includes(p.linie) ? p.flopi - (pasi[k - 1]?.flopi ?? 0) : 0), 0)
+    }
+    for (const [m, n] of [[2, 1], [3, 2], [7, 4], [9, 8]]) {
+      const [A, b] = [aleatoare(m, n, rnd), vector(m, rnd)]
+      const impartiri = m * n - (n * (n - 1)) / 2
+      expect(peLinii('QR', { A }, 8), 'împărțirile la σ').toBe(impartiri)
+      // produsul σ u_kk sta langa o adunare pe care o are si QR, 1 + a_kk
+      expect(peLinii('TORT', { A }, 7, 10) - peLinii('QR', { A }, 9), 'produsele σ u_kk').toBe(n)
+      expect(peLinii('QR', { A }) - peLinii('TORT', { A })).toBe(impartiri - n)
+      expect(impartiri - n).toBe(m * n - n ** 2 / 2 - n / 2)
+      expect(peLinii('SQR', { A, b }) - peLinii('CMMP', { A, b })).toBe(m * n - n ** 2 / 2 + 2 * m - (5 * n) / 2 - 1)
+      const H = algoritm('ORTHT_H')!.fisa!.teste.cost!.intrari(n, rnd).H as M
+      const qr = peLinii('QR', { A: H })
+      expect(qr).toBeCloseTo((4 * n ** 3) / 3 + (7 * n ** 2) / 2 + (13 * n) / 6, 9)
+      if (n === 8) expect([qr, peLinii('ORTHT_H', { H }), peLinii('ORTHT_HROT', { H })]).toEqual([924, 272, 208])
+    }
+    const castig = (id: string) => algoritm(id)!.fisa!.legaturi[0].castig!
+    for (const l of ['ro', 'en'] as const) {
+      expect(castig('ORTHT_H')[l]).toContain('4n³/3 + 7n²/2')
+      expect(castig('TORT')[l]).toContain('m − k + 1')
+      expect(castig('TORT')[l]).toContain('σ u_kk')
     }
   })
 
