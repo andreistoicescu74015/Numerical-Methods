@@ -1911,7 +1911,8 @@ button.mic {
 
 .rand-retinut {
   display: grid;
-  grid-template-columns: 5.75rem minmax(0, 1fr);
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  column-gap: 0.5rem;
   align-items: baseline;
   margin-top: 0.3rem;
 }

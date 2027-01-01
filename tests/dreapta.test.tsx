@@ -358,6 +358,8 @@ describe('fila Despre', () => {
       expect(randuri(gazda).at(-1)).toEqual(['Când îl alegi', 'Când akk poate ieși 0.'])
       await apasa(gazda, 'EN')
       expect(randuri(gazda).at(-1)).toEqual(['When to choose it', 'When akk can come out 0.'])
+      // eticheta engleză umple coloana ei: între ea și text rămâne un spațiu
+      expect(readFileSync(join(__dirname, '../src/index.css'), 'utf8')).toMatch(/\.rand-retinut \{[^}]*column-gap: 0\.5rem;/)
     } finally {
       if (alegere) f.alegere = alegere
       else delete f.alegere
