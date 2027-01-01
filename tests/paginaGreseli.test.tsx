@@ -75,10 +75,10 @@ async function monteaza(limba: Limba, props: Partial<PropsPaginaGreseli> = {}) {
       await act(async () => document.activeElement!.dispatchEvent(e))
       return { prevenita: e.defaultPrevented }
     },
-    // un clic în cuprins; browserul anunță singur derularea, aici o anunță testul
-    apasa: (b: HTMLElement) =>
+    // un clic în cuprins, din tastatură sau cu mausul; browserul anunță singur derularea, aici o anunță testul
+    apasa: (b: HTMLElement, cuMausul = false) =>
       act(async () => {
-        b.click()
+        b.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: cuMausul ? 1 : 0 }))
         lista.dispatchEvent(new Event('scroll'))
       }),
   }
@@ -226,7 +226,7 @@ describe('stările paginii', () => {
       expect(q.lista.scrollTop).toBe(derulat)
       expect(q.marcat()).toEqual(marcat)
       expect(q.sus()).toBe(`${sus} · te-ai întors de la ${numele(la!, 'ro')}`)
-      expect([...q.lista.querySelectorAll('.intoarsa')]).toEqual([q.intrarea(`III-${nr}`)])
+      expect([...q.lista.querySelectorAll('.chenar')]).toEqual([q.intrarea(`III-${nr}`)])
       expect(document.activeElement).toBe(q.intrarea(`III-${nr}`))
       await demonteaza()
     }
@@ -288,6 +288,24 @@ describe('tastatura', () => {
     const r = randuriCuprins(SURSE.find((s) => s.sursa === 'carte')!.greseli).find((x) => x.la?.fel === 'notiune')!
     await p.apasa(rand(cumSeVede(notiune(r.la!.id)!.titlu.ro)))
     expect(document.activeElement).toBe(p.intrarea(`carte-${r.prima + 1}`))
+  })
+
+  it('este cel mult un chenar: la intrarea de la întoarcere, apoi la cea deschisă din cuprins cu tastatura, nu cu mausul', async () => {
+    const p = await monteaza('ro', { intors: { sursa: 'III', nr: 1, sus: 100 } })
+    const cuChenar = () => [...document.querySelectorAll('.chenar')]
+    const rand = (inceput: string) => p.cuprins().find((b) => b.textContent!.startsWith(inceput))!
+    expect(cuChenar()).toEqual([p.intrarea('III-1')])
+    expect(p.sus()).toContain('te-ai întors de la')
+    // altă intrare deschisă, cu cea dintâi încă la vedere: chenarul trece la ea, iar rândul de sus nu mai vorbește de întoarcere
+    await p.apasa(rand('LU'))
+    expect(cuChenar()).toEqual([p.intrarea('III-2')])
+    await p.deruleaza(p.intrarea('III-1').offsetTop)
+    expect(p.sus()).not.toContain('te-ai întors de la')
+    await p.apasa(rand('Cursul III'))
+    expect(cuChenar()).toEqual([p.grupa('III').querySelector('h3')])
+    await p.apasa(rand('LU'), true)
+    expect(document.activeElement).toBe(p.intrarea('III-2'))
+    expect(cuChenar()).toEqual([])
   })
 
   it('Tab pleacă de la intrarea la care se citește, de oriunde a rămas focusul', async () => {

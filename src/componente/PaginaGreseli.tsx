@@ -61,7 +61,10 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
   // locul de acum din listă: prima intrare care începe în ea; null cât timp pagina este la început, cu introducerea
   const [curent, setCurent] = useState<{ sursa: IdSursa; nr: number } | null>(null)
   const loc = useRef<LocGreseala | null>(null)
-  // intrarea la care s-a întors cititorul se mai vede, deci și rândul de sus spune de unde vine
+  // Ce are chenar: intrarea la care s-a întors cititorul, apoi cea la care ajunge din cuprins cu tastatura, sau numele unei
+  // surse, fără `nr`. Cu mausul se vede unde a ajuns, deci nu are niciuna.
+  const [chenar, setChenar] = useState<{ sursa: IdSursa; nr?: number } | null>(intors ?? null)
+  // intrarea la care s-a întors cititorul se mai vede
   const [laIntoarsa, setLaIntoarsa] = useState(true)
 
   const element = (sursa: IdSursa, nr?: number) => lista.current!.querySelector<HTMLElement>(nr ? `#greseala-${sursa}-${nr}` : `#greseli-${sursa}`)!
@@ -70,8 +73,9 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
     return e.offsetTop < scrollTop + clientHeight && e.offsetTop + e.offsetHeight > scrollTop
   }
   // Din cuprins, focusul trece la intrare sau la numele sursei: de acolo derulează tastele și pleacă Tab.
-  const mergiLa = (sursa: IdSursa, nr?: number) => {
+  const mergiLa = (cuTastatura: boolean, sursa: IdSursa, nr?: number) => {
     const e = element(sursa, nr)
+    setChenar(cuTastatura ? { sursa, nr } : null)
     lista.current!.scrollTop = e.offsetTop
     ;(nr ? e : e.querySelector('h3')!).focus({ preventScroll: true })
   }
@@ -114,6 +118,7 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
     const aseaza = ({ sursa, nr, sus }: LocGreseala) => {
       l.scrollTop = element(sursa, nr).offsetTop - sus
     }
+    setChenar(intors ?? null)
     if (intors) aseaza(intors)
     // tastele care derulează și Tab pornesc din listă: de la titlu sau, la întoarcere, chiar de la intrare
     ;(intors ? element(intors.sursa, intors.nr) : titlu.current!).focus({ preventScroll: true })
@@ -137,7 +142,7 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
         <strong>{t('titlu')}</strong>
         <p>
           {aleLui ? t('aici', aleLui.titlu[limba], curent.nr, aleLui.greseli.length) : t('toate', total, surse.length)}
-          {deLa && laIntoarsa && (
+          {deLa && chenar === intors && laIntoarsa && (
             <>
               {' · '}
               <Scris text={t('intors', nume(deLa))} />
@@ -156,7 +161,7 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
           </h2>
           <p className="introducere">{t('introducere')}</p>
           {surse.map((s) => (
-            <Grupa key={s.sursa} grupa={s} intoarsa={intors?.sursa === s.sursa ? intors.nr : undefined} onLa={onLa} />
+            <Grupa key={s.sursa} grupa={s} chenar={chenar?.sursa === s.sursa ? (chenar.nr ?? 0) : undefined} onLa={onLa} />
           ))}
         </div>
       </div>
@@ -167,12 +172,12 @@ export function PaginaGreseli({ surse, inapoi, intors, onLa }: PropsPaginaGresel
 interface PropsCuprins {
   surse: GresealaSursei[]
   curent: { sursa: IdSursa; nr: number } | null
-  onMergi: (sursa: IdSursa, nr?: number) => void
+  onMergi: (cuTastatura: boolean, sursa: IdSursa, nr?: number) => void
 }
 
 // Sursele, cu grupa la care se citește deschisă. Titlul unei noțiuni se scrie întreg, pe două rânduri când este lung.
 // Cuprinsul care nu încape se derulează singur, întreg, doar cât să se vadă rândul la care se citește: sursele de deasupra
-// rămân la vedere cât au loc.
+// rămân la vedere cât au loc. `detail` al unui clic numără apăsările mausului, deci este 0 când clicul vine din tastatură.
 function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
   const { limba } = usePreferinte()
   const t = useTexte(TEXTE_GRESELI)
@@ -185,7 +190,7 @@ function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
     <nav className="greseli-cuprins" aria-label={t('cuprins')} ref={cuprins}>
       {surse.map(({ sursa, titlu, greseli }) => (
         <section key={sursa} className={sursa === deschisa ? 'grupa-deschisa' : undefined}>
-          <button type="button" aria-current={sursa === deschisa && !curent ? 'true' : undefined} onClick={() => onMergi(sursa)}>
+          <button type="button" aria-current={sursa === deschisa && !curent ? 'true' : undefined} onClick={(e) => onMergi(!e.detail, sursa)}>
             <span>{titlu[limba]}</span>
             <span>{greseli.length}</span>
           </button>
@@ -197,7 +202,7 @@ function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
                     type="button"
                     aria-current={curent && curent.nr > prima && curent.nr <= prima + cate ? 'true' : undefined}
                     // la prima intrare a unei surse se vede și numele sursei
-                    onClick={() => onMergi(sursa, prima ? prima + 1 : undefined)}
+                    onClick={(e) => onMergi(!e.detail, sursa, prima ? prima + 1 : undefined)}
                   >
                     <span className={!la ? 'fara-loc' : la.fel === 'algoritm' ? 'mono' : undefined}>
                       {!la ? t('nicaieri') : la.fel === 'algoritm' ? la.id : <Scris text={notiune(la.id)!.titlu[limba]} />}
@@ -216,8 +221,8 @@ function Cuprins({ surse, curent, onMergi }: PropsCuprins) {
 
 interface PropsGrupa {
   grupa: GresealaSursei
-  // numărul intrării la care s-a întors cititorul
-  intoarsa?: number
+  // numărul intrării cu chenar; 0: numele sursei
+  chenar?: number
   onLa: PropsPaginaGreseli['onLa']
 }
 
@@ -240,19 +245,19 @@ function Citat({ text }: { text: string }) {
 }
 
 // O sursă cu intrările ei. Nu depinde de locul la care se citește, deci derularea nu o desenează din nou.
-const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, intoarsa, onLa }: PropsGrupa) {
+const Grupa = memo(function Grupa({ grupa: { sursa, titlu, greseli }, chenar, onLa }: PropsGrupa) {
   const { limba } = usePreferinte()
   const t = useTexte(TEXTE_GRESELI)
   return (
     <section id={`greseli-${sursa}`}>
       <div className="cap">
-        <h3 tabIndex={-1}>{titlu[limba]}</h3>
+        <h3 tabIndex={-1} className={chenar === 0 ? 'chenar' : undefined}>{titlu[limba]}</h3>
         <span>{t('cate', greseli.length)}</span>
       </div>
       {sursa === 'carte' && <p className="nota">{t('carteaSiAltundeva')}</p>}
       <ul>
         {greseli.map(({ loc, scrie, corect, la }, k) => (
-          <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === intoarsa ? 'intoarsa' : undefined} tabIndex={-1}>
+          <li key={k} id={`greseala-${sursa}-${k + 1}`} className={k + 1 === chenar ? 'chenar' : undefined} tabIndex={-1}>
             {/* fără niciun citat, sursa omite ceva, iar textul spune ce */}
             <span className="eticheta">{t(scrie[limba].includes('"') ? 'scrie' : 'lipseste')}</span>
             <p>
