@@ -134,29 +134,34 @@ describe('filele', () => {
     expect(filaInFata(alta)).toBe('incearca')
   })
 
-  it('fila pe care ar arăta-o și pagina îi dă înapoi alegerea, iar un clic pe cea din față nu alege nimic', async () => {
+  it('un clic pe numele unei file o alege, și când pagina o arăta deja: rămâne la pașii următori și în adresă', async () => {
     const gazda = await monteaza()
     await faraIntrebari(gazda)
     await alegeFila(gazda, 'despre')
-    expect(adresa().get('fila')).toBeNull()
+    expect(adresa().get('fila')).toBe('despre')
     await comanda(gazda, 'pasInainte')
-    expect(filaInFata(gazda)).toBe('pas')
-    await alegeFila(gazda, 'cod')
-    await alegeFila(gazda, 'pas')
-    expect(adresa().get('fila')).toBeNull()
-    await comanda(gazda, 'laInceput')
     expect(filaInFata(gazda)).toBe('despre')
-    // la ultimul pas, un clic pe verificarea adusă de pagină lasă alegerea dinainte; după altă filă, o anulează
-    await alegeFila(gazda, 'cod')
+    // la ultimul pas pagina aduce în față verificarea; aleasă după nume, ea rămâne și după un pas înapoi
     await comanda(gazda, 'laSfarsit')
+    expect(filaInFata(gazda)).toBe('incearca')
     await alegeFila(gazda, 'incearca')
-    await comanda(gazda, 'laInceput')
-    expect(filaInFata(gazda)).toBe('cod')
+    await comanda(gazda, 'pasInapoi')
+    expect([filaInFata(gazda), adresa().get('fila')]).toEqual(['incearca', 'incearca'])
+    // la fel cu altă filă aleasă între timp, și peste o filă doar ținută de un clic în ea
+    await alegeFila(gazda, 'cod')
     await comanda(gazda, 'laSfarsit')
     await alegeFila(gazda, 'pas')
     await alegeFila(gazda, 'incearca')
     await comanda(gazda, 'laInceput')
-    expect(filaInFata(gazda)).toBe('despre')
+    expect(filaInFata(gazda)).toBe('incearca')
+    // fără nicio alegere, verificarea adusă de pagină pleacă odată cu pasul
+    await alege(gazda, 'GPP')
+    await comanda(gazda, 'laSfarsit')
+    await act(async () => panou(gazda, 'verificare').querySelector<HTMLElement>('td')!.click())
+    await apasa(gazda, 'Rulează')
+    await alegeFila(gazda, 'incearca')
+    await comanda(gazda, 'pasInainte')
+    expect(filaInFata(gazda)).toBe('incearca')
   })
 
   it('fila în care lucrează studentul rămâne în față și când o adusese pagina: un exemplu din Condiționare rulează cu ea deschisă', async () => {

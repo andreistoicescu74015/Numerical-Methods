@@ -168,11 +168,10 @@ export function useVedere(inceput: Inceput, { id, sursa, definitii, cifre, ex, r
 
   return {
     fila,
-    // Fila pe care ar arăta-o și pagina îi dă înapoi alegerea; cea care este deja în față nu schimbă nimic.
+    // o filă apăsată după nume este aleasă, și când o arăta deja pagina
     alegeFila: (f: Fila) => {
-      if (f === fila) return
       setTinuta(null)
-      setAleasa(f === aPaginii ? null : f)
+      setAleasa(f)
       if (deVerificat) setCuVerificarea(false)
     },
     // studentul lucrează în fila din față: ce rulează din ea se vede tot acolo
