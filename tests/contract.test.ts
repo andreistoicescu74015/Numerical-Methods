@@ -12,7 +12,7 @@ import { urma, type Intrari } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { PRAG, verifica } from '../src/motor/verificare'
 import { STRUCTURI, are, natura } from '../src/natura'
-import { definitiiPe } from '../src/relatii'
+import { definitiiPe, relatii } from '../src/relatii'
 import { CONTRACT, POTRIVIRI, textCapat, textPotrivire, textVerdict } from '../src/texte/contract'
 import { greseliText } from './tipare'
 
@@ -114,6 +114,8 @@ describe('tabelul scris', () => {
 
   it('varianta mai ieftină cere ca tipul să aibă zerourile ei', () => {
     for (const [id, tip] of [['G', 'tridiagonala'], ['GPP', 'hessenberg'], ['UTRIS', 'bidiagonalaSup']]) expect((TABEL[maiIeftin(id, tip)!][tip] as Masurat).flopi, `${id}/${tip}`).toBeLessThan((TABEL[id][tip] as Masurat).flopi!)
+    // GPP_HESS stă înaintea lui GPPb între rudele lui GPP, dar pe o matrice tridiagonală face mai mulți flopi
+    expect(maiIeftin('GPP', 'tridiagonala')).toBe('GPPb')
     // o matrice de permutare este uneori bandă, iar una inferior triunghiulară este uneori diagonală
     expect([maiIeftin('G', 'permutare'), maiIeftin('UTRIS', 'inferior'), maiIeftin('UTRIS', 'superior')]).toEqual([undefined, undefined, undefined])
   })
@@ -306,6 +308,14 @@ describe('"merge pe matricea mea"', () => {
     for (const id of ['G', 'GPP']) expect(pe[pe[id].maiIeftin!].capat!.flopi, id).toBeLessThan(pe[id].capat!.flopi)
     expect(pe.CHOL.maiIeftin).toBeUndefined()
     expect(pe.Gb).toMatchObject({ intrari: { A: M, r: 1, q: 1 }, alese: ['r', 'q'] })
+  })
+
+  it('dintre variantele care merg este numită cea mai ieftină, nu prima', () => {
+    const variante = relatii('GPP').filter((r) => r.fel === 'structura' && r.inversa && pe[r.alg.id].fel === 'merge').map((r) => r.alg.id)
+    // matricea este tridiagonală, deci și superior Hessenberg; GPP_HESS nu se folosește de zerourile de deasupra diagonalei
+    expect(variante).toEqual(expect.arrayContaining(['GPP_HESS', 'GPPb']))
+    const flopi = (id: string) => pe[id].capat!.flopi
+    expect(flopi(pe.GPP.maiIeftin!)).toBe(Math.min(...variante.map(flopi)))
   })
 
   it('ce este scris și se potrivește rămâne, iar restul este numit', () => {

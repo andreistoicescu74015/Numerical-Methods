@@ -314,8 +314,9 @@ export const TABEL = tabelDin(SCRIS.celule)
 // variantele lui `id` pentru o matrice cu structură
 const variante = (id: string): Algoritm[] => relatii(id).flatMap((r) => (r.fel === 'structura' && r.inversa ? [r.alg] : []))
 
-// Varianta lui `id` mai ieftină pe un tip: orice matrice a tipului are zerourile cerute de ea, a dat rezultatul promis
-// cel puțin de atâtea ori ca `id`, iar cei mai mulți flopi ai ei sunt mai puțini decât ai lui.
+// Cea mai ieftină variantă a lui `id` pe un tip, dacă este mai ieftină decât el: orice matrice a tipului are zerourile
+// cerute de ea, a dat rezultatul promis cel puțin de atâtea ori ca `id`, iar cei mai mulți flopi ai ei sunt mai puțini
+// decât ai lui.
 export function maiIeftin(id: string, tip: Structura): string | undefined {
   const masura = (a: string): Partial<Masura> => {
     const v = TABEL[a]?.[tip]
@@ -324,10 +325,9 @@ export function maiIeftin(id: string, tip: Structura): string | undefined {
   const { flopi = 0, trec = 0 } = masura(id)
   // un tipar de zerouri este o natură care implică banda
   const areTiparul = (a: Algoritm) => (principala(a.fisa?.intrari ?? [])?.ipoteze ?? []).every(({ natura: h }) => !h || !implicate(h).has('banda') || implicate(tip).has(h))
-  return variante(id).find((a) => {
-    const v = masura(a.id)
-    return v.trec! >= trec && v.flopi! < flopi && areTiparul(a)
-  })?.id
+  return variante(id)
+    .filter((a) => masura(a.id).trec! >= trec && masura(a.id).flopi! < flopi && areTiparul(a))
+    .sort((a, b) => masura(a.id).flopi! - masura(b.id).flopi!)[0]?.id
 }
 
 // ---------------------------------------------------------------- ce se poate face în loc
@@ -394,7 +394,7 @@ export interface Potrivire {
   intrari?: Intrari
   alese?: string[]
   capat?: Capat
-  // varianta pentru structura matricei, care merge și ea și face mai puțini flopi
+  // cea mai ieftină variantă pentru structura matricei, dacă merge și ea și face mai puțini flopi
   maiIeftin?: string
 }
 
@@ -428,11 +428,8 @@ export function* potriviri(definitii: Definitie[], cifre?: number): Generator<Po
   const date = Object.fromEntries(valori.filter((x) => x !== prima)) as Intrari
   for (const alg of BIBLIOTECA) {
     const p = potrivire(alg, A, date, cifre)
-    const maiPutini = (a: Algoritm) => {
-      const v = potrivire(a, A, date, cifre)
-      return v.fel === 'merge' && v.capat!.flopi < p.capat!.flopi
-    }
-    const ieftina = p.fel === 'merge' ? variante(alg.id).find(maiPutini) : undefined
+    const ieftine = p.fel === 'merge' ? variante(alg.id).map((a) => potrivire(a, A, date, cifre)).filter((v) => v.fel === 'merge' && v.capat!.flopi < p.capat!.flopi) : []
+    const [ieftina] = ieftine.sort((v, w) => v.capat!.flopi - w.capat!.flopi)
     yield ieftina ? { ...p, maiIeftin: ieftina.id } : p
   }
 }
