@@ -151,8 +151,8 @@ pentru j = n : -1 : 1
         en: 'U is already triangular, so elimination, swaps and the vectors p and g are not needed: column j of the inverse is found directly, by substitution, from row j up.',
       },
       castig: {
-        ro: '(n³ + 2n)/3 flopi în loc de 2n³ − 2n² + n, adică de aproximativ șase ori mai puțini când n este mare: 11 în loc de 39 la n = 3, 176 în loc de 904 la n = 8. În calcul exact, UINV merge până la capăt pe orice matrice superior triunghiulară nesingulară.',
-        en: '(n³ + 2n)/3 flops instead of 2n³ − 2n² + n, that is about six times fewer when n is large: 11 instead of 39 for n = 3, 176 instead of 904 for n = 8. In exact arithmetic, UINV runs to the end on any nonsingular upper triangular matrix.',
+        ro: 'UINV face (n³ + 2n)/3 flopi, față de 2n³ − 2n² + n la INV_GPP, dar cere ca matricea să fie superior triunghiulară. La n = 3 sunt 11 în loc de 39, la n = 8, 176 în loc de 904, iar când n este mare, de aproximativ șase ori mai puțini.',
+        en: 'UINV takes (n³ + 2n)/3 flops, against 2n³ − 2n² + n for INV_GPP, but it requires an upper triangular matrix. That is 11 instead of 39 for n = 3, 176 instead of 904 for n = 8, and about six times fewer when n is large.',
       },
       intrari: { U: 'A' },
     },
@@ -163,7 +163,7 @@ pentru j = n : -1 : 1
         ro: 'Substituția merge înapoi, nu înainte, iar coloanele se iau de la ultima la prima, nu de la prima la ultima. Cu liniile și coloanele lui U luate în ordine inversă, matricea devine inferior triunghiulară, iar LINV dă, în calcul exact, aceeași inversă, tot cu liniile și coloanele în ordine inversă.',
         en: 'The substitution goes backwards, not forwards, and the columns are taken from the last to the first, not from the first to the last. With the rows and columns of U taken in reverse order, the matrix becomes lower triangular, and LINV gives, in exact arithmetic, the same inverse, also with its rows and columns in reverse order.',
       },
-      castig: { ro: 'Costul este același, (n³ + 2n)/3 flopi.', en: 'The cost is the same, (n³ + 2n)/3 flops.' },
+      castig: { ro: 'UINV și LINV au același cost, (n³ + 2n)/3 flopi.', en: 'UINV and LINV have the same cost, (n³ + 2n)/3 flops.' },
     },
   ],
 

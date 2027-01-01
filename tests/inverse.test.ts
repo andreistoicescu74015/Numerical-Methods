@@ -112,6 +112,14 @@ describe('inversele scrise peste matrice', () => {
     }
   })
 
+  it.each([['LINV', 'INV_GPP', 'dar cere ca matricea', 'but it requires'], ['UINV', 'INV_GPP', 'dar cere ca matricea', 'but it requires'], ['UINV', 'LINV', 'același cost', 'the same cost']])('%s față de %s: prima propoziție numește amândoi algoritmii și spune ce se câștigă și ce se cere', (id, cu, ro, en) => {
+    const { castig } = algoritm(id)!.fisa!.legaturi.find((l) => l.cu === cu)!
+    for (const [t, ce] of [[castig!.ro, ro], [castig!.en, en]]) {
+      const [prima] = t.split(/(?<=\.) /)
+      for (const x of [id, cu, '(n³ + 2n)/3', ce]) expect(prima).toContain(x)
+    }
+  })
+
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
     // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
     expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])
