@@ -286,7 +286,7 @@ pentru k = 1 : n-1
     {
       linii: [3, 5],
       tex: 't_i = a_{ik}, \\qquad l_{ik} = a_{ik} / a_{kk}, \\quad i = k+1 : n',
-      text: { ro: 'coloana k de sub diagonală se salvează în t, care ține astfel și linia k, egală cu ea prin simetrie; apoi elementele ei se împart la pivot și devin coloana k a lui L', en: 'column k below the diagonal is saved in t, which thus also holds row k, equal to it by symmetry; then its entries are divided by the pivot and become column k of L' },
+      text: { ro: 'coloana k de sub diagonală se salvează în t, apoi se împarte la pivot; t ține astfel și elementele liniei k de la dreapta pivotului, aceleași prin simetrie, iar elementele împărțite sunt coloana k a lui L', en: 'column k below the diagonal is saved in t, then divided by the pivot; t thus also holds the entries of row k to the right of the pivot, the same ones by symmetry, and the divided entries are column k of L' },
       notiuni: ['pivot'],
     },
     {

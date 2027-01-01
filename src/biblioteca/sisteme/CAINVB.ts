@@ -112,7 +112,7 @@ const fisa: Fisa = {
     {
       linii: [1, 1],
       tex: 'A x = b',
-      text: { ro: 'sistemul se rezolvă prin eliminare gaussiană cu pivotare parțială și substituție înapoi (S_GPP); soluția este x = A⁻¹b', en: 'the system is solved by Gaussian elimination with partial pivoting and back substitution (S_GPP); the solution is x = A⁻¹b' },
+      text: { ro: 'sistemul se rezolvă cu algoritmul S_GPP, iar soluția este x = A⁻¹b; S_GPP face eliminarea gaussiană cu pivotare parțială, apoi substituția înapoi', en: 'the system is solved with algorithm S_GPP, and the solution is x = A⁻¹b; S_GPP does Gaussian elimination with partial pivoting, then back substitution' },
       notiuni: ['sistem_liniar', 'calcul_inversa'],
     },
     {
