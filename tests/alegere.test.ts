@@ -4,6 +4,7 @@
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { cuNatura } from '../src/biblioteca/generatoare'
+import type { Marimi } from '../src/biblioteca/tipuri'
 import { BANDA_PIVOT_NUL, SPD_NEDOMINANTA } from '../src/contraexemple'
 import { urma, type Intrari } from '../src/motor/interpretor'
 import { reflector, rezolva } from '../src/motor/numeric'
@@ -200,6 +201,24 @@ describe('faptele din "Când îl alegi"', () => {
     expect(produs([[1, 2], [2, 4]])).toEqual({ d: [1, 0], A: [[1, 2], [2, 4]] })
     expect(produs([[1e-20, 1e-20], [1e-20, -1]]).A).toEqual([[1e-20, 1e-20], [1e-20, -1]])
     expect(produs([[1e-20, 1], [1, 1]]).A).toEqual([[1e-20, 1], [1, 0]])
+  })
+
+  it('S_CHOL: face mai puțini flopi decât S_GPP de la n = 4 încolo, iar când n crește, aproape jumătate; cei n radicali, care nu sunt flopi, îi spun câștigurile', () => {
+    spune('S_CHOL', 'Când A este simetrică și pozitiv definită, iar n ≥ 4: S_CHOL face mai puțini flopi decât S_GPP, iar când n este mare, de aproape două ori mai puțini.', 'When A is symmetric and positive definite, and n ≥ 4: S_CHOL takes fewer flops than S_GPP, and only a little more than half as many when n is large.')
+    const radical = algoritm('CHOL')!.sursa.split('\n').findIndex((l) => l.includes('√')) + 1
+    pentruToate((n, rnd, unde) => {
+      const [A, b] = [pozitivDefinita(n, rnd), vector(n, rnd)]
+      const [schol, sgpp] = [flopi('S_CHOL', { A, b }), flopi('S_GPP', { A, b })]
+      expect(schol < sgpp, unde).toBe(n >= 4)
+      expect(ruleaza('CHOL', { A }).pasi.filter((p) => p.linie === radical), unde).toHaveLength(n)
+      // numarati si radicalii, la n = 4 este egalitate
+      if (n === 4) expect([schol, schol + n]).toEqual([58, sgpp])
+    })
+    const marimi: Marimi = { forme: { A: [2000, 2000] }, scalari: {}, iteratii: 0 }
+    const raport = algoritm('S_CHOL')!.fisa!.estimare(marimi) / algoritm('S_GPP')!.fisa!.estimare(marimi)
+    expect([raport > 0.5, raport < 0.51]).toEqual([true, true])
+    for (const { cu, castig } of algoritm('S_CHOL')!.fisa!.legaturi) expect([castig!.ro, castig!.en], cu).toEqual([expect.stringContaining('n radicali'), expect.stringContaining('n square roots')])
+    expect(ruleaza('S_CHOL', { A: [[1, 2], [2, 1]], b: [3, 3] }).final).toBe('stop')
   })
 
   it('CHOL_TRID: de păstrat sunt 2n − 1 numere, cât are L, față de cele 3n − 2 pe care le lasă Gb', () => {
