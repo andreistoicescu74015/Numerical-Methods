@@ -383,7 +383,7 @@ pentru k = n-1 : -1 : 1
     },
     {
       linii: [4, 14],
-      tex: 'A^{-1} = X M_{n-1} P_{n-1} \\cdots M_1 P_1',
+      tex: 'A^{-1} = U^{-1} M_{n-1} P_{n-1} \\cdots M_1 P_1',
       text: { ro: 'transformările eliminării, aplicate la dreapta, de la ultima la prima', en: 'the transformations of the elimination, applied on the right, from the last to the first' },
     },
   ],

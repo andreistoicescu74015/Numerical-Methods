@@ -65,6 +65,12 @@ describe('inversele scrise peste matrice', () => {
     }
   })
 
+  it('INV_GPP: formula ultimei faze nu numește X matricea de la care pornește, pentru că grila X este deja înmulțită cu o parte din factori', () => {
+    const { faze, forma } = algoritm('INV_GPP')!.fisa!
+    expect(faze!.at(-1)!.tex).toBe(forma)
+    expect(forma).not.toMatch(/(?<![A-Za-z])X/)
+  })
+
   it('LINV și UINV: motivul cere diagonala nenulă și în ecuațiile care dau zerourile coloanei', () => {
     // L = [0 0; 1 1]: prima ecuatie a lui L x = e_2 este 0 x_1 = 0, deci si x = (5, −4) este o solutie
     expect(ori([[0, 0], [1, 1]], [[5], [-4]])).toEqual([[0], [1]])
