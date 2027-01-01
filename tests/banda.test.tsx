@@ -263,6 +263,12 @@ describe('"mai mult"', () => {
     await apasa(d.buton())
     await d.din(<Gazda etape={ale('Gb')} nr={1} latime={608} />)
     expect(deschisa()).toBe('false')
+    // etapa 2 a lui S_GPP are textul celei a lui GPP
+    await d.din(<Gazda etape={ale('GPP')} nr={1} latime={608} />)
+    await apasa(d.buton())
+    await d.din(<Gazda etape={ale('S_GPP')} nr={1} latime={608} />)
+    expect(ale('S_GPP')[1].text).toBe(ale('GPP')[1].text)
+    expect(deschisa()).toBe('false')
   })
 
   it('o noțiune se deschide cu id-ul ei', async () => {

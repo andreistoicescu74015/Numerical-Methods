@@ -237,7 +237,8 @@ export interface PropsBanda {
 export function BandaEtapei({ etape, nr, asezare, oprire, onNotiune }: PropsBanda) {
   const x = useTexte(BANDA)
   const { tex, text, notiuni } = etape[nr]
-  const aici = `${oprire} ${text}`
+  // cu toată lista, fiindcă etapele a doi algoritmi pot avea același text
+  const aici = `${oprire} ${nr} ${JSON.stringify(etape)}`
   const [deschisaLa, setDeschisaLa] = useState<string | null>(null)
   const butonul = useRef<HTMLButtonElement>(null)
   if (deschisaLa !== null && deschisaLa !== aici) setDeschisaLa(null)
