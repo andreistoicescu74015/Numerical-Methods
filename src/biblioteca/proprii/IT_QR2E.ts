@@ -312,7 +312,7 @@ pentru k = 1 : n-1
       // rotunjirile lor îi strică direcția, iar zerourile lui H′ ies cu atât mai mari, oricum s-ar face factorizarea; în H′R
       // ele sunt înmulțite la loc cu mărimea coloanei.
       {
-        text: { ro: 'H′R față de 0 sub prima subdiagonală, raportat la mărimea lui H și a termenilor lui M', en: 'H′R against 0 below the first subdiagonal, relative to the size of H and of the terms of M' },
+        text: { ro: 'H′R, adică RH, față de 0 sub prima subdiagonală, raportat la mărimea lui H și a termenilor lui M', en: 'H′R, that is RH, against 0 below the first subdiagonal, relative to the size of H and of the terms of M' },
         fel: 'reziduu',
         valoare: subSubdiagonala(produs(nou, R)) / (scara(H.d) * marime),
       },
