@@ -109,6 +109,9 @@ describe('comutatorul grilelor', () => {
     await comanda(gazda, 'pasInainte')
     expect(semne(gazda, 'A')).toBe('×××0×××××')
     expect(celule(gazda, 'L', '.vederi-grile').map((c) => c.textContent).slice(0, 4)).toEqual(['1', '0', '0', '2'])
+    // titlul butonului spune același lucru despre L și U și despre o celulă fără valoare, ca p_2 în testul următor
+    const titlul = () => gazda.querySelector<HTMLElement>('.lentile [aria-pressed="true"]')!.title
+    expect(titlul()).toMatch(/^în tablourile algoritmului, .* rămâne goală cât el nu are valoare; .*; matricele din formulă își păstrează numerele$/)
     // legenda spune semnele, în amândouă limbile
     const legenda = () => [...gazda.querySelectorAll('.legenda.semne li')].map((l) => l.textContent)
     expect(legenda()).toEqual((['nenul', 'zero', 'umplut', 'nou'] as const).map((x) => SEMNE[x] + TEXTE_STRUCTURA[x].ro))
@@ -122,6 +125,7 @@ describe('comutatorul grilelor', () => {
     await act(async () => bifa.click())
     await apasa(gazda, 'EN')
     expect(legenda()[3]).toBe(SEMNE.nou + TEXTE_STRUCTURA.nou.en)
+    expect(titlul()).toMatch(/^in the arrays of the algorithm, .* stays empty while the entry has no value; .*; the matrices of the formula keep their numbers$/)
     expect(explicatii()).toContain(text('en', 'legendaFormula'))
     await apasa(gazda, 'Magnitudes')
     expect(explicatii()).not.toContain(text('en', 'legendaFormula'))

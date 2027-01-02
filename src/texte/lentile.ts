@@ -11,8 +11,8 @@ export const TEXTE_LENTILE = {
   marimi: { ro: 'Mărimi', en: 'Magnitudes' },
   valoriAjutor: { ro: 'fiecare celulă arată numărul din ea', en: 'each cell shows its number' },
   structuraAjutor: {
-    ro: 'fiecare celulă arată dacă elementul este nenul sau zero; semnele + și ∅ arată zerourile stricate și cele făcute acum',
-    en: 'each cell shows whether the entry is nonzero or zero; the signs + and ∅ show the zeros destroyed and the ones made now',
+    ro: 'în tablourile algoritmului, o celulă arată dacă elementul este nenul sau zero și rămâne goală cât el nu are valoare; semnele + și ∅ arată zerourile stricate și cele făcute acum; matricele din formulă își păstrează numerele',
+    en: 'in the arrays of the algorithm, a cell shows whether the entry is nonzero or zero, and stays empty while the entry has no value; the signs + and ∅ show the zeros destroyed and the ones made now; the matrices of the formula keep their numbers',
   },
   marimiAjutor: {
     ro: 'fondul unei celule este cu atât mai plin cu cât elementul este mai mare în modul, față de cel mai mare din tabloul lui',
