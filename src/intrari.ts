@@ -181,13 +181,13 @@ export function aleatoare(
     const { structura: _, ...fara } = rez[k]
     rez[k] = schimbare.structura === null ? fara : { ...fara, structura: schimbare.structura }
   }
-  // Rularea care da intrarea `idx`: algoritmul si toate intrarile care vin de la el. null cand intrarea nu vine de la altul
-  // si cand prima dintre ele nu mai este aici, pentru ca si-a schimbat numele sau felul.
+  // Rularea care da intrarea `idx`: algoritmul si toate intrarile care vin de la el, in ordinea din biblioteca, nu in cea
+  // de pe pagina, unde o intrare stearsa si adaugata din nou ajunge ultima. null cand intrarea nu vine de la altul si cand
+  // prima dintre ele nu mai este aici, pentru ca si-a schimbat numele sau felul.
   const rularea = (idx: number) => {
-    const din = (d: Definitie) => cerinta(d, cerute)?.vineDin
-    const alg = algoritm(din(rez[idx])?.algoritm ?? '')
+    const alg = algoritm(cerinta(rez[idx], cerute)?.vineDin?.algoritm ?? '')
     if (!alg) return null
-    const toate = rez.flatMap((d, i) => (din(d)?.algoritm === alg.id ? [{ i, ...din(d)! }] : []))
+    const toate = cerute.flatMap((c) => rez.flatMap((d, i) => (c.vineDin?.algoritm === alg.id && cerinta(d, cerute) === c ? [{ i, ...c.vineDin }] : [])))
     return rez[toate[0].i].tip !== alg.intrari[0].tip ? null : { alg, toate }
   }
   // genereaza intrarea `idx` si da toate intrarile schimbate odata cu ea

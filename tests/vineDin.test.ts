@@ -103,6 +103,20 @@ describe('intrările date de alt algoritm', () => {
     expect(aleatoare(scrise, 1, rf.intrari, generator(12)).map((d) => forma(d)[0])).toEqual([4, 1, 4])
   })
 
+  it('ordinea lor pe pagină nu contează: o matrice ștearsă și adăugată din nou ajunge după celelalte', () => {
+    const inAltaOrdine = [DEFS[1], DEFS[2], DEFS[0]]
+    for (const k of [0, 2]) {
+      const noi = aleatoare(inAltaOrdine, k, QR, generator(3))
+      expect([forma(noi[2]), forma(noi[0]), noi[1].text]).toEqual([[3, 2], [2, 1], '1 2 3'])
+      expect((intrariDinDefinitii(noi).A as number[][]).flat().every(Number.isInteger)).toBe(false)
+      expect(potrivite(noi)).toBe(true)
+    }
+    // și un tip ales din meniu pentru ea schimbă β, care altfel ar rămâne al matricei dinainte
+    const gqr = algoritm('GQR')!
+    const aleasa = aleatoare(definitiiDin(gqr).reverse(), 1, gqr.intrari, generator(5), { structura: 'simetrica' })
+    expect(aleasa.map((d, i) => [d.nume, abatere(aleasa, i, gqr.intrari)])).toEqual([['β', null], ['A', null]])
+  })
+
   it('când prima intrare și-a schimbat numele, celelalte se generează ca oricare alta', () => {
     const redenumita = [{ ...DEFS[0], nume: 'F' }, ...DEFS.slice(1)]
     const noi = aleatoare(redenumita, 1, QR, generator(7))
