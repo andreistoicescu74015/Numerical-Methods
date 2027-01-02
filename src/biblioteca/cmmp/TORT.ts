@@ -188,8 +188,8 @@ pentru k = 1 : p
       id: 'foarte-mici',
       titlu: { ro: 'elemente de ordinul 10⁻¹⁷⁰', en: 'entries of the order of 10⁻¹⁷⁰' },
       explicatie: {
-        ro: 'Pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci se rotunjesc la 0. De aceea la amândoi pașii iese σ = 0, pașii se sar, iar A rămâne cea de la intrare, cu elemente nenule sub diagonală și fără niciun semnal. Cu A împărțită la 2 · 10⁻¹⁷⁰, cel mai mare element al ei, pașii se fac și R iese superior triunghiulară.',
-        en: 'The squares of the entries, of the order of 10⁻³⁴⁰, are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so they are rounded to 0. This is why σ = 0 comes out at both steps, the steps are skipped, and A stays the one given, with nonzero entries below the diagonal and with no signal. With A divided by 2 · 10⁻¹⁷⁰, its largest entry, the steps are done and R comes out upper triangular.',
+        ro: 'Pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt mai mici decât jumătate din cel mai mic număr pozitiv reprezentabil în dublă precizie (≈ 4.9 · 10⁻³²⁴), deci se rotunjesc la 0. De aceea la amândoi pașii iese σ = 0, pașii se sar, iar A rămâne cea de la intrare, cu elemente nenule sub diagonală și fără niciun semnal. Cu A împărțită la 2 · 10⁻¹⁷⁰, cel mai mare element al ei, pașii se fac și R iese superior triunghiulară.',
+        en: 'The squares of the entries, of the order of 10⁻³⁴⁰, are smaller than half of the smallest positive number representable in double precision (≈ 4.9 · 10⁻³²⁴), so they are rounded to 0. This is why σ = 0 comes out at both steps, the steps are skipped, and A stays the one given, with nonzero entries below the diagonal and with no signal. With A divided by 2 · 10⁻¹⁷⁰, its largest entry, the steps are done and R comes out upper triangular.',
       },
       valori: { A: [[1e-170, 1e-170], [2e-170, 1e-170], [2e-170, 2e-170]] },
       final: 'altRezultat',

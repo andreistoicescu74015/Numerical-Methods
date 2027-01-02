@@ -232,8 +232,8 @@ pentru k = 1 : n
       id: 'foarte-mici',
       titlu: { ro: 'elemente de ordinul 10⁻¹⁷⁰', en: 'entries of the order of 10⁻¹⁷⁰' },
       explicatie: {
-        ro: 'Coloanele sunt liniar independente, dar pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt sub cel mai mic număr pozitiv din dubla precizie, ≈ 4.9 · 10⁻³²⁴, deci se rotunjesc la 0. La pasul 1 iese ρ = 0, iar rularea se oprește la împărțirea la el, în calculul lui c_1. Cu H împărțită la 3 · 10⁻¹⁷⁰, cel mai mare element al ei, rularea ajunge la capăt.',
-        en: 'The columns are linearly independent, but the squares of the entries, of the order of 10⁻³⁴⁰, are below the smallest positive number of double precision, ≈ 4.9 · 10⁻³²⁴, so they are rounded to 0. At step 1 ρ = 0 comes out, and the run stops at the division by it, in the computation of c_1. With H divided by 3 · 10⁻¹⁷⁰, its largest entry, the run gets to the end.',
+        ro: 'Coloanele sunt liniar independente, dar pătratele elementelor, de ordinul 10⁻³⁴⁰, sunt mai mici decât jumătate din cel mai mic număr pozitiv reprezentabil în dublă precizie (≈ 4.9 · 10⁻³²⁴), deci se rotunjesc la 0. La pasul 1 iese ρ = 0, iar rularea se oprește la împărțirea la el, în calculul lui c_1. Cu H împărțită la 3 · 10⁻¹⁷⁰, cel mai mare element al ei, rularea ajunge la capăt.',
+        en: 'The columns are linearly independent, but the squares of the entries, of the order of 10⁻³⁴⁰, are smaller than half of the smallest positive number representable in double precision (≈ 4.9 · 10⁻³²⁴), so they are rounded to 0. At step 1 ρ = 0 comes out, and the run stops at the division by it, in the computation of c_1. With H divided by 3 · 10⁻¹⁷⁰, its largest entry, the run gets to the end.',
       },
       valori: { H: [[1e-170, 1e-170], [2e-170, 3e-170], [0, 1e-170]] },
       final: 'eroare',
