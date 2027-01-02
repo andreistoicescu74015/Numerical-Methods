@@ -145,6 +145,14 @@ describe('ce spun motivele', () => {
     expect(rezolva(B)).toEqual([0, 1])
   })
 
+  it('QR pe linii: o a doua coloană mai lungă și aproape paralelă cu prima nu dă întotdeauna un r_12 mai mare', () => {
+    const A = [[80, 70], [60, 72]]
+    const R = calculeaza('qr', A)!.R!
+    expect([are('dominanta', A), Math.hypot(70, 72) > 100, R[0][0], R[0][1]]).toEqual([true, true, 100, expect.closeTo(99.2, 9)])
+    const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'qr' && a.din === 'dominanta')!.motiv
+    expect([ro.includes('poate da un r_12'), en.includes('can give an r_12')]).toEqual([true, true])
+  })
+
   it('inversa: la ordinul 2 trece în felul celălalt, la ordinul 3 în exemple nu este în niciun fel', () => {
     for (const [fel, altul] of [felurile, [...felurile].reverse()]) for (let k = 0; k < 100; k++) expect(are(altul, calculeaza('inversa', oMatrice(fel, 2))!.X!)).toBe(true)
     const exemple = tip.afirmatii.filter((a) => a.operatie === 'inversa' && a.nuAre).map((a) => (a.exemplu as { rezultat: { X: Matrice } }).rezultat.X)

@@ -516,8 +516,8 @@ const tip: TipMatrice = {
         en: 'If A is strictly row diagonally dominant, the factor R of A = QR is not, in general, strictly row diagonally dominant.',
       },
       motiv: {
-        ro: 'r_11 este, până la semn, lungimea primei coloane a lui A, iar r_(1j) este produsul scalar al coloanei j cu direcția primei coloane. Amândouă țin de coloane, despre care dominanța pe linii nu spune nimic: o a doua coloană mai lungă și aproape paralelă cu prima dă un r_12 mai mare în modul decât r_11.',
-        en: 'r_11 is, up to its sign, the length of the first column of A, and r_(1j) is the scalar product of column j with the direction of the first column. Both depend on columns, about which dominance by rows says nothing: a second column that is longer and almost parallel to the first gives an r_12 larger in absolute value than r_11.',
+        ro: 'r_11 este, până la semn, lungimea primei coloane a lui A, iar r_(1j) este produsul scalar al coloanei j cu direcția primei coloane. Amândouă țin de coloane, despre care dominanța pe linii nu spune nimic: o a doua coloană mai lungă și aproape paralelă cu prima poate da un r_12 mai mare în modul decât r_11.',
+        en: 'r_11 is, up to its sign, the length of the first column of A, and r_(1j) is the scalar product of column j with the direction of the first column. Both depend on columns, about which dominance by rows says nothing: a second column that is longer and almost parallel to the first can give an r_12 larger in absolute value than r_11.',
       },
       nuAre: { factor: 'R', natura: 'dominanta' },
       exemplu: { A: PE_LINII_5.A, rezultat: { Q: PE_LINII_5.Q, R: PE_LINII_5.R } },
@@ -530,8 +530,8 @@ const tip: TipMatrice = {
         en: 'If A is strictly column diagonally dominant, the factor R of A = QR is not, in general, strictly column diagonally dominant.',
       },
       motiv: {
-        ro: 'Pe coloana j a lui R stau componentele coloanei j a lui A pe direcțiile date de coloanele lui Q. Elementul diagonal este, până la semn, lungimea a ce rămâne din ea după ce se scad proiecțiile pe coloanele dinainte. Două coloane ale unei matrice dominante pe coloane pot fi aproape paralele, iar atunci a doua dă un r_22 mic lângă r_12.',
-        en: 'Column j of R has the components of column j of A along the directions given by the columns of Q. The diagonal entry is, up to its sign, the length of what is left of it after its projections on the previous columns are subtracted. Two columns of a matrix dominant by columns can be almost parallel, and then the second gives an r_22 that is small next to r_12.',
+        ro: 'Pe coloana j a lui R stau componentele coloanei j a lui A pe direcțiile date de coloanele lui Q. Elementul diagonal este, până la semn, lungimea a ce rămâne din ea după ce se scad proiecțiile pe coloanele dinainte ale lui Q. Două coloane ale unei matrice dominante pe coloane pot fi aproape paralele, iar atunci a doua dă un r_22 mic lângă r_12.',
+        en: 'Column j of R has the components of column j of A along the directions given by the columns of Q. The diagonal entry is, up to its sign, the length of what is left of it after its projections on the previous columns of Q are subtracted. Two columns of a matrix dominant by columns can be almost parallel, and then the second gives an r_22 that is small next to r_12.',
       },
       nuAre: { factor: 'R', natura: 'dominantaColoane' },
       exemplu: { A: [[4, 3], [3, 4]], rezultat: { Q: [[0.8, -0.6], [0.6, 0.8]], R: [[5, 4.8], [0, 1.4]] } },
