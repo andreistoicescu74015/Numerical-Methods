@@ -88,6 +88,13 @@ it('o deplasare reală desparte λ de −λ, nu și o pereche complexă; la meto
     expect([tip.rost[l].includes(pereche), aproape]).toEqual([true, true])
 })
 
+it('când |λ_1| < 1 partea lui λ_1 scade și ea, dar ajunge să o întreacă oricât pe cealaltă: începutul paginii nu spune că ea crește', () => {
+  let y = [[1], [1]]
+  for (let k = 0; k < 20; k++) y = calculeaza('produs', [[0.5, 0], [0, 0.25]], y)!.X!
+  expect([y[0][0] < 1e-5, y[0][0] / y[1][0]]).toEqual([true, 2 ** 20])
+  expect([/crește/.test(tip.rost.ro), /grows/.test(tip.rost.en)]).toEqual([false, false])
+})
+
 it('metoda puterii, pe algoritmul MP: un vector propriu al lui λ_1 = 3, și când λ_1 este negativă', () => {
   for (const s of [1, -1]) {
     const A = [[2, 1], [1, 2]].map((l) => l.map((x) => s * x))
