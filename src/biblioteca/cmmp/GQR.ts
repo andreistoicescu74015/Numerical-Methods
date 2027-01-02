@@ -211,8 +211,8 @@ pentru k = n : -1 : 1
       id: 'un-beta-lipsa',
       titlu: { ro: 'β mai scurt decât numărul reflectorilor', en: 'β shorter than the number of reflectors' },
       explicatie: {
-        ro: 'A este cea din exemplul cu 3 linii și 2 coloane, dar lipsește β_2, deci pasul k = 2 se face ca pentru U_2 = I. Q′ iese din primele două coloane ale lui U_1: ele sunt ortonormale, dar a doua coloană a lui Q′R′ este (−0.387, −3.285, 0.245), nu (3, 1, −1). Rularea ajunge la capăt fără nicio eroare; verificarea reface β_2 din coloana 2 a lui A și arată că Q′ nu este produsul celor doi reflectori.',
-        en: 'A is the one of the example with 3 rows and 2 columns, but β_2 is missing, so step k = 2 is done as for U_2 = I. Q′ is made of the first two columns of U_1: they are orthonormal, but the second column of Q′R′ is (−0.387, −3.285, 0.245), not (3, 1, −1). The run reaches its end with no error; the check rebuilds β_2 from column 2 of A and shows that Q′ is not the product of the two reflectors.',
+        ro: 'A este cea din exemplul cu 3 linii și 2 coloane, dar lipsește β_2, deci pasul k = 2 se face ca pentru U_2 = I. Q′ iese din primele două coloane ale lui U_1: ele sunt ortonormale, dar a doua coloană a lui Q′R′ este (−0.387, −3.285, 0.245), nu (3, 1, −1). Rularea ajunge la capăt fără nicio eroare; verificarea reface β_2 din coloana 2 a lui A și arată că Q′ nu este formată din primele două coloane ale produsului celor doi reflectori.',
+        en: 'A is the one of the example with 3 rows and 2 columns, but β_2 is missing, so step k = 2 is done as for U_2 = I. Q′ is made of the first two columns of U_1: they are orthonormal, but the second column of Q′R′ is (−0.387, −3.285, 0.245), not (3, 1, −1). The run reaches its end with no error; the check rebuilds β_2 from column 2 of A and shows that Q′ is not made of the first two columns of the product of the two reflectors.',
       },
       valori: { A: DATA_DE_QR, β: [5 / 3] },
       final: 'altRezultat',
