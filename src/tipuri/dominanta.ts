@@ -366,6 +366,7 @@ const tip: TipMatrice = {
       ],
       are: [{ factor: 'L', natura: 'dominantaColoane' }],
       exemplu: { A: [[2, 3], [1, 4]], rezultat: { L: [[1, 0], [0.5, 1]], U: [[2, 3], [0, 2.5]] } },
+      sursa: [{ doc: 'carte', loc: 'Problema 2.3', pentru: { ro: 'Blocul rămas este dominant pe coloane', en: 'The remaining block is dominant by columns' } }],
     },
     {
       operatie: 'G',
