@@ -6,6 +6,8 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/lider'
+import simetrica from '../src/tipuri/simetrica'
+import spd from '../src/tipuri/spd'
 import { dominanta, generator, ruleaza, vec } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa } from './pagina-tip'
@@ -53,6 +55,18 @@ it('un sistem: costul scris este al triangularizării, iar pe [10⁻²⁰ 1; 1 1
   const sistem = { A: [[1e-20, 1], [1, 1]], b: [1, 2] }
   expect(vec(ruleaza('S_G', sistem), 'x')).toEqual([0, 1])
   for (const x of vec(ruleaza('S_GPP', sistem), 'x')) expect(x).toBeCloseTo(1, 12)
+})
+
+it('un text care dă pivotul k ca det A[k] / det A[k−1] spune și ce este det A[0], de care are nevoie la k = 1', () => {
+  let cate = 0
+  for (const t of [tip, simetrica, spd])
+    for (const x of [t.rost, ...[...t.afirmatii, ...t.fapte].map((s) => s.motiv)])
+      for (const l of LIMBI) {
+        if (!x[l].includes('det A[k−1]')) continue
+        cate++
+        expect(x[l], `${t.id}: ${x[l]}`).toContain('det A[0] = 1')
+      }
+  expect(cate).toBeGreaterThan(0)
 })
 
 it('motivele: colțul inversei ține de blocul din dreapta jos al lui A, iar P are colțurile nesingulare numai când este I', () => {

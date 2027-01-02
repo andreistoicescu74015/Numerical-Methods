@@ -222,8 +222,8 @@ const tip: TipMatrice = {
         en: 'The LDLᵀ factorization can stop on a symmetric matrix: a pivot can come out 0.',
       },
       motiv: {
-        ro: 'Pivotul k este d_k = det A[k] / det A[k−1], deci iese 0 la primul k < n pentru care A[k] este singulară. Atunci, ca și atunci când un pivot este foarte mic, se interschimbă linii și coloane cu aceleași numere, iar D poate avea pe diagonală și blocuri de ordin 2: orice matrice simetrică nesingulară are o astfel de factorizare, PAPᵀ = LDLᵀ, cu P o matrice de permutare.',
-        en: 'Pivot k is d_k = det A[k] / det A[k−1], so it comes out 0 at the first k < n for which A[k] is singular. Then, as when a pivot is very small, rows and columns with the same numbers are swapped, and D can also have blocks of order 2 on its diagonal: every nonsingular symmetric matrix has such a factorization, PAPᵀ = LDLᵀ, with P a permutation matrix.',
+        ro: 'Pivotul k este d_k = det A[k] / det A[k−1], cu det A[0] = 1, deci iese 0 la primul k < n pentru care A[k] este singulară. Atunci, ca și atunci când un pivot este foarte mic, se interschimbă linii și coloane cu aceleași numere, iar D poate avea pe diagonală și blocuri de ordin 2: orice matrice simetrică nesingulară are o astfel de factorizare, PAPᵀ = LDLᵀ, cu P o matrice de permutare.',
+        en: 'Pivot k is d_k = det A[k] / det A[k−1], with det A[0] = 1, so it comes out 0 at the first k < n for which A[k] is singular. Then, as when a pivot is very small, rows and columns with the same numbers are swapped, and D can also have blocks of order 2 on its diagonal: every nonsingular symmetric matrix has such a factorization, PAPᵀ = LDLᵀ, with P a permutation matrix.',
       },
       nuMerge: true,
       exemplu: {
