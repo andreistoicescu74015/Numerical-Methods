@@ -60,6 +60,22 @@ it('exemplele au valorile proprii scrise lângă ele', () => {
   expect(radacina([[3, 0], [4, 5]], 5, 3) && radacina(calculeaza('pasQR', [[3, 0], [4, 5]])!.X!, 5, 3)).toBe(true)
 })
 
+it('un factor poate avea chiar valorile proprii ale lui A, deci motivele spun că în general nu le are', () => {
+  // A = U = R la una superior triunghiulară, A = D la una diagonală, A = PA când liniile schimbate sunt egale, l_11² = λ_1 la diag(4, 1)
+  const A = [[2, 1], [0, 1]]
+  expect([calculeaza('G', A)!.U, calculeaza('qr', A)!.R]).toEqual([A, A])
+  expect(calculeaza('ldlt', [[2, 0], [0, 1]])!.D).toEqual([[2, 0], [0, 1]])
+  expect(calculeaza('produs', [[0, 1], [1, 0]], [[1, 1], [1, 1]])!.X).toEqual([[1, 1], [1, 1]])
+  expect(calculeaza('cholesky', [[4, 0], [0, 1]])!.L).toEqual([[2, 0], [0, 1]])
+  for (const a of tip.afirmatii) {
+    if (!['G', 'GPP', 'ldlt', 'qr', 'pasQR'].includes(a.operatie)) continue
+    expect(a.motiv.ro, a.operatie).toMatch(/în general|pot schimba/)
+    expect(a.motiv.en, a.operatie).toMatch(/in general|can change/)
+  }
+  const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'cholesky')!.motiv
+  expect([ro.includes('nu este radicalul'), en.includes('not the square root')]).toEqual([false, false])
+})
+
 it('metoda puterii, pe algoritmul MP: un vector propriu al lui λ_1 = 3, și când λ_1 este negativă', () => {
   for (const s of [1, -1]) {
     const A = [[2, 1], [1, 2]].map((l) => l.map((x) => s * x))

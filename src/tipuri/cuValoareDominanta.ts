@@ -133,8 +133,8 @@ const tip: TipMatrice = {
         en: 'If A is symmetric and positive definite, hence with a dominant eigenvalue, the factors L and U of A = LU, without pivoting, each have a dominant eigenvalue too.',
       },
       motiv: {
-        ro: 'Valorile proprii ale unei matrice triunghiulare sunt elementele ei diagonale. La L toate sunt 1. La U sunt pivoții, care la o matrice pozitiv definită sunt toți pozitivi, deci cel mai mare dintre ei este dominant, chiar dacă se repetă. El nu este valoarea dominantă a lui A: pentru [2 1; 1 2], cu valorile proprii 3 și 1, pivoții sunt 2 și 3/2.',
-        en: 'The eigenvalues of a triangular matrix are its diagonal entries. For L they are all 1. For U they are the pivots, which for a positive definite matrix are all positive, so the largest of them is dominant, even if it repeats. It is not the dominant value of A: for [2 1; 1 2], with the eigenvalues 3 and 1, the pivots are 2 and 3/2.',
+        ro: 'Valorile proprii ale unei matrice triunghiulare sunt elementele ei diagonale. La L toate sunt 1. La U sunt pivoții, care la o matrice pozitiv definită sunt toți pozitivi, deci cel mai mare dintre ei este dominant, chiar dacă se repetă. El nu este, în general, valoarea dominantă a lui A: pentru [2 1; 1 2], cu valorile proprii 3 și 1, pivoții sunt 2 și 3/2.',
+        en: 'The eigenvalues of a triangular matrix are its diagonal entries. For L they are all 1. For U they are the pivots, which for a positive definite matrix are all positive, so the largest of them is dominant, even if it repeats. It is not, in general, the dominant value of A: for [2 1; 1 2], with the eigenvalues 3 and 1, the pivots are 2 and 3/2.',
       },
       notiune: 'proprii_triunghiulara',
       are: [{ factor: 'L', natura: 'cuValoareDominanta' }, { factor: 'U', natura: 'cuValoareDominanta' }],
@@ -148,8 +148,8 @@ const tip: TipMatrice = {
         en: 'If A has a dominant eigenvalue and nonsingular leading principal submatrices A[1], ..., A[n−1], the factor U of A = LU, without pivoting, does not have, in general, a dominant eigenvalue.',
       },
       motiv: {
-        ro: 'Valorile proprii ale lui U sunt pivoții, de pe diagonala lui, nu valorile proprii ale lui A. Eliminarea înmulțește A doar la stânga, deci nu este o transformare de asemănare, iar doi pivoți diferiți pot avea același modul. De aceea valorile proprii nu se caută printr-o factorizare LU a lui A.',
-        en: 'The eigenvalues of U are the pivots, on its diagonal, not the eigenvalues of A. Elimination multiplies A only on the left, so it is not a similarity transformation, and two different pivots can have the same absolute value. This is why the eigenvalues are not sought by an LU factorization of A.',
+        ro: 'Valorile proprii ale lui U sunt pivoții, de pe diagonala lui, și nu sunt, în general, cele ale lui A: eliminarea înmulțește A doar la stânga, deci nu este, în general, o transformare de asemănare. De aceea valorile proprii ale lui A nu se citesc de pe diagonala lui U. Iar doi pivoți diferiți pot avea același modul, ca în exemplu.',
+        en: 'The eigenvalues of U are the pivots, on its diagonal, and they are not, in general, those of A: elimination multiplies A only on the left, so it is not, in general, a similarity transformation. This is why the eigenvalues of A are not read from the diagonal of U. And two different pivots can have the same absolute value, as in the example.',
       },
       notiune: 'asemanare',
       nuAre: { factor: 'U', natura: 'cuValoareDominanta' },
@@ -167,8 +167,8 @@ const tip: TipMatrice = {
         en: 'If A is nonsingular and has a dominant eigenvalue, the factor U of PA = LU, with partial pivoting, does not have, in general, a dominant eigenvalue.',
       },
       motiv: {
-        ro: 'Și aici U are pe diagonală pivoții, iar A este înmulțită doar la stânga. În plus, interschimbarea liniilor singură schimbă valorile proprii: PA nu este asemenea cu A.',
-        en: 'Here too U has the pivots on its diagonal, and A is multiplied only on the left. Moreover, swapping the rows alone changes the eigenvalues: PA is not similar to A.',
+        ro: 'Și aici U are pe diagonală pivoții, iar A este înmulțită doar la stânga. În plus, chiar și numai interschimbarea liniilor poate schimba valorile proprii: PA nu este, în general, asemenea cu A.',
+        en: 'Here too U has the pivots on its diagonal, and A is multiplied only on the left. Moreover, swapping the rows alone can already change the eigenvalues: PA is not, in general, similar to A.',
       },
       nuAre: { factor: 'U', natura: 'cuValoareDominanta' },
       exemplu: {
@@ -185,8 +185,8 @@ const tip: TipMatrice = {
         en: 'If A is symmetric and positive definite, hence with a dominant eigenvalue, the factors L and D of A = LDLᵀ each have a dominant eigenvalue too.',
       },
       motiv: {
-        ro: 'L are 1 pe diagonală, deci toate valorile ei proprii sunt 1. D este diagonală, iar elementele ei, pivoții, sunt valorile ei proprii. Toți sunt pozitivi, deci cel mai mare dintre ei este dominant, chiar dacă se repetă. El nu este însă valoarea dominantă a lui A: D și A nu sunt asemenea.',
-        en: 'L has 1 on the diagonal, so all its eigenvalues are 1. D is diagonal, and its entries, the pivots, are its eigenvalues. They are all positive, so the largest of them is dominant, even if it repeats. But it is not the dominant value of A: D and A are not similar.',
+        ro: 'L are 1 pe diagonală, deci toate valorile ei proprii sunt 1. D este diagonală, iar elementele ei, pivoții, sunt valorile ei proprii. Toți sunt pozitivi, deci cel mai mare dintre ei este dominant, chiar dacă se repetă. El nu este însă, în general, valoarea dominantă a lui A, pentru că D și A nu sunt, în general, asemenea.',
+        en: 'L has 1 on the diagonal, so all its eigenvalues are 1. D is diagonal, and its entries, the pivots, are its eigenvalues. They are all positive, so the largest of them is dominant, even if it repeats. But it is not, in general, the dominant value of A, because D and A are not, in general, similar.',
       },
       are: [{ factor: 'L', natura: 'cuValoareDominanta' }, { factor: 'D', natura: 'cuValoareDominanta' }],
       exemplu: { A: [[4, 2], [2, 3]], rezultat: { L: [[1, 0], [0.5, 1]], D: [[4, 0], [0, 2]] } },
@@ -199,8 +199,8 @@ const tip: TipMatrice = {
         en: 'If A is symmetric, with a dominant eigenvalue, and has nonsingular leading principal submatrices A[1], ..., A[n−1], the factor D of A = LDLᵀ does not have, in general, a dominant eigenvalue.',
       },
       motiv: {
-        ro: 'A se înmulțește de amândouă părțile, dar la dreapta cu transpusa, nu cu inversa: este o congruență, nu o asemănare, deci valorile proprii se schimbă. Pivoții pot avea semne diferite, iar doi dintre ei pot fi opuși.',
-        en: 'A is multiplied on both sides, but on the right by the transpose, not by the inverse: it is a congruence, not a similarity, so the eigenvalues change. The pivots can have different signs, and two of them can be opposite.',
+        ro: 'A se înmulțește de amândouă părțile, dar la dreapta cu transpusa, nu cu inversa: este o congruență, nu neapărat și o asemănare, deci valorile proprii se pot schimba. Pivoții pot avea semne diferite, iar doi dintre ei pot fi opuși.',
+        en: 'A is multiplied on both sides, but on the right by the transpose, not by the inverse: it is a congruence, not necessarily a similarity too, so the eigenvalues can change. The pivots can have different signs, and two of them can be opposite.',
       },
       notiune: 'congruenta',
       nuAre: { factor: 'D', natura: 'cuValoareDominanta' },
@@ -220,8 +220,8 @@ const tip: TipMatrice = {
       formula: 'l_{kk}^2 \\le a_{kk} \\le \\lambda',
       semne: ({ A }) => ({ '\\lambda': valoriProprii(A).at(-1)! }),
       motiv: {
-        ro: 'L este inferior triunghiulară, deci valorile ei proprii sunt elementele diagonale, toate pozitive. Cel mai mare nu este radicalul lui λ_1, ci cel mult atât: l_kk² nu trece de a_kk, iar a_kk = e_kᵀAe_k nu trece de λ_1, notată λ în formulă.',
-        en: 'L is lower triangular, so its eigenvalues are the diagonal entries, all positive. The largest is not the square root of λ_1, but at most that: l_kk² does not exceed a_kk, and a_kk = e_kᵀAe_k does not exceed λ_1, denoted λ in the formula.',
+        ro: 'L este inferior triunghiulară, deci valorile ei proprii sunt elementele diagonale, toate pozitive. Cel mai mare este cel mult radicalul lui λ_1: l_kk² nu trece de a_kk, iar a_kk = e_kᵀAe_k nu trece de λ_1, notată λ în formulă.',
+        en: 'L is lower triangular, so its eigenvalues are the diagonal entries, all positive. The largest is at most the square root of λ_1: l_kk² does not exceed a_kk, and a_kk = e_kᵀAe_k does not exceed λ_1, denoted λ in the formula.',
       },
       are: [{ factor: 'L', natura: 'cuValoareDominanta' }],
       exemplu: { A: [[4, 2], [2, 2]], rezultat: { L: [[2, 0], [1, 1]] } },
@@ -234,8 +234,8 @@ const tip: TipMatrice = {
         en: 'If A is nonsingular and has a dominant eigenvalue, the factor Q of A = QR does not have, in general, a dominant eigenvalue.',
       },
       motiv: {
-        ro: 'Q este ortogonală, deci păstrează lungimile: din Qx = λx rezultă |λ| = 1 pentru toate valorile ei proprii. Una este dominantă numai dacă toate sunt egale, adică pentru Q = I sau Q = −I, iar atunci A este superior triunghiulară. Nici R nu are valorile proprii ale lui A.',
-        en: 'Q is orthogonal, so it keeps the lengths: from Qx = λx it follows that |λ| = 1 for all its eigenvalues. One is dominant only if they are all equal, that is for Q = I or Q = −I, and then A is upper triangular. R does not have the eigenvalues of A either.',
+        ro: 'Q este ortogonală, deci păstrează lungimile: din Qx = λx rezultă |λ| = 1 pentru toate valorile ei proprii. Una este dominantă numai dacă toate sunt egale, adică pentru Q = I sau Q = −I, iar atunci A este superior triunghiulară. Nici R nu are, în general, valorile proprii ale lui A.',
+        en: 'Q is orthogonal, so it keeps the lengths: from Qx = λx it follows that |λ| = 1 for all its eigenvalues. One is dominant only if they are all equal, that is for Q = I or Q = −I, and then A is upper triangular. R does not have, in general, the eigenvalues of A either.',
       },
       notiune: 'proprii_ortogonala',
       nuAre: { factor: 'Q', natura: 'cuValoareDominanta' },
@@ -254,8 +254,8 @@ const tip: TipMatrice = {
       },
       formula: 'RQ = Q^T A Q',
       motiv: {
-        ro: 'RQ = QᵀAQ este asemenea cu A: înmulțirea la dreapta se face cu inversa celei de la stânga. Toate valorile proprii rămân, cu multiplicitățile lor. Între factorizarea QR, care le schimbă, și pasul QR, care le păstrează, diferența este tocmai înmulțirea de la dreapta.',
-        en: 'RQ = QᵀAQ is similar to A: the multiplication on the right is done with the inverse of the one on the left. All the eigenvalues stay, with their multiplicities. Between the QR factorization, which changes them, and the QR step, which keeps them, the difference is just the multiplication on the right.',
+        ro: 'RQ = QᵀAQ este asemenea cu A: înmulțirea la dreapta se face cu inversa celei de la stânga. Toate valorile proprii rămân, cu multiplicitățile lor. Matricea R = QᵀA, doar cu înmulțirea de la stânga, are în general alte valori proprii decât A; înmulțirea de la dreapta cu Q le aduce înapoi.',
+        en: 'RQ = QᵀAQ is similar to A: the multiplication on the right is done with the inverse of the one on the left. All the eigenvalues stay, with their multiplicities. The matrix R = QᵀA, with the multiplication on the left alone, has in general other eigenvalues than A; the multiplication on the right by Q brings them back.',
       },
       notiune: 'asemanare',
       are: [{ natura: 'cuValoareDominanta' }],
