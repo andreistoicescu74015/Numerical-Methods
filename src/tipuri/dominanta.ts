@@ -29,6 +29,10 @@ const simetrice = (pozitiva: boolean) => (n: number, rnd: Rnd): [Matrice] => {
 const dupaUnPas = (A: Matrice): Matrice => A.map((l, i) => (i === 0 ? l : l.map((x, j) => (j === 0 ? 0 : x - (l[0] / A[0][0]) * A[0][j]))))
 const primulPas = ({ n, A }: { n: number; A: Matrice }) => ({ S: dupaUnPas(A), m: coloana(n, (i) => A[i][0] / A[0][0]) })
 
+const ACELASI_FEL_SI_SEMN: Conditie = {
+  spus: { ro: 'A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i', en: 'A and B are dominant both by rows or both by columns, and a_ii and b_ii have the same sign for every i' },
+  tine: (A, B) => ['dominanta', 'dominantaColoane'].some((fel) => are(fel, A) && are(fel, B!)) && A.every((l, i) => l[i] * B![i][i] > 0),
+}
 const NENULA: Conditie = { spus: { ro: 'D are diagonala nenulă', en: 'D has a nonzero diagonal' }, tine: (_, D) => are('diagonalaNenula', D!) }
 const DIAGONALA_POZITIVA: Conditie = { spus: { ro: 'toate elementele diagonale sunt pozitive', en: 'all the diagonal entries are positive' }, tine: (A) => A.every((l, i) => l[i] > 0) }
 
@@ -102,13 +106,28 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'suma',
+      daca: [ACELASI_FEL_SI_SEMN],
+      text: {
+        ro: 'Dacă A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i, suma lor este dominantă în același fel: cea a două matrice strict diagonal dominante pe linii este strict diagonal dominantă pe linii, iar cea a două matrice strict diagonal dominante pe coloane este strict diagonal dominantă pe coloane.',
+        en: 'If A and B are dominant both by rows or both by columns, and a_ii and b_ii have the same sign for every i, their sum is dominant in the same way: that of two strictly row diagonally dominant matrices is strictly row diagonally dominant, and that of two strictly column diagonally dominant matrices is strictly column diagonally dominant.',
+      },
+      formula: '|a_{ii} + b_{ii}| = |a_{ii}| + |b_{ii}|',
+      motiv: {
+        ro: 'Pe diagonală modulele se adună, pentru că semnele sunt aceleași. În afara ei, |a_ij + b_ij| este cel mult |a_ij| + |b_ij|, deci suma modulelor din afara diagonalei, pe o linie sau pe o coloană, este cel mult cât cele două sume de la A și de la B la un loc. Inegalitatea sumei rezultă deci adunând-o pe a lui A cu a lui B.',
+        en: 'On the diagonal the absolute values add up, because the signs are the same. Off it, |a_ij + b_ij| is at most |a_ij| + |b_ij|, so the sum of the absolute values off the diagonal, in a row or in a column, is at most the two sums of A and of B put together. The inequality of the sum therefore follows by adding that of A and that of B.',
+      },
+      are: [{ din: 'dominanta', natura: 'dominanta' }, { din: 'dominantaColoane', natura: 'dominantaColoane' }],
+      exemplu: { A: [[2, 1], [3, 4]], B: [[3, -2], [0, 1]], rezultat: { X: [[5, -1], [3, 5]] } },
+    },
+    {
+      operatie: 'suma',
       text: {
         ro: 'Suma a două matrice strict diagonal dominante, pe linii sau pe coloane, nu este, în general, nesingulară, deci nici strict diagonal dominantă.',
         en: 'The sum of two strictly diagonally dominant matrices, by rows or by columns, is not, in general, nonsingular, hence not strictly diagonally dominant either.',
       },
       motiv: {
-        ro: 'Definiția vorbește despre module, iar două elemente diagonale cu semne diferite se scad unul din altul. Când A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i, suma este dominantă în același fel: pe diagonală modulele se adună, în afara ei |a_ij + b_ij| este cel mult |a_ij| + |b_ij|, deci cele două inegalități din definiție se adună. Când una este dominantă pe linii, iar cealaltă pe coloane, nici semnele egale nu ajung: [1 0; 5 6] + [1 5; 0 6] = [2 5; 5 12] nu este dominantă în niciun fel.',
-        en: 'The definition speaks of absolute values, and two diagonal entries with different signs are subtracted from each other. When A and B are both dominant by rows or both by columns, and a_ii and b_ii have the same sign for every i, the sum is dominant in the same way: on the diagonal the absolute values add up, off it |a_ij + b_ij| is at most |a_ij| + |b_ij|, so the two inequalities of the definition add up. When one is dominant by rows and the other by columns, equal signs are not enough either: [1 0; 5 6] + [1 5; 0 6] = [2 5; 5 12] is not dominant in any way.',
+        ro: 'Definiția vorbește despre module, iar două elemente diagonale cu semne diferite se scad unul din altul. Când una este dominantă doar pe linii, iar cealaltă doar pe coloane, nici semnele egale nu ajung: [1 0; 5 6] + [1 5; 0 6] = [2 5; 5 12] nu este dominantă în niciun fel.',
+        en: 'The definition speaks of absolute values, and two diagonal entries with different signs are subtracted from each other. When one is dominant only by rows and the other only by columns, equal signs are not enough either: [1 0; 5 6] + [1 5; 0 6] = [2 5; 5 12] is not dominant in any way.',
       },
       nuAre: { natura: 'nesingulara' },
       exemplu: { A: [[2, 1], [1, 2]], B: [[-3, 0], [0, -3]], rezultat: { X: [[-1, 1], [1, -1]] } },

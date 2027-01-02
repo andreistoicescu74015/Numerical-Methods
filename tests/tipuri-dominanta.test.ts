@@ -14,7 +14,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
   ro: {
     pagina: {
       transpusa: 'trece în felul celălalt',
-      suma: 'nu se păstrează',
+      suma: 'depinde | se păstrează dacă A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i',
       produs: 'depinde | se păstrează la DA, cu D diagonală, dacă A este strict diagonal dominantă pe linii și D are diagonala nenulă; la AD, cu D diagonală, dacă A este strict diagonal dominantă pe coloane și D are diagonala nenulă',
       inversa: 'nu se păstrează',
       G: 'nu se păstrează',
@@ -26,7 +26,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
     },
     dominanta: {
       transpusa: 'trece în felul celălalt',
-      suma: 'nu se păstrează',
+      suma: 'depinde | se păstrează dacă A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i',
       produs: 'depinde | se păstrează la DA, cu D diagonală, dacă D are diagonala nenulă',
       inversa: 'nu se păstrează',
       G: 'nu se păstrează',
@@ -38,7 +38,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
     },
     dominantaColoane: {
       transpusa: 'trece în felul celălalt',
-      suma: 'nu se păstrează',
+      suma: 'depinde | se păstrează dacă A și B sunt dominante amândouă pe linii sau amândouă pe coloane, iar a_ii și b_ii au același semn pentru fiecare i',
       produs: 'depinde | se păstrează la AD, cu D diagonală, dacă D are diagonala nenulă',
       inversa: 'nu se păstrează',
       G: 'nu se păstrează',
@@ -52,7 +52,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
   en: {
     pagina: {
       transpusa: 'changes to the other kind',
-      suma: 'is not kept',
+      suma: 'depends | is kept if A and B are dominant both by rows or both by columns, and a_ii and b_ii have the same sign for every i',
       produs: 'depends | is kept for DA, with D diagonal, if A is strictly row diagonally dominant and D has a nonzero diagonal; for AD, with D diagonal, if A is strictly column diagonally dominant and D has a nonzero diagonal',
       inversa: 'is not kept',
       G: 'is not kept',
@@ -64,7 +64,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
     },
     dominanta: {
       transpusa: 'changes to the other kind',
-      suma: 'is not kept',
+      suma: 'depends | is kept if A and B are dominant both by rows or both by columns, and a_ii and b_ii have the same sign for every i',
       produs: 'depends | is kept for DA, with D diagonal, if D has a nonzero diagonal',
       inversa: 'is not kept',
       G: 'is not kept',
@@ -76,7 +76,7 @@ const RANDURI: Record<'ro' | 'en', Record<string, Record<OperatieTip, string>>> 
     },
     dominantaColoane: {
       transpusa: 'changes to the other kind',
-      suma: 'is not kept',
+      suma: 'depends | is kept if A and B are dominant both by rows or both by columns, and a_ii and b_ii have the same sign for every i',
       produs: 'depends | is kept for AD, with D diagonal, if D has a nonzero diagonal',
       inversa: 'is not kept',
       G: 'is not kept',
