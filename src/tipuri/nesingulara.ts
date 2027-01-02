@@ -388,8 +388,8 @@ const tip: TipMatrice = {
         en: 'A square matrix is nonsingular exactly when 0 is not an eigenvalue of it. The inverse then has the same eigenvectors, and its eigenvalues are 1/λ, one for each eigenvalue λ of the matrix.',
       },
       motiv: {
-        ro: '0 este valoare proprie exact când există x nenul cu Ax = 0, adică atunci când coloanele lui A sunt liniar dependente. Dacă Ax = λx, cu λ nenul, înmulțirea la stânga cu A⁻¹ dă x = λA⁻¹x, deci A⁻¹x = (1/λ)x. La fel se trece de la A⁻¹ la A.',
-        en: '0 is an eigenvalue exactly when there is x nonzero with Ax = 0, that is when the columns of A are linearly dependent. If Ax = λx, with λ nonzero, multiplying on the left by A⁻¹ gives x = λA⁻¹x, so A⁻¹x = (1/λ)x. One passes from A⁻¹ to A in the same way.',
+        ro: '0 este valoare proprie exact când există x nenul cu Ax = 0, adică atunci când coloanele lui A sunt liniar dependente. Dacă Ax = λx, cu λ nenul, înmulțirea la stânga cu A⁻¹ dă x = λA⁻¹x, deci A⁻¹x = (1/λ)x. La fel se trece de la A⁻¹ la A. Fiecare apare și de tot atâtea ori: pentru orice număr μ nenul, A⁻¹ − μI = −μA⁻¹(A − (1/μ)I). Determinantul lui A − (1/μ)I este produsul diferențelor λ − 1/μ, câte una pentru fiecare dintre cele n valori proprii, cu repetiții, deci cel al lui A⁻¹ − μI este produsul diferențelor 1/λ − μ.',
+        en: '0 is an eigenvalue exactly when there is x nonzero with Ax = 0, that is when the columns of A are linearly dependent. If Ax = λx, with λ nonzero, multiplying on the left by A⁻¹ gives x = λA⁻¹x, so A⁻¹x = (1/λ)x. One passes from A⁻¹ to A in the same way. Each one also appears as many times: for every nonzero number μ, A⁻¹ − μI = −μA⁻¹(A − (1/μ)I). The determinant of A − (1/μ)I is the product of the differences λ − 1/μ, one for each of the n eigenvalues, repetitions included, so that of A⁻¹ − μI is the product of the differences 1/λ − μ.',
       },
       // det(A⁻¹ − I/μ) = (−1/μ)ⁿ det(A − μI)/det A: μ este valoare proprie a lui A exact când 1/μ este a lui A⁻¹
       proba: (A) => {

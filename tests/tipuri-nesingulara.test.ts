@@ -127,6 +127,15 @@ describe('ce spun textele, pe matrice anume', () => {
     for (const l of LIMBI) expect(motiv[l]).toContain('σ_n/σ_1')
   })
 
+  it('o valoare proprie a inversei apare de câte ori apare λ: det(A⁻¹ − μI) este produsul diferențelor 1/λ − μ', () => {
+    // valorile proprii 1, 1 și 2; din vectorii proprii singuri, inversa ar putea avea 1, 1/2 și 1/2
+    const A = [[1, 3, -1], [0, 1, 2], [0, 0, 2]]
+    const X = calculeaza('inversa', A)!.X!
+    for (const m of [3, -2, 0.25]) expect(det(X.map((l, i) => l.map((x, j) => x - (i === j ? m : 0))))).toBeCloseTo((1 - m) ** 2 * (1 / 2 - m), 12)
+    const { motiv } = tip.fapte.find((f) => f.ce === 'valoriProprii')!
+    for (const l of LIMBI) expect(motiv[l]).toContain('A⁻¹ − μI = −μA⁻¹(A − (1/μ)I)')
+  })
+
   it('costul lui S_GPP este ≈ 2n³/3, iar ce scrie pagina despre el este socotit pe aceiași pași', () => {
     const n = 1000
     const f = tip.fapte.find((x) => x.numere?.['2n³/3'])!
