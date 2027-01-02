@@ -325,6 +325,8 @@ pentru k = 1 : n
     },
   ],
   invariant,
+  // H are n + 1 linii, deci costul se numara, ca la QR, pe o matrice cu o linie in plus
+  liniaInPlus: true,
   scene: [
     {
       titlu: { ro: 'rotația perechii din coloana k', en: 'the rotation of the pair in column k' },

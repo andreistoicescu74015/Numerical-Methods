@@ -355,6 +355,8 @@ pentru k = 1 : n
   zerouri: ZEROURI_H,
   vederi: [factorR('H'), factorQ('H')],
   invariant,
+  // H are n + 1 linii, deci costul se numara, ca la QR, pe o matrice cu o linie in plus
+  liniaInPlus: true,
 
   numpy: [
     '# liniile lui R pot avea semn opus fata de np.linalg.qr; R^T R = H^T H este aceeasi',
