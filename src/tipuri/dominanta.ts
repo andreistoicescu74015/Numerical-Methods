@@ -187,7 +187,12 @@ const tip: TipMatrice = {
         en: 'Column j of AD is column j of A multiplied by d_j, so in the same row the entries are multiplied by different numbers, and one off the diagonal can grow without limit. Conversely, a change of the units of the unknowns, which multiplies the columns, can make dominant a matrix that was not.',
       },
       nuAre: { natura: 'dominanta' },
-      exemplu: { A: [[2, 1], [1, 2]], B: [[1, 0], [0, 3]], rezultat: { X: [[2, 3], [1, 6]] } },
+      exemplu: {
+        A: [[2, 1], [3, 4]],
+        B: [[1, 0], [0, 3]],
+        rezultat: { X: [[2, 3], [3, 12]] },
+        text: { ro: 'Pe linia 1, 2 < 3. AD nu este dominantă nici pe coloane: pe coloana 1, 2 < 3.', en: 'In row 1, 2 < 3. AD is not dominant by columns either: in column 1, 2 < 3.' },
+      },
     },
     {
       operatie: 'produs',
@@ -203,7 +208,12 @@ const tip: TipMatrice = {
         en: 'Row i of DA is row i of A multiplied by d_i, so in the same column the entries are multiplied by different numbers, and one off the diagonal can grow without limit. Conversely, the equations of a system, multiplied by suitable numbers, can give a matrix dominant by columns from one that was not.',
       },
       nuAre: { natura: 'dominantaColoane' },
-      exemplu: { A: [[2, 1], [1, 2]], B: [[1, 0], [0, 3]], rezultat: { X: [[2, 1], [3, 6]] } },
+      exemplu: {
+        A: [[2, 3], [1, 4]],
+        B: [[1, 0], [0, 3]],
+        rezultat: { X: [[2, 3], [3, 12]] },
+        text: { ro: 'Pe coloana 1, 2 < 3. DA nu este dominantă nici pe linii: pe linia 1, 2 < 3.', en: 'In column 1, 2 < 3. DA is not dominant by rows either: in row 1, 2 < 3.' },
+      },
     },
     {
       operatie: 'inversa',
@@ -534,7 +544,11 @@ const tip: TipMatrice = {
         en: 'Column j of R has the components of column j of A along the directions given by the columns of Q. The diagonal entry is, up to its sign, the length of what is left of it after its projections on the previous columns of Q are subtracted. Two columns of a matrix dominant by columns can be almost parallel, and then the second gives an r_22 that is small next to r_12.',
       },
       nuAre: { factor: 'R', natura: 'dominantaColoane' },
-      exemplu: { A: [[4, 3], [3, 4]], rezultat: { Q: [[0.8, -0.6], [0.6, 0.8]], R: [[5, 4.8], [0, 1.4]] } },
+      exemplu: {
+        A: [[4, 5], [3, 6]],
+        rezultat: { Q: [[0.8, -0.6], [0.6, 0.8]], R: [[5, 7.6], [0, 1.8]] },
+        text: { ro: 'Pe coloana 2, 1.8 < 7.6. R nu este dominantă nici pe linii: pe linia 1, 5 < 7.6.', en: 'In column 2, 1.8 < 7.6. R is not dominant by rows either: in row 1, 5 < 7.6.' },
+      },
     },
     {
       operatie: 'pasQR',

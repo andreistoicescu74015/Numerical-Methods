@@ -153,6 +153,15 @@ describe('ce spun motivele', () => {
     expect([ro.includes('poate da un r_12'), en.includes('can give an r_12')]).toEqual([true, true])
   })
 
+  it('un exemplu în care dominanța se pierde nu o are în niciun fel; la LDLᵀ și la Cholesky, L o are mereu pe coloane', () => {
+    for (const a of tip.afirmatii) {
+      if (!a.nuAre) continue
+      const M = a.exemplu.rezultat[a.nuAre.factor ?? 'X']!
+      const simetrica = a.operatie === 'ldlt' || a.operatie === 'cholesky'
+      expect(felurile.map((fel) => are(fel, M)), `${a.operatie}, ${a.din}`).toEqual([false, simetrica])
+    }
+  })
+
   it('inversa: la ordinul 2 trece în felul celălalt, la ordinul 3 în exemple nu este în niciun fel', () => {
     for (const [fel, altul] of [felurile, [...felurile].reverse()]) for (let k = 0; k < 100; k++) expect(are(altul, calculeaza('inversa', oMatrice(fel, 2))!.X!)).toBe(true)
     const exemple = tip.afirmatii.filter((a) => a.operatie === 'inversa' && a.nuAre).map((a) => (a.exemplu as { rezultat: { X: Matrice } }).rezultat.X)
@@ -197,7 +206,7 @@ describe('ce spun motivele', () => {
   it('exemplele: 3/2, o scalare care aduce dominanța, una pozitiv definită care nu este dominantă', () => {
     expect(calculeaza('G', [[2, 1], [3, 4]])!.L![1][0]).toBe(3 / 2)
     const cuNumere = (d: number[], A: Matrice, peLinii: boolean) => (peLinii ? ori(d.map((x, i) => d.map((_, j) => (i === j ? x : 0))), A) : ori(A, d.map((x, i) => d.map((_, j) => (i === j ? x : 0)))))
-    const [AD, DA] = [[[2, 3], [1, 6]], [[2, 1], [3, 6]]]
+    const [AD, DA] = [[[2, 3], [3, 12]], [[2, 3], [3, 12]]]
     expect([are('dominanta', AD), are('dominanta', cuNumere([1, 1 / 3], AD, false))]).toEqual([false, true])
     expect([are('dominantaColoane', DA), are('dominantaColoane', cuNumere([1, 1 / 3], DA, true))]).toEqual([false, true])
     expect([are('spd', [[1, 2], [2, 5]]), inVreunFel([[1, 2], [2, 5]])]).toEqual([true, false])
