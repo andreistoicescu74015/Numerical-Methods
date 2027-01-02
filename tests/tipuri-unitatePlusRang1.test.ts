@@ -167,6 +167,17 @@ describe('unde se termină forma I + uvᵀ', () => {
     expect([motiv.ro.includes('De aceea factorul U din A = LU, factorul R din A = QR și factorul Cholesky nu au'), motiv.en.includes('This is why the factor U of A = LU, the factor R of A = QR and the Cholesky factor usually do not')]).toEqual([true, true])
   })
 
+  it('A[k] o are mereu, cu primele k componente ale lui u și v, de unde determinantul ei, α_k', () => {
+    const [u, v] = [intregi(5), intregi(5)]
+    const A = formata(u, v)
+    for (let k = 1; k <= 5; k++) {
+      const Ak = A.slice(0, k).map((l) => l.slice(0, k))
+      expect(Ak).toEqual(formata(u.slice(0, k), v.slice(0, k)))
+      expect(determinant(Ak)).toBeCloseTo(u.slice(0, k).reduce((s, x, i) => s + x * v[i], 1), 8)
+    }
+    expect([tip.notatie.ro.includes('este tot de forma I + uvᵀ, cu primele k componente ale celor doi vectori'), tip.notatie.en.includes('it is of the form I + uvᵀ too, with the first k components of the two vectors')]).toEqual([true, true])
+  })
+
   it('suma a două matrice nu o mai are niciodată de la n = 4 în sus; la n = 3 o poate avea', () => {
     for (let k = 0; k < 200; k++)
       for (const n of [4, 5]) expect(areForma(calculeaza('suma', formata(intregi(n), intregi(n)), formata(intregi(n), intregi(n)))!.X!)).toBe(false)
