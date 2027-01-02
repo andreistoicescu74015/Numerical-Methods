@@ -11,6 +11,7 @@ import lider from '../src/tipuri/lider'
 import tip from '../src/tipuri/simetrica'
 import spd from '../src/tipuri/spd'
 import { generator, ruleaza } from './ajutor'
+import { LIMBI } from './nume-naturi'
 
 it.each([
   ['ro', {
@@ -51,6 +52,23 @@ it('paginile spun că matricele sunt reale', () => {
   for (const { id, notatie } of [tip, spd, dominanta, lider, cuValoareDominanta]) expect([/real/.test(notatie.ro), /\breal\b/.test(notatie.en)], id).toEqual([true, true])
   const { ro, en } = tip.fapte.find((f) => f.ce === 'valoriProprii')!.text
   expect([ro.includes('matrice reală și simetrică'), en.includes('real symmetric matrix')]).toEqual([true, true])
+})
+
+it('un pivot foarte mic: sistemul din motiv, rezolvat cu factorii LDLᵀ, dă (0, 1) în loc de (1, 1)', () => {
+  const putere = (s: string) => Number(s.replace('10⁻²⁰', '1e-20'))
+  const { motiv } = tip.fapte.find((f) => f.ce === 'sistem')!
+  for (const l of LIMBI) {
+    const [, a, b, iese] = motiv[l].match(/A = \[([^\]]+)\] (?:și|and) b = \(([^)]+)\).* x = \(([^)]+)\)/)!
+    const A = a.split('; ').map((r) => r.split(' ').map(putere))
+    const [b1, b2] = b.split(', ').map(Number)
+    // soluția: x_1 din ecuația a doua, x_2 din prima
+    expect([A[1], b2, b1 - A[0][0] * b2]).toEqual([[1, 0], 1, 1])
+    const l21 = A[1][0] / A[0][0]
+    const d2 = A[1][1] - l21 * A[0][1]
+    const y2 = b2 - l21 * b1
+    const x2 = y2 / d2
+    expect([b1 / A[0][0] - l21 * x2, x2]).toEqual(iese.split(', ').map(Number))
+  }
 })
 
 it('motivele: DAD rămâne simetrică, un pivot este câtul a doi minori, iar Cholesky recunoaște una pozitiv definită', () => {
