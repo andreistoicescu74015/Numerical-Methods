@@ -76,6 +76,18 @@ it('un factor poate avea chiar valorile proprii ale lui A, deci motivele spun c�
   expect([ro.includes('nu este radicalul'), en.includes('not the square root')]).toEqual([false, false])
 })
 
+it('o deplasare reală desparte λ de −λ, nu și o pereche complexă; la metoda puterii inverse, μ trebuie să fie mult mai aproape de una', () => {
+  const minus = (A: number[][], m: number) => A.map((l, i) => l.map((x, j) => (i === j ? x - m : x)))
+  const da = (A: number[][]) => esteDeTip(tip, A)
+  for (const m of [-3, -0.5, 0.25, 1, 2]) expect([da(minus([[0, 1], [1, 0]], m)), da(minus([[0, -1], [1, 0]], m))], `μ = ${m}`).toEqual(['da', 'nu'])
+  // valorile proprii 1 și 1.5: de la μ = 1.25, la mijloc, inversa are −4 și 4; de la μ = 1.125, −8 și 8/3
+  const inversa = (m: number) => calculeaza('inversa', minus([[1, 0], [0, 1.5]], m))!.X!
+  expect([inversa(1.25), da(inversa(1.25)), da(inversa(1.125))]).toEqual([[[-4, 0], [0, 4]], 'nu', 'da'])
+  const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'inversa')!.motiv
+  for (const [l, pereche, aproape] of [['ro', 'nu se desparte așa', ro.includes('mult mai aproape de o valoare proprie decât')], ['en', 'is not separated this way', en.includes('much closer to one eigenvalue than')]] as const)
+    expect([tip.rost[l].includes(pereche), aproape]).toEqual([true, true])
+})
+
 it('metoda puterii, pe algoritmul MP: un vector propriu al lui λ_1 = 3, și când λ_1 este negativă', () => {
   for (const s of [1, -1]) {
     const A = [[2, 1], [1, 2]].map((l) => l.map((x) => s * x))
