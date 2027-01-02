@@ -209,6 +209,21 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'G',
+      din: 'singulara',
+      daca: ['lider'],
+      text: {
+        ro: 'Dacă A este singulară, dar are submatricele lider principale A[1], ..., A[n−1] nesingulare, factorul L din A = LU, fără pivotare, nu este, în general, singular.',
+        en: 'If A is singular but has nonsingular leading principal submatrices A[1], ..., A[n−1], the factor L of A = LU, without pivoting, is not, in general, singular.',
+      },
+      motiv: {
+        ro: 'L este triunghiulară, cu 1 pe diagonală, deci este nesingulară oricare ar fi A: doar U este singulară odată cu A.',
+        en: 'L is triangular, with 1 on the diagonal, so it is nonsingular whatever A is: only U is singular together with A.',
+      },
+      nuAre: { factor: 'L', natura: 'singulara' },
+      exemplu: { A: [[1, 1], [3, 3]], rezultat: { L: [[1, 0], [3, 1]], U: [[1, 1], [0, 0]] } },
+    },
+    {
+      operatie: 'G',
       din: 'nesingulara',
       daca: [LIDER_SINGULAR],
       text: {
@@ -265,12 +280,44 @@ const tip: TipMatrice = {
       },
       formula: '\\det A = \\prod_{k=1}^{n} d_k',
       motiv: {
-        ro: 'Eliminarea fără pivotare dă A = LU, iar simetria dă U = DLᵀ, cu pivoții pe diagonala lui D. Toți sunt nenuli, ca la A = LU, iar L are pe diagonală numai 1. Pe o matrice singulară cu aceleași ipoteze factorizarea există și ea, dar cu d_n = 0.',
-        en: 'Elimination without pivoting gives A = LU, and the symmetry gives U = DLᵀ, with the pivots on the diagonal of D. They are all nonzero, as for A = LU, and L has only 1 on the diagonal. On a singular matrix with the same hypotheses the factorization exists too, but with d_n = 0.',
+        ro: 'Eliminarea fără pivotare dă A = LU, iar simetria dă U = DLᵀ, cu pivoții pe diagonala lui D. Toți sunt nenuli, ca la A = LU, iar L are pe diagonală numai 1.',
+        en: 'Elimination without pivoting gives A = LU, and the symmetry gives U = DLᵀ, with the pivots on the diagonal of D. They are all nonzero, as for A = LU, and L has only 1 on the diagonal.',
       },
       notiune: 'ldlt',
       are: [{ factor: 'L', natura: 'nesingulara' }, { factor: 'D', natura: 'nesingulara' }],
       exemplu: { A: [[1, 2], [2, 1]], rezultat: { L: [[1, 0], [2, 1]], D: [[1, 0], [0, -3]] } },
+    },
+    {
+      operatie: 'ldlt',
+      din: 'singulara',
+      daca: ['simetrica', 'lider'],
+      text: {
+        ro: 'Dacă A este singulară și simetrică, iar submatricele ei lider principale A[1], ..., A[n−1] sunt nesingulare, factorizarea A = LDLᵀ există, iar factorul D este singular: ultimul lui element diagonal, d_n, este 0.',
+        en: 'If A is singular and symmetric, and its leading principal submatrices A[1], ..., A[n−1] are nonsingular, the factorization A = LDLᵀ exists, and the factor D is singular: its last diagonal entry, d_n, is 0.',
+      },
+      formula: 'd_n = 0',
+      motiv: {
+        ro: 'Eliminarea fără pivotare merge până la capăt, iar simetria dă U = DLᵀ. Produsul pivoților d_1, ..., d_n este det A = 0, iar primii n − 1 sunt nenuli, deci ultimul este 0.',
+        en: 'Elimination without pivoting runs to the end, and the symmetry gives U = DLᵀ. The product of the pivots d_1, ..., d_n is det A = 0, and the first n − 1 are nonzero, so the last one is 0.',
+      },
+      notiune: 'ldlt',
+      are: [{ factor: 'D', natura: 'singulara' }],
+      exemplu: { A: [[1, 2], [2, 4]], rezultat: { L: [[1, 0], [2, 1]], D: [[1, 0], [0, 0]] } },
+    },
+    {
+      operatie: 'ldlt',
+      din: 'singulara',
+      daca: ['simetrica', 'lider'],
+      text: {
+        ro: 'Dacă A este singulară și simetrică, iar submatricele ei lider principale A[1], ..., A[n−1] sunt nesingulare, factorul L din A = LDLᵀ nu este, în general, singular.',
+        en: 'If A is singular and symmetric, and its leading principal submatrices A[1], ..., A[n−1] are nonsingular, the factor L of A = LDLᵀ is not, in general, singular.',
+      },
+      motiv: {
+        ro: 'L este triunghiulară, cu 1 pe diagonală, deci este nesingulară oricare ar fi A: doar D este singulară odată cu A.',
+        en: 'L is triangular, with 1 on the diagonal, so it is nonsingular whatever A is: only D is singular together with A.',
+      },
+      nuAre: { factor: 'L', natura: 'singulara' },
+      exemplu: { A: [[1, 3], [3, 9]], rezultat: { L: [[1, 0], [3, 1]], D: [[1, 0], [0, 0]] } },
     },
     {
       operatie: 'ldlt',
@@ -303,6 +350,22 @@ const tip: TipMatrice = {
       notiune: 'cholesky',
       are: [{ factor: 'L', natura: 'nesingulara' }],
       exemplu: { A: [[4, 2], [2, 10]], rezultat: { L: [[2, 0], [1, 3]] } },
+    },
+    {
+      operatie: 'cholesky',
+      din: 'singulara',
+      daca: ['simetrica'],
+      text: {
+        ro: 'Factorizarea Cholesky se oprește pe orice matrice singulară și simetrică.',
+        en: 'The Cholesky factorization stops on every singular symmetric matrix.',
+      },
+      motiv: {
+        ro: 'Dacă ar merge până la capăt, toate elementele l_kk din A = LLᵀ ar fi pozitive, iar det A, pătratul produsului lor, ar fi și el pozitiv, nu 0. Deci, în calcul exact, la un pas numărul de sub radical este 0 sau negativ, iar algoritmul CHOL se oprește acolo.',
+        en: 'If it ran to the end, all the entries l_kk of A = LLᵀ would be positive, and det A, the square of their product, would be positive too, not 0. So, in exact arithmetic, at some step the number under the square root is 0 or negative, and algorithm CHOL stops there.',
+      },
+      notiune: 'cholesky',
+      nuMerge: true,
+      exemplu: { A: [[1, 2], [2, 4]], text: { ro: 'La pasul 2, sub radical este 4 − 2² = 0.', en: 'At step 2, the number under the square root is 4 − 2² = 0.' } },
     },
     {
       operatie: 'qr',

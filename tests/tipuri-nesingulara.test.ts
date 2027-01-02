@@ -44,23 +44,25 @@ it.each([
   ['ro', 'se păstrează', 'nu se păstrează', 'se poate opri', 'enunțuri doar despre: nesingulară', 'la AM și MA, cu M pătrată'],
   ['en', 'is kept', 'is not kept', 'can stop', 'statements only about: nonsingular', 'for AM and MA, with M square'],
 ] as const)('rândurile unei matrice singulare, %s', (l, da, nu, opri, doar, cuOricare) => {
-  // la G răspunsul este enunțul: dintre factori doar U este singular, L nu este la nicio matrice
-  const { G: _, ...randuri } = toate(l, 'singulara')
-  expect(randOperatie(tip, 'G', 'singulara').afirmatii.flatMap((a) => a.are ?? [])).toEqual([{ factor: 'U', natura: 'singulara' }])
-  expect(randuri).toEqual({
+  expect(toate(l, 'singulara')).toEqual({
     transpusa: da,
     suma: nu,
     // cu oricare altă matrice pătrată, nu doar cu una singulară
     produs: `${da} | ${cuOricare}`,
     // enunțul de sub rând spune că nu are inversă
     inversa: '',
+    // U și D sunt singulare, dar L, cu 1 pe diagonală, nu este la nicio matrice
+    G: `${nu} | ${lider[l]}`,
     GPP: opri,
-    ldlt: doar,
-    cholesky: doar,
+    ldlt: `${nu} | ${lideriSimetrica[l]}`,
+    // enunțul de sub rând spune că se oprește pe orice matrice singulară și simetrică
+    cholesky: opri,
     qr: doar,
     pasQR: doar,
   })
-  expect(randOperatie(tip, 'inversa', 'singulara').afirmatii.map((a) => a.nuMerge)).toEqual([true])
+  for (const o of ['inversa', 'cholesky'] as const) expect(randOperatie(tip, o, 'singulara').afirmatii.map((a) => [a.nuMerge, a.daca?.length]), o).toEqual([[true, 1]])
+  const singulari = (o: OperatieTip) => randOperatie(tip, o, 'singulara').afirmatii.flatMap((a) => a.are ?? [])
+  expect([singulari('G'), singulari('ldlt')]).toEqual([[{ factor: 'U', natura: 'singulara' }], [{ factor: 'D', natura: 'singulara' }]])
 })
 
 describe('ce spun textele, pe matrice anume', () => {
