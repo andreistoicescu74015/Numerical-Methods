@@ -138,11 +138,11 @@ describe('ce spun textele, pe matrice anume', () => {
     for (const l of LIMBI) expect(motiv[l]).toContain('A⁻¹ − μI = −μA⁻¹(A − (1/μ)I)')
   })
 
-  it('costul lui S_GPP este ≈ 2n³/3, iar ce scrie pagina despre el este socotit pe aceiași pași', () => {
+  it('costul lui S_GPP este ≈ 2n³/3, iar al lui INV_GPP ≈ 2n³, cum scrie pagina, care îi socotește pe aceiași pași', () => {
     const n = 1000
     const f = tip.fapte.find((x) => x.numere?.['2n³/3'])!
     expect(f.numere!['2n³/3'](n) / algoritm('S_GPP')!.estimare({ forme: { A: [n, n], b: [n, 1] }, scalari: {}, iteratii: 0 })).toBeCloseTo(1, 2)
-    // inversa costă de aproximativ trei ori cât eliminarea
-    expect(f.numere!['2n³'](n) / f.numere!['2n³/3'](n)).toBeCloseTo(3, 1)
+    // inversa: eliminarea, inversa lui U și pașii aplicați pe coloanele ei, cum face INV_GPP
+    expect(f.numere!['2n³'](n) / algoritm('INV_GPP')!.estimare({ forme: { A: [n, n] }, scalari: {}, iteratii: 0 })).toBeCloseTo(1, 2)
   })
 })
