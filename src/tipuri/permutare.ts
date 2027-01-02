@@ -280,8 +280,8 @@ const tip: TipMatrice = {
     {
       ce: 'valoriProprii',
       text: {
-        ro: 'Orice matrice de permutare are o putere egală cu I: există un număr r ≥ 1 pentru care produsul a r factori egali cu A este I. Valorile ei proprii λ, reale sau complexe, au deci λʳ = 1, adică modulul 1. Una este mereu 1, cu vectorul propriu z = (1, ..., 1).',
-        en: 'Every permutation matrix has a power equal to I: there is a number r ≥ 1 for which the product of r factors equal to A is I. Its eigenvalues λ, real or complex, therefore have λʳ = 1, that is absolute value 1. One is always 1, with the eigenvector z = (1, ..., 1).',
+        ro: 'Orice matrice de permutare are o putere egală cu I: există un număr r ≥ 1 pentru care produsul a r factori egali cu A este I. Valorile ei proprii λ, reale sau complexe, au deci λʳ = 1, așa că modulul lor este 1. Una este mereu 1, cu vectorul propriu z = (1, ..., 1).',
+        en: 'Every permutation matrix has a power equal to I: there is a number r ≥ 1 for which the product of r factors equal to A is I. Its eigenvalues λ, real or complex, therefore have λʳ = 1, so their absolute value is 1. One is always 1, with the eigenvector z = (1, ..., 1).',
       },
       formula: 'A^r = I, \\qquad A z = z',
       semne: ({ n, A }) => ({ r: ordinul(A), z: coloana(n, () => 1) }),
