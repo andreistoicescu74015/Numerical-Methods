@@ -45,8 +45,8 @@ const tip: TipMatrice = {
   ordine: 60,
   titlu: { ro: 'Matrice Hessenberg', en: 'Hessenberg matrix' },
   definitie: {
-    ro: 'Triunghiulară, plus o diagonală de cealaltă parte.',
-    en: 'Triangular, plus one diagonal on the other side.',
+    ro: 'Triunghiulară, plus diagonala vecină de cealaltă parte.',
+    en: 'Triangular, plus the adjacent diagonal on the other side.',
   },
   naturi: ['hessenberg', 'hessenbergInf'],
   tipul: ['hessenberg', 'hessenbergInf'],
