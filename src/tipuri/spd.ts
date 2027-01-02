@@ -130,8 +130,8 @@ const tip: TipMatrice = {
         en: 'The product of two symmetric positive definite matrices is not, in general, symmetric, and neither is that of two symmetric positive semidefinite matrices.',
       },
       motiv: {
-        ro: '(AB)ᵀ = BA, deci produsul este simetric numai când AB = BA. Se pierde doar simetria: din yᵀAy = λxᵀBx, cu ABx = λx și y = Bx, valorile proprii ale produsului a două matrice pozitiv definite sunt tot reale și pozitive. Când x este complex, yᵀ și xᵀ se iau conjugate, iar cele două numere rămân reale și pozitive.',
-        en: '(AB)ᵀ = BA, so the product is symmetric only when AB = BA. Only the symmetry is lost: from yᵀAy = λxᵀBx, with ABx = λx and y = Bx, the eigenvalues of the product of two positive definite matrices are still real and positive. When x is complex, yᵀ and xᵀ are taken conjugate, and the two numbers stay real and positive.',
+        ro: '(AB)ᵀ = BA, deci produsul este simetric numai când AB = BA. Odată cu simetria se poate pierde și semnul: pentru A = [1 2; 2 5], B = [1 0; 0 3] și x = (−4, 1), xᵀ(AB)x = −1. Valorile proprii ale produsului a două matrice pozitiv definite rămân însă reale și pozitive: din ABx = λx, cu x nenul și y = Bx, rezultă yᵀAy = λxᵀBx, iar cele două numere sunt pozitive. Când x este complex, yᵀ și xᵀ se iau conjugate, iar numerele rămân reale și pozitive.',
+        en: '(AB)ᵀ = BA, so the product is symmetric only when AB = BA. Together with the symmetry the sign can be lost too: for A = [1 2; 2 5], B = [1 0; 0 3] and x = (−4, 1), xᵀ(AB)x = −1. The eigenvalues of the product of two positive definite matrices, however, stay real and positive: from ABx = λx, with x nonzero and y = Bx, it follows that yᵀAy = λxᵀBx, and the two numbers are positive. When x is complex, yᵀ and xᵀ are taken conjugate, and the numbers stay real and positive.',
       },
       nuAre: { natura: 'simetrica' },
       exemplu: { A: [[2, 1], [1, 2]], B: [[1, 0], [0, 2]], rezultat: { X: [[2, 2], [1, 4]] } },

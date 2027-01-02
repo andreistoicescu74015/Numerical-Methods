@@ -94,6 +94,17 @@ describe('costurile unui sistem', () => {
   })
 })
 
+it('produsul a două definite poate da un număr negativ: matricele și vectorul se citesc din motiv', () => {
+  const numere = (s: string) => s.split(/[;,] ?/).map((l) => l.trim().split(' ').map((x) => Number(x.replace('−', '-'))))
+  const motiv = tip.afirmatii.find((a) => a.operatie === 'produs' && a.nuAre)!.motiv
+  for (const l of LIMBI) {
+    const [, A, B, x, cat] = motiv[l].match(/A = \[([^\]]+)\], B = \[([^\]]+)\] (?:și|and) x = \(([^)]+)\), xᵀ\(AB\)x = (−?\d+)/)!
+    expect([numere(A), numere(B)].map((M) => are('spd', M))).toEqual([true, true])
+    const ori = (M: number[][], N: number[][]) => calculeaza('produs', M, N)!.X!
+    expect(ori([numere(x).flat()], ori(ori(numere(A), numere(B)), numere(x)))).toEqual(numere(cat))
+  }
+})
+
 it('exemplele din motive: Jacobi diverge, condițiile de pe elemente nu ajung, iar una semidefinită se scrie LLᵀ', () => {
   const A = [[5, 4, 4], [4, 5, 4], [4, 4, 5]]
   expect(are('spd', A)).toBe(true)
