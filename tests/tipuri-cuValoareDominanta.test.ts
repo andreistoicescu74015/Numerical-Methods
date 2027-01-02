@@ -100,6 +100,22 @@ it('când |λ_1| < 1 partea lui λ_1 scade și ea, iar diferența față de ceal
   expect([tip.rost.ro.includes('de oricâte ori mai mare decât celelalte'), tip.rost.en.includes('larger than the others by any factor')]).toEqual([true, true])
 })
 
+it('o populație cu nașteri la o singură vârstă nu are o valoare proprie dominantă și trece mereu prin aceleași numere, deci începutul paginii pune condiția', () => {
+  const ani = (A: number[][], cati: number) => {
+    let y = [[6], [6], [6]]
+    for (let k = 0; k < cati; k++) y = calculeaza('produs', A, y)!.X!
+    return y.map(([x]) => x)
+  }
+  const oVarsta = [[0, 0, 6], [1 / 2, 0, 0], [0, 1 / 3, 0]]
+  expect([esteDeTip(tip, oVarsta), ...[1, 2, 3, 4].map((k) => ani(oVarsta, k))]).toEqual(['nu', [36, 3, 2], [12, 18, 1], [6, 6, 6], [36, 3, 2]])
+  // cu nașteri la două vârste vecine are una, iar părțile fiecărei vârste din întreg se așază
+  const douaVarste = [[0, 2, 3], [1 / 2, 0, 0], [0, 1 / 3, 0]]
+  const parti = (y: number[]) => y.map((x) => x / y.reduce((s, z) => s + z, 0))
+  expect(esteDeTip(tip, douaVarste)).toBe('da')
+  parti(ani(douaVarste, 80)).forEach((x, i) => expect(x).toBeCloseTo(parti(ani(douaVarste, 81))[i], 9))
+  expect([tip.rost.ro.includes('Când A are o valoare proprie dominantă, comportarea după mult timp'), tip.rost.en.includes('When A has a dominant eigenvalue, the long-term behaviour')]).toEqual([true, true])
+})
+
 it('metoda puterii, pe algoritmul MP: un vector propriu al lui λ_1 = 3, și când λ_1 este negativă', () => {
   for (const s of [1, -1]) {
     const A = [[2, 1], [1, 2]].map((l) => l.map((x) => s * x))
