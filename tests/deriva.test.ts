@@ -42,6 +42,12 @@ describe('celulele terminate', () => {
     expect(obiect(la(problema('G'), 0).gata)).toEqual({})
   })
 
+  it('după un apel care scrie peste intrarea lui este "gata" ce este și în pagina algoritmului: la G, și prima linie a lui U', () => {
+    const A = [[4, 1, 2], [1, 1, 2], [2, 1, 2]]
+    const d = la(propriu('A ← G(A)', { A }))
+    expect([obiect(d.gata), obiect(d.pastrate)]).toEqual([obiect(la(problema('G', { A })).gata), { A: ['2:1', '3:1', '3:2'] }])
+  })
+
   it('un tablou doar citit rămâne neatins: la LTRIS se termină doar x', () => {
     expect([...la(problema('LTRIS')).gata.keys()]).toEqual(['x'])
   })

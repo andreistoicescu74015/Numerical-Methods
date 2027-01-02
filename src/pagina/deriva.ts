@@ -117,7 +117,8 @@ function incheieri(rez: Rezultat): { scrieri: Map<string, UltimaScriere>; citiri
   const inlocuite = new Set<string>()
   for (const p of rez.pasi) {
     for (const c of p.celule) if (c.rol === 'scris') modificate.add(c.nume)
-    for (const [nume, n] of Object.entries(p.noi ?? {})) if (n.vechi) inlocuite.add(nume)
+    // un apel care scrie peste intrarea lui, A ← G(A), înlocuiește tabloul doar când îi scrie toate celulele
+    for (const [nume, n] of Object.entries(p.noi ?? {})) if (n.vechi && p.celule.filter((c) => c.rol === 'scris' && c.nume === nume).length === n.nou.d.length) inlocuite.add(nume)
   }
   const citiri = new Map<string, number>()
   rez.pasi.forEach((p, idx) => {
