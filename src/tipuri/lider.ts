@@ -105,8 +105,8 @@ const tip: TipMatrice = {
         en: 'If A has nonsingular leading principal submatrices and the upper triangular matrix U has a nonzero diagonal, the product UA does not have, in general, nonsingular leading principal submatrices.',
       },
       motiv: {
-        ro: 'Linia 1 a lui UA adună linia 1 a lui A, înmulțită cu u_11, cu multipli ai liniilor de sub ea, iar aceste adunări pot anula chiar elementul (1, 1). Operațiile care păstrează colțurile adună la o linie doar linii de deasupra ei.',
-        en: 'Row 1 of UA adds to row 1 of A, multiplied by u_11, multiples of the rows below it, and these additions can cancel the very entry (1, 1). The operations that keep the corners add to a row only rows above it.',
+        ro: 'Linia 1 a lui UA adună linia 1 a lui A, înmulțită cu u_11, cu multipli ai liniilor de sub ea, iar aceste adunări pot anula chiar elementul (1, 1). Operațiile eliminării, care păstrează determinanții colțurilor, adună la o linie doar linii de deasupra ei.',
+        en: 'Row 1 of UA adds to row 1 of A, multiplied by u_11, multiples of the rows below it, and these additions can cancel the very entry (1, 1). The operations of the elimination, which keep the determinants of the corners, add to a row only rows above it.',
       },
       nuAre: { natura: 'lider' },
       exemplu: { A: [[1, 0], [-1, 1]], B: [[1, 1], [0, 1]], rezultat: { X: [[0, 1], [-1, 1]] } },

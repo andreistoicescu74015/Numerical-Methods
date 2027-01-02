@@ -275,8 +275,8 @@ const tip: TipMatrice = {
         en: 'The inverse of a strictly column diagonally dominant matrix is not, in general, strictly column diagonally dominant.',
       },
       motiv: {
-        ro: 'Aici elementul diagonal al inversei le întrece pe celelalte doar pe linia lui, și doar pe rând, nu pe toate la un loc. Pe coloană poate avea sub el sau deasupra lui unul mai mare.',
-        en: 'Here the diagonal entry of the inverse exceeds the others only in its row, and only one by one, not all of them together. In its column it can have a larger one below it or above it.',
+        ro: 'Aici este sigur doar că elementul diagonal al inversei le întrece pe celelalte de pe linia lui, și doar pe rând, nu pe toate la un loc. Pe coloană poate avea sub el sau deasupra lui unul mai mare.',
+        en: 'Here it is certain only that the diagonal entry of the inverse exceeds the others in its row, and only one by one, not all of them together. In its column it can have a larger one below it or above it.',
       },
       nuAre: { natura: 'dominantaColoane' },
       exemplu: {
