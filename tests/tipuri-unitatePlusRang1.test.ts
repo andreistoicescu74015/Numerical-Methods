@@ -1,7 +1,7 @@
 // Ce spune pagina matricei I + uvᵀ și nu vede testul comun: rândurile celor zece operații, costurile numărate pe calcule
 // scrise din u și v, și unde se termină forma: suma de la n = 4 în sus, produsul fără u sau v comun.
 import { describe, expect, it } from 'vitest'
-import { are } from '../src/natura'
+import { are, rang } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
@@ -157,6 +157,14 @@ describe('unde se termină forma I + uvᵀ', () => {
     }
     // I − uuᵀ/β, cu u = (1, 1) și β = 1
     expect(calculeaza('inversa', formata([-1, -1], [1, 1]))!.X).toEqual(formata([-1, -1], [1, 1]))
+  })
+
+  it('L din A = LU are numai 1 pe diagonală: la n = 2 are mereu forma, iar de la n = 3 o pierde prin rangul lui L − I, nu prin diagonală', () => {
+    for (let k = 0; k < 50; k++) expect(areForma(calculeaza('G', formata(intregi(2), intregi(2)))!.L!)).toBe(true)
+    const L = calculeaza('G', formata([1, 1, 1], [1, 1, 1]))!.L!
+    expect([L.map((l, i) => l[i]), areForma(L), rang(L.map((l, i) => l.map((x, j) => x - (i === j ? 1 : 0))))]).toEqual([[1, 1, 1], false, 2])
+    const { motiv } = tip.fapte.find((f) => f.titlu?.ro === 'Când este și triunghiulară')!
+    expect([motiv.ro.includes('De aceea factorul U din A = LU, factorul R din A = QR și factorul Cholesky nu au'), motiv.en.includes('This is why the factor U of A = LU, the factor R of A = QR and the Cholesky factor usually do not')]).toEqual([true, true])
   })
 
   it('suma a două matrice nu o mai are niciodată de la n = 4 în sus; la n = 3 o poate avea', () => {
