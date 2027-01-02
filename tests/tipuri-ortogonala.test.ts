@@ -69,9 +69,15 @@ describe('o rotație și un reflector', () => {
     ;[P[k][k], P[k][i], P[i][k], P[i][i]] = [Math.cos(unghi), Math.sin(unghi), -Math.sin(unghi), Math.cos(unghi)]
     return P
   }
-  // y ← x − νu, cu ν = uᵀx/β, iar β = ‖u‖²/2 este știut; numără flopii
+  // β = ‖u‖²/2 și flopii lui
+  const betaDin = (u: number[]) => {
+    let [flopi, s] = [0, 0]
+    u.forEach((z, i) => ((flopi += i ? 2 : 1), (s = i ? s + z * z : z * z)))
+    return { beta: s / 2, flopi: flopi + 1 }
+  }
+  // y ← x − νu, cu ν = uᵀx/β, iar β este știut; numără flopii
   const cuReflector = (u: number[], x: number[]) => {
-    const beta = u.reduce((s, z) => s + z * z, 0) / 2
+    const { beta } = betaDin(u)
     let [flopi, s] = [0, 0]
     u.forEach((z, i) => ((flopi += i ? 2 : 1), (s = i ? s + z * x[i] : z * x[i])))
     const nu = s / beta
@@ -98,6 +104,9 @@ describe('o rotație și un reflector', () => {
     const cost = tip.fapte.find((f) => f.ce === 'produsVector')!.text
     for (const l of LIMBI) {
       expect(valoare(costDupa(cost[l], 'reflector', l), n)).toBe(flopi)
+      // doar din u, β cere încă 2n flopi, deci textul spune că este și el știut
+      expect(betaDin(u).flopi).toBe(2 * n)
+      expect(cost[l]).toContain(l === 'ro' ? 'cu u și β știute' : 'with u and β known')
       // două componente, fiecare cx + sy
       expect(valoare(costDupa(cost[l], l === 'ro' ? 'rotație' : 'rotation', l), n)).toBe(2 * 3)
     }

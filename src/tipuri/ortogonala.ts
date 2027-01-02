@@ -261,8 +261,8 @@ const tip: TipMatrice = {
     {
       ce: 'produsVector',
       text: {
-        ro: 'Produsul y = Vx dintre o matrice ortogonală V și un vector x costă 2n² − n flopi, ca la orice matrice plină. Dacă V este un reflector dat prin vectorul lui, ajung 4n flopi, iar pentru o rotație 6 flopi.',
-        en: 'The product y = Vx of an orthogonal matrix V and a vector x takes 2n² − n flops, as for any full matrix. If V is a reflector given by its vector, 4n flops are enough, and for a rotation 6 flops.',
+        ro: 'Produsul y = Vx dintre o matrice ortogonală V și un vector x costă 2n² − n flopi, ca la orice matrice plină. Dacă V este un reflector I − uuᵀ/β, cu u și β știute, ajung 4n flopi, iar pentru o rotație 6 flopi.',
+        en: 'The product y = Vx of an orthogonal matrix V and a vector x takes 2n² − n flops, as for any full matrix. If V is a reflector I − uuᵀ/β, with u and β known, 4n flops are enough, and for a rotation 6 flops.',
       },
       motiv: {
         ro: 'O linie plină cere n înmulțiri și n − 1 adunări. Reflectorul I − uuᵀ/β, cu β = ‖u‖²/2 calculat dinainte, se aplică prin y = x − νu, cu ν = uᵀx/β: numărul ν cere 2n flopi, iar scăderea lui νu încă 2n. Rotația, cu cosinusul și sinusul știute, schimbă doar două componente, fiecare cu două înmulțiri și o adunare.',
