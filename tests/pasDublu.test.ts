@@ -2,10 +2,13 @@
 import { spawnSync } from 'node:child_process'
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
+import { subSubdiagonala } from '../src/biblioteca/proprii/_pasDublu'
+import { invariant } from '../src/invarianti'
+import { granite } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
-import type { Vector } from '../src/motor/valori'
+import type { Matrice, Vector } from '../src/motor/valori'
 
 const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
 
@@ -51,5 +54,18 @@ describe('codul Python al pasului dublu QR', () => {
     const cazuri = [[[1, 2, 5], [1, 2, 2]], [[1, 2, 2], [1, 2, 5]]].flatMap(([intrare, gresit]) =>
       coduri(intrare.map((x, i) => intrare.map((_, j) => (i === j ? x : 0)))).map((cod) => cod.replace(/^( *)dist = .*?eigvals\((\w+)\).*$/m, (linie, loc, H) => `${loc}${H} = np.diag([${gresit}])\n${linie}`)))
     expect(diferente(cazuri).map((d) => d.at(-1))).toEqual([3, 3, 3, 3].map((x) => expect.closeTo(x, 9)))
+  })
+})
+
+describe('IT_QR2E când zerourile lui H′ ies mult mai mari decât rotunjirile', () => {
+  it('invariantul ține la fiecare limită dintre pași: nu le judecă', () => {
+    const alg = algoritm('IT_QR2E')!
+    const intrari = { H: alg.fisa!.exemple.find((e) => e.id === 'blocuri-egale')!.valori.H as number[][] }
+    const program = parseaza(alg.sursa)
+    const rez = urma(program, intrari)
+    expect(subSubdiagonala(rez.stare.H as Matrice)).toBeGreaterThan(1e-8)
+    const abateri = granite(program, rez).map((g) => invariant(alg, program, rez, intrari, g.pas)!.abatere)
+    expect(abateri).toHaveLength(4)
+    expect(Math.max(...abateri)).toBeLessThan(1e-12)
   })
 })
