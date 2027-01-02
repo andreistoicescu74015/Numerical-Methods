@@ -304,8 +304,9 @@
   margin-top: 0.2rem;
 }
 
-/* pe ecranul de o coloană foaia acoperă toată fereastra */
-@media (max-width: 56.24em) {
+/* Pe ecranul de o coloană foaia acoperă toată fereastra. Pe hârtie stă după pagină: fixă, s-ar repeta pe fiecare pagină
+   tipărită, în locul algoritmului. */
+@media screen and (max-width: 56.24em) {
   .foaie-notiune {
     position: fixed;
     inset: 0;

@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
 // Foaia unei noțiuni: deschisă dintr-o etichetă sau din altă noțiune, pliată și desfăcută, în ambele limbi.
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
 import katex from 'katex'
 import { act, useState } from 'react'
 import { createRoot } from 'react-dom/client'
@@ -26,6 +28,9 @@ vi.mock('../src/componente/Formula', async (original) => ({
     return tex ? <div className="formula">{tex}</div> : null
   },
 }))
+
+// jsdom nu aplică stilul; ce se poate spune despre el se citește din fișier
+const STIL = readFileSync(join(__dirname, '../src/componente/FoaieNotiune.css'), 'utf8')
 
 type Props = Parameters<typeof FoaieNotiune>[0]
 
@@ -129,6 +134,11 @@ describe('foaia deschisă dintr-o etichetă', () => {
     await deschide(['banda'], { onCapitol: undefined })
     const loc = inFata().querySelector('.foaie-loc')!
     expect([loc.textContent, loc.querySelector('a')]).toEqual(['Cursul I, Matrice cu zerouri în locuri știute', null])
+  })
+
+  it('acoperă fereastra doar pe ecran: tipărită, o foaie fixă s-ar repeta pe fiecare pagină, în locul algoritmului', () => {
+    expect(STIL).toContain('position: fixed')
+    expect(STIL.replace(/^@media screen [^]*?^\}/gm, '')).not.toContain('position: fixed')
   })
 })
 
