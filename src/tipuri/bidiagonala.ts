@@ -370,8 +370,8 @@ const tip: TipMatrice = {
       },
       formula: 'r_{kk}\\, r_{k,k+1} = b_{k+1,k}\\, b_{k+1,k+1} \\quad (k = 1 : n - 1)',
       motiv: {
-        ro: 'La pasul k este de anulat un singur element, (k + 1, k), deci ajunge o rotație a liniilor k și k + 1. Linia k avea doar elementul de pe diagonală, iar rotația îi adaugă unul singur, pe coloana k + 1. Diagonala nenulă trece astfel de sub cea principală deasupra ei, fără ca valorile singulare să se schimbe: așa lucrează pașii algoritmului care le calculează.',
-        en: 'At step k a single entry has to be annihilated, (k + 1, k), so one rotation of rows k and k + 1 is enough. Row k had only the entry on the diagonal, and the rotation adds a single one to it, in column k + 1. So the nonzero diagonal goes from below the main one to above it, without changing the singular values: this is how the steps of the algorithm that computes them work.',
+        ro: 'La pasul k este de anulat un singur element, (k + 1, k), deci ajunge o rotație a liniilor k și k + 1. Linia k avea doar elementul de pe diagonală, iar rotația îi adaugă unul singur, pe coloana k + 1. Diagonala nenulă trece astfel de sub cea principală deasupra ei, fără ca valorile singulare să se schimbe.',
+        en: 'At step k a single entry has to be annihilated, (k + 1, k), so one rotation of rows k and k + 1 is enough. Row k had only the entry on the diagonal, and the rotation adds a single one to it, in column k + 1. So the nonzero diagonal goes from below the main one to above it, without changing the singular values.',
       },
       semne: ({ da: { R } }) => ({ W: calculeaza('inversa', R!)!.X! }),
       demonstratie: [
