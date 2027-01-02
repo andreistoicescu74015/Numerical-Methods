@@ -101,8 +101,8 @@ const fisa: Fisa = {
     },
     {
       text: {
-        ro: 'H are n + 1 linii, ca în seminar. În laborator, la cele mai mici pătrate, are m > n linii; cele de după linia n + 1 sunt atunci nule, deci se pot lăsa deoparte. Tot în laborator, la algoritmul QR cu deplasare, matricea este pătrată: ultima coloană nu are nimic sub diagonală, deci ajung n − 1 rotații.',
-        en: 'H has n + 1 rows, as in the seminar. In the laboratory, for least squares, it has m > n rows; the ones after row n + 1 are then zero, so they can be left out. Also in the laboratory, in the QR algorithm with shifts, the matrix is square: the last column has nothing below the diagonal, so n − 1 rotations are enough.',
+        ro: 'H are n + 1 linii, ca în seminar. În laborator, printre sarcinile despre cele mai mici pătrate este și triangularizarea ortogonală a unei matrice H cu m > n linii; cele de după linia n + 1 sunt atunci nule, deci se pot lăsa deoparte. Tot în laborator, la algoritmul QR cu deplasare, matricea este pătrată: ultima coloană nu are nimic sub diagonală, deci ajung n − 1 rotații.',
+        en: 'H has n + 1 rows, as in the seminar. In the laboratory, the tasks on least squares include the orthogonal triangularization of a matrix H with m > n rows; the ones after row n + 1 are then zero, so they can be left out. Also in the laboratory, in the QR algorithm with shifts, the matrix is square: the last column has nothing below the diagonal, so n − 1 rotations are enough.',
       },
     },
     {
