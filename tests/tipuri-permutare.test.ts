@@ -6,7 +6,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/permutare'
-import { ori, transpusa, unitate } from './ajutor'
+import { ori, ruleaza, transpusa, unitate } from './ajutor'
 
 type M = number[][]
 const { ldlt, cholesky, qr, pasQR } = tip.faraAfirmatie
@@ -40,6 +40,17 @@ const permutari = (n: number): M[] => {
   return ordini(I.map((_, i) => i)).map((o) => o.map((i) => I[i]))
 }
 const module = (A: M) => A.map((l) => l.map(Math.abs))
+
+it('vectorul p al lui GPP are interschimbările, nu numerele p_i ale paginii', () => {
+  const A = [[0, 1, 0], [0, 0, 1], [1, 0, 0]]
+  const p = ruleaza('GPP', { A }).stare.p
+  expect(p.tip === 'vector' && p.d).toEqual([3, 3])
+  // p_i: coloana în care linia i are elementul 1, la A și la P = Aᵀ
+  expect([A, transpusa(A)].map((M) => M.map((l) => l.indexOf(1) + 1))).toEqual([[2, 3, 1], [3, 1, 2]])
+  const { motiv } = tip.fapte.find((f) => f.ce === 'memorie')!
+  expect([motiv.ro.includes('deși vectorul lui se numește tot p'), motiv.en.includes('although its vector is called p too')]).toEqual([true, true])
+  expect([tip.rost.ro.includes('sau prin interschimbările făcute'), tip.rost.en.includes('or through the swaps made')]).toEqual([true, true])
+})
 
 describe('toate matricele de permutare de ordin n', () => {
   it.each([1, 2, 3, 4, 5])('n = %i: factorizarea QR și un pas QR, cu orice semne', (n) => {
