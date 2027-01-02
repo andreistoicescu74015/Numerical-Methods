@@ -156,7 +156,7 @@ describe('fișele algoritmilor', () => {
 
   it('un rezumat despre valori și vectori proprii numește valoarea cu termenul întreg, în amândouă limbile', () => {
     // vectorul se poate spune "al ei"; "valoarea unui vector" nu este un termen
-    for (const [id, , { rezumat }] of CU_FISA) if (/eigen/.test(rezumat.en)) expect(rezumat.ro, id).toMatch(/valoare(?:a)? proprie|vector propriu pentru \|λ\|/)
+    for (const [id, , { rezumat }] of CU_FISA) if (/eigen/.test(rezumat.en)) expect(rezumat.ro, id).not.toMatch(/valo\p{L}+(?!\p{L}| propri)/u)
   })
 
   it('etapa care interschimbă linii spune de la ce coloană, chiar în partea care rămâne când banda o pliază', () => {
