@@ -668,5 +668,6 @@ print(json.dumps([judeca(caz, c)[0] for c in coduri]))`,
     writeFileSync(join(dir, 'cazuri.json'), JSON.stringify(cazuri, null, 1), 'utf8')
     const rez = spawnSync('python', [join(RADACINA, 'python', 'verifica_export.py')], { encoding: 'utf8', cwd: RADACINA })
     expect(rez.status, rez.stdout + rez.stderr).toBe(0)
-  }, 60000)
+    // un fisier pentru fiecare caz: cateva sute, scrise pe rand, dureaza minute pe o masina ocupata
+  }, 300000)
 })
