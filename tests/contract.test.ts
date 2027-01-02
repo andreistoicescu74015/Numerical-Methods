@@ -150,6 +150,8 @@ describe('"garantat" iese din fișă și din naturi, nu din numărul de reușite
 
   it.each([
     ['QR', STRUCTURI],
+    // cere doar m ≥ n, pe care o matrice pătrată o are
+    ['JQ', STRUCTURI.filter((tip) => natura(tip)!.patrata)],
     ['CHOL', ['spd']],
     ['G', ['spd', 'triunghiularaUnitate', 'dominanta', 'lider']],
     ['S_G', ['spd', 'triunghiularaUnitate', 'dominanta']],

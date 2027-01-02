@@ -53,7 +53,7 @@ describe('implicațiile dintre naturi', () => {
       // liniile, coloanele sau amândouă înmulțite cu puteri ale lui 10; diagonala mutată puțin; zecimale oarecare
       const fel = k % 5
       const B = A.map((l, i) => l.map((x, j) => (fel === 0 ? x * s[i] : fel === 1 ? x * s[j] : fel === 2 ? x * s[i] * s[j] : fel === 3 ? (x / 7) * (i === j ? 1 + s[i] : 1) : i === j ? x : x * 1e5 + 0.5 * Math.sign(x))))
-      const stari = new Map([...tipuri, 'liniiNenule'].map((id) => [id, stare(id, B)]))
+      const stari = new Map([...tipuri, 'liniiNenule', 'inalta'].map((id) => [id, stare(id, B)]))
       for (const id of tipuri) {
         if (stari.get(id) !== 'da') continue
         for (const alta of implicate(id).keys()) {
@@ -100,6 +100,11 @@ describe('implicațiile dintre naturi', () => {
     // forma pătrată vine din câmpul `patrata`, nu dintr-o implicație scrisă
     expect(implicate('spd').has('patrata')).toBe(true)
     expect(implicate('liniiNenule').has('patrata')).toBe(false)
+    // iar ce implică ea trece la toate naturile unei matrice pătrate, și la cele fără nicio implicație scrisă
+    const patrate = NATURI.filter((x) => x.patrata).map((x) => x.id)
+    expect(patrate.filter((id) => !implicate(id).has('inalta'))).toEqual([])
+    expect([implicate('spd').get('inalta'), implicate('patrata').get('inalta')]).toEqual([{ prin: ['patrata'] }, { prin: [] }])
+    expect(implicate('oarecare').has('inalta')).toBe(false)
   })
 
   it('o bandă generată cu lățimile cerute le are, dar fără ele poate fi plină, deci nu implică natura bandă', () => {

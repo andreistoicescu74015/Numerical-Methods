@@ -57,7 +57,7 @@ export function desenTip(id: string, n: number, latimi?: Latimi): Desen | null {
 
 // Naturi care nu sunt tipuri de matrice, deci nu au pagină și nu sunt rude: condițiile pe care le cere un algoritm și
 // cele care cer două lucruri deodată.
-const NU_TIPURI = ['patrata', 'diagonalaNenula', 'liniiNenule', 'coloaneIndependente', 'bandaLider', 'bandaNesingulara', 'superiorBanda']
+const NU_TIPURI = ['patrata', 'inalta', 'diagonalaNenula', 'liniiNenule', 'coloaneIndependente', 'bandaLider', 'bandaNesingulara', 'superiorBanda']
 const deLa = (id: string): string[] => [...implicate(id).keys()]
 
 export interface Inrudita {

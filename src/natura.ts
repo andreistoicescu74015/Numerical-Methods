@@ -104,13 +104,16 @@ export function matriceIteratie(A: number[][], metoda: 'jacobi' | 'gs'): number[
 // Toate naturile pe care le are sigur o valoare cu natura `id`: ea însăși și cele din `implica`, din
 // aproape în aproape. `prin` numește naturile dintre `id` și cea găsită, pe unul dintre cele mai scurte
 // drumuri (niciuna, când implicația este scrisă la `id`), iar `sursa` este locul ultimei implicații de pe
-// drum. O natură cu `patrata` are și natura 'patrata'. O implicație vorbește despre valoare, nu despre o
-// anumită intrare: o matrice tridiagonală este bandă, dar cu lățimile ei, nu cu oricare două numere r și q.
+// drum. O natură cu `patrata` are și natura 'patrata', deci și ce implică ea. O implicație vorbește despre
+// valoare, nu despre o anumită intrare: o matrice tridiagonală este bandă, dar cu lățimile ei, nu cu oricare
+// două numere r și q.
 export function implicate(id: Natura): Map<Natura, { prin: Natura[]; sursa?: Sursa }> {
   const rez = new Map<Natura, { prin: Natura[]; sursa?: Sursa }>([[id, { prin: [] }]])
   // parcurgere în lățime: un Map își dă și cheile adăugate în timp ce este parcurs
-  for (const [deLa, { prin }] of rez) for (const i of natura(deLa)?.implica ?? []) if (!rez.has(i.id)) rez.set(i.id, { prin: deLa === id ? [] : [...prin, deLa], sursa: i.sursa })
-  if (natura(id)?.patrata && !rez.has('patrata')) rez.set('patrata', { prin: [] })
+  for (const [deLa, { prin }] of rez) {
+    for (const i of natura(deLa)?.implica ?? []) if (!rez.has(i.id)) rez.set(i.id, { prin: deLa === id ? [] : [...prin, deLa], sursa: i.sursa })
+    if (natura(id)?.patrata && !rez.has('patrata')) rez.set('patrata', { prin: [] })
+  }
   return rez
 }
 
