@@ -139,8 +139,8 @@ const tip: TipMatrice = {
         en: 'If A is symmetric and its leading principal submatrices A[1], ..., A[n−1] are nonsingular, the factor U of A = LU, without pivoting, is not, in general, symmetric.',
       },
       motiv: {
-        ro: 'U are zerouri sub diagonală, deci poate fi simetrică numai când are zerouri și deasupra ei, adică atunci când A însăși este diagonală. Eliminarea lucrează doar pe linii, iar simetria se păstrează numai când aceeași transformare se face și pe coloane. Tocmai asta face factorizarea LDLᵀ.',
-        en: 'U has zeros below the diagonal, so it can be symmetric only when it has zeros above it too, that is when A itself is diagonal. Elimination works only on rows, and the symmetry is kept only when the same transformation is done on the columns as well. This is just what the LDLᵀ factorization does.',
+        ro: 'U are zerouri sub diagonală, deci poate fi simetrică numai când are zerouri și deasupra ei, adică atunci când A însăși este diagonală. Eliminarea lucrează doar pe linii; simetria ar rămâne dacă aceeași transformare s-ar face și pe coloane, iar tocmai asta face factorizarea LDLᵀ.',
+        en: 'U has zeros below the diagonal, so it can be symmetric only when it has zeros above it too, that is when A itself is diagonal. Elimination works only on rows; the symmetry would stay if the same transformation were done on the columns as well, and this is just what the LDLᵀ factorization does.',
       },
       nuAre: { factor: 'U', natura: 'simetrica' },
       exemplu: { A: [[2, 1], [1, 2]], rezultat: { L: [[1, 0], [0.5, 1]], U: [[2, 1], [0, 1.5]] } },
@@ -293,8 +293,8 @@ const tip: TipMatrice = {
       },
       formula: 'R^T R = A^T A = A^2',
       motiv: {
-        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală. Din A = QR și QᵀQ = I rezultă RᵀR = A²: R ține de pătratul lui A, nu de un triunghi al lui A. Factorizarea lucrează numai pe linii, deci simetria se pierde de la primul pas, iar costul este cel al unei matrice pătrate oarecare.',
-        en: 'R is upper triangular, so it is symmetric only when it is diagonal. From A = QR and QᵀQ = I it follows that RᵀR = A²: R depends on the square of A, not on a triangle of A. The factorization works only on rows, so the symmetry is lost from the first step, and the cost is that of any square matrix.',
+        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală. Din A = QR și QᵀQ = I rezultă RᵀR = A²: R ține de pătratul lui A, nu de un triunghi al lui A. Factorizarea lucrează numai pe linii, deci simetria se pierde, în general, de la primul pas, iar costul este cel al unei matrice pătrate oarecare.',
+        en: 'R is upper triangular, so it is symmetric only when it is diagonal. From A = QR and QᵀQ = I it follows that RᵀR = A²: R depends on the square of A, not on a triangle of A. The factorization works only on rows, so the symmetry is lost, in general, from the first step, and the cost is that of any square matrix.',
       },
       nuAre: { factor: 'R', natura: 'simetrica' },
       exemplu: { A: [[3, 4], [4, 0]], rezultat: { Q: [[0.6, 0.8], [0.8, -0.6]], R: [[5, 2.4], [0, 3.2]] } },
@@ -443,8 +443,8 @@ const tip: TipMatrice = {
       formula: '(M A M^T)^T = M A M^T',
       semne: ({ n }) => ({ M: Array.from({ length: n + 1 }, (_, i) => Array.from({ length: n }, (_, j) => ((i * 5 + j * 3) % 7) - 3)) }),
       motiv: {
-        ro: 'Transpusa produsului MAMᵀ este MAᵀMᵀ, iar Aᵀ = A. Așa lucrează toți algoritmii care păstrează simetria: M aplicată la stânga schimbă liniile, iar Mᵀ, la dreapta, face același lucru cu coloanele. La LDLᵀ, M este o transformare a eliminării; la reducerea la forma tridiagonală, un reflector; la un pas QR, o matrice ortogonală.',
-        en: 'The transpose of the product MAMᵀ is MAᵀMᵀ, and Aᵀ = A. All the algorithms that keep the symmetry work this way: M applied on the left changes the rows, and Mᵀ, on the right, does the same to the columns. For LDLᵀ, M is a transformation of the elimination; for the reduction to the tridiagonal form, a reflector; for a QR step, an orthogonal matrix.',
+        ro: 'Transpusa produsului MAMᵀ este MAᵀMᵀ, iar Aᵀ = A. Așa păstrează simetria algoritmii care transformă matricea din amândouă părțile: M aplicată la stânga schimbă liniile, iar Mᵀ, la dreapta, face același lucru cu coloanele. La LDLᵀ, M este o transformare a eliminării; la reducerea la forma tridiagonală, un reflector; la un pas QR, o matrice ortogonală.',
+        en: 'The transpose of the product MAMᵀ is MAᵀMᵀ, and Aᵀ = A. This is how the algorithms that transform the matrix on both sides keep the symmetry: M applied on the left changes the rows, and Mᵀ, on the right, does the same to the columns. For LDLᵀ, M is a transformation of the elimination; for the reduction to the tridiagonal form, a reflector; for a QR step, an orthogonal matrix.',
       },
       notiune: 'congruenta',
       sursa: [{ doc: 'carte', loc: 'secțiunea 1.8', pentru: { ro: 'Pentru M nesingulară', en: 'For M nonsingular' } }],
