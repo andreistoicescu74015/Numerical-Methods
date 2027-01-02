@@ -488,8 +488,8 @@ const tip: TipMatrice = {
         en: 'An upper Hessenberg or lower Hessenberg matrix of order n has at least (n − 1)(n − 2)/2 zeros, towards half of the n² entries as n grows. It is usually stored in an n × n array nevertheless.',
       },
       motiv: {
-        ro: 'La una superior Hessenberg, coloana j are n − j − 1 zerouri sub prima subdiagonală, iar suma lor este 1 + 2 + ... + (n − 2). Câștigul este mai ales la calcule, nu la memorie. Locurile zerourilor nu rămân mereu goale: când forma Hessenberg se obține cu reflectori, acolo se pot păstra vectorii care îi definesc.',
-        en: 'For an upper Hessenberg one, column j has n − j − 1 zeros below the first subdiagonal, and their sum is 1 + 2 + ... + (n − 2). The gain is mostly in the computations, not in the memory. The places of the zeros do not always stay empty: when the Hessenberg form is obtained with reflectors, the vectors that define them can be kept there.',
+        ro: 'La una superior Hessenberg, coloana j, cu j ≤ n − 1, are n − j − 1 zerouri sub prima subdiagonală, iar suma lor este 1 + 2 + ... + (n − 2). Câștigul este mai ales la calcule, nu la memorie. Locurile zerourilor nu rămân mereu goale: când forma Hessenberg se obține cu reflectori, acolo se pot păstra vectorii care îi definesc, în afară de câte un element al fiecăruia.',
+        en: 'For an upper Hessenberg one, column j, with j ≤ n − 1, has n − j − 1 zeros below the first subdiagonal, and their sum is 1 + 2 + ... + (n − 2). The gain is mostly in the computations, not in the memory. The places of the zeros do not always stay empty: when the Hessenberg form is obtained with reflectors, the vectors that define them can be kept there, except for one entry of each.',
       },
       numere: { 'n²': (n) => pozitii(n, () => true) },
       proba: (A) => A.flat().filter((x) => x === 0).length >= ((A.length - 1) * (A.length - 2)) / 2,
