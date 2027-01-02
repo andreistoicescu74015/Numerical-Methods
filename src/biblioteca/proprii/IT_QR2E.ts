@@ -233,8 +233,8 @@ pentru k = 1 : n-1
       id: 'blocuri-egale',
       titlu: { ro: 'primele două coloane ale lui M, foarte mici', en: 'the first two columns of M, very small' },
       explicatie: {
-        ro: 'Cele două blocuri [1 2; 3 4] de pe diagonală sunt egale, iar între ele stă doar h_32 = 10⁻⁸. Termenii primelor două coloane ale lui M, de ordinul 10, aproape se anulează: rămân numere de ordinul 10⁻⁸, cu rotunjirile termenilor în ele. De aceea elementele lui H′ de sub prima subdiagonală au modulul până la 7.1 · 10⁻⁸, nu de ordinul 10⁻¹⁶. H′ este totuși QᵀHQ, până la rotunjiri. IT_QR2 scrie zerouri în aceste poziții.',
-        en: 'The two blocks [1 2; 3 4] on the diagonal are equal, and between them there is only h_32 = 10⁻⁸. The terms of the first two columns of M, of the order of 10, almost cancel: numbers of the order of 10⁻⁸ are left, with the roundings of the terms in them. So the entries of H′ below the first subdiagonal have absolute values up to 7.1 · 10⁻⁸, not of the order of 10⁻¹⁶. H′ is still QᵀHQ, up to roundings. IT_QR2 writes zeros in these positions.',
+        ro: 'Cele două blocuri [1 2; 3 4] de pe diagonală sunt egale, iar sub primul bloc este nenul doar h_32 = 10⁻⁸. Termenii primelor două coloane ale lui M, de ordinul 10, aproape se anulează: rămân numere de ordinul 10⁻⁸, cu rotunjirile termenilor în ele. De aceea elementele lui H′ de sub prima subdiagonală au modulul până la 7.1 · 10⁻⁸, nu de ordinul 10⁻¹⁶. H′ este totuși QᵀHQ, până la rotunjiri. IT_QR2 scrie zerouri în aceste poziții.',
+        en: 'The two blocks [1 2; 3 4] on the diagonal are equal, and below the first block only h_32 = 10⁻⁸ is nonzero. The terms of the first two columns of M, of the order of 10, almost cancel: numbers of the order of 10⁻⁸ are left, with the roundings of the terms in them. So the entries of H′ below the first subdiagonal have absolute values up to 7.1 · 10⁻⁸, not of the order of 10⁻¹⁶. H′ is still QᵀHQ, up to roundings. IT_QR2 writes zeros in these positions.',
       },
       valori: { H: [[1, 2, 1, 0], [3, 4, 0, 1], [0, 1e-8, 1, 2], [0, 0, 3, 4]] },
       final: 'gata',
