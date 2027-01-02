@@ -21,7 +21,7 @@ import { textSursa } from '../src/surse'
 import TITLURI from '../src/titluri-slide.json'
 import { FORMULE_CURS, aceleasiForme, aduna, ajusteaza, areEroare, costLaScara, evalueaza, fmtMare, fmtOcteti, fmtTimp, gradul, interpoleaza, latexPolinom, maiIeftin, polinom, scalatBiblioteca, scalatPropriu, scaleaza, serieBiblioteca, textForme, textPolinom } from '../src/scalare'
 import { masoara } from '../src/teste'
-import { acceptaOrdinul } from './ajutor'
+import { acceptaOrdinul, aleatoare, generator } from './ajutor'
 
 // Algoritmii testului, care se pot apela și compara. DEFLATIE: ca la deflație, m scade doar când x_m a ajuns sub tol, iar o
 // trecere poate lua ramura mai ieftină. PRIN_APEL îl apelează, iar la NESTIUT m scade pe amândouă ramurile unui "dacă".
@@ -161,6 +161,8 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
   it('un algoritm direct are un polinom, iar el reproduce flopii numărați de rulările pe intrări aleatoare', { timeout: 20000 }, () => {
     for (const a of BIBLIOTECA.filter((x) => x.fel === 'direct')) {
       const c = cost(a.id)
+      // o formulă doar pentru n par se judecă pe fiecare paritate, ca una care lipsește
+      if (c.flopi?.par) c.flopi = null
       const s = scalatBiblioteca(a, exemplu(a.id))
       const numarati = (n: number) => numara(parseaza(a.sursa), s.forme(n), 0).flopi
       // un cost care nu este la fel la n par și la n impar are câte un polinom pentru fiecare, dintre cele pe care rulează algoritmul
@@ -205,6 +207,15 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     expect(sare('s ← 0\npentru k = 1 : n\n    dacă x_k ≠ 0 atunci\n        s ← s + 2 x_k')).toBe(true)
     expect(sare('s ← 0\npentru k = 1 : n\n    dacă x_k ≠ 0 atunci\n        s ← s + 2 x_k\n    altfel\n        s ← s + x_k')).toBe(true)
     expect(sare('s ← 0\npentru k = 1 : n\n    dacă k < n atunci\n        s ← s + 2 x_k')).toBe(false)
+  })
+
+  it('un cost care este un polinom doar la n par se scrie cu condiția lui: STRASSEN, cu blocuri n/2 × n/2', () => {
+    expect(cost('STRASSEN').flopi).toEqual({ polinom: polinom([3, 7, 4], [2, 9, 2]), deLa: 2, verificatLa: expect.arrayContaining([14, 16]), par: true })
+    expect(cost('STRASSEN').flopi!.verificatLa.every((n) => n % 2 === 0)).toBe(true)
+    expect(serieBiblioteca('STRASSEN', 0)!.par).toBe(true)
+    expect(cost('matmul').flopi!.par).toBeUndefined()
+    // A, B, C, cele opt blocuri și cele 7 produse
+    expect(cost('STRASSEN').memorie).toMatchObject({ polinom: polinom([2, 27, 4]), par: true })
   })
 
   it('un cost constant este un polinom de gradul 0: determinantul blocului 2 × 2 din colț, la orice n', () => {
@@ -401,6 +412,39 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
     expect(cealalta.p.textContent).toContain('O rulare poate face mai multe')
     // costuri întregi: nimic despre treceri
     expect(praguri(G, 'ro', exemplu('G')).p.textContent).not.toContain('treceri')
+  })
+
+  it('o formulă care ține doar la n par nu dă nicio valoare la n impar, iar pragul ei este un n par', () => {
+    const texte = (p: HTMLElement, ce: string) => [...p.querySelectorAll(ce)].map((x) => x.textContent!.trim())
+    const patrate = (n: number): Intrari => ({ A: aleatoare(n, n, generator(n)), B: aleatoare(n, n, generator(n + 1)) })
+    const { matmul, STRASSEN } = { matmul: algoritm('matmul')!, STRASSEN: algoritm('STRASSEN')! }
+    const PAR = ' Formula este doar pentru n par: la n impar algoritmul nu rulează sau costul are altă formulă.'
+    // la n = 18 cele două costă la fel
+    const s = panou(STRASSEN.sursa, STRASSEN, 'ro', patrate(4))
+    expect(s.textContent).toContain(PAR)
+    expect(texte(s, '.scalare-praguri li')[0]).toBe('STRASSEN (n par) costă mai puțin decât Înmulțire matrice-matrice de la n = 20 încolo.')
+    const m = panou(matmul.sursa, matmul, 'ro', patrate(5))
+    expect(m.textContent).not.toContain(PAR)
+    expect(texte(m, '.scalare-praguri li')).toContain('Înmulțire matrice-matrice costă mai puțin decât STRASSEN (n par) doar până la n = 16.')
+    // tabelul seriilor: la n = 5 STRASSEN nu rulează, la n = 10 costă 7 · 250 + 9 · 50
+    const tabel = [...m.querySelectorAll('table')].at(-1)!
+    const coloana = texte(tabel, 'th').indexOf('STRASSEN')
+    const randuri = [...tabel.querySelectorAll('tbody tr')].slice(0, 2).map((r) => texte(r as HTMLElement, 'td')).map((r) => [r[0], r[coloana]])
+    expect(randuri).toEqual([['5', '–'], ['10', fmtMare(2200)]])
+  })
+
+  it('la un pseudocod propriu cu costul altfel la n par și la n impar, valoarea la n impar este cea numărată, iar o linie cu două formule nu arată niciuna', () => {
+    const randuri = (p: HTMLElement, k: number) => [...p.querySelectorAll('table')][k].querySelectorAll('tbody tr')
+    const celule = (r: Element) => [...r.querySelectorAll('td')].map((c) => c.textContent!.trim())
+    // câte 2 flopi pentru fiecare componentă cu indice impar: n + 1 la n impar, n la n par
+    const unu = panou('s ← 0\npentru i = 1 : 2 : n\n    s ← s + 2 x_i', null, 'ro', { x: [1, 2, 3, 4, 5] })
+    expect(unu.textContent).toContain('Formula este doar pentru n par')
+    expect(celule(randuri(unu, 0)[0])[1]).toBe('6')
+    expect(unu.textContent).not.toContain('formula dă exact')
+    // cu componentele cu indice par pe linia lor, suma este 2n la orice n
+    const doua = panou('s ← 0\npentru i = 1 : 2 : n\n    s ← s + 2 x_i\npentru i = 2 : 2 : n\n    s ← s + 2 x_i', null, 'ro', { x: [1, 2, 3] })
+    expect(doua.textContent).not.toContain('doar pentru n par')
+    expect([...randuri(doua, 0)].map((r) => celule(r)[2])).toEqual(['–', '–'])
   })
 
   it('la fel printr-un apel, unde numărătoarea nu folosește iter', () => {

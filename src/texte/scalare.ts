@@ -32,6 +32,13 @@ export const SCALARE = {
     ro: '"Cu cele mai puține treceri" înseamnă o singură trecere prin bucla "cât timp" pentru fiecare schimbare a contorului după care se încheie ea. O rulare poate face mai multe, deci poate costa mai mult decât arată curba.',
     en: '"With the fewest passes" means a single pass of the "while" loop for each change of the counter that ends it. A run may make more, so it may cost more than the curve shows.',
   },
+  // formula ajustată doar pe n par
+  doarPar: {
+    ro: 'Formula este doar pentru n par: la n impar algoritmul nu rulează sau costul are altă formulă.',
+    en: 'The formula is only for even n: at odd n the algorithm does not run or the cost has another formula.',
+  },
+  // {0}: numele unei serii a cărei formulă ține doar la n par
+  cuPar: { ro: '{0} (n par)', en: '{0} (n even)' },
   // {0}: numele unui algoritm ales pentru comparație
   faraSerie: {
     ro: '{0} nu are o curbă: numărătoarea fără rulare nu dă o formulă în n pentru costul lui.',

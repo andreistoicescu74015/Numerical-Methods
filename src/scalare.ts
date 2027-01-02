@@ -147,6 +147,8 @@ export interface Ajustare {
   deLa: number
   // nodurile în plus la care s-a verificat
   verificatLa: number[]
+  // formula ține doar la n par: la n impar algoritmul nu rulează (blocuri n/2 × n/2) sau costul are altă formulă
+  par?: true
 }
 
 const aproape = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b))
@@ -156,8 +158,8 @@ const aproape = (a: number, b: number): boolean => Math.abs(a - b) <= 1e-9 * Mat
 // 4(n0 + d) + 3 și, dacă e dat, la `celPutin` (dincolo de lățimile de bandă sau de alți scalari
 // care dau limite). O numărătoare care nu e polinomială (sau are grad peste `gradMax`) nu se
 // ajustează. `limite`: cel mai mare scalar de intrare dintr-o limită; începuturile încercate trec
-// și dincolo de el, unde forma numărătorii nu se mai schimbă.
-export function ajusteaza(f: (n: number) => number, gradMax = 6, limite = 0): Ajustare | null {
+// și dincolo de el, unde forma numărătorii nu se mai schimbă. `minim`: cel mai mic început.
+export function ajusteaza(f: (n: number) => number, gradMax = 6, limite = 0, minim = 2): Ajustare | null {
   const memo = new Map<number, number>()
   const g = (n: number): number => {
     let v = memo.get(n)
@@ -176,12 +178,22 @@ export function ajusteaza(f: (n: number) => number, gradMax = 6, limite = 0): Aj
       const verificatLa = [...new Set([ultim + 1, ultim + 2, 2 * ultim, 3 * ultim + 1, 4 * ultim + 3, ultim + 2 * limite + 3])].sort((a, b) => a - b)
       if (!verificatLa.every((n) => aproape(evalueaza(p, n), g(n)))) continue
       let deLa = n0
-      while (deLa > 2 && aproape(evalueaza(p, deLa - 1), g(deLa - 1))) deLa--
+      while (deLa > minim && aproape(evalueaza(p, deLa - 1), g(deLa - 1))) deLa--
       return { polinom: p, deLa, verificatLa }
     }
   }
   return null
 }
+
+// Polinomul numărătorii la n par, când la n oarecare nu este unul. Se ajustează în k = n/2; coeficientul lui kᵈ împărțit
+// la 2ᵈ este cel al lui nᵈ.
+export function ajusteazaPar(f: (n: number) => number, gradMax = 6, limite = 0): Ajustare | null {
+  const a = ajusteaza((k) => f(2 * k), gradMax, Math.ceil(limite / 2), 1)
+  return a && { polinom: a.polinom.map((t) => ({ grad: t.grad, ...rat(t.num, t.den * 2 ** t.grad) })), deLa: 2 * a.deLa, verificatLa: a.verificatLa.map((k) => 2 * k), par: true }
+}
+
+// Dacă polinomul reproduce numărătoarea la n.
+export const tineLa = (a: Pick<Ajustare, 'deLa' | 'par'>, n: number): boolean => n >= a.deLa && !(a.par && n % 2 !== 0)
 
 // ---- cum cresc intrările odată cu n
 
@@ -323,13 +335,13 @@ export function costLaScara(program: Program, s: Scalat, iter: number, real?: Ru
       else iteratii = mijloc
     }
     const limite = la(s.n0, 0).limite
-    const memorie = ajusteaza((n) => la(n, 1).elemente, 4, limite)
+    const memorie = ajusteaza((n) => la(n, 1).elemente, 4, limite) ?? ajusteazaPar((n) => la(n, 1).elemente, 4, limite)
     // Corpul unei bucle „cât timp” se numără de iter ori; când el nu depinde de iterație, costul
     // este afin în iter și ajunge numărătoarea cu 0 și cu 1 iterații. Afinitatea se verifică la
     // două n, cu 2 și 3 iterații și cu iter-ul cerut (un stop pe contoare, cum e maxiter, o strică).
     const afin = laN0.catTimp && [s.n0, s.n0 + 3].every((n) => [2, 3, iter].every((it) => la(n, it).flopi === la(n, 0).flopi + it * (la(n, 1).flopi - la(n, 0).flopi)))
     const ajustat = (f: (r: Numaratoare) => number): Ajustare | null => {
-      if (!afin) return ajusteaza((n) => f(la(n, iter)), 6, limite)
+      if (!afin) return ajusteaza((n) => f(la(n, iter)), 6, limite) ?? ajusteazaPar((n) => f(la(n, iter)), 6, limite)
       const fix = ajusteaza((n) => f(la(n, 0)), 6, limite)
       const pe = ajusteaza((n) => f(la(n, 1)) - f(la(n, 0)), 6, limite)
       if (!fix || !pe) return null
@@ -339,7 +351,12 @@ export function costLaScara(program: Program, s: Scalat, iter: number, real?: Ru
     const flopi = ajustat((r) => r.flopi)
     const linii = new Set<number>()
     for (const r of memo.values()) for (const l of Object.keys(r.peLinii)) linii.add(Number(l))
-    const peLinii = [...linii].sort((a, b) => a - b).map((linie) => ({ linie, polinom: ajustat((r) => r.peLinii[linie] ?? 0)?.polinom ?? null, laN0: laRulare.peLinii[linie] ?? 0 }))
+    // o linie care are o formulă doar la n par o arată numai când și formula întregului program este doar pentru n par
+    const peLinie = (linie: number): Polinom | null => {
+      const a = ajustat((r) => r.peLinii[linie] ?? 0)
+      return a && (!a.par || flopi?.par) ? a.polinom : null
+    }
+    const peLinii = [...linii].sort((a, b) => a - b).map((linie) => ({ linie, polinom: peLinie(linie), laN0: laRulare.peLinii[linie] ?? 0 }))
     const cost: Cost = { flopi, memorie, peLinii, laRulare, laN0, iteratii, afin }
     if (afin) {
       cost.fix = ajusteaza((n) => la(n, 0).flopi, 6, limite)
@@ -354,10 +371,9 @@ export function costLaScara(program: Program, s: Scalat, iter: number, real?: Ru
 
 export const areEroare = (c: Cost | EroareCost): c is EroareCost => 'eroare' in c
 
-// flopii la n: polinomul, iar sub începutul valabilității lui, numărătoarea directă (doar la n
-// mici; o numărătoare la n mare ar dura)
+// flopii la n: polinomul, iar unde el nu ține, numărătoarea directă (doar la n mici; o numărătoare la n mare ar dura)
 export function flopiLa(program: Program, s: Scalat, iter: number, a: Ajustare, n: number): number {
-  if (n >= a.deLa) return evalueaza(a.polinom, n)
+  if (tineLa(a, n)) return evalueaza(a.polinom, n)
   return n <= 60 ? numara(program, s.forme(n), iter).flopi : NaN
 }
 
@@ -370,6 +386,8 @@ export interface Serie {
   nume?: Text
   polinom: Polinom
   deLa: number
+  // polinomul ține doar la n par
+  par?: true
   // câte iterații ale buclelor „cât timp” pe date numără polinomul; lipsa: costul nu depinde de ele
   iteratii?: number
   // Câte treceri prin buclele „cât timp” pe contoare numără polinomul: 'stiute', pe toate, deci este costul; 'minime',
@@ -383,9 +401,9 @@ export const depindeDeIter = (c: Cost): boolean => c.laN0.catTimp && !(c.afin &&
 
 // Ce ia o serie din numărătoarea unui program; null când numărătoarea nu dă o formulă a costului: nu este un polinom
 // în n, sau trecerile depind de date, iar numărul găsit nu este nici costul, nici al celor mai puține treceri.
-export function dinCost(c: Cost | EroareCost): Pick<Serie, 'polinom' | 'deLa' | 'iteratii' | 'treceri'> | null {
+export function dinCost(c: Cost | EroareCost): Pick<Serie, 'polinom' | 'deLa' | 'par' | 'iteratii' | 'treceri'> | null {
   if (areEroare(c) || !c.flopi || c.laN0.treceri === 'dinDate') return null
-  return { polinom: c.flopi.polinom, deLa: c.flopi.deLa, iteratii: depindeDeIter(c) ? c.iteratii : undefined, treceri: c.laN0.treceri }
+  return { polinom: c.flopi.polinom, deLa: c.flopi.deLa, ...(c.flopi.par && { par: c.flopi.par }), iteratii: depindeDeIter(c) ? c.iteratii : undefined, treceri: c.laN0.treceri }
 }
 
 // Formulele de cost de pe slide-uri pentru algoritmi care nu sunt în bibliotecă, de pus pe

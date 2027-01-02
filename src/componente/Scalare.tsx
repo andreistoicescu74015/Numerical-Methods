@@ -35,6 +35,7 @@ import {
   textDominant,
   textForme,
   textPolinom,
+  tineLa,
   type Polinom,
   type Serie,
 } from '../scalare'
@@ -153,7 +154,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   const laRulare = cost.laRulare
   const polinomLa = (n: number): number => (ajustare ? flopiLa(program, scalat, iter, ajustare, n) : NaN)
   const elementeLa = (n: number): number => {
-    if (cost.memorie && n >= cost.memorie.deLa) return evalueaza(cost.memorie.polinom, n)
+    if (cost.memorie && tineLa(cost.memorie, n)) return evalueaza(cost.memorie.polinom, n)
     return n <= 60 ? numara(program, scalat.forme(n), 1).elemente : NaN
   }
   const grad = ajustare ? gradul(ajustare.polinom) : 0
@@ -163,7 +164,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   // Verificarea pe rularea curenta: formula, la iteratiile rularii, da exact flopii ei; daca nu,
   // macar numaratoarea pe formele reale ii da; altfel diferenta, cu motivele ei.
   const laIterRulare = (): number | null => {
-    if (!ajustare || n0 < ajustare.deLa || !aceleasiForme(scalat.forme(n0), formeReale)) return null
+    if (!ajustare || !tineLa(ajustare, n0) || !aceleasiForme(scalat.forme(n0), formeReale)) return null
     if (!laN0.catTimp) return evalueaza(ajustare.polinom, n0)
     if (cost.afin && cost.fix && cost.peIteratie) return evalueaza(aduna(cost.fix.polinom, scaleaza(cost.peIteratie.polinom, masurate)), n0)
     return null
@@ -204,7 +205,8 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
   // treceri s-ar citi ca un cost intreg.
   const numeCuTreceri = (s: Serie): string => {
     const nume = s.iteratii === undefined ? numeSerie(s) : t('scalareCuIter', numeSerie(s), s.iteratii)
-    return s.treceri === 'minime' ? text('cuMinime', nume) : nume
+    const cuPar = s.par ? text('cuPar', nume) : nume
+    return s.treceri === 'minime' ? text('cuMinime', cuPar) : cuPar
   }
   const curent = serii[0]
   const altele = serii.slice(1)
@@ -239,7 +241,9 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
     if (r.fel === 'mereu') return t('scalareMereu', a, b, nMin)
     if (r.fel === 'niciodata') return t('scalareNiciodata', a, b, nMin)
     if (!('n' in r)) return t('scalareEgal', a, b)
-    return t(r.fel === 'deLa' ? 'scalareDeLa' : 'scalarePanaLa', a, b, fmtMare(r.n))
+    // cu o formulă doar pentru n par, pragul este cel mai apropiat n par la care propoziția ține
+    const rest = curent.par || s.par ? r.n % 2 : 0
+    return r.fel === 'deLa' ? t('scalareDeLa', a, b, fmtMare(r.n + rest)) : t('scalarePanaLa', a, b, fmtMare(r.n - rest))
   }
 
   const schimba = (id: string, bifat: boolean) => setAlese(bifat ? [...ids, id] : ids.filter((x) => x !== id))
@@ -287,6 +291,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
           <p className="ajutor">
             {verificare}
             {motive.map((m) => ` ${t(m)}`).join('')} {t('scalareValabil', ajustare.deLa, ajustare.verificatLa.join(', '))}
+            {ajustare.par && ` ${text('doarPar')}`}
             {laN0.treceri === 'minime' && ` ${text('treceriMinime')}`}
             {laN0.oprit && ` ${t('scalareOprit', iter)}`}
             {cuIter && !cost.afin && ` ${t('scalareNeafin', iter)}`}
@@ -477,7 +482,7 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
                       <td className="numar">{fmtMare(n)}</td>
                       {serii.map((s) => (
                         <td key={s.id} className="numar">
-                          {n >= s.deLa ? fmtMare(evalueaza(s.polinom, n)) : '–'}
+                          {tineLa(s, n) ? fmtMare(evalueaza(s.polinom, n)) : '–'}
                         </td>
                       ))}
                     </tr>
