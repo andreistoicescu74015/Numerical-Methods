@@ -260,7 +260,7 @@
   padding: 0;
 }
 
-/* un pas: numărul lui, apoi textul și formula, pe aceeași margine */
+/* un pas: numărul lui, la 0.6rem de text oricâte cifre are, apoi textul și formula, pe aceeași margine */
 .foaie-text .demonstratie > div {
   position: relative;
   margin: 0.5rem 0.75rem 0.5rem 2.25rem;
@@ -270,7 +270,7 @@
 .foaie-text .demonstratie > div::before {
   content: counter(pas);
   position: absolute;
-  left: -1.05rem;
+  right: calc(100% + 0.6rem);
   font-size: 0.75rem;
   color: var(--text-sters);
 }
