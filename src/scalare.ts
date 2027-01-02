@@ -204,29 +204,33 @@ export interface Scalat {
   n0: number
   // ce înseamnă n, în LaTeX: fiecare tablou cu forma lui
   simboluri: string
+  // câți indici se extrag, aceiași la orice n; lipsa: algoritmul nu ia indici extrași
+  extrageri?: number
 }
 
 const numeTex = (nume: string): string => (nume.length > 1 ? `\\mathit{${nume}}` : nume)
 const dimTex = (d: string): string => (/^n\b/.test(d) && d !== 'n' ? `(${d})` : d)
 const tablouTex = (nume: string, dims: string[]): string => `${numeTex(nume)} \\in \\mathbb{R}^{${dims.map(dimTex).join(' \\times ')}}`
 
-// Lungimea unui vector care are mereu același număr de componente (perechea din care se face o rotație):
-// generatorul naturii lui dă aceeași lungime, oricâte componente i se cer. null: vectorul crește cu n.
-function lungimeFixa(i: Intrare): number | null {
+// Lungimea unui vector care nu crește cu n; null: crește. Indicii extrași rămân atâția câți sunt în `curent`: numărul de
+// extrageri se alege, ca un scalar, nu vine din ordinul matricelor. Un vector care are mereu același număr de componente
+// (perechea din care se face o rotație) are un generator care dă aceeași lungime, oricâte componente i se cer.
+export function lungimeFixa(i: Intrare, curent: unknown): number | null {
   if (i.tip !== 'vector' || i.dimensiune) return null
+  if (i.natura === 'extrageri') return (Array.isArray(curent) ? curent : (i.exemplu as number[])).length
   const [a, b] = [5, 6].map((n) => (genereaza({ tip: 'vector', natura: i.aleator ?? i.natura, forma: [n, 1] }, rndDeterminist(n)) as number[]).length)
   return a === b ? a : null
 }
 
 // Regula bibliotecii, ca în „Cost în funcție de n”: fiecare matrice n × n (cu o linie în plus la
-// QR și SQR, care cer m > n), fiecare vector de n, în afară de cei cu lungime fixă; scalarii rămân cei
+// QR și SQR, care cer m > n), fiecare vector de n, în afară de cei care nu cresc cu n; scalarii rămân cei
 // curenți, lățimile de bandă cel mult n − 1, indicele reflectorului 1.
 export function scalatBiblioteca(a: Algoritm, intrari: Intrari): Scalat {
   const n0 = dimensiuniForme(formeDin(intrari)).n ?? 2
   const m = !!a.liniaInPlus
   // un vector legat de liniile matricei (b la SQR) are lungimea ei, n + 1
   const peLinii = (i: Intrare): boolean => i.dimensiune?.[1] === 'linii' && a.intrari.some((x) => x.nume === i.dimensiune?.[0] && x.tip === 'matrice')
-  const fixe = new Map(a.intrari.map((i) => [i.nume, lungimeFixa(i)]))
+  const fixe = new Map(a.intrari.map((i) => [i.nume, lungimeFixa(i, intrari[i.nume])]))
   const forme = (n: number): Forme => {
     const rez: Forme = {}
     for (const i of a.intrari) {
@@ -242,7 +246,8 @@ export function scalatBiblioteca(a: Algoritm, intrari: Intrari): Scalat {
     .filter((i) => i.tip !== 'scalar')
     .map((i) => tablouTex(i.nume, i.tip === 'vector' ? [String(fixe.get(i.nume) ?? (m && peLinii(i) ? 'n + 1' : 'n'))] : [m ? 'n + 1' : 'n', 'n']))
     .join(',\\quad ')
-  return { forme, n0, simboluri }
+  const extrasi = a.intrari.find((i) => i.natura === 'extrageri')
+  return { forme, n0, simboluri, extrageri: (extrasi && fixe.get(extrasi.nume)) ?? undefined }
 }
 
 // Formele intrărilor, ca text scurt: "A 4 × 3, x 3"
@@ -393,6 +398,8 @@ export interface Serie {
   // Câte treceri prin buclele „cât timp” pe contoare numără polinomul: 'stiute', pe toate, deci este costul; 'minime',
   // cele mai puține, iar o rulare poate face mai multe. Cu treceri care depind altfel de date nu există o serie.
   treceri: Exclude<Treceri, 'dinDate'>
+  // pentru câți indici extrași este polinomul, la un algoritm care ia astfel de indici
+  extrageri?: number
 }
 
 // Costul depinde de numărul de iterații cerut. Un algoritm apelat poate fi iterativ fără ca numărătoarea lui să
@@ -420,8 +427,9 @@ export function serieBiblioteca(id: string, iter: number): Serie | null {
   let rez: Serie | null = null
   if (a) {
     const intrari = Object.fromEntries(a.intrari.map((i) => [i.nume, i.exemplu])) as Intrari
-    const c = dinCost(costLaScara(parseaza(a.sursa), scalatBiblioteca(a, intrari), iter))
-    if (c) rez = { id, titlu: a.titlu, nume: a.nume, ...c }
+    const s = scalatBiblioteca(a, intrari)
+    const c = dinCost(costLaScara(parseaza(a.sursa), s, iter))
+    if (c) rez = { id, titlu: a.titlu, nume: a.nume, extrageri: s.extrageri, ...c }
   }
   seriiMemo.set(cheie, rez)
   return rez

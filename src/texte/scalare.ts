@@ -39,6 +39,8 @@ export const SCALARE = {
   },
   // {0}: numele unei serii a cărei formulă ține doar la n par
   cuPar: { ro: '{0} (n par)', en: '{0} (n even)' },
+  // {0}: numele unei serii, {1}: numărul de extrageri pentru care este formula ei
+  cuExtrageri: { ro: '{0} cu {1|extragere|extrageri}', en: '{0} with {1|draw|draws}' },
   // {0}: numele unui algoritm ales pentru comparație
   faraSerie: {
     ro: '{0} nu are o curbă: numărătoarea fără rulare nu dă o formulă în n pentru costul lui.',

@@ -359,13 +359,14 @@ C ← C / s`,
   },
   teste: {
     forme: [{ A: [2, 3], B: [3, 2], p: [3, 1], t: [4, 1] }, { A: [3, 5], B: [5, 2], p: [5, 1], t: [2, 1] }, { A: [1, 1], B: [1, 1], p: [1, 1], t: [1, 1] }],
+    // numarul de extrageri nu creste cu n
     cost: {
       intrari: (n, r) => {
         const ponderi = Array.from({ length: n }, () => 1 + r())
         const total = ponderi.reduce((s, x) => s + x, 0)
-        return { A: gen.aleatoare(n, n, r), B: gen.aleatoare(n, n, r), p: ponderi.map((x) => x / total), t: Array.from({ length: n }, () => 1 + Math.floor(n * r())) }
+        return { A: gen.aleatoare(n, n, r), B: gen.aleatoare(n, n, r), p: ponderi.map((x) => x / total), t: Array.from({ length: 4 }, () => 1 + Math.floor(n * r())) }
       },
-      ordin: 3,
+      ordin: 2,
       exact: true,
     },
     invariant: { intrari: (r) => ({ A: gen.aleatoare(3, 4, r), B: gen.aleatoare(4, 2, r), p: [0.1, 0.2, 0.3, 0.4], t: [4, 2, 3, 4, 1] }), pasi: 5 },

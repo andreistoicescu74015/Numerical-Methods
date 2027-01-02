@@ -127,8 +127,8 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
     const curent = cost && dinCost(cost)
     if (!curent) return []
     const altele = ids.map((id) => serieBiblioteca(id, iter) ?? serieCurs(id)).filter((s): s is Serie => s !== null)
-    return [{ id: CURENT, titlu: alg?.titlu ?? { ro: '', en: '' }, ...curent }, ...altele]
-  }, [cost, alg, ids, iter])
+    return [{ id: CURENT, titlu: alg?.titlu ?? { ro: '', en: '' }, extrageri: scalat?.extrageri, ...curent }, ...altele]
+  }, [cost, scalat, alg, ids, iter])
 
   if (!deschis) return null
   if (!scalat) return <p className="ajutor">{t('scalareFaraTablouri')}</p>
@@ -201,12 +201,13 @@ export function Scalare({ alg, program, intrari, rez, deschis }: Props) {
     if (nume.length <= ETICHETA_MAX) return nume
     return s.id === CURENT ? (alg ? alg.id : t('scalarePropriuScurt')) : s.id
   }
-  // Numele spune pentru cate treceri este formula: fara el, un cost pentru cateva iteratii sau pentru cele mai putine
-  // treceri s-ar citi ca un cost intreg.
+  // Numele spune pentru cate treceri sau extrageri este formula: fara el, un cost pentru cateva iteratii sau pentru cele
+  // mai putine treceri s-ar citi ca un cost intreg.
   const numeCuTreceri = (s: Serie): string => {
     const nume = s.iteratii === undefined ? numeSerie(s) : t('scalareCuIter', numeSerie(s), s.iteratii)
     const cuPar = s.par ? text('cuPar', nume) : nume
-    return s.treceri === 'minime' ? text('cuMinime', cuPar) : cuPar
+    const cuExtrageri = s.extrageri === undefined ? cuPar : text('cuExtrageri', cuPar, s.extrageri)
+    return s.treceri === 'minime' ? text('cuMinime', cuExtrageri) : cuExtrageri
   }
   const curent = serii[0]
   const altele = serii.slice(1)

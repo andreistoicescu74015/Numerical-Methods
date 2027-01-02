@@ -8,6 +8,7 @@ import { dimensiuniForme, formeDin } from './motor/numarare'
 import { parseaza } from './motor/parser'
 import { rndDeterminist } from './natura'
 import { relatii, type Relatie } from './relatii'
+import { lungimeFixa } from './scalare'
 
 export const DIMENSIUNI = [2, 3, 4, 5, 6, 7, 8]
 
@@ -26,7 +27,8 @@ export interface PunctCost {
 }
 
 // Intrarile pentru dimensiunea n: tablourile au forma ceruta, scalarii raman cei curenti (latimile
-// de banda cel mult n - 1, indicele reflectorului 1), apoi "aleator" pe fiecare tablou, in ordine.
+// de banda cel mult n - 1, indicele reflectorului 1), ca si numarul de indici extrasi, apoi "aleator" pe fiecare
+// tablou, in ordine.
 function intrariPentru(a: Algoritm, n: number, curente: Intrari): Intrari {
   const rnd = rndDeterminist(n)
   // o linie in plus la algoritmii care lucreaza cu m > n
@@ -37,7 +39,7 @@ function intrariPentru(a: Algoritm, n: number, curente: Intrari): Intrari {
       return { nume: i.nume, tip: i.tip, text: String(i.natura === 'latime' ? Math.min(v, n - 1) : i.natura === 'indice' ? 1 : v) }
     }
     // un vector legat de o matrice (b, x) isi ia lungimea din ea la "aleator"
-    const text = i.tip === 'vector' ? Array(n).fill(0).join(' ') : Array.from({ length: m }, () => Array(n).fill(0).join(' ')).join('\n')
+    const text = i.tip === 'vector' ? Array(lungimeFixa(i, curente[i.nume]) ?? n).fill(0).join(' ') : Array.from({ length: m }, () => Array(n).fill(0).join(' ')).join('\n')
     return { nume: i.nume, tip: i.tip, text }
   })
   a.intrari.forEach((i, k) => {

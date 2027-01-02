@@ -218,6 +218,22 @@ describe('costul la scară al algoritmilor din bibliotecă', () => {
     expect(cost('STRASSEN').memorie).toMatchObject({ polinom: polinom([2, 27, 4]), par: true })
   })
 
+  it('numărul de extrageri al lui MM_MC rămâne cel curent când n crește, deci de la un n încolo costă mai puțin decât produsul exact', () => {
+    const MM_MC = algoritm('MM_MC')!
+    const la = (t: number[]) => {
+      const intrari = { ...exemplu('MM_MC'), t }
+      const s = scalatBiblioteca(MM_MC, intrari)
+      const c = costLaScara(parseaza(MM_MC.sursa), s, 0)
+      if (areEroare(c)) throw new Error(c.eroare)
+      return [s.extrageri, textPolinom(c.flopi!.polinom), costuriPeN(MM_MC, intrari, null).map((p) => p.flopi)]
+    }
+    for (const t of [[1, 1, 2, 3], [2, 1]]) {
+      const f = 3 * t.length + 1
+      expect(la(t)).toEqual([t.length, `${f}n²`, DIMENSIUNI.map((n) => f * n ** 2)])
+    }
+    expect(maiIeftin(serieBiblioteca('MM_MC', 0)!.polinom, serieBiblioteca('matmul', 0)!.polinom)).toEqual({ fel: 'deLa', n: 7 })
+  })
+
   it('un cost constant este un polinom de gradul 0: determinantul blocului 2 × 2 din colț, la orice n', () => {
     const c = costLaScara(parseaza('d ← h_11 h_22 - h_12 h_21'), scalatPropriu({ H: [[1, 2, 0], [3, 4, 5], [0, 6, 7]] })!, 0)
     if (areEroare(c)) throw new Error(c.eroare)
@@ -431,6 +447,13 @@ describe('panoul, când trecerile unei bucle "cât timp" depind de date', () => 
     const coloana = texte(tabel, 'th').indexOf('STRASSEN')
     const randuri = [...tabel.querySelectorAll('tbody tr')].slice(0, 2).map((r) => texte(r as HTMLElement, 'td')).map((r) => [r[0], r[coloana]])
     expect(randuri).toEqual([['5', '–'], ['10', fmtMare(2200)]])
+  })
+
+  it('costul lui MM_MC este pentru câte extrageri sunt în t, iar numele seriei o spune și pe pagina celuilalt algoritm', () => {
+    const praguri = (id: string, limba: 'ro' | 'en', intrari: Intrari) => [...panou(algoritm(id)!.sursa, algoritm(id)!, limba, intrari).querySelectorAll('.scalare-praguri li')].map((x) => x.textContent)
+    expect(praguri('matmul', 'ro', exemplu('matmul'))).toContain('Înmulțire matrice-matrice costă mai puțin decât MM_MC cu 4 extrageri doar până la n = 6.')
+    expect(praguri('matmul', 'en', exemplu('matmul'))).toContain('Matrix-matrix product costs less than MM_MC with 4 draws only up to n = 6.')
+    expect(praguri('MM_MC', 'ro', { ...exemplu('MM_MC'), t: [2] })[0]).toBe('MM_MC cu 1 extragere costă mai puțin decât Înmulțire matrice-matrice de la n = 3 încolo.')
   })
 
   it('la un pseudocod propriu cu costul altfel la n par și la n impar, valoarea la n impar este cea numărată, iar o linie cu două formule nu arată niciuna', () => {
