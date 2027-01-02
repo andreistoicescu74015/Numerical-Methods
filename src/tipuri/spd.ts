@@ -292,8 +292,8 @@ const tip: TipMatrice = {
       },
       formula: 'A = L L^T, \\qquad a_{kk} = \\sum_{j=1}^{k} l_{kj}^2, \\quad l_{kk} > 0',
       motiv: {
-        ro: 'Factorul este cel din A = LDLᵀ, cu D diagonală, după ce coloana k se înmulțește cu √d_k; se poate, pentru că toți d_k sunt pozitivi. Cu diagonala pozitivă, L este unic. Suma pătratelor de pe linia k a lui L este a_kk, deci niciun element al lui L nu trece, în modul, de √a_kk, iar o pivotare nu ar avea ce îmbunătăți.',
-        en: 'The factor is the one of A = LDLᵀ, with D diagonal, after column k is multiplied by √d_k; this is possible because all the d_k are positive. With a positive diagonal, L is unique. The sum of the squares in row k of L is a_kk, so no entry of L exceeds √a_kk in absolute value, and pivoting would have nothing to improve.',
+        ro: 'Factorul este cel din A = LDLᵀ, cu D diagonală, după ce coloana k se înmulțește cu √d_k; se poate, pentru că toți d_k sunt pozitivi. Cu diagonala pozitivă, L este unic. Suma pătratelor de pe linia k a lui L este a_kk, deci niciun element de pe linia k nu trece, în modul, de √a_kk, iar o pivotare nu ar avea ce îmbunătăți.',
+        en: 'The factor is the one of A = LDLᵀ, with D diagonal, after column k is multiplied by √d_k; this is possible because all the d_k are positive. With a positive diagonal, L is unique. The sum of the squares in row k of L is a_kk, so no entry of row k exceeds √a_kk in absolute value, and pivoting would have nothing to improve.',
       },
       notiune: 'cholesky',
       are: [{ factor: 'L', natura: 'inferior' }],

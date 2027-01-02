@@ -111,6 +111,13 @@ it('la eliminare un element anume poate crește, deci motivele vorbesc despre ce
   for (const { motiv } of tip.afirmatii) expect(`${motiv.ro} ${motiv.en}`).not.toMatch(/elementele nu cresc|the entries do not grow/)
 })
 
+it('Cholesky: √a_kk mărginește elementele liniei k a lui L, nu și pe ale altei linii', () => {
+  const L = calculeaza('cholesky', [[1, 0], [0, 100]])!.L!
+  expect(L).toEqual([[1, 0], [0, 10]])
+  const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'cholesky' && a.are)!.motiv
+  expect([ro.includes('niciun element de pe linia k nu trece'), en.includes('no entry of row k exceeds')]).toEqual([true, true])
+})
+
 it('exemplele din motive: Jacobi diverge, condițiile de pe elemente nu ajung, iar una semidefinită se scrie LLᵀ', () => {
   const A = [[5, 4, 4], [4, 5, 4], [4, 4, 5]]
   expect(are('spd', A)).toBe(true)
