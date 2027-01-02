@@ -220,7 +220,7 @@ dacă Δ ≥ 0 atunci    % altfel valorile proprii sunt complexe
     β: { ro: 'urma blocului, adică suma valorilor lui proprii', en: 'the trace of the block, that is the sum of its eigenvalues' },
     Δ: { ro: 'discriminantul, pătratul diferenței valorilor proprii; negativ când ele sunt complexe', en: 'the discriminant, the square of the difference of the eigenvalues; negative when they are complex' },
     λ: { ro: 'valoarea proprie care ajunge în colțul din stânga sus al blocului', en: 'the eigenvalue that ends up in the upper left corner of the block' },
-    x: { ro: 'un vector propriu al blocului pentru λ, sau 0 când nu este nimic de rotit', en: 'an eigenvector of the block for λ, or 0 when there is nothing to rotate' },
+    x: { ro: 'un vector propriu al blocului de la intrare pentru λ; 0 când acel bloc este deja superior triunghiular, cu aceeași valoare pe diagonală', en: 'an eigenvector of the input block for λ; 0 when that block is already upper triangular, with the same value on the diagonal' },
     δ: { ro: 'λ − g_11, diferența de pe diagonală din prima linie a lui G − λI, cu semn schimbat', en: 'λ − g_11, the diagonal difference in the first row of G − λI, with the sign changed' },
     r: { ro: 'norma lui x; 0 înseamnă că nu este nimic de rotit', en: 'the norm of x; 0 means that there is nothing to rotate' },
     τ: { ro: 'copia primului element al perechii rotite, folosită după ce peste el s-a scris', en: 'the copy of the first entry of the rotated pair, used after that entry was overwritten' },
