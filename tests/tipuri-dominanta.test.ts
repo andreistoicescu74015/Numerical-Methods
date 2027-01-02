@@ -6,7 +6,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/dominanta'
-import { dominanta, generator, ori, peVector, ruleaza, transpusa } from './ajutor'
+import { dominanta, generator, ori, peVector, ruleaza, transpusa, vec } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa } from './pagina-tip'
 
@@ -134,6 +134,15 @@ describe('ce spun motivele', () => {
     const A = [[100, 40, 40], [50, 100, 1], [0, 0, 10]]
     expect([are('dominanta', A), calculeaza('G', A)!.U![1]]).toEqual([true, [0, 80, -19]])
     for (const { motiv } of [...tip.afirmatii, ...tip.fapte]) expect(`${motiv.ro} ${motiv.en}`).not.toMatch(/(?<!\p{L})elementele (?:nu cresc|pot crește)|the entries (?:do not|can) grow/u)
+  })
+
+  it('pe linii, un multiplicator oricât de mare nu strică rezultatul, fără pivotare; pe o matrice care nu este dominantă, da', () => {
+    const rezolva = (A: Matrice) => vec(ruleaza('S_G', { A, b: A.map((l) => l.reduce((s, x) => s + x, 0)) }), 'x')
+    const [A, B] = [[[2e-20, 1e-20], [1, 2]], [[1e-20, 1], [1, 1]]]
+    expect([A, B].map((M) => are('dominanta', M))).toEqual([true, false])
+    expect([A, B].map((M) => M[1][0] / M[0][0] > 1e19)).toEqual([true, true])
+    for (const x of rezolva(A)) expect(x).toBeCloseTo(1, 12)
+    expect(rezolva(B)).toEqual([0, 1])
   })
 
   it('inversa: la ordinul 2 trece în felul celălalt, la ordinul 3 în exemple nu este în niciun fel', () => {
