@@ -58,7 +58,7 @@ const tip: TipMatrice = {
     en: 'In elimination with partial pivoting, algorithm GPP brings the pivot to its place at every step, by swapping two rows if needed. All the swaps made, one after the other, amount to multiplying on the left by a single permutation matrix: P in PM = LU, where M is the factorized matrix. Without P, the product LU would give the rows of M in another order, and for a system Mx = b the same swaps have to be made in b too. Multiplying on the right changes the order of the columns, hence of the unknowns: this is how complete pivoting works, which looks for the pivot in the other columns too. A permutation matrix is not formed in computations: only the order is kept, through the n numbers p_i or through the swaps made, and multiplying by it only moves rows or columns, without any arithmetic operation, hence without any rounding.',
   },
   sursa: [{ doc: 'slide', curs: 'III', titlu: 'Factorizari LU rezultate din eliminarea gaussiana' }],
-  notiuni: ['pivot', 'pivotare_completa', 'factorizare', 'determinant', 'proprii_ortogonala', 'rezolvitori'],
+  notiuni: ['pivot', 'pivotare_completa', 'factorizare', 'determinant', 'proprii_ortogonala', 'reflector', 'rezolvitori'],
 
   afirmatii: [
     {
@@ -358,8 +358,8 @@ const tip: TipMatrice = {
       },
       formula: 'A^2 = I',
       motiv: {
-        ro: 'A⁻¹ = Aᵀ = A. Dacă linia i a ajuns pe locul j, atunci linia j a ajuns pe locul i: liniile se schimbă între ele în perechi, iar celelalte rămân pe loc. Matricea care interschimbă liniile i și j este I − uuᵀ, unde u are 1 pe locul i, −1 pe locul j și 0 în rest: un reflector I − uuᵀ/β, cu β = ‖u‖²/2 = 1.',
-        en: 'A⁻¹ = Aᵀ = A. If row i has come to place j, then row j has come to place i: the rows trade places in pairs, and the others stay in place. The matrix that swaps rows i and j is I − uuᵀ, where u has 1 in place i, −1 in place j and 0 elsewhere: a reflector I − uuᵀ/β, with β = ‖u‖²/2 = 1.',
+        ro: 'A⁻¹ = Aᵀ = A. Dacă linia i a ajuns pe locul j, atunci linia j a ajuns pe locul i: liniile se schimbă între ele în perechi, iar celelalte rămân pe loc. Matricea care interschimbă liniile i și j este I − uuᵀ, unde u are 1 pe locul i, −1 pe locul j și 0 în rest: un reflector I − uuᵀ/β, unde β este jumătate din suma pătratelor componentelor lui u, aici 1.',
+        en: 'A⁻¹ = Aᵀ = A. If row i has come to place j, then row j has come to place i: the rows trade places in pairs, and the others stay in place. The matrix that swaps rows i and j is I − uuᵀ, where u has 1 in place i, −1 in place j and 0 elsewhere: a reflector I − uuᵀ/β, where β is half the sum of the squares of the components of u, here 1.',
       },
     },
   ],

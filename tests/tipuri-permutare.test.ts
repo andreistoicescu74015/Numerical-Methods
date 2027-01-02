@@ -84,9 +84,14 @@ describe('toate matricele de permutare de ordin n', () => {
       if (mutate.length !== 2) continue
       const u = A.map((_, i) => (i === mutate[0] ? 1 : i === mutate[1] ? -1 : 0))
       expect(u.map((x, i) => u.map((y, j) => (i === j ? 1 : 0) - x * y))).toEqual(A)
+      expect(u.reduce<number>((s, x) => s + x * x, 0) / 2).toBe(1)
     }
     const f = tip.fapte.find((x) => x.titlu?.ro === 'Simetrică')!
     expect([f.text.ro, f.text.en]).toEqual([expect.stringContaining('este și un reflector'), expect.stringContaining('is also a reflector')])
+    // β în cuvinte: pagina nu definește semnul ‖u‖
+    expect([f.motiv.ro, f.motiv.en]).toEqual([expect.stringContaining('β este jumătate din suma pătratelor componentelor lui u, aici 1'), expect.stringContaining('β is half the sum of the squares of the components of u, here 1')])
+    expect(JSON.stringify(tip)).not.toContain('‖')
+    expect(tip.notiuni).toContain('reflector')
     const g = rang1.fapte.find((x) => x.titlu?.ro === 'Când este și ortogonală')!
     expect([g.motiv.ro, g.motiv.en]).toEqual([expect.stringContaining('n + vᵀu = n − 2'), expect.stringContaining('n + vᵀu = n − 2')])
     expect([g.motiv.ro.includes('matricele de permutare sunt ortogonale, pentru că au coloanele lui I'), g.motiv.en.includes('Permutation matrices are orthogonal too, because they have the columns of I')]).toEqual([true, true])
