@@ -22,8 +22,8 @@ const fisa: Fisa = {
     en: 'Computes the number α = cᵀA⁻¹b without forming the inverse. The vector x = A⁻¹b is the solution of the system Ax = b, so the system is solved first, with S_GPP, and then the dot product α = cᵀx is taken. The inverse can be avoided in the same way in any expression in which A⁻¹ multiplies a vector: a system is solved instead.',
   },
   alegere: {
-    ro: 'Când din A⁻¹ ai nevoie doar de numărul cᵀA⁻¹b: sistemul cere ≈ 2n³/3 flopi, iar inversa, ≈ 2n³. Dacă se cer toate elementele lui A⁻¹, se calculează inversa.',
-    en: 'When all you need from A⁻¹ is the number cᵀA⁻¹b: the system takes ≈ 2n³/3 flops, and the inverse ≈ 2n³. If all the entries of A⁻¹ are asked for, the inverse is computed.',
+    ro: 'Când din A⁻¹ ai nevoie doar de numărul cᵀA⁻¹b: ajunge un singur sistem cu A. Dacă se cer toate elementele lui A⁻¹, se calculează inversa.',
+    en: 'When all you need from A⁻¹ is the number cᵀA⁻¹b: a single system with A is enough. If all the entries of A⁻¹ are asked for, the inverse is computed.',
   },
   echivalent: [
     {
@@ -124,7 +124,20 @@ const fisa: Fisa = {
   ],
   notiuni: ['identitate', 'nesingulara', 'eliminare', 'flop'],
 
-  legaturi: [],
+  legaturi: [
+    {
+      cu: 'INV_GPP',
+      fel: 'metoda',
+      schimbare: {
+        ro: 'Din A⁻¹ se află doar vectorul A⁻¹b, ca soluție a sistemului Ax = b, apoi se face produsul scalar cu c. INV_GPP formează toată matricea A⁻¹.',
+        en: 'Only the vector A⁻¹b is found out of A⁻¹, as the solution of the system Ax = b, and then the dot product with c is taken. INV_GPP forms the whole matrix A⁻¹.',
+      },
+      castig: {
+        ro: 'CAINVB face (4n³ + 9n² + 5n − 6)/6 ≈ 2n³/3 flopi, iar INV_GPP, ≈ 2n³, dar CAINVB dă un singur număr, nu A⁻¹. Cu inversa dată de INV_GPP și cu încă două produse, același α costă 2n³ + 2n − 1 flopi: la n = 8, 1039 față de 443.',
+        en: 'CAINVB takes (4n³ + 9n² + 5n − 6)/6 ≈ 2n³/3 flops, and INV_GPP ≈ 2n³, but CAINVB gives a single number, not A⁻¹. With the inverse given by INV_GPP and two more products, the same α costs 2n³ + 2n − 1 flops: at n = 8, 1039 against 443.',
+      },
+    },
+  ],
 
   // S_GPP lucreaza pe copii, deci A si b raman cele date
   ecuatie: { A: 'A', x: 'x', b: 'b' },

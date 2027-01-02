@@ -176,6 +176,13 @@ describe('inversele scrise peste matrice', () => {
     expect(Math.abs(estimat(cu) / estimat(id) - limita)).toBeLessThan(0.05)
   })
 
+  it('CAINVB față de INV_GPP: numerele de la n = 8 sunt cele numărate de rulări, cu încă două produse după inversă', () => {
+    const { castig } = algoritm('CAINVB')!.fisa!.legaturi.find((l) => l.cu === 'INV_GPP')!
+    const intrari = algoritm('CAINVB')!.teste.cost.intrari(8, generator(8))
+    const cuInversa = ruleaza('INV_GPP', { A: intrari.A }).rez.flopi + urma(parseaza('α ← c^T (A b)'), intrari).flopi
+    expect([castig!.ro, castig!.en]).toEqual([expect.stringContaining(`la n = 8, ${cuInversa} față de ${ruleaza('CAINVB', intrari).rez.flopi}.`), expect.stringContaining(`at n = 8, ${cuInversa} against ${ruleaza('CAINVB', intrari).rez.flopi}.`)])
+  })
+
   it.each(['LINV', 'UINV'])('%s: cât timp se calculează coloana j, un element de la intrare al ei este citit doar la calculul celui care îi ia locul, cum spune descrierea', (id) => {
     const { descriere, intrari: [{ nume: T }], exemple } = algoritm(id)!.fisa!
     const { rez } = ruleaza(id, exemple[0].valori)

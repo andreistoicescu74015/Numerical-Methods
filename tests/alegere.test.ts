@@ -222,7 +222,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('CAINVB: un singur sistem dă cᵀA⁻¹b cu ≈ 2n³/3 flopi, iar inversa cere ≈ 2n³; când se cer toate elementele, câte un sistem pentru fiecare coloană cere mai mult decât inversa', () => {
-    spune('CAINVB', 'Când din A⁻¹ ai nevoie doar de numărul cᵀA⁻¹b: sistemul cere ≈ 2n³/3 flopi, iar inversa, ≈ 2n³. Dacă se cer toate elementele lui A⁻¹, se calculează inversa.', 'When all you need from A⁻¹ is the number cᵀA⁻¹b: the system takes ≈ 2n³/3 flops, and the inverse ≈ 2n³. If all the entries of A⁻¹ are asked for, the inverse is computed.')
+    spune('CAINVB', 'Când din A⁻¹ ai nevoie doar de numărul cᵀA⁻¹b: ajunge un singur sistem cu A. Dacă se cer toate elementele lui A⁻¹, se calculează inversa.', 'When all you need from A⁻¹ is the number cᵀA⁻¹b: a single system with A is enough. If all the entries of A⁻¹ are asked for, the inverse is computed.')
     // Inversa, cu o singura factorizare: coloana j a lui L⁻¹ are j − 1 zerouri in fata, deci se rezolva doar sistemul ramas.
     const inversa = (A: M) => {
       const n = A.length
