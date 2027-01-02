@@ -129,6 +129,24 @@ describe('triangularizarea ortogonală', () => {
     }
   })
 
+  it('ORTHT_H și ORTHT_HROT: la fiecare mărime pe care o numește "precizie", rularea se termină cum spune textul', () => {
+    // linia la care se opreste rularea: a lui σ sau ρ, apoi a primei impartiri la β_k sau la ρ
+    for (const [id, norma, impartirea] of [['ORTHT_H', 3, 10], ['ORTHT_HROT', 3, 4]] as const) {
+      const f = algoritm(id)!.fisa!
+      for (const l of ['ro', 'en'] as const) expect(f.precizie![l].match(/10[⁻⁰¹²³⁴-⁹]+/g), id).toEqual(['10²⁰⁰', '10⁻¹⁷⁰', '10⁻¹⁶¹'])
+      const la = (c: number) => {
+        const H = [[1, 1], [2, 3], [0, 1]].map((r) => r.map((x) => x * c))
+        const rez = urma(parseaza(f.sursa), { H })
+        return { H, rez, opritaLa: rez.final === 'eroare' ? rez.pasi.at(-1)!.linie : null }
+      }
+      expect([la(1e200).opritaLa, la(1e-170).opritaLa], id).toEqual([norma, impartirea])
+      const { H, rez } = la(1e-161)
+      expect(rez.final, id).toBe('gata')
+      const [{ valoare }] = verifica(algoritm(id)!, { H }, rez.stare, rez.scalari)
+      expect([valoare > 1e-4, valoare < 1e-1], `${id}: ${valoare}`).toEqual([true, true])
+    }
+  })
+
   it('un pas sărit sau lipsă se vede, deși cu U_k = I produsul QR rămâne A: verificarea cere zerouri sub diagonala lui R, iar invariantul, în coloanele terminate', () => {
     const A = [[2, 3], [-1, 1], [2, -1]]
     const H = [[3, 0, 3], [4, 5, 4], [0, 4, 5], [0, 0, 4]]
