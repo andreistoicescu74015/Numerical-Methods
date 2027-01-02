@@ -122,10 +122,11 @@ export const cuDiagonala = (A: number[][], f: number): number[][] => A.map((l, i
 export const sigurPozitivDefinita = (A: number[][]): boolean => !asimetrie(A, '') && !minorLider(intregi(A) ? A : cuDiagonala(A, 1 - 1e-9), A.length, true)
 
 // Un motiv pentru care A și toate submatricele ei lider principale sunt nesingulare, oricât de mici ar fi unele elemente
-// față de altele: este triunghiulară cu diagonala nenulă, strict diagonal dominantă sau simetrică și pozitiv definită,
-// iar fiecare submatrice lider principală este la fel. De aici, un "da" sigur la o natură trece la cele implicate de ea.
+// față de altele: este triunghiulară cu diagonala nenulă, strict diagonal dominantă, pe linii sau pe coloane, sau simetrică
+// și pozitiv definită, iar fiecare submatrice lider principală este la fel. De aici, un "da" sigur la o natură trece la cele
+// implicate de ea.
 const sigurNesingulara = (A: number[][]): boolean =>
-  A.length === A[0].length && (latimiBanda(A).includes(0) ? !diagonalaNula(A) : A.every((l, i) => dominantaLiniei(l, i) === 1) || sigurPozitivDefinita(A))
+  A.length === A[0].length && (latimiBanda(A).includes(0) ? !diagonalaNula(A) : A.every((l, i) => dominantaLiniei(l, i) === 1) || A.every((_, j) => dominantaLiniei(A.map((l) => l[j]), j) === 1) || sigurPozitivDefinita(A))
 
 // Rangul lui A. Cu `sigur` false, r este doar rangul unei matrice foarte apropiate: al lui A este cel puțin r.
 export function judecaRang(A: number[][]): { r: number; sigur: boolean } {

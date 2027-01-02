@@ -69,6 +69,8 @@ describe('implicațiile dintre naturi', () => {
       expect(stari.get('singulara'), JSON.stringify(B)).toBe({ da: 'nu', nu: 'da', 'la limită': 'la limită' }[stari.get('nesingulara')!])
     }
     expect(combinatii.size).toBe(tipuri.length * 5 * 7)
+    // un da sigur la dominanța pe coloane, lângă care pivotul 3 · 10⁻¹⁰ singur pare 0
+    for (const id of ['dominantaColoane', 'nesingulara', 'lider']) expect(stare(id, [[3e-10, 4], [1e-10, 6]]), id).toBe('da')
     // toate implicațiile dintre naturile care se pot verifica au fost puse la încercare
     for (const id of tipuri) for (const alta of implicate(id).keys()) expect(vazute.has(`${id} ${alta}`), `${id} ${alta}`).toBe(true)
   })
