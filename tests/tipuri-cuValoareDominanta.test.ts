@@ -88,11 +88,16 @@ it('o deplasare reală desparte λ de −λ, nu și o pereche complexă; la meto
     expect([tip.rost[l].includes(pereche), aproape]).toEqual([true, true])
 })
 
-it('când |λ_1| < 1 partea lui λ_1 scade și ea, dar ajunge să o întreacă oricât pe cealaltă: începutul paginii nu spune că ea crește', () => {
+it('când |λ_1| < 1 partea lui λ_1 scade și ea, iar diferența față de cealaltă la fel: ce crește oricât este raportul, și pe el îl spune începutul paginii', () => {
   let y = [[1], [1]]
-  for (let k = 0; k < 20; k++) y = calculeaza('produs', [[0.5, 0], [0, 0.25]], y)!.X!
-  expect([y[0][0] < 1e-5, y[0][0] / y[1][0]]).toEqual([true, 2 ** 20])
+  const diferente: number[] = []
+  for (let k = 0; k < 20; k++) {
+    y = calculeaza('produs', [[0.5, 0], [0, 0.25]], y)!.X!
+    diferente.push(y[0][0] - y[1][0])
+  }
+  expect([y[0][0] < 1e-5, y[0][0] / y[1][0], Math.max(...diferente), diferente[19] < 1e-5]).toEqual([true, 2 ** 20, 0.25, true])
   expect([/crește/.test(tip.rost.ro), /grows/.test(tip.rost.en)]).toEqual([false, false])
+  expect([tip.rost.ro.includes('de oricâte ori mai mare decât celelalte'), tip.rost.en.includes('larger than the others by any factor')]).toEqual([true, true])
 })
 
 it('metoda puterii, pe algoritmul MP: un vector propriu al lui λ_1 = 3, și când λ_1 este negativă', () => {
