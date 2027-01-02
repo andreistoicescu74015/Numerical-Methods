@@ -1,6 +1,6 @@
 // Ce spune pagina benzii și nu vede testul comun: rândurile celor zece operații, lățimile spuse în cuvinte față de cele
-// din formulă, costurile în n, r și q față de flopii rulărilor lui Gb, GPPb și UTRISb, câte elemente sunt în bandă, când un
-// rezultat este chiar bandă și când suma nu mai este.
+// din formulă, costurile în n, r și q față de flopii rulărilor lui Gb, GPPb și UTRISb, de ce ordin sunt ele și memoria, câte
+// elemente sunt în bandă, când un rezultat este chiar bandă și când suma nu mai este.
 import { describe, expect, it } from 'vitest'
 import { are, oricare, rang } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'
@@ -130,6 +130,21 @@ it.each(LIMBI)('câte elemente pot fi nenule: câte poziții sunt în bandă, %s
   for (const [n, r, q] of [[1, 0, 0], [3, 2, 0], [5, 1, 1], [7, 2, 4], [9, 3, 8]]) {
     const pozitii = Array.from({ length: n * n }, (_, k) => Math.floor(k / n) - (k % n)).filter((d) => d <= r && -d <= q).length
     expect(calculat(scris, { n, r, q }), `${scris}, n = ${n}, r = ${r}, q = ${q}`).toBe(pozitii)
+  }
+})
+
+// "De ordinul" din rost: raportul rămâne între două numere care nu depind de n, r și q, dar nu este același la orice lățimi,
+// cum ar cere "proporțional".
+it.each(LIMBI)('memoria și costul unui sistem sunt de ordinul spus în rost, %s', (l) => {
+  const scrise = [...tip.rost[l].matchAll(l === 'ro' ? /de ordinul (n\([^()]*\)|n[rq]+)/gu : /of the order of (n\([^()]*\)|n[rq]+)/gu)].map((m) => m[1])
+  expect(scrise.length, tip.rost[l]).toBe(2)
+  for (let r = 1; r <= 30; r++) {
+    for (let q = 1; q <= 30; q++) {
+      const v = { n: 1000, r, q }
+      const pozitii = Array.from({ length: r + q + 1 }, (_, k) => v.n - Math.abs(k - r)).reduce((s, x) => s + x, 0)
+      const rapoarte = [pozitii / calculat(scrise[0], v), marginea(fapt('algoritmul Gb').text[l], 'Ax = b', v) / calculat(scrise[1], v)]
+      expect([rapoarte[0] >= 1 && rapoarte[0] <= 1.5, rapoarte[1] >= 2 && rapoarte[1] <= 8], `${JSON.stringify(v)}: ${rapoarte}`).toEqual([true, true])
+    }
   }
 })
 
