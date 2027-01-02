@@ -211,9 +211,12 @@ const tip: TipMatrice = {
       seFace: true,
       proba: ({ n, da: { X } }) => Array.from({ length: n - 1 }, (_, k) => k + 1).every((k) => rang(X!.slice(k).map((l) => l.slice(0, k + 1))) === 1),
       exemplu: {
-        A: [[1, 1, 1], [1, 2, 1], [0, 1, 1]],
-        rezultat: { X: [[1, 0, -1], [-1, 1, 0], [1, -1, 1]] },
-        text: { ro: 'Pentru k = 1, blocul din ultimele două linii și primele două coloane este [−1 1; 1 −1], de rang 1.', en: 'For k = 1, the block of the last two rows and the first two columns is [−1 1; 1 −1], of rank 1.' },
+        A: [[1, 2, 1], [1, 3, 2], [0, 1, 2]],
+        rezultat: { X: [[4, -3, 1], [-2, 2, -1], [1, -1, 1]] },
+        text: {
+          ro: 'Inversa nu are niciun 0. Pentru k = 1, blocul din ultimele două linii și primele două coloane este [−2 2; 1 −1], de rang 1.',
+          en: 'The inverse has no 0. For k = 1, the block of the last two rows and the first two columns is [−2 2; 1 −1], of rank 1.',
+        },
       },
     },
     {

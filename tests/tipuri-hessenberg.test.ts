@@ -114,6 +114,12 @@ it.each([2, 3, 5, 9])('n = %i: un sistem costă cât scrie, iar Gb face la fel d
   }
 })
 
+it('inversa poate avea toate elementele nenule, cum arată exemplul', () => {
+  const plina = tip.afirmatii.find((a) => a.operatie === 'inversa' && a.seFace)!
+  for (const l of LIMBI) expect(plina.text[l]).toMatch(/toate elementele nenule|all its entries nonzero/)
+  expect(calculeaza('inversa', plina.exemplu!.A)!.X!.flat()).not.toContain(0)
+})
+
 // Matricele generate nu ajung aproape de margine, deci pe ele ar trece și una mai mică, 2M. Pe aceasta, cu 1 pe diagonală și
 // pe ultima coloană și −1 sub diagonală, marginea kM este atinsă pe fiecare linie, la orice ordin.
 it('marginea kM a lui U, la pivotare parțială, este atinsă la orice ordin', () => {
