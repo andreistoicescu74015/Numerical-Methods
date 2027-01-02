@@ -3,7 +3,7 @@
 import { describe, expect, it } from 'vitest'
 import { are, matriceIteratie, oricare } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
-import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
+import { OPERATII, type Conditie, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/dominanta'
 import { dominanta, generator, ori, peVector, ruleaza, transpusa, vec } from './ajutor'
@@ -127,6 +127,10 @@ describe('ce spun motivele', () => {
       }
     const [A, B] = [[[1, 0], [5, 6]], [[1, 5], [0, 6]]]
     expect([are('dominanta', A), are('dominantaColoane', B), plus(A, B), inVreunFel(plus(A, B))]).toEqual([true, true, [[2, 5], [5, 12]], false])
+    // condiția afirmației cere amândouă lucrurile: același fel, pe care perechea de mai sus nu îl are, și aceleași semne
+    const a = tip.afirmatii.find((x) => x.operatie === 'suma' && x.are)!
+    const { tine } = a.daca![0] as Exclude<Conditie, string>
+    expect([tine(A, B), tine([[2, 1], [1, 2]], [[-3, 0], [0, -3]]), tine(a.exemplu!.A, a.exemplu!.B)]).toEqual([false, false, true])
   })
 
   it('la eliminare un element anume poate crește de mai multe ori, deci motivele vorbesc despre cel mai mare în modul', () => {
