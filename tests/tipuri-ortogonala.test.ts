@@ -61,6 +61,19 @@ describe('ipotezele fără de care un text al paginii ar fi fals', () => {
   })
 })
 
+// că valorile proprii sunt toate 1 nu ajunge: [1 1; 0 1] le are și nu este I
+it('singura matrice ortogonală, simetrică și pozitiv definită este I, pentru că orice ortogonală simetrică are (V + I)(V − I) = 0', () => {
+  const rnd = generator(31)
+  const plusI = (A: M, x: number) => A.map((l, i) => l.map((e, j) => e + (i === j ? x : 0)))
+  for (let k = 0; k < 30; k++) {
+    const u = vector(4, rnd)
+    const beta = u.reduce((s, z) => s + z * z, 0) / 2
+    const V = u.map((x, i) => u.map((y, j) => (i === j ? 1 : 0) - (x * y) / beta))
+    ori(plusI(V, 1), plusI(V, -1)).flat().forEach((x) => expect(x).toBeCloseTo(0, 12))
+  }
+  for (const l of LIMBI) expect(tip.faraAfirmatie.cholesky![l]).toContain('(V + I)(V − I) = 0')
+})
+
 describe('o rotație și un reflector', () => {
   const rnd = generator(12)
   // I, cu [c s; −s c] pe liniile și coloanele k și i

@@ -237,8 +237,8 @@ const tip: TipMatrice = {
   ],
   faraAfirmatie: {
     cholesky: {
-      ro: 'Factorizarea Cholesky cere o matrice simetrică și pozitiv definită, iar singura matrice ortogonală de felul acesta este I: valorile ei proprii, pozitive și de modul 1, sunt toate 1.',
-      en: 'The Cholesky factorization needs a symmetric positive definite matrix, and the only orthogonal matrix of this kind is I: its eigenvalues, positive and of absolute value 1, are all 1.',
+      ro: 'Factorizarea Cholesky cere o matrice simetrică și pozitiv definită, iar singura matrice ortogonală de felul acesta este I: simetria dă V² = VᵀV = I, deci (V + I)(V − I) = 0, unde V + I este și ea pozitiv definită, deci nesingulară.',
+      en: 'The Cholesky factorization needs a symmetric positive definite matrix, and the only orthogonal matrix of this kind is I: the symmetry gives V² = VᵀV = I, so (V + I)(V − I) = 0, where V + I is positive definite too, hence nonsingular.',
     },
   },
 
