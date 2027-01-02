@@ -626,8 +626,8 @@ const tip: TipMatrice = {
         en: 'For a system Ax = b with A strictly row diagonally dominant, the Jacobi and Gauss-Seidel methods converge from any start: at every iteration, the largest error in absolute value of a component is multiplied by at most q, where q < 1 is the largest ratio, in a row, between the sum of the others and the absolute value on the diagonal.',
       },
       motiv: {
-        ro: 'La Jacobi, eroarea nouă a componentei i este suma erorilor celorlalte componente înmulțite cu −a_ij/a_ii, deci modulul ei este cel mult q ori cea mai mare eroare. La Gauss-Seidel o parte dintre erori sunt deja cele noi, care nu sunt mai mari. Cu cât dominanța este mai puternică, cu atât q este mai mic și convergența mai rapidă.',
-        en: 'For Jacobi, the new error of component i is the sum of the errors of the other components multiplied by −a_ij/a_ii, so its absolute value is at most q times the largest error. For Gauss-Seidel some of the errors are already the new ones, which are not larger. The stronger the dominance, the smaller q is and the faster the convergence.',
+        ro: 'La Jacobi, eroarea nouă a componentei i este suma erorilor celorlalte componente înmulțite cu −a_ij/a_ii, deci modulul ei este cel mult q ori cea mai mare eroare. La Gauss-Seidel o parte dintre erori sunt deja cele noi, care nu sunt mai mari. Cu cât dominanța este mai puternică, cu atât q este mai mic și convergența garantată mai rapidă. Cea adevărată poate fi mai rapidă decât spune q: la A = [10 0; 9 10] q este 9/10, dar amândouă metodele ajung la soluție în cel mult două iterații.',
+        en: 'For Jacobi, the new error of component i is the sum of the errors of the other components multiplied by −a_ij/a_ii, so its absolute value is at most q times the largest error. For Gauss-Seidel some of the errors are already the new ones, which are not larger. The stronger the dominance, the smaller q is and the faster the guaranteed convergence. The actual one can be faster than q says: for A = [10 0; 9 10] q is 9/10, but both methods reach the solution in at most two iterations.',
       },
       notiune: 'diagonal_dominanta',
       sursa: [

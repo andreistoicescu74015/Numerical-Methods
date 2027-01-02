@@ -142,6 +142,19 @@ describe('ce spun motivele', () => {
     expect(exemple.map(inVreunFel)).toEqual([false, false])
   })
 
+  it('convergența poate fi mai rapidă decât spune q: la matricea din motiv, după două iterații eroarea este 0', () => {
+    const fapt = tip.fapte.find((f) => f.ce === 'sistem' && f.din === 'dominanta')!
+    for (const l of LIMBI) {
+      const [, scrisa, q] = fapt.motiv[l].match(/A = \[([^\]]+)\] q (?:este|is) (\d+\/\d+)/)!
+      const A = scrisa.split('; ').map((x) => x.split(' ').map(Number))
+      expect([are('dominanta', A), `${Math.abs(A[1][0])}/${Math.abs(A[1][1])}`]).toEqual([true, q])
+      for (const metoda of ['jacobi', 'gs'] as const) {
+        const M = matriceIteratie(A, metoda)
+        expect(ori(M, M).flat().every((x) => x === 0), metoda).toBe(true)
+      }
+    }
+  })
+
   it('pe coloane, cea mai mare eroare poate crește la un pas Jacobi; pe linii, nu', () => {
     const maxim = (x: number[]) => Math.max(...x.map(Math.abs))
     const A = [[2, 3], [1, 4]]
