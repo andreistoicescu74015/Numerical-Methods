@@ -6,7 +6,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/unitatePlusRang1'
-import { generator, peVector, type M } from './ajutor'
+import { generator, peVector, pozitivDefinita, type M } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa, valoare } from './pagina-tip'
 
@@ -112,6 +112,36 @@ describe('costurile din text, numărate pe calculele scrise din u și v', () => 
       expect(valoare(costDupa(motiv[l], l === 'ro' ? 'trei operații pe linie' : 'three operations per row', l), n) + n / 2).toBe(lung.flopi)
     }
     expect([scurt.radicali, lung.radicali]).toEqual([n, n])
+  })
+})
+
+describe('factorul Cholesky al lui M + aaᵀ, din cel al lui M', () => {
+  // l_kk și a_k devin radicalul sumei pătratelor lor și 0, cu o rotație care schimbă coloana k a lui L și vectorul a
+  const actualizat = (L: M, a: number[]) => {
+    const r = numarator()
+    const [X, b] = [L.map((l) => [...l]), [...a]]
+    for (let k = 0; k < b.length; k++) {
+      const d = Math.sqrt(r.cu(3, X[k][k] ** 2 + b[k] ** 2))
+      const [c, s] = [r.cu(1, X[k][k] / d), r.cu(1, b[k] / d)]
+      X[k][k] = d
+      for (let i = k + 1; i < b.length; i++) [X[i][k], b[i]] = [r.cu(3, c * X[i][k] + s * b[i]), r.cu(3, c * b[i] - s * X[i][k])]
+    }
+    return { X, flopi: r.flopi() }
+  }
+  const suma = (n: number, f: (k: number) => number) => Array.from({ length: n }, (_, k) => f(k + 1)).reduce((s, x) => s + x, 0)
+  it('înmulțirea cu factorul lui I + wwᵀ costă cam cât o factorizare de la început, iar din L și a ies aceleași elemente în O(n²)', () => {
+    for (const n of [1, 2, 5, 8]) {
+      const [A, a] = [pozitivDefinita(n, rnd), intregi(n)]
+      const nou = calculeaza('cholesky', A.map((l, i) => l.map((x, j) => x + a[i] * a[j])))!.L!
+      actualizat(calculeaza('cholesky', A)!.L!, a).X.forEach((l, i) => l.forEach((x, j) => expect(x).toBeCloseTo(nou[i][j], 8)))
+      // elementul (i, j) al produsului: i − j + 1 înmulțiri și i − j adunări; la Cholesky, suma de la coloana j are j − 1 produse
+      const produsul = suma(n, (i) => suma(i, (j) => 2 * (i - j) + 1))
+      const factorizarea = suma(n, (i) => suma(i, (j) => 2 * (j - 1) + (i > j ? 1 : 0)))
+      expect(produsul).toBe(factorizarea + n)
+    }
+    const cost = (n: number) => actualizat(formata(Array(n).fill(0), Array(n).fill(0)), intregi(n)).flopi
+    expect(cost(200) / cost(100)).toBeCloseTo(4, 1)
+    expect([tip.rost.ro.includes('același produs se calculează și direct din L și a'), tip.rost.en.includes('the same product is also computed directly from L and a')]).toEqual([true, true])
   })
 })
 
