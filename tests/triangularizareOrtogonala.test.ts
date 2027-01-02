@@ -11,10 +11,10 @@ import { abatere, aleatoare, generator, ori, ruleaza, transpusa, unitate, vector
 
 const FISE = ['TORT', 'CMMP', 'ORTHT_H', 'ORTHT_HROT'].map((id) => algoritm(id)!.fisa!)
 
-// momentele unei rulari, pas cu pas, cu linia fiecaruia
+// momentele unei rulari, pas cu pas, cu linia fiecaruia; valorile pastrate sunt cele numite in fisa, ca pe pagina
 function momente(f: Fisa, valori: Intrari): { linie: number; m: Moment }[] {
   const program = parseaza(f.sursa)
-  const rez = urma(program, valori)
+  const rez = urma(program, valori, { pastrate: f.pastrate })
   return rez.pasi.map(({ linie }, k) => ({ linie, m: moment(f, program, rez, valori, k) }))
 }
 const tabloul = (v: ReturnType<NonNullable<Fisa['vederi']>[number]['calcul']>): M | null => v && linii(('tablou' in v ? v.tablou : v) as Matrice)
