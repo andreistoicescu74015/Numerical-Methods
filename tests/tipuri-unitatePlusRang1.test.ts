@@ -149,6 +149,8 @@ describe('factorul Cholesky al lui M + aaᵀ, din cel al lui M', () => {
     const cost = (n: number) => actualizat(formata(Array(n).fill(0), Array(n).fill(0)), intregi(n)).flopi
     expect(cost(200) / cost(100)).toBeCloseTo(4, 1)
     expect([tip.rost.ro.includes('același produs se calculează și direct din L și a'), tip.rost.en.includes('the same product is also computed directly from L and a')]).toEqual([true, true])
+    // produsul numărat mai sus este cel al matricelor, nu al elementelor din același loc, care cere doar n(n + 1)/2 înmulțiri
+    expect([tip.rost.ro.includes('Înmulțirea celor două matrice triunghiulare ar costa cam cât o factorizare'), tip.rost.en.includes('Multiplying the two triangular matrices would take about as much as a factorization')]).toEqual([true, true])
   })
 })
 
