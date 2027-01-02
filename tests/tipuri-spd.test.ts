@@ -1,7 +1,7 @@
 // Ce spune pagina matricelor pozitiv definite despre cele zece operații, pe rândul fiecăreia și pentru fiecare fel, costurile
 // ei față de rulări și exemplele din motive, pe care testul comun nu le calculează.
 import { describe, expect, it } from 'vitest'
-import { are } from '../src/natura'
+import { are, oricare } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
@@ -42,8 +42,8 @@ const SEMIDEFINITA = {
     ...DEFINITA.ro,
     inversa: 'se păstrează | când se poate face: A nesingulară',
     G: 'nu se păstrează | când se poate face: A cu submatricele lider nesingulare | se poate opri',
-    GPP: DOAR.ro,
-    ldlt: DOAR.ro,
+    GPP: 'nu se păstrează | pentru A cu submatricele lider nesingulare',
+    ldlt: 'nu se păstrează | când se poate face: A cu submatricele lider nesingulare',
     cholesky: 'se poate opri',
     qr: DOAR.ro,
     pasQR: DOAR.ro,
@@ -52,8 +52,8 @@ const SEMIDEFINITA = {
     ...DEFINITA.en,
     inversa: 'is kept | when it can be done: A nonsingular',
     G: 'is not kept | when it can be done: A with nonsingular leading submatrices | can stop',
-    GPP: DOAR.en,
-    ldlt: DOAR.en,
+    GPP: 'is not kept | for A with nonsingular leading submatrices',
+    ldlt: 'is not kept | when it can be done: A with nonsingular leading submatrices',
     cholesky: 'can stop',
     qr: DOAR.en,
     pasQR: DOAR.en,
@@ -123,6 +123,19 @@ it('semnele lui D hotărăsc numai când factorizarea LDLᵀ există: [0 1; 1 0]
   expect([calculeaza('ldlt', A), are('simetrica', A), are('spd', A)]).toEqual([null, true, false])
   const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'ldlt' && a.are)!.motiv
   expect([/când o matrice simetrică are o factorizare/.test(ro), /when a symmetric matrix has an/.test(en)]).toEqual([true, true])
+})
+
+it('D din LDLᵀ este pozitiv semidefinită când A este, iar pivoții la care se împarte sunt pozitivi', () => {
+  const rnd = generator(41)
+  let singulare = 0
+  for (let k = 0; k < 200; k++) {
+    const A = oricare('semidefinita', [3, 3], rnd) as number[][]
+    if (!are('lider', A)) continue
+    const D = calculeaza('ldlt', A)!.D!
+    expect([are('semidefinita', D), D[0][0] > 0, D[1][1] > 0]).toEqual([true, true, true])
+    if (D[2][2] === 0) singulare++
+  }
+  expect(singulare).toBeGreaterThan(0)
 })
 
 it('exemplele din motive: Jacobi diverge, condițiile de pe elemente nu ajung, iar una semidefinită se scrie LLᵀ', () => {

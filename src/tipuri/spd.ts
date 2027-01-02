@@ -232,14 +232,14 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'GPP',
-      din: 'spd',
+      daca: ['lider'],
       text: {
-        ro: 'Dacă A este simetrică și pozitiv definită, factorul U din PA = LU, cu pivotare parțială, nu este, în general, simetric.',
-        en: 'If A is symmetric and positive definite, the factor U of PA = LU, with partial pivoting, is not, in general, symmetric.',
+        ro: 'Dacă A este simetrică și pozitiv definită, sau simetrică și pozitiv semidefinită, cu submatricele lider principale A[1], ..., A[n−1] nesingulare, factorul U din PA = LU, cu pivotare parțială, nu este, în general, simetric.',
+        en: 'If A is symmetric and positive definite, or symmetric and positive semidefinite, with nonsingular leading principal submatrices A[1], ..., A[n−1], the factor U of PA = LU, with partial pivoting, is not, in general, symmetric.',
       },
       motiv: {
-        ro: 'U este superior triunghiulară, deci este simetrică numai când este diagonală. Sub a_11 poate fi un element mai mare decât el, deci pivotarea parțială schimbă linii și aici: strică simetria blocului rămas și poate da pivoți negativi. Nimic din toate acestea nu este necesar, pentru că fără pivotare toți pivoții sunt pozitivi, iar cel mai mare element în modul nu crește.',
-        en: 'U is upper triangular, so it is symmetric only when it is diagonal. Below a_11 there can be an entry larger than it, so partial pivoting swaps rows here too: it destroys the symmetry of the remaining block and can give negative pivots. None of this is needed, because without pivoting all the pivots are positive and the largest entry in absolute value does not grow.',
+        ro: 'U este superior triunghiulară, deci este simetrică numai când este diagonală. Sub a_11 poate fi un element mai mare decât el, deci pivotarea parțială poate schimba linii și aici: atunci blocul rămas nu mai este, în general, simetric, iar pivoții pot fi și negativi. Nimic din toate acestea nu este necesar, pentru că fără pivotare toți pivoții la care se împarte sunt pozitivi, iar cel mai mare element în modul nu crește.',
+        en: 'U is upper triangular, so it is symmetric only when it is diagonal. Below a_11 there can be an entry larger than it, so partial pivoting can swap rows here too: then the remaining block is, in general, no longer symmetric, and the pivots can also be negative. None of this is needed, because without pivoting all the pivots by which one divides are positive and the largest entry in absolute value does not grow.',
       },
       nuAre: { factor: 'U', natura: 'simetrica' },
       exemplu: {
@@ -271,14 +271,14 @@ const tip: TipMatrice = {
     },
     {
       operatie: 'ldlt',
-      din: 'spd',
+      daca: ['lider'],
       text: {
-        ro: 'Dacă A este simetrică și pozitiv definită, factorul L din A = LDLᵀ nu este, în general, simetric.',
-        en: 'If A is symmetric and positive definite, the factor L of A = LDLᵀ is not, in general, symmetric.',
+        ro: 'Dacă A este simetrică și pozitiv definită, sau simetrică și pozitiv semidefinită, cu submatricele lider principale A[1], ..., A[n−1] nesingulare, factorul L din A = LDLᵀ nu este, în general, simetric.',
+        en: 'If A is symmetric and positive definite, or symmetric and positive semidefinite, with nonsingular leading principal submatrices A[1], ..., A[n−1], the factor L of A = LDLᵀ is not, in general, symmetric.',
       },
       motiv: {
-        ro: 'L are zerouri deasupra diagonalei, deci poate fi simetrică numai când este matricea unitate, adică atunci când A este diagonală. Însușirea trece la D, nu la L.',
-        en: 'L has zeros above the diagonal, so it can be symmetric only when it is the identity matrix, that is when A is diagonal. The property passes to D, not to L.',
+        ro: 'L are zerouri deasupra diagonalei, deci poate fi simetrică numai când este matricea unitate, adică atunci când A este diagonală. Însușirea trece la D, nu la L: când A este pozitiv definită, D este și ea pozitiv definită, iar când A este semidefinită, D este semidefinită.',
+        en: 'L has zeros above the diagonal, so it can be symmetric only when it is the identity matrix, that is when A is diagonal. The property passes to D, not to L: when A is positive definite, D is positive definite too, and when A is semidefinite, D is semidefinite.',
       },
       nuAre: { factor: 'L', natura: 'simetrica' },
       exemplu: { A: [[4, 2], [2, 3]], rezultat: { L: [[1, 0], [0.5, 1]], D: [[4, 0], [0, 2]] } },
@@ -342,8 +342,8 @@ const tip: TipMatrice = {
       },
       formula: 'R^T R = A^2',
       motiv: {
-        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală. Din A = QR rezultă RᵀR = AᵀA = A². Dacă R are diagonala pozitivă, Rᵀ este deci factorul Cholesky al lui A², nu al lui A.',
-        en: 'R is upper triangular, so it is symmetric only when it is diagonal. From A = QR it follows that RᵀR = AᵀA = A². If R has a positive diagonal, Rᵀ is therefore the Cholesky factor of A², not of A.',
+        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală, și la o matrice semidefinită. Din A = QR rezultă RᵀR = AᵀA = A². Dacă R are diagonala pozitivă, Rᵀ este deci factorul Cholesky al lui A², nu al lui A.',
+        en: 'R is upper triangular, so it is symmetric only when it is diagonal, for a semidefinite matrix too. From A = QR it follows that RᵀR = AᵀA = A². If R has a positive diagonal, Rᵀ is therefore the Cholesky factor of A², not of A.',
       },
       nuAre: { factor: 'R', natura: 'simetrica' },
       exemplu: { A: [[3, 4], [4, 8]], rezultat: { Q: [[0.6, -0.8], [0.8, 0.6]], R: [[5, 8.8], [0, 1.6]] } },
