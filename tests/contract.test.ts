@@ -118,6 +118,8 @@ describe('tabelul scris', () => {
     expect(maiIeftin('GPP', 'tridiagonala')).toBe('GPPb')
     // o matrice de permutare este uneori bandă, iar una inferior triunghiulară este uneori diagonală
     expect([maiIeftin('G', 'permutare'), maiIeftin('UTRIS', 'inferior'), maiIeftin('UTRIS', 'superior')]).toEqual([undefined, undefined, undefined])
+    // și nu orice matrice de permutare este simetrică, deși G și S_LU merg doar pe cele pe care merg și variantele simetrice
+    expect(maiIeftin('S_LU', 'permutare')).toBeUndefined()
   })
 
   it('o variantă care a dat rezultatul promis de mai puține ori decât algoritmul nu este numită', () => {

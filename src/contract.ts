@@ -314,17 +314,19 @@ export const TABEL = tabelDin(SCRIS.celule)
 // variantele lui `id` pentru o matrice cu structură
 const variante = (id: string): Algoritm[] => relatii(id).flatMap((r) => (r.fel === 'structura' && r.inversa ? [r.alg] : []))
 
-// Cea mai ieftină variantă a lui `id` pe un tip, dacă este mai ieftină decât el: orice matrice a tipului are zerourile
-// cerute de ea, a dat rezultatul promis cel puțin de atâtea ori ca `id`, iar cei mai mulți flopi ai ei sunt mai puțini
-// decât ai lui.
+// Cea mai ieftină variantă a lui `id` pe un tip, dacă este mai ieftină decât el: orice matrice a tipului are zerourile și
+// simetria cerute de ea, a dat rezultatul promis cel puțin de atâtea ori ca `id`, iar cei mai mulți flopi ai ei sunt mai
+// puțini decât ai lui.
 export function maiIeftin(id: string, tip: Structura): string | undefined {
   const masura = (a: string): Partial<Masura> => {
     const v = TABEL[a]?.[tip]
     return v?.fel === 'garantat' || v?.fel === 'incercat' ? v : {}
   }
   const { flopi = 0, trec = 0 } = masura(id)
-  // un tipar de zerouri este o natură care implică banda
-  const areTiparul = (a: Algoritm) => (principala(a.fisa?.intrari ?? [])?.ipoteze ?? []).every(({ natura: h }) => !h || !implicate(h).has('banda') || implicate(tip).has(h))
+  // un tipar de zerouri este o natură care implică banda; de la una care implică simetria, tipul trebuie să aibă simetria
+  const are = implicate(tip)
+  const areTiparul = (a: Algoritm) =>
+    (principala(a.fisa?.intrari ?? [])?.ipoteze ?? []).every(({ natura: h }) => !h || ((!implicate(h).has('banda') || are.has(h)) && (!implicate(h).has('simetrica') || are.has('simetrica'))))
   return variante(id)
     .filter((a) => masura(a.id).trec! >= trec && masura(a.id).flopi! < flopi && areTiparul(a))
     .sort((a, b) => masura(a.id).flopi! - masura(b.id).flopi!)[0]?.id
