@@ -114,9 +114,9 @@ describe.each(BIBLIOTECA.map((a) => a.id))('%s: banda vine din fișă', (id) => 
       // o singură înălțime pe rulare
       expect(d.inaltime()).toBe(inalta)
       if (d.buton()) await apasa(d.buton())
-      expect(d.etichete()).toEqual((e.notiuni ?? []).map((n) => text(Object.assign(document.createElement('i'), { textContent: notiune(n)!.titlu[limba] }))))
       // indicii se scriu jos, deci din text pleacă "_" și parantezele lor
       const litere = (s: string) => s.normalize('NFKD').replace(/[_^(){}\s]/g, '')
+      expect(d.etichete().map(litere)).toEqual((e.notiuni ?? []).map((n) => litere(notiune(n)!.titlu[limba])))
       expect(litere(d.propozitia())).toBe(litere(e.text[limba]))
     }
   })
