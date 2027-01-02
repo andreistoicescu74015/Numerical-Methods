@@ -73,6 +73,14 @@ describe('ce spun textele, pe matrice anume', () => {
     expect(u33).toBeLessThan(1e-14)
   })
 
+  it('GPP și S_GPP ajung sigur la capăt pe o matrice nesingulară numai în calcul exact', () => {
+    // determinantul exact al lui [1 t; 3 1] este 1 − 3t, iar t = 1/3 rotunjit dă 2⁻⁵⁴; ultimul pivot calculat este 0
+    const A = [[1, 1 / 3], [3, 1]]
+    expect(matrice(ruleaza('GPP', { A }), 'A')[1][1]).toBe(0)
+    expect(() => ruleaza('S_GPP', { A, b: [1, 2] })).toThrow()
+    expect([tip.rost.ro.includes('În calcul exact, pe o matrice nesingulară'), tip.rost.en.includes('In exact arithmetic, on a nonsingular matrix')]).toEqual([true, true])
+  })
+
   it('orice matrice nesingulară este suma a două singulare: prima linie și celelalte', () => {
     const rnd = generator(3)
     for (const n of [2, 3, 5]) {
