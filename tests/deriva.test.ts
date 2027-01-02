@@ -236,7 +236,8 @@ describe('restul paginii', () => {
     const oprit = problema('S_G', valori)
     expect(la(oprit).stare.x).toBeUndefined()
     for (const k of [0, undefined]) expect(la(oprit, k).latimi.get('x')).toEqual([1])
-    // un pseudocod propriu nu are sistem
+    // un pseudocod propriu sau schimbat nu are sistem
+    expect([...la({ ...oprit, sursa: `${oprit.sursa}\ns ← 0` }).latimi.keys()].sort()).toEqual(['A', 'b'])
     expect([...la(propriu('b_1 ← 1 / a_11', valori)).latimi.keys()].sort()).toEqual(['A', 'b'])
   })
 

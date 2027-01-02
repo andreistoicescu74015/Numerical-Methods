@@ -70,6 +70,9 @@ describe('grilele algoritmului', () => {
     // S_GPP: A · x = b, apoi p
     const sGpp = (n: number) => pagina('S_GPP', { A: plina(n), b: Array.from({ length: n }, (_, i) => i + 1) })
     expect(sGpp(5).rulare(LARG)).toEqual(peRanduri)
+    // ecuația are nevoie și de semnele ei, și de spațiile de lângă ele: 1.2 + 4 · 0.6 rem
+    const ecuatia = ['A', 'x', 'b'].reduce((s, nume) => s + latimeGrila(sGpp(5).grile.get(nume)!.latimi, sGpp(5).grile.get(nume)!.loc, true), 0)
+    expect([3.5, 3.7].map((x) => sGpp(5).rulare(ecuatia + x).derulata)).toEqual(['A', null])
     // de la 6 în sus, A se derulează, și când singură pe rândul ei ar încăpea
     const sase = pagina('GPP', { A: plina(6), b: [1, 2, 3, 4, 5, 6] })
     expect(latimeGrila(sase.grile.get('A')!.latimi, sase.grile.get('A')!.loc, true)).toBeLessThan(INGUST)

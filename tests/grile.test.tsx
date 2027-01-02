@@ -228,8 +228,29 @@ describe('așezarea grilelor', () => {
     }
   })
 
-  it('în cele două coloane de sub grile, o explicație nu se rupe', async () => {
-    expect(readFileSync(join(__dirname, '../src/index.css'), 'utf8')).toMatch(/\.explicatii\.jos \.explicatie \{\s*break-inside: avoid;/)
+  it('regulile de stil fără care grilele ar ieși din scenă, s-ar acoperi sau ar fi tăiate pe hârtie', () => {
+    const css = readFileSync(join(__dirname, '../src/index.css'), 'utf8').replace(/\/\*[^]*?\*\//g, '')
+    const reguli = (sursa: string, selector: string) => [...sursa.matchAll(/([^{}]*)\{([^{}]*)\}/g)].filter((m) => m[1].split(',').some((s) => s.trim() === selector)).map((m) => m[2]).join('')
+    const [ecran, hartie] = [css.slice(0, css.indexOf('@media print')), css.slice(css.indexOf('@media print'))]
+    for (const [sursa, selector, regula] of [
+      // comutatoarele, primele în pagină, stau la dreapta fără row-reverse, care ar scoate grilele la stânga
+      [ecran, '.grilele-rularii.alaturi', 'flex-direction: row;'],
+      [ecran, '.alaturi .comutatoare', 'order: 1;'],
+      // lângă o matrice derulată, ecuația rămâne pe un rând; pe hârtie nimic nu se derulează
+      [ecran, '.pe-un-rand .rand-ecuatie', 'flex-wrap: nowrap;'],
+      [hartie, '.pe-un-rand .rand-ecuatie', 'flex-wrap: wrap;'],
+      [hartie, '.cutie-grila.derulata', 'overflow: visible;'],
+      // celulele derulate trec pe sub fâșia numerelor liniilor, iar numele coloanelor nu trec peste ea
+      [ecran, '.derulata .celule::before', "content: '';"],
+      [ecran, '.derulata .celule::before', 'background: var(--fundal);'],
+      [ecran, '.derulata', 'isolation: isolate;'],
+      // o explicație nu se rupe între cele două coloane de sub grile
+      [ecran, '.explicatii.jos .explicatie', 'break-inside: avoid;'],
+    ])
+      expect(reguli(sursa, selector), selector).toContain(regula)
+    // celelalte grile lasă deasupra lor chiar înălțimea titlului ecuației
+    const rem = (selector: string, proprietate: string) => parseFloat(reguli(ecran, selector).split(`${proprietate}: `)[1])
+    expect(rem('.cu-titlu > .cutie-grila', 'margin-top')).toBeCloseTo(rem('.titlu-ecuatie', 'height') + rem('.titlu-ecuatie', 'margin-bottom'), 9)
   })
 
   it('bara de derulare a scenei stă în marginea ei din dreapta: grilele au același loc cu ea și fără ea', async () => {
@@ -251,6 +272,8 @@ describe('așezarea grilelor', () => {
     const ecuatie = gazda.querySelector('.ecuatie')!
     expect([...ecuatie.children].map((c) => c.className)).toEqual(['titlu-ecuatie', 'rand-ecuatie'])
     expect(nume(gazda, '.rand-ecuatie')).toEqual(['B', 'z', 'y'])
+    // aici A are rândul ei, deci nu are cui lăsa loc
+    expect(gazda.querySelector('.cu-titlu')).toBeNull()
     // pe o scenă destul de lată, A stă pe rândul ecuației; înainte de fie B[n,n] titlul nu există încă
     await cuScenaDe(1088, 15, async () => {
       const larga = await la('/?algoritm=MPI')
