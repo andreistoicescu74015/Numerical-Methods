@@ -116,6 +116,17 @@ describe('ce spun textele, pe matrice anume', () => {
     }
   })
 
+  it('numărul de condiționare spune distanța față de mărimea matricei: înmulțită cu 10⁻⁶, matricea este mai aproape de una singulară, iar numărul rămâne', () => {
+    const A = [[2, 1], [1, 1]]
+    const sigma = (M: M) => valoriProprii(ori(transpusa(M), M)).map(Math.sqrt)
+    const [[mic, mare], [mic2, mare2]] = [sigma(A), sigma(A.map((l) => l.map((x) => x * 1e-6)))]
+    expect(mic2 / mic).toBeCloseTo(1e-6, 12)
+    expect(mare2 / mic2).toBeCloseTo(mare / mic, 6)
+    const { motiv } = tip.fapte.find((f) => f.ce === 'dvs')!
+    expect([tip.rost.ro.includes('față de mărimea ei, spune numărul de condiționare'), tip.rost.en.includes('relative to its size, is told by the condition number')]).toEqual([true, true])
+    for (const l of LIMBI) expect(motiv[l]).toContain('σ_n/σ_1')
+  })
+
   it('costul lui S_GPP este ≈ 2n³/3, iar ce scrie pagina despre el este socotit pe aceiași pași', () => {
     const n = 1000
     const f = tip.fapte.find((x) => x.numere?.['2n³/3'])!
