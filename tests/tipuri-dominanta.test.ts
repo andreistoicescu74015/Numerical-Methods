@@ -192,6 +192,14 @@ describe('ce spun motivele', () => {
     }
   })
 
+  it('ecuația −u\'\' + u = f dă o matrice dominantă la orice ordin; fără termenul u, doar la ordinele 1 și 2, dar mereu pozitiv definită', () => {
+    const cu = (d: number, n: number): Matrice => Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? d : Math.abs(i - j) === 1 ? -1 : 0)))
+    for (let n = 1; n <= 7; n++) expect([are('dominanta', cu(2 + 1 / 64, n)), are('dominanta', cu(2, n)), are('spd', cu(2, n))], `n = ${n}`).toEqual([true, n < 3, true])
+    for (const [l, cuvinte] of [['ro', 'cel puțin trei necunoscute'], ['en', 'at least three unknowns']] as const) expect(tip.rost[l]).toContain(cuvinte)
+    // coeficientul mare trebuie să fie pe diagonală: în fiecare ecuație a lui [3 1; 3 1], 3 > 1, iar matricea este singulară
+    expect([are('dominanta', [[3, 1], [3, 1]]), are('nesingulara', [[3, 1], [3, 1]])]).toEqual([false, false])
+  })
+
   it('I − cE este dominantă pe coloane când E are suma 1 pe fiecare coloană și 0 < c < 1', () => {
     for (let k = 0; k < 100; k++) {
       const n = 1 + (k % 6)
