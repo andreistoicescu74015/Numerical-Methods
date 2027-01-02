@@ -1,9 +1,11 @@
 // Ce spune pagina bidiagonală și nu vede testul comun: rândurile celor zece operații, pe pagină și pe fel, costul unui
 // sistem, numărat pe UTRISb și pe o substituție înainte, celălalt produs din exemplu.
 import { describe, expect, it } from 'vitest'
+import { latimiBanda } from '../src/naturi/_comun'
 import { algoritmiiTipului, randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import tip from '../src/tipuri/bidiagonala'
+import hessenberg from '../src/tipuri/hessenberg'
 import { ori, ruleaza } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa, valoare } from './pagina-tip'
@@ -118,6 +120,22 @@ it.each([1, 2, 5, 9])('n = %i: un sistem costă cât scrie, în amândouă felur
     expect([utrisb, inainte(n)]).toEqual([scris('Bx = g'), scris('Bx = g')])
     expect(plina).toBe(scris(l === 'ro' ? 'față de' : 'against'))
   }
+})
+
+// "A doua subdiagonală se poate umple": a câta este, în text și în motiv, se vede pe rezultatul exemplului.
+describe.each([['bidiagonala', tip], ['hessenberg', hessenberg]] as const)('%s: la un produs se umple chiar diagonala numită', (_, pagina) => {
+  const A_CATA = { ro: ['prima', 'a doua', 'a treia'], en: ['first', 'second', 'third'] }
+  const TIPAR = { ro: /(prima|a doua|a treia) (sub|supra)diagonală/giu, en: /(first|second|third) (sub|super)diagonal/giu }
+  it.each(LIMBI)('%s', (l) => {
+    const produse = pagina.afirmatii.flatMap((a) => (a.operatie === 'produs' && a.nuAre ? [a] : []))
+    expect(produse.length).toBe(2)
+    for (const { text, motiv, exemplu } of produse) {
+      const [jos, sus] = latimiBanda(exemplu.rezultat.X!)
+      const spuse = [text, motiv].map((t) => [...t[l].matchAll(TIPAR[l])].map(([, a, parte]) => [A_CATA[l].indexOf(a.toLowerCase()) + 1, parte === 'sub' ? jos : sus]))
+      expect(spuse.map((x) => x.length), text[l]).toEqual([1, 1])
+      for (const [[spusa, aflata]] of spuse) expect(spusa, text[l]).toBe(aflata)
+    }
+  })
 })
 
 it('exemplul cu BW spune în cuvinte și produsul WB', () => {

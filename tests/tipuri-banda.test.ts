@@ -114,14 +114,23 @@ describe.each([['banda', tip], ['hessenberg', hessenberg]] as const)('%s: blocul
   })
 })
 
+const calculat = (e: string, v: Record<'n' | 'r' | 'q', number>): number =>
+  new Function('n', 'r', 'q', `return ${e.replace(/−/gu, '-').replace(/²/gu, '**2').replace(/([nrq)2-9])(?=[nrq(])/gu, '$1*')}`)(v.n, v.r, v.q)
 // prima expresie în n, r și q de după un nume: "n(2rq + r)", "2nr", calculată
 const marginea = (text: string, dupa: string, v: Record<'n' | 'r' | 'q', number>): number => {
   const k = text.indexOf(dupa)
   expect(k, `${dupa}: ${text}`).toBeGreaterThanOrEqual(0)
-  const e = text.slice(k + dupa.length).match(/n\([^()]*\)|\d?nr/u)![0]
-  return new Function('n', 'r', 'q', `return ${e.replace(/²/gu, '**2').replace(/([nrq)2-9])(?=[nrq(])/gu, '$1*')}`)(v.n, v.r, v.q)
+  return calculat(text.slice(k + dupa.length).match(/n\([^()]*\)|\d?nr/u)![0], v)
 }
 const fapt = (cuvinte: string) => tip.fapte.find((f) => f.text.ro.includes(cuvinte))!
+
+it.each(LIMBI)('câte elemente pot fi nenule: câte poziții sunt în bandă, %s', (l) => {
+  const scris = fapt('încape într-un tablou').text[l].match(/(?:cel mult|at most) (n\(.+?\/2 − .+?\/2)/u)![1]
+  for (const [n, r, q] of [[1, 0, 0], [3, 2, 0], [5, 1, 1], [7, 2, 4], [9, 3, 8]]) {
+    const pozitii = Array.from({ length: n * n }, (_, k) => Math.floor(k / n) - (k % n)).filter((d) => d <= r && -d <= q).length
+    expect(calculat(scris, { n, r, q }), `${scris}, n = ${n}, r = ${r}, q = ${q}`).toBe(pozitii)
+  }
+})
 
 describe.each([[3, 1, 1], [6, 2, 1], [7, 0, 3], [7, 3, 0], [8, 3, 4], [40, 2, 3], [40, 1, 1]])('costurile la n = %i, r = %i, q = %i', (n, r, q) => {
   const A = banda(n, r, q, generator(n + r + q))

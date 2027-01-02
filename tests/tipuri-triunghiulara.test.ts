@@ -150,6 +150,18 @@ it('n(n + 1)/2 și n(n − 1)/2 sunt câte poziții stau de o parte a diagonalei
   }
 })
 
+it.each(LIMBI)('1 pe diagonală și −1 deasupra ei: colțul inversei și numărul de condiționare sunt cele scrise, %s', (l) => {
+  const puteri = [...fapt('bine condiționată').text[l].matchAll(/(n · )?2([ⁿ⁻¹²³]+)/gu)]
+  expect(puteri.map((m) => !!m[1])).toEqual([false, true])
+  const [colt, conditionare] = puteri.map(([, n, e]) => (k: number) => (n ? k : 1) * 2 ** new Function('n', `return ${[...e].map((c) => 'n-123'['ⁿ⁻¹²³'.indexOf(c)]).join('')}`)(k))
+  const norma = (A: Matrice) => Math.max(...A.map((r) => r.reduce((s, x) => s + Math.abs(x), 0)))
+  for (const n of [2, 3, 5, 9]) {
+    const T = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : i < j ? -1 : 0)))
+    const X = calculeaza('inversa', T)!.X!
+    expect([X[0][n - 1], norma(T) * norma(X)], `n = ${n}`).toEqual([colt(n), conditionare(n)])
+  }
+})
+
 it('exemplele cu TW spun în cuvinte și produsul WT', () => {
   for (const { exemplu } of tip.afirmatii.filter((a) => a.cu && a.operatie === 'produs')) {
     const { A, B, text } = exemplu as { A: Matrice; B: Matrice; text: Record<'ro' | 'en', string> }

@@ -101,6 +101,14 @@ describe.each(LIMBI)('se păstrează tipul? rândurile celor zece operații, %s'
 
 const fapt = (cuvinte: string) => tip.fapte.find((f) => f.text.ro.includes(cuvinte))!
 
+it.each(LIMBI)('câte zerouri sunt sigur: câte poziții stau sub prima subdiagonală, %s', (l) => {
+  const scris = fapt('spre jumătate').text[l].match(/(?:cel puțin|at least) (.+?) zero/u)![1]
+  for (const n of [1, 2, 3, 6, 9]) {
+    const pozitii = Array.from({ length: n * n }, (_, k) => Math.floor(k / n) - (k % n)).filter((d) => d > 1).length
+    expect(new Function('n', `return 0 + ${scris.replace(/−/gu, '-').replace(/\)\(/gu, ') * (')}`)(n), `${scris}, n = ${n}`).toBe(pozitii)
+  }
+})
+
 it.each([2, 3, 5, 9])('n = %i: un sistem costă cât scrie, iar Gb face la fel de mulți flopi ca GPPb', (n) => {
   const [A, b] = [banda(n, 1, n - 1, generator(n)), Array(n).fill(1)]
   const [gppb, gb] = ['GPPb', 'Gb'].map((id) => ruleaza(id, { A, r: 1, q: n - 1 }).flopi)
