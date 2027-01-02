@@ -193,7 +193,7 @@ const tip: TipMatrice = {
     {
       operatie: 'GPP',
       text: {
-        ro: 'Dacă A are submatricele lider principale nesingulare, și eliminarea cu pivotare parțială merge până la capăt și dă PA = LU, iar factorii L și U au și ei submatricele lider principale nesingulare, ca și matricea PA.',
+        ro: 'Dacă A are submatricele lider principale nesingulare, atunci și eliminarea cu pivotare parțială merge până la capăt și dă PA = LU, iar factorii L și U au și ei submatricele lider principale nesingulare, ca și matricea PA.',
         en: 'If A has nonsingular leading principal submatrices, elimination with partial pivoting too runs to the end and gives PA = LU, and the factors L and U have nonsingular leading principal submatrices too, like the matrix PA.',
       },
       formula: '\\det (PA)^{[k]} = u_{11}\\, u_{22} \\cdots u_{kk}',

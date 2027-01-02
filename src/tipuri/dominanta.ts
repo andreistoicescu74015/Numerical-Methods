@@ -572,7 +572,7 @@ const tip: TipMatrice = {
         en: 'If A is strictly column diagonally dominant, the matrix RQ given by a QR step (A = QR, then RQ) is not, in general, strictly column diagonally dominant.',
       },
       motiv: {
-        ro: 'Motivul este același ca la dominanța pe linii: RQ = QᵀAQ păstrează valorile proprii, nu și mărimile elementelor. Nici o matrice dominantă în amândouă felurile, ca aceea din exemplu, nu dă mereu una dominantă în vreunul dintre ele.',
+        ro: 'Motivul este același ca la dominanța pe linii: RQ = QᵀAQ păstrează valorile proprii, nu și mărimile elementelor. Nici măcar o matrice dominantă în amândouă felurile, ca aceea din exemplu, nu dă mereu una dominantă în vreunul dintre ele.',
         en: 'The reason is the same as for dominance by rows: RQ = QᵀAQ keeps the eigenvalues, not the sizes of the entries. Not even a matrix dominant in both ways, like the one in the example, always gives one dominant in either of them.',
       },
       nuAre: { natura: 'dominantaColoane' },
