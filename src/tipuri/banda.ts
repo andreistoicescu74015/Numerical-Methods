@@ -102,7 +102,7 @@ const tip: TipMatrice = {
         en: 'For i − j > max(r, s), the difference i − j exceeds both r and s, so both terms of the sum a_ij + b_ij are 0. The same holds above, for j − i > max(q, p).',
       },
       are: [{ natura: 'banda', latimi: ([r, q], [s, p]) => [Math.max(r, s), Math.max(q, p)] }],
-      sursa: [{ doc: 'carte', loc: 'secțiunea 1.6' }],
+      sursa: [{ doc: 'carte', loc: 'secțiunea 1.6', pentru: { ro: 'Suma a două benzi cu aceleași lățimi', en: 'The sum of two bands with the same widths' } }],
     },
     {
       operatie: 'suma',
@@ -430,7 +430,7 @@ const tip: TipMatrice = {
       },
       nuAre: { factor: 'R', natura: 'banda', latimi: ([, q]) => [0, q] },
       exemplu: { A: ROTATII.A, rezultat: { R: ROTATII.R } },
-      sursa: [{ doc: 'carte', loc: 'Problema 3.23' }],
+      sursa: [{ doc: 'carte', loc: 'Problema 3.23', pentru: { ro: 'Cazul unei matrice tridiagonale', en: 'The case of a tridiagonal matrix' } }],
     },
     {
       operatie: 'pasQR',
