@@ -212,8 +212,8 @@ const tip: TipMatrice = {
       },
       formula: '(B^{-1})_{ij} = (-1)^{j-i}\\, \\frac{b_{i,i+1} \\cdots b_{j-1,j}}{b_{ii} \\cdots b_{jj}} \\quad (i \\le j)',
       motiv: {
-        ro: 'Coloana j a inversei este soluția x a sistemului Bx = e_j. De la ultima ecuație până la ecuația j + 1 se obține 0, ecuația j dă x_j = 1/b_jj, iar cele de deasupra, b_ii x_i + b_(i,i+1) x_(i+1) = 0, dau x_i = −b_(i,i+1) x_(i+1)/b_ii. Este calculul de la o matrice inferior bidiagonală, făcut de jos în sus.',
-        en: 'Column j of the inverse is the solution x of the system Bx = e_j. From the last equation up to equation j + 1 the result is 0, equation j gives x_j = 1/b_jj, and the ones above, b_ii x_i + b_(i,i+1) x_(i+1) = 0, give x_i = −b_(i,i+1) x_(i+1)/b_ii. It is the computation for a lower bidiagonal matrix, done from the bottom up.',
+        ro: 'Coloana j a inversei este soluția x a sistemului Bx = e_j, unde e_j are 1 pe linia j și 0 în rest. De la ultima ecuație până la ecuația j + 1 se obține 0, ecuația j dă x_j = 1/b_jj, iar cele de deasupra, b_ii x_i + b_(i,i+1) x_(i+1) = 0, dau x_i = −b_(i,i+1) x_(i+1)/b_ii. Este calculul de la o matrice inferior bidiagonală, făcut de jos în sus: și aici produsul de la numărător lipsește pentru i = j și este 0 numai dacă un factor al lui este 0.',
+        en: 'Column j of the inverse is the solution x of the system Bx = e_j, where e_j has 1 in row j and 0 elsewhere. From the last equation up to equation j + 1 the result is 0, equation j gives x_j = 1/b_jj, and the ones above, b_ii x_i + b_(i,i+1) x_(i+1) = 0, give x_i = −b_(i,i+1) x_(i+1)/b_ii. It is the computation for a lower bidiagonal matrix, done from the bottom up: here too there is no product in the numerator for i = j, and it is 0 only if one of its factors is 0.',
       },
       are: [{ natura: 'superior' }],
       proba: ({ A, da: { X } }) => A.some((l, i) => i < l.length - 1 && l[i + 1] === 0) || X!.every((l, i) => l.every((x, j) => i > j || x !== 0)),
@@ -355,8 +355,8 @@ const tip: TipMatrice = {
       },
       formula: '|q_{ii}| = 1, \\quad r_{ij} = q_{ii}\\, b_{ij}',
       motiv: {
-        ro: 'B este și superior triunghiulară, deci Q = BR⁻¹ este superior triunghiulară. Fiind ortogonală, inversa ei este transpusa, care are zerouri deasupra diagonalei, deci Q este diagonală. Din R = QᵀB rezultă apoi R.',
-        en: 'B is upper triangular too, so Q = BR⁻¹ is upper triangular. As it is orthogonal, its inverse is its transpose, which has zeros above the diagonal, so Q is diagonal. From R = QᵀB then follows R.',
+        ro: 'B este și superior triunghiulară, iar R, nesingulară odată cu B, are inversa tot superior triunghiulară, deci Q = BR⁻¹ are zerouri sub diagonală. La fel are și inversa lui Q. Dar Q este ortogonală, deci inversa ei este Qᵀ, care are zerouri deasupra diagonalei. Rămâne doar diagonala. Din QᵀQ = I rezultă apoi că pătratele elementelor ei sunt 1, iar din R = QᵀB rezultă R.',
+        en: 'B is upper triangular too, and the inverse of R, which is nonsingular together with B, is again upper triangular, so Q = BR⁻¹ has zeros below the diagonal. So does the inverse of Q. But Q is orthogonal, so its inverse is Qᵀ, which has zeros above the diagonal. Only the diagonal is left. From QᵀQ = I it then follows that the squares of its entries are 1, and from R = QᵀB follows R.',
       },
       are: [{ factor: 'Q', natura: 'diagonala' }, { factor: 'R', natura: 'bidiagonalaSup' }],
     },
@@ -415,8 +415,8 @@ const tip: TipMatrice = {
         en: 'If B is lower bidiagonal and nonsingular, the factor Q of B = QR is not, in general, lower bidiagonal.',
       },
       motiv: {
-        ro: 'O matrice ortogonală cu zerouri deasupra diagonalei este diagonală. Dacă Q ar fi așa, B = QR ar avea zerouri și sub diagonală, ca R. Așadar, numai când B este diagonală, factorul Q iese inferior bidiagonal.',
-        en: 'An orthogonal matrix with zeros above the diagonal is diagonal. If Q were like that, B = QR would have zeros below the diagonal too, like R. Hence only when B is diagonal does the factor Q come out lower bidiagonal.',
+        ro: 'O matrice ortogonală cu zerouri deasupra diagonalei este diagonală: inversa ei are și ea zerouri deasupra, dar este egală cu transpusa, care le are sub diagonală. Dacă Q ar fi așa, B = QR ar avea zerouri și sub diagonală, ca R. Așadar, numai când B este diagonală, factorul Q iese inferior bidiagonal.',
+        en: 'An orthogonal matrix with zeros above the diagonal is diagonal: its inverse has zeros above it too, but it equals the transpose, which has them below the diagonal. If Q were like that, B = QR would have zeros below the diagonal too, like R. Hence only when B is diagonal does the factor Q come out lower bidiagonal.',
       },
       nuAre: { factor: 'Q', natura: 'bidiagonalaInf' },
       exemplu: { A: CU_NORMA_5.A, rezultat: { Q: CU_NORMA_5.Q, R: CU_NORMA_5.R } },
@@ -546,9 +546,30 @@ const tip: TipMatrice = {
         en: 'If B is lower or upper bidiagonal, BᵀB is tridiagonal and symmetric. The square roots of its eigenvalues are the singular values of B. When B has only nonzero entries on the two diagonals, they are distinct.',
       },
       motiv: {
-        ro: 'Elementul (i, j) al lui BᵀB este produsul scalar al coloanelor i și j ale lui B. Două coloane vecine se întâlnesc pe o singură linie, iar două mai depărtate pe niciuna. Lângă diagonală rămâne deci un singur produs: b_ii b_(i,i+1) la una superior bidiagonală și b_(i+1,i) b_(i+1,i+1) la una inferior bidiagonală. Dacă toate aceste produse sunt nenule, BᵀB este ireductibilă, iar valorile proprii ale unei matrice tridiagonale, simetrice și ireductibile sunt distincte. La calcul BᵀB nu se formează, ci se lucrează direct cu B.',
-        en: 'Entry (i, j) of BᵀB is the dot product of columns i and j of B. Two neighbouring columns meet in a single row, and two that are further apart in none. So next to the diagonal a single product is left: b_ii b_(i,i+1) for an upper bidiagonal one and b_(i+1,i) b_(i+1,i+1) for a lower bidiagonal one. If all these products are nonzero, BᵀB is irreducible, and the eigenvalues of a tridiagonal, symmetric and irreducible matrix are distinct. In the computation BᵀB is not formed; one works directly with B.',
+        ro: 'Elementul (i, j) al lui BᵀB este produsul scalar al coloanelor i și j ale lui B. Două coloane vecine se întâlnesc pe o singură linie, iar două mai depărtate pe niciuna. Lângă diagonală rămâne deci un singur produs: b_ii b_(i,i+1) la una superior bidiagonală și b_(i+1,i) b_(i+1,i+1) la una inferior bidiagonală. Dacă toate aceste produse sunt nenule, BᵀB este ireductibilă, iar valorile ei proprii sunt distincte. La calcul BᵀB nu se formează, ci se lucrează direct cu B.',
+        en: 'Entry (i, j) of BᵀB is the dot product of columns i and j of B. Two neighbouring columns meet in a single row, and two that are further apart in none. So next to the diagonal a single product is left: b_ii b_(i,i+1) for an upper bidiagonal one and b_(i+1,i) b_(i+1,i+1) for a lower bidiagonal one. If all these products are nonzero, BᵀB is irreducible, and its eigenvalues are distinct. In the computation BᵀB is not formed; one works directly with B.',
       },
+      demonstratie: [
+        {
+          text: {
+            ro: 'De demonstrat: dacă B este inferior sau superior bidiagonală și are numai elemente nenule pe cele două diagonale, valorile singulare ale lui B sunt distincte.',
+            en: 'To prove: if B is lower or upper bidiagonal and has only nonzero entries on the two diagonals, the singular values of B are distinct.',
+          },
+        },
+        {
+          text: {
+            ro: 'Fie λ o valoare proprie a lui BᵀB. Fără prima linie și fără ultima coloană, BᵀB − λI este superior triunghiulară, iar pe diagonală are elementele lui BᵀB de sub diagonala principală, toate nenule. Este deci o matrice nesingulară de ordin n − 1, așa că rangul lui BᵀB − λI este cel puțin n − 1.',
+            en: 'Let λ be an eigenvalue of BᵀB. Without the first row and without the last column, BᵀB − λI is upper triangular, and on its diagonal it has the entries of BᵀB right below the main diagonal, all of them nonzero. So it is a nonsingular matrix of order n − 1, and the rank of BᵀB − λI is at least n − 1.',
+          },
+          formula: '(B^T B)_{ij} = 0 \\quad (i > j + 1)',
+        },
+        {
+          text: {
+            ro: 'Vectorii proprii ai lui λ sunt soluțiile nenule ale sistemului (BᵀB − λI)x = 0, deci sunt toți pe o singură dreaptă. Dar o matrice simetrică are atâția vectori proprii independenți cât este ordinul ei, deci BᵀB are tot atâtea valori proprii diferite. Valorile singulare, radicalii lor, sunt și ele diferite.',
+            en: 'The eigenvectors of λ are the nonzero solutions of the system (BᵀB − λI)x = 0, so they all lie on a single line. But a symmetric matrix has as many independent eigenvectors as its order, so BᵀB has just as many different eigenvalues. The singular values, their square roots, are different too.',
+          },
+        },
+      ],
       notiune: 'tridiagonala_jtj',
       proba: (B) => {
         const G = calculeaza('produs', calculeaza('transpusa', B)!.X!, B)!.X!
