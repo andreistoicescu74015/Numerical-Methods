@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { are } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
-import { calculeaza, determinant } from '../src/tipuri/_operatii'
+import { calculeaza, determinant, valoriProprii } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/ortogonala'
-import { generator, norma, ortogonala, peVector, transpusa, vector } from './ajutor'
+import { generator, norma, ori, ortogonala, peVector, transpusa, vector } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa, valoare } from './pagina-tip'
 
@@ -43,6 +43,15 @@ it.each([
     return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
   }
   expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+})
+
+describe('ipotezele fără de care un text al paginii ar fi fals', () => {
+  it('numărul de condiționare este 1 și la o matrice dreptunghiulară: motivul vorbește doar despre cele pătrate', () => {
+    const M = [[1, 0], [0, 1], [0, 0]]
+    expect(valoriProprii(ori(transpusa(M), M))).toEqual([1, 1])
+    const { motiv } = tip.fapte.find((f) => f.ce === 'dvs')!
+    expect([motiv.ro.includes('dar la nicio altă matrice pătrată'), motiv.en.includes('but for no other square matrix')]).toEqual([true, true])
+  })
 })
 
 describe('o rotație și un reflector', () => {
