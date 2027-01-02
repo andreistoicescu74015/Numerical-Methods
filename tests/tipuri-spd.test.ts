@@ -118,6 +118,13 @@ it('Cholesky: √a_kk mărginește elementele liniei k a lui L, nu și pe ale al
   expect([ro.includes('niciun element de pe linia k nu trece'), en.includes('no entry of row k exceeds')]).toEqual([true, true])
 })
 
+it('semnele lui D hotărăsc numai când factorizarea LDLᵀ există: [0 1; 1 0] nu are una', () => {
+  const A = [[0, 1], [1, 0]]
+  expect([calculeaza('ldlt', A), are('simetrica', A), are('spd', A)]).toEqual([null, true, false])
+  const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'ldlt' && a.are)!.motiv
+  expect([/când o matrice simetrică are o factorizare/.test(ro), /when a symmetric matrix has an/.test(en)]).toEqual([true, true])
+})
+
 it('exemplele din motive: Jacobi diverge, condițiile de pe elemente nu ajung, iar una semidefinită se scrie LLᵀ', () => {
   const A = [[5, 4, 4], [4, 5, 4], [4, 4, 5]]
   expect(are('spd', A)).toBe(true)

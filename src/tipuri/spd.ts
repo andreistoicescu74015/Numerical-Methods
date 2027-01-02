@@ -258,8 +258,8 @@ const tip: TipMatrice = {
       formula: 'x^T A\\, x = \\sum_{k=1}^{n} d_k\\, y_k^2',
       semne: ({ n, da }) => ({ x: unX(n), y: ori(transpusa(da.L!), unX(n)) }),
       motiv: {
-        ro: 'Eliminarea fără pivotare merge până la capăt, iar pivoții, toți pozitivi, sunt elementele lui D. Invers, dacă toți d_k sunt pozitivi, matricea este pozitiv definită: cu y = Lᵀx, xᵀAx este suma numerelor d_k y_k², iar y este nenul când x este nenul. Așadar semnele lui D spun dacă o matrice simetrică este pozitiv definită.',
-        en: 'Elimination without pivoting runs to the end, and the pivots, all positive, are the entries of D. Conversely, if all the d_k are positive, the matrix is positive definite: with y = Lᵀx, xᵀAx is the sum of the numbers d_k y_k², and y is nonzero when x is nonzero. So the signs of D tell whether a symmetric matrix is positive definite.',
+        ro: 'Eliminarea fără pivotare merge până la capăt, iar pivoții, toți pozitivi, sunt elementele lui D. Invers, dacă toți d_k sunt pozitivi, matricea este pozitiv definită: cu y = Lᵀx, xᵀAx este suma numerelor d_k y_k², iar y este nenul când x este nenul. Așadar, când o matrice simetrică are o factorizare LDLᵀ, semnele lui D spun dacă ea este pozitiv definită; când nu are, nu este.',
+        en: 'Elimination without pivoting runs to the end, and the pivots, all positive, are the entries of D. Conversely, if all the d_k are positive, the matrix is positive definite: with y = Lᵀx, xᵀAx is the sum of the numbers d_k y_k², and y is nonzero when x is nonzero. So, when a symmetric matrix has an LDLᵀ factorization, the signs of D tell whether it is positive definite; when it has none, it is not.',
       },
       notiune: 'ldlt',
       are: [{ factor: 'L', natura: 'inferior' }, { factor: 'L', natura: 'triunghiularaUnitate' }, { factor: 'D', natura: 'diagonala' }, { factor: 'D', natura: 'spd' }],
