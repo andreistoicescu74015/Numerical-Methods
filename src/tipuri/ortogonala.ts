@@ -57,7 +57,7 @@ const tip: TipMatrice = {
       operatie: 'transpusa',
       text: {
         ro: 'Transpusa unei matrice ortogonale este ortogonală și este chiar inversa ei. Deci și liniile unei matrice ortogonale au norma 1 și sunt perpendiculare două câte două.',
-        en: 'The transpose of an orthogonal matrix is orthogonal and is the inverse itself. So the rows of an orthogonal matrix also have norm 1 and are pairwise perpendicular.',
+        en: 'The transpose of an orthogonal matrix is orthogonal too, and it is the inverse of the given matrix. So the rows of an orthogonal matrix also have norm 1 and are pairwise perpendicular.',
       },
       formula: 'V^T = V^{-1}, \\qquad V V^T = I',
       motiv: {

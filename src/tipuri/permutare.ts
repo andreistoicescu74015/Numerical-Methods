@@ -65,7 +65,7 @@ const tip: TipMatrice = {
       operatie: 'transpusa',
       text: {
         ro: 'Transpusa unei matrice de permutare este o matrice de permutare și este chiar inversa ei.',
-        en: 'The transpose of a permutation matrix is a permutation matrix and is the inverse itself.',
+        en: 'The transpose of a permutation matrix is a permutation matrix too, and it is the inverse of the given matrix.',
       },
       formula: 'A^T = A^{-1}',
       motiv: {
