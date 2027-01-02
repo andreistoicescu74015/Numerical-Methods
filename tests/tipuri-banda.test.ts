@@ -66,6 +66,8 @@ it('suma a două matrice bandă iese din tip exact când spune condiția', () =>
   expect(pierdute.filter(Boolean).length).toBeGreaterThan(50)
 })
 
+it('p și s sunt doar lățimile lui B, nu și elementele altcuiva', () => expect(JSON.stringify(tip)).not.toMatch(/(?<![\p{L}\\])[ps]_/u))
+
 // Testul comun nu compară literele r, q, s, p dintr-un text cu nimic: aici, ce urmează după fiecare "cel mult" este, în
 // ordine, ce stă după fiecare ">" din formulă.
 describe('lățimile spuse în cuvinte sunt cele din formulă', () => {

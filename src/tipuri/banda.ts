@@ -59,8 +59,8 @@ const tip: TipMatrice = {
   naturi: ['banda'],
   litere: { A: 'A', B: 'B' },
   notatie: {
-    ro: 'A este o matrice bandă de ordin n, cu elementele a_ij, de lățime inferioară r și de lățime superioară q: a_ij = 0 pentru i − j > r sau j − i > q. Pot fi deci nenule doar diagonala principală, primele r diagonale de sub ea și primele q de deasupra ei. B este și ea o matrice bandă, cu elementele b_ij, de lățime inferioară s și de lățime superioară p. Lățimile sunt margini: o matrice de lățimi r și q este bandă și cu lățimi mai mari, iar de obicei se iau cele mai mici care se potrivesc. De la ordinul 3, cel puțin una dintre ele este mai mică decât n − 1; altfel banda ar cuprinde toată matricea. A[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui A, iar I este matricea unitate. Aici matricele de acest tip sunt pătrate; aceleași zerouri definesc tipul și pentru o matrice cu m linii și n coloane.',
-    en: 'A is a banded matrix of order n, with entries a_ij, of lower width r and of upper width q: a_ij = 0 for i − j > r or j − i > q. So only the main diagonal, the first r diagonals below it and the first q above it can be nonzero. B is a banded matrix too, with entries b_ij, of lower width s and of upper width p. The widths are bounds: a matrix of widths r and q is also banded with larger widths, and usually the smallest ones that fit it are taken. From order 3 on, at least one of them is smaller than n − 1; otherwise the band would hold the whole matrix. A[k] is the leading principal submatrix of order k, made of the first k rows and k columns of A, and I is the identity matrix. Here the matrices of this type are square; the same zeros define the type for a matrix with m rows and n columns too.',
+    ro: 'A este o matrice bandă de ordin n, cu elementele a_ij, de lățime inferioară r și de lățime superioară q: a_ij = 0 pentru i − j > r sau j − i > q. Pot fi deci nenule doar diagonala principală, primele r diagonale de sub ea și primele q de deasupra ei. B este și ea o matrice bandă, cu elementele b_ij, de lățime inferioară s și de lățime superioară p. Lățimile sunt margini: o matrice de lățimi r și q este bandă și cu lățimi mai mari, iar de obicei se iau cele mai mici care se potrivesc; la o matrice simetrică acestea sunt egale, deci se ia q = r. De la ordinul 3, cel puțin una dintre ele este mai mică decât n − 1; altfel banda ar cuprinde toată matricea. În A = QR, q_ij și r_ij, cu doi indici, sunt elementele lui Q și R, iar q și r, fără indici, rămân lățimile lui A. A[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui A, iar I este matricea unitate. Aici matricele de acest tip sunt pătrate; aceleași zerouri definesc tipul și pentru o matrice cu m linii și n coloane.',
+    en: 'A is a banded matrix of order n, with entries a_ij, of lower width r and of upper width q: a_ij = 0 for i − j > r or j − i > q. So only the main diagonal, the first r diagonals below it and the first q above it can be nonzero. B is a banded matrix too, with entries b_ij, of lower width s and of upper width p. The widths are bounds: a matrix of widths r and q is also banded with larger widths, and usually the smallest ones that fit it are taken; for a symmetric matrix these are equal, so q = r is taken. From order 3 on, at least one of them is smaller than n − 1; otherwise the band would hold the whole matrix. In A = QR, q_ij and r_ij, with two indices, are the entries of Q and R, and q and r, without indices, stay the widths of A. A[k] is the leading principal submatrix of order k, made of the first k rows and k columns of A, and I is the identity matrix. Here the matrices of this type are square; the same zeros define the type for a matrix with m rows and n columns too.',
   },
   rost: {
     ro: 'Banda cuprinde multe alte tipuri, fiecare cu lățimile lui: diagonala are r = q = 0, cea tridiagonală r = q = 1, cea superior triunghiulară r = 0 și q = n − 1, cea superior Hessenberg r = 1 și q = n − 1. O bandă îngustă apare când fiecare ecuație leagă o necunoscută doar de câteva cu numere apropiate de al ei. De exemplu, săgeata u a unei grinzi încărcate verifică o ecuație cu derivata a patra. Dacă x_i aproximează valoarea lui u în al i-lea dintre punctele unei împărțiri egale, cu pasul h, derivata a patra se înlocuiește cu (x_(i−2) − 4x_(i−1) + 6x_i − 4x_(i+1) + x_(i+2))/h⁴, deci r = q = 2. Pe o placă ajunsă la echilibru termic, temperaturile din punctele unei rețele se aproximează cu soluția unui sistem în care fiecare ecuație leagă un punct doar de vecinii lui din stânga, din dreapta, de sus și de jos. Cu 30 × 30 de puncte, numerotate rând cu rând, vecinii de sus și de jos au numere cu 30 mai mici și mai mari: n = 900 și r = q = 30. Când r și q sunt cel puțin 1 și mult mai mici decât n, memoria crește proporțional cu n(r + q), iar costul unui sistem, fără pivotare, proporțional cu nrq, în loc de n² și n³.',
@@ -178,8 +178,8 @@ const tip: TipMatrice = {
         en: 'If A is a nonsingular banded matrix with widths r and q, its inverse can have all its entries nonzero, but it is not an arbitrary matrix: the block of the first k + q rows and the last n − k columns of the inverse has rank q, for every k from 1 to n − q.',
       },
       motiv: {
-        ro: 'Blocul acesta cuprinde colțul din dreapta sus al inversei, deci partea ei de deasupra diagonalei se poate scrie cu puține numere. Pentru o matrice tridiagonală q = 1, iar elementele de pe diagonală și de deasupra ei sunt, când toate cele de pe prima supradiagonală a lui A sunt nenule, produse p_i q_j dintre un număr care ține de linie și unul care ține de coloană. Același lucru are loc sub diagonală, cu r în locul lui q: se aplică rezultatul matricei Aᵀ.',
-        en: 'This block contains the upper right corner of the inverse, so the part of it above the diagonal can be written with few numbers. For a tridiagonal matrix q = 1, and the entries on the diagonal and above it are, when all those on the first superdiagonal of A are nonzero, products p_i q_j of a number that depends on the row and one that depends on the column. The same holds below the diagonal, with r in place of q: the result is applied to the matrix Aᵀ.',
+        ro: 'Blocul acesta cuprinde colțul din dreapta sus al inversei, deci partea ei de deasupra diagonalei se poate scrie cu puține numere. Pentru o matrice tridiagonală q = 1, iar elementele de pe diagonală și de deasupra ei sunt, când toate cele de pe prima supradiagonală a lui A sunt nenule, produse y_i z_j dintre un număr care ține de linie și unul care ține de coloană. Același lucru are loc sub diagonală, cu r în locul lui q: se aplică rezultatul matricei Aᵀ.',
+        en: 'This block contains the upper right corner of the inverse, so the part of it above the diagonal can be written with few numbers. For a tridiagonal matrix q = 1, and the entries on the diagonal and above it are, when all those on the first superdiagonal of A are nonzero, products y_i z_j of a number that depends on the row and one that depends on the column. The same holds below the diagonal, with r in place of q: the result is applied to the matrix Aᵀ.',
       },
       semne: (c) => ({ ...latimile(c), X: c.da.X! }),
       demonstratie: [
@@ -340,8 +340,8 @@ const tip: TipMatrice = {
       operatie: 'ldlt',
       daca: ['simetrica', 'lider'],
       text: {
-        ro: 'Dacă A este o matrice bandă simetrică, deci cu q = r, și submatricele ei lider principale A[1], ..., A[n−1] sunt nesingulare, atunci A = LDLᵀ, în care D este diagonală, iar L are cel mult r diagonale nenule sub cea principală, cele mai apropiate de ea.',
-        en: 'If A is a symmetric banded matrix, hence with q = r, and its leading principal submatrices A[1], ..., A[n−1] are nonsingular, then A = LDLᵀ, in which D is diagonal, and L has at most r nonzero diagonals below the main one, the nearest to it.',
+        ro: 'Dacă A este o matrice bandă simetrică, cu q = r, și submatricele ei lider principale A[1], ..., A[n−1] sunt nesingulare, atunci A = LDLᵀ, în care D este diagonală, iar L are cel mult r diagonale nenule sub cea principală, cele mai apropiate de ea.',
+        en: 'If A is a symmetric banded matrix, with q = r, and its leading principal submatrices A[1], ..., A[n−1] are nonsingular, then A = LDLᵀ, in which D is diagonal, and L has at most r nonzero diagonals below the main one, the nearest to it.',
       },
       formula: 'l_{ij} = 0 \\quad (i - j > r)',
       semne: latimile,
@@ -358,8 +358,8 @@ const tip: TipMatrice = {
       operatie: 'cholesky',
       daca: ['spd'],
       text: {
-        ro: 'Dacă A este o matrice bandă simetrică și pozitiv definită, deci cu q = r, factorul Cholesky L din A = LLᵀ are cel mult r diagonale nenule sub cea principală, cele mai apropiate de ea.',
-        en: 'If A is a banded matrix that is symmetric and positive definite, hence with q = r, the Cholesky factor L of A = LLᵀ has at most r nonzero diagonals below the main one, the nearest to it.',
+        ro: 'Dacă A este o matrice bandă simetrică și pozitiv definită, cu q = r, factorul Cholesky L din A = LLᵀ are cel mult r diagonale nenule sub cea principală, cele mai apropiate de ea.',
+        en: 'If A is a banded matrix that is symmetric and positive definite, with q = r, the Cholesky factor L of A = LLᵀ has at most r nonzero diagonals below the main one, the nearest to it.',
       },
       formula: 'l_{ij} = 0 \\quad (i - j > r)',
       semne: latimile,
@@ -387,8 +387,8 @@ const tip: TipMatrice = {
       demonstratie: [
         {
           text: {
-            ro: 'De demonstrat: dacă A este o matrice bandă nesingulară de lățimi r și q, iar A = QR cu Q ortogonală și R superior triunghiulară, atunci q_ij = 0 pentru i − j > r și r_ij = 0 pentru j − i > q + r. Cu doi indici, r_ij este un element al lui R; fără indici, r este lățimea inferioară.',
-            en: 'To prove: if A is a nonsingular banded matrix with widths r and q, and A = QR with Q orthogonal and R upper triangular, then q_ij = 0 for i − j > r and r_ij = 0 for j − i > q + r. With two indices, r_ij is an entry of R; without indices, r is the lower width.',
+            ro: 'De demonstrat: dacă A este o matrice bandă nesingulară de lățimi r și q, iar A = QR cu Q ortogonală și R superior triunghiulară, atunci q_ij = 0 pentru i − j > r și r_ij = 0 pentru j − i > q + r.',
+            en: 'To prove: if A is a nonsingular banded matrix with widths r and q, and A = QR with Q orthogonal and R upper triangular, then q_ij = 0 for i − j > r and r_ij = 0 for j − i > q + r.',
           },
         },
         {
@@ -445,8 +445,8 @@ const tip: TipMatrice = {
       operatie: 'pasQR',
       daca: ['simetrica', 'nesingulara'],
       text: {
-        ro: 'Dacă A este o matrice bandă simetrică și nesingulară, deci cu q = r, matricea RQ dată de un pas QR este simetrică și are cel mult r diagonale nenule sub cea principală și cel mult r deasupra ei, cele mai apropiate de ea.',
-        en: 'If A is a symmetric and nonsingular banded matrix, hence with q = r, the matrix RQ given by a QR step is symmetric and has at most r nonzero diagonals below the main one and at most r above it, the nearest to it.',
+        ro: 'Dacă A este o matrice bandă simetrică și nesingulară, cu q = r, matricea RQ dată de un pas QR este simetrică și are cel mult r diagonale nenule sub cea principală și cel mult r deasupra ei, cele mai apropiate de ea.',
+        en: 'If A is a symmetric and nonsingular banded matrix, with q = r, the matrix RQ given by a QR step is symmetric and has at most r nonzero diagonals below the main one and at most r above it, the nearest to it.',
       },
       formula: '(RQ)_{ij} = 0 \\quad (i - j > r), \\qquad (RQ)_{ij} = 0 \\quad (j - i > r)',
       semne: latimile,
@@ -551,8 +551,8 @@ const tip: TipMatrice = {
       ce: 'sistem',
       daca: ['spd'],
       text: {
-        ro: 'Dacă A este o matrice bandă simetrică și pozitiv definită, deci cu q = r, factorizarea Cholesky cu buclele oprite la marginea benzii cere cel mult n(r² + 2r) flopi și n radicali, față de cel mult n(2r² + r) flopi pentru A = LU. Când r crește, raportul lor se apropie de 1/2; pentru r = 1, flopii sunt la fel de mulți.',
-        en: 'If A is a banded matrix that is symmetric and positive definite, hence with q = r, the Cholesky factorization with its loops stopped at the edge of the band takes at most n(r² + 2r) flops and n square roots, against at most n(2r² + r) flops for A = LU. As r grows, their ratio approaches 1/2; for r = 1, there are just as many flops.',
+        ro: 'Dacă A este o matrice bandă simetrică și pozitiv definită, cu q = r, factorizarea Cholesky cu buclele oprite la marginea benzii cere cel mult n(r² + 2r) flopi și n radicali, față de cel mult n(2r² + r) flopi pentru A = LU. Când r crește, raportul lor se apropie de 1/2; pentru r = 1, flopii sunt la fel de mulți.',
+        en: 'If A is a banded matrix that is symmetric and positive definite, with q = r, the Cholesky factorization with its loops stopped at the edge of the band takes at most n(r² + 2r) flops and n square roots, against at most n(2r² + r) flops for A = LU. As r grows, their ratio approaches 1/2; for r = 1, there are just as many flops.',
       },
       formula: 'C \\le n\\, (r^2 + 2 r)',
       semne: ({ n, A }) => {
