@@ -230,7 +230,7 @@ C(k+1:n, k+1:n) ← M1 - M5 + M6 + M7`,
       text: { ro: 'blocurile lui C, doar din adunări și scăderi, încă 8; de exemplu, în C_12 = M_4 + M_6 = (A_11 + A_12) B_22 + A_11 (B_12 − B_22) termenii cu A_11 B_22 se anulează și rămâne regula obișnuită, A_11 B_12 + A_12 B_22, iar la fel se verifică și celelalte trei', en: 'the blocks of C, from additions and subtractions only, 8 more; for instance, in C_12 = M_4 + M_6 = (A_11 + A_12) B_22 + A_11 (B_12 − B_22) the terms with A_11 B_22 cancel and the usual rule remains, A_11 B_12 + A_12 B_22, and the other three are checked in the same way' },
     },
   ],
-  notiuni: ['matrice', 'matmul', 'flop'],
+  notiuni: ['matrice', 'matmul', 'flop', 'depasire'],
 
   legaturi: [
     {
