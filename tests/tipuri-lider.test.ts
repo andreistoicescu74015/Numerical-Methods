@@ -87,8 +87,17 @@ it('A = LU, cu 1 pe diagonala lui L, este unică exact când A este de tipul ace
     const A = ori(L, U)
     expect(ori(ori(L, M), altaU)).toEqual(A)
     expect([altaU.every((l, i) => l.every((x, j) => i <= j || x === 0)), are('lider', A)]).toEqual([true, false])
+    // LDLᵀ cu d_k = 0: coloana k a lui L, sub diagonală, poate fi oricare
+    const D = U.map((l, i) => l.map((x, j) => (i === j ? x : 0)))
+    const altaL = L.map((l, i) => l.map((x, j) => (j === r && i > r ? x + 1 + intreg() ** 2 : x)))
+    const [S, S2] = [L, altaL].map((X) => ori(ori(X, D), transpusa(X)))
+    expect([S2, are('lider', S)]).toEqual([S, false])
   }
   for (const l of LIMBI) expect(tip.rost[l]).toMatch(/există și este unică exact când|exists and is unique exactly when/)
+  // începutul paginii spune de unde știe, iar motivul factorizării colțurilor are amândouă direcțiile
+  expect(tip.sursa).toContainEqual(expect.objectContaining({ doc: 'slide', titlu: 'Factorizari LU' }))
+  const { ro, en } = tip.fapte.find((f) => f.titlu?.ro === 'Factorizarea colțurilor')!.motiv
+  expect([ro, en]).toEqual([expect.stringMatching(/sunt unici.*Invers, .*nu este unică.*LDLᵀ/), expect.stringMatching(/are unique.*Conversely, .*is not unique.*LDLᵀ/)])
 })
 
 it('motivele: colțul inversei ține de blocul din dreapta jos al lui A, iar P are colțurile nesingulare numai când este I', () => {
