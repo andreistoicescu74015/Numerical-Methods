@@ -10,11 +10,10 @@ import { abatereProdus, factorR, subDiagonala, verificaProdus } from './_nescala
 
 const ROTATIE: Sursa = { doc: 'slide', curs: 'IV', titlu: 'Transformari ortogonale - rotatii' }
 
-// P_(k,k+1), de ordinul n + 1, din c_k si s_k; cand amandoua sunt 0, ca la un pas sarit, matricea unitate
+// P_(k,k+1), de ordinul n + 1, din c_k si s_k
 function rotatia({ stare }: Pick<Moment, 'stare'>, k: number): Matrice {
   const [c, s] = [vector(stare, 'c').d, vector(stare, 's').d].map((v) => v[k - 1])
   const P = identitate(matrice(stare, 'H').m)
-  if (c === 0 && s === 0) return P
   scrie(P, c, k, k)
   scrie(P, s, k, k + 1)
   scrie(P, -s, k + 1, k)
