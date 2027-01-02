@@ -53,11 +53,18 @@ describe('ipotezele fără de care un text al paginii ar fi fals', () => {
     expect([motiv.ro.includes('dar la nicio altă matrice pătrată'), motiv.en.includes('but for no other square matrix')]).toEqual([true, true])
   })
 
-  it('înmulțirea adaugă rotunjirile ei: pe un vector fără nicio eroare, rezultatul are una', () => {
-    const y = peVector([[0.6, -0.8], [0.8, 0.6]], [1, 1])
-    expect(y).not.toEqual([-0.2, 1.4])
+  it('la eroarea vectorului se adaugă rotunjirile numerelor din V și cele ale înmulțirii: pe un vector fără nicio eroare se văd amândouă', () => {
+    const [c, s] = [0.6, 0.8]
+    const y = peVector([[c, -s], [s, c]], [1, 1])
+    // 2⁶⁰x este întreg pentru fiecare număr de aici, deci sumele se fac exact
+    const intreg = (x: number) => BigInt(x * 2 ** 60)
+    // prima componentă: înmulțirea nu rotunjește nimic, și totuși nu este −1/5, pentru că 3/5 și 4/5 sunt rotunjite
+    expect(intreg(y[0])).toBe(intreg(c) - intreg(s))
+    expect(5n * intreg(y[0])).not.toBe(-(2n ** 60n))
+    // a doua: rotunjește și înmulțirea
+    expect(intreg(y[1])).not.toBe(intreg(s) + intreg(c))
     expect(norma(y.map((e, i) => e - [-0.2, 1.4][i]))).toBeLessThan(1e-15)
-    expect([tip.rost.ro.includes('se adaugă numai rotunjirile înmulțirii'), tip.rost.en.includes('only the rounding of the multiplication is added')]).toEqual([true, true])
+    expect([tip.rost.ro.includes('numai rotunjiri: ale numerelor care dau matricea V și ale înmulțirii'), tip.rost.en.includes('only rounding is added to it: that of the numbers that give the matrix V and that of the multiplication')]).toEqual([true, true])
   })
 })
 
