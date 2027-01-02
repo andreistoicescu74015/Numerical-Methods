@@ -38,10 +38,10 @@ describe('verificarea lui GPC', () => {
   })
 })
 
-it('un algoritm nu scrie o relație cu unul pe care îl apelează: apelul se citește din pseudocod', () => {
+it('un algoritm scrie o relație cu unul pe care îl apelează doar ca altă metodă pentru aceeași problemă: apelul se citește din pseudocod, comparația nu', () => {
   const scrise = BIBLIOTECA.flatMap((a) => {
     const { apeluri } = inventar(parseaza(a.sursa))
-    return a.fisa!.legaturi.filter((l) => apeluri.has(l.cu)).map((l) => `${a.id}: ${l.cu}`)
+    return a.fisa!.legaturi.filter((l) => apeluri.has(l.cu) && !(l.fel === 'metoda' && algoritm(l.cu)!.fisa!.problema === a.fisa!.problema)).map((l) => `${a.id}: ${l.cu}`)
   })
   expect(scrise).toEqual([])
 })
