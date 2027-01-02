@@ -52,6 +52,13 @@ describe('ipotezele fără de care un text al paginii ar fi fals', () => {
     const { motiv } = tip.fapte.find((f) => f.ce === 'dvs')!
     expect([motiv.ro.includes('dar la nicio altă matrice pătrată'), motiv.en.includes('but for no other square matrix')]).toEqual([true, true])
   })
+
+  it('înmulțirea adaugă rotunjirile ei: pe un vector fără nicio eroare, rezultatul are una', () => {
+    const y = peVector([[0.6, -0.8], [0.8, 0.6]], [1, 1])
+    expect(y).not.toEqual([-0.2, 1.4])
+    expect(norma(y.map((e, i) => e - [-0.2, 1.4][i]))).toBeLessThan(1e-15)
+    expect([tip.rost.ro.includes('se adaugă numai rotunjirile înmulțirii'), tip.rost.en.includes('only the rounding of the multiplication is added')]).toEqual([true, true])
+  })
 })
 
 describe('o rotație și un reflector', () => {
