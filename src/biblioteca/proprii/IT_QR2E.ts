@@ -314,7 +314,7 @@ pentru k = 1 : n-1
       {
         text: { ro: 'H′R, adică RH, față de 0 sub prima subdiagonală, raportat la mărimea lui H și a termenilor lui M', en: 'H′R, that is RH, against 0 below the first subdiagonal, relative to the size of H and of the terms of M' },
         fel: 'reziduu',
-        valoare: subSubdiagonala(produs(nou, R)) / (scara(H.d) * marime),
+        valoare: subSubdiagonala(produs(nou, R)) / scara(H.d) / marime,
       },
       {
         text: { ro: 'cel mai mare modul al unui element de sub prima subdiagonală a lui H′, față de cel mai mare din H', en: 'the largest absolute value of an entry below the first subdiagonal of H′, against the largest in H' },

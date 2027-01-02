@@ -9,6 +9,7 @@ import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { emitePython } from '../src/motor/python'
 import type { Matrice, Vector } from '../src/motor/valori'
+import { verifica } from '../src/motor/verificare'
 
 const faraPython = spawnSync('python', ['-c', 'import numpy'], { encoding: 'utf8' }).status !== 0
 
@@ -67,5 +68,15 @@ describe('IT_QR2E când zerourile lui H′ ies mult mai mari decât rotunjirile'
     const abateri = granite(program, rez).map((g) => invariant(alg, program, rez, intrari, g.pas)!.abatere)
     expect(abateri).toHaveLength(4)
     expect(Math.max(...abateri)).toBeLessThan(1e-12)
+  })
+})
+
+describe('verificarea lui IT_QR2E', () => {
+  it('dă un număr pe fiecare rând și când produsul dintre mărimea lui H și cea a termenilor lui M iese 0', () => {
+    const alg = algoritm('IT_QR2E')!
+    // H are ordinul 2⁻⁴⁰⁰, iar termenii lui M, 2⁻⁸⁰⁰: 2⁻¹²⁰⁰ nu încape în dubla precizie
+    const intrari = { H: [[4, 1, 2], [3, 1, -1], [0, 1, 1]].map((l) => l.map((x) => x * 2 ** -400)) }
+    const rez = urma(parseaza(alg.sursa), intrari)
+    expect(verifica(alg, intrari, rez.stare, rez.scalari).filter((r) => !Number.isFinite(r.valoare)).map((r) => r.text.ro)).toEqual([])
   })
 })
