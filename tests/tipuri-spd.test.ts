@@ -105,6 +105,12 @@ it('produsul a două definite poate da un număr negativ: matricele și vectorul
   }
 })
 
+it('la eliminare un element anume poate crește, deci motivele vorbesc despre cel mai mare în modul', () => {
+  const A = [[2, 1, 1], [1, 2, 0], [1, 0, 2]]
+  expect([are('spd', A), calculeaza('G', A)!.U![1]]).toEqual([true, [0, 1.5, -0.5]])
+  for (const { motiv } of tip.afirmatii) expect(`${motiv.ro} ${motiv.en}`).not.toMatch(/elementele nu cresc|the entries do not grow/)
+})
+
 it('exemplele din motive: Jacobi diverge, condițiile de pe elemente nu ajung, iar una semidefinită se scrie LLᵀ', () => {
   const A = [[5, 4, 4], [4, 5, 4], [4, 4, 5]]
   expect(are('spd', A)).toBe(true)

@@ -129,6 +129,13 @@ describe('ce spun motivele', () => {
     expect([are('dominanta', A), are('dominantaColoane', B), plus(A, B), inVreunFel(plus(A, B))]).toEqual([true, true, [[2, 5], [5, 12]], false])
   })
 
+  it('la eliminare un element anume poate crește de mai multe ori, deci motivele vorbesc despre cel mai mare în modul', () => {
+    // a_23 = 1 ajunge −19, iar cel mai mare element rămâne 100
+    const A = [[100, 40, 40], [50, 100, 1], [0, 0, 10]]
+    expect([are('dominanta', A), calculeaza('G', A)!.U![1]]).toEqual([true, [0, 80, -19]])
+    for (const { motiv } of [...tip.afirmatii, ...tip.fapte]) expect(`${motiv.ro} ${motiv.en}`).not.toMatch(/(?<!\p{L})elementele (?:nu cresc|pot crește)|the entries (?:do not|can) grow/u)
+  })
+
   it('inversa: la ordinul 2 trece în felul celălalt, la ordinul 3 în exemple nu este în niciun fel', () => {
     for (const [fel, altul] of [felurile, [...felurile].reverse()]) for (let k = 0; k < 100; k++) expect(are(altul, calculeaza('inversa', oMatrice(fel, 2))!.X!)).toBe(true)
     const exemple = tip.afirmatii.filter((a) => a.operatie === 'inversa' && a.nuAre).map((a) => (a.exemplu as { rezultat: { X: Matrice } }).rezultat.X)

@@ -196,8 +196,8 @@ const tip: TipMatrice = {
       formula: '|u_{ij}| \\le M',
       semne: ({ A }) => ({ M: mareDiagonala(A) }),
       motiv: {
-        ro: 'Un pas scade din elementul diagonal a_ii numărul a_i1²/a_11, deci elementele diagonale ale blocului rămas nu cresc. Blocul este și el pozitiv definit, iar la o astfel de matrice cel mai mare element în modul este pe diagonală. Liniile lui U sunt prime linii ale acestor blocuri. Așadar elementele nu cresc deloc în timpul eliminării, de aceea ea este aici stabilă fără pivotare.',
-        en: 'A step subtracts from the diagonal entry a_ii the number a_i1²/a_11, so the diagonal entries of the remaining block do not grow. The block is positive definite too, and for such a matrix the largest entry in absolute value is on the diagonal. The rows of U are first rows of these blocks. So the entries do not grow at all during the elimination, which is why it is stable here without pivoting.',
+        ro: 'Un pas scade din elementul diagonal a_ii numărul a_i1²/a_11, deci elementele diagonale ale blocului rămas nu cresc. Blocul este și el pozitiv definit, iar la o astfel de matrice cel mai mare element în modul este pe diagonală. Liniile lui U sunt prime linii ale acestor blocuri. Așadar cel mai mare element în modul nu crește în timpul eliminării, de aceea ea este aici stabilă fără pivotare.',
+        en: 'A step subtracts from the diagonal entry a_ii the number a_i1²/a_11, so the diagonal entries of the remaining block do not grow. The block is positive definite too, and for such a matrix the largest entry in absolute value is on the diagonal. The rows of U are first rows of these blocks. So the largest entry in absolute value does not grow during the elimination, which is why it is stable here without pivoting.',
       },
       notiune: 'stabilitate',
       seFace: true,
@@ -238,8 +238,8 @@ const tip: TipMatrice = {
         en: 'If A is symmetric and positive definite, the factor U of PA = LU, with partial pivoting, is not, in general, symmetric.',
       },
       motiv: {
-        ro: 'U este superior triunghiulară, deci este simetrică numai când este diagonală. Sub a_11 poate fi un element mai mare decât el, deci pivotarea parțială schimbă linii și aici: strică simetria blocului rămas și poate da pivoți negativi. Nimic din toate acestea nu este necesar, pentru că fără pivotare toți pivoții sunt pozitivi, iar elementele nu cresc.',
-        en: 'U is upper triangular, so it is symmetric only when it is diagonal. Below a_11 there can be an entry larger than it, so partial pivoting swaps rows here too: it destroys the symmetry of the remaining block and can give negative pivots. None of this is needed, because without pivoting all the pivots are positive and the entries do not grow.',
+        ro: 'U este superior triunghiulară, deci este simetrică numai când este diagonală. Sub a_11 poate fi un element mai mare decât el, deci pivotarea parțială schimbă linii și aici: strică simetria blocului rămas și poate da pivoți negativi. Nimic din toate acestea nu este necesar, pentru că fără pivotare toți pivoții sunt pozitivi, iar cel mai mare element în modul nu crește.',
+        en: 'U is upper triangular, so it is symmetric only when it is diagonal. Below a_11 there can be an entry larger than it, so partial pivoting swaps rows here too: it destroys the symmetry of the remaining block and can give negative pivots. None of this is needed, because without pivoting all the pivots are positive and the largest entry in absolute value does not grow.',
       },
       nuAre: { factor: 'U', natura: 'simetrica' },
       exemplu: {
