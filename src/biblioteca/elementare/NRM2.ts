@@ -37,8 +37,8 @@ const fisa: Fisa = {
     {
       apel: 'scipy.linalg.norm(x)',
       diferenta: {
-        ro: 'Calculează aceeași normă, dar o dă corect, până la rotunjiri, și când pătratele depășesc, dacă ea este un număr reprezentabil: pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) întoarce 5 · 10²⁰⁰.',
-        en: 'It computes the same norm, but gives it correctly, up to rounding, also when the squares overflow, if it is a representable number: for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) it returns 5 · 10²⁰⁰.',
+        ro: 'Calculează aceeași normă, dar o dă corect, până la rotunjiri, și când pătratele depășesc, pierd cifre sau devin 0, dacă ea este un număr reprezentabil: pentru x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) întoarce 5 · 10²⁰⁰.',
+        en: 'It computes the same norm, but gives it correctly, up to rounding, also when the squares overflow, lose digits or become 0, if it is a representable number: for x = (3 · 10²⁰⁰, −4 · 10²⁰⁰) it returns 5 · 10²⁰⁰.',
       },
     },
   ],
