@@ -60,6 +60,36 @@ describe('triangularizarea ortogonală', () => {
     expect(cuResturi).toEqual(['TORT foarte-mici', 'ORTHT_H plina', 'ORTHT_HROT plina'])
   })
 
+  it('R arată 0 sub diagonala unei coloane neterminate, și cât timp tabloul are acolo elementele de anulat', () => {
+    for (const id of ['TORT', 'ORTHT_H', 'ORTHT_HROT']) {
+      const f = algoritm(id)!.fisa!
+      const vedere = f.vederi!.find((v) => v.nume === 'R')!
+      let deAnulat = 0
+      momente(f, f.exemple[0].valori).forEach(({ m }, k) => {
+        const tablou = linii(m.stare[f.intrari[0].nume] as Matrice)
+        tabloul(vedere.calcul(m))!.forEach((l, i) =>
+          l.forEach((x, j) => {
+            if (i <= j || j < m.completi) return
+            expect(x, `${id}, pasul ${k + 1}: r_${i + 1}${j + 1}`).toBe(0)
+            if (tablou[i][j] !== 0) deAnulat++
+          }),
+        )
+      })
+      expect(deAnulat, id).toBeGreaterThan(0)
+    }
+  })
+
+  it('Q arătată cuprinde matricea pasului k de la linia care îi termină scalarii, β_k sau s_k, și nu se schimbă la alta', () => {
+    for (const [id, linia] of [['TORT', 10], ['ORTHT_H', 6], ['ORTHT_HROT', 5]] as const) {
+      const f = algoritm(id)!.fisa!
+      const trepte = momente(f, f.exemple[0].valori).map(({ linie, m }) => ({ linie, Q: tabloul(f.vederi!.find((v) => v.nume === 'Q')!.calcul(m)) }))
+      const schimbari = trepte.filter(({ Q }, k) => k > 0 && Q && trepte[k - 1].Q && abatere(Q, trepte[k - 1].Q!) > 0)
+      const pasi = trepte.filter(({ linie }) => linie === linia)
+      expect(pasi.length, id).toBeGreaterThan(1)
+      expect(schimbari, id).toEqual(pasi)
+    }
+  })
+
   it('componentele vectorilor Householder din U sunt valori păstrate la toate trei, deci au aceeași culoare, cea din legendă', () => {
     for (const id of ['TORT', 'CMMP', 'ORTHT_H']) {
       const f = algoritm(id)!.fisa!
@@ -109,6 +139,7 @@ describe('triangularizarea ortogonală', () => {
       ['TORT', [['σ ← sgn(a_kk) √', 'σ ← 0 · √']], { A }, true],
       // sgn(0) = 0
       ['TORT', [['    dacă σ = 0 atunci', '    dacă a_kk = 0 atunci σ ← 0\n    dacă σ = 0 atunci']], { A: [[0], [3], [4]] }, true],
+      ['ORTHT_H', [['pentru k = 1 : n', 'pentru k = 1 : n-1']], { H }, false],
       ['ORTHT_HROT', [['h_kk / ρ', '1'], ['h_{k+1,k} / ρ', '0'], ['r_kk = ρ', 'r_kk = h_kk'], ['h_{k+1,k} ← 0', 'h_{k+1,k} ← h_{k+1,k}']], { H }, true],
     ]
     for (const [id, schimbari, valori, fals] of cazuri) {
