@@ -162,7 +162,9 @@ describe('ce arată pagina, pe toate greșelile', () => {
 describe('stările paginii', () => {
   it('la deschidere: câte greșeli sunt, prima sursă marcată și deschisă în cuprins, tastele pornesc din listă', async () => {
     const p = await monteaza('ro')
-    expect(p.sus()).toBe(`${TOATE.length} de greșeli din ${SURSE.length} surse`)
+    // "de" se pune doar când ultimele două cifre fac cel puțin 20 sau sunt 00: 308 greșeli, 320 de greșeli
+    const de = TOATE.length % 100 >= 20 || (TOATE.length >= 100 && TOATE.length % 100 === 0) ? ' de' : ''
+    expect(p.sus()).toBe(`${TOATE.length}${de} greșeli din ${SURSE.length} surse`)
     expect(p.marcat()).toEqual([[SURSE[0].titlu.ro, String(SURSE[0].greseli.length)]])
     expect(p.lista.contains(document.activeElement)).toBe(true)
     // introducerea încă se vede
