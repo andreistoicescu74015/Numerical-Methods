@@ -53,8 +53,8 @@ const tip: TipMatrice = {
   ordine: 50,
   titlu: { ro: 'Matrice bandă', en: 'Banded matrix' },
   definitie: {
-    ro: 'Zero în afara unei fâșii diagonale, de la ordinul 3 și în stânga jos sau dreapta sus.',
-    en: 'Zero outside a diagonal strip, from order 3 on also in the lower left or upper right.',
+    ro: 'Zero în afara unei fâșii diagonale, care de la ordinul 3 nu cuprinde toată matricea.',
+    en: 'Zero outside a diagonal strip, which from order 3 on does not hold the whole matrix.',
   },
   naturi: ['banda'],
   confirmare: {
