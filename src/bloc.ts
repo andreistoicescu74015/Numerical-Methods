@@ -645,7 +645,7 @@ function randuri(pasi: Pas[], inUrma: Pas[], cu: Map<number, Instr[]>, fara: Map
     }
     if ((p.fel !== 'atrib' && p.fel !== 'apel') || !p.formula) continue
     const { s, parti } = desfaPasul(p, cu)
-    const scrise = p.scrieri.length || Object.values(p.noi ?? {}).reduce((n, { nou }) => n + nou.d.length, 0)
+    const scrise = p.scrieri.length || p.celule.filter((c) => c.rol === 'scris' && p.noi?.[c.nume]).length
     // un bloc cu intervalul gol: în urmă, bucla lui nu are niciun pas care lucrează
     if (s && ((s.tinta.tip === 'felie' && !scrise) || (ACUMULARI.has(s) && parti?.numere.some((b) => b.gol)))) continue
     // pasul din urmă care scrie primul element al operației, când este unul singur
@@ -793,7 +793,11 @@ function schimbareaEtapei(pasi: Pas[], program: Map<number, Instr[]>, testate: S
       calculate.push({ nume, componenta: !!s?.eticheta })
       continue
     }
-    for (const [tablou, { nou }] of Object.entries(p.noi ?? {})) nou.d.forEach((x, k) => noteaza(tablou, nou.tip === 'matrice' ? { i: Math.floor(k / nou.n) + 1, j: (k % nou.n) + 1, nou: x } : { i: k + 1, nou: x }))
+    // un apel care scrie peste intrarea lui, A ← UINV(U), lasă neatinse celulele pe care pasul nu le spune ca scrise
+    for (const c of p.celule) {
+      const nou = c.rol === 'scris' ? p.noi?.[c.nume]?.nou : undefined
+      if (nou) noteaza(c.nume, { i: c.i, j: c.j, nou: nou.tip === 'matrice' ? nou.d[(c.i - 1) * nou.n + c.j! - 1] : nou.d[c.i - 1] })
+    }
     for (const w of p.scrieri) noteaza(w.nume, w)
     const unde = p.scrieri[0]?.nume ?? Object.keys(p.noi ?? {})[0]
     if (unde !== undefined && !(copiere && p.scrieri.length === 1)) calculate.push({ nume: unde, componenta: !!s?.eticheta })

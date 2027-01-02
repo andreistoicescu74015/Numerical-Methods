@@ -323,6 +323,10 @@ describe('cardul unei iterații', () => {
     expect(iteratie('JACOBI', 1).bucla).toBeNull()
   })
 
+  it('INV_GPP: apelul lui UINV scrie triunghiul superior, iar multiplicatorii de sub el nu sunt rezultatul etapei', () => {
+    expect(iteratie('INV_GPP', 2).randuri.map((r) => r.schimbare)).toEqual([{ fel: 'elemente', nume: 'A', cate: 6 }])
+  })
+
   it('arată rezultatul etapei, nu o copiere, o componentă sau un contor', () => {
     const rezultate = (id: string, k: number) =>
       iteratie(id, k).randuri.map(({ schimbare: s }) => (s === null ? null : s.fel === 'tablou' ? `${s.nume} ${s.m}x${s.n}` : s.fel === 'numar' ? `${s.tex}: ${s.dupa.length}` : s.fel))
