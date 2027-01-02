@@ -1,5 +1,6 @@
 // Ce spune pagina Hessenberg și nu vede testul comun: rândurile celor zece operații, pe pagină și pe fel, costul unui
-// sistem față de rulările lui GPPb, Gb și UTRIS, și un pas QR făcut cu rotații, fără a forma Q, cu flopii numărați.
+// sistem față de rulările lui GPPb, Gb și UTRIS, câte zerouri sunt sigur, o inversă fără niciun 0 și un pas QR făcut cu
+// rotații, fără a forma Q, cu flopii numărați.
 import { describe, expect, it } from 'vitest'
 import { algoritm } from '../src/biblioteca'
 import { are, oricare } from '../src/natura'

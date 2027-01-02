@@ -1,6 +1,6 @@
 // Ce spune pagina triunghiulară și nu vede testul comun: rândurile celor zece operații, pe pagină și pe fel, costurile
-// numărate pe LTRIS și UTRIS, câte elemente pot fi nenule, celălalt produs din exemple, și ce spun motivele despre
-// când se pierde felul.
+// numărate pe LTRIS și UTRIS, câte elemente pot fi nenule, numărul de condiționare al celei cu −1 deasupra diagonalei,
+// celălalt produs din exemple, și ce spun motivele despre când se pierde felul.
 import { describe, expect, it } from 'vitest'
 import { are, oricare } from '../src/natura'
 import { algoritmiiTipului, randOperatie } from '../src/tipuri'

@@ -1,5 +1,6 @@
 // Ce spune pagina benzii și nu vede testul comun: rândurile celor zece operații, lățimile spuse în cuvinte față de cele
-// din formulă, costurile în n, r și q față de flopii rulărilor lui Gb, GPPb și UTRISb.
+// din formulă, costurile în n, r și q față de flopii rulărilor lui Gb, GPPb și UTRISb, câte elemente sunt în bandă, când un
+// rezultat este chiar bandă și când suma nu mai este.
 import { describe, expect, it } from 'vitest'
 import { are, oricare, rang } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'

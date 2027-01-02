@@ -1,5 +1,6 @@
 // Ce spune pagina bidiagonală și nu vede testul comun: rândurile celor zece operații, pe pagină și pe fel, costul unui
-// sistem, numărat pe UTRISb și pe o substituție înainte, celălalt produs din exemplu.
+// sistem, numărat pe UTRISb și pe o substituție înainte, celălalt produs din exemplu și, la fel și pe pagina Hessenberg, a
+// câta diagonală se umple la un produs.
 import { describe, expect, it } from 'vitest'
 import { latimiBanda } from '../src/naturi/_comun'
 import { algoritmiiTipului, randOperatie } from '../src/tipuri'
