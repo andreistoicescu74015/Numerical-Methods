@@ -78,6 +78,8 @@ describe('toate matricele de permutare de ordin n', () => {
   it.each([1, 2, 3, 4, 5])('n = %i: dintre ele, doar I și interschimbările de două linii au și forma I + uvᵀ, iar o interschimbare este I − uuᵀ', (n) => {
     for (const A of permutari(n)) {
       const mutate = A.flatMap((l, i) => (l[i] ? [] : [i]))
+      // coloanele lui I, în altă ordine: de aceea este ortogonală, deci un reflector când are forma
+      expect([new Set(transpusa(A).map(String)), are('ortogonala', A)]).toEqual([new Set(unitate(n).map(String)), true])
       expect(are('unitatePlusRang1', A)).toBe(mutate.length === 0 || mutate.length === 2)
       if (mutate.length !== 2) continue
       const u = A.map((_, i) => (i === mutate[0] ? 1 : i === mutate[1] ? -1 : 0))
@@ -87,6 +89,7 @@ describe('toate matricele de permutare de ordin n', () => {
     expect([f.text.ro, f.text.en]).toEqual([expect.stringContaining('este și un reflector'), expect.stringContaining('is also a reflector')])
     const g = rang1.fapte.find((x) => x.titlu?.ro === 'Când este și ortogonală')!
     expect([g.motiv.ro, g.motiv.en]).toEqual([expect.stringContaining('n + vᵀu = n − 2'), expect.stringContaining('n + vᵀu = n − 2')])
+    expect([g.motiv.ro.includes('matricele de permutare sunt ortogonale, pentru că au coloanele lui I'), g.motiv.en.includes('Permutation matrices are orthogonal too, because they have the columns of I')]).toEqual([true, true])
   })
 
   it('în exemplul produsului, BA este transpusa lui AB, iar ordinea contează', () => {
