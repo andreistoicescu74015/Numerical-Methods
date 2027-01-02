@@ -1,14 +1,14 @@
 // Ce spune pagina matricelor cu submatricele lider nesingulare despre cele zece operații, pe rândul fiecăreia, costul unui
 // sistem față de rulare și exemplul pe care dubla precizie strică soluția.
 import { expect, it } from 'vitest'
-import { oricare } from '../src/natura'
+import { are, oricare } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/lider'
 import simetrica from '../src/tipuri/simetrica'
 import spd from '../src/tipuri/spd'
-import { dominanta, generator, ruleaza, vec } from './ajutor'
+import { dominanta, generator, ori, ruleaza, transpusa, vec } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa } from './pagina-tip'
 
@@ -67,6 +67,28 @@ it('un text care dă pivotul k ca det A[k] / det A[k−1] spune și ce este det 
         expect(x[l], `${t.id}: ${x[l]}`).toContain('det A[0] = 1')
       }
   expect(cate).toBeGreaterThan(0)
+})
+
+it('A = LU, cu 1 pe diagonala lui L, este unică exact când A este de tipul acesta; la fel LDLᵀ', () => {
+  // [0 0; 0 1] se scrie cu orice l_21, și ca LU, și ca LDLᵀ
+  const Z = [[0, 0], [0, 1]]
+  const inferioare = [0, 1, 5].map((l) => [[1, 0], [l, 1]])
+  for (const L of inferioare) expect([ori(L, Z), ori(ori(L, Z), transpusa(L))]).toEqual([Z, Z])
+  // Când u_kk = 0, cu k < n, o altă factorizare iese înmulțind L la dreapta cu M, care are 1 pe diagonală și pe locul
+  // (k + 1, k): inversa lui M scade linia k a lui U, cu 0 până la coloana k, din linia k + 1, deci U rămâne superior triunghiulară.
+  const rnd = generator(17)
+  const intreg = () => Math.floor(rnd() * 7) - 3
+  for (let k = 0; k < 60; k++) {
+    const [n, r] = [3 + (k % 3), k % 2]
+    const L = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i === j ? 1 : i > j ? intreg() : 0)))
+    const U = Array.from({ length: n }, (_, i) => Array.from({ length: n }, (_, j) => (i > j ? 0 : i === j ? (i === r ? 0 : intreg() || 1) : intreg())))
+    const M = L.map((l, i) => l.map((_, j) => (i === j || (i === r + 1 && j === r) ? 1 : 0)))
+    const altaU = U.map((l, i) => (i === r + 1 ? l.map((x, j) => x - U[r][j]) : l))
+    const A = ori(L, U)
+    expect(ori(ori(L, M), altaU)).toEqual(A)
+    expect([altaU.every((l, i) => l.every((x, j) => i <= j || x === 0)), are('lider', A)]).toEqual([true, false])
+  }
+  for (const l of LIMBI) expect(tip.rost[l]).toMatch(/există și este unică exact când|exists and is unique exactly when/)
 })
 
 it('motivele: colțul inversei ține de blocul din dreapta jos al lui A, iar P are colțurile nesingulare numai când este I', () => {
