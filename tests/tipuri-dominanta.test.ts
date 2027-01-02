@@ -136,13 +136,17 @@ describe('ce spun motivele', () => {
     for (const { motiv } of [...tip.afirmatii, ...tip.fapte]) expect(`${motiv.ro} ${motiv.en}`).not.toMatch(/(?<!\p{L})elementele (?:nu cresc|pot crește)|the entries (?:do not|can) grow/u)
   })
 
-  it('pe linii, un multiplicator oricât de mare nu strică rezultatul, fără pivotare; pe o matrice care nu este dominantă, da', () => {
-    const rezolva = (A: Matrice) => vec(ruleaza('S_G', { A, b: A.map((l) => l.reduce((s, x) => s + x, 0)) }), 'x')
+  it('pe linii, un multiplicator oricât de mare nu strică rezultatul, fără pivotare; pe o matrice care nu este dominantă poate, dar nu mereu', () => {
+    const rezolva = (A: Matrice, b: number[]) => vec(ruleaza('S_G', { A, b }), 'x')
     const [A, B] = [[[2e-20, 1e-20], [1, 2]], [[1e-20, 1], [1, 1]]]
     expect([A, B].map((M) => are('dominanta', M))).toEqual([true, false])
     expect([A, B].map((M) => M[1][0] / M[0][0] > 1e19)).toEqual([true, true])
-    for (const x of rezolva(A)) expect(x).toBeCloseTo(1, 12)
-    expect(rezolva(B)).toEqual([0, 1])
+    for (const x of rezolva(A, [3e-20, 3])) expect(x).toBeCloseTo(1, 12)
+    // elementul (2, 2) al lui B ajunge de la 1 la −10²⁰; pentru b = (1, 2) soluția este foarte aproape de (1, 1), pentru b = (1, 1) este chiar (0, 1)
+    expect([[1, 2], [1, 1]].map((b) => rezolva(B, b))).toEqual([[0, 1], [0, 1]])
+    expect(peVector(B, [0, 1])).toEqual([1, 1])
+    const { ro, en } = tip.afirmatii.find((a) => a.operatie === 'G' && a.nuAre?.factor === 'L')!.motiv
+    expect([ro.includes('mare poate strica rezultatul'), en.includes('multiplier can harm the result')]).toEqual([true, true])
   })
 
   it('QR pe linii: o a doua coloană mai lungă și aproape paralelă cu prima nu dă întotdeauna un r_12 mai mare', () => {
