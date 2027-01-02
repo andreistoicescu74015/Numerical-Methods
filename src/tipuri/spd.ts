@@ -342,8 +342,8 @@ const tip: TipMatrice = {
       },
       formula: 'R^T R = A^2',
       motiv: {
-        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală, și la o matrice semidefinită. Din A = QR rezultă RᵀR = AᵀA = A². Dacă R are diagonala pozitivă, Rᵀ este deci factorul Cholesky al lui A², nu al lui A.',
-        en: 'R is upper triangular, so it is symmetric only when it is diagonal, for a semidefinite matrix too. From A = QR it follows that RᵀR = AᵀA = A². If R has a positive diagonal, Rᵀ is therefore the Cholesky factor of A², not of A.',
+        ro: 'R este superior triunghiulară, deci este simetrică numai când este diagonală. La o matrice semidefinită este la fel. Din A = QR rezultă RᵀR = AᵀA = A². Dacă R are diagonala pozitivă, Rᵀ este deci factorul Cholesky al lui A², nu al lui A.',
+        en: 'R is upper triangular, so it is symmetric only when it is diagonal. For a semidefinite matrix it is the same. From A = QR it follows that RᵀR = AᵀA = A². If R has a positive diagonal, Rᵀ is therefore the Cholesky factor of A², not of A.',
       },
       nuAre: { factor: 'R', natura: 'simetrica' },
       exemplu: { A: [[3, 4], [4, 8]], rezultat: { Q: [[0.6, -0.8], [0.8, 0.6]], R: [[5, 8.8], [0, 1.6]] } },
