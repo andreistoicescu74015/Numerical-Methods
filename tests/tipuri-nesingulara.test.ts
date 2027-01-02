@@ -83,6 +83,15 @@ describe('ce spun textele, pe matrice anume', () => {
     expect([tip.rost.ro.includes('În calcul exact, pe o matrice nesingulară'), tip.rost.en.includes('In exact arithmetic, on a nonsingular matrix')]).toEqual([true, true])
   })
 
+  it('Cholesky se oprește pe [1 2; 2 4] pentru că factorul are, prin definiție, diagonala pozitivă: cu l_22 = 0, matricea este un produs LLᵀ', () => {
+    const L = [[1, 0], [2, 0]]
+    const { exemplu, motiv } = tip.afirmatii.find((a) => a.operatie === 'cholesky' && a.nuMerge)!
+    expect(ori(L, transpusa(L))).toEqual(exemplu!.A)
+    expect(ruleaza('CHOL', { A: exemplu!.A }).final).toBe('stop')
+    expect([motiv.ro.includes('are, prin definiție, diagonala pozitivă'), motiv.en.includes('has, by definition, a positive diagonal')]).toEqual([true, true])
+    for (const l of LIMBI) expect(exemplu!.text![l]).toContain('= 0: l_22')
+  })
+
   it('orice matrice nesingulară este suma a două singulare: prima linie și celelalte', () => {
     const rnd = generator(3)
     for (const n of [2, 3, 5]) {

@@ -360,12 +360,12 @@ const tip: TipMatrice = {
         en: 'The Cholesky factorization stops on every singular symmetric matrix.',
       },
       motiv: {
-        ro: 'Dacă ar merge până la capăt, toate elementele l_kk din A = LLᵀ ar fi pozitive, iar det A, pătratul produsului lor, ar fi și el pozitiv, nu 0. Deci, în calcul exact, la un pas numărul de sub radical este 0 sau negativ, iar algoritmul CHOL se oprește acolo.',
-        en: 'If it ran to the end, all the entries l_kk of A = LLᵀ would be positive, and det A, the square of their product, would be positive too, not 0. So, in exact arithmetic, at some step the number under the square root is 0 or negative, and algorithm CHOL stops there.',
+        ro: 'Factorul Cholesky L din A = LLᵀ are, prin definiție, diagonala pozitivă. Dacă factorizarea ar merge până la capăt, det A, pătratul produsului elementelor l_kk, ar fi deci pozitiv, nu 0. Așadar, în calcul exact, la un pas numărul de sub radical este 0 sau negativ, iar algoritmul CHOL se oprește acolo.',
+        en: 'The Cholesky factor L of A = LLᵀ has, by definition, a positive diagonal. So, if the factorization ran to the end, det A, the square of the product of the entries l_kk, would be positive, not 0. Hence, in exact arithmetic, at some step the number under the square root is 0 or negative, and algorithm CHOL stops there.',
       },
       notiune: 'cholesky',
       nuMerge: true,
-      exemplu: { A: [[1, 2], [2, 4]], text: { ro: 'La pasul 2, sub radical este 4 − 2² = 0.', en: 'At step 2, the number under the square root is 4 − 2² = 0.' } },
+      exemplu: { A: [[1, 2], [2, 4]], text: { ro: 'La pasul 2, sub radical este 4 − 2² = 0: l_22 ar fi 0, nu pozitiv.', en: 'At step 2, the number under the square root is 4 − 2² = 0: l_22 would be 0, not positive.' } },
     },
     {
       operatie: 'qr',
