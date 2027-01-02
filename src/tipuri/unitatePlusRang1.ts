@@ -532,8 +532,8 @@ const tip: TipMatrice = {
         en: 'An orthogonal matrix of the form I + uvᵀ, other than I, is a reflector, so it is symmetric and has the determinant −1.',
       },
       motiv: {
-        ro: 'AᵀA = I cere uvᵀ + vuᵀ + ‖u‖²vvᵀ = 0. Aplicată unui vector x perpendicular pe v, egalitatea dă (uᵀx)v = 0, deci x este perpendicular și pe u. Așadar u = cv, cu c un număr nenul. Înlocuit, rămâne (2c + c²‖v‖²)vvᵀ = 0, deci c = −2/‖v‖², iar A = I − vvᵀ/β, cu β = ‖v‖²/2: chiar forma unui reflector. Determinantul este 1 + vᵀu = 1 + c‖v‖² = −1.',
-        en: 'AᵀA = I asks for uvᵀ + vuᵀ + ‖u‖²vvᵀ = 0. Applied to a vector x perpendicular to v, the equality gives (uᵀx)v = 0, so x is perpendicular to u too. Hence u = cv, with c a nonzero number. Substituted, (2c + c²‖v‖²)vvᵀ = 0 remains, so c = −2/‖v‖², and A = I − vvᵀ/β, with β = ‖v‖²/2: exactly the form of a reflector. The determinant is 1 + vᵀu = 1 + c‖v‖² = −1.',
+        ro: 'AᵀA = I cere uvᵀ + vuᵀ + ‖u‖²vvᵀ = 0. Aplicată unui vector x perpendicular pe v, egalitatea dă (uᵀx)v = 0, deci x este perpendicular și pe u. Așadar u = cv, cu c un număr nenul. Înlocuit, rămâne (2c + c²‖v‖²)vvᵀ = 0, deci c = −2/‖v‖², iar A = I − vvᵀ/β, cu β = ‖v‖²/2: chiar forma unui reflector. Determinantul este 1 + vᵀu = 1 + c‖v‖² = −1. Dintre matricele de permutare, în afară de I, au deci forma aceasta doar cele care interschimbă două linii: suma elementelor diagonale este n + vᵀu = n − 2, deci n − 2 linii rămân pe loc.',
+        en: 'AᵀA = I asks for uvᵀ + vuᵀ + ‖u‖²vvᵀ = 0. Applied to a vector x perpendicular to v, the equality gives (uᵀx)v = 0, so x is perpendicular to u too. Hence u = cv, with c a nonzero number. Substituted, (2c + c²‖v‖²)vvᵀ = 0 remains, so c = −2/‖v‖², and A = I − vvᵀ/β, with β = ‖v‖²/2: exactly the form of a reflector. The determinant is 1 + vᵀu = 1 + c‖v‖² = −1. So, among the permutation matrices, only those that swap two rows have this form, apart from I: the sum of the diagonal entries is n + vᵀu = n − 2, so n − 2 rows stay in place.',
       },
       notiune: 'reflector',
       proba: (A) => minusI(A).flat().every((x) => x === 0) || (are('simetrica', A) && aproape(determinant(A), -1)),

@@ -6,6 +6,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/permutare'
+import rang1 from '../src/tipuri/unitatePlusRang1'
 import { ori, ruleaza, transpusa, unitate } from './ajutor'
 
 type M = number[][]
@@ -72,6 +73,20 @@ describe('toate matricele de permutare de ordin n', () => {
   it.each([1, 2, 3, 4, 5])('n = %i: doar I are submatricele lider principale nesingulare, și doar I este pozitiv definită', (n) => {
     const care = (id: string) => permutari(n).filter((A) => are(id, A))
     expect([care('lider'), care('spd')]).toEqual([[unitate(n)], [unitate(n)]])
+  })
+
+  it.each([1, 2, 3, 4, 5])('n = %i: dintre ele, doar I și interschimbările de două linii au și forma I + uvᵀ, iar o interschimbare este I − uuᵀ', (n) => {
+    for (const A of permutari(n)) {
+      const mutate = A.flatMap((l, i) => (l[i] ? [] : [i]))
+      expect(are('unitatePlusRang1', A)).toBe(mutate.length === 0 || mutate.length === 2)
+      if (mutate.length !== 2) continue
+      const u = A.map((_, i) => (i === mutate[0] ? 1 : i === mutate[1] ? -1 : 0))
+      expect(u.map((x, i) => u.map((y, j) => (i === j ? 1 : 0) - x * y))).toEqual(A)
+    }
+    const f = tip.fapte.find((x) => x.titlu?.ro === 'Simetrică')!
+    expect([f.text.ro, f.text.en]).toEqual([expect.stringContaining('este și un reflector'), expect.stringContaining('is also a reflector')])
+    const g = rang1.fapte.find((x) => x.titlu?.ro === 'Când este și ortogonală')!
+    expect([g.motiv.ro, g.motiv.en]).toEqual([expect.stringContaining('n + vᵀu = n − 2'), expect.stringContaining('n + vᵀu = n − 2')])
   })
 
   it('în exemplul produsului, BA este transpusa lui AB, iar ordinea contează', () => {

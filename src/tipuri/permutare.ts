@@ -353,13 +353,13 @@ const tip: TipMatrice = {
       titlu: { ro: 'Simetrică', en: 'Symmetric' },
       daca: ['simetrica'],
       text: {
-        ro: 'O matrice de permutare simetrică este propria ei inversă: A² = I. Așa este orice interschimbare de două linii.',
-        en: 'A symmetric permutation matrix is its own inverse: A² = I. Such is every swap of two rows.',
+        ro: 'O matrice de permutare simetrică este propria ei inversă: A² = I. Așa este orice interschimbare de două linii, care este și un reflector, deci I plus o matrice de rang 1.',
+        en: 'A symmetric permutation matrix is its own inverse: A² = I. Such is every swap of two rows, which is also a reflector, hence I plus a matrix of rank 1.',
       },
       formula: 'A^2 = I',
       motiv: {
-        ro: 'A⁻¹ = Aᵀ = A. Dacă linia i a ajuns pe locul j, atunci linia j a ajuns pe locul i: liniile se schimbă între ele în perechi, iar celelalte rămân pe loc.',
-        en: 'A⁻¹ = Aᵀ = A. If row i has come to place j, then row j has come to place i: the rows trade places in pairs, and the others stay in place.',
+        ro: 'A⁻¹ = Aᵀ = A. Dacă linia i a ajuns pe locul j, atunci linia j a ajuns pe locul i: liniile se schimbă între ele în perechi, iar celelalte rămân pe loc. Matricea care interschimbă liniile i și j este I − uuᵀ, unde u are 1 pe locul i, −1 pe locul j și 0 în rest: un reflector I − uuᵀ/β, cu β = ‖u‖²/2 = 1.',
+        en: 'A⁻¹ = Aᵀ = A. If row i has come to place j, then row j has come to place i: the rows trade places in pairs, and the others stay in place. The matrix that swaps rows i and j is I − uuᵀ, where u has 1 in place i, −1 in place j and 0 elsewhere: a reflector I − uuᵀ/β, with β = ‖u‖²/2 = 1.',
       },
     },
   ],
