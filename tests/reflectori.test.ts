@@ -7,7 +7,7 @@ import { granite, moment } from '../src/moment'
 import { urma } from '../src/motor/interpretor'
 import { parseaza } from '../src/motor/parser'
 import { linii, type Matrice, type Vector } from '../src/motor/valori'
-import { verifica } from '../src/motor/verificare'
+import { reziduu, verifica } from '../src/motor/verificare'
 import { deRetinut } from '../src/pagina/deRetinut'
 import { FELURI } from '../src/texte/despre'
 import { generator } from './ajutor'
@@ -24,18 +24,37 @@ describe('GQR', () => {
   const gqr = algoritm('GQR')!
   const fisa = gqr.fisa!
 
-  it('verificarea vede un β care lipsește: îl reface din coloana lui, oricare ar fi el', () => {
+  it('verificarea reface un β care lipsește cu valoarea pe care i-a dat-o QR, oricare ar fi ea', () => {
     const qr = parseaza(algoritm('QR')!.sursa)
-    for (const A of [[[2, 3], [-1, 1], [2, -1]], [[2, -1, 1], [-1, 3, 0], [2, 4, 0]], [[0, 1, 2], [3, 0, 1], [4, 1, 1], [0, 2, 5]]]) {
-      const r = urma(qr, { A })
-      const [F, β] = [linii(r.stare.A as Matrice), (r.stare['β'] as Vector).d]
-      const reziduuri = (cati: number) => {
-        const v = { A: F, β: β.slice(0, cati) }
-        const g = urma(parseaza(gqr.sursa), v)
-        return verifica(gqr, v, g.stare, g.scalari).map((x) => x.valoare)
+    const dateDeQR = [
+      [[2, 3], [-1, 1], [2, -1]],
+      [[2, -1, 1], [-1, 3, 0], [2, 4, 0]],
+      [[0, 1, 2], [3, 0, 1], [4, 1, 1], [0, 2, 5]],
+      // β_2 = 2: sub diagonală sunt doar zerouri, dar a_22 nu este 0
+      [[3, 1], [4, 2], [0, 0]],
+      // β_2 = 0: coloana 2 este nulă de la diagonală în jos, sau pătratele elementelor ei sunt prea mici și ies 0
+      [[1, 1], [0, 0], [0, 0]],
+      [[1, 1], [0, 1e-170], [0, 1e-170]],
+    ].map((A0) => {
+      const { stare } = urma(qr, { A: A0 })
+      return { A: linii(stare.A as Matrice), β: [...(stare['β'] as Vector).d] }
+    })
+    // diagonala lui R′ nu este citită de algoritm, deci a_22 poate fi scris și 0
+    const [{ A, β }] = dateDeQR
+    const perechi = [...dateDeQR, { A: [A[0], [A[1][0], 0], A[2]], β }]
+    const ruleaza = (A: number[][], β: number[]) => {
+      const g = urma(parseaza(gqr.sursa), { A, β })
+      return { Q: g.stare.A as Matrice, reziduuri: verifica(gqr, { A, β }, g.stare, g.scalari).map((x) => x.valoare) }
+    }
+    for (const { A, β } of perechi) {
+      const intreg = ruleaza(A, β)
+      expect(Math.max(...intreg.reziduuri)).toBeLessThan(1e-14)
+      for (let cati = 1; cati < β.length; cati++) {
+        const scurt = ruleaza(A, β.slice(0, cati))
+        const [diferenta, unde] = [reziduu({ ro: '', en: '' }, scurt.Q, intreg.Q).valoare, `${JSON.stringify(A)}, ${cati}`]
+        expect(scurt.reziduuri[1], unde).toBeCloseTo(diferenta, 12)
+        expect(diferenta > 0.1, unde).toBe(β.slice(cati).some((b) => b !== 0))
       }
-      expect(Math.max(...reziduuri(β.length))).toBeLessThan(1e-14)
-      for (let cati = 1; cati < β.length; cati++) expect(Math.max(...reziduuri(cati)), `${JSON.stringify(A)}, ${cati}`).toBeGreaterThan(0.1)
     }
   })
 

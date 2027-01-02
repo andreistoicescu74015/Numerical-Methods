@@ -19,11 +19,13 @@ function cuReflectorii(A: Matrice, beta: number[], p: number, dreapta: Matrice):
   return W
 }
 // β cu câte un scalar pentru fiecare reflector: unul care lipsește se reface din coloana k. Din ‖u_k‖² = 2β_k iese
-// β_k = 1 + √(1 − r²), cu r norma părții de sub diagonală; când r = 0, rămâne 0, adică U_k = I.
+// β_k = 1 + √(1 − r²), cu r norma părții de sub diagonală, deci 2 când acolo sunt doar zerouri. QR lasă β_k = 0 doar când
+// norma de la diagonală în jos îi iese 0; atunci nu schimbă coloana, iar norma iese 0 și aici. Altfel a_kk = −σ ≠ 0.
 function totBeta(A: Matrice, beta: number[]): number[] {
   const refacut = (k: number) => {
-    const r2 = linii(A).slice(k).reduce((s, l) => s + l[k - 1] ** 2, 0)
-    return r2 === 0 ? 0 : 1 + Math.sqrt(Math.max(0, 1 - r2))
+    const [d2, ...sub] = linii(A).slice(k - 1).map((l) => l[k - 1] ** 2)
+    const r2 = sub.reduce((s, x) => s + x, 0)
+    return d2 + r2 === 0 ? 0 : 1 + Math.sqrt(Math.max(0, 1 - r2))
   }
   return [...beta, ...Array.from({ length: Math.max(0, Math.min(A.m - 1, A.n) - beta.length) }, (_, i) => refacut(beta.length + i + 1))]
 }
