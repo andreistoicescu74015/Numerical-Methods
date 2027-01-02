@@ -558,7 +558,7 @@ const tip: TipMatrice = {
         },
         {
           text: {
-            ro: 'Fie λ o valoare proprie a lui BᵀB. Fără prima linie și fără ultima coloană, BᵀB − λI este superior triunghiulară, iar pe diagonală are elementele lui BᵀB de sub diagonala principală, toate nenule. Este deci o matrice nesingulară de ordin n − 1, așa că rangul lui BᵀB − λI este cel puțin n − 1.',
+            ro: 'Fie λ o valoare proprie a lui BᵀB. Fără prima linie și fără ultima coloană, BᵀB − λI este superior triunghiulară, iar pe diagonală are elementele lui BᵀB aflate imediat sub diagonala principală, toate nenule. Este deci o matrice nesingulară de ordin n − 1, așa că rangul lui BᵀB − λI este cel puțin n − 1.',
             en: 'Let λ be an eigenvalue of BᵀB. Without the first row and without the last column, BᵀB − λI is upper triangular, and on its diagonal it has the entries of BᵀB right below the main diagonal, all of them nonzero. So it is a nonsingular matrix of order n − 1, and the rank of BᵀB − λI is at least n − 1.',
           },
           formula: '(B^T B)_{ij} = 0 \\quad (i > j + 1)',
