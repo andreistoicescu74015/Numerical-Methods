@@ -356,15 +356,18 @@ describe('regulile care țin pe toate noțiunile', () => {
     }
   })
 
+  // spațiul pe care îl dă stilul unui gol: al ultimei reguli care i se potrivește, pentru că ele merg de la general la particular
+  const SPATII = [...STIL.matchAll(/^(\.foaie-notiune [^{]*\.gol)::before \{[^}]*word-spacing: ([\d.]+em)/gm)]
   // o formulă cum o scrie foaia: cutiile ei, de la cele mari la bucățile care nu se mai rup, și textul care se vede
   const cutii = (tex: string) => {
     const e = document.createElement('div')
+    e.className = 'foaie-notiune'
     e.innerHTML = katex.renderToString(tex, { throwOnError: true, trust: true, strict: false, displayMode: true })
     const vazut = e.querySelector('.katex-html')!
     const parti = [...vazut.querySelectorAll('.parte')]
     // în ce se rupe întâi o parte cu o echivalență sau cu o implicație
     const membri = parti.filter((p) => /[⟺⟹]./.test(p.textContent!)).map((p) => [...p.children].filter((c) => c.matches('.parte')).map((c) => c.textContent!))
-    return { vazut: vazut.textContent!, bucati: [...vazut.querySelectorAll('.bucata')].map((b) => b.textContent!), parti: parti.map((p) => p.textContent!), membri, goluri: vazut.querySelectorAll('.gol').length }
+    return { vazut: vazut.textContent!, bucati: [...vazut.querySelectorAll('.bucata')].map((b) => b.textContent!), parti: parti.map((p) => p.textContent!), membri, goluri: [...vazut.querySelectorAll('.gol')].map((g) => SPATII.filter(([, regula]) => g.matches(regula)).at(-1)![2]) }
   }
 
   it('fiecare formulă rămâne LaTeX valid și întreagă, tăiată doar după un semn de relație sau între părțile ei', async () => {
@@ -402,7 +405,10 @@ describe('regulile care țin pe toate noțiunile', () => {
     // rupt la virgulă, rândul al doilea ar spune că UᵀU = I este echivalent cu (AB)ᵀ = AB, ceea ce nu este adevărat
     expect(await parti('comutativitate_simetrice')).toEqual(expect.arrayContaining(['AB=BA⟺', 'A=UΛA\u200bUT,B=UΛB\u200bUT,UTU=I⟺', '(AB)T=AB']))
     // un gol stă doar în locul unui spațiu tăiat, aici \\qquad și două virgule; după ⟺ spațiul îl pune KaTeX
-    expect(cutii(texte(inFata(), '.formula')[0]!).goluri).toBe(3)
+    expect(cutii(texte(inFata(), '.formula')[0]!).goluri).toEqual(['1.6em', '0.35em', '0.35em'])
+    // și este cât el: aici \\qquad, \\quad și o virgulă
+    await deschide(['bloc_ireductibil_dvs'])
+    expect(cutii(texte(inFata(), '.formula')[0]!).goluri).toEqual(['1.6em', '0.8em', '0.35em'])
     expect(await parti('matrice_rang1_dvs')).toEqual(expect.arrayContaining(['U1\u200bu=−σu\u200be1\u200b,', 'U1\u200bu=−σu\u200be1\u200b,V1\u200bv=−σv\u200be1\u200b⟹']))
     expect(await parti('inegalitate_matrice')).toEqual(expect.arrayContaining(['λmax\u200b(D−1A)≤1']))
     // \\quad desparte ce este în aceeași parte, \\qquad părțile: "A = VΣVᵀ" ține de A = Aᵀ ⪰ 0
