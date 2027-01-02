@@ -53,10 +53,16 @@ const tip: TipMatrice = {
   ordine: 50,
   titlu: { ro: 'Matrice bandă', en: 'Banded matrix' },
   definitie: {
-    ro: 'În afara unei fâșii din jurul diagonalei totul este 0; de la ordinul 3, și un colț.',
-    en: 'Outside a strip around the diagonal everything is 0; from order 3 on, a corner too.',
+    ro: 'Zero în afara unei fâșii diagonale, de la ordinul 3 și în stânga jos sau dreapta sus.',
+    en: 'Zero outside a diagonal strip, from order 3 on also in the lower left or upper right.',
   },
   naturi: ['banda'],
+  confirmare: {
+    banda: {
+      ro: '{0} este bandă: în afara unei fâșii din jurul diagonalei sunt doar zerouri, iar de la ordinul 3 fâșia lasă afară colțul din stânga jos sau pe cel din dreapta sus.',
+      en: '{0} is banded: outside a strip around the diagonal there are only zeros, and from order 3 on the strip leaves out the lower left corner or the upper right one.',
+    },
+  },
   litere: { A: 'A', B: 'B' },
   notatie: {
     ro: 'A este o matrice bandă de ordin n, cu elementele a_ij, de lățime inferioară r și de lățime superioară q: a_ij = 0 pentru i − j > r sau j − i > q. Pot fi deci nenule doar diagonala principală, primele r diagonale de sub ea și primele q de deasupra ei. B este și ea o matrice bandă, cu elementele b_ij, de lățime inferioară s și de lățime superioară p. Lățimile sunt margini: o matrice de lățimi r și q este bandă și cu lățimi mai mari, iar de obicei se iau cele mai mici care se potrivesc; la o matrice simetrică acestea sunt egale, deci se ia q = r. De la ordinul 3, cel puțin una dintre ele este mai mică decât n − 1; altfel banda ar cuprinde toată matricea. În A = QR, q_ij și r_ij, cu doi indici, sunt elementele lui Q și R, iar q și r, fără indici, rămân lățimile lui A. A[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui A, iar I este matricea unitate. Aici matricele de acest tip sunt pătrate; aceleași zerouri definesc tipul și pentru o matrice cu m linii și n coloane.',
