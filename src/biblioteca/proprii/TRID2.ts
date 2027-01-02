@@ -138,8 +138,8 @@ const fisa: Fisa = {
       greseala: {
         loc: ALGORITM,
         scrie: {
-          ro: 'În curs, x = (λ_1 − g_22, g_21) este numit vector propriu al lui G pentru orice bloc cu valori proprii reale: lipsește condiția ca el să fie nenul.',
-          en: 'In the course, x = (λ_1 − g_22, g_21) is called an eigenvector of G for every block with real eigenvalues: the condition that it is nonzero is missing.',
+          ro: 'În curs, x = (λ_1 − g_22, g_21) este numit vector propriu al lui G pentru orice bloc cu valori proprii reale: lipsește condiția ca el să fie nenul. La fel scrie cartea cursului.',
+          en: 'In the course, x = (λ_1 − g_22, g_21) is called an eigenvector of G for every block with real eigenvalues: the condition that it is nonzero is missing. The course book writes the same.',
         },
         corect: {
           ro: 'Când g_21 = 0 și λ_1 = g_22, x este nul, deci nu este vector propriu și nu dă direcția primei coloane a rotației P: pentru G = [1 5; 0 3], λ_1 = 3 și x = (0, 0). Dacă g_11 ≠ g_22, prima linie a sistemului (G − λ_1I)x = 0 dă atunci un vector propriu, (g_12, λ_1 − g_11), aici (5, 2). Dacă g_11 = g_22, λ_1 este deja în colțul din stânga sus și nu este nimic de rotit.',
