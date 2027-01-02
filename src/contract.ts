@@ -2,7 +2,7 @@
 // fără o ipoteză și ce se poate face în loc; apoi același lucru pe tipuri de matrice (TABEL), pentru toată biblioteca.
 // Nimic din ce se întâmplă nu este scris de mână: exemplele, remediile și numerele tabelului ies din rulări. "Garantat"
 // iese doar din ipotezele fișei și din `implica` al naturilor, oricâte rulări ar reuși.
-import { BIBLIOTECA, type Algoritm, type Intrare, type Text } from './biblioteca'
+import { BIBLIOTECA, algoritm, type Algoritm, type Intrare, type Text } from './biblioteca'
 import { enunt, incalcate } from './biblioteca/deduse'
 import type { Exemplu, Ipoteza } from './biblioteca/fisa'
 import { generator } from './biblioteca/generatoare'
@@ -129,9 +129,13 @@ export function starileIpotezelor(alg: Algoritm, definitii: Definitie[]): StareI
 
 // matricea despre care vorbește tabelul: prima intrare matrice; fără ea, algoritmul nu are rând
 export const principala = <I extends { tip: string }>(intrari: I[]): I | undefined => intrari.find((i) => i.tip === 'matrice')
-// Algoritmul primește matricea problemei. Când o dau alte intrări (`matrice` din fișă), prima intrare matrice este altceva
-// (factorul lui Cholesky, U din descompunere), deci nu spune nimic despre un tip.
-export const primesteMatricea = (a: Algoritm): boolean => !!principala(a.intrari) && !a.fisa?.matrice
+// Algoritmul primește matricea problemei. Când o dau alte intrări (`matrice` din fișă) sau când a primit-o alt algoritm, din
+// ieșirile căruia se pornește (`vineDin`), prima intrare matrice este altceva (factorul lui Cholesky, U din descompunere, ce
+// lasă QR), deci nu spune nimic despre un tip.
+export function primesteMatricea(a: Algoritm): boolean {
+  const M = principala(a.intrari)
+  return !!M && !M.vineDin && !a.fisa?.matrice
+}
 
 // O ipoteză cerută, sau condiția suficientă a unei metode iterative, pe care o are sigur orice matrice a tipului.
 export interface Temei {
@@ -390,7 +394,7 @@ export interface Potrivire {
   // ipoteza încălcată sau la limită, ori forma nepotrivită
   intrare?: string
   abatere?: Abatere
-  // matricea problemei, când o dau alte intrări
+  // când algoritmul nu primește matricea problemei: care este și ce intrări o dau, sau ce algoritm a dat intrarea matrice
   matrice?: Text
   // rularea făcută: intrările ei, numele celor alese de aplicație și cum s-a încheiat
   intrari?: Intrari
@@ -403,7 +407,10 @@ export interface Potrivire {
 function potrivire(alg: Algoritm, A: number[][], date: Intrari, cifre?: number): Potrivire {
   const { id } = alg
   const M = principala(alg.intrari)
-  if (!M || !primesteMatricea(alg)) return { id, fel: 'nuPorneste', matrice: alg.fisa?.matrice?.text }
+  if (!M || !primesteMatricea(alg)) {
+    const dinAltul = M?.vineDin && algoritm(M.vineDin.algoritm)!.nume
+    return { id, fel: 'nuPorneste', matrice: alg.fisa?.matrice?.text ?? (dinAltul && TEXT('iesirea', [M.nume, dinAltul.ro], [M.nume, dinAltul.en])) }
+  }
   const intrari = cuMatricea(alg, A, generator(1), 'genereaza', date)
   const definitii = definitiiPe(alg, intrari)
   const b = blocaj(definitii, alg.intrari)

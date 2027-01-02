@@ -53,6 +53,15 @@ describe('tabelul scris', () => {
     }
   })
 
+  it('nici unul a cărui matrice este ieșirea altui algoritm: la GQR, o matrice de un anumit tip ar veni cu β = 0', () => {
+    const gqr = al('GQR')
+    expect([gqr.intrari[0].vineDin?.algoritm, primesteMatricea(gqr), primesteMatricea(al('QR')), garantie(gqr, 'spd')]).toEqual(['QR', false, true, null])
+    expect(Object.keys(tabelDin({}))).not.toContain('GQR')
+    const p = [...potriviri(cuA('QR', [[2, 1], [1, 2]]))].find((x) => x.id === 'GQR')!
+    expect([p.fel, p.capat]).toEqual(['nuPorneste', undefined])
+    expect((['ro', 'en'] as const).map((l) => textPotrivire(l, p))).toEqual(['Matricea problemei nu este o intrare: A este ieșirea algoritmului QR.', 'The matrix of the problem is not an input: A is the output of algorithm QR.'])
+  })
+
   it('fiecare rând numește un algoritm care primește matricea problemei și tipuri din meniu, iar o celulă are numere care se leagă', () => {
     expect(IDURI.length).toBeGreaterThan(0)
     for (const id of IDURI) {

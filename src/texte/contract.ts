@@ -109,8 +109,10 @@ export const CONTRACT = {
   rularea: { ro: 'Rularea {0}.', en: 'The run {0}.' },
   nuUrma: { ro: 'Din ce se poate verifica aici nu urma că reușește.', en: 'What can be checked here did not imply that it would succeed.' },
   faraMatrice: { ro: 'Algoritmul nu primește o matrice.', en: 'The algorithm takes no matrix.' },
-  // {0}: care este matricea problemei și ce intrări o dau
+  // {0}: care este matricea problemei și ce intrări o dau, sau `iesirea`
   matriceData: { ro: 'Matricea problemei nu este o intrare: {0}.', en: 'The matrix of the problem is not an input: {0}.' },
+  // {0}: intrarea matrice, {1}: algoritmul care a dat-o
+  iesirea: { ro: '{0} este ieșirea algoritmului {1}', en: '{0} is the output of algorithm {1}' },
   // {0}: numele intrărilor care nu sunt scrise de student sau nu au mărimea potrivită
   alese: { ro: 'alese de aplicație: {0}', en: 'chosen by the app: {0}' },
 } satisfies Record<string, Text>
