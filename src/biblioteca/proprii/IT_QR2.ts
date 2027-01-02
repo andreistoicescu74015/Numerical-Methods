@@ -124,8 +124,8 @@ const fisa: Fisa = {
     en: 'When the two shifts are very close to two different eigenvalues of H or, both of them, to a double one, the last reflector is built from very small entries, and it and H′ can have many wrong digits compared with exact arithmetic. Even then H′ is orthogonally similar to H, up to roundings.',
   },
   alegere: {
-    ro: 'Când H nu are zerouri pe prima subdiagonală: costul pasului crește ca n², nu ca n³, ca la IT_QR2E. Dacă are, pasul se face pe un bloc diagonal de ordin cel puțin 3 care nu are.',
-    en: 'When H has no zeros on the first subdiagonal: the cost of the step grows like n², not like n³, as for IT_QR2E. If H has some, the step is made on a diagonal block of order at least 3 with none.',
+    ro: 'Când H nu are zerouri pe prima subdiagonală: costul pasului crește ca n², nu ca n³, ca la IT_QR2E. Dacă are, pasul se face pe un bloc diagonal fără ele, de ordin cel puțin 3, când există unul.',
+    en: 'When H has no zeros on the first subdiagonal: the cost of the step grows like n², not n³, as for IT_QR2E. Otherwise the step is made on a diagonal block of order 3 or more without them, if one exists.',
   },
 
   surse: [
