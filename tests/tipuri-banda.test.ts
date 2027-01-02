@@ -5,7 +5,7 @@ import { are, oricare, rang } from '../src/natura'
 import { latimiBanda } from '../src/naturi/_comun'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
-import { calculeaza } from '../src/tipuri/_operatii'
+import { calculeaza, incearca } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/banda'
 import hessenberg from '../src/tipuri/hessenberg'
 import { banda, generator, ruleaza, superioara } from './ajutor'
@@ -14,7 +14,7 @@ import { LIMBI, type Limba } from './nume-naturi'
 const RANDURI: Record<'ro' | 'en', Record<OperatieTip, string>> = {
   ro: {
     transpusa: 'se păstrează',
-    suma: 'se păstrează',
+    suma: 'depinde | nu se păstrează dacă n ≥ 3, iar colțul din stânga jos al uneia și cel din dreapta sus al celeilalte sunt nenule',
     produs: 'depinde | se păstrează la AD și DA, cu D diagonală',
     inversa: 'nu se păstrează | când se poate face: A nesingulară',
     G: 'se păstrează | când se poate face: A cu submatricele lider nesingulare | se poate opri',
@@ -26,7 +26,7 @@ const RANDURI: Record<'ro' | 'en', Record<OperatieTip, string>> = {
   },
   en: {
     transpusa: 'is kept',
-    suma: 'is kept',
+    suma: 'depends | is not kept if n ≥ 3 and the lower left corner of one and the upper right one of the other are nonzero',
     produs: 'depends | is kept for AD and DA, with D diagonal',
     inversa: 'is not kept | when it can be done: A nonsingular',
     G: 'is kept | when it can be done: A with nonsingular leading submatrices | can stop',
@@ -43,6 +43,27 @@ it.each(LIMBI)('se păstrează tipul? rândurile celor zece operații, %s', (l) 
     return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
   }
   expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(RANDURI[l])
+})
+
+// O bandă cu lățimile scrise, [n − 1, n − 1], poate fi toată matricea: testul comun compară doar lățimile, deci nu vede un
+// rezultat despre care textul spune că este bandă și nu este.
+it.each(LIMBI)('"este o matrice bandă", spus despre un rezultat, ține la orice lățimi, %s', (l) => {
+  const spuse = tip.afirmatii.filter((a) => a.are && (l === 'ro' ? /^(?!Dacă).* este o matrice bandă/u : /^(?!If).* is a banded matrix/u).test(a.text[l]))
+  expect(spuse.map((a) => a.operatie)).toEqual(['transpusa', 'produs'])
+  for (const a of spuse) for (const n of [3, 4, 5]) expect(incearca(tip, { ...a, are: [{ natura: 'banda' }] } as typeof a, { n, cate: 200, samanta: n }), a.text[l]).toBeNull()
+})
+
+it('suma a două matrice bandă iese din tip exact când spune condiția', () => {
+  const conditie = tip.afirmatii.find((a) => a.operatie === 'suma' && a.nuAre)!.daca![0]
+  if (typeof conditie === 'string') throw new Error('condiția nu este o natură')
+  const rnd = generator(23)
+  const pierdute = Array.from({ length: 1500 }, (_, k) => {
+    const [A, B] = [0, 0].map(() => oricare('banda', [1 + (k % 5), 1 + (k % 5)], rnd) as Matrice)
+    const pierde = conditie.tine(A, B)
+    expect(are('banda', calculeaza('suma', A, B)!.X!), JSON.stringify([A, B])).toBe(!pierde)
+    return pierde
+  })
+  expect(pierdute.filter(Boolean).length).toBeGreaterThan(50)
 })
 
 // Testul comun nu compară literele r, q, s, p dintr-un text cu nimic: aici, ce urmează după fiecare "cel mult" este, în

@@ -22,6 +22,14 @@ const pivotiNenuli = (U: Matrice | undefined): boolean => !!U && U.every((l, i) 
 // un membru drept oarecare, ca o coloană
 const membru = (n: number): Matrice => Array.from({ length: n }, (_, i) => [[3], [-1], [4], [-2], [5], [7]][i % 6])
 
+// Fiecare bandă ajunge până într-unul dintre colțurile depărtate de diagonală, dar nu în același: suma ajunge în amândouă.
+const COLTURI_OPUSE: Conditie = {
+  spus: {
+    ro: 'n ≥ 3, iar colțul din stânga jos al uneia și cel din dreapta sus al celeilalte sunt nenule',
+    en: 'n ≥ 3 and the lower left corner of one and the upper right one of the other are nonzero',
+  },
+  tine: (A, B) => A.length >= 3 && [[A, B!], [B!, A]].some(([X, Y]) => X[X.length - 1][0] !== 0 && Y[0][Y.length - 1] !== 0),
+}
 const NESIMETRICA: Conditie = { spus: { ro: 'nu este simetrică', en: 'not symmetric' }, tine: (A) => !are('simetrica', A) }
 
 // O bandă de lățimi 1 și 1 pe care se vede că la pivotarea parțială U capătă a doua supradiagonală, iar L iese din bandă.
@@ -78,17 +86,36 @@ const tip: TipMatrice = {
     {
       operatie: 'suma',
       text: {
-        ro: 'Suma a două matrice bandă A și B este o matrice bandă: are cel mult max(r, s) diagonale nenule sub cea principală și cel mult max(q, p) deasupra ei, cele mai apropiate de ea.',
-        en: 'The sum of two banded matrices A and B is a banded matrix: it has at most max(r, s) nonzero diagonals below the main one and at most max(q, p) above it, the nearest to it.',
+        ro: 'Suma a două matrice bandă A și B are cel mult max(r, s) diagonale nenule sub cea principală și cel mult max(q, p) deasupra ei, cele mai apropiate de ea.',
+        en: 'The sum of two banded matrices A and B has at most max(r, s) nonzero diagonals below the main one and at most max(q, p) above it, the nearest to it.',
       },
       formula: '(A + B)_{ij} = 0 \\quad (i - j > \\max(r, s)), \\qquad (A + B)_{ij} = 0 \\quad (j - i > \\max(q, p))',
       semne: latimile,
       motiv: {
-        ro: 'În afara benzii mai late, amândoi termenii sumei a_ij + b_ij sunt 0.',
-        en: 'Outside the wider band, both terms of the sum a_ij + b_ij are 0.',
+        ro: 'Pentru i − j > max(r, s), diferența i − j trece și de r, și de s, deci amândoi termenii sumei a_ij + b_ij sunt 0. La fel este deasupra, pentru j − i > max(q, p).',
+        en: 'For i − j > max(r, s), the difference i − j exceeds both r and s, so both terms of the sum a_ij + b_ij are 0. The same holds above, for j − i > max(q, p).',
       },
       are: [{ natura: 'banda', latimi: ([r, q], [s, p]) => [Math.max(r, s), Math.max(q, p)] }],
       sursa: [{ doc: 'carte', loc: 'secțiunea 1.6' }],
+    },
+    {
+      operatie: 'suma',
+      daca: [COLTURI_OPUSE],
+      text: {
+        ro: 'Suma a două matrice bandă A și B nu este, în general, o matrice bandă: dacă n ≥ 3, iar colțul din stânga jos al uneia și cel din dreapta sus al celeilalte sunt nenule, suma are nenule amândouă colțurile.',
+        en: 'The sum of two banded matrices A and B is not, in general, a banded matrix: if n ≥ 3 and the lower left corner of one and the upper right one of the other are nonzero, the sum has both corners nonzero.',
+      },
+      motiv: {
+        ro: 'De la ordinul 3, o matrice bandă are 0 în cel puțin unul dintre aceste două colțuri. Dacă una îl are nenul pe cel din stânga jos, iar cealaltă pe cel din dreapta sus, celălalt colț al fiecăreia este 0, deci în colțurile sumei nu se anulează nimic. Altfel, unul dintre cele două colțuri este 0 în amândouă matricele, deci și în sumă, care rămâne bandă. Până la ordinul 2 orice matrice este bandă.',
+        en: 'From order 3 on, a banded matrix has 0 in at least one of these two corners. If one matrix has the lower left one nonzero and the other the upper right one, the other corner of each is 0, so nothing cancels in the corners of the sum. Otherwise, one of the two corners is 0 in both matrices, so in the sum too, which stays banded. Up to order 2 every matrix is banded.',
+      },
+      nuAre: { natura: 'banda' },
+      exemplu: {
+        A: [[1, 0, 0], [1, 1, 0], [1, 1, 1]],
+        B: [[1, 1, 1], [0, 1, 1], [0, 0, 1]],
+        rezultat: { X: [[2, 1, 1], [1, 2, 1], [1, 1, 2]] },
+        text: { ro: 'Aici r = 2, q = 0, s = 0 și p = 2.', en: 'Here r = 2, q = 0, s = 0 and p = 2.' },
+      },
     },
     {
       operatie: 'produs',
