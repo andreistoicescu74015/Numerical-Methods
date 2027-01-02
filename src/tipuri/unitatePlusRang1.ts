@@ -188,8 +188,8 @@ const tip: TipMatrice = {
       formula: 'MA = M + (M u)\\, v^T, \\qquad AM = M + u\\, (v^T M)',
       semne: uv,
       motiv: {
-        ro: 'Întâi produsul dintre M și vectorul u: n produse scalare, fiecare cu n înmulțiri și n − 1 adunări. Apoi la fiecare dintre cele n² elemente ale lui M se adună un produs de două numere. Câștigul vine din ordinea calculelor: dacă se formează întâi uvᵀ, rămâne de făcut un produs de două matrice pline. Așa se aplică un reflector la o matrice.',
-        en: 'First the product of M and the vector u: n dot products, each with n multiplications and n − 1 additions. Then to each of the n² entries of M a product of two numbers is added. The gain comes from the order of the computations: if uvᵀ is formed first, a product of two full matrices is left to do. This is how a reflector is applied to a matrix.',
+        ro: 'Întâi produsul dintre M și vectorul u, la MA, sau linia vᵀM, la AM: n produse scalare, fiecare cu n înmulțiri și n − 1 adunări. Apoi la fiecare dintre cele n² elemente ale lui M se adună un produs de două numere. Câștigul vine din ordinea calculelor: dacă se formează întâi uvᵀ, rămâne de făcut un produs de două matrice pline. Așa se aplică un reflector la o matrice.',
+        en: 'First the product of M and the vector u, for MA, or the row vᵀM, for AM: n dot products, each with n multiplications and n − 1 additions. Then to each of the n² entries of M a product of two numbers is added. The gain comes from the order of the computations: if uvᵀ is formed first, a product of two full matrices is left to do. This is how a reflector is applied to a matrix.',
       },
       numere: {
         '4n² − n': (n) => suma(1, n, () => suma(1, n, () => 1) + suma(2, n, () => 1)) + suma(1, n, () => suma(1, n, () => 2)),

@@ -6,7 +6,7 @@ import { randOperatie } from '../src/tipuri'
 import { OPERATII, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
 import tip from '../src/tipuri/unitatePlusRang1'
-import { generator, peVector, pozitivDefinita, type M } from './ajutor'
+import { generator, peVector, pozitivDefinita, transpusa, type M } from './ajutor'
 import { LIMBI } from './nume-naturi'
 import { costDupa, valoare } from './pagina-tip'
 
@@ -83,6 +83,13 @@ describe('costurile din text, numărate pe calculele scrise din u și v', () => 
     const MA = P.map((l) => ((r) => l.map((e, j) => m.cu(2, e + r * v[j])))(m.scalar(l, u)))
     expect(MA).toEqual(calculeaza('produs', P, A)!.X)
     spus('o matrice pătrată M', { ro: 'din u și v în', en: 'from u and v in' }, m.flopi())
+    // AM = M + u(vᵀM): întâi linia vᵀM, cu același cost
+    const s2 = numarator()
+    const linia = transpusa(P).map((c) => s2.scalar(v, c))
+    expect(P.map((l, i) => l.map((e, j) => s2.cu(2, e + u[i] * linia[j])))).toEqual(calculeaza('produs', A, P)!.X)
+    spus('o matrice pătrată M', { ro: 'din u și v în', en: 'from u and v in' }, s2.flopi())
+    const { motiv } = tip.afirmatii.find((a) => a.cu?.litera === 'M')!
+    expect([motiv.ro.includes('sau linia vᵀM, la AM'), motiv.en.includes('or the row vᵀM, for AM')]).toEqual([true, true])
   })
 
   // `intaiV`: întâi noul v_i, apoi elementul factorului, v_k înmulțit cu el; altfel elementul iese din vechiul v_i
