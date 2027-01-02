@@ -30,8 +30,8 @@ const fisa: Fisa = {
     en: 'At the stop with e ≤ tol, up to rounding, ‖Ay − λy‖₂ ≤ 4 tol / (1 − tol) · ‖A‖₂, where λ = yᵀAy is computed from the vector at the stop: the residual is at most of the order of tol, not of √tol as in the power method. When y is already nearly an eigenvector, μ can be, up to rounding, the eigenvalue itself, and the run can stop with the message about the singular system, although y is good: for A = [2 1; 1 2], y = (2, 1) and tol = 10⁻¹⁰ this happens after 3 iterations, with ‖Ay − λy‖₂ ≈ 2.6 · 10⁻¹³.',
   },
   alegere: {
-    ro: 'Când y este deja aproape de un vector propriu, al oricărei valori proprii: în general ajung puține iterații până la el, pe când metoda puterii se îndreaptă spre unul al valorii dominante.',
-    en: 'When y is already near an eigenvector, of any eigenvalue: in general few iterations are enough to reach it, while the power method heads for one of the dominant eigenvalue.',
+    ro: 'Când y este deja aproape de un vector propriu, al oricărei valori proprii: în general ajung puține iterații până la el. Deplasarea se ia din y la fiecare iterație, pe când la MPI_C se alege dinainte.',
+    en: 'When y is already near an eigenvector, of any eigenvalue: in general few iterations are enough to reach it. The shift is taken from y at every iteration, while with MPI_C it is chosen in advance.',
   },
   echivalent: [
     {

@@ -445,7 +445,7 @@ describe('faptele din "Când îl alegi"', () => {
   })
 
   it('MPI: aproape de un vector propriu, al oricărei valori, eroarea scade cu pătratul ei și puține iterații ajung la el, pe când MP ajunge la cel dominant; la o valoare fără destui vectori proprii scade doar liniar', () => {
-    spune('MPI', 'Când y este deja aproape de un vector propriu, al oricărei valori proprii: în general ajung puține iterații până la el, pe când metoda puterii se îndreaptă spre unul al valorii dominante.', 'When y is already near an eigenvector, of any eigenvalue: in general few iterations are enough to reach it, while the power method heads for one of the dominant eigenvalue.')
+    spune('MPI', 'Când y este deja aproape de un vector propriu, al oricărei valori proprii: în general ajung puține iterații până la el. Deplasarea se ia din y la fiecare iterație, pe când la MPI_C se alege dinainte.', 'When y is already near an eigenvector, of any eigenvalue: in general few iterations are enough to reach it. The shift is taken from y at every iteration, while with MPI_C it is chosen in advance.')
     // distanta de la y, de norma 1, la dreapta vectorului v
     const departare = (y: number[], v: number[]) => {
       const e = v.map((x) => x / norma(v))
