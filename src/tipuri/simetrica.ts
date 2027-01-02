@@ -32,8 +32,8 @@ const tip: TipMatrice = {
   naturi: ['simetrica'],
   litere: { A: 'A', B: 'B' },
   notatie: {
-    ro: 'A și B sunt matrice simetrice de ordin n, cu elementele a_ij și b_ij: a_ij = a_ji și b_ij = b_ji pentru orice i și j, adică A = Aᵀ și B = Bᵀ. A[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui A, iar I este matricea unitate.',
-    en: 'A and B are symmetric matrices of order n, with entries a_ij and b_ij: a_ij = a_ji and b_ij = b_ji for all i and j, that is A = Aᵀ and B = Bᵀ. A[k] is the leading principal submatrix of order k, made of the first k rows and k columns of A, and I is the identity matrix.',
+    ro: 'A și B sunt matrice simetrice de ordin n, cu elementele a_ij și b_ij numere reale: a_ij = a_ji și b_ij = b_ji pentru orice i și j, adică A = Aᵀ și B = Bᵀ. A[k] este submatricea lider principală de ordin k, din primele k linii și k coloane ale lui A, iar I este matricea unitate.',
+    en: 'A and B are symmetric matrices of order n, whose entries a_ij and b_ij are real numbers: a_ij = a_ji and b_ij = b_ji for all i and j, that is A = Aᵀ and B = Bᵀ. A[k] is the leading principal submatrix of order k, made of the first k rows and k columns of A, and I is the identity matrix.',
   },
   rost: {
     ro: 'O matrice este simetrică atunci când elementul (i, j) descrie o legătură care nu depinde de ordine: distanța dintre punctele i și j, muchia dintre nodurile i și j ale unui graf neorientat, derivata a doua a unei funcții după x_i și x_j, când derivatele a doua sunt continue. Tot simetrică este MᵀM, pentru orice matrice M, chiar dreptunghiulară: elementul ei (i, j) este produsul scalar al coloanelor i și j ale lui M. Așa apare ea în sistemul normal al celor mai mici pătrate. Din simetrie se câștigă întâi memorie, pentru că ajunge un singur triunghi, cu diagonala. Se câștigă apoi jumătate din costul unei factorizări: LDLᵀ și, la o matrice pozitiv definită, Cholesky calculează un singur factor triunghiular, cu ≈ n³/3 flopi, față de ≈ 2n³/3 pentru LU. Se câștigă și la valori proprii: ele sunt toate reale, au o bază de vectori proprii perpendiculari doi câte doi, iar o matrice simetrică se aduce cu reflectori la forma tridiagonală, unde un pas QR costă proporțional cu n.',
@@ -360,12 +360,12 @@ const tip: TipMatrice = {
     {
       ce: 'valoriProprii',
       text: {
-        ro: 'O matrice simetrică are toate valorile proprii reale și o bază de vectori proprii de normă 1, perpendiculari doi câte doi.',
-        en: 'A symmetric matrix has all its eigenvalues real and a basis of eigenvectors of norm 1, perpendicular in pairs.',
+        ro: 'O matrice reală și simetrică are toate valorile proprii reale și o bază de vectori proprii de normă 1, perpendiculari doi câte doi.',
+        en: 'A real symmetric matrix has all its eigenvalues real and a basis of eigenvectors of norm 1, perpendicular in pairs.',
       },
       motiv: {
-        ro: 'Fie Ax = λx, cu x eventual complex, de normă 1, și fie x̄ vectorul cu componentele conjugate. Numărul x̄ᵀAx este egal cu λ, iar conjugatul lui este xᵀAx̄, care, transpus, este tot x̄ᵀAx, pentru că A este simetrică: λ este deci egal cu conjugatul lui, adică real. Dacă Ax = λx și Ay = μy, cu λ și μ diferite, atunci λxᵀy = (Ax)ᵀy = xᵀAy = μxᵀy, deci xᵀy = 0. Că nu lipsesc vectori proprii nici la o valoare care se repetă se arată pe rând: pe vectorii perpendiculari pe un vector propriu găsit, A lucrează tot ca o matrice simetrică, de ordin mai mic cu 1, deci are și acolo un vector propriu.',
-        en: 'Let Ax = λx, with x possibly complex, of norm 1, and let x̄ be the vector with the conjugate components. The number x̄ᵀAx equals λ, and its conjugate is xᵀAx̄, which, transposed, is x̄ᵀAx again, because A is symmetric: λ therefore equals its conjugate, that is, it is real. If Ax = λx and Ay = μy, with λ and μ different, then λxᵀy = (Ax)ᵀy = xᵀAy = μxᵀy, so xᵀy = 0. That no eigenvectors are missing for a repeated value either is shown one by one: on the vectors perpendicular to an eigenvector already found, A again acts as a symmetric matrix, of order smaller by 1, so it has an eigenvector there too.',
+        ro: 'Fie Ax = λx, cu x eventual complex, de normă 1, și fie x̄ vectorul cu componentele conjugate. Numărul x̄ᵀAx este egal cu λ, iar conjugatul lui este xᵀAx̄, pentru că A este reală; transpus, acesta este tot x̄ᵀAx, pentru că A este simetrică: λ este deci egal cu conjugatul lui, adică real. Dacă Ax = λx și Ay = μy, cu λ și μ diferite, atunci λxᵀy = (Ax)ᵀy = xᵀAy = μxᵀy, deci xᵀy = 0. Că nu lipsesc vectori proprii nici la o valoare care se repetă se arată pe rând: pe vectorii perpendiculari pe un vector propriu găsit, A lucrează tot ca o matrice simetrică, de ordin mai mic cu 1, deci are și acolo un vector propriu.',
+        en: 'Let Ax = λx, with x possibly complex, of norm 1, and let x̄ be the vector with the conjugate components. The number x̄ᵀAx equals λ, and its conjugate is xᵀAx̄, because A is real; transposed, this is x̄ᵀAx again, because A is symmetric: λ therefore equals its conjugate, that is, it is real. If Ax = λx and Ay = μy, with λ and μ different, then λxᵀy = (Ax)ᵀy = xᵀAy = μxᵀy, so xᵀy = 0. That no eigenvectors are missing for a repeated value either is shown one by one: on the vectors perpendicular to an eigenvector already found, A again acts as a symmetric matrix, of order smaller by 1, so it has an eigenvector there too.',
       },
       notiune: 'teorema_spectrala',
       sursa: [{ doc: 'slide', curs: 'V', titlu: 'Matrici simetrice - Teorema Spectrala' }],

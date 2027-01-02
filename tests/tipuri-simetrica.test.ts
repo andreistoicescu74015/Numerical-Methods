@@ -5,7 +5,11 @@ import { genereaza } from '../src/natura'
 import { randOperatie } from '../src/tipuri'
 import { OPERATII, type Matrice, type OperatieTip } from '../src/tipuri/_forma'
 import { calculeaza, determinant } from '../src/tipuri/_operatii'
+import cuValoareDominanta from '../src/tipuri/cuValoareDominanta'
+import dominanta from '../src/tipuri/dominanta'
+import lider from '../src/tipuri/lider'
 import tip from '../src/tipuri/simetrica'
+import spd from '../src/tipuri/spd'
 import { generator, ruleaza } from './ajutor'
 
 it.each([
@@ -39,6 +43,14 @@ it.each([
     return [r.raspuns, ...r.conditii, r.nota].flatMap((x) => x?.[l] ?? []).join(' | ')
   }
   expect(Object.fromEntries((Object.keys(OPERATII) as OperatieTip[]).map((o) => [o, rand(o)]))).toEqual(randuri)
+})
+
+// [1 i; i −1] este egală cu transpusa ei, are pătratul 0, deci numai valoarea proprie 0, și nu este 0: nu are o bază de
+// vectori proprii. De aceea paginile care vorbesc despre valori proprii, semne sau matrice ortogonale spun "reale".
+it('paginile spun că matricele sunt reale', () => {
+  for (const { id, notatie } of [tip, spd, dominanta, lider, cuValoareDominanta]) expect([/real/.test(notatie.ro), /\breal\b/.test(notatie.en)], id).toEqual([true, true])
+  const { ro, en } = tip.fapte.find((f) => f.ce === 'valoriProprii')!.text
+  expect([ro.includes('matrice reală și simetrică'), en.includes('real symmetric matrix')]).toEqual([true, true])
 })
 
 it('motivele: DAD rămâne simetrică, un pivot este câtul a doi minori, iar Cholesky recunoaște una pozitiv definită', () => {
